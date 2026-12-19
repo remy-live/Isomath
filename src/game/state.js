@@ -1,0 +1,8 @@
+/* État de l'interface et de la caméra. */
+export const S = {
+  yaw: 0.7, pitch: 0.62, zoom: 2, tYaw: 0.7, tPitch: 0.62, tZoom: 2, cx: 9, cy: 9, tCx: 9, tCy: 9, follow: true, is2D: false,
+  mode: 0, showAxes: true, showGrid: true, showLabels: true, gps: true, ruler: false, rulerA: null, rulerB: null, hover: null,
+  muted: false, confetti: [], proof: null, wrong: null, dest: null, dlg: null, quizFails: 0, started: false, touch: false
+};
+
+export const TELE = { fps: 60, tris: 0, inst: 0 };

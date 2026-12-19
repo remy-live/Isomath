@@ -1,0 +1,156 @@
+/* Boîte à outils pour construire une ville : sols, obstacles, mobilier, objets à regarder. */
+import { adjustHex, GRID, TAU, WATER_Z } from '../core/util.js';
+import { makeClassicHouse, makeShopBuilding } from '../geom/buildings.js';
+import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart } from '../geom/primitives.js';
+import { makeBeachSetup, makeBenchProp, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMarketStall, makeNewsstandProp, makePalmTree, makePhoneBoothProp, makeTrashTrioProp, makeTreeStd } from '../geom/props.js';
+
+export const PAL = {
+  base: '#e4ece0', road: '#d5dce3', pave: '#efeadf', lot: '#e6e1d4', grass: '#d3e6c6', water: '#60a5fa', bed: '#475569',
+  skirtA: '#7c8b9c', skirtB: '#64748b', mark: '#ffffff', sand: '#fde68a', prom: '#eadfc8', cobble: '#dfd6c5', quay: '#d6cfc2'
+};
+
+export function newCity(id) {
+  return { id, ground: [], parts: [], col: [], looks: [], lamps: [], pois: [], npcs: [], spots: [], anim: [], traffic: [], boats: [], crosswalks: [], chimneys: [],
+    wander: [], labels: [], math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true };
+}
+
+/* --- sols --- */
+export const G = {
+  poly(C, pts, z, col, o = {}) { C.ground.push({ verts: pts.map(p => [p[0], p[1], z]), color: col, concave: true, n: [0, 0, 1], noEdge: !o.edge, alpha: o.alpha, water: z === WATER_Z || !!o.water }); },
+  rect(C, x0, y0, x1, y1, z, col, o) { G.poly(C, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], z, col, o); },
+  quad(C, a, b, c, d, col, o = {}) { C.ground.push({ verts: [a, b, c, d], color: col, noEdge: !o.edge, alpha: o.alpha }); },
+  strip(C, A, B, z, col, o = {}) {
+    for (let i = 0; i < A.length - 1; i++) G.poly(C, [A[i], A[i + 1], B[i + 1], B[i]], z, col, o);
+  },
+  ring(C, cx, cy, r0, r1, z, col, n = 64, o) {
+    const A = [], B = [];
+    for (let i = 0; i <= n; i++) { const a = i / n * TAU; A.push([cx + Math.cos(a) * r1, cy + Math.sin(a) * r1]); B.push([cx + Math.cos(a) * r0, cy + Math.sin(a) * r0]); }
+    G.strip(C, A, B, z, col, o);
+  },
+  line(C, ax, ay, bx, by, z, col, w = 0.04) {
+    const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, nx = -dy / l * w / 2, ny = dx / l * w / 2;
+    G.poly(C, [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]], z, col);
+  },
+  dash(C, ax, ay, bx, by, z, col, w, on, off, keep) {
+    const l = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / l, uy = (by - ay) / l;
+    for (let s = 0; s < l; s += on + off) {
+      const e = Math.min(l, s + on), mx = ax + ux * (s + e) / 2, my = ay + uy * (s + e) / 2;
+      if (keep && !keep(mx, my)) continue;
+      G.line(C, ax + ux * s, ay + uy * s, ax + ux * e, ay + uy * e, z, col, w);
+    }
+  },
+  /* passage piéton : rectangle (cx,cy) de demi-tailles (ha le long de la traversée, hb en largeur), angle de la traversée */
+  zebra(C, cx, cy, ha, hb, ang, z = 0.009) {
+    const c = Math.cos(ang), s = Math.sin(ang), n = Math.max(3, Math.round(ha * 2 / 0.17));
+    for (let k = 0; k < n; k++) {
+      const u = -ha + (k + 0.5) * (ha * 2 / n), w = ha / n * 0.55;
+      const P = (a, b) => [cx + a * c - b * s, cy + a * s + b * c];
+      G.poly(C, [P(u - w, -hb), P(u + w, -hb), P(u + w, hb), P(u - w, hb)], z, PAL.mark);
+    }
+    C.crosswalks.push({ cx, cy, ha, hb, c, s });
+  }
+};
+
+/* --- obstacles (plan) --- */
+export const colRect = (C, cx, cy, w, d, ang = 0) => C.col.push({ cx, cy, hw: w / 2, hd: d / 2, c: Math.cos(ang), s: Math.sin(ang) });
+
+export const colCirc = (C, x, y, r) => C.col.push({ x, y, r });
+
+export function colDist(k, x, y) {
+  if (k.r !== undefined) return Math.hypot(x - k.x, y - k.y) - k.r;
+  const dx = x - k.cx, dy = y - k.cy, lx = Math.abs(dx * k.c + dy * k.s) - k.hw, ly = Math.abs(-dx * k.s + dy * k.c) - k.hd;
+  return Math.hypot(Math.max(lx, 0), Math.max(ly, 0)) + Math.min(Math.max(lx, ly), 0);
+}
+
+/* repousse un disque (x,y,r) hors de l'obstacle ; renvoie le déplacement ou null */
+export function colPush(k, x, y, r) {
+  if (k.r !== undefined) {
+    const dx = x - k.x, dy = y - k.y, d = Math.hypot(dx, dy), m = k.r + r;
+    if (d >= m) return null;
+    return d < 1e-6 ? [m, 0] : [dx / d * (m - d), dy / d * (m - d)];
+  }
+  const dx = x - k.cx, dy = y - k.cy, lx = dx * k.c + dy * k.s, ly = -dx * k.s + dy * k.c;
+  const ex = Math.abs(lx) - k.hw, ey = Math.abs(ly) - k.hd;
+  let px = 0, py = 0;
+  if (ex < 0 && ey < 0) { if (ex > ey) px = (r - ex) * Math.sign(lx || 1); else py = (r - ey) * Math.sign(ly || 1); }
+  else {
+    const qx = Math.max(ex, 0), qy = Math.max(ey, 0), d = Math.hypot(qx, qy);
+    if (d >= r) return null;
+    px = qx / d * (r - d) * Math.sign(lx); py = qy / d * (r - d) * Math.sign(ly);
+  }
+  return [px * k.c - py * k.s, px * k.s + py * k.c];
+}
+
+/* --- mobilier (pièces + obstacle) --- */
+export const TREE_COLS = ['#7ab370', '#5b9a68', '#68a66e', '#8bbf6a'];
+
+/* Ce que le détective voit en regardant un objet (texte choisi selon la position) */
+export const LOOK_TXT = {
+  fountain: ['Une fontaine ronde : chaque point du bord est à la même distance du centre. C\'est exactement la définition d\'un cercle.', 'Le jet d\'eau retombe en dessinant une courbe : une parabole.', 'Quelqu\'un a jeté 7 pièces de 20 centimes dans le bassin : 1,40 € de vœux !'],
+  statue: ['Statue de Thalès. Sur le socle : « Il mesura la hauteur d\'une pyramide grâce à son ombre. »', 'Statue d\'Euclide. Sur le socle : « Par deux points distincts passe une seule droite. »', 'Statue d\'Hypatie d\'Alexandrie, mathématicienne et astronome.'],
+  bench: ['Un banc. Quelqu\'un a gravé dans le bois : 3² + 4² = 5².', 'Un banc. Une inscription : « 1 + 2 + 3 + … + 10 = 55 ».', 'Un banc. Un chewing-gum collé dessous… Rien d\'autre.', 'Un banc. Gravé au couteau : « π ≈ 3,14159 ».'],
+  bus: ['Horaires : un bus toutes les 12 minutes à partir de 7 h 05. Le 4e passe donc à 7 h 41.', 'Ligne 9 : 14 arrêts en 35 minutes, soit 2 min 30 s par arrêt en moyenne.'],
+  booth: ['Une cabine téléphonique. Sur la vitre, quelqu\'un a écrit au feutre : « 2 + 3 × 4 = 14, pas 20 ! »', 'Dans la cabine, un vieil annuaire. Les noms sont rangés par ordre alphabétique.'],
+  news: ['À la une : « Record ! La moyenne du collège passe de 11 à 12,5 ».', 'À la une : « Le Compas d\'Or a disparu ! La police cherche un détective. »', 'Les mots croisés du jour : « Polygone à 8 côtés (7 lettres) ». Réponse : OCTOGONE.'],
+  stall: ['Pommes : 2,40 € le kg. Pour 2,5 kg, on paie 6 €.', 'Fraises : 3 € la barquette de 250 g, soit 12 € le kilo.'],
+  flowers: ['Bouquet de 12 tulipes : 9 €, soit 0,75 € la tulipe.', 'Roses : 2 € pièce, ou 10 roses pour 17 €. Économie : 3 €.'],
+  cheese: ['Le fromage rond est coupé en 8 parts égales : chaque part forme un angle de 45°.'],
+  terrace: ['Vu de dessus, un parasol est un disque… et une table ronde aussi.', 'Menu : café 1,80 €, croissant 1,20 €. Les deux : 3 €.'],
+  trash: ['Trois bacs : jaune, vert, bleu. Un tiers chacun ?', 'Affiche : « Une canette met 200 ans à disparaître. »'],
+  beach: ['Le dossier du transat fait un angle d\'environ 120° avec l\'assise.', 'Un seau de sable en forme de cône… le château fort de quelqu\'un.'],
+  kiosk: ['Le kiosque a 8 côtés : c\'est un octogone. Ses angles intérieurs mesurent 135°.'],
+  buoy: ['Une bouée qui flotte. Son ancre la garde au même endroit.']
+};
+
+export const pickTxt = (k, x, y) => { const a = LOOK_TXT[k]; return a[Math.floor(Math.abs(Math.sin(x * 3.7 + y * 9.1)) * 997) % a.length]; };
+
+export const NAMES = { fountain: 'Fontaine', statue: 'Statue', bench: 'Banc', bus: 'Arrêt de bus', booth: 'Cabine téléphonique', news: 'Kiosque à journaux', stall: 'Étal du marché',
+  flowers: 'Étal de fleurs', cheese: 'Étal de fromages', terrace: 'Terrasse de café', trash: 'Poubelles de tri', beach: 'Parasol et transat', kiosk: 'Kiosque', buoy: 'Bouée' };
+
+export const addLook = (C, k, x, y, r) => C.looks.push({ k, x, y, r, name: NAMES[k], text: pickTxt(k, x, y) });
+
+export const PROP = {
+  tree(C, x, y, kind = 'round', col, z = 0) { C.parts.push(makeTreeStd(x, y, z, kind, col || (kind === 'pine' ? '#3d7351' : TREE_COLS[Math.floor((x * 7 + y * 13) % 4)]))); colCirc(C, x, y, 0.07); },
+  palm(C, x, y, z = 0) { C.parts.push(makePalmTree(x, y, z)); colCirc(C, x + 0.05, y, 0.08); },
+  lamp(C, x, y, z = 0) { C.parts.push(makeLamp(x, y, z)); colCirc(C, x, y, 0.04); C.lamps.push({ x, y, z: z + 0.71 }); },
+  bench(C, x, y, ang = 0) { C.parts.push(makeBenchProp(x, y, 0, ang)); colRect(C, x, y, 0.62, 0.2, ang); addLook(C, 'bench', x, y, 0.5); },
+  fountain(C, x, y, r = 0.5, z = 0) { C.parts.push(makeFountainProp(x, y, z, r)); colCirc(C, x, y, r); addLook(C, 'fountain', x, y, r + 0.45); },
+  news(C, x, y, ang = 0) { C.parts.push(makeNewsstandProp(x, y, 0, ang)); colCirc(C, x, y, 0.42); addLook(C, 'news', x, y, 0.85); },
+  bus(C, x, y, ang = 0) { C.parts.push(makeBusStopProp(x, y, 0, ang)); colRect(C, x, y, 1.12, 0.44, ang); addLook(C, 'bus', x, y, 0.75); },
+  booth(C, x, y, ang = 0) { C.parts.push(makePhoneBoothProp(x, y, 0, ang)); colRect(C, x, y, 0.4, 0.4, ang); addLook(C, 'booth', x, y, 0.55); },
+  trash(C, x, y, ang = 0) { C.parts.push(makeTrashTrioProp(x, y, 0, ang)); colRect(C, x, y, 0.56, 0.22, ang); addLook(C, 'trash', x, y, 0.5); },
+  terrace(C, x, y, ang = 0, col = '#d13448') { C.parts.push(makeCafeTerrace(x, y, 0, ang, col)); colRect(C, x, y, 0.7, 0.4, ang); addLook(C, 'terrace', x, y, 0.6); },
+  stall(C, x, y, ang = 0, a = '#d13448', b = '#fefce8', goods = 'fruits') { C.parts.push(makeMarketStall(x, y, 0, ang, a, b, goods)); colRect(C, x, y, 0.96, 0.5, ang); addLook(C, goods === 'fruits' ? 'stall' : goods, x, y, 0.7); },
+  beach(C, x, y, z, ang, col) { C.parts.push(makeBeachSetup(x, y, z, ang, col)); colRect(C, x, y, 0.5, 0.5, ang); addLook(C, 'beach', x, y, 0.6); },
+  hydrant(C, x, y) {
+    C.parts.push(makeGroupPart([makeCylPart(x, y, 0, 0.055, 0.035, 8, '#64748b', '#94a3b8'), makeCylPart(x, y, 0.035, 0.042, 0.18, 8, '#dc2626', '#ef4444', { smooth: true }),
+      makeDomePart(x, y, 0.215, 0.046, 0.046, 0.042, 8, 3, '#ef4444', { closeBottom: true })])); colCirc(C, x, y, 0.05);
+  },
+  statue(C, x, y) {
+    C.parts.push(makeGroupPart([makeBoxPart(x - 0.2, y - 0.2, 0, 0.4, 0.4, 0.22, '#d6d3d1', '#e7e5e4'), makeBoxPart(x - 0.1, y - 0.1, 0.22, 0.2, 0.2, 0.62, '#a8a29e', '#d6d3d1'),
+      makeDomePart(x, y, 0.84, 0.12, 0.12, 0.14, 8, 3, '#d4af37', { closeBottom: true })])); colRect(C, x, y, 0.4, 0.4); addLook(C, 'statue', x, y, 0.6);
+  },
+  buoy(C, x, y, col) {
+    C.parts.push(makeGroupPart([makeCylPart(x, y, WATER_Z - 0.02, 0.13, 0.14, 8, col, adjustHex(col, 1.15)), makeConePart(x, y, WATER_Z + 0.12, 0.10, 0.22, 8, '#f8fafc', { closeBottom: true }),
+      makeCylPart(x, y, WATER_Z + 0.30, 0.02, 0.10, 6, '#334155', '#fef08a')])); addLook(C, 'buoy', x, y, 0.01);
+  }
+};
+
+/* Ajoute un bâtiment et ses cheminées (qui fument) */
+export function addBuilding(C, g) { C.parts.push(g); if (g.chimneys) C.chimneys.push(...g.chimneys); }
+
+export function placeShop(C, cx, cy, w, d, ang, theme, o = {}) {
+  addBuilding(C, makeShopBuilding(cx, cy, o.z || 0, w, d, ang, theme, { roofKind: o.roof || 'gable', floors: o.floors ?? 2 }));
+  colRect(C, cx - Math.sin(ang) * 0.12, cy + Math.cos(ang) * 0.12, w, d + 0.24, ang);
+}
+
+export const HOUSE_STYLES = [
+  ['step', '#5c7388', '#f0ebe0', '#4d6478', 1.25], ['gable', '#b86852', '#f7efe0', '#5b8a5a', 1.04], ['step', '#667c8c', '#f3ede2', '#b86852', 1.34],
+  ['gable', '#c07a5a', '#faf3e4', '#64748b', 1.10], ['step', '#5a8f85', '#f3ede2', '#4d6478', 1.18], ['gable', '#8a6f9e', '#f6f0f7', '#6d28d9', 1.06]
+];
+
+export function placeHouse(C, cx, cy, w, d, ang, style = 0) {
+  const s = HOUSE_STYLES[style % HOUSE_STYLES.length];
+  addBuilding(C, makeClassicHouse(cx, cy, w, d, s[4], s[0], s[1], s[2], s[3], ang));
+  colRect(C, cx, cy, w + 0.06, d + 0.06, ang);
+}

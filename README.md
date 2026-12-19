@@ -1,0 +1,89 @@
+# IsoMacro — Enquêtes à Géomé-Ville
+
+Jeu d'enquête mathématique en 3D isométrique pour le collège, prévu pour **AtoutMath**.
+On incarne un détective qui parcourt six petites villes pour retrouver les morceaux du Compas d'Or. Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
+
+Auteur : Rémy DEVODDERE
+
+## Démarrer
+
+```bash
+npm install          # une seule fois
+npm run dev          # http://localhost:5173 — on modifie src/, on recharge la page
+npm run build        # dist/isomacro.html : le jeu en UN SEUL fichier, à déposer dans AtoutMath
+npm test             # vérifie les imports, construit, puis joue les tests automatiques
+```
+
+`index.html` ne s'ouvre pas en double-cliquant (les modules JavaScript ont besoin d'un serveur) : passer par `npm run dev`.
+Le fichier construit `dist/isomacro.html`, lui, s'ouvre partout, même hors ligne.
+
+Pour les tests, il faut un Chromium : `npx playwright install chromium` (une fois), ou indiquer le sien avec `CHROME_PATH=/chemin/vers/chrome npm test`.
+
+## Organisation du code
+
+Aucune bibliothèque : du JavaScript en modules (`import`/`export`), un moteur WebGL maison et un calque 2D.
+
+```
+index.html            la page (barres, fiche d'enquête, dialogues, panneaux)
+src/
+  main.js             point d'entrée : démarrage et boucle de jeu
+  styles.css
+  cities/             ★ LES VILLES ET LEURS ENQUÊTES — un fichier par ville
+    index.js          registre (ordre des villes)
+    _modele.js        modèle commenté pour créer une ville
+  game/               règles du jeu
+    investigation.js  étapes, témoins, objets à regarder, passants, bouton d'action
+    questions.js      ★ questions des passants (générées au hasard)
+    places.js         ★ ce que l'on voit en regardant un monument
+    characters.js     ★ apparences : passants, témoins, voleurs, tenues du détective
+    themes.js         ★ ambiances (jour, nuit, hiver…)
+    world.js          simulation : détective, passants, véhicules, bateaux
+    nav.js            grille de passage et chemins (A*)
+    loader.js         chargement d'une ville
+    save.js state.js audio.js coords.js
+  world/              construire une ville
+    kit.js            sols, obstacles, mobilier (PROP), objets à regarder
+    grid-city.js      générateur de ville quadrillée (îlots, trottoirs, canal, ponts)
+    landmarks.js      monuments (musée, gare, mairie, phare…)
+    paths.js transpose.js
+  geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
+  render/             WebGL (gl.js), ombres, personnages et véhicules, calque 2D
+  ui/                 fiche, carnet, dialogues, panneau Design, commandes
+tools/                serveur de dev, construction, générateur d'imports
+tests/                tests automatiques (Playwright)
+```
+
+Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surtout des données.
+
+### Conventions
+
+- **Unités** : 1 unité = 1 carreau = 100 m. La carte va de 0 à 18 en x et en y ; z est la hauteur (sol = 0, eau = −0,52).
+- **Repère maths** : les coordonnées des énigmes sont celles du monde, sauf si la ville décale l'origine (`C.math = { ox, oy }`, voir `ile-zero.js`).
+- **Rues** : chaussée de ±0,50 autour de l'axe de la rue, trottoir jusqu'à 0,76. Rien ne doit être construit sur une chaussée ni un trottoir.
+- **Obstacles** : tout objet solide déclare son emprise au sol (`colRect`, `colCirc` dans `world/kit.js`) ; la navigation et les collisions s'en servent. Les fonctions `PROP.*` et `placeShop`/`placeHouse`/`placeLM` le font déjà.
+- **Imports** : on ne les écrit pas à la main. Après avoir ajouté ou déplacé une fonction exportée, lancer `npm run imports` : chaque module reçoit les imports dont il a besoin. `npm run check` signale un nom inconnu ou exporté deux fois.
+- Le code et les commentaires sont en français.
+
+## Ajouter du contenu
+
+**Une ville** : copier `src/cities/_modele.js` (tout y est commenté), le remplir, l'ajouter à `CITIES` dans `src/cities/index.js`, puis `npm test`. Le test vérifie que chaque étape est atteignable à pied et se résout.
+
+**Une étape d'enquête** : ajouter un objet dans `quest.steps` de la ville — `at` (le point à trouver), `clue`, `hint`, `found`, et si besoin `who` (témoin), `quiz`, `proof` (tracé de la solution). Voir le modèle.
+
+**Une question de passant** : ajouter une fonction à `QGEN` dans `game/questions.js`. Elle tire des nombres au hasard et renvoie `mkQ(énoncé, bonneRéponse, [mauvaisesRéponses…], explication, unité)`.
+
+**Un objet à regarder** : `addLook(C, 'clé', x, y, rayon)` dans la construction de la ville ; les textes sont dans `LOOK_TXT` (`world/kit.js`) et `POI_DESC` (`game/places.js`) pour les monuments.
+
+**Une ambiance** : un objet de plus dans `THEMES` (`game/themes.js`). **Une tenue** : dans `OUTFITS` (`game/characters.js`).
+
+## Comment ça marche, en bref
+
+- **Rendu** (`render/gl.js`) : toute la ville fixe est un seul maillage construit au chargement ; personnages et véhicules sont redessinés à chaque image à partir de maillages partagés. Un tampon de profondeur gère les recouvrements (pas de tri à la main), puis viennent les ombres, l'eau animée (shader), les contours et les vitres translucides.
+- **Ambiances** : couleurs, neige, automne, nuit (fenêtres et phares allumés) et sépia sont calculées dans le shader à partir de la nature de chaque face (chaussée, trottoir, vitre…).
+- **Navigation** (`game/nav.js`) : une grille de 144 × 144 cases marque les zones praticables ; traverser une chaussée hors passage piéton coûte cher, donc les passants et le détective en clic-pour-aller empruntent les passages.
+- **Circulation** (`game/world.js`) : conduite à droite, arrêt devant les piétons, priorité au plus proche aux croisements. Les personnes ne se traversent pas et sont repoussées hors des véhicules.
+- **Sauvegarde** : `localStorage` (progression, étoiles, pièces, questions déjà posées, design choisi).
+
+## Débogage
+
+Dans la console du navigateur, `IsoMacro` donne accès à l'état (`IsoMacro.W`, `IsoMacro.S`), à `loadCity('radial')`, `walkTo(x, y)`, etc.

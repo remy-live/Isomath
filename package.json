@@ -1,0 +1,21 @@
+{
+  "name": "isomath",
+  "version": "3.1.0",
+  "description": "IsoMacro — Enquêtes à Géomé-Ville : jeu d'enquête mathématique en 3D isométrique pour le collège (AtoutMath).",
+  "type": "module",
+  "private": true,
+  "author": "Rémy DEVODDERE",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "imports": "node tools/imports.mjs",
+    "check": "node tools/imports.mjs --check",
+    "test": "node tools/imports.mjs --check && node tools/build.mjs && node tests/run.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "eslint-scope": "^8.2.0",
+    "espree": "^10.3.0",
+    "playwright": "^1.49.0"
+  }
+}

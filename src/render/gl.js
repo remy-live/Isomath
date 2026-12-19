@@ -1,0 +1,305 @@
+/* Moteur WebGL : maillages, passes de rendu (opaque, ombres, eau, contours, translucide) et caméra orthographique. */
+import { earclip, M4 } from '../core/math3d.js';
+import { hexToRgb } from '../core/util.js';
+import { faceCenter, faceNormal } from '../geom/primitives.js';
+
+export function flattenParts(parts, out = []) {
+  for (const p of parts) { if (!p) continue; if (p.isGroup) flattenParts(p.subParts, out); else out.push(p); }
+  return out;
+}
+
+/* Applique une transformation de points à des pièces (rotation, translation, miroir…) */
+export function transformParts(parts, fn) {
+  return flattenParts(parts).map(p => {
+    const faces = p.faces.map(f => {
+      const verts = f.verts.map(fn);
+      return { ...f, verts, n: faceNormal(verts), c: faceCenter(verts) };
+    });
+    return { ...p, faces };
+  });
+}
+
+export const placeParts = (parts, dx, dy, ang = 0, s = 1, dz = 0) => {
+  const c = Math.cos(ang), sn = Math.sin(ang);
+  return transformParts(parts, v => [dx + (v[0] * c - v[1] * sn) * s, dy + (v[0] * sn + v[1] * c) * s, dz + v[2] * s]);
+};
+
+/* « Nature » d'une face, déduite de sa couleur : 1 chaussée, 2 trottoir/pavés, 3 vitre ou lumière (s'allume la nuit) */
+export const KIND_BY_COLOR = {
+  '#d5dce3': 1, '#e9dcc0': 1, '#eadfc8': 1, '#ffffff': 1, '#e2ddd4': 1,
+  '#efeadf': 2, '#dfd6c5': 2, '#e7e2d5': 2, '#cfc7b8': 2, '#e3e4de': 2,
+  '#93c5fd': 3, '#bae6fd': 3, '#fef08a': 3, '#e0f2fe': 3, '#fde68a': 3
+};
+
+export function buildMeshData(parts) {
+  const fill = [], alpha = [], line = [], water = [];
+  for (const p of flattenParts(parts)) {
+    for (const f of p.faces) {
+      const v = f.verts; if (!v || v.length < 3) continue;
+      const a = (f.alpha ?? 1) * (p.alpha ?? 1);
+      if (f.water) {
+        const id = f.concave && v.length > 4 ? earclip(v) : null;
+        const put = q => water.push(q[0], q[1], q[2], a);
+        if (id) for (const i of id) put(v[i]); else for (let i = 1; i < v.length - 1; i++) { put(v[0]); put(v[i]); put(v[i + 1]); }
+        continue;
+      }
+      const col = hexToRgb(f.color), n = f.n || faceNormal(v);
+      const kind = f.kind ?? (KIND_BY_COLOR[(f.color || '').toLowerCase()] || 0);
+      const dst = a < 0.99 ? alpha : fill;
+      const r = col[0] / 255, g = col[1] / 255, b = col[2] / 255;
+      const put = q => dst.push(q[0], q[1], q[2], n[0], n[1], n[2], r, g, b, a, kind);
+      if (f.concave && v.length > 4) { const id = earclip(v); for (const i of id) put(v[i]); }
+      else for (let i = 1; i < v.length - 1; i++) { put(v[0]); put(v[i]); put(v[i + 1]); }
+      if ((f.smooth && !f.rib) || f.noEdge || p.noEdge) continue;
+      for (let i = 0; i < v.length; i++) {
+        const A = v[i], B = v[(i + 1) % v.length];
+        line.push(A[0], A[1], A[2], B[0], B[1], B[2], 1, A[0], A[1], A[2], B[0], B[1], B[2], -1, B[0], B[1], B[2], A[0], A[1], A[2], -1,
+                  A[0], A[1], A[2], B[0], B[1], B[2], -1, B[0], B[1], B[2], A[0], A[1], A[2], 1, B[0], B[1], B[2], A[0], A[1], A[2], -1);
+      }
+    }
+  }
+  return { fill, alpha, line, water };
+}
+
+export const GLR = (() => {
+  let gl = null, pf = null, pl = null, pw = null, ps = null, canvas = null, W = 1, H = 1, dpr = 1;
+  const U = {}, UL = {}, UW = {}, US = {};
+  const VS_F = `attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol; attribute float aKind;
+    uniform mat4 uVP, uM; uniform vec4 uInst;
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK;
+    void main(){ vec4 w = uM * vec4(aPos, 1.0); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind; gl_Position = uVP * w; }`;
+  const FS_F = `precision mediump float;
+    uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat;
+    uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia;
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK;
+    void main(){
+      if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
+      vec3 n = normalize(vN);
+      float d = abs(dot(n, uL));
+      vec3 c;
+      if (uMode == 2) {
+        float lum = dot(vC.rgb, vec3(0.3, 0.59, 0.11));
+        c = d > 0.72 ? vec3(0.992, 0.992, 0.988) : (d > 0.45 ? vec3(0.933, 0.941, 0.949) : vec3(0.835, 0.851, 0.871));
+        c *= 0.70 + 0.30 * lum;
+        if (d < 0.48 && uFlat < 0.5) { float h = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0); if (h < 1.4) c *= 0.70; }
+      } else {
+        vec3 b = uMode == 1 ? mix(vC.rgb, vec3(0.957, 0.937, 0.902), 0.36) : vC.rgb;
+        float lum = dot(b, vec3(0.3, 0.59, 0.11));
+        if (uAutumn > 0.0) {
+          float veg = clamp((b.g - max(b.r, b.b)) * 7.0, 0.0, 1.0);
+          b = mix(b, vec3(lum * 1.8, lum * 1.0, lum * 0.32), veg * uAutumn);
+        }
+        if (uSnow > 0.0) {
+          float up = smoothstep(0.55, 0.92, abs(n.z));
+          float k = vK < 0.5 ? 0.94 : (vK < 1.5 ? 0.22 : (vK < 2.5 ? 0.6 : 0.0));
+          b = mix(b, vec3(0.965, 0.975, 1.0), up * k * uSnow);
+        }
+        c = b * mix(0.68 + 0.42 * clamp(d, 0.0, 1.0), 1.0, uFlat) * uTint;
+        float l2 = dot(c, vec3(0.3, 0.59, 0.11));
+        c = mix(vec3(l2), c, uSat);
+        c = mix(c, vec3(l2 * 1.12, l2 * 0.96, l2 * 0.74), uSepia);
+        if (uNight > 0.0 && vK > 2.5) c = mix(c, vec3(1.0, 0.86, 0.48), uNight);
+      }
+      gl_FragColor = vec4(c, vC.a);
+    }`;
+  const VS_L = `attribute vec3 aPos; attribute vec3 aOther; attribute float aSide;
+    uniform mat4 uVP, uM; uniform vec2 uView; uniform float uW;
+    varying vec2 vW;
+    void main(){
+      vec4 wa = uM * vec4(aPos, 1.0); vW = wa.xy;
+      vec4 a = uVP * wa; vec4 b = uVP * (uM * vec4(aOther, 1.0));
+      vec2 d = (b.xy - a.xy) * uView; float l = length(d);
+      d = l > 1e-5 ? d / l : vec2(1.0, 0.0);
+      vec2 nrm = vec2(-d.y, d.x) * aSide * uW;
+      gl_Position = vec4(a.xy + nrm / uView, a.z - 0.0005, 1.0);
+    }`;
+  const FS_L = `precision mediump float; uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW;
+    void main(){ if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard; gl_FragColor = uCol; }`;
+  const VS_W = `attribute vec3 aPos; attribute float aA; uniform mat4 uVP; varying vec2 vW; varying float vA;
+    void main(){ vW = aPos.xy; vA = aA; gl_Position = uVP * vec4(aPos, 1.0); }`;
+  const FS_W = `precision mediump float;
+    uniform float uT, uGlint; uniform vec3 uWA, uWB, uGl; uniform int uMode; uniform vec4 uClip;
+    varying vec2 vW; varying float vA;
+    void main(){
+      if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
+      float w = sin(vW.x * 2.6 + uT * 1.2) * 0.5 + sin(vW.y * 3.4 - uT * 0.9 + vW.x * 0.8) * 0.5 + sin((vW.x - vW.y) * 6.1 + uT * 1.9) * 0.25;
+      vec3 c = mix(uWA, uWB, clamp(0.5 + 0.32 * w, 0.0, 1.0));
+      float g = sin(vW.x * 9.0 + uT * 2.2 + sin(vW.y * 5.0 + uT)) * sin(vW.y * 11.0 - uT * 1.7 + sin(vW.x * 4.0));
+      c += uGl * smoothstep(0.86, 0.99, g) * 0.55 * uGlint;
+      float rip = sin((vW.x + vW.y * 0.35) * 14.0 + w * 3.0 - uT * 2.6);
+      c += uGl * 0.06 * smoothstep(0.9, 1.0, rip) * uGlint;
+      if (uMode == 2) {
+        c = vec3(0.86, 0.88, 0.91);
+        float h = mod(gl_FragCoord.y + floor((w + 1.5) * 2.0) * 3.0, 7.0);
+        if (h < 1.1) c *= 0.78;
+      }
+      gl_FragColor = vec4(c, vA);
+    }`;
+  const VS_S = `attribute vec3 aPos; uniform mat4 uVP; varying vec2 vW; void main(){ vW = aPos.xy; gl_Position = uVP * vec4(aPos, 1.0); }`;
+  const FS_S = `precision mediump float; uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW;
+    void main(){ if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard; gl_FragColor = uCol; }`;
+
+  function prog(vs, fs, attribs) {
+    const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+    attribs.forEach((a, i) => gl.bindAttribLocation(p, i, a));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+  const uni = (p, store, names) => { for (const k of names) store[k] = gl.getUniformLocation(p, k); };
+  function init(cv) {
+    canvas = cv;
+    gl = cv.getContext('webgl', { antialias: true, alpha: false }) || cv.getContext('experimental-webgl');
+    if (!gl) return false;
+    pf = prog(VS_F, FS_F, ['aPos', 'aNor', 'aCol', 'aKind']);
+    pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
+    pw = prog(VS_W, FS_W, ['aPos', 'aA']);
+    ps = prog(VS_S, FS_S, ['aPos']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia']);
+    uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip']);
+    uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip']);
+    uni(ps, US, ['uVP', 'uCol', 'uClip']);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    return true;
+  }
+  function buf(arr, stride) {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+    return { b, n: arr.length / stride };
+  }
+  function mesh(parts) {
+    const d = buildMeshData(parts);
+    return { fill: buf(d.fill, 11), alpha: buf(d.alpha, 11), line: buf(d.line, 7), water: buf(d.water, 4), tris: (d.fill.length + d.alpha.length) / 33 };
+  }
+  /* polygones d'ombre : liste de tableaux de sommets [x,y,z] (convexes) */
+  function shadowMesh(polys) {
+    const arr = [];
+    for (const v of polys) for (let i = 1; i < v.length - 1; i++) arr.push(...v[0], ...v[i], ...v[i + 1]);
+    return buf(arr, 3);
+  }
+  function free(m) { if (!m) return; if (m.b) { gl.deleteBuffer(m.b); return; } for (const k of ['fill', 'alpha', 'line', 'water']) if (m[k]) gl.deleteBuffer(m[k].b); }
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    const w = Math.floor(W * dpr), h = Math.floor(H * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    return { W, H, dpr };
+  }
+  const mat = new Float32Array(16);
+  const setM = (loc, m) => { mat.set(m); gl.uniformMatrix4fv(loc, false, mat); };
+  const attribs = n => { for (let i = 0; i < 4; i++) { if (i < n) gl.enableVertexAttribArray(i); else gl.disableVertexAttribArray(i); } };
+  function drawFill(b) {
+    if (!b.n) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.b);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 44, 12);
+    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 44, 24);
+    gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 44, 40);
+    gl.drawArrays(gl.TRIANGLES, 0, b.n);
+  }
+  function drawLine(b) {
+    if (!b.n) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.b);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+    gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+    gl.drawArrays(gl.TRIANGLES, 0, b.n);
+  }
+  function drawWater(b) {
+    if (!b.n) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b.b);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);
+    gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12);
+    gl.drawArrays(gl.TRIANGLES, 0, b.n);
+  }
+  const IDENT = M4.I(), ONE = [1, 1, 1, 1], NOCLIP = [-1e4, -1e4, 1e4, 1e4];
+  /* statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?}] ; o.T = ambiance */
+  function frame(cam, o, statics, insts, shadow) {
+    const T = o.T, ink = o.mode === 2;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    /* 1. faces opaques */
+    gl.useProgram(pf); attribs(4);
+    setM(U.uVP, cam.vp); gl.uniform3fv(U.uL, T.light); gl.uniform1i(U.uMode, o.mode);
+    gl.uniform3fv(U.uTint, T.tint); gl.uniform1f(U.uSat, T.sat ?? 1); gl.uniform1f(U.uSnow, T.snow || 0);
+    gl.uniform1f(U.uAutumn, T.autumn || 0); gl.uniform1f(U.uNight, T.night || 0); gl.uniform1f(U.uSepia, T.sepia || 0);
+    gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
+    gl.disable(gl.BLEND); gl.depthMask(true);
+    setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);
+    for (const s of statics) drawFill(s.mesh.fill);
+    gl.uniform4fv(U.uClip, o.clip || NOCLIP);
+    for (const it of insts) {
+      if (it.alpha) continue;
+      setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, it.flat ? 1 : 0);
+      drawFill(it.mesh.fill);
+    }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+    gl.enable(gl.BLEND);
+    /* 2. ombres portées (une seule couche, même là où elles se chevauchent) */
+    if (shadow && shadow.n && T.shadow > 0) {
+      gl.useProgram(ps); attribs(1);
+      setM(US.uVP, cam.vp); gl.uniform4fv(US.uCol, [T.shadowCol[0], T.shadowCol[1], T.shadowCol[2], ink ? 0.1 : T.shadow]); gl.uniform4fv(US.uClip, NOCLIP);
+      gl.depthFunc(gl.LESS); gl.depthMask(true);
+      gl.bindBuffer(gl.ARRAY_BUFFER, shadow.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0); gl.drawArrays(gl.TRIANGLES, 0, shadow.n);
+      gl.depthFunc(gl.LEQUAL);
+    }
+    /* 3. eau animée */
+    gl.depthMask(false);
+    gl.useProgram(pw); attribs(2);
+    setM(UW.uVP, cam.vp); gl.uniform1f(UW.uT, o.time); gl.uniform1f(UW.uGlint, T.glint ?? 1); gl.uniform1i(UW.uMode, o.mode);
+    gl.uniform3fv(UW.uWA, T.waterA); gl.uniform3fv(UW.uWB, T.waterB); gl.uniform3fv(UW.uGl, T.glintCol); gl.uniform4fv(UW.uClip, o.clip || NOCLIP);
+    for (const s of statics) if (s.mesh.water) drawWater(s.mesh.water);
+    /* 4. contours */
+    gl.useProgram(pl); attribs(3);
+    setM(UL.uVP, cam.vp); gl.uniform2f(UL.uView, canvas.width, canvas.height);
+    gl.uniform1f(UL.uW, (ink ? 1.25 : 0.8) * dpr);
+    gl.uniform4fv(UL.uCol, ink ? [0.11, 0.13, 0.15, 0.95] : T.lineCol);
+    if (!o.noLines) {
+      setM(UL.uM, IDENT); gl.uniform4fv(UL.uClip, NOCLIP);
+      for (const s of statics) drawLine(s.mesh.line);
+      gl.uniform4fv(UL.uClip, o.clip || NOCLIP);
+      for (const it of insts) { if (it.noLine || it.alpha) continue; setM(UL.uM, it.M); drawLine(it.mesh.line); }
+    }
+    /* 5. faces translucides */
+    gl.useProgram(pf); attribs(4);
+    setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);
+    for (const s of statics) drawFill(s.mesh.alpha);
+    gl.uniform4fv(U.uClip, o.clip || NOCLIP);
+    for (const it of insts) {
+      if (!it.alpha) { if (it.mesh.alpha.n) { setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, 0); drawFill(it.mesh.alpha); } continue; }
+      setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, it.flat ? 1 : 0);
+      drawFill(it.mesh.fill); drawFill(it.mesh.alpha);
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND);
+  }
+  return { init, mesh, shadowMesh, free, resize, frame, get size() { return { W, H, dpr }; } };
+})();
+
+/* Caméra orthographique : mêmes conventions que l'original (+X à droite, +Y vers le haut en vue 2D) */
+export function makeCamera(yaw, pitch, cx, cy, cz, scale, ox, oy, W, H) {
+  const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const right = [cyw, -syw, 0], up = [syw * sp, cyw * sp, cp], eye = [-syw * cp, -cyw * cp, sp];
+  const sx = scale * 2 / W, sy = scale * 2 / H, D = 60;
+  const dr = cx * right[0] + cy * right[1] + cz * right[2];
+  const du = cx * up[0] + cy * up[1] + cz * up[2];
+  const de = cx * eye[0] + cy * eye[1] + cz * eye[2];
+  const vp = [right[0] * sx, up[0] * sy, -eye[0] / D, 0, right[1] * sx, up[1] * sy, -eye[1] / D, 0,
+              right[2] * sx, up[2] * sy, -eye[2] / D, 0, (ox * 2 / W - 1) - dr * sx, (1 - oy * 2 / H) - du * sy, de / D, 1];
+  return {
+    yaw, pitch, cx, cy, cz, scale, ox, oy, right, up, eye, vp,
+    proj(wx, wy, wz) {
+      const dx = wx - cx, dy = wy - cy, dz = wz - cz;
+      return { x: ox + (dx * right[0] + dy * right[1]) * scale, y: oy - (dx * up[0] + dy * up[1] + dz * up[2]) * scale };
+    },
+    unproj(sx2, sy2, zT = 0) {
+      const rx = (sx2 - ox) / scale, uy = -(sy2 - oy) / scale;
+      const t = (uy - (zT - cz) * cp) / Math.max(0.18, sp);
+      return { x: cx + rx * cyw + t * syw, y: cy - rx * syw + t * cyw };
+    }
+  };
+}

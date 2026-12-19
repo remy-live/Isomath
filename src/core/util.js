@@ -1,0 +1,48 @@
+/* Constantes de la carte et petites fonctions (nombres, couleurs, aléatoire). */
+export const GRID = 18, WATER_Z = -0.52, BED_Z = -0.82, BASE_SCALE = 36;
+
+export const TAU = Math.PI * 2;
+
+export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+export const lerp = (a, b, t) => a + (b - a) * t;
+
+export const fmtFr = (v, d = 1) => Number(v).toFixed(d).replace('.', ',').replace(/^-0(,0*)?$/, '0$1').replace('-', '−');
+
+export const fmtCoord = v => (Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : Number(v).toFixed(1).replace('.', ',')).replace('-', '−');
+
+export function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+export const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+
+export const _rgbCache = new Map();
+
+export function hexToRgb(hex) {
+  if (!hex || typeof hex !== 'string') return [200, 200, 200];
+  let c = _rgbCache.get(hex);
+  if (c) return c;
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = h.split('').map(ch => ch + ch).join('');
+  const n = parseInt(h, 16);
+  c = Number.isNaN(n) ? [200, 200, 200] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  _rgbCache.set(hex, c);
+  return c;
+}
+
+export function rgbToHex(r, g, b) {
+  const f = x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, '0');
+  return '#' + f(r) + f(g) + f(b);
+}
+
+export function adjustHex(hex, mul) { const [r, g, b] = hexToRgb(hex); return rgbToHex(r * mul, g * mul, b * mul); }
+
+export function mixHex(a, b, t) { const A = hexToRgb(a), B = hexToRgb(b); return rgbToHex(lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)); }
+
+export const tintOf = (hex, a = 1) => { const c = hexToRgb(hex); return [c[0] / 255, c[1] / 255, c[2] / 255, a]; };

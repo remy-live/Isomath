@@ -1,0 +1,199 @@
+/* État du monde et simulation : détective, passants, véhicules, bateaux, fumées. */
+import { angDiff, mulberry32, TAU } from '../core/util.js';
+import { PERSON_K, randomLook } from './characters.js';
+import { NAV } from './nav.js';
+import { boatSpec, vehicleSpec } from '../render/actors.js';
+import { colDist, colPush } from '../world/kit.js';
+import { pathAt } from '../world/paths.js';
+
+export const W = { C: null, id: '', mesh: null, player: null, walkers: [], npcs: [], vehicles: [], boats: [], anim: [], smoke: [], time: 0, pets: [] };
+
+export function tryMove(p, nx, ny, r) {
+  const C = W.C;
+  for (let it = 0; it < 3; it++) for (const k of C.col) { const d = colPush(k, nx, ny, r); if (d) { nx += d[0]; ny += d[1]; } }
+  for (const v of W.vehicles) { const d = colPush(vehicleBox(v), nx, ny, r); if (d) { nx += d[0]; ny += d[1]; } }
+  for (const o of W.walkers) { const dx = nx - o.x, dy = ny - o.y, d = Math.hypot(dx, dy), m = 0.075 + r; if (d < m && d > 1e-4) { nx += dx / d * (m - d); ny += dy / d * (m - d); } }
+  for (const o of W.pets) { const dx = nx - o.x, dy = ny - o.y, d = Math.hypot(dx, dy), m = 0.06 + r; if (d < m && d > 1e-4) { nx += dx / d * (m - d); ny += dy / d * (m - d); } }
+  for (const n of W.npcs) { if (n.hidden) continue; const dx = nx - n.x, dy = ny - n.y, d = Math.hypot(dx, dy), m = (n.cat ? 0.1 : 0.075) + r; if (d < m && d > 1e-4) { nx += dx / d * (m - d); ny += dy / d * (m - d); } }
+  const bad = (x, y) => C.blocked(x, y) || !C.inside(x, y) || C.col.some(k => colDist(k, x, y) < r - 0.02);
+  if (bad(nx, ny)) { if (!bad(nx, p.y)) ny = p.y; else if (!bad(p.x, ny)) nx = p.x; else return false; }
+  p.x = nx; p.y = ny; return true;
+}
+
+/* Emprise au sol d'un véhicule (rectangle orienté, même format que les obstacles fixes) */
+export function vehicleBox(v) { return { cx: v.x, cy: v.y, hw: v.spec.half, hd: v.spec.two ? 0.1 : 0.21, c: Math.cos(v.yaw), s: Math.sin(v.yaw) }; }
+
+/* Personne posée sur le chemin d'un véhicule : on la repousse hors de la carrosserie */
+export function pushOutOfVehicles(p, r, check) {
+  for (const v of W.vehicles) {
+    const d = colPush(vehicleBox(v), p.x, p.y, r);
+    if (d && check(p.x + d[0], p.y + d[1])) { p.x += d[0]; p.y += d[1]; }
+  }
+}
+
+/* Un passant peut-il se tenir en (x, y) ? Case praticable et hors de l'eau. */
+export function walkable(x, y) { return NAV.free(x, y) && !W.C.blocked(x, y); }
+
+/* Un passant cède-t-il le passage ? Oui s'il va s'engager sur la chaussée (ou y est déjà)
+   alors qu'un véhicule en mouvement arrive. Il n'attend pas plus de 4 s d'affilée (pas d'impasse). */
+export function walkerMustYield(w) {
+  const C = W.C, tg = w.path[w.pi];
+  if (!tg || (w.held || 0) >= 4) return false;
+  const dx = tg[0] - w.x, dy = tg[1] - w.y, d = Math.hypot(dx, dy) || 1, ax = w.x + dx / d * 0.24, ay = w.y + dy / d * 0.24;
+  if (!(w.onRoad || C.roadAt(ax, ay) > 0)) return false;
+  for (const v of W.vehicles) {
+    if (v.cur < 0.15) continue;
+    const fx = Math.cos(v.yaw), fy = Math.sin(v.yaw), rx = ax - v.x, ry = ay - v.y, al = rx * fx + ry * fy, la = Math.abs(-rx * fy + ry * fx), H = v.spec.half;
+    /* au bord du trottoir : on laisse passer ; déjà engagé : on ne marche pas dans un véhicule */
+    if (w.onRoad ? (la < 0.36 && al > -H - 0.12 && al < H + 0.12 + v.cur * 0.45) : (la < 0.62 && al > -H - 0.15 && al < H + 0.5 + v.cur * 1.3)) return true;
+  }
+  return false;
+}
+
+export function stepPerson(p, dt, dx, dy, speed) {   /* (dx, dy) : direction normalisée */
+  const ox = p.x, oy = p.y;
+  if (p.kind === 'player') tryMove(p, p.x + dx * speed * dt, p.y + dy * speed * dt, 0.085);
+  else { const nx = p.x + dx * speed * dt, ny = p.y + dy * speed * dt; if (walkable(nx, ny)) { p.x = nx; p.y = ny; } }   /* un passant ne quitte jamais la zone praticable */
+  const moved = Math.hypot(p.x - ox, p.y - oy);
+  p.yaw += angDiff(Math.atan2(dy, dx), p.yaw) * Math.min(1, dt * 11);
+  p.phase += moved * 18.5 / ((p.sc || 1) * PERSON_K);
+  return moved;
+}
+
+export function followPath(p, dt, speed) {
+  if (!p.path) return 0;
+  let tgt = p.path[p.pi];
+  while (tgt && Math.hypot(tgt[0] - p.x, tgt[1] - p.y) < 0.07) { p.pi++; tgt = p.path[p.pi]; }
+  if (!tgt) { p.path = null; return 0; }
+  const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy);
+  return stepPerson(p, dt, dx / d, dy / d, Math.min(speed, d / dt));
+}
+
+export function spawnActors(C) {
+  const rnd = mulberry32(C.id.length * 97 + 5);
+  W.walkers = []; W.vehicles = []; W.boats = []; W.npcs = []; W.pets = [];
+  const nW = C.nWalkers ?? 12;
+  for (let i = 0; i < nW && C.wander.length; i++) {
+    const sp = C.wander[Math.floor(rnd() * C.wander.length)], k = randomLook(i, rnd);
+    const w = { kind: 'walker', idx: i, x: sp.x, y: sp.y, z: C.zAt(sp.x, sp.y), yaw: rnd() * TAU, look: k.look, sc: k.sc * 1.15, role: k.role, seed: i * 1.7, phase: rnd() * 6, mv: 0, wait: rnd() * 2,
+      speed: (k.role === 'jogger' ? 0.95 : k.role === 'kid' ? 0.5 : 0.4) + rnd() * 0.1, run: k.role === 'jogger', path: null, pi: 0 };
+    if (i % 3 === 1) w.quiz = true;
+    if (k.pet) { w.pet = { ...k.pet, x: w.x, y: w.y, z: w.z, yaw: w.yaw, phase: 0, mv: 0, seed: i, sc: 0.9 }; W.pets.push(w.pet); }
+    W.walkers.push(w);
+  }
+  for (const n of C.npcs) {
+    const p = { kind: 'npc', ...n, z: C.zAt(n.x, n.y), yaw0: n.yaw || 0, yaw: n.yaw || 0, sc: (n.sc || 1) * (n.cat ? 1 : 1.15), seed: n.x * 3 + n.y, phase: 0, mv: 0 };
+    if (n.pet) { const a = p.yaw + 1.2; p.petObj = { ...n.pet, x: n.x + Math.cos(a) * 0.2, y: n.y + Math.sin(a) * 0.2, z: p.z, yaw: p.yaw, phase: 0, mv: 0, seed: 2, sit: true }; W.pets.push(p.petObj); }
+    W.npcs.push(p);
+  }
+  C.traffic.forEach((t, i) => W.vehicles.push({ idx: i, type: t.type, path: t.path, s: t.s, vmax: t.v, cur: t.v, col: t.col, wAng: 0, braking: false, stall: 0, spec: vehicleSpec(t.type, t.col), x: 0, y: 0, z: 0, yaw: 0 }));
+  C.boats.forEach((b, i) => W.boats.push({ ...b, spec: boatSpec(b.type), seed: i * 2.1 }));
+  W.vehicles.forEach(placeVehicle);
+}
+
+export function placeVehicle(v) {
+  const q = pathAt(v.path, v.s), off = 0.22 * W.C.lane * (v.spec.two ? 1.25 : 1);
+  v.x = q.x + q.ty * off; v.y = q.y - q.tx * off; v.yaw = Math.atan2(q.ty, q.tx);
+}
+
+export function updateSim(dt, input) {
+  const C = W.C, P = W.player; W.time += dt;
+  /* --- détective --- */
+  let moved = 0;
+  if (!W.frozen) {
+    if (input.mag > 0.05) { P.path = null; P.run = input.run; moved = stepPerson(P, dt, input.dx, input.dy, (input.run ? 2.8 : 1.6) * Math.min(1, input.mag)); }
+    else if (P.path) { let rem = 0; for (let i = P.pi; i < P.path.length; i++) { const a = i === P.pi ? [P.x, P.y] : P.path[i - 1]; rem += Math.hypot(P.path[i][0] - a[0], P.path[i][1] - a[1]); }
+      P.run = rem > 3.2; moved = followPath(P, dt, P.run ? 2.8 : 1.6); if (!P.path && P.onArrive) { const f = P.onArrive; P.onArrive = null; f(); } }
+  }
+  P.mv += ((moved > 1e-4 ? 1 : 0) - P.mv) * Math.min(1, dt * 12);
+  P.z += (C.zAt(P.x, P.y) - P.z) * Math.min(1, dt * 18);
+  P.onRoad = C.roadAt(P.x, P.y) > 0;
+  /* --- passants --- */
+  for (const w of W.walkers) {
+    let mv = 0;
+    if (w.talking) {
+      w.yaw += angDiff(Math.atan2(P.y - w.y, P.x - w.x), w.yaw) * Math.min(1, dt * 6); w.mv += (0 - w.mv) * Math.min(1, dt * 10);
+      continue;
+    }
+    if (w.path) {
+      w.waiting = walkerMustYield(w);
+      w.held = w.waiting ? (w.held || 0) + dt : Math.max(0, (w.held || 0) - dt * 0.5);
+      if (!w.waiting) mv = followPath(w, dt, w.speed);
+    }
+    else if ((w.wait -= dt) <= 0) {
+      const tg = C.wander[Math.floor(Math.random() * C.wander.length)];
+      if (tg && Math.hypot(tg.x - w.x, tg.y - w.y) > 1.2) { w.path = NAV.path(w.x, w.y, tg.x + (Math.random() - 0.5) * 0.1, tg.y + (Math.random() - 0.5) * 0.1); w.pi = 0; }
+      w.wait = 1.5 + Math.random() * 4;
+    }
+    /* on ne se traverse pas : écartement doux entre personnes */
+    for (const o of [P, ...W.walkers, ...W.npcs]) {
+      if (o === w || o.hidden) continue;
+      const dx = w.x - o.x, dy = w.y - o.y, d = Math.hypot(dx, dy), m = o === P ? 0.17 : 0.15;
+      if (d < m && d > 1e-4) { const k = (m - d) * (o === P ? 1 : 0.5), nx = w.x + dx / d * k, ny = w.y + dy / d * k; if (walkable(nx, ny)) { w.x = nx; w.y = ny; } }
+    }
+    /* bloqué (par le détective ou un autre passant) : on change d'itinéraire */
+    if (w.path) {
+      w.chkT = (w.chkT || 0) + dt;
+      if (w.chkT > 1.4) { if (Math.hypot(w.x - (w.chkX ?? 1e9), w.y - (w.chkY ?? 1e9)) < 0.08 && !w.waiting) { w.path = null; w.wait = 0.3; } w.chkT = 0; w.chkX = w.x; w.chkY = w.y; }
+    }
+    w.mv += ((mv > 1e-5 ? 1 : 0) - w.mv) * Math.min(1, dt * 10);
+    w.z = C.zAt(w.x, w.y); w.onRoad = C.roadAt(w.x, w.y) > 0;
+    if (w.pet) {
+      const d = w.pet, tx = w.x + Math.cos(w.yaw) * 0.16 + Math.cos(w.yaw - 1.57) * 0.08, ty = w.y + Math.sin(w.yaw) * 0.16 + Math.sin(w.yaw - 1.57) * 0.08;
+      const dx = tx - d.x, dy = ty - d.y, dd = Math.hypot(dx, dy), st = Math.min(dd, dt * (w.speed * 1.3 + dd * 2));
+      if (dd > 0.02) { d.x += dx / dd * st; d.y += dy / dd * st; d.yaw += angDiff(Math.atan2(dy, dx), d.yaw) * Math.min(1, dt * 10); d.phase += st * 40; }
+      d.mv += ((dd > 0.03 ? 1 : 0) - d.mv) * Math.min(1, dt * 10); d.z = C.zAt(d.x, d.y);
+    }
+  }
+  /* --- témoins : se tournent vers le détective --- */
+  for (const n of W.npcs) {
+    const d = Math.hypot(P.x - n.x, P.y - n.y);
+    const want = d < 1.6 ? Math.atan2(P.y - n.y, P.x - n.x) : n.yaw0;
+    n.yaw += angDiff(want, n.yaw) * Math.min(1, dt * 5);
+    n.anim = n.talking ? 'talk' : (n.alert && d < 3 && d > 0.9 ? 'wave' : '');
+  }
+  /* --- véhicules : priorité aux piétons, distance de sécurité, pas de blocage --- */
+  const peds = [P, ...W.walkers];
+  for (const v of W.vehicles) {
+    const fx = Math.cos(v.yaw), fy = Math.sin(v.yaw), H = v.spec.half;
+    let stop = false, cross = false;
+    for (const p of peds) {
+      if (!p.onRoad) continue;
+      const rx = p.x - v.x, ry = p.y - v.y, al = rx * fx + ry * fy, la = Math.abs(-rx * fy + ry * fx);
+      /* le détective est vu tout autour de la carrosserie ; un passant seulement devant (il n'entre jamais dans un véhicule) */
+      const from = p === P ? -H - 0.15 : H * 0.5;
+      const side = (v.spec.two ? 0.1 : 0.21) + (p === P ? 0.21 : 0.12);   /* demi-largeur du véhicule + marge */
+      if (al > from && al < H + 0.95 && la < side) { stop = true; break; }
+    }
+    if (!stop) for (const da of [0.5, 1.0]) {      // virages : on regarde aussi le long de la trajectoire
+      const q = pathAt(v.path, v.s + H + da * 0.6), off = 0.22 * C.lane, qx = q.x + q.ty * off, qy = q.y - q.tx * off;
+      for (const p of peds) if (p.onRoad && Math.hypot(p.x - qx, p.y - qy) < 0.3) { stop = true; break; }
+      if (stop) break;
+    }
+    if (!stop) for (const o of W.vehicles) {
+      if (o === v) continue;
+      const rx = o.x - v.x, ry = o.y - v.y, al = rx * fx + ry * fy, ls = -rx * fy + ry * fx, la = Math.abs(ls), h = Math.cos(o.yaw - v.yaw);
+      if (h > 0.6) { if (al > 0 && al < H + o.spec.half + 0.55 && la < 0.3) { stop = true; break; } }
+      else if (h > -0.6 && al > 0 && al < H + 1.7 && la < 1.9) {
+        /* croisement : le plus proche du point de conflit passe en premier */
+        const toward = ls * (-Math.cos(o.yaw) * fy + Math.sin(o.yaw) * fx) < 0;
+        const blocking = la < o.spec.half + 0.3 && al < H + 0.55;
+        const yieldTo = toward ? (la < al - 0.02 || (Math.abs(la - al) <= 0.02 && o.idx < v.idx)) : blocking;
+        if ((yieldTo || blocking) && v.stall < 4) { stop = true; cross = true; break; }
+      }
+    }
+    v.braking = stop;
+    v.stall = (stop && cross) ? v.stall + dt : Math.max(0, v.stall - dt * 2);
+    v.cur += ((stop ? 0 : v.vmax) - v.cur) * Math.min(1, dt * (stop ? 9 : 2.5));
+    const step = v.cur * dt; v.s += step; v.wAng += step / v.spec.rW;
+    if (v.s > v.path.len) v.s -= v.path.len;
+    placeVehicle(v);
+  }
+  const free = (x, y) => !C.blocked(x, y) && C.inside(x, y) && !C.col.some(k => colDist(k, x, y) < 0.06);
+  pushOutOfVehicles(P, 0.085, free);
+  for (const w of W.walkers) pushOutOfVehicles(w, 0.07, walkable);
+  for (const b of W.boats) { b.s += b.v * dt; if (b.s > b.path.len) b.s -= b.path.len; }
+  /* fumées */
+  if (C.chimneys.length && Math.random() < dt * 3.5) { const ch = C.chimneys[Math.floor(Math.random() * C.chimneys.length)]; W.smoke.push({ x: ch.x, y: ch.y, z: ch.z, r: 0.05, a: 0.5 }); }
+  for (let i = W.smoke.length - 1; i >= 0; i--) { const s = W.smoke[i]; s.z += dt * 0.34; s.x += dt * 0.14; s.r += dt * 0.09; s.a -= dt * 0.22; if (s.a <= 0.01) W.smoke.splice(i, 1); }
+}

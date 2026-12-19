@@ -1,0 +1,70 @@
+/* Chargement d'une ville : géométrie, ombres, témoins, acteurs, caméra. */
+import { CITY_DEFS, QUESTS } from '../cities/index.js';
+import { GRID } from '../core/util.js';
+import { LOOKS, OUTFITS } from './characters.js';
+import { toWorld } from './coords.js';
+import { NAV } from './nav.js';
+import { poiText } from './places.js';
+import { isDone, prog, SAVE, saveGame } from './save.js';
+import { S } from './state.js';
+import { THEMES } from './themes.js';
+import { spawnActors, W } from './world.js';
+import { GLR } from '../render/gl.js';
+import { buildShadows } from '../render/shadows.js';
+import { openDlg } from '../ui/dialog.js';
+import { renderCityBtns, syncToggles, updateCard } from '../ui/hud.js';
+import { toast } from '../ui/toast.js';
+
+export function buildHelpers(C) {
+  const gl = [], ax = [], { ox, oy } = C.math;
+  const seg = (x0, y0, x1, y1, w) => {
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; if (!C.inside(mx, my)) return;
+    const zz = C.zAt(mx, my); if (zz < -0.2) return;
+    const z = Math.min(zz, 0) + 0.011, h = w / 2, vert = x0 === x1;
+    gl.push({ verts: vert ? [[x0 - h, y0, z], [x0 + h, y0, z], [x0 + h, y1, z], [x0 - h, y1, z]] : [[x0, y0 - h, z], [x1, y0 - h, z], [x1, y0 + h, z], [x0, y0 + h, z]], color: '#0f172a', alpha: 0.15, noEdge: true, n: [0, 0, 1] });
+  };
+  for (let i = 0; i <= GRID; i++) for (let s = 0; s < GRID; s += 0.5) {
+    seg(i, s, i, s + 0.5, (i - ox) % 3 === 0 ? 0.034 : 0.018); seg(s, i, s + 0.5, i, (i - oy) % 3 === 0 ? 0.034 : 0.018);
+  }
+  const z = 0.03, L = GRID + 0.75;
+  ax.push({ verts: [[0, oy - 0.04, z], [L, oy - 0.04, z], [L, oy + 0.04, z], [0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
+    { verts: [[L, oy - 0.16, z], [L + 0.34, oy, z], [L, oy + 0.16, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
+    { verts: [[ox - 0.04, 0, z], [ox + 0.04, 0, z], [ox + 0.04, L, z], [ox - 0.04, L, z]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] },
+    { verts: [[ox - 0.16, L, z], [ox + 0.16, L, z], [ox, L + 0.34, z]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] });
+  return { grid: GLR.mesh([{ faces: gl }]), axes: GLR.mesh([{ faces: ax }]) };
+}
+
+export function loadCity(id, opts = {}) {
+  if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); GLR.free(W.axesMesh); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
+  const def = CITY_DEFS[id], C = def.build();
+  W.C = C; W.id = id; W.smoke = [];
+  NAV.build(C);
+  const q = QUESTS[id], p = prog(id);
+  q.steps.forEach((st, i) => {
+    if (!st.who) return;
+    const t = toWorld(st.at); let x = t[0] + st.who.off[0], y = t[1] + st.who.off[1];
+    if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) [x, y] = NAV.pos(c); }
+    const who = st.who;
+    C.npcs.push({ id: who.id, name: who.name, look: who.look ? LOOKS[who.look] : null, cat: !!who.cat, kind: who.kind, col: who.col, col2: who.col2, mask: who.mask, sit: who.sit,
+      sc: who.sc || 1, x, y, yaw: Math.atan2(t[1] - y, t[0] - x), step: i, hidden: !!who.cat && p.step <= i });
+  });
+  C.wander = C.wander.filter(w => NAV.free(w.x, w.y));
+  W.mesh = GLR.mesh([{ faces: C.ground }, ...C.parts]);
+  W.shadow = GLR.shadowMesh(buildShadows(C, THEMES[S.theme].sun)); W.shadowSun = THEMES[S.theme].sun;
+  C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: poiText(p.name) }));
+  const h = buildHelpers(C); W.gridMesh = h.grid; W.axesMesh = h.axes;
+  W.anim = C.anim.map(a => ({ mesh: GLR.mesh(a.parts), fn: a.fn }));
+  spawnActors(C);
+  let sx = C.spawn.x, sy = C.spawn.y;
+  if (!NAV.free(sx, sy)) { const c = NAV.nearest(NAV.cell(sx, sy)); if (c >= 0) [sx, sy] = NAV.pos(c); }
+  W.player = { kind: 'player', x: sx, y: sy, z: C.zAt(sx, sy), yaw: C.spawn.yaw || 0, look: OUTFITS[S.outfit].look, sc: 1.12, seed: 1, phase: 0, mv: 0, path: null, pi: 0 };
+  S.tYaw = def.yaw; S.tPitch = def.pitch; S.is2D = false; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = 3.0;
+  S.cx = S.tCx = sx; S.cy = S.tCy = sy; S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
+  if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
+  syncToggles(); renderCityBtns(); updateCard();
+  SAVE.last = id; saveGame();
+  if (!opts.quiet) {
+    if (!p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
+    else toast(def.label);
+  }
+}
