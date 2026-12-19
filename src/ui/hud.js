@@ -104,12 +104,7 @@ export function renderBook() {
   body.innerHTML = html;
   $('pupilName').addEventListener('input', ev => { e.name = ev.target.value; saveGame(); });
   $('btnCopyRes').addEventListener('click', () => copyText(resultsCsv()));
-  $('btnDlRes').addEventListener('click', () => {
-    const blob = new Blob(['\ufeff' + resultsCsv()], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `isomacro-${(e.name || 'resultats').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ +/g, '-') || 'resultats'}.csv`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    toast('Si le téléchargement ne démarre pas, utilise « Copier » et colle dans un tableur.');
-  });
+  $('btnDlRes').addEventListener('click', () => saveCsv(`isomacro-${(e.name || 'resultats').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ +/g, '-') || 'resultats'}.csv`, '\ufeff' + resultsCsv()));
   $('btnResetAll').addEventListener('click', () => { resetSave(); setMode('story'); $('bookModal').classList.remove('show'); loadCity('grid'); });
 }
 
@@ -122,4 +117,12 @@ export function copyText(txt) {
     ta.remove(); if (ok) done(); else toast('Copie impossible ici : utilise « Fichier CSV ».', 'warn');
   };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+}
+
+/* Téléchargement d'un fichier : par la plateforme quand le jeu est affiché comme artefact Claude, sinon par un lien classique (AtoutMath, fichier ouvert seul) */
+export async function saveCsv(filename, data) {
+  const api = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+  if (api) { try { await api.save({ filename, data }); } catch (err) { toast('Téléchargement annulé. « Copier » fonctionne aussi.', 'warn'); } return; }
+  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
