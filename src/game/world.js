@@ -50,12 +50,13 @@ export function walkerMustYield(w) {
   return false;
 }
 
-export function stepPerson(p, dt, dx, dy, speed) {   /* (dx, dy) : direction normalisée */
+/* (dx, dy) : direction normalisée ; faceYaw : orientation imposée (marche à reculons), sinon il regarde où il va */
+export function stepPerson(p, dt, dx, dy, speed, faceYaw = null) {
   const ox = p.x, oy = p.y;
   if (p.kind === 'player') tryMove(p, p.x + dx * speed * dt, p.y + dy * speed * dt, 0.085);
   else { const nx = p.x + dx * speed * dt, ny = p.y + dy * speed * dt; if (walkable(nx, ny)) { p.x = nx; p.y = ny; } }   /* un passant ne quitte jamais la zone praticable */
   const moved = Math.hypot(p.x - ox, p.y - oy);
-  p.yaw += angDiff(Math.atan2(dy, dx), p.yaw) * Math.min(1, dt * 11);
+  p.yaw += angDiff(faceYaw ?? Math.atan2(dy, dx), p.yaw) * Math.min(1, dt * 11);
   p.phase += moved * 18.5 / ((p.sc || 1) * PERSON_K);
   return moved;
 }
@@ -101,7 +102,7 @@ export function updateSim(dt, input) {
   /* --- détective --- */
   let moved = 0;
   if (!W.frozen) {
-    if (input.mag > 0.05) { P.path = null; P.run = input.run; moved = stepPerson(P, dt, input.dx, input.dy, (input.run ? 2.8 : 1.6) * Math.min(1, input.mag)); }
+    if (input.mag > 0.05) { P.path = null; P.run = input.run; moved = stepPerson(P, dt, input.dx, input.dy, (input.run ? 2.8 : 1.6) * Math.min(1, input.mag), input.keepYaw ?? null); }
     else if (P.path) { let rem = 0; for (let i = P.pi; i < P.path.length; i++) { const a = i === P.pi ? [P.x, P.y] : P.path[i - 1]; rem += Math.hypot(P.path[i][0] - a[0], P.path[i][1] - a[1]); }
       P.run = rem > 3.2; moved = followPath(P, dt, P.run ? 2.8 : 1.6); if (!P.path && P.onArrive) { const f = P.onArrive; P.onArrive = null; f(); } }
   }

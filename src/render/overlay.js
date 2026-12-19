@@ -16,6 +16,7 @@ export function resizeOverlay(vis) {
 }
 
 export function pill(c, text, x, y, o = {}) {
+  if (x < -1e4) return;   /* point derrière la caméra */
   c.font = o.font || '700 10.8px ' + 'sans-serif';
   const tw = c.measureText(text).width + 12, h = o.h || 18;
   c.fillStyle = o.bg || 'rgba(255,255,255,0.92)'; c.strokeStyle = o.stroke || 'rgba(15,23,42,0.18)'; c.lineWidth = 1;
@@ -23,7 +24,16 @@ export function pill(c, text, x, y, o = {}) {
   c.fillStyle = o.fg || '#0f172a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y + 0.5);
 }
 
+/* Trace une ligne brisée de points 3D (segments coupés proprement s'ils passent derrière la caméra) */
+function polyline(c, cam, pts, closed) {
+  const n = pts.length, m = closed ? n : n - 1;
+  c.beginPath();
+  for (let i = 0; i < m; i++) { const sg = cam.projSeg(pts[i], pts[(i + 1) % n]); if (!sg) continue; c.moveTo(sg[0].x, sg[0].y); c.lineTo(sg[1].x, sg[1].y); }
+}
+
 export function drawOverlay(cam, vis, dt) {
+  /* en vue derrière le détective, seuls les noms proches sont affichés */
+  const tooFar = o => cam.persp && Math.hypot(o.x - W.player.x, o.y - W.player.y) > 8;
   const c = octx, C = W.C, P = W.player, t = W.time;
   c.setTransform(vis.dpr, 0, 0, vis.dpr, 0, 0); c.clearRect(0, 0, vis.W, vis.H);
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
@@ -80,20 +90,23 @@ export function drawOverlay(cam, vis, dt) {
     for (const pm of S.proof.prims) {
       const kind = pm[0];
       if (kind === 'seg' || kind === 'vec' || kind === 'axis') {
-        const a = toWorld(pm[1]), b = toWorld(pm[2]), A = pr(a[0], a[1], gz(a[0], a[1]) + 0.05), B = pr(b[0], b[1], gz(b[0], b[1]) + 0.05);
-        const ex = A.x + (B.x - A.x) * k, ey = A.y + (B.y - A.y) * k;
+        const a = toWorld(pm[1]), b = toWorld(pm[2]), A3 = [a[0], a[1], gz(a[0], a[1]) + 0.05], B3 = [b[0], b[1], gz(b[0], b[1]) + 0.05];
+        const sg = cam.projSeg(A3, A3.map((v, i) => v + (B3[i] - v) * k)); if (!sg) continue;
+        const [A, E] = sg, B = E;
         c.strokeStyle = kind === 'axis' ? '#0f766e' : (pm[3] ? '#f59e0b' : '#15803d'); c.lineWidth = kind === 'axis' ? 2.4 : (pm[3] ? 2.2 : 3.4);
         c.setLineDash(kind === 'axis' ? [9, 6] : (pm[3] ? [5, 4] : []));
-        c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+        c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(E.x, E.y); c.stroke(); c.setLineDash([]);
         if (kind === 'vec' && k > 0.95) { const an = Math.atan2(B.y - A.y, B.x - A.x); c.fillStyle = '#15803d'; c.beginPath(); c.moveTo(B.x, B.y); c.lineTo(B.x - 12 * Math.cos(an - 0.4), B.y - 12 * Math.sin(an - 0.4)); c.lineTo(B.x - 12 * Math.cos(an + 0.4), B.y - 12 * Math.sin(an + 0.4)); c.closePath(); c.fill(); }
       } else if (kind === 'circ' || kind === 'arc') {
         const ce = toWorld(pm[1]), r = pm[2], a0 = kind === 'arc' ? pm[3] * Math.PI / 180 : 0, a1 = kind === 'arc' ? pm[4] * Math.PI / 180 : TAU, n = 64;
         c.strokeStyle = kind === 'arc' ? '#15803d' : '#6d28d9'; c.lineWidth = kind === 'arc' ? 3.4 : 2.2; c.setLineDash(kind === 'arc' ? [] : [6, 5]); c.beginPath();
-        for (let i = 0; i <= n * k; i++) { const an = a0 + (a1 - a0) * i / n, q = pr(ce[0] + Math.cos(an) * r, ce[1] + Math.sin(an) * r, 0.05); if (!i) c.moveTo(q.x, q.y); else c.lineTo(q.x, q.y); }
-        c.stroke(); c.setLineDash([]);
+        const pts = []; for (let i = 0; i <= n * k; i++) { const an = a0 + (a1 - a0) * i / n; pts.push([ce[0] + Math.cos(an) * r, ce[1] + Math.sin(an) * r, 0.05]); }
+        polyline(c, cam, pts, false); c.stroke(); c.setLineDash([]);
       } else if (kind === 'poly') {
-        c.strokeStyle = '#15803d'; c.lineWidth = 3; c.fillStyle = 'rgba(21,128,61,0.12)'; c.beginPath();
-        pm[1].forEach((m, i) => { const w = toWorld(m), q = pr(w[0], w[1], 0.05); if (!i) c.moveTo(q.x, q.y); else c.lineTo(q.x, q.y); }); c.closePath(); c.globalAlpha = k; c.fill(); c.stroke(); c.globalAlpha = 1;
+        c.strokeStyle = '#15803d'; c.lineWidth = 3; c.fillStyle = 'rgba(21,128,61,0.12)'; c.globalAlpha = k;
+        const pts = pm[1].map(m => { const w = toWorld(m); return [w[0], w[1], 0.05]; }), qs = pts.map(p => pr(p[0], p[1], p[2]));
+        if (!qs.some(q => q.behind)) { c.beginPath(); qs.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.closePath(); c.fill(); }
+        polyline(c, cam, pts, true); c.stroke(); c.globalAlpha = 1;
       }
     }
     for (const pm of S.proof.prims) if (pm[0] === 'pt') {
@@ -109,9 +122,9 @@ export function drawOverlay(cam, vis, dt) {
   if (S.ruler && S.rulerA) {
     const B = S.rulerB || S.hover;
     if (B) {
-      const A = S.rulerA, pA = pr(A.x, A.y, 0.06), pB = pr(B.x, B.y, 0.06), pC = pr(B.x, A.y, 0.06);
-      c.strokeStyle = '#f59e0b'; c.lineWidth = 2.2; c.setLineDash([5, 4]); c.beginPath(); c.moveTo(pA.x, pA.y); c.lineTo(pC.x, pC.y); c.lineTo(pB.x, pB.y); c.stroke(); c.setLineDash([]);
-      c.strokeStyle = '#1f6feb'; c.lineWidth = 3; c.beginPath(); c.moveTo(pA.x, pA.y); c.lineTo(pB.x, pB.y); c.stroke();
+      const A = S.rulerA, pA = pr(A.x, A.y, 0.06), pB = pr(B.x, B.y, 0.06), A3 = [A.x, A.y, 0.06], B3 = [B.x, B.y, 0.06], C3 = [B.x, A.y, 0.06];
+      c.strokeStyle = '#f59e0b'; c.lineWidth = 2.2; c.setLineDash([5, 4]); polyline(c, cam, [A3, C3, B3], false); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = '#1f6feb'; c.lineWidth = 3; polyline(c, cam, [A3, B3], false); c.stroke();
       for (const q of [pA, pB]) { c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(q.x, q.y, 5, 0, TAU); c.fill(); }
       const dx = Math.abs(B.x - A.x), dy = Math.abs(B.y - A.y), d = Math.hypot(dx, dy) * 100;
       pill(c, `${fmtFr(d, d % 1 < 0.05 ? 0 : 1)} m`, (pA.x + pB.x) / 2, (pA.y + pB.y) / 2 - 12, { bg: '#1f6feb', fg: '#fff', noStroke: true });
@@ -121,11 +134,13 @@ export function drawOverlay(cam, vis, dt) {
   /* noms des lieux */
   if (S.showLabels) {
     for (const lm of C.pois) {
+      if (tooFar(lm)) continue;
       const q = pr(lm.x, lm.y, lm.z + 0.3); if (q.x < -60 || q.y < -20 || q.x > vis.W + 60 || q.y > vis.H + 20) continue;
       pill(c, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y);
     }
     for (const lb of C.labels) {
-      if (lb.axis ? false : S.zoom < 1.25) continue;
+      if (lb.axis ? false : (!cam.persp && S.zoom < 1.25)) continue;
+      if (tooFar(lb)) continue;
       const q = pr(lb.x, lb.y, lb.z + 0.2); pill(c, lb.name, q.x, q.y, { bg: lb.axis ? 'rgba(15,118,110,0.92)' : 'rgba(255,255,255,0.78)', fg: lb.axis ? '#fff' : '#334155', font: '700 10px sans-serif', h: 16, noStroke: true });
     }
   }

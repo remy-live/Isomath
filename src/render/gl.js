@@ -1,6 +1,6 @@
 /* Moteur WebGL : maillages, passes de rendu (opaque, ombres, eau, contours, translucide) et caméra orthographique. */
 import { earclip, M4 } from '../core/math3d.js';
-import { hexToRgb } from '../core/util.js';
+import { clamp, hexToRgb } from '../core/util.js';
 import { faceCenter, faceNormal } from '../geom/primitives.js';
 
 export function flattenParts(parts, out = []) {
@@ -62,8 +62,8 @@ export function buildMeshData(parts) {
 }
 
 export const GLR = (() => {
-  let gl = null, pf = null, pl = null, pw = null, ps = null, canvas = null, W = 1, H = 1, dpr = 1;
-  const U = {}, UL = {}, UW = {}, US = {};
+  let gl = null, pf = null, pl = null, pw = null, ps = null, pk = null, skyBuf = null, canvas = null, W = 1, H = 1, dpr = 1;
+  const U = {}, UL = {}, UW = {}, US = {}, UK = {};
   const VS_F = `attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol; attribute float aKind;
     uniform mat4 uVP, uM; uniform vec4 uInst;
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK;
@@ -102,16 +102,19 @@ export const GLR = (() => {
       }
       gl_FragColor = vec4(c, vC.a);
     }`;
+  /* Contours épaissis à l'écran ; fonctionne en projection orthographique et en perspective */
   const VS_L = `attribute vec3 aPos; attribute vec3 aOther; attribute float aSide;
     uniform mat4 uVP, uM; uniform vec2 uView; uniform float uW;
     varying vec2 vW;
     void main(){
       vec4 wa = uM * vec4(aPos, 1.0); vW = wa.xy;
       vec4 a = uVP * wa; vec4 b = uVP * (uM * vec4(aOther, 1.0));
-      vec2 d = (b.xy - a.xy) * uView; float l = length(d);
+      if (b.w < 0.01) b = a + (b - a) * ((a.w - 0.01) / max(a.w - b.w, 1e-6));
+      vec2 pa = a.xy / a.w, pb = b.xy / b.w;
+      vec2 d = (pb - pa) * uView; float l = length(d);
       d = l > 1e-5 ? d / l : vec2(1.0, 0.0);
       vec2 nrm = vec2(-d.y, d.x) * aSide * uW;
-      gl_Position = vec4(a.xy + nrm / uView, a.z - 0.0005, 1.0);
+      gl_Position = vec4((pa + nrm / uView) * a.w, a.z - 0.0005 * a.w, a.w);
     }`;
   const FS_L = `precision mediump float; uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW;
     void main(){ if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard; gl_FragColor = uCol; }`;
@@ -135,6 +138,10 @@ export const GLR = (() => {
       }
       gl_FragColor = vec4(c, vA);
     }`;
+  /* Ciel en dégradé, dessiné derrière tout en vue perspective */
+  const VS_K = `attribute vec2 aP; varying float vY; void main(){ vY = aP.y; gl_Position = vec4(aP, 0.999, 1.0); }`;
+  const FS_K = `precision mediump float; uniform vec3 uTop, uHor, uLow; uniform float uHz; varying float vY;
+    void main(){ float t = vY - uHz; vec3 c = t > 0.0 ? mix(uHor, uTop, smoothstep(0.0, 0.9, t)) : mix(uHor, uLow, smoothstep(0.0, 0.35, -t)); gl_FragColor = vec4(c, 1.0); }`;
   const VS_S = `attribute vec3 aPos; uniform mat4 uVP; varying vec2 vW; void main(){ vW = aPos.xy; gl_Position = uVP * vec4(aPos, 1.0); }`;
   const FS_S = `precision mediump float; uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW;
     void main(){ if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard; gl_FragColor = uCol; }`;
@@ -162,6 +169,9 @@ export const GLR = (() => {
     uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip']);
     uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip']);
     uni(ps, US, ['uVP', 'uCol', 'uClip']);
+    pk = prog(VS_K, FS_K, ['aP']);
+    uni(pk, UK, ['uTop', 'uHor', 'uLow', 'uHz']);
+    skyBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     return true;
@@ -223,6 +233,13 @@ export const GLR = (() => {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (cam.persp) {
+      const sky = skyColors(T);
+      gl.useProgram(pk); attribs(1); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+      gl.uniform3fv(UK.uTop, sky.top); gl.uniform3fv(UK.uHor, sky.hor); gl.uniform3fv(UK.uLow, sky.low); gl.uniform1f(UK.uHz, cam.horizonNdc);
+      gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    }
     /* 1. faces opaques */
     gl.useProgram(pf); attribs(4);
     setM(U.uVP, cam.vp); gl.uniform3fv(U.uL, T.light); gl.uniform1i(U.uMode, o.mode);
@@ -281,6 +298,14 @@ export const GLR = (() => {
 })();
 
 /* Caméra orthographique : mêmes conventions que l'original (+X à droite, +Y vers le haut en vue 2D) */
+/* Couleurs du ciel d'une ambiance : T.sky = [haut, horizon] si fourni, sinon déduites du fond */
+function skyColors(T) {
+  const bg = T.bg, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const top = T.sky ? T.sky[0] : (T.night ? mix(bg, [0.02, 0.03, 0.1], 0.5) : mix(bg, [0.36, 0.58, 0.9], 0.55));
+  const hor = T.sky ? T.sky[1] : (T.night ? mix(bg, [0.2, 0.25, 0.42], 0.6) : mix(bg, [1, 1, 1], 0.4));
+  return { top, hor, low: mix(bg, [0, 0, 0], 0.12) };
+}
+
 export function makeCamera(yaw, pitch, cx, cy, cz, scale, ox, oy, W, H) {
   const cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
   const right = [cyw, -syw, 0], up = [syw * sp, cyw * sp, cp], eye = [-syw * cp, -cyw * cp, sp];
@@ -296,10 +321,54 @@ export function makeCamera(yaw, pitch, cx, cy, cz, scale, ox, oy, W, H) {
       const dx = wx - cx, dy = wy - cy, dz = wz - cz;
       return { x: ox + (dx * right[0] + dy * right[1]) * scale, y: oy - (dx * up[0] + dy * up[1] + dz * up[2]) * scale };
     },
+    /* segment projeté (en orthographique, rien n'est jamais derrière la caméra) */
+    projSeg(a, b) { return [this.proj(a[0], a[1], a[2]), this.proj(b[0], b[1], b[2])]; },
     unproj(sx2, sy2, zT = 0) {
       const rx = (sx2 - ox) / scale, uy = -(sy2 - oy) / scale;
       const t = (uy - (zT - cz) * cp) / Math.max(0.18, sp);
       return { x: cx + rx * cyw + t * syw, y: cy - rx * syw + t * cyw };
+    }
+  };
+}
+
+/* Caméra en perspective (vue « derrière le détective »).
+   eye : position de l'œil, look : point visé, fovy : angle de vue vertical (radians), W × H : taille de l'écran en pixels.
+   Mêmes services que makeCamera : vp (matrice), proj, projSeg, unproj, scale (pixels par unité au point visé), pitch. */
+export function makePerspCamera(eye, look, fovy, W, H) {
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+  const f = norm(sub(look, eye)), r = norm(cross(f, [0, 0, 1])), u = cross(r, f);
+  const near = 0.05, far = 90, t = 1 / Math.tan(fovy / 2), asp = W / H, NEAR_CLIP = 0.08;
+  const V = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, eye), -dot(u, eye), dot(f, eye), 1];
+  const P = [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
+  const vp = M4.mul2(P, V);
+  const depth = p => dot(sub(p, eye), f);
+  const toScreen = p => {
+    const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12], y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+    const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+    return { x: (x / w + 1) / 2 * W, y: (1 - y / w) / 2 * H };
+  };
+  const h = norm([f[0], f[1], 0]), hz = toScreen([eye[0] + h[0] * 1000, eye[1] + h[1] * 1000, eye[2]]);
+  return {
+    persp: true, vp, eye, pitch: Math.asin(clamp(-f[2], -1, 1)),
+    scale: H / (2 * Math.tan(fovy / 2) * Math.hypot(...sub(look, eye))),
+    horizonNdc: clamp(1 - 2 * hz.y / H, -1.5, 1.5),
+    /* un point derrière la caméra est renvoyé très loin hors de l'écran (behind = true) */
+    proj(x, y, z) { const p = [x, y, z]; if (depth(p) < NEAR_CLIP) return { x: -1e5, y: -1e5, behind: true }; return toScreen(p); },
+    projSeg(a, b) {
+      const da = depth(a), db = depth(b);
+      if (da < NEAR_CLIP && db < NEAR_CLIP) return null;
+      if (da < NEAR_CLIP) { const k = (NEAR_CLIP - da) / (db - da); a = a.map((v, i) => v + (b[i] - v) * k); }
+      else if (db < NEAR_CLIP) { const k = (NEAR_CLIP - db) / (da - db); b = b.map((v, i) => v + (a[i] - v) * k); }
+      return [toScreen(a), toScreen(b)];
+    },
+    unproj(sx, sy, zT = 0) {
+      const nx = sx / W * 2 - 1, ny = 1 - sy / H * 2, k = 1 / t;
+      const d = [f[0] + (r[0] * nx * asp + u[0] * ny) * k, f[1] + (r[1] * nx * asp + u[1] * ny) * k, f[2] + (r[2] * nx * asp + u[2] * ny) * k];
+      if (d[2] > -1e-4) return { x: eye[0] + h[0] * 40, y: eye[1] + h[1] * 40 };
+      const s2 = (zT - eye[2]) / d[2];
+      return { x: eye[0] + d[0] * s2, y: eye[1] + d[1] * s2 };
     }
   };
 }

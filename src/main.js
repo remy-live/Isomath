@@ -8,6 +8,7 @@ import { toMath, toWorld } from './game/coords.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
+import { POV, povCamera, povInput, updatePov } from './game/pov.js';
 import { isDone, prog, SAVE, saveGame } from './game/save.js';
 import { S, TELE } from './game/state.js';
 import { THEMES } from './game/themes.js';
@@ -17,14 +18,16 @@ import { GLR } from './render/gl.js';
 import { drawOverlay, resizeOverlay } from './render/overlay.js';
 import { applyDesign, buildDesignPanel } from './ui/design.js';
 import { openDlg } from './ui/dialog.js';
-import { bindEvents, curCam, inputVec } from './ui/input.js';
+import { bindEvents, curCam, inputRaw, inputVec, setPov } from './ui/input.js';
 import { colDist } from './world/kit.js';
 
 let lastT = performance.now(), fpsT = lastT, fpsN = 0;
 
 export function step(dt) {
   const e = Math.min(1, dt * 8.5), P = W.player;
-  updateSim(dt, S.dlg ? { mag: 0 } : inputVec());
+  const raw = inputRaw();
+  updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
+  if (POV.on) updatePov(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow) { S.tCx = P.x; S.tCy = P.y; }
   S.yaw += (S.tYaw - S.yaw) * e; S.pitch += (S.tPitch - S.pitch) * e; S.zoom += (S.tZoom - S.zoom) * e;
@@ -73,7 +76,7 @@ export function boot() {
     if (!S.started) { S.started = true; const p = prog(W.id), q = QUESTS[W.id]; if (!p.intro && !isDone(W.id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); } }
   });
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

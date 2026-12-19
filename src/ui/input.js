@@ -6,6 +6,7 @@ import { SFX } from '../game/audio.js';
 import { toMath, toWorld } from '../game/coords.js';
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
+import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
 import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
@@ -15,16 +16,34 @@ import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
 
-export function inputVec() {
+/* Commandes brutes : ix (gauche −1 … droite +1), iy (arrière −1 … avant +1), course */
+export function inputRaw() {
   let ix = joy.x, iy = joy.y;
   if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) iy += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) iy -= 1;
-  const mag = Math.min(1, Math.hypot(ix, iy)); if (mag < 0.05) return { mag: 0, dx: 0, dy: 0, run: false };
-  const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), wx = ix * cy + iy * sy, wy = -ix * sy + iy * cy, l = Math.hypot(wx, wy);
-  return { mag, dx: wx / l, dy: wy / l, run: keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.92 };
+  return { ix: clamp(ix, -1, 1), iy: clamp(iy, -1, 1), run: keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.92 };
 }
 
-export const curCam = () => { const { W: w, H: h } = GLR.size; return makeCamera(S.yaw, S.pitch, S.cx, S.cy, 0, BASE_SCALE * S.zoom, w / 2, h * 0.52, w, h); };
+/* Vue du dessus : déplacement relatif à l'écran (haut de l'écran = avant) */
+export function inputVec() {
+  const { ix, iy, run } = inputRaw();
+  const mag = Math.min(1, Math.hypot(ix, iy)); if (mag < 0.05) return { mag: 0, dx: 0, dy: 0, run: false };
+  const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), wx = ix * cy + iy * sy, wy = -ix * sy + iy * cy, l = Math.hypot(wx, wy);
+  return { mag, dx: wx / l, dy: wy / l, run };
+}
+
+export const curCam = () => {
+  const { W: w, H: h } = GLR.size;
+  return POV.on ? povCamera(w, h) : makeCamera(S.yaw, S.pitch, S.cx, S.cy, 0, BASE_SCALE * S.zoom, w / 2, h * 0.52, w, h);
+};
+
+/* Bascule entre la vue du dessus et la vue derrière le détective */
+export function setPov(on) {
+  if (on === POV.on) return;
+  if (on) { if (S.is2D) S.is2D = false; S.ruler = false; enterPov(); toast('Vue derrière le détective : ↑ ↓ pour avancer, ← → pour tourner'); }
+  else { leavePov(); S.follow = true; S.tPitch = CITY_DEFS[W.id].pitch; }
+  syncToggles();
+}
 
 export function snapPt(w) { const m = toMath(w.x, w.y), rx = Math.round(m[0]), ry = Math.round(m[1]); if (Math.hypot(m[0] - rx, m[1] - ry) < 0.3) { const q = toWorld([rx, ry]); return { x: q[0], y: q[1] }; } return { x: Math.round(w.x * 10) / 10, y: Math.round(w.y * 10) / 10 }; }
 
@@ -43,6 +62,7 @@ export function onTap(sx, sy) {
 }
 
 export function set2D(on) {
+  setPov(false);
   S.is2D = on;
   if (on) { S.tYaw = 0; S.tPitch = Math.PI / 2 - 0.001; toast('Plan vu de dessus : x vers la droite, y vers le haut'); }
   else { const d = CITY_DEFS[W.id]; S.tYaw = d.yaw; S.tPitch = d.pitch; }
@@ -51,9 +71,20 @@ export function set2D(on) {
 
 export const PITCH_MIN = 0.26, PITCH_MAX = Math.PI / 2 - 0.001;
 
-export function tilt(d) { S.tPitch = clamp(S.tPitch + d, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); SFX.click(); }
+export function tilt(d) {
+  if (POV.on) POV.tPitch = clamp(POV.tPitch - d * 0.6, POV_PITCH_MIN, POV_PITCH_MAX);
+  else { S.tPitch = clamp(S.tPitch + d, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); }
+  SFX.click();
+}
+/* zoom : k > 1 rapproche */
+export function zoomBy(k) { if (POV.on) povZoom(1 / k); else S.tZoom = clamp(S.tZoom * k, 0.4, 4.5); }
+export function rotateBy(a) {
+  if (POV.on) { POV.tHead -= a; POV.manualT = 0; return; }
+  S.tYaw += a; S.is2D = false; if (S.tPitch > 1.5) S.tPitch = CITY_DEFS[W.id].pitch; syncToggles();
+}
 
 export function toggleMap() {
+  if (POV.on) { setPov(false); S.follow = false; S.tZoom = Math.min(1.0, Math.min(GLR.size.W, GLR.size.H) / 760); S.tCx = 9; S.tCy = 9; return; }
   if (S.follow && S.tZoom > 1.3) { S.follow = false; S.tZoom = Math.min(1.0, Math.min(GLR.size.W, GLR.size.H) / 760); S.tCx = 9; S.tCy = 9; }
   else { S.follow = true; S.tZoom = 3.0; }
 }
@@ -67,9 +98,10 @@ export function bindEvents() {
   $('btnRuler').addEventListener('click', () => { S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
   $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });
   $('btnView2D').addEventListener('click', () => { SFX.click(); set2D(!S.is2D); });
+  $('btnPov').addEventListener('click', () => { SFX.click(); setPov(!POV.on); });
   $('btnDesign').addEventListener('click', () => { const pn = $('designPanel'); pn.classList.toggle('show'); $('btnDesign').classList.toggle('active', pn.classList.contains('show')); SFX.click(); });
   $('btnCloseDesign').addEventListener('click', () => { $('designPanel').classList.remove('show'); $('btnDesign').classList.remove('active'); });
-  $('sldTilt').addEventListener('input', e => { S.tPitch = clamp(Number(e.target.value) * Math.PI / 180, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); });
+  $('sldTilt').addEventListener('input', e => { setPov(false); S.tPitch = clamp(Number(e.target.value) * Math.PI / 180, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); });
   $('sldYaw').addEventListener('input', e => { const v = Number(e.target.value) * Math.PI / 180; S.tYaw = S.yaw + angDiff(v, S.yaw); });
   $('btnTiltUp').addEventListener('click', () => tilt(0.18));
   $('btnTiltDown').addEventListener('click', () => tilt(-0.18));
@@ -86,12 +118,12 @@ export function bindEvents() {
   $('btnCloseBook').addEventListener('click', () => $('bookModal').classList.remove('show'));
   $('btnAct').addEventListener('click', () => doAction());
   $('btnInspect').addEventListener('click', () => doAction(true));
-  $('btnRotL').addEventListener('click', () => { S.tYaw -= Math.PI / 4; S.is2D = false; if (S.tPitch > 1.5) S.tPitch = CITY_DEFS[W.id].pitch; syncToggles(); });
-  $('btnRotR').addEventListener('click', () => { S.tYaw += Math.PI / 4; S.is2D = false; if (S.tPitch > 1.5) S.tPitch = CITY_DEFS[W.id].pitch; syncToggles(); });
-  $('btnZoomIn').addEventListener('click', () => { S.tZoom = clamp(S.tZoom * 1.25, 0.4, 4.5); });
-  $('btnZoomOut').addEventListener('click', () => { S.tZoom = clamp(S.tZoom / 1.25, 0.4, 4.5); });
+  $('btnRotL').addEventListener('click', () => rotateBy(-Math.PI / 4));
+  $('btnRotR').addEventListener('click', () => rotateBy(Math.PI / 4));
+  $('btnZoomIn').addEventListener('click', () => zoomBy(1.25));
+  $('btnZoomOut').addEventListener('click', () => zoomBy(1 / 1.25));
   $('btnMap').addEventListener('click', toggleMap);
-  $('compassBox').addEventListener('click', () => { S.tYaw = Math.round(S.yaw / TAU) * TAU; toast('Nord en haut'); });
+  $('compassBox').addEventListener('click', () => { if (POV.on) return; S.tYaw = Math.round(S.yaw / TAU) * TAU; toast('Nord en haut'); });
 
   /* carte : glisser = déplacer, clic droit / Maj / deux doigts = pivoter, tap = marcher */
   const ptrs = new Map(); let moved = false, btn = 0, pinch = null;
@@ -109,11 +141,13 @@ export function bindEvents() {
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (ptrs.size === 2 && pinch) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(b.x - a.x, b.y - a.y), an = Math.atan2(b.y - a.y, b.x - a.x);
+      if (POV.on) { povZoom(pinch.d / Math.max(20, d)); pinch.d = d; povLook(0, ((a.y + b.y) / 2 - pinch.my) * 0.5); pinch.my = (a.y + b.y) / 2; return; }
       S.tZoom = clamp(pinch.zoom * d / Math.max(20, pinch.d), 0.4, 4.5); S.tYaw = pinch.yaw - angDiff(an, pinch.a);
       S.tPitch = clamp(pinch.pitch + ((a.y + b.y) / 2 - pinch.my) * 0.006, PITCH_MIN, PITCH_MAX); S.is2D = false; return;
     }
     if (!moved && Math.hypot(dx, dy) < 3) { p.x -= dx; p.y -= dy; return; }
     moved = true;
+    if (POV.on) { povLook(dx, dy); return; }
     if (btn === 2 || e.shiftKey) { S.tYaw -= dx * 0.008; S.tPitch = clamp(S.tPitch - dy * 0.006, PITCH_MIN, PITCH_MAX); S.is2D = false; }
     else {
       const s = BASE_SCALE * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), sp = Math.max(0.3, Math.sin(S.pitch)), rx = -dx / s, uy = dy / (s * sp);
@@ -126,7 +160,7 @@ export function bindEvents() {
     if (had && n === 1 && !moved && e.type === 'pointerup' && btn !== 2) onTap(e.clientX, e.clientY);
   };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  cv.addEventListener('wheel', e => { e.preventDefault(); S.tZoom = clamp(S.tZoom * (e.deltaY > 0 ? 0.9 : 1.11), 0.4, 4.5); }, { passive: false });
+  cv.addEventListener('wheel', e => { e.preventDefault(); zoomBy(e.deltaY > 0 ? 0.9 : 1.11); }, { passive: false });
 
   const jz = $('joy'), knob = $('joyKnob');
   const jset = e => { const r = jz.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * 0.75), y = -(e.clientY - r.top - R) / (R * 0.75); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
@@ -143,6 +177,7 @@ export function bindEvents() {
     if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { if (!e.repeat) doAction(); return; }
     if (e.code === 'KeyF') { if (!e.repeat && !S.dlg) doAction(true); return; }
     if (e.code === 'PageUp') { tilt(0.18); return; } if (e.code === 'PageDown') { tilt(-0.18); return; }
+    if (e.code === 'KeyV') { if (!e.repeat) setPov(!POV.on); return; }
     if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
     else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); $('bookModal').classList.remove('show'); }
     keys.add(e.code);

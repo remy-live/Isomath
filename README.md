@@ -38,6 +38,7 @@ src/
     characters.js     ★ apparences : passants, témoins, voleurs, tenues du détective
     themes.js         ★ ambiances (jour, nuit, hiver…)
     world.js          simulation : détective, passants, véhicules, bateaux
+    pov.js            vue derrière le détective (caméra en perspective qui le suit)
     nav.js            grille de passage et chemins (A*)
     loader.js         chargement d'une ville
     save.js state.js audio.js coords.js
@@ -82,6 +83,7 @@ Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surt
 - **Ambiances** : couleurs, neige, automne, nuit (fenêtres et phares allumés) et sépia sont calculées dans le shader à partir de la nature de chaque face (chaussée, trottoir, vitre…).
 - **Navigation** (`game/nav.js`) : une grille de 144 × 144 cases marque les zones praticables ; traverser une chaussée hors passage piéton coûte cher, donc les passants et le détective en clic-pour-aller empruntent les passages.
 - **Circulation** (`game/world.js`) : conduite à droite, arrêt devant les piétons, priorité au plus proche aux croisements. Les personnes ne se traversent pas et sont repoussées hors des véhicules.
+- **Vue derrière le détective** (`game/pov.js`, touche V ou bouton 🎥 Derrière) : caméra en perspective placée dans le dos du détective ; ↑ ↓ avancent et reculent, ← → tournent, glisser oriente la vue, la molette règle la distance. Devant un bâtiment, la caméra se rapproche puis monte au-dessus du détective, sans jamais entrer dans le mur (vérifié par `tests/scenarios/pov.js`).
 - **Sauvegarde** : `localStorage` (progression, étoiles, pièces, questions déjà posées, design choisi).
 
 ## Débogage

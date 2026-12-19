@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
+import { POV } from '../game/pov.js';
 import { isDone, prog, resetSave } from '../game/save.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
@@ -12,7 +13,7 @@ import { closeDlg } from './dialog.js';
 export function syncToggles() {
   $('btnAxes').classList.toggle('active', S.showAxes); $('btnGrid').classList.toggle('active', S.showGrid);
   $('btnLabels').classList.toggle('active', S.showLabels); $('btnGps').classList.toggle('active', S.gps);
-  $('btnRuler').classList.toggle('active', S.ruler); $('btnView2D').classList.toggle('active', S.is2D);
+  $('btnRuler').classList.toggle('active', S.ruler); $('btnView2D').classList.toggle('active', S.is2D); $('btnPov').classList.toggle('active', POV.on);
   $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
 }
