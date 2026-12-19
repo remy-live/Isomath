@@ -2,12 +2,15 @@
 import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
+import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, fmtT, resultsCsv, setMode } from '../game/express.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { POV } from '../game/pov.js';
 import { isDone, prog, resetSave, saveGame } from '../game/save.js';
+import { SKETCH } from '../game/sketch.js';
+import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
 import { TUTO, TUTO_STEPS } from '../game/tuto.js';
@@ -19,7 +22,9 @@ export function syncToggles() {
   $('btnAxes').classList.toggle('active', S.showAxes); $('btnGrid').classList.toggle('active', S.showGrid);
   $('btnLabels').classList.toggle('active', S.showLabels); $('btnGps').classList.toggle('active', S.gps);
   $('btnRuler').classList.toggle('active', S.ruler); $('btnView2D').classList.toggle('active', S.is2D); $('btnPov').classList.toggle('active', POV.on);
-  $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
+  $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler || SKETCH.on);
+  $('btnPencil').classList.toggle('active', SKETCH.on); $('sketchBar').classList.toggle('show', SKETCH.on);
+  document.querySelectorAll('#sketchTools .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === SKETCH.tool));
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
 }
 
@@ -33,8 +38,8 @@ export function renderCityBtns() {
     nav.appendChild(b);
   });
   let stars = 0; for (const id of CITY_ORDER) stars += prog(id).stars.reduce((a, b) => a + (b || 0), 0);
-  let coins = 0; for (const id of CITY_ORDER) coins += prog(id).coins;
-  $('starCount').textContent = `${stars}★ ${coins}🪙`;
+  $('starCount').textContent = `${stars}★ ${coinsLeft()}🪙`;
+  const g = GRADES[currentGrade()]; $('btnGrade').textContent = `${g.icon} ${g.label}`;
 }
 
 const showBtn = (id, on) => $(id).classList.toggle('show', !!on);
@@ -101,7 +106,13 @@ export function renderBook() {
     html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${Math.min(p.step, q.steps.length)}/${q.steps.length} • ${p.coins} 🪙 • curiosités ${p.spots.length}</span></div>`;
     for (let i = 0; i < Math.min(p.step, q.steps.length); i++) { const st = q.steps[i]; html += `<div class="book-item"><b>${'★'.repeat(p.stars[i] || 1)}${'☆'.repeat(3 - (p.stars[i] || 1))} ${st.title} <span>(${st.lvl})</span></b><span>${st.found}</span></div>`; }
   });
-  const e = exSave();
+  const e = exSave(), gi = currentGrade(), next = GRADES[gi + 1], nm = masteredCount(e.skills);
+  html += `<div class="book-city"><span>🎖️ Compétences du détective</span><span>${GRADES[gi].icon} ${GRADES[gi].label}</span></div>`;
+  html += `<p style="font-size:12px;color:var(--muted)">${nm} compétence${nm > 1 ? 's' : ''} maîtrisée${nm > 1 ? 's' : ''} sur ${SKILLS.length}${next ? ` • prochain grade, ${next.icon} ${next.label}, à ${next.at}` : ' • grade maximal !'}. Une compétence est maîtrisée après ${MASTER} affaires express réussies avec au moins 2 ★.</p>`;
+  for (const lv of ['6e', '5e', '4e']) {
+    html += `<div class="skill-lvl">${lv}</div>`;
+    for (const sk of SKILLS.filter(s => s.lvl === lv)) { const n = Math.min(e.skills[sk.id] || 0, MASTER), ok = n >= MASTER; html += `<div class="skill-row${ok ? ' ok' : ''}"><span>${ok ? '✔' : '○'} ${sk.label}</span><span class="skill-bar"><i style="width:${n / MASTER * 100}%"></i></span><span>${n}/${MASTER}</span></div>`; }
+  }
   html += `<div class="book-city"><span>⚡ Affaires express</span><span>${e.solved} résolue${e.solved > 1 ? 's' : ''} • niveau ${TIER_LVL[e.tier]}${e.auto ? ' (auto)' : ''}</span></div>`;
   html += `<p style="font-size:12px;color:var(--muted)">Suspects attrapés : ${e.suspects.length} sur ${SUSPECTS.length}.</p><div class="suspects">`;
   for (const sp of SUSPECTS) if (e.suspects.includes(sp.id)) html += `<span class="suspect got" style="--c:${sp.col};--c2:${sp.col2}"><i></i>${sp.name}</span>`;

@@ -6,13 +6,16 @@ import { SFX } from './game/audio.js';
 import { OUTFITS } from './game/characters.js';
 import { CFG, viewLocked } from './game/config.js';
 import { toMath, toWorld } from './game/coords.js';
+import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
-import { caseContext, dailyCases, dailyCity, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, startDaily, tickExpress } from './game/express.js';
+import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, startDaily, tickExpress } from './game/express.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
 import { POV, povCamera, povInput, updatePov } from './game/pov.js';
 import { isDone, prog, SAVE, saveGame } from './game/save.js';
+import { SKETCH, sketchTap } from './game/sketch.js';
+import { recordSkill } from './game/skills.js';
 import { S, TELE } from './game/state.js';
 import { THEMES } from './game/themes.js';
 import { tickTuto, TUTO, TUTO_STEPS } from './game/tuto.js';
@@ -20,9 +23,9 @@ import { updateSim, W } from './game/world.js';
 import { collectInstances, initMeshes } from './render/actors.js';
 import { GLR } from './render/gl.js';
 import { drawOverlay, resizeOverlay } from './render/overlay.js';
-import { applyDesign, buildDesignPanel } from './ui/design.js';
+import { applyDesign, buildDesignPanel, dressPlayer } from './ui/design.js';
 import { openDlg } from './ui/dialog.js';
-import { bindEvents, curCam, enforceView, inputRaw, inputVec, set2D, setPov } from './ui/input.js';
+import { bindEvents, curCam, enforceView, inputRaw, inputVec, onTap, set2D, setPov } from './ui/input.js';
 import { colDist } from './world/kit.js';
 
 let lastT = performance.now(), fpsT = lastT, fpsN = 0;
@@ -96,7 +99,7 @@ export function boot() {
   if (CFG.lock.has('mode')) $('btnTuto').style.display = 'none';
   if (!CFG.intro) { $('helpModal').classList.remove('show'); start(CFG.mode); }
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { dressPlayer, SKETCH, sketchTap, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

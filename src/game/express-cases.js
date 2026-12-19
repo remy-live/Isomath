@@ -12,7 +12,8 @@
        at: [x, y]                  → il faut aller au point et l'inspecter
        ou quiz: { q, opts, ok, why } → on répond depuis la fiche ; marks : repères dessinés dès le début
        catchAt: [x, y]             → où apparaît le suspect une fois attrapé (par défaut : at)
-       check()                     → vérifie, indépendamment du texte, que la réponse respecte l'énoncé (tests) }
+       check()                     → vérifie, indépendamment du texte, que la réponse respecte l'énoncé (tests)
+       diagnose(p)                 → facultatif : explique une erreur typique si l'élève inspecte le point p (repère maths) }
    Tout est en coordonnées du repère maths ; 1 carreau = 100 m. Pas de points cardinaux : abscisse et ordonnée. */
 import { fnum } from './questions.js';
 
@@ -23,6 +24,7 @@ const dlt = v => (v > 0 ? '+' : '') + fn(v);                 /* déplacement sig
 const car = n => `${n} carreau${Math.abs(n) > 1 ? 'x' : ''}`;
 const opAbs = (v, n) => `${fn(v)} ${n >= 0 ? '+' : '−'} ${Math.abs(n)}`;   /* « 4 − 3 » */
 const hyp = (x, y) => Math.hypot(x, y);
+const at = (p, q) => Math.abs(p[0] - q[0]) < 0.5 && Math.abs(p[1] - q[1]) < 0.5;
 
 /* Options d'un QCM : la bonne réponse et des distracteurs distincts, mélangés avec le hasard du contexte */
 function qcm(X, good, wrongs) {
@@ -71,7 +73,8 @@ export const TEMPLATES = [
         hint: `Calcule séparément : abscisse ${opAbs(sx, dx)}, ordonnée ${opAbs(sy, dy)}.`,
         found: `Abscisse : ${opAbs(sx, dx)} = ${fn(a)}. Ordonnée : ${opAbs(sy, dy)} = ${fn(b)}. Il s'est arrêté en ${P(a, b)}.`,
         proof: [['vec', [sx, sy], [a, sy]], ['vec', [a, sy], [a, b]], ['pt', [sx, sy], 'départ'], ['pt', [a, b], 'arrivée']],
-        check: () => sx + dx === a && sy + dy === b };
+        check: () => sx + dx === a && sy + dy === b,
+        diagnose: p => (at(p, [sx - dx, b]) || at(p, [a, sy - dy]) || at(p, [sx - dx, sy - dy]) ? 'Tu es allé dans le mauvais sens : quand une coordonnée augmente, on va vers les nombres plus grands ; quand elle diminue, vers les plus petits.' : at(p, [sx, sy]) ? 'Tu es au point de départ : il reste à faire les deux déplacements.' : null) };
     });
   } },
 
@@ -86,7 +89,8 @@ export const TEMPLATES = [
         hint: `Le symétrique est à la même distance de la droite que A, mais de l'autre côté. A est à ${car(Math.abs(d))} de la droite.`,
         found: `A est à ${car(Math.abs(d))} de ${line} ; son symétrique aussi, de l'autre côté : ${P(a, b)}.`,
         proof: [vert ? ['axis', [m, X.ymin], [m, X.ymax]] : ['axis', [X.xmin, m], [X.xmax, m]], ['seg', A, [a, b], 1], ['pt', A, 'A'], ['pt', [a, b], 'symétrique']],
-        check: () => (vert ? (A[0] + a) / 2 === m && A[1] === b : (A[1] + b) / 2 === m && A[0] === a) };
+        check: () => (vert ? (A[0] + a) / 2 === m && A[1] === b : (A[1] + b) / 2 === m && A[0] === a),
+        diagnose: p => (at(p, A) ? 'Tu es sur A lui-même : son symétrique est de l\'autre côté de la droite.' : (vert ? Math.abs(p[0] - m) < 0.5 : Math.abs(p[1] - m) < 0.5) ? 'Tu es sur la droite : le symétrique est de l\'autre côté, aussi loin de la droite que A.' : null) };
     });
   } },
 
@@ -100,7 +104,8 @@ export const TEMPLATES = [
         hint: `Compte les carreaux entre A et B, puis divise par 2 : le milieu est à mi-chemin.`,
         found: `Entre A et B, il y a ${car(2 * Math.abs(n))} ; le milieu est à ${car(Math.abs(n))} de chacun : ${P(a, b)}.`,
         proof: [['seg', A, B], ['pt', A, 'A'], ['pt', B, 'B'], ['pt', [a, b], 'milieu']],
-        check: () => (A[0] + B[0]) / 2 === a && (A[1] + B[1]) / 2 === b };
+        check: () => (A[0] + B[0]) / 2 === a && (A[1] + B[1]) / 2 === b,
+        diagnose: p => (at(p, A) || at(p, B) ? 'Tu es sur une extrémité du segment : le milieu est à mi-chemin entre A et B.' : null) };
     });
   } },
 
@@ -115,7 +120,8 @@ export const TEMPLATES = [
         hint: 'Le milieu a pour abscisse la moyenne des abscisses de A et B, et pour ordonnée la moyenne de leurs ordonnées.',
         found: `Abscisse : (${fn(A[0])} + ${par(B[0])}) ÷ 2 = ${fn(a)}. Ordonnée : (${fn(A[1])} + ${par(B[1])}) ÷ 2 = ${fn(b)}. Le milieu est ${P(a, b)}.`,
         proof: [['seg', A, B], ['pt', A, 'A'], ['pt', B, 'B'], ['pt', [a, b], 'milieu']],
-        check: () => (A[0] + B[0]) / 2 === a && (A[1] + B[1]) / 2 === b };
+        check: () => (A[0] + B[0]) / 2 === a && (A[1] + B[1]) / 2 === b,
+        diagnose: p => (at(p, A) || at(p, B) ? 'Tu es sur une extrémité du segment : le milieu est à mi-chemin entre A et B.' : null) };
     });
   } },
 
@@ -130,7 +136,8 @@ export const TEMPLATES = [
         hint: 'C est le milieu du segment qui relie A à la cachette : va de A jusqu\'à C, puis continue encore autant dans la même direction.',
         found: `De A à C : ${dlt(-v[0])} en abscisse et ${dlt(-v[1])} en ordonnée. On recommence depuis C : ${P(a, b)}.`,
         proof: [['seg', A, [a, b]], ['pt', A, 'A'], ['pt', Cc, 'C'], ['pt', [a, b], 'symétrique']],
-        check: () => (A[0] + a) / 2 === Cc[0] && (A[1] + b) / 2 === Cc[1] };
+        check: () => (A[0] + a) / 2 === Cc[0] && (A[1] + b) / 2 === Cc[1],
+        diagnose: p => (at(p, Cc) ? 'Tu es sur le centre C : continue, le symétrique est aussi loin de C que A, mais de l\'autre côté.' : at(p, A) ? 'Tu es sur A : son symétrique est de l\'autre côté de C.' : null) };
     });
   } },
 
@@ -144,7 +151,8 @@ export const TEMPLATES = [
         hint: `Ajouter un nombre négatif revient à soustraire sa distance à zéro. Calcule ${fn(sx)} + ${par(dx)}, puis ${fn(sy)} + ${par(dy)}.`,
         found: `${fn(sx)} + ${par(dx)} = ${fn(a)} et ${fn(sy)} + ${par(dy)} = ${fn(b)} : il se cache en ${P(a, b)}.`,
         proof: [['vec', [sx, sy], [a, b]], ['pt', [sx, sy], 'départ'], ['pt', [a, b], 'cachette']],
-        check: () => sx + dx === a && sy + dy === b };
+        check: () => sx + dx === a && sy + dy === b,
+        diagnose: p => (at(p, [sx - dx, b]) || at(p, [a, sy - dy]) || at(p, [sx - dx, sy - dy]) ? `Attention au signe : ajouter un nombre négatif fait diminuer la coordonnée (par exemple ${fn(sx)} + ${par(dx)} = ${fn(sx + dx)}).` : null) };
     });
   } },
 
@@ -160,7 +168,8 @@ export const TEMPLATES = [
         hint: `Les points à égale distance de A et de B forment la médiatrice de [AB] : elle est perpendiculaire à [AB] et passe par son milieu.`,
         found: `A et B ont la même ${hor ? 'ordonnée' : 'abscisse'} : la médiatrice de [AB] est ${med}. Elle coupe ${line} en ${P(a, b)}.`,
         proof: [['seg', A, B, 1], hor ? ['axis', [a, X.ymin], [a, X.ymax]] : ['axis', [X.xmin, b], [X.xmax, b]], ['seg', A, [a, b]], ['seg', B, [a, b]], ['pt', A, 'A'], ['pt', B, 'B'], ['pt', [a, b], 'cachette']],
-        check: () => hyp(A[0] - a, A[1] - b) === hyp(B[0] - a, B[1] - b) && (hor ? A[1] === B[1] : A[0] === B[0]) };
+        check: () => hyp(A[0] - a, A[1] - b) === hyp(B[0] - a, B[1] - b) && (hor ? A[1] === B[1] : A[0] === B[0]),
+        diagnose: p => (at(p, [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]) ? `Tu es au milieu de [AB] : c'est bien sur la médiatrice, mais le suspect est aussi sur ${line}. Suis la médiatrice jusqu'à elle.` : null) };
     });
   } },
 
@@ -210,7 +219,8 @@ export const TEMPLATES = [
         hint: `Trace le triangle rectangle : de A, rejoins ${line} en ${car(v)}. L'hypoténuse mesure ${car(d)} : le théorème de Pythagore donne le troisième côté.`,
         found: `${d}² = ${v}² + c², donc c² = ${d * d} − ${v * v} = ${u * u} et c = ${u}. Le suspect est à ${car(u)} du pied de la perpendiculaire : ${P(a, b)}.`,
         proof: [['seg', A, [a, b]], ['seg', A, F, 1], ['seg', F, [a, b], 1], ['pt', A, 'A'], ['pt', [a, b], `${d * 100} m`]],
-        check: () => hyp(A[0] - a, A[1] - b) === d && (hor ? Math.sign(a - A[0]) === su : Math.sign(b - A[1]) === su) };
+        check: () => hyp(A[0] - a, A[1] - b) === d && (hor ? Math.sign(a - A[0]) === su : Math.sign(b - A[1]) === su),
+        diagnose: p => (at(p, F) ? 'Tu es au pied de la perpendiculaire : il reste le troisième côté du triangle, à calculer avec Pythagore.' : at(p, hor ? [2 * A[0] - a, b] : [a, 2 * A[1] - b]) ? `Bonne distance, mauvais côté : relis si l'${coord} doit être plus grande ou plus petite que celle de A.` : null) };
     });
   } },
 
@@ -225,7 +235,8 @@ export const TEMPLATES = [
         hint: 'Compte le déplacement de A vers B (en abscisse, puis en ordonnée) et fais exactement le même depuis C.',
         found: `De A à B : ${dlt(v[0])} en abscisse, ${dlt(v[1])} en ordonnée. Depuis C : ${fn(Cc[0])} + ${par(v[0])} = ${fn(a)} et ${fn(Cc[1])} + ${par(v[1])} = ${fn(b)}, soit ${P(a, b)}.`,
         proof: [['vec', A, B], ['vec', Cc, [a, b]], ['pt', A, 'A'], ['pt', B, 'B'], ['pt', Cc, 'C'], ['pt', [a, b], 'cachette']],
-        check: () => a - Cc[0] === B[0] - A[0] && b - Cc[1] === B[1] - A[1] };
+        check: () => a - Cc[0] === B[0] - A[0] && b - Cc[1] === B[1] - A[1],
+        diagnose: p => (at(p, [Cc[0] - v[0], Cc[1] - v[1]]) ? 'Tu as fait le déplacement à l\'envers : on va dans le sens de A vers B, pas de B vers A.' : at(p, B) ? 'Tu es sur B : applique maintenant le même déplacement à partir de C.' : at(p, Cc) ? 'Tu es sur C : il reste à faire le déplacement de A vers B depuis ce point.' : null) };
     });
   } },
 

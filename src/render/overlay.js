@@ -3,6 +3,7 @@ import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, fmtFr, GRID, TAU, WATER_Z } from '../core/util.js';
 import { fmtPt, toWorld } from '../game/coords.js';
 import { prog } from '../game/save.js';
+import { SKETCH, snapMath } from '../game/sketch.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
@@ -113,6 +114,26 @@ export function drawOverlay(cam, vis, dt) {
       const w = toWorld(pm[1]), q = pr(w[0], w[1], gz(w[0], w[1]) + 0.06);
       c.fillStyle = '#15803d'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 6 * Math.min(1, k * 1.5), 0, TAU); c.fill(); c.stroke();
       if (pm[2] && k > 0.6) pill(c, pm[2], q.x, q.y + 17, { bg: '#15803d', fg: '#fff', noStroke: true, h: 16, font: '700 10.4px sans-serif' });
+    }
+  }
+  /* brouillon du crayon (repère maths, violet) */
+  if (SKETCH.items.length || SKETCH.pending) {
+    const W3 = m => { const w = toWorld(m); return [w[0], w[1], gz(w[0], w[1]) + 0.05]; };
+    c.strokeStyle = '#7c3aed'; c.lineWidth = 2.6; c.lineCap = 'round';
+    for (const it of SKETCH.items) {
+      if (it.k === 'seg') { polyline(c, cam, [W3(it.a), W3(it.b)], false); c.stroke(); }
+      else if (it.k === 'line') {
+        const A = toWorld(it.a), B = toWorld(it.b), dx = B[0] - A[0], dy = B[1] - A[1];
+        let t0 = -1e9, t1 = 1e9;
+        for (const [p, q] of [[-dx, A[0]], [dx, GRID - A[0]], [-dy, A[1]], [dy, GRID - A[1]]]) { if (Math.abs(p) < 1e-9) { if (q < 0) t0 = 1e9; continue; } const r = q / p; if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r); }
+        if (t0 < t1) { const pts = []; for (let i = 0; i <= 24; i++) { const tt = t0 + (t1 - t0) * i / 24, x = A[0] + dx * tt, y = A[1] + dy * tt; pts.push([x, y, gz(x, y) + 0.05]); } c.setLineDash([10, 6]); polyline(c, cam, pts, false); c.stroke(); c.setLineDash([]); }
+      }
+    }
+    const dot = (m, hollow) => { const q = pr(...W3(m)); if (q.behind) return; c.beginPath(); c.arc(q.x, q.y, 5.5, 0, TAU); c.fillStyle = hollow ? '#fff' : '#7c3aed'; c.fill(); c.strokeStyle = hollow ? '#7c3aed' : '#fff'; c.lineWidth = 2; c.stroke(); return q; };
+    for (const it of SKETCH.items) for (const m of it.k === 'pt' ? [it.a] : [it.a, it.b]) { const q = dot(m); if (q && it.k === 'pt') pill(c, fmtPt(...toWorld(m)), q.x, q.y - 15, { bg: '#7c3aed', fg: '#fff', noStroke: true, h: 16, font: '700 10.4px sans-serif' }); }
+    if (SKETCH.pending) {
+      dot(SKETCH.pending, true);
+      if (S.hover) { const h = snapMath(S.hover); c.strokeStyle = 'rgba(124,58,237,0.55)'; c.lineWidth = 2; c.setLineDash([4, 4]); polyline(c, cam, [W3(SKETCH.pending), W3(h)], false); c.stroke(); c.setLineDash([]); }
     }
   }
   /* destination, erreur */

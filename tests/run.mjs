@@ -35,6 +35,7 @@ const LIMITS = {
     [r.issues.length === 0, r.issues.join(' ; ')],
     [r.end, 'fin du tutoriel non atteinte']
   ],
+  progression: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   pov: r => [
     [r.bad === 0, `caméra invalide : ${r.bad}`],
     [r.camInWall <= 15, `caméra dans un bâtiment : ${r.camInWall} images`],
@@ -48,7 +49,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 let failures = 0;
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['tuto', 'tuto.js']]) {
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['tuto', 'tuto.js'], ['progression', 'progression.js']]) {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

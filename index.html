@@ -16,6 +16,7 @@
     <div class="bar-group">
       <div class="brand"><span class="brand-dot"></span><span>IsoMacro</span><span class="brand-lbl" style="color:var(--muted);font-weight:600">• AtoutMath</span></div>
       <button class="tbtn gold" id="btnBook" title="Carnet d'enquête">📓 Carnet <span id="starCount">0★</span></button>
+      <button class="tbtn" id="btnGrade" title="Ton grade de détective : il monte avec les compétences maîtrisées">🔰 Stagiaire</button>
     </div>
     <div class="bar-group">
       <button class="tbtn" id="btnAxes" title="Axes X et Y">Axes</button>
@@ -23,6 +24,7 @@
       <button class="tbtn active" id="btnLabels" title="Noms des lieux">Noms</button>
       <button class="tbtn active" id="btnGps" title="Afficher les coordonnées du détective">GPS</button>
       <button class="tbtn" id="btnRuler" title="Règle : mesurer entre deux points (R)">📏 Règle</button>
+      <button class="tbtn" id="btnPencil" title="Crayon : tracer des points, segments et droites sur le plan (C) — gratuit">✏️ Crayon</button>
       <button class="tbtn" id="btnView2D" title="Plan vu de dessus">2D / 3D</button>
       <button class="tbtn" id="btnPov" title="Suivre le détective de dos (V)">🎥 Derrière</button>
       <button class="tbtn" id="btnClasse" title="Mode classe : fiche en grand pour le vidéoprojecteur, bouton Révéler">🏫 Classe</button>
@@ -67,6 +69,7 @@
   <div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>
 
   <div class="bottom-left">
+    <div class="ruler-banner sketch-bar" id="sketchBar"><span class="seg-group" id="sketchTools"></span><span id="sketchText">Clique le plan</span><button class="pbtn" id="btnClearSketch" style="padding:2px 7px">Tout effacer</button></div>
     <div class="ruler-banner" id="rulerBanner"><span id="rulerText">Règle : clique un premier point</span><button class="pbtn" id="btnClearRuler" style="padding:2px 7px">Effacer</button></div>
     <div class="coord-pill" id="coordPill"><span id="coordText">📍 —</span><span id="snapBadge" style="color:var(--blue);font-weight:700"></span></div>
   </div>
@@ -93,6 +96,8 @@
       <div class="btn-grid" id="themeBtns"></div>
       <div class="sec-lbl">Tenue du détective</div>
       <div class="btn-grid" id="outfitBtns"></div>
+      <div class="sec-lbl">Garde-robe <span id="wardCoins" style="float:right;text-transform:none;letter-spacing:0"></span></div>
+      <div id="wardrobe"></div>
       <div class="sec-lbl">Affichage</div>
       <div class="btn-grid" id="qualityBtns"><button class="pbtn" data-lite="0">✨ Normal</button><button class="pbtn" data-lite="1" title="Moins de détails : pour les ordinateurs lents">🐢 Léger</button></div>
       <div class="sec-lbl">Inclinaison du plan</div>
@@ -126,6 +131,7 @@
           <span><span class="kbd">V</span> / <span class="kbd">🎥</span></span><span>Suivre le détective de dos : ↑ ↓ avancer et reculer, ← → tourner, glisser pour regarder autour</span>
           <span><span class="kbd">M</span> <span class="kbd">R</span> <span class="kbd">H</span></span><span>Vue d'ensemble • Règle • Indice</span>
           <span><span class="kbd">N</span></span><span>Affaire express suivante</span>
+          <span><span class="kbd">C</span> / <span class="kbd">✏️</span></span><span>Crayon : trace points, segments et droites pour chercher (ça ne coûte aucune étoile)</span>
         </div>
         <p style="font-size:12px;color:var(--muted)"><b>Quatre façons de jouer</b>, en haut de la fiche : 🎓 le tutoriel pas à pas, 📁 la grande enquête du Compas d'Or, ⚡ les affaires express (une énigme, une à deux minutes, chrono et étoiles, un suspect à attraper à chaque fois) et 📅 le défi du jour (cinq affaires, les mêmes pour toute la classe : comparez vos temps !).</p>
         <p style="font-size:12px;color:var(--muted)">Lis l'indice, trouve le bon point sur le plan, vas-y avec ton détective puis inspecte. Moins tu te trompes, plus tu gagnes d'étoiles. Approche-toi des objets pour les regarder, et des passants marqués d'un « ? » : chacun te pose une seule question, qui rapporte une pièce 🪙 si tu réponds juste.</p>

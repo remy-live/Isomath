@@ -2,16 +2,19 @@
    Les énigmes elles-mêmes sont dans express-cases.js. */
 import { CITY_ORDER } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { mulberry32 } from '../core/util.js';
+import { fmtCoord, mulberry32 } from '../core/util.js';
 import { SFX } from './audio.js';
 import { CFG } from './config.js';
-import { toWorld } from './coords.js';
+import { toMath, toWorld } from './coords.js';
+import { unlockedBy } from './cosmetics.js';
 import { makeCase, TIER_LVL } from './express-cases.js';
 import { burstConfetti, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
 import { SAVE, saveGame } from './save.js';
+import { clearSketch } from './sketch.js';
+import { GRADES, MASTER, recordSkill } from './skills.js';
 import { S } from './state.js';
 import { SUSPECTS } from './suspects.js';
 import { onTutoCity, startTuto } from './tuto.js';
@@ -27,6 +30,7 @@ export const DAILY_TIERS = [1, 1, 2, 2, 3];
 
 export function exSave() {
   const e = SAVE.express || (SAVE.express = {});
+  e.skills ??= {}; e.coins ??= 0;
   e.tier ??= 1; e.auto ??= true; e.up ??= 0; e.down ??= 0; e.solved ??= 0; e.suspects ??= []; e.log ??= []; e.daily ??= {}; e.name ??= '';
   return e;
 }
@@ -90,7 +94,7 @@ function spawnSuspect(sp, at) {
 function begin(c) {
   EXPRESS.cur = c; EXPRESS.t = 0; EXPRESS.errs = 0; EXPRESS.hints = 0; EXPRESS.running = true; EXPRESS.revealed = false;
   S.proof = c.marks ? { prims: c.marks, t: 0 } : null; S.wrong = null; S.quizFails = 0;
-  removeSuspect(); EXPRESS.par = parTime(c);
+  removeSuspect(); clearSketch(); EXPRESS.par = parTime(c);
   /* repères dessinés dès le début (point mystère, témoins…) : la caméra va les montrer ; bouger le détective la ramène sur lui */
   const pts = (c.marks || []).filter(m => m[0] === 'pt').map(m => toWorld(m[1]));
   if (pts.length && !POV.on) { S.follow = false; S.tCx = pts.reduce((s, p) => s + p[0], 0) / pts.length; S.tCy = pts.reduce((s, p) => s + p[1], 0) / pts.length; }
@@ -130,7 +134,21 @@ export function tickExpress(dt) { if (EXPRESS.running && (!S.dlg || S.dlg.exQuiz
 
 export function expressWrong() {
   EXPRESS.errs++;
+  const msg = explainMiss(EXPRESS.cur, toMath(W.player.x, W.player.y));
+  if (msg) toast(msg, 'warn');
   if (EXPRESS.errs >= 2) $('caseHint').classList.add('show');
+}
+
+/* Erreurs expliquées : on dit précisément ce qui ne va pas au point inspecté */
+export function explainMiss(c, m) {
+  if (!c || !c.at) return null;
+  const r = [Math.round(m[0]), Math.round(m[1])], T = c.at, P = (x, y) => `(${fmtCoord(x)} ; ${fmtCoord(y)})`;
+  if (Math.hypot(m[0] - r[0], m[1] - r[1]) > 0.35) return `Tu es en ${P(m[0], m[1])}, entre deux points du quadrillage : place-toi exactement sur un croisement (regarde ton GPS).`;
+  const d = c.diagnose && c.diagnose(r); if (d) return d;
+  if (r[0] === T[1] && r[1] === T[0] && T[0] !== T[1]) return `Tu es en ${P(r[0], r[1])} : tu as inversé l'abscisse et l'ordonnée. On écrit toujours l'abscisse en premier.`;
+  if (r[0] === T[0]) return `Tu es en ${P(r[0], r[1])} : ton abscisse est la bonne, mais pas ton ordonnée.`;
+  if (r[1] === T[1]) return `Tu es en ${P(r[0], r[1])} : ton ordonnée est la bonne, mais pas ton abscisse.`;
+  return `Tu es en ${P(r[0], r[1])}, ce n'est pas la cachette. Relis l'indice, ou trace-le avec le crayon ✏️.`;
 }
 
 export function expressHint() {
@@ -187,13 +205,16 @@ export function expressSolve() {
   }
   const stars = starsFor(t, EXPRESS.par, pen), { sp, isNew } = nextSuspect(e);
   spawnSuspect(sp, spot);
-  e.solved++;
+  e.solved++; e.coins += stars;
+  const sk = recordSkill(e.skills, c.id, stars);
   e.log.push({ d: new Date().toISOString(), city: W.id, lvl: c.lvl, title: c.title, t: Math.round(t), stars, errs: pen, daily: d ? d.key : '' });
   if (e.log.length > 400) e.log.splice(0, e.log.length - 400);
   const lvlMsg = d ? '' : adapt(e, stars);
   saveGame(); renderCityBtns(); updateCard();
   const score = `⏱ ${fmtT(t)} (objectif ${fmtT(EXPRESS.par)}) • ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${pen ? ` • ${pen} erreur${pen > 1 ? 's' : ''} ou indice${pen > 1 ? 's' : ''}` : ''}`;
-  const text = `${c.found}\n\n${score}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}`;
+  const skMsg = !sk ? '' : sk.mastered ? `\n✔ Compétence maîtrisée : ${sk.skill.label} !` : `\n🧠 ${sk.skill.label} : ${Math.min(sk.count, MASTER)}/${MASTER}${stars < 2 ? ' (il faut au moins 2 ★ pour progresser)' : ''}`;
+  const promo = sk && sk.promoted ? `\n\n🎉 Promotion : tu deviens ${sk.promoted.icon} ${sk.promoted.label} !${unlockedBy(GRADES.indexOf(sk.promoted)).length ? ' Nouveau dans la garde-robe : ' + unlockedBy(GRADES.indexOf(sk.promoted)).join(', ') + '.' : ''}` : '';
+  const text = `${c.found}\n\n${score} • +${stars} 🪙${skMsg}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}${promo}`;
   let buttons;
   if (d) {
     d.total += t; d.stars.push(stars);

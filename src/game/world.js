@@ -168,6 +168,14 @@ export function updateSim(dt, input) {
       d.mv += ((dd > 0.03 ? 1 : 0) - d.mv) * Math.min(1, dt * 10); d.z = C.zAt(d.x, d.y);
     }
   }
+  /* --- compagnon du détective : il trotte à ses côtés --- */
+  if (P.pet) {
+    const d = P.pet, tx = P.x - Math.cos(P.yaw) * 0.2 + Math.cos(P.yaw + 1.57) * 0.12, ty = P.y - Math.sin(P.yaw) * 0.2 + Math.sin(P.yaw + 1.57) * 0.12;
+    const dx = tx - d.x, dy = ty - d.y, dd = Math.hypot(dx, dy);
+    if (dd > 3) { d.x = tx; d.y = ty; }   /* téléportation du détective : le compagnon le rejoint */
+    else { const st = Math.min(dd, dt * (1.2 + dd * 3)); if (dd > 0.02) { d.x += dx / dd * st; d.y += dy / dd * st; d.yaw += angDiff(Math.atan2(dy, dx), d.yaw) * Math.min(1, dt * 10); d.phase += st * 40; } }
+    d.mv += ((dd > 0.04 ? 1 : 0) - d.mv) * Math.min(1, dt * 10); d.z = C.zAt(d.x, d.y); d.sit = dd < 0.04 && P.mv < 0.1;
+  }
   /* --- témoins : se tournent vers le détective --- */
   for (const n of W.npcs) {
     const d = Math.hypot(P.x - n.x, P.y - n.y);

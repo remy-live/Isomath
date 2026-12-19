@@ -2,16 +2,20 @@
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { OUTFITS } from '../game/characters.js';
+import { coinsLeft, currentGrade, dressLook, ITEMS, itemState, SLOTS, useItem, wornPet } from '../game/cosmetics.js';
 import { SAVE, saveGame } from '../game/save.js';
+import { GRADES } from '../game/skills.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
 import { GLR } from '../render/gl.js';
 import { buildShadows } from '../render/shadows.js';
+import { renderCityBtns } from './hud.js';
+import { toast } from './toast.js';
 
 export function applyDesign() {
   const T = THEMES[S.theme]; S.mode = T.mode;
-  if (W.player) W.player.look = OUTFITS[S.outfit].look;
+  dressPlayer();
   if (W.C && W.shadowSun !== T.sun) { GLR.free(W.shadow); W.shadow = GLR.shadowMesh(buildShadows(W.C, T.sun)); W.shadowSun = T.sun; }
   document.querySelectorAll('#themeBtns .pbtn').forEach((b, i) => b.classList.toggle('blue', i === S.theme));
   document.querySelectorAll('#outfitBtns .pbtn').forEach((b, i) => b.classList.toggle('blue', i === S.outfit));
@@ -19,6 +23,32 @@ export function applyDesign() {
   GLR.setLite(S.lite);
   document.querySelectorAll('#qualityBtns .pbtn').forEach(b => b.classList.toggle('blue', (b.dataset.lite === '1') === !!S.lite));
   SAVE.design = { theme: S.theme, outfit: S.outfit, lite: !!S.lite }; saveGame();
+}
+
+/* Le détective porte sa tenue de base et les objets de la garde-robe ; son compagnon le suit */
+export function dressPlayer() {
+  const P = W.player; if (!P) return;
+  P.look = dressLook(OUTFITS[S.outfit].look);
+  W.pets = W.pets.filter(d => !d.ofPlayer);
+  const pet = wornPet();
+  if (pet) { P.pet = { ...pet, ofPlayer: true, x: P.x - 0.2, y: P.y, z: P.z, yaw: P.yaw, phase: 0, mv: 0, seed: 7, sc: 0.9 }; W.pets.push(P.pet); } else P.pet = null;
+}
+
+export function renderWardrobe() {
+  const box = $('wardrobe'); box.innerHTML = '';
+  $('wardCoins').textContent = `${coinsLeft()} 🪙 • ${GRADES[currentGrade()].icon} ${GRADES[currentGrade()].label}`;
+  for (const [slot, name] of SLOTS) {
+    const lbl = document.createElement('div'); lbl.className = 'ward-slot'; lbl.textContent = name; box.appendChild(lbl);
+    const grid = document.createElement('div'); grid.className = 'ward-grid'; box.appendChild(grid);
+    for (const it of ITEMS.filter(i => i.slot === slot)) {
+      const st = itemState(it), b = document.createElement('button'), tag = document.createElement('small');
+      b.className = 'ward-item ' + st; b.textContent = it.label;
+      tag.textContent = st === 'worn' ? 'porté' : st === 'owned' ? 'à toi' : st === 'locked' ? '🔒 ' + GRADES[it.grade].label : it.price + ' 🪙';
+      b.appendChild(tag);
+      b.addEventListener('click', () => { const msg = useItem(it.id); toast(msg, st === 'locked' || st === 'expensive' ? 'warn' : 'ok'); SFX.click(); dressPlayer(); renderWardrobe(); renderCityBtns(); });
+      grid.appendChild(b);
+    }
+  }
 }
 
 export function buildDesignPanel() {

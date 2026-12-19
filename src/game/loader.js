@@ -8,11 +8,13 @@ import { NAV } from './nav.js';
 import { poiText } from './places.js';
 import { enterPov, POV } from './pov.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
+import { clearSketch } from './sketch.js';
 import { S } from './state.js';
 import { THEMES } from './themes.js';
 import { spawnActors, W } from './world.js';
 import { GLR } from '../render/gl.js';
 import { buildShadows } from '../render/shadows.js';
+import { dressPlayer } from '../ui/design.js';
 import { openDlg } from '../ui/dialog.js';
 import { renderCityBtns, syncToggles, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
@@ -60,8 +62,10 @@ export function loadCity(id, opts = {}) {
   let sx = C.spawn.x, sy = C.spawn.y;
   if (!NAV.free(sx, sy)) { const c = NAV.nearest(NAV.cell(sx, sy)); if (c >= 0) [sx, sy] = NAV.pos(c); }
   W.player = { kind: 'player', x: sx, y: sy, z: C.zAt(sx, sy), yaw: C.spawn.yaw || 0, look: OUTFITS[S.outfit].look, sc: 1.12, seed: 1, phase: 0, mv: 0, path: null, pi: 0 };
+  dressPlayer();
   if (POV.on) enterPov();   /* la vue derrière le détective repart dans le dos du personnage */
   S.tYaw = def.yaw; S.tPitch = def.pitch; S.is2D = false; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = 3.0;
+  clearSketch();
   S.cx = S.tCx = sx; S.cy = S.tCy = sy; S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
   if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
   syncToggles(); renderCityBtns(); updateCard();

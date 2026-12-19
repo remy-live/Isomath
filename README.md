@@ -9,6 +9,12 @@ Quatre façons de jouer, choisies en haut de la fiche d'enquête :
 - **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
 
+Pour apprendre et rester motivé :
+- **✏️ Crayon** : le brouillon du détective. Points accrochés au quadrillage, segments, droites, gomme. Il ne coûte aucune étoile.
+- **Erreurs expliquées** : quand on inspecte au mauvais endroit, le jeu dit ce qui cloche (abscisse et ordonnée inversées, bonne abscisse mais mauvaise ordonnée, déplacement à l'envers, centre de symétrie au lieu du symétrique…).
+- **Compétences et grades** : chaque affaire express travaille une compétence (repérage, milieu, symétries, médiatrice, relatifs, Pythagore, translation…). Elle est maîtrisée après 3 réussites à au moins 2 ★. Le grade (Stagiaire → Grand détective) monte avec les compétences maîtrisées ; le carnet affiche la carte des compétences.
+- **Garde-robe** (🎨 Design) : chapeaux, manteaux, accessoires et un compagnon qui suit le détective, achetés avec les pièces 🪙 (une par question de passant réussie, une par étoile en affaire express). Certains objets sont réservés à un grade.
+
 Pour la classe : **🏫 Classe** agrandit la fiche pour le vidéoprojecteur et ajoute « Révéler » (le détective va à la solution, le tracé s'affiche). Dans le carnet, l'élève saisit son prénom et peut **copier ou télécharger ses résultats** (fichier CSV pour un tableur). Dans 🎨 Design, l'affichage **Léger** soulage les ordinateurs lents.
 
 Auteur : Rémy DEVODDERE
@@ -71,6 +77,9 @@ src/
     express.js        affaires express et défi du jour : chrono, étoiles, niveau, export
     suspects.js       ★ les chats voleurs à attraper dans les affaires express
     tuto.js           ★ étapes du tutoriel guidé
+    skills.js         ★ compétences et grades
+    cosmetics.js      ★ garde-robe : objets, prix, grades requis
+    sketch.js         crayon (brouillon sur le plan)
     config.js         réglages imposés par la page d'accueil (AtoutMath)
     questions.js      ★ questions des passants (générées au hasard)
     places.js         ★ ce que l'on voit en regardant un monument
@@ -117,6 +126,10 @@ Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surt
 **Un modèle d'affaire express** : ajouter un objet à `TEMPLATES` dans `game/express-cases.js` (le haut du fichier décrit tout). Il tire ses nombres avec le hasard du contexte `X` (jamais `Math.random`, sinon le défi du jour ne serait plus le même pour tous), choisit la cachette dans `X.K` (points praticables et atteignables) et fournit `check()`, qui vérifie la réponse indépendamment du texte : `npm test` génère des centaines d'affaires par ville et refuse toute réponse fausse ou cachette inaccessible.
 
 **Un suspect** : une ligne dans `SUSPECTS` (`game/suspects.js`).
+
+**Une compétence** : une ligne dans `SKILLS` (`game/skills.js`) qui liste les modèles d'affaires qui la travaillent. **Un objet de garde-robe** : une ligne dans `ITEMS` (`game/cosmetics.js`) : emplacement, prix, grade éventuel, champs d'apparence.
+
+**Une erreur expliquée** : dans un modèle d'affaire, `diagnose(p)` reçoit le point inspecté et renvoie une explication si c'est une erreur typique (sinon `null` : le jeu compare alors abscisse et ordonnée).
 
 **Une ambiance** : un objet de plus dans `THEMES` (`game/themes.js`). **Une tenue** : dans `OUTFITS` (`game/characters.js`).
 
