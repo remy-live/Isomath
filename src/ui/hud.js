@@ -1,7 +1,8 @@
 /* Interface : fiche d'enquête, boutons de villes, carnet. */
-import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
+import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
+import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, fmtT, resultsCsv, setMode } from '../game/express.js';
@@ -75,6 +76,8 @@ function updateExpressCard() {
 }
 
 export function updateCard() {
+  $('btnValues').style.display = W.C && W.C.table && !CFG.lock.has('valeurs') ? '' : 'none';
+  $('btnValues').classList.toggle('blue', !!S.tableShow); $('btnValues').textContent = S.tableShow ? '🔢 Valeurs affichées' : '🔢 Valeurs cachées';
   document.querySelectorAll('#modeTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === EXPRESS.mode));
   if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
@@ -100,7 +103,7 @@ export function foldCardOnSmall() { if (window.innerWidth < 700 && !$('caseCard'
 export function renderBook() {
   const body = $('bookBody'); let html = '<div class="pieces">';
   CITY_ORDER.forEach(id => { html += `<span class="piece ${isDone(id) ? 'got' : ''}">${isDone(id) ? '✔' : '○'} ${QUESTS[id].piece}</span>`; });
-  html += '</div><p style="font-size:12px;color:var(--muted)">Les six morceaux du Compas d\'Or. Chaque ville cache un voleur… et un morceau. Les pièces 🪙 se gagnent en répondant aux passants marqués d\'un « ? » : chacun ne pose qu\'une seule question.</p>';
+  html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 🪙 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p>`;
   CITY_ORDER.forEach(id => {
     const q = QUESTS[id], p = prog(id), C = CITY_DEFS[id];
     html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${Math.min(p.step, q.steps.length)}/${q.steps.length} • ${p.coins} 🪙 • curiosités ${p.spots.length}</span></div>`;

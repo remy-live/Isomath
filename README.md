@@ -9,6 +9,8 @@ Quatre façons de jouer, choisies en haut de la fiche d'enquête :
 - **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
 
+**✖ Pythagoria**, la septième ville, est bâtie sur une table de Pythagore géante : chaque case de la place a une abscisse et une ordonnée de 1 à 12 et vaut leur produit (ou leur somme, selon l'énigme). Le bouton 🔢 de la fiche affiche les valeurs ou les cache (elles se révèlent alors sous les pas du détective, et se recachent à chaque nouvel objectif). Ses énigmes : aller sur une case qui vaut 24 (plusieurs bonnes réponses), trouver l'ordonnée quand l'abscisse et le produit sont donnés, produit et somme à la fois, la diagonale des carrés, somme et différence, « l'ordonnée est le double de l'abscisse », et l'affaire spéciale « trouve toutes les cases qui valent 36 ». Elles comptent pour deux compétences : tables, et nombre qui manque.
+
 Pour apprendre et rester motivé :
 - **✏️ Crayon** : le brouillon du détective. Points accrochés au quadrillage, segments, droites, gomme. Il ne coûte aucune étoile.
 - **Erreurs expliquées** : quand on inspecte au mauvais endroit, le jeu dit ce qui cloche (abscisse et ordonnée inversées, bonne abscisse mais mauvaise ordonnée, déplacement à l'envers, centre de symétrie au lieu du symétrique…).
@@ -51,11 +53,12 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
-| `ville` | `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives` |
+| `ville` | `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
 | `intro` | `0` : pas d'écran d'accueil |
+| `valeurs` | `1` / `0` : valeurs des cases de Pythagoria affichées ou cachées (avec `verrou=valeurs`, l'élève ne peut pas changer) |
 
 Tout est lu dans `src/game/config.js`. Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
 
@@ -126,6 +129,8 @@ Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surt
 **Un modèle d'affaire express** : ajouter un objet à `TEMPLATES` dans `game/express-cases.js` (le haut du fichier décrit tout). Il tire ses nombres avec le hasard du contexte `X` (jamais `Math.random`, sinon le défi du jour ne serait plus le même pour tous), choisit la cachette dans `X.K` (points praticables et atteignables) et fournit `check()`, qui vérifie la réponse indépendamment du texte : `npm test` génère des centaines d'affaires par ville et refuse toute réponse fausse ou cachette inaccessible.
 
 **Un suspect** : une ligne dans `SUSPECTS` (`game/suspects.js`).
+
+**Une énigme de table** (Pythagoria) : un modèle avec `table: true` dans `express-cases.js`. Il peut donner plusieurs bonnes cases (`targets`) et le nombre à trouver (`need`).
 
 **Une compétence** : une ligne dans `SKILLS` (`game/skills.js`) qui liste les modèles d'affaires qui la travaillent. **Un objet de garde-robe** : une ligne dans `ITEMS` (`game/cosmetics.js`) : emplacement, prix, grade éventuel, champs d'apparence.
 

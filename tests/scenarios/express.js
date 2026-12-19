@@ -17,6 +17,9 @@
         if (!X.has(...c.at)) issues.push(`${c.id} : cachette hors des points praticables`);
         const t = G.toWorld(c.at), p = G.NAV.path(sp[0], sp[1], t[0], t[1]);
         if (!p || Math.hypot(p[p.length - 1][0] - t[0], p[p.length - 1][1] - t[1]) > 0.3) issues.push(`${c.id} : cachette inaccessible ${c.at}`);
+      } else if (c.targets) {
+        if (!(c.need >= 1 && c.need <= c.targets.length)) issues.push(`${c.id} : nombre de cases à trouver incohérent`);
+        for (const tg of c.targets) { if (!X.has(...tg)) issues.push(`${c.id} : case ${tg} inaccessible`); const t = G.toWorld(tg), p = G.NAV.path(sp[0], sp[1], t[0], t[1]); if (!p) issues.push(`${c.id} : case ${tg} sans chemin`); }
       } else if (!c.quiz || c.quiz.ok < 0 || c.quiz.ok >= c.quiz.opts.length || new Set(c.quiz.opts).size !== c.quiz.opts.length || c.quiz.opts.length < 3) issues.push(`${c.id} : QCM mal formé`);
     }
     /* trois affaires résolues pour de vrai */
@@ -24,6 +27,7 @@
     for (let k = 0; k < 3; k++) {
       const c = G.EXPRESS.cur;
       if (c.at) { const t = G.toWorld(c.at); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; G.doAction(); }
+      else if (c.targets) for (const tg of c.targets.slice(0, c.need)) { const t = G.toWorld(tg); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; G.doAction(); }
       else { G.EXPRESS.running && document.getElementById('btnAnswer').click(); [...document.querySelectorAll('#dlgOpts .dlg-opt')][c.quiz.ok].click(); click('#dlgFoot .pbtn.green'); }
       if (!G.EXPRESS.running && /Suspect attrapé/.test(document.getElementById('dlgWho').textContent)) solved++;
       else issues.push(`${c.id} : affaire non résolue`);

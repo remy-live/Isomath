@@ -1,5 +1,5 @@
 /* Point d'entrée : boucle de jeu et démarrage. */
-import { CITY_DEFS, CITY_ORDER, QUESTS } from './cities/index.js';
+import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from './cities/index.js';
 import { $ } from './core/dom.js';
 import { clamp, fmtFr } from './core/util.js';
 import { SFX } from './game/audio.js';
@@ -36,6 +36,13 @@ export function step(dt) {
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
   if (POV.on) updatePov(dt);
   tickExpress(dt); tickTuto(dt); enforceView();
+  /* Pythagoria : la case où se tient le détective révèle sa valeur (si les valeurs sont cachées) ; on recache tout à chaque nouvel objectif */
+  if (W.C.table) {
+    const goal = EXPRESS.mode === 'story' ? 's' + prog(W.id).step : EXPRESS.cur;
+    if (S.seenGoal !== goal) { S.seenGoal = goal; S.seen = new Set(); }
+    const m = toMath(P.x, P.y), i = Math.round(m[0]), j = Math.round(m[1]);
+    if (Math.hypot(m[0] - i, m[1] - j) < 0.32 && i >= 1 && j >= 1 && i <= W.C.table.n && j <= W.C.table.n) S.seen.add(i + ',' + j);
+  }
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow) { S.tCx = P.x; S.tCy = P.y; }
   S.yaw += (S.tYaw - S.yaw) * e; S.pitch += (S.tPitch - S.pitch) * e; S.zoom += (S.tZoom - S.zoom) * e;
@@ -74,6 +81,7 @@ export function boot() {
   S.theme = clamp(Number((SAVE.design || {}).theme) || 0, 0, THEMES.length - 1);
   S.outfit = clamp(Number((SAVE.design || {}).outfit) || 0, 0, OUTFITS.length - 1);
   S.lite = !!(SAVE.design || {}).lite || CFG.leger;
+  S.tableShow = CFG.valeurs !== null ? CFG.valeurs : !!(SAVE.design || {}).tableShow;
   if (CFG.theme) { const k = THEMES.findIndex(t => t.id === CFG.theme); if (k >= 0) S.theme = k; }
   for (const k of ['ville', 'mode', 'design']) document.body.classList.toggle('lock-' + k, CFG.lock.has(k));
   document.body.classList.toggle('lock-vue', viewLocked()); document.body.classList.toggle('lock-2d', viewLocked() && CFG.vue === '2d');
@@ -84,7 +92,7 @@ export function boot() {
   if (CFG.niveau) setTier(CFG.niveau);
   if (CFG.classe) $('btnClasse').click();
   const fresh = !Object.values(SAVE.cities).some(c => c.step > 0 || c.intro);
-  $('helpIntro').textContent = "Le Compas d'Or a été volé au Musée des Sciences et démonté en six morceaux, cachés dans six villes. Incarne le détective : chaque indice est un petit problème de géométrie.";
+  $('helpIntro').textContent = `Le Compas d'Or a été volé au Musée des Sciences et démonté en ${NB_TXT} morceaux, cachés dans ${NB_TXT} villes. Incarne le détective : chaque indice est un petit problème de géométrie.`;
   $('btnStart').textContent = fresh ? "Commencer l'enquête →" : "Reprendre l'enquête →";
   $('helpModal').classList.add('show');
   const start = mode => {

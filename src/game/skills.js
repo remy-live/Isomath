@@ -14,7 +14,9 @@ export const SKILLS = [
   { id: 'mediatrice', lvl: '5e', label: 'Médiatrice : à égale distance', models: ['mediatrice'] },
   { id: 'raisonner', lvl: '5e', label: 'Vérifier des affirmations', models: ['intrus'] },
   { id: 'pythagore', lvl: '4e', label: 'Théorème de Pythagore', models: ['pythagore', 'distance'] },
-  { id: 'translation', lvl: '4e', label: 'Translation', models: ['translation'] }
+  { id: 'translation', lvl: '4e', label: 'Translation', models: ['translation'] },
+  { id: 'tables', lvl: '6e', label: 'Tables d\'addition et de multiplication', models: ['sommeCase', 'produitCase', 'abscSomme', 'carres', 'toutesCases'] },
+  { id: 'equations', lvl: '5e', label: 'Trouver le nombre qui manque', models: ['abscProduit', 'deuxConditions', 'sommeDiff', 'doubleProduit'] }
 ];
 
 export const GRADES = [
@@ -22,8 +24,8 @@ export const GRADES = [
   { at: 1, label: 'Détective adjoint', icon: '🕵️' },
   { at: 3, label: 'Inspecteur', icon: '🎖️' },
   { at: 5, label: 'Inspecteur principal', icon: '🏅' },
-  { at: 7, label: 'Commissaire', icon: '⭐' },
-  { at: 10, label: 'Grand détective', icon: '🏆' }
+  { at: 8, label: 'Commissaire', icon: '⭐' },
+  { at: 12, label: 'Grand détective', icon: '🏆' }
 ];
 
 export const skillOfModel = id => SKILLS.find(s => s.models.includes(id)) || null;

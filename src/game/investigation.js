@@ -1,5 +1,5 @@
 /* Enquête : étapes, témoins, objets à regarder, passants, bouton d'action. */
-import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
+import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { clamp, TAU } from '../core/util.js';
 import { SFX } from './audio.js';
@@ -48,7 +48,7 @@ export function chapterDone() {
   const q = QUESTS[W.id], p = prog(W.id), got = p.stars.reduce((a, b) => a + (b || 0), 0), max = q.steps.length * 3;
   const next = CITY_ORDER.find(id => !isDone(id)), all = !next;
   burstConfetti(W.player.x, W.player.y);
-  const text = all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est entièrement reconstitué ! Les six voleurs sont démasqués. Bravo, détective : ${got} étoiles sur ${max} dans cette ville.`
+  const text = all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est entièrement reconstitué ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective : ${got} étoiles sur ${max} dans cette ville.`
     : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or : ${got} étoiles sur ${max}. La piste continue dans une autre ville…`;
   const buttons = [{ label: 'Rester ici', cls: '' }];
   if (next) buttons.push({ label: `Aller à ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });

@@ -24,7 +24,7 @@ import { renderCityBtns, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 /* mode : 'story' (grande enquête), 'express' (affaires à la suite), 'daily' (défi du jour : 5 affaires identiques pour tous) ou 'tuto' (tutoriel, voir tuto.js) */
-export const EXPRESS = { mode: 'story', cur: null, t: 0, running: false, errs: 0, hints: 0, par: 60, revealed: false, daily: null, cand: null, candSet: null, candCity: null };
+export const EXPRESS = { mode: 'story', found: [], cur: null, t: 0, running: false, errs: 0, hints: 0, par: 60, revealed: false, daily: null, cand: null, candSet: null, candCity: null };
 
 export const DAILY_TIERS = [1, 1, 2, 2, 3];
 
@@ -62,19 +62,33 @@ export function caseContext(rng = Math.random) {
   const { ox, oy } = W.C.math, K = EXPRESS.cand, set = EXPRESS.candSet;
   return { r: rng, ri: (a, b) => a + Math.floor(rng() * (b - a + 1)), pick: t => t[Math.floor(rng() * t.length)], sgn: () => (rng() < 0.5 ? -1 : 1),
     K, has: (x, y) => set.has(x + ',' + y), inMap: (x, y) => x + ox >= 0.5 && x + ox <= 17.5 && y + oy >= 0.5 && y + oy <= 17.5,
-    xmin: -ox, xmax: 18 - ox, ymin: -oy, ymax: 18 - oy };
+    xmin: -ox, xmax: 18 - ox, ymin: -oy, ymax: 18 - oy, table: W.C.table || null };
 }
 
 /* L'étape « à trouver » que voit le reste du jeu (bouton d'action, inspection) */
-export const expressStep = () => (EXPRESS.running && EXPRESS.cur && EXPRESS.cur.at ? { ...EXPRESS.cur, r: 0.5 } : null);
+export const expressStep = () => {
+  const c = EXPRESS.cur; if (!EXPRESS.running || !c) return null;
+  if (c.at) return { ...c, r: 0.5 };
+  const t = nearestTarget(); return t ? { ...c, at: t, r: 0.5 } : null;
+};
+
+/* plusieurs bonnes cases : la plus proche du détective parmi celles qui restent à trouver */
+function nearestTarget() {
+  const c = EXPRESS.cur; if (!c || !c.targets) return null;
+  const m = toMath(W.player.x, W.player.y); let best = null, bd = 1e9;
+  for (const t of c.targets) { if (EXPRESS.found.some(f => f[0] === t[0] && f[1] === t[1])) continue; const d = Math.hypot(t[0] - m[0], t[1] - m[1]); if (d < bd) { bd = d; best = t; } }
+  return best;
+}
 
 function parTime(c) {
-  let len = 0;
-  if (c.at) {
-    const t = toWorld(c.at), P = W.player, path = NAV.path(P.x, P.y, t[0], t[1]) || [[P.x, P.y], t];
-    for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+  let len = 0, from = [W.player.x, W.player.y];
+  const walk = t => { const path = NAV.path(from[0], from[1], t[0], t[1]) || [from, t]; for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); from = t; };
+  if (c.at) walk(toWorld(c.at));
+  else if (c.targets) {   /* tournée des cases à trouver, de la plus proche en plus proche */
+    const left = c.targets.map(toWorld);
+    for (let k = 0; k < c.need && left.length; k++) { left.sort((a, b) => Math.hypot(a[0] - from[0], a[1] - from[1]) - Math.hypot(b[0] - from[0], b[1] - from[1])); walk(left.shift()); }
   }
-  return Math.ceil((15 + 8 * c.tier + len / 1.6 * 1.4) / 5) * 5;
+  return Math.ceil((15 + 8 * c.tier + len / 1.6 * 1.4 + (c.need > 1 ? 6 * c.need : 0)) / 5) * 5;
 }
 
 function removeSuspect() { W.npcs = W.npcs.filter(n => !n.express); }
@@ -92,7 +106,7 @@ function spawnSuspect(sp, at) {
 }
 
 function begin(c) {
-  EXPRESS.cur = c; EXPRESS.t = 0; EXPRESS.errs = 0; EXPRESS.hints = 0; EXPRESS.running = true; EXPRESS.revealed = false;
+  EXPRESS.cur = c; EXPRESS.found = []; S.seen = new Set(); EXPRESS.t = 0; EXPRESS.errs = 0; EXPRESS.hints = 0; EXPRESS.running = true; EXPRESS.revealed = false;
   S.proof = c.marks ? { prims: c.marks, t: 0 } : null; S.wrong = null; S.quizFails = 0;
   removeSuspect(); clearSketch(); EXPRESS.par = parTime(c);
   /* repères dessinés dès le début (point mystère, témoins…) : la caméra va les montrer ; bouger le détective la ramène sur lui */
@@ -133,16 +147,18 @@ export function onCityLoaded() {
 export function tickExpress(dt) { if (EXPRESS.running && (!S.dlg || S.dlg.exQuiz)) EXPRESS.t += dt; }
 
 export function expressWrong() {
+  const m = toMath(W.player.x, W.player.y), r = [Math.round(m[0]), Math.round(m[1])];
+  if (EXPRESS.found.some(f => f[0] === r[0] && f[1] === r[1])) { toast('Cette case, tu l\'as déjà trouvée : cherche les autres !', 'ok'); return; }   /* pas une erreur */
   EXPRESS.errs++;
-  const msg = explainMiss(EXPRESS.cur, toMath(W.player.x, W.player.y));
+  const msg = explainMiss(EXPRESS.cur, m);
   if (msg) toast(msg, 'warn');
   if (EXPRESS.errs >= 2) $('caseHint').classList.add('show');
 }
 
 /* Erreurs expliquées : on dit précisément ce qui ne va pas au point inspecté */
 export function explainMiss(c, m) {
-  if (!c || !c.at) return null;
-  const r = [Math.round(m[0]), Math.round(m[1])], T = c.at, P = (x, y) => `(${fmtCoord(x)} ; ${fmtCoord(y)})`;
+  if (!c || (!c.at && !c.targets)) return null;
+  const r = [Math.round(m[0]), Math.round(m[1])], T = c.at || nearestTarget() || c.targets[0], P = (x, y) => `(${fmtCoord(x)} ; ${fmtCoord(y)})`;
   if (Math.hypot(m[0] - r[0], m[1] - r[1]) > 0.35) return `Tu es en ${P(m[0], m[1])}, entre deux points du quadrillage : place-toi exactement sur un croisement (regarde ton GPS).`;
   const d = c.diagnose && c.diagnose(r); if (d) return d;
   if (r[0] === T[1] && r[1] === T[0] && T[0] !== T[1]) return `Tu es en ${P(r[0], r[1])} : tu as inversé l'abscisse et l'ordonnée. On écrit toujours l'abscisse en premier.`;
@@ -169,7 +185,8 @@ export function expressAnswer() {
 export function expressReveal() {
   const c = EXPRESS.cur; if (!c || !EXPRESS.running) return;
   EXPRESS.revealed = true;
-  if (c.at) { const t = toWorld(c.at); S.proof = { prims: c.proof, t: 0 }; walkTo(t[0], t[1], () => expressSolve()); }
+  const goal = c.at || (c.targets && c.targets[0]);
+  if (goal) { const t = toWorld(goal); S.proof = { prims: c.proof, t: 0 }; walkTo(t[0], t[1], () => expressSolve()); }
   else expressSolve();
 }
 
@@ -192,10 +209,20 @@ function adapt(e, stars) {
 
 export function expressSolve() {
   const c = EXPRESS.cur; if (!c || !EXPRESS.running) return;
+  /* plusieurs cases à trouver : on coche celle-ci et on continue tant qu'il en manque */
+  if (c.targets && !EXPRESS.revealed) {
+    const t = nearestTarget(); if (t) EXPRESS.found.push(t);
+    const left = c.need - EXPRESS.found.length;
+    if (left > 0) {
+      const w = toWorld(t); burstConfetti(w[0], w[1]); SFX.ok();
+      S.proof = { prims: EXPRESS.found.map(f => ['pt', f, '✔']), t: 1 };
+      toast(`✔ Bien vu ! Encore ${left} case${left > 1 ? 's' : ''} à trouver.`, 'ok'); updateCard(); return;
+    }
+  }
   EXPRESS.running = false; W.player.path = null;
   const e = exSave(), t = EXPRESS.t, pen = EXPRESS.errs + EXPRESS.hints, d = EXPRESS.daily;
   S.proof = { prims: c.proof, t: 0 };
-  const spot = c.catchAt === undefined ? c.at : c.catchAt;
+  const spot = c.catchAt !== undefined ? c.catchAt : c.at || EXPRESS.found[EXPRESS.found.length - 1] || (c.targets && c.targets[0]);
   if (spot) { const w = toWorld(spot); burstConfetti(w[0], w[1]); }
   SFX.ok();
   if (EXPRESS.revealed) {

@@ -22,7 +22,7 @@ export function applyDesign() {
   document.body.classList.toggle('dark', !!T.night);
   GLR.setLite(S.lite);
   document.querySelectorAll('#qualityBtns .pbtn').forEach(b => b.classList.toggle('blue', (b.dataset.lite === '1') === !!S.lite));
-  SAVE.design = { theme: S.theme, outfit: S.outfit, lite: !!S.lite }; saveGame();
+  SAVE.design = { theme: S.theme, outfit: S.outfit, lite: !!S.lite, tableShow: !!S.tableShow }; saveGame();
 }
 
 /* Le détective porte sa tenue de base et les objets de la garde-robe ; son compagnon le suit */

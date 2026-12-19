@@ -9,7 +9,7 @@ import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setMode, s
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
-import { prog, saveGame } from '../game/save.js';
+import { prog, SAVE, saveGame } from '../game/save.js';
 import { clearSketch, SKETCH, SKETCH_TOOLS, sketchTap } from '../game/sketch.js';
 import { S } from '../game/state.js';
 import { TUTO, tutoSkip } from '../game/tuto.js';
@@ -133,6 +133,7 @@ export function bindEvents() {
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
+  $('btnValues').addEventListener('click', () => { S.tableShow = !S.tableShow; SAVE.design = { ...(SAVE.design || {}), tableShow: S.tableShow }; saveGame(); updateCard(); SFX.click(); });
   $('modeTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-mode]'); if (!b) return; SFX.click(); closeDlg(true); setMode(b.dataset.mode); });
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });

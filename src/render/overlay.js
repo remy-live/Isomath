@@ -2,6 +2,8 @@
 import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, fmtFr, GRID, TAU, WATER_Z } from '../core/util.js';
 import { fmtPt, toWorld } from '../game/coords.js';
+import { EXPRESS } from '../game/express.js';
+import { curStep } from '../game/investigation.js';
 import { prog } from '../game/save.js';
 import { SKETCH, snapMath } from '../game/sketch.js';
 import { S } from '../game/state.js';
@@ -83,6 +85,19 @@ export function drawOverlay(cam, vis, dt) {
     }
     const o = pr(ox - 0.42, oy - 0.42, 0.03); c.fillStyle = '#0f172a'; c.fillText('O', o.x, o.y);
     const xe = pr(GRID + 1.5, oy, 0.03), ye = pr(ox, GRID + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
+  }
+  /* Pythagoria : valeur de chaque case (toutes, ou seulement celles où le détective est passé) */
+  if (C.table) {
+    const st = curStep(), op = (st && st.op) || (EXPRESS.cur && EXPRESS.cur.op) || C.table.op, { ox, oy } = C.math;
+    const f = clamp(cam.scale * 0.3, 9, 22);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${f.toFixed(0)}px sans-serif`; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.85)';
+    for (let j = 1; j <= C.table.n; j++) for (let i = 1; i <= C.table.n; i++) {
+      const seen = S.seen && S.seen.has(i + ',' + j); if (!S.tableShow && !seen) continue;
+      const x = ox + i, y = oy + j; if (cam.persp && Math.hypot(x - P.x, y - P.y) > 7) continue;
+      const q = pr(x, y, 0.02); if (q.behind || q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
+      const v = String(op === '+' ? i + j : i * j); c.strokeText(v, q.x, q.y); c.fillStyle = seen && !S.tableShow ? '#1d4ed8' : '#475569'; c.fillText(v, q.x, q.y);
+    }
+    const o = pr(ox, oy, 0.03); if (!o.behind) { c.font = '900 20px sans-serif'; c.fillStyle = '#fff'; c.fillText(op, o.x, o.y); }
   }
   /* tracé de preuve (se dessine progressivement) */
   if (S.proof) {

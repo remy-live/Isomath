@@ -7,8 +7,12 @@ import coastal from './port-courbe.js';
 import medieval from './vieux-bourg.js';
 import zero from './ile-zero.js';
 import rives from './deux-rives.js';
+import pytha from './pythagoria.js';
 
-export const CITIES = [grid, radial, coastal, medieval, zero, rives];
+export const CITIES = [grid, radial, coastal, medieval, zero, rives, pytha];
 export const CITY_ORDER = CITIES.map(c => c.id);
 export const CITY_DEFS = Object.fromEntries(CITIES.map(c => [c.id, c]));
 export const QUESTS = Object.fromEntries(CITIES.map(c => [c.id, c.quest]));
+
+/* « sept », « six »… pour les textes qui parlent du nombre de villes */
+export const NB_TXT = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'][CITIES.length] || String(CITIES.length);
