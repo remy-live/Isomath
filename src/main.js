@@ -8,7 +8,7 @@ import { CFG, viewLocked } from './game/config.js';
 import { toMath, toWorld } from './game/coords.js';
 import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
-import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, startDaily, tickExpress } from './game/express.js';
+import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
@@ -42,8 +42,6 @@ export function step(dt) {
     if (S.seenGoal !== goal) { S.seenGoal = goal; S.seen = new Set(); }
     const m = toMath(P.x, P.y), i = Math.round(m[0]), j = Math.round(m[1]);
     if (Math.hypot(m[0] - i, m[1] - j) < 0.32 && i >= 1 && j >= 1 && i <= W.C.table.n && j <= W.C.table.n) S.seen.add(i + ',' + j);
-    const tr = EXPRESS.running && EXPRESS.cur && EXPRESS.cur.trails;   /* traces de pattes : elles apparaissent quand on passe près d'elles */
-    if (tr) for (const col of tr) for (let jj = 1; jj <= W.C.table.n; jj++) if (Math.hypot(m[0] - col, m[1] - jj) < 1.6) S.seen.add(col + ',' + jj);
   }
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow) { S.tCx = P.x; S.tCy = P.y; }
@@ -83,6 +81,7 @@ export function boot() {
   S.theme = clamp(Number((SAVE.design || {}).theme) || 0, 0, THEMES.length - 1);
   S.outfit = clamp(Number((SAVE.design || {}).outfit) || 0, 0, OUTFITS.length - 1);
   S.lite = !!(SAVE.design || {}).lite || CFG.leger;
+  S.weather = CFG.meteo || (SAVE.design || {}).weather || 'beau';
   S.tableShow = CFG.valeurs !== null ? CFG.valeurs : !!(SAVE.design || {}).tableShow;
   if (CFG.theme) { const k = THEMES.findIndex(t => t.id === CFG.theme); if (k >= 0) S.theme = k; }
   for (const k of ['ville', 'mode', 'design']) document.body.classList.toggle('lock-' + k, CFG.lock.has(k));
@@ -109,7 +108,7 @@ export function boot() {
   if (CFG.lock.has('mode')) $('btnTuto').style.display = 'none';
   if (!CFG.intro) { $('helpModal').classList.remove('show'); start(CFG.mode); }
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { dressPlayer, SKETCH, sketchTap, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { spawnCatsForTest: spawnCats, dressPlayer, SKETCH, sketchTap, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

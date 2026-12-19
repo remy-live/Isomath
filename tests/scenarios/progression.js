@@ -27,6 +27,18 @@
   if (!/Réservé/.test(G.useItem('chief'))) issues.push('objet réservé à un grade achetable trop tôt');
   G.useItem('dog'); G.dressPlayer(); for (let i = 0; i < 30; i++) G.step(1 / 30);
   if (!G.W.pets.some(p => p.ofPlayer)) issues.push('le compagnon ne suit pas le détective');
+  /* chats de Pythagoria : refus d'une case hors de sa table, accord trop grand, puis bonne solution */
+  G.loadCity('pytha', { quiet: true, snap: true }); G.setMode('express');
+  const X = G.caseContext(); let cc; for (let k = 0; k < 400 && (!cc || cc.id !== 'chatsMultiples' || cc.cats.length !== 2); k++) cc = G.makeCase(X, 2);
+  if (cc && cc.id === 'chatsMultiples') {
+    G.EXPRESS.cur = null; G.setMode('express'); G.EXPRESS.cur = cc; G.EXPRESS.running = true; G.EXPRESS.found = []; G.EXPRESS.errs = 0;
+    G.spawnCatsForTest(cc);
+    const go = g => { const t = G.toWorld(g); G.W.player.x = t[0]; G.W.player.y = t[1]; G.doAction(); };
+    const n0 = Number(cc.cats[0].label), bad = [1, 1]; for (let v = 1; v <= 12; v++) if (v % n0) { bad[0] = v; break; }
+    go(bad); if (G.EXPRESS.cats[0].at) issues.push('chats : un chat a accepté une case hors de sa table');
+    go(cc.goalCells[0]); go(cc.goalCells[1]);
+    if (G.EXPRESS.running) issues.push('chats : la bonne solution ne résout pas l\'affaire');
+  } else issues.push('chats : affaire introuvable');
   G.setMode('story');
   return [{ city: 'progression', issues }];
 })()

@@ -1,6 +1,6 @@
 /* Pythagoria — une ville piétonne bâtie sur une table de Pythagore géante.
    Chaque case de la grande place a pour coordonnées (abscisse ; ordonnée) de 1 à 12 et « vaut »
-   abscisse × ordonnée (table de multiplication) ou abscisse + ordonnée (table d'addition), selon l'énigme.
+   abscisse × ordonnée : c'est une table de multiplication.
    Repère maths décalé de 3 : la case (1 ; 1) est au point du monde (4 ; 4). Les valeurs peuvent être affichées ou cachées (bouton 🔢). */
 import { GRID } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
@@ -14,7 +14,7 @@ export default {
   build() {
     const C = newCity('pytha');
     C.math = { ox: O, oy: O };
-    C.table = { n: N, op: '×', stalls: [] };   /* stalls : étals posés sur des cases, avec leur prix (= valeur de la case) */
+    C.table = { n: N, stalls: [] };   /* stalls : étals posés sur des cases, avec leur prix (= valeur de la case) */
     /* socle et bords de la carte */
     G.rect(C, 0, 0, GRID, GRID, 0, PAL.base);
     const sk = [[0, 0, GRID, 0], [GRID, 0, GRID, GRID], [GRID, GRID, 0, GRID], [0, GRID, 0, 0]];
@@ -76,18 +76,18 @@ export default {
   },
   quest: {
     title: 'Le Chat des Tables', piece: 'l\'étui du compas',
-    intro: "Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit… ou leur somme. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec l'étui du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.",
+    intro: "Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec l'étui du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.",
     steps: [
       { lvl: '6e', title: 'Première empreinte', at: [3, 4], who: { id: 'maitre', name: 'Le maître d\'école', look: 'maitre', off: [0.55, -0.55] },
         clue: 'Une empreinte de patte sur la case 3 × 4 : abscisse 3, ordonnée 4. Vas-y et inspecte !',
         hint: 'Compte 3 cases le long de l\'axe rouge, puis 4 cases le long de l\'axe bleu. Cette case vaut 3 × 4 = 12.',
         found: "« Le chat est passé par là en récitant : 12, 24, 36… Il comptait de 12 en 12 ! »",
         proof: [['seg', [3, 0], [3, 4], 1], ['seg', [0, 4], [3, 4], 1], ['pt', [3, 4], '3 × 4 = 12']] },
-      { lvl: '6e', title: 'Table d\'addition', op: '+', at: [8, 7], who: { id: 'biblio', name: 'La libraire', look: 'biblio', off: [0.55, 0.55] },
-        clue: 'Il a rejoint la case d\'abscisse 8 qui vaut 15 dans la table d\'ADDITION (abscisse + ordonnée).',
-        hint: '8 + ? = 15. Le nombre qui manque est l\'ordonnée.',
-        found: "« Il a traversé en courant ! 8 + 7 = 15, bien vu, détective. »",
-        proof: [['seg', [8, 0], [8, 7], 1], ['pt', [8, 7], '8 + 7 = 15']] },
+      { lvl: '6e', title: 'Le facteur qui manque', at: [8, 7], who: { id: 'biblio', name: 'La libraire', look: 'biblio', off: [0.55, 0.55] },
+        clue: 'Il a rejoint la case d\'abscisse 8 qui vaut 56.',
+        hint: '8 × ? = 56 : le facteur qui manque est l\'ordonnée. Récite la table de 8.',
+        found: "« Il a traversé en courant ! 8 × 7 = 56, bien vu, détective. »",
+        proof: [['seg', [8, 0], [8, 7], 1], ['pt', [8, 7], '8 × 7 = 56']] },
       { lvl: '5e', title: 'Le nombre qui manque', at: [6, 7], who: { id: 'epicier', name: 'L\'épicier', look: 'epicier', off: [-0.55, 0.55] },
         clue: 'Puis la case d\'abscisse 6 qui vaut 42 dans la table de MULTIPLICATION.',
         hint: '6 × ? = 42 : le nombre qui manque est 42 ÷ 6.',

@@ -10,6 +10,7 @@ import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
 import { GLR } from '../render/gl.js';
 import { buildShadows } from '../render/shadows.js';
+import { WEATHERS } from '../render/weather.js';
 import { renderCityBtns } from './hud.js';
 import { toast } from './toast.js';
 
@@ -21,8 +22,9 @@ export function applyDesign() {
   document.querySelectorAll('#outfitBtns .pbtn').forEach((b, i) => b.classList.toggle('blue', i === S.outfit));
   document.body.classList.toggle('dark', !!T.night);
   GLR.setLite(S.lite);
+  document.querySelectorAll('#weatherBtns .pbtn').forEach((b, i) => b.classList.toggle('blue', WEATHERS[i].id === (S.weather || 'beau')));
   document.querySelectorAll('#qualityBtns .pbtn').forEach(b => b.classList.toggle('blue', (b.dataset.lite === '1') === !!S.lite));
-  SAVE.design = { theme: S.theme, outfit: S.outfit, lite: !!S.lite, tableShow: !!S.tableShow }; saveGame();
+  SAVE.design = { theme: S.theme, outfit: S.outfit, lite: !!S.lite, tableShow: !!S.tableShow, weather: S.weather || 'beau' }; saveGame();
 }
 
 /* Le détective porte sa tenue de base et les objets de la garde-robe ; son compagnon le suit */
@@ -55,5 +57,6 @@ export function buildDesignPanel() {
   const tb = $('themeBtns'), ob = $('outfitBtns');
   THEMES.forEach((t, i) => { const b = document.createElement('button'); b.className = 'pbtn'; b.textContent = t.label; b.addEventListener('click', () => { S.theme = i; applyDesign(); SFX.click(); }); tb.appendChild(b); });
   document.querySelectorAll('#qualityBtns .pbtn').forEach(b => b.addEventListener('click', () => { S.lite = b.dataset.lite === '1'; applyDesign(); SFX.click(); }));
+  WEATHERS.forEach(w => { const b = document.createElement('button'); b.className = 'pbtn'; b.textContent = w.label; b.addEventListener('click', () => { S.weather = w.id; applyDesign(); SFX.click(); }); $('weatherBtns').appendChild(b); });
   OUTFITS.forEach((o, i) => { const b = document.createElement('button'); b.className = 'pbtn'; b.textContent = o.label; b.addEventListener('click', () => { S.outfit = i; applyDesign(); SFX.click(); }); ob.appendChild(b); });
 }

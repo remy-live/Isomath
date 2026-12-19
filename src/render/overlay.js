@@ -3,12 +3,12 @@ import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, fmtFr, GRID, TAU, WATER_Z } from '../core/util.js';
 import { fmtPt, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
-import { curStep } from '../game/investigation.js';
 import { prog } from '../game/save.js';
 import { SKETCH, snapMath } from '../game/sketch.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
+import { drawWeather } from './weather.js';
 import { pathAt } from '../world/paths.js';
 
 /* Calque 2D (canvas #ov) posé sur la scène WebGL : noms, repères, règle, tracés de preuve, effets */
@@ -39,6 +39,7 @@ export function drawOverlay(cam, vis, dt) {
   const tooFar = o => cam.persp && Math.hypot(o.x - W.player.x, o.y - W.player.y) > 8;
   const c = octx, C = W.C, P = W.player, t = W.time;
   c.setTransform(vis.dpr, 0, 0, vis.dpr, 0, 0); c.clearRect(0, 0, vis.W, vis.H);
+  drawWeather(c, vis, dt, S.weather);   /* sous les étiquettes, qui restent lisibles */
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
   /* lumières de la nuit */
   const T = THEMES[S.theme];
@@ -87,28 +88,22 @@ export function drawOverlay(cam, vis, dt) {
     const xe = pr(GRID + 1.5, oy, 0.03), ye = pr(ox, GRID + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
   /* Pythagoria : facteurs peints sur les bords, valeurs des cases (toutes, ou celles où le détective est passé),
-     traces de pattes des colonnes d'une affaire « traces », miaulement près des cachettes */
+     miaulement près des cachettes, nombre aimé par chaque chat à poser */
   if (C.table) {
-    const st = curStep(), cur = EXPRESS.cur, op = (st && st.op) || (cur && cur.op) || C.table.op, { ox, oy } = C.math, n = C.table.n;
+    const cur = EXPRESS.cur, { ox, oy } = C.math, n = C.table.n;
     const f = clamp(cam.scale * 0.3, 9, 22), fh = clamp(cam.scale * 0.42, 11, 30), vis2 = q => !q.behind && q.x > -30 && q.y > -30 && q.x < vis.W + 30 && q.y < vis.H + 30;
     const near = (x, y) => !cam.persp || Math.hypot(x - P.x, y - P.y) < 8;
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = `900 ${fh.toFixed(0)}px sans-serif`; c.fillStyle = '#fff';
     for (let k = 1; k <= n; k++) for (const [x, y] of [[ox + k, oy], [ox, oy + k]]) { if (!near(x, y)) continue; const q = pr(x, y, 0.02); if (vis2(q)) c.fillText(String(k), q.x, q.y); }
-    { const q = pr(ox, oy, 0.02); if (vis2(q)) c.fillText(op, q.x, q.y); }
-    const trails = cur && EXPRESS.running && cur.trails ? cur.trails : [], TCOL = ['#ea580c', '#7c3aed', '#0f766e'];
+    { const q = pr(ox, oy, 0.02); if (vis2(q)) c.fillText('×', q.x, q.y); }
     c.font = `800 ${f.toFixed(0)}px sans-serif`; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.85)';
     for (let j = 1; j <= n; j++) for (let i = 1; i <= n; i++) {
       const x = ox + i, y = oy + j; if (!near(x, y)) continue;
-      const seen = S.seen && S.seen.has(i + ',' + j), ti = trails.indexOf(i);
-      if (ti >= 0 && (seen || S.tableShow)) {   /* trace de patte : pastille colorée portant la valeur */
-        const q = pr(x, y, 0.03); if (!vis2(q)) continue;
-        c.fillStyle = TCOL[ti]; c.beginPath(); c.arc(q.x, q.y, f * 0.95, 0, TAU); c.fill();
-        c.fillStyle = '#fff'; c.fillText(String(i * j), q.x, q.y); continue;
-      }
+      const seen = S.seen && S.seen.has(i + ',' + j);
       if (!S.tableShow && !seen) continue;
       const q = pr(x, y, 0.02); if (!vis2(q)) continue;
-      const v = String(op === '+' ? i + j : i * j); c.strokeText(v, q.x, q.y); c.fillStyle = seen && !S.tableShow ? '#1d4ed8' : '#475569'; c.fillText(v, q.x, q.y);
+      const v = String(i * j); c.strokeText(v, q.x, q.y); c.fillStyle = seen && !S.tableShow ? '#1d4ed8' : '#475569'; c.fillText(v, q.x, q.y);
     }
     if (cur && EXPRESS.running && cur.meow && cur.targets) {   /* on entend miauler quand on s'approche d'une cachette */
       for (const tg of cur.targets) {
@@ -119,6 +114,10 @@ export function drawOverlay(cam, vis, dt) {
         for (let r = 0; r < 3; r++) { const rr = (cam.scale * 0.25) * (1 + r * 0.6 + (t * 0.8 % 0.6)); c.beginPath(); c.ellipse(q.x, q.y, rr, rr * Math.max(0.35, Math.sin(cam.pitch)), 0, 0, TAU); c.stroke(); }
         c.setLineDash([]);
       }
+    }
+    for (const k of EXPRESS.cats) {   /* chats à poser : leur nombre au-dessus de la tête, et la valeur de leur case une fois assis */
+      const d = k.pet, q = pr(d.x, d.y, d.z + 0.42); if (!vis2(q)) continue;
+      pill(c, k.at ? `${k.def.label} → ${k.v}` : `♥ ${k.def.label}`, q.x, q.y, { bg: k.def.col === '#f8fafc' ? '#475569' : k.def.col, fg: '#fff', noStroke: true, h: 18, font: '800 11px sans-serif' });
     }
   }
   /* tracé de preuve (se dessine progressivement) */

@@ -9,6 +9,7 @@
      niveau  '6e' | '5e' | '4e' | 'auto' (affaires express)    theme  identifiant d'ambiance (jour, pastel, encre, soir, nuit, hiver, automne, ancien)
      leger   1 : affichage léger                               classe 1 : mode classe (vidéoprojecteur)
      intro   0 : pas d'écran d'accueil, on joue tout de suite
+     meteo   'beau' | 'pluie' | 'neige' | 'brouillard' | 'orage' | 'vent'
      valeurs 1 : valeurs des cases de Pythagoria affichées ; 0 : cachées (révélées quand le détective passe dessus)
      (verrou 'valeurs' : l'élève ne peut pas changer ce choix) */
 export const CFG = readConfig();
@@ -33,6 +34,7 @@ function readConfig() {
     leger: yes(get('leger')),
     classe: yes(get('classe')),
     intro: low(get('intro')) !== '0',
+    meteo: ['beau', 'pluie', 'neige', 'brouillard', 'orage', 'vent'].includes(low(get('meteo'))) ? low(get('meteo')) : null,
     valeurs: get('valeurs') === null || get('valeurs') === undefined ? null : yes(get('valeurs'))
   };
 }

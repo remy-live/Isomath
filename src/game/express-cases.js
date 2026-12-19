@@ -5,13 +5,14 @@
      X.pick(t)       un élément du tableau t               X.sgn()     +1 ou −1
      X.K             points praticables et atteignables (repère maths, coordonnées entières)
      X.has(x, y)     le point est-il dans X.K ?            X.inMap(x, y)  le point est-il sur la carte ?
-     X.table         { n, op } si la ville est une table de Pythagore (sinon null)
+     X.table         { n, stalls } si la ville est une table de Pythagore (sinon null) ; make(X, niveau) reçoit aussi le niveau
      X.xmin … X.ymax bornes de la carte dans le repère maths
 
    Une affaire :
      { title, clue, hint, found, proof,
        at: [x, y]                  → il faut aller au point et l'inspecter
        ou targets: [[x, y]…], need: n  → plusieurs bonnes cases, il faut en trouver n
+       ou cats: [...], goalCells, judge  → des chats à poser sur des cases (voir Pythagoria)
        ou quiz: { q, opts, ok, why } → on répond depuis la fiche ; marks : repères dessinés dès le début
        catchAt: [x, y]             → où apparaît le suspect une fois attrapé (par défaut : at)
        check()                     → vérifie, indépendamment du texte, que la réponse respecte l'énoncé (tests)
@@ -259,138 +260,67 @@ export const TEMPLATES = [
   } }
 ];
 
-/* ---------- Pythagoria : la table de Pythagore (cases de 1 à 12, valeur = abscisse × ordonnée ou abscisse + ordonnée) ----------
-   Ces modèles portent table: true et ne servent que dans une ville qui a une table (X.table). Une affaire peut avoir
-   plusieurs bonnes cases : targets (toutes les cases qui conviennent) et need (combien il faut en trouver). */
-const OPS = { '×': (x, y) => x * y, '+': (x, y) => x + y };
-const opName = op => (op === '×' ? 'table de MULTIPLICATION' : 'table d\'ADDITION');
-const cellsWith = (X, op, v) => { const out = []; for (let y = 1; y <= X.table.n; y++) for (let x = 1; x <= X.table.n; x++) if (OPS[op](x, y) === v) out.push([x, y]); return out; };
-const cellTxt = (op, c) => `${c[0]} ${op} ${c[1]}`;
+/* ---------- Pythagoria : la table de Pythagore (cases de 1 à 12, valeur = abscisse × ordonnée) ----------
+   Ces modèles portent table: true et ne servent que dans une ville qui a une table (X.table).
+   Une affaire peut avoir plusieurs bonnes cases : targets (toutes celles qui conviennent) et need (combien en trouver).
+   Une affaire « chats » (cats) se joue autrement : le détective pose chaque chat sur une case (touche Espace),
+   le chat refuse une case qu'il n'aime pas (accepts), et judge(placés) dit si l'affaire est résolue. */
+const cellsWith = (X, v) => { const out = []; for (let y = 1; y <= X.table.n; y++) for (let x = 1; x <= X.table.n; x++) if (x * y === v) out.push([x, y]); return out; };
+const cellTxt = c => `${c[0]} × ${c[1]}`;
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 /* explication d'une case inspectée par erreur */
-const tableDiag = (X, op, v) => p => {
+const tableDiag = (X, v) => p => {
   const [x, y] = p, n = X.table.n;
   if (x < 1 || y < 1 || x > n || y > n) return `Tu es en dehors de la table : les cases vont de 1 à ${n}, en abscisse comme en ordonnée.`;
-  return `Cette case vaut ${x} ${op} ${y} = ${OPS[op](x, y)}${v !== undefined ? `, pas ${v}` : ''}.`;
+  return `Cette case vaut ${x} × ${y} = ${x * y}${v !== undefined ? `, pas ${v}` : ''}.`;
 };
+const CAT_COLS = [['#f59e0b', '#7c2d12'], ['#64748b', '#f8fafc'], ['#1f2937', '#f8fafc'], ['#f8fafc', '#94a3b8']];
 
 TEMPLATES.push(
-  { id: 'sommeCase', table: true, tier: [1], make(X) {
-    const s = X.ri(4, 20), T = cellsWith(X, '+', s);
-    return { title: 'Une somme', op: '+', targets: T, need: 1,
-      clue: `Le suspect se cache sur une case qui vaut ${s} dans la ${opName('+')} (abscisse + ordonnée). Plusieurs cases conviennent : une seule suffit !`,
-      hint: `Choisis une abscisse, puis calcule ce qu'il manque pour arriver à ${s} : ce sera l'ordonnée.`,
-      found: `Les cases qui valent ${s} : ${T.map(c => cellTxt('+', c)).join(', ')}.`,
-      proof: T.map(c => ['pt', c, String(s)]), diagnose: tableDiag(X, '+', s),
-      check: () => T.length > 0 && T.every(([x, y]) => x + y === s) && T.length === Math.min(s - 1, 2 * X.table.n + 1 - s) };
-  } },
-
   { id: 'produitCase', table: true, tier: [1], make(X) {
     return tries(30, () => {
-      const p = X.ri(2, 10) * X.ri(2, 10), T = cellsWith(X, '×', p); if (T.length < 2) return null;
-      return { title: 'Un produit', op: '×', targets: T, need: 1,
-        clue: `Le suspect se cache sur une case qui vaut ${p} dans la ${opName('×')} (abscisse × ordonnée). Plusieurs cases conviennent : une seule suffit !`,
-        hint: `Cherche deux nombres de 1 à 12 dont le produit fait ${p} : pense à tes tables.`,
-        found: `Les cases qui valent ${p} : ${T.map(c => cellTxt('×', c)).join(', ')}.`,
-        proof: T.map(c => ['pt', c, String(p)]), diagnose: tableDiag(X, '×', p),
+      const p = X.ri(2, 10) * X.ri(2, 10), T = cellsWith(X, p); if (T.length < 2) return null;
+      return { title: 'Un produit', targets: T, need: 1,
+        clue: `Le suspect se cache sur une case qui vaut ${p}. Plusieurs cases conviennent : une seule suffit !`,
+        hint: `Cherche deux facteurs de 1 à 12 dont le produit fait ${p} : pense à tes tables.`,
+        found: `Les cases qui valent ${p} : ${T.map(cellTxt).join(', ')}.`,
+        proof: T.map(c => ['pt', c, String(p)]), diagnose: tableDiag(X, p),
         check: () => T.every(([x, y]) => x * y === p) && T.length >= 2 };
     });
   } },
 
-  { id: 'abscSomme', table: true, tier: [1], make(X) {
-    const a = X.ri(1, 12), b = X.ri(1, 12), s = a + b;
-    return { title: 'Le nombre qui manque', op: '+', at: [a, b],
-      clue: `Le suspect est sur la case d'abscisse ${a} qui vaut ${s} dans la ${opName('+')}.`,
-      hint: `${a} + ? = ${s} : le nombre qui manque est l'ordonnée.`,
-      found: `${a} + ${b} = ${s} : c'est la case (${a} ; ${b}).`,
-      proof: [['seg', [a, 0], [a, b], 1], ['pt', [a, b], `${a} + ${b} = ${s}`]], diagnose: tableDiag(X, '+', s),
-      check: () => a + b === s && b >= 1 && b <= X.table.n };
-  } },
-
   { id: 'carres', table: true, tier: [1, 2], make(X) {
     const q = X.ri(2, 12);
-    return { title: 'La diagonale', op: '×', at: [q, q],
+    return { title: 'La diagonale', at: [q, q],
       clue: `Sur la diagonale des carrés (abscisse = ordonnée), trouve la case qui vaut ${q * q}.`,
       hint: `Sur la diagonale, chaque case vaut un nombre multiplié par lui-même : quel nombre fois lui-même donne ${q * q} ?`,
       found: `${q} × ${q} = ${q * q} : c'est la case (${q} ; ${q}).`,
-      proof: [['seg', [1, 1], [12, 12], 1], ['pt', [q, q], `${q} × ${q} = ${q * q}`]], diagnose: tableDiag(X, '×', q * q),
-      check: () => q * q === q * q && q >= 1 && q <= X.table.n };
+      proof: [['seg', [1, 1], [12, 12], 1], ['pt', [q, q], `${q} × ${q} = ${q * q}`]], diagnose: tableDiag(X, q * q),
+      check: () => q >= 1 && q <= X.table.n };
+  } },
+
+  { id: 'miaou', table: true, tier: [1, 2], make(X) {
+    return tries(40, () => {
+      const v = X.ri(2, 12) * X.ri(2, 12), T = cellsWith(X, v); if (T.length < 2 || T.length > 4) return null;
+      return { title: 'Le chat miaule', targets: T, need: T.length, meow: true,
+        clue: `« Miaou… ${v} ! » Le chat miaule la valeur de sa case. ${T.length} cases valent ${v} : il saute de l'une à l'autre, inspecte-les toutes pour le coincer. On l'entend quand on s'approche.`,
+        hint: `Cherche toutes les façons d'écrire ${v} comme produit de deux facteurs de 1 à 12 (pense à échanger les deux facteurs).`,
+        found: `${v} = ${T.filter(([x, y]) => x <= y).map(cellTxt).join(' = ')} : les cachettes étaient ${T.map(([x, y]) => `(${x} ; ${y})`).join(', ')}.`,
+        proof: T.map(c => ['pt', c, String(v)]), diagnose: tableDiag(X, v),
+        check: () => T.every(([x, y]) => x * y === v) && T.length === cellsWith(X, v).length };
+    });
   } },
 
   { id: 'abscProduit', table: true, tier: [2], make(X) {
     const a = X.ri(2, 12), b = X.ri(2, 12), p = a * b, byX = X.r() < 0.5;
-    return { title: 'Égalité à trou', op: '×', at: [a, b],
-      clue: byX ? `Le suspect est sur la case d'abscisse ${a} qui vaut ${p} dans la ${opName('×')}.` : `Le suspect est sur la case d'ordonnée ${b} qui vaut ${p} dans la ${opName('×')}.`,
-      hint: byX ? `${a} × ? = ${p} : le nombre qui manque est ${p} ÷ ${a}.` : `? × ${b} = ${p} : le nombre qui manque est ${p} ÷ ${b}.`,
+    return { title: 'Le facteur qui manque', at: [a, b],
+      clue: byX ? `Le suspect est sur la case d'abscisse ${a} qui vaut ${p}.` : `Le suspect est sur la case d'ordonnée ${b} qui vaut ${p}.`,
+      hint: byX ? `${a} × ? = ${p} : le facteur qui manque est ${p} ÷ ${a}.` : `? × ${b} = ${p} : le facteur qui manque est ${p} ÷ ${b}.`,
       found: `${a} × ${b} = ${p}, donc ${byX ? `l'ordonnée vaut ${p} ÷ ${a} = ${b}` : `l'abscisse vaut ${p} ÷ ${b} = ${a}`} : case (${a} ; ${b}).`,
-      proof: [byX ? ['seg', [a, 0], [a, b], 1] : ['seg', [0, b], [a, b], 1], ['pt', [a, b], `${a} × ${b} = ${p}`]], diagnose: tableDiag(X, '×', p),
+      proof: [byX ? ['seg', [a, 0], [a, b], 1] : ['seg', [0, b], [a, b], 1], ['pt', [a, b], `${a} × ${b} = ${p}`]], diagnose: tableDiag(X, p),
       check: () => a * b === p };
   } },
 
-  { id: 'deuxConditions', table: true, tier: [2, 3], make(X) {
-    return tries(30, () => {
-      const x = X.ri(1, 12), y = X.ri(1, 12); if (x === y) return null;
-      const p = x * y, s = x + y, smaller = x < y;
-      const sols = cellsWith(X, '×', p).filter(([u, v]) => u + v === s && (u < v) === smaller);
-      if (sols.length !== 1) return null;
-      return { title: 'Deux indices', op: '×', at: [x, y],
-        clue: `Le suspect est sur une case dont le produit vaut ${p} et la somme ${s}. Son abscisse est plus ${smaller ? 'petite' : 'grande'} que son ordonnée.`,
-        hint: `Liste les produits égaux à ${p} (${cellsWith(X, '×', p).filter(([u, v]) => u <= v).map(c => cellTxt('×', c)).join(', ')}), puis garde celui dont la somme fait ${s}.`,
-        found: `${x} × ${y} = ${p} et ${x} + ${y} = ${s} : c'est la case (${x} ; ${y}).`,
-        proof: [['pt', [x, y], `${x} × ${y} = ${p}`], ['pt', [y, x], '']], diagnose: tableDiag(X, '×', p),
-        check: () => x * y === p && x + y === s && (x < y) === smaller && sols.length === 1 };
-    });
-  } },
-
-  { id: 'toutesCases', table: true, tier: [2, 3], make(X) {
-    return tries(30, () => {
-      const p = X.pick([12, 16, 18, 20, 24, 30, 36, 40, 48, 60, 72]), T = cellsWith(X, '×', p);
-      if (T.length < 3 || T.length > 6) return null;
-      return { title: 'Toutes les cases', op: '×', targets: T, need: T.length,
-        clue: `Affaire spéciale : le suspect a laissé un indice sur CHAQUE case qui vaut ${p} dans la ${opName('×')}. Trouve-les toutes : il y en a ${T.length}.`,
-        hint: `Cherche les diviseurs de ${p} jusqu'à 12 : chaque diviseur d donne la case (d ; ${p} ÷ d).`,
-        found: `Les ${T.length} cases qui valent ${p} : ${T.map(c => cellTxt('×', c)).join(', ')}.`,
-        proof: T.map(c => ['pt', c, String(p)]), diagnose: tableDiag(X, '×', p),
-        check: () => T.every(([x, y]) => x * y === p) && T.length === cellsWith(X, '×', p).length };
-    });
-  } },
-
-  { id: 'sommeDiff', table: true, tier: [3], make(X) {
-    return tries(30, () => {
-      const x = X.ri(2, 12), y = X.ri(1, x - 1), s = x + y, d = x - y;
-      return { title: 'Somme et différence', op: '+', at: [x, y],
-        clue: `Sur cette case, abscisse + ordonnée = ${s} et abscisse − ordonnée = ${d}.`,
-        hint: `Si on ajoute les deux égalités, on obtient deux fois l'abscisse : (${s} + ${d}) ÷ 2.`,
-        found: `Abscisse : (${s} + ${d}) ÷ 2 = ${x} ; ordonnée : ${s} − ${x} = ${y}. Case (${x} ; ${y}).`,
-        proof: [['pt', [x, y], `(${x} ; ${y})`]], diagnose: p => `Cette case donne ${p[0]} + ${p[1]} = ${p[0] + p[1]} et ${p[0]} − ${p[1]} = ${p[0] - p[1]}.`,
-        check: () => x + y === s && x - y === d };
-    });
-  } },
-
-  { id: 'doubleProduit', table: true, tier: [3], make(X) {
-    const x = X.ri(1, 6), y = 2 * x, p = x * y;
-    return { title: 'Le double', op: '×', at: [x, y],
-      clue: `L'ordonnée de cette case est le double de son abscisse, et la case vaut ${p} dans la ${opName('×')}.`,
-      hint: `Si l'abscisse vaut x, la case vaut x × 2x = 2 × x × x. Donc x × x = ${p} ÷ 2 = ${p / 2}.`,
-      found: `x × x = ${p / 2}, donc x = ${x} et l'ordonnée vaut ${y} : ${x} × ${y} = ${p}. Case (${x} ; ${y}).`,
-      proof: [['pt', [x, y], `${x} × ${y} = ${p}`]], diagnose: tableDiag(X, '×', p),
-      check: () => y === 2 * x && x * y === p };
-  } }
-,
-
-  /* le chat miaule la valeur de sa case : retrouver les facteurs, donc toutes les cachettes possibles */
-  { id: 'miaou', table: true, tier: [1, 2], make(X) {
-    return tries(40, () => {
-      const v = X.ri(2, 12) * X.ri(2, 12), T = cellsWith(X, '×', v); if (T.length < 2 || T.length > 4) return null;
-      return { title: 'Le chat miaule', op: '×', targets: T, need: T.length, meow: true,
-        clue: `« Miaou… ${v} ! » Le chat miaule la valeur de sa case. ${T.length} cases valent ${v} : il saute de l'une à l'autre, inspecte-les toutes pour le coincer. On l'entend quand on s'approche.`,
-        hint: `Cherche toutes les façons d'écrire ${v} comme produit de deux facteurs de 1 à 12 (pense à échanger les deux facteurs).`,
-        found: `${v} = ${T.filter(([x, y]) => x <= y).map(([x, y]) => `${x} × ${y}`).join(' = ')} : les cachettes étaient ${T.map(([x, y]) => `(${x} ; ${y})`).join(', ')}.`,
-        proof: T.map(c => ['pt', c, String(v)]), diagnose: tableDiag(X, '×', v),
-        check: () => T.every(([x, y]) => x * y === v) && T.length === cellsWith(X, '×', v).length };
-    });
-  } },
-
-  /* un étal affiche son prix (la valeur de sa case) ; la cachette vaut autant, dans une colonne donnée */
   { id: 'etal', table: true, tier: [2], make(X) {
     const stalls = X.table.stalls || []; if (!stalls.length) return null;
     return tries(30, () => {
@@ -398,44 +328,99 @@ TEMPLATES.push(
       for (let c = 1; c <= X.table.n; c++) if (v % c === 0 && v / c <= X.table.n && c !== st.i && X.has(c, v / c)) cols.push(c);
       if (!cols.length) return null;
       const c = X.pick(cols), r = v / c;
-      return { title: 'Au prix de l\'étal', op: '×', at: [c, r], marks: [['pt', [st.i, st.j], '?']],
+      return { title: 'Au prix de l\'étal', at: [c, r], marks: [['pt', [st.i, st.j], '?']],
         clue: `L'étal marqué « ? » vend tout ${v} €. Le chat s'est caché sur une case qui vaut autant, dans la colonne d'abscisse ${c}.`,
-        hint: `Le prix de l'étal est la valeur de sa case. ${c} × ? = ${v} : le nombre qui manque est ${v} ÷ ${c}.`,
+        hint: `Le prix de l'étal est la valeur de sa case. ${c} × ? = ${v} : le facteur qui manque est ${v} ÷ ${c}.`,
         found: `L'étal vaut ${st.i} × ${st.j} = ${v}. Dans la colonne ${c} : ${c} × ${r} = ${v}, donc la case (${c} ; ${r}).`,
-        proof: [['pt', [st.i, st.j], `${v} €`], ['seg', [c, 0], [c, r], 1], ['pt', [c, r], `${c} × ${r} = ${v}`]], diagnose: tableDiag(X, '×', v),
+        proof: [['pt', [st.i, st.j], `${v} €`], ['seg', [c, 0], [c, r], 1], ['pt', [c, r], `${c} × ${r} = ${v}`]], diagnose: tableDiag(X, v),
         check: () => c * r === v && st.i * st.j === v };
     });
   } },
 
-  /* traces de pattes dans des colonnes : le plus petit nombre présent dans toutes (sans prononcer « PPCM ») */
-  { id: 'traces', table: true, tier: [2, 3], make(X) {
-    return tries(20, () => {
-      const sets3 = [[3, 4, 6], [2, 4, 6], [4, 6, 8], [3, 6, 9]], sets2 = [[4, 6], [3, 4], [2, 3], [6, 8], [4, 10], [6, 9], [3, 5], [2, 5], [8, 12], [6, 10], [9, 12]];
-      const cols = X.ri(0, 2) === 0 ? X.pick(sets3) : X.pick(sets2);
-      const g = (a, b) => (b ? g(b, a % b) : a), L = cols.reduce((m, k) => m * k / g(m, k));
-      const T = cols.map(k => [k, L / k]); if (T.some(([, y]) => y > X.table.n)) return null;
-      const names = cols.slice(0, -1).join(', ') + ' et ' + cols[cols.length - 1];
-      return { title: 'Les traces qui se rejoignent', op: '×', targets: T, need: T.length, trails: cols,
-        clue: `${['', '', 'Deux', 'Trois'][cols.length]} chats laissent des traces de pattes, chacun seulement dans sa colonne : abscisses ${names}. Chaque trace porte la valeur de sa case. Trouve le plus petit nombre marqué dans toutes ces colonnes, et inspecte les ${cols.length} cases où il est écrit. Les traces apparaissent quand tu passes près d'elles.`,
-        hint: `Dans la colonne ${cols[0]}, les traces valent ${cols[0]}, ${cols[0] * 2}, ${cols[0] * 3}… Écris le début de chaque liste et cherche le premier nombre commun.`,
-        found: `Colonne par colonne : ${cols.map(k => `${k}, ${k * 2}, ${k * 3}…`).join(' / ')} : le premier nombre commun est ${L} : ${T.map(([x, y]) => `${x} × ${y}`).join(', ')}.`,
-        proof: T.map(c => ['pt', c, String(L)]), diagnose: tableDiag(X, '×', L),
-        check: () => T.every(([x, y]) => x * y === L) && ![...Array(L - 1)].some((_, k) => cols.every(c => (k + 1) % c === 0)) };
+  { id: 'deuxConditions', table: true, tier: [2, 3], make(X) {
+    return tries(30, () => {
+      const x = X.ri(1, 12), y = X.ri(1, 12); if (x === y) return null;
+      const p = x * y, s = x + y, smaller = x < y;
+      const sols = cellsWith(X, p).filter(([u, v]) => u + v === s && (u < v) === smaller);
+      if (sols.length !== 1) return null;
+      return { title: 'Deux indices', at: [x, y],
+        clue: `Le suspect est sur une case qui vaut ${p}, et la somme de ses deux facteurs fait ${s}. Son abscisse est plus ${smaller ? 'petite' : 'grande'} que son ordonnée.`,
+        hint: `Liste les cases qui valent ${p} (${cellsWith(X, p).filter(([u, v]) => u <= v).map(cellTxt).join(', ')}), puis garde celle dont les facteurs font ${s} ensemble.`,
+        found: `${x} × ${y} = ${p} et ${x} + ${y} = ${s} : c'est la case (${x} ; ${y}).`,
+        proof: [['pt', [x, y], `${x} × ${y} = ${p}`], ['pt', [y, x], '']], diagnose: tableDiag(X, p),
+        check: () => x * y === p && x + y === s && (x < y) === smaller && sols.length === 1 };
     });
   } },
 
-  /* deux nombres sur la même ligne, la plus haute possible (sans prononcer « PGCD ») */
-  { id: 'memeLigne', table: true, tier: [3], make(X) {
-    const [a, b] = X.pick([[24, 36], [18, 30], [20, 30], [16, 40], [21, 35], [27, 45], [12, 18], [30, 45], [28, 42], [36, 60], [40, 60], [32, 48]]);
-    const g = (p, q) => (q ? g(q, p % q) : p), y = g(a, b);
-    if (a / y > X.table.n || b / y > X.table.n || y > X.table.n) return null;
-    const T = [[a / y, y], [b / y, y]];
-    return { title: 'La même ligne', op: '×', targets: T, need: 2,
-      clue: `Le chat a marqué ${a} et ${b} sur deux cases de la MÊME ligne (même ordonnée), la plus haute possible. Inspecte ces deux cases.`,
-      hint: `Sur la ligne d'ordonnée y, les cases valent y, 2y, 3y… : ${a} et ${b} doivent être tous les deux des multiples de y. Cherche le plus grand y qui convient.`,
-      found: `Le plus grand nombre qui divise à la fois ${a} et ${b} est ${y} : sur la ligne ${y}, ${a / y} × ${y} = ${a} et ${b / y} × ${y} = ${b}.`,
-      proof: [['seg', [0, y], [12, y], 1], ...T.map(c => ['pt', c, String(c[0] * c[1])])], diagnose: tableDiag(X, '×'),
-      check: () => a % y === 0 && b % y === 0 && ![...Array(X.table.n - y)].some((_, k) => { const z = y + k + 1; return a % z === 0 && b % z === 0 && a / z <= X.table.n && b / z <= X.table.n; }) };
+  { id: 'toutesCases', table: true, tier: [2, 3], make(X) {
+    return tries(30, () => {
+      const p = X.pick([12, 16, 18, 20, 24, 30, 36, 40, 48, 60, 72]), T = cellsWith(X, p);
+      if (T.length < 3 || T.length > 6) return null;
+      return { title: 'Toutes les cases', targets: T, need: T.length,
+        clue: `Affaire spéciale : le suspect a laissé un indice sur CHAQUE case qui vaut ${p}. Trouve-les toutes : il y en a ${T.length}.`,
+        hint: `Cherche les diviseurs de ${p} jusqu'à 12 : chaque diviseur d donne la case (d ; ${p} ÷ d).`,
+        found: `Les ${T.length} cases qui valent ${p} : ${T.map(cellTxt).join(', ')}.`,
+        proof: T.map(c => ['pt', c, String(p)]), diagnose: tableDiag(X, p),
+        check: () => T.every(([x, y]) => x * y === p) && T.length === cellsWith(X, p).length };
+    });
+  } },
+
+  { id: 'doubleProduit', table: true, tier: [3], make(X) {
+    const x = X.ri(1, 6), y = 2 * x, p = x * y;
+    return { title: 'Le double', at: [x, y],
+      clue: `L'ordonnée de cette case est le double de son abscisse, et la case vaut ${p}.`,
+      hint: `Si l'abscisse vaut x, la case vaut x × 2x = 2 × x × x. Donc x × x = ${p} ÷ 2 = ${p / 2}.`,
+      found: `x × x = ${p / 2}, donc x = ${x} et l'ordonnée vaut ${y} : ${x} × ${y} = ${p}. Case (${x} ; ${y}).`,
+      proof: [['pt', [x, y], `${x} × ${y} = ${p}`]], diagnose: tableDiag(X, p),
+      check: () => y === 2 * x && x * y === p };
+  } },
+
+  /* Les chats qui aiment un nombre : chacun ne s'assoit que sur un multiple de son nombre.
+     Il faut les poser tous sur des cases de même valeur, la plus petite possible (le plus petit multiple commun, sans le nommer). */
+  { id: 'chatsMultiples', table: true, tier: [1, 2, 3], make(X, tier) {
+    const sets = { 1: [[2, 4], [3, 6], [2, 6], [4, 8], [3, 9], [5, 10]], 2: [[4, 6], [3, 4], [6, 8], [4, 10], [6, 9], [2, 3], [3, 5], [8, 12], [2, 5]], 3: [[3, 4, 6], [2, 3, 4], [4, 6, 8], [3, 6, 9], [2, 3, 5]] };
+    return tries(20, () => {
+      const ns = X.pick(sets[tier] || sets[2]), L = ns.reduce((m, k) => m * k / gcd(m, k));
+      const T = cellsWith(X, L).filter(p => X.has(...p)); if (T.length < ns.length) return null;
+      const names = ns.slice(0, -1).map(k => 'du ' + k).join(', ') + ' et du ' + ns[ns.length - 1];   /* « du 3, du 4 et du 6 » */
+      const cats = ns.map((k, i) => ({ label: String(k), name: `le chat du ${k}`, col: CAT_COLS[i][0], col2: CAT_COLS[i][1], accepts: v => v % k === 0,
+        refuse: v => `Le chat du ${k} ne veut pas s'asseoir sur ${v} : ${v} n'est pas dans la table de ${k}.` }));
+      return { title: 'Les chats difficiles', cats, goalCells: T.slice(0, ns.length),
+        clue: `Les chats ${names} te suivent. Chacun n'aime que les cases de SA table (le chat du ${ns[0]} : ${ns[0]}, ${ns[0] * 2}, ${ns[0] * 3}…). Pose-les tous (touche Espace) sur des cases qui ont la même valeur, la plus petite possible. Un chat par case !`,
+        hint: `Écris le début de la table de chaque chat (${ns.map(k => `${k}, ${k * 2}, ${k * 3}…`).join(' / ')}) et cherche le premier nombre qui est dans toutes.`,
+        found: `Le plus petit nombre que tous les chats aiment est ${L} (${ns.map(k => `${L} = ${k} × ${L / k}`).join(', ')}). Ils dorment sur des cases qui valent ${L}.`,
+        proof: T.map(c => ['pt', c, String(L)]),
+        judge: placed => {
+          const vals = placed.map(p => p.v);
+          if (new Set(vals).size > 1) return { msg: `Ils ne sont pas tous sur le même nombre (${vals.join(', ')}). Reprends-en un et déplace-le.`, error: true };
+          if (vals[0] !== L) return { msg: `Ils sont tous d'accord sur ${vals[0]}… mais il existe un nombre plus petit que tous aiment. Reprends-les et cherche encore.`, error: true };
+          return { done: true };
+        },
+        check: () => ns.every(k => L % k === 0) && ![...Array(L - 1)].some((_, k) => ns.every(c => (k + 1) % c === 0)) && T.length >= ns.length };
+    });
+  } },
+
+  /* Deux chats qui portent chacun un nombre : ils veulent dormir sur la même ligne, la plus haute possible
+     (le plus grand diviseur commun, sans le nommer). Chacun ne s'assoit que sur la case qui porte exactement son nombre. */
+  { id: 'chatsLigne', table: true, tier: [3], make(X) {
+    return tries(20, () => {
+      const [a, b] = X.pick([[24, 36], [18, 30], [20, 30], [16, 40], [21, 35], [27, 45], [12, 18], [30, 45], [28, 42], [36, 60], [40, 60], [32, 48]]);
+      const y = gcd(a, b); if (a / y > X.table.n || b / y > X.table.n || y > X.table.n) return null;
+      const T = [[a / y, y], [b / y, y]]; if (!T.every(p => X.has(...p))) return null;
+      const cats = [a, b].map((k, i) => ({ label: String(k), name: `le chat du ${k}`, col: CAT_COLS[i][0], col2: CAT_COLS[i][1], accepts: v => v === k,
+        refuse: v => `Le chat du ${k} ne s'assoit que sur une case qui vaut exactement ${k}, pas ${v}.` }));
+      return { title: 'Sur la même ligne', cats, goalCells: T,
+        clue: `Le chat du ${a} et le chat du ${b} veulent dormir sur la MÊME ligne (même ordonnée), la plus haute possible. Chacun ne s'assoit que sur une case qui vaut exactement son nombre. Pose-les (touche Espace).`,
+        hint: `Sur la ligne d'ordonnée y, les cases valent y, 2y, 3y… : ${a} et ${b} doivent être tous les deux dans la table de y. Cherche le plus grand y possible.`,
+        found: `Le plus grand nombre qui divise à la fois ${a} et ${b} est ${y} : sur la ligne ${y}, ${a / y} × ${y} = ${a} et ${b / y} × ${y} = ${b}.`,
+        proof: [['seg', [0, y], [12, y], 1], ...T.map(c => ['pt', c, String(c[0] * c[1])])],
+        judge: placed => {
+          if (placed[0].j !== placed[1].j) return { msg: `Ils ne sont pas sur la même ligne (ordonnées ${placed[0].j} et ${placed[1].j}). Reprends-en un.`, error: true };
+          if (placed[0].j !== y) return { msg: `Ils sont bien sur la même ligne, la ligne ${placed[0].j}… mais une ligne plus haute leur convient aussi. Cherche encore.`, error: true };
+          return { done: true };
+        },
+        check: () => a % y === 0 && b % y === 0 && ![...Array(X.table.n - y)].some((_, k) => { const z = y + k + 1; return a % z === 0 && b % z === 0 && a / z <= X.table.n && b / z <= X.table.n; }) };
+    });
   } }
 );
 
@@ -445,11 +430,11 @@ export const TIER_LVL = ['', '6e', '5e', '4e'];
 export function makeCase(X, tier, avoid = null) {
   const forCity = t => !!t.table === !!X.table;
   const pool = TEMPLATES.filter(t => forCity(t) && t.tier.includes(tier) && t.id !== avoid);
-  const ok = c => c && (c.at ? X.has(...c.at) : !c.targets || (c.targets.length >= c.need && c.targets.every(p => X.has(...p))));
+  const ok = c => c && (c.at ? X.has(...c.at) : c.cats ? c.goalCells.length === c.cats.length : !c.targets || (c.targets.length >= c.need && c.targets.every(p => X.has(...p))));
   for (let i = 0; i < 60; i++) {
-    const tpl = X.pick(pool), c = tpl.make(X);
+    const tpl = X.pick(pool), c = tpl.make(X, tier);
     if (ok(c)) return { ...c, id: tpl.id, tier, lvl: TIER_LVL[tier] };
   }
-  const tpl = TEMPLATES.find(t => forCity(t) && t.tier.includes(1)), c = tpl.make(X);
+  const tpl = TEMPLATES.find(t => forCity(t) && t.tier.includes(1)), c = tpl.make(X, 1);
   return { ...c, id: tpl.id, tier, lvl: TIER_LVL[tier] };
 }

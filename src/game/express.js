@@ -2,7 +2,7 @@
    Les énigmes elles-mêmes sont dans express-cases.js. */
 import { CITY_ORDER } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { fmtCoord, mulberry32 } from '../core/util.js';
+import { angDiff, fmtCoord, mulberry32 } from '../core/util.js';
 import { SFX } from './audio.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
@@ -24,7 +24,7 @@ import { renderCityBtns, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 /* mode : 'story' (grande enquête), 'express' (affaires à la suite), 'daily' (défi du jour : 5 affaires identiques pour tous) ou 'tuto' (tutoriel, voir tuto.js) */
-export const EXPRESS = { mode: 'story', found: [], cur: null, t: 0, running: false, errs: 0, hints: 0, par: 60, revealed: false, daily: null, cand: null, candSet: null, candCity: null };
+export const EXPRESS = { mode: 'story', found: [], cats: [], cur: null, t: 0, running: false, errs: 0, hints: 0, par: 60, revealed: false, daily: null, cand: null, candSet: null, candCity: null };
 
 export const DAILY_TIERS = [1, 1, 2, 2, 3];
 
@@ -84,6 +84,7 @@ function parTime(c) {
   let len = 0, from = [W.player.x, W.player.y];
   const walk = t => { const path = NAV.path(from[0], from[1], t[0], t[1]) || [from, t]; for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); from = t; };
   if (c.at) walk(toWorld(c.at));
+  else if (c.cats) c.goalCells.forEach(g => walk(toWorld(g)));
   else if (c.targets) {   /* tournée des cases à trouver, de la plus proche en plus proche */
     const left = c.targets.map(toWorld);
     for (let k = 0; k < c.need && left.length; k++) { left.sort((a, b) => Math.hypot(a[0] - from[0], a[1] - from[1]) - Math.hypot(b[0] - from[0], b[1] - from[1])); walk(left.shift()); }
@@ -106,7 +107,8 @@ function spawnSuspect(sp, at) {
 }
 
 function begin(c) {
-  EXPRESS.cur = c; EXPRESS.found = []; S.seen = new Set(); EXPRESS.t = 0; EXPRESS.errs = 0; EXPRESS.hints = 0; EXPRESS.running = true; EXPRESS.revealed = false;
+  EXPRESS.cur = c; EXPRESS.found = []; S.seen = new Set(); EXPRESS.t = 0;
+  spawnCats(c); EXPRESS.errs = 0; EXPRESS.hints = 0; EXPRESS.running = true; EXPRESS.revealed = false;
   S.proof = c.marks ? { prims: c.marks, t: 0 } : null; S.wrong = null; S.quizFails = 0;
   removeSuspect(); clearSketch(); EXPRESS.par = parTime(c);
   /* repères dessinés dès le début (point mystère, témoins…) : la caméra va les montrer ; bouger le détective la ramène sur lui */
@@ -123,7 +125,7 @@ export function newCase() {
 }
 
 export function setMode(m) {
-  if (m === 'story') { EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }
+  if (m === 'story') { removeCats(); EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }
   if (m === 'daily') { startDaily(); return; }
   if (m === 'tuto') { removeSuspect(); startTuto(); return; }
   newCase();
@@ -144,7 +146,62 @@ export function onCityLoaded() {
 }
 
 /* Chrono : il tourne pendant l'affaire, y compris pendant qu'on répond, mais pas pendant les autres dialogues */
-export function tickExpress(dt) { if (EXPRESS.running && (!S.dlg || S.dlg.exQuiz)) EXPRESS.t += dt; }
+export function tickExpress(dt) { if (EXPRESS.running && (!S.dlg || S.dlg.exQuiz)) EXPRESS.t += dt; followCats(dt); }
+
+/* ---------- Chats à poser (Pythagoria) ---------- */
+function removeCats() { W.pets = W.pets.filter(d => !d.exCat); EXPRESS.cats = []; }
+
+export function spawnCats(c) {
+  removeCats(); if (!c.cats) return;
+  const P = W.player;
+  EXPRESS.cats = c.cats.map((def, k) => {
+    const pet = { kind: 'cat', exCat: true, col: def.col, col2: def.col2, x: P.x - 0.25 * (k + 1), y: P.y - 0.1, z: P.z, yaw: P.yaw, phase: 0, mv: 0, seed: 11 + k, sc: 1.05, sit: false };
+    W.pets.push(pet); return { def, pet, at: null, v: 0 };
+  });
+}
+
+/* les chats pas encore posés suivent le détective en file indienne */
+function followCats(dt) {
+  let lead = W.player, gap = 0.26;
+  for (const k of EXPRESS.cats) {
+    const d = k.pet;
+    if (k.at) { const w = toWorld(k.at); d.x += (w[0] - d.x) * Math.min(1, dt * 8); d.y += (w[1] - d.y) * Math.min(1, dt * 8); d.sit = true; d.mv = 0; d.z = W.C.zAt(d.x, d.y); continue; }
+    const dx = lead.x - d.x, dy = lead.y - d.y, dd = Math.hypot(dx, dy);
+    if (dd > 4) { d.x = lead.x; d.y = lead.y; }
+    else if (dd > gap) { const st = Math.min(dd - gap, dt * (1.4 + dd * 3)); d.x += dx / dd * st; d.y += dy / dd * st; d.yaw += angDiff(Math.atan2(dy, dx), d.yaw) * Math.min(1, dt * 10); d.phase += st * 40; }
+    d.mv += ((dd > gap + 0.03 ? 1 : 0) - d.mv) * Math.min(1, dt * 10); d.sit = d.mv < 0.1; d.z = W.C.zAt(d.x, d.y);
+    lead = d; gap = 0.22;
+  }
+}
+
+/* case de la table sous le détective, ou null */
+function cellUnder() {
+  const T = W.C.table; if (!T) return null;
+  const m = toMath(W.player.x, W.player.y), i = Math.round(m[0]), j = Math.round(m[1]);
+  return Math.hypot(m[0] - i, m[1] - j) < 0.42 && i >= 1 && j >= 1 && i <= T.n && j <= T.n ? [i, j] : null;
+}
+
+/* ce que la touche Espace fera avec les chats ici (null : rien à voir avec les chats) */
+export function catAction() {
+  if (!EXPRESS.running || !EXPRESS.cats.length) return null;
+  const cell = cellUnder(); if (!cell) return null;
+  const sitting = EXPRESS.cats.find(k => k.at && k.at[0] === cell[0] && k.at[1] === cell[1]);
+  if (sitting) return { kind: 'pick', cat: sitting, label: `🐈 Reprendre ${sitting.def.name}` };
+  const next = EXPRESS.cats.find(k => !k.at);
+  return next ? { kind: 'place', cat: next, cell, label: `🐈 Poser ${next.def.name}` } : null;
+}
+
+export function doCatAction(a) {
+  if (a.kind === 'pick') { a.cat.at = null; a.cat.v = 0; SFX.click(); toast(`${a.cat.def.name[0].toUpperCase() + a.cat.def.name.slice(1)} te suit à nouveau.`); updateCard(); return; }
+  const v = a.cell[0] * a.cell[1];
+  if (!a.cat.def.accepts(v)) { EXPRESS.errs++; SFX.warn(); toast(a.cat.def.refuse(v), 'warn'); if (EXPRESS.errs >= 2) $('caseHint').classList.add('show'); return; }
+  a.cat.at = a.cell; a.cat.v = v; SFX.talk(); S.seen.add(a.cell.join(','));
+  if (EXPRESS.cats.some(k => !k.at)) { toast(`Miaou ! ${a.cat.def.name[0].toUpperCase() + a.cat.def.name.slice(1)} s'installe sur ${v}.`, 'ok'); return; }
+  const r = EXPRESS.cur.judge(EXPRESS.cats.map(k => ({ i: k.at[0], j: k.at[1], v: k.v })));
+  if (r.done) { expressSolve(); return; }
+  if (r.error) EXPRESS.errs++;
+  SFX.warn(); toast(r.msg, 'warn');
+}
 
 export function expressWrong() {
   const m = toMath(W.player.x, W.player.y), r = [Math.round(m[0]), Math.round(m[1])];
@@ -185,6 +242,7 @@ export function expressAnswer() {
 export function expressReveal() {
   const c = EXPRESS.cur; if (!c || !EXPRESS.running) return;
   EXPRESS.revealed = true;
+  if (c.cats) { EXPRESS.cats.forEach((k, i) => { k.at = c.goalCells[i]; k.v = k.at[0] * k.at[1]; }); expressSolve(); return; }
   const goal = c.at || (c.targets && c.targets[0]);
   if (goal) { const t = toWorld(goal); S.proof = { prims: c.proof, t: 0 }; walkTo(t[0], t[1], () => expressSolve()); }
   else expressSolve();
@@ -222,7 +280,8 @@ export function expressSolve() {
   EXPRESS.running = false; W.player.path = null;
   const e = exSave(), t = EXPRESS.t, pen = EXPRESS.errs + EXPRESS.hints, d = EXPRESS.daily;
   S.proof = { prims: c.proof, t: 0 };
-  const spot = c.catchAt !== undefined ? c.catchAt : c.at || EXPRESS.found[EXPRESS.found.length - 1] || (c.targets && c.targets[0]);
+  const spot = c.cats ? null : c.catchAt !== undefined ? c.catchAt : c.at || EXPRESS.found[EXPRESS.found.length - 1] || (c.targets && c.targets[0]);   /* les chats posés font la fête eux-mêmes */
+  if (c.cats) { const w = toWorld(EXPRESS.cats[EXPRESS.cats.length - 1].at); burstConfetti(w[0], w[1]); }
   if (spot) { const w = toWorld(spot); burstConfetti(w[0], w[1]); }
   SFX.ok();
   if (EXPRESS.revealed) {

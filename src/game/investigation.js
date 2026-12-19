@@ -4,7 +4,7 @@ import { $ } from '../core/dom.js';
 import { clamp, TAU } from '../core/util.js';
 import { SFX } from './audio.js';
 import { fmtPt, toWorld } from './coords.js';
-import { EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
+import { catAction, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
@@ -63,6 +63,7 @@ export function nearNpc(r = 0.8) {
 
 /* Ce que le bouton d'action fera ici (même ordre de priorité que doAction) */
 export function findInteract() {
+  const ca = catAction(); if (ca) return ca;   /* Pythagoria : poser ou reprendre un chat */
   const P = W.player, st = curStep(), n = nearNpc();
   if (st) { const t = toWorld(st.at); if (Math.hypot(P.x - t[0], P.y - t[1]) <= (st.r || 0.55) || (n && st.who && n.id === st.who.id)) return { kind: 'solve' }; }
   if (n) return { kind: 'npc', o: n, label: `💬 Parler : ${n.name}` };
@@ -96,6 +97,7 @@ export function doAction(forceInspect) {
   let it = findInteract(); const P = W.player, st = curStep();
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
   if (it.kind === 'solve') { solveStep(); return; }
+  if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }
