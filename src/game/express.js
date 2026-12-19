@@ -4,6 +4,7 @@ import { CITY_ORDER } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { mulberry32 } from '../core/util.js';
 import { SFX } from './audio.js';
+import { CFG } from './config.js';
 import { toWorld } from './coords.js';
 import { makeCase, TIER_LVL } from './express-cases.js';
 import { burstConfetti, walkTo } from './investigation.js';
@@ -13,12 +14,13 @@ import { POV } from './pov.js';
 import { SAVE, saveGame } from './save.js';
 import { S } from './state.js';
 import { SUSPECTS } from './suspects.js';
+import { onTutoCity, startTuto } from './tuto.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { renderCityBtns, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
-/* mode : 'story' (grande enquête), 'express' (affaires à la suite) ou 'daily' (défi du jour : 5 affaires identiques pour tous) */
+/* mode : 'story' (grande enquête), 'express' (affaires à la suite), 'daily' (défi du jour : 5 affaires identiques pour tous) ou 'tuto' (tutoriel, voir tuto.js) */
 export const EXPRESS = { mode: 'story', cur: null, t: 0, running: false, errs: 0, hints: 0, par: 60, revealed: false, daily: null, cand: null, candSet: null, candCity: null };
 
 export const DAILY_TIERS = [1, 1, 2, 2, 3];
@@ -105,6 +107,7 @@ export function newCase() {
 export function setMode(m) {
   if (m === 'story') { EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }
   if (m === 'daily') { startDaily(); return; }
+  if (m === 'tuto') { removeSuspect(); startTuto(); return; }
   newCase();
 }
 
@@ -117,7 +120,8 @@ export function setTier(t) {
 
 /* Après chaque ville chargée */
 export function onCityLoaded() {
-  if (EXPRESS.mode === 'express') newCase();
+  if (EXPRESS.mode === 'tuto') onTutoCity();
+  else if (EXPRESS.mode === 'express') newCase();
   else if (EXPRESS.mode === 'daily' && (!EXPRESS.daily || EXPRESS.daily.city !== W.id)) { toast('Défi du jour abandonné : place aux affaires express.', 'warn'); newCase(); }
 }
 
@@ -204,7 +208,7 @@ export function dailyCases(key) {
   return DAILY_TIERS.map(t => { const c = makeCase(X, t, prev); prev = c.id; return c; });
 }
 
-export const dailyCity = key => CITY_ORDER[hashStr('ville-' + key) % CITY_ORDER.length];
+export const dailyCity = key => (CFG.lock.has('ville') && CITY_ORDER.includes(CFG.ville) ? CFG.ville : CITY_ORDER[hashStr('ville-' + key) % CITY_ORDER.length]);
 
 export function startDaily(key = todayKey()) {
   const city = dailyCity(key);

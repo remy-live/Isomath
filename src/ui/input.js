@@ -3,6 +3,7 @@ import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp, GRID, TAU } from '../core/util.js';
 import { SFX } from '../game/audio.js';
+import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
 import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setMode, setTier } from '../game/express.js';
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
@@ -10,6 +11,7 @@ import { loadCity } from '../game/loader.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
 import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
+import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
 import { GLR, makeCamera } from '../render/gl.js';
 import { closeDlg } from './dialog.js';
@@ -71,6 +73,14 @@ export function set2D(on) {
   syncToggles();
 }
 
+/* Vue imposée par la page d'accueil (game/config.js) : rétablie à chaque image si l'élève tente d'en changer */
+export function enforceView() {
+  if (!viewLocked()) return;
+  if (CFG.vue === '2d') { if (POV.on) setPov(false); if (!S.is2D || S.tYaw !== 0 || S.tPitch !== PITCH_MAX) { S.is2D = true; S.tYaw = 0; S.tPitch = PITCH_MAX; syncToggles(); } }
+  else if (CFG.vue === 'iso') { if (POV.on) setPov(false); if (S.is2D) set2D(false); if (S.tPitch > 1.3) S.tPitch = 1.3; }
+  else if (CFG.vue === 'derriere' && !POV.on) setPov(true);
+}
+
 export const PITCH_MIN = 0.26, PITCH_MAX = Math.PI / 2 - 0.001;
 
 export function tilt(d) {
@@ -109,6 +119,7 @@ export function bindEvents() {
   $('btnTiltDown').addEventListener('click', () => tilt(-0.18));
   $('btnFoldCase').addEventListener('click', () => { const cc = $('caseCard'); cc.classList.toggle('collapsed'); $('btnFoldCase').textContent = cc.classList.contains('collapsed') ? '+' : '−'; });
   const hint = () => {
+    if (EXPRESS.mode === 'tuto') return;
     if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
     if (!curStep()) { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; saveGame(); loadCity(W.id); return; }
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); SFX.click();
@@ -118,12 +129,12 @@ export function bindEvents() {
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
   $('btnReveal').addEventListener('click', () => { SFX.click(); expressReveal(); });
-  $('btnNextCase').addEventListener('click', () => { SFX.click(); newCase(); });
+  $('btnNextCase').addEventListener('click', () => { SFX.click(); if (EXPRESS.mode === 'tuto') tutoSkip(); else newCase(); });
   $('btnClasse').addEventListener('click', () => { SFX.click(); S.classe = !S.classe; document.body.classList.toggle('classe', S.classe); $('btnClasse').classList.toggle('active', S.classe); updateCard(); });
   $('btnAudio').addEventListener('click', () => { S.muted = !S.muted; $('audioIcon').textContent = S.muted ? '🔇' : '🔊'; });
   $('btnHelp').addEventListener('click', () => { $('helpIntro').textContent = "Incarne le détective et résous les enquêtes mathématiques de chaque ville."; $('btnStart').textContent = 'Reprendre'; $('helpModal').classList.add('show'); });
   $('btnCloseHelp').addEventListener('click', () => $('btnStart').click());
-  $('btnBook').addEventListener('click', () => { renderBook(); $('bookModal').classList.add('show'); SFX.click(); });
+  $('btnBook').addEventListener('click', () => { TUTO.ev.book = true; renderBook(); $('bookModal').classList.add('show'); SFX.click(); });
   $('btnCloseBook').addEventListener('click', () => $('bookModal').classList.remove('show'));
   $('btnAct').addEventListener('click', () => doAction());
   $('btnInspect').addEventListener('click', () => doAction(true));
@@ -186,7 +197,7 @@ export function bindEvents() {
     if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { if (!e.repeat) doAction(); return; }
     if (e.code === 'KeyF') { if (!e.repeat && !S.dlg) doAction(true); return; }
     if (e.code === 'PageUp') { tilt(0.18); return; } if (e.code === 'PageDown') { tilt(-0.18); return; }
-    if (e.code === 'KeyV') { if (!e.repeat) setPov(!POV.on); return; }
+    if (e.code === 'KeyV') { if (!e.repeat && !viewLocked()) setPov(!POV.on); return; }
     if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
     else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
     else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); $('bookModal').classList.remove('show'); }

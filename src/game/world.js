@@ -54,7 +54,10 @@ export function walkerMustYield(w) {
 export function stepPerson(p, dt, dx, dy, speed, faceYaw = null) {
   const ox = p.x, oy = p.y;
   if (p.kind === 'player') tryMove(p, p.x + dx * speed * dt, p.y + dy * speed * dt, 0.085);
-  else { const nx = p.x + dx * speed * dt, ny = p.y + dy * speed * dt; if (walkable(nx, ny)) { p.x = nx; p.y = ny; } }   /* un passant ne quitte jamais la zone praticable */
+  else {   /* un passant ne quitte jamais la zone praticable ; contre un angle de mur, il glisse le long */
+    const nx = p.x + dx * speed * dt, ny = p.y + dy * speed * dt;
+    if (walkable(nx, ny)) { p.x = nx; p.y = ny; } else if (walkable(nx, p.y)) p.x = nx; else if (walkable(p.x, ny)) p.y = ny;
+  }
   const moved = Math.hypot(p.x - ox, p.y - oy);
   p.yaw += angDiff(faceYaw ?? Math.atan2(dy, dx), p.yaw) * Math.min(1, dt * 11);
   p.phase += moved * 18.5 / ((p.sc || 1) * PERSON_K);
@@ -67,7 +70,26 @@ export function followPath(p, dt, speed) {
   while (tgt && Math.hypot(tgt[0] - p.x, tgt[1] - p.y) < 0.07) { p.pi++; tgt = p.path[p.pi]; }
   if (!tgt) { p.path = null; return 0; }
   const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy);
-  return stepPerson(p, dt, dx / d, dy / d, Math.min(speed, d / dt));
+  const [ux, uy] = p.kind === 'walker' ? steerAround(p, dx / d, dy / d) : [dx / d, dy / d];
+  return stepPerson(p, dt, ux, uy, Math.min(speed, d / dt));
+}
+
+/* Un passant contourne la personne qui se trouve droit devant lui (témoin assis, détective, autre passant)
+   au lieu de buter contre elle : sans cela, l'écartement entre personnes le repousse exactement autant qu'il avance. */
+export function steerAround(p, ux, uy) {
+  let sx = 0, sy = 0;
+  for (const o of [W.player, ...W.npcs, ...W.walkers]) {
+    if (!o || o === p || o.hidden) continue;
+    const rx = o.x - p.x, ry = o.y - p.y, ahead = rx * ux + ry * uy;
+    if (ahead <= 0 || ahead > 0.4) continue;
+    const side = rx * -uy + ry * ux;            /* > 0 : l'obstacle est à gauche */
+    if (Math.abs(side) > 0.2) continue;
+    const k = (1 - ahead / 0.4) * (side >= 0 ? -1 : 1);
+    sx += -uy * k; sy += ux * k;
+  }
+  if (!sx && !sy) return [ux, uy];
+  const vx = ux + sx * 1.6, vy = uy + sy * 1.6, n = Math.hypot(vx, vy) || 1;
+  return [vx / n, vy / n];
 }
 
 export function spawnActors(C) {

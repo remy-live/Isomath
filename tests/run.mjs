@@ -31,6 +31,10 @@ const LIMITS = {
     [r.solved === 3, `affaires résolues : ${r.solved}/3`],
     [r.models >= 5, `trop peu de modèles d'affaires utilisés : ${r.models}`]
   ],
+  tuto: r => [
+    [r.issues.length === 0, r.issues.join(' ; ')],
+    [r.end, 'fin du tutoriel non atteinte']
+  ],
   pov: r => [
     [r.bad === 0, `caméra invalide : ${r.bad}`],
     [r.camInWall <= 15, `caméra dans un bâtiment : ${r.camInWall} images`],
@@ -44,7 +48,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 let failures = 0;
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['pov', 'pov.js'], ['express', 'express.js']]) {
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['tuto', 'tuto.js']]) {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -59,6 +63,23 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
     console.log(`  ${bad.length ? '✘' : '✔'} ${r.city.padEnd(9)} ${bad.join(' • ')}`);
   }
   for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
+  await page.close();
+}
+/* Réglages imposés par la page d'accueil : vue 2D verrouillée, ville et mode imposés, pas d'écran d'accueil */
+{
+  const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto(GAME + '?vue=2d&verrou=vue,ville&ville=zero&mode=express&niveau=5e&intro=0');
+  await page.waitForFunction(() => window.IsoMacro && window.IsoMacro.EXPRESS.cur);
+  const r = await page.evaluate(() => {
+    const G = window.IsoMacro; G.setPov(true); for (let i = 0; i < 10; i++) G.step(1 / 30);
+    return { city: G.W.id, is2D: G.S.is2D, pov: G.POV.on, mode: G.EXPRESS.mode, lvl: G.EXPRESS.cur.lvl, modal: document.getElementById('helpModal').classList.contains('show'),
+      hidden: getComputedStyle(document.getElementById('cityBtns')).display === 'none' && getComputedStyle(document.getElementById('btnPov')).display === 'none' };
+  });
+  const bad = [[r.city === 'zero', 'ville imposée'], [r.is2D && !r.pov, 'vue 2D verrouillée'], [r.mode === 'express' && r.lvl === '5e', 'mode et niveau imposés'], [!r.modal, 'écran d\'accueil'], [r.hidden, 'boutons verrouillés masqués']].filter(([ok]) => !ok).map(([, m]) => m);
+  for (const e of errors) bad.push('erreur JavaScript : ' + e);
+  failures += bad.length;
+  console.log(`\n▶ réglages imposés\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ vue 2D, ville, mode, niveau, verrous'}`);
   await page.close();
 }
 await browser.close();

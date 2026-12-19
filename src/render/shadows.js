@@ -19,6 +19,8 @@ export function buildShadows(C, dir) {
     let maxZ = -1, minZ = 1e9; const vs = [];
     for (const p of leaves) for (const f of p.faces) for (const v of f.verts) { vs.push(v); if (v[2] > maxZ) maxZ = v[2]; if (v[2] < minZ) minZ = v[2]; }
     if (!vs.length || maxZ < 0.12 || minZ < -0.2) continue;
+    /* objet suspendu au-dessus du sol : pas d'ombre posée (elle flotterait) */
+    { const c = vs.reduce((m, v) => (v[2] < m[2] ? v : m)); if (minZ > C.zAt(c[0], c[1]) + 0.06) continue; }
     const base0 = Math.max(minZ, -0.15);
     let k = 1, poly = null;
     for (let it = 0; it < 5 && k > 0.15; it++) {
@@ -38,7 +40,21 @@ export function buildShadows(C, dir) {
       k *= 0.6;
     }
     if (!poly) continue;
-    polys.push(poly.map(p => [p[0], p[1], C.zAt(p[0], p[1]) + 0.012]));
+    drape(C, poly, polys);
   }
   return polys;
+}
+
+/* Découpe l'ombre (polygone convexe) en petits triangles qui épousent le relief : rampes, berges, collines */
+function drape(C, poly, out) {
+  const z = (x, y) => C.zAt(x, y) + 0.012, c = poly[0];
+  for (let i = 1; i < poly.length - 1; i++) {
+    const A = c, B = poly[i], D = poly[i + 1], L = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(D[0] - A[0], D[1] - A[1]), Math.hypot(D[0] - B[0], D[1] - B[1]));
+    const n = Math.max(1, Math.min(12, Math.ceil(L / 0.3)));
+    const P = (u, v) => { const x = A[0] + (B[0] - A[0]) * u / n + (D[0] - A[0]) * v / n, y = A[1] + (B[1] - A[1]) * u / n + (D[1] - A[1]) * v / n; return [x, y, z(x, y)]; };
+    for (let u = 0; u < n; u++) for (let v = 0; v < n - u; v++) {
+      out.push([P(u, v), P(u + 1, v), P(u, v + 1)]);
+      if (u + v < n - 1) out.push([P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)]);
+    }
+  }
 }

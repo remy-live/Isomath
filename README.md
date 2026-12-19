@@ -3,7 +3,8 @@
 Jeu d'enquête mathématique en 3D isométrique pour le collège, prévu pour **AtoutMath**.
 On incarne un détective qui parcourt six petites villes pour retrouver les morceaux du Compas d'Or. Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
 
-Trois façons de jouer, choisies en haut de la fiche d'enquête :
+Quatre façons de jouer, choisies en haut de la fiche d'enquête :
+- **🎓 Tuto** : neuf petites missions qui apprennent à se déplacer, lire abscisse et ordonnée, aller à un point puis à un lieu, parler à un passant, mesurer, changer de vue, ouvrir le carnet. Chaque étape se valide toute seule.
 - **📁 Grande enquête** : six chapitres écrits à la main, un par ville.
 - **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
@@ -26,6 +27,32 @@ Le fichier construit `dist/isomacro.html`, lui, s'ouvre partout, même hors lign
 
 Pour les tests, il faut un Chromium : `npx playwright install chromium` (une fois), ou indiquer le sien avec `CHROME_PATH=/chemin/vers/chrome npm test`.
 
+## Intégration dans AtoutMath : imposer des réglages
+
+On peut imposer la vue, la ville, le mode… et empêcher l'élève de les changer. Par l'adresse :
+
+```
+isomacro.html?vue=2d&verrou=vue                      plan 2D, l'élève ne peut pas en sortir
+isomacro.html?vue=iso&verrou=vue,ville&ville=zero    isométrique, Île Zéro uniquement
+isomacro.html?mode=express&niveau=5e&intro=0         affaires express de 5e, sans écran d'accueil
+isomacro.html?mode=defi&verrou=tout&classe=1         défi du jour au vidéoprojecteur, tout verrouillé
+```
+
+ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = { vue: '2d', verrou: ['vue', 'ville'], ville: 'grid' }`.
+
+| clé | valeurs |
+|---|---|
+| `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective) |
+| `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
+| `mode` | `tuto`, `enquete`, `express`, `defi` |
+| `ville` | `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives` |
+| `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
+| `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien` |
+| `leger`, `classe` | `1` : affichage léger, mode classe |
+| `intro` | `0` : pas d'écran d'accueil |
+
+Tout est lu dans `src/game/config.js`. Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
+
 ## Organisation du code
 
 Aucune bibliothèque : du JavaScript en modules (`import`/`export`), un moteur WebGL maison et un calque 2D.
@@ -43,6 +70,8 @@ src/
     express-cases.js  ★ modèles d'affaires express (une énigme générée au hasard par modèle)
     express.js        affaires express et défi du jour : chrono, étoiles, niveau, export
     suspects.js       ★ les chats voleurs à attraper dans les affaires express
+    tuto.js           ★ étapes du tutoriel guidé
+    config.js         réglages imposés par la page d'accueil (AtoutMath)
     questions.js      ★ questions des passants (générées au hasard)
     places.js         ★ ce que l'on voit en regardant un monument
     characters.js     ★ apparences : passants, témoins, voleurs, tenues du détective

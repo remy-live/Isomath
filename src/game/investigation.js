@@ -10,12 +10,14 @@ import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
 import { isDone, prog, saveGame } from './save.js';
 import { S } from './state.js';
+import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
 import { foldCardOnSmall, renderCityBtns, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 export const curStep = () => {
+  if (EXPRESS.mode === 'tuto') return tutoStep();
   if (EXPRESS.mode !== 'story') return expressStep();
   const q = QUESTS[W.id], p = prog(W.id); return p.step < q.steps.length ? q.steps[p.step] : null;
 };
@@ -26,6 +28,7 @@ export function burstConfetti(wx, wy) {
 }
 
 export function solveStep() {
+  if (EXPRESS.mode === 'tuto') { tutoSolved(); return; }
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }
   const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
   S.proof = st.proof ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
@@ -74,7 +77,7 @@ export function findInteract() {
 
 export function talkWalker(w) {
   const P = W.player, p = prog(W.id);
-  w.talking = true; w.path = null; P.yaw = Math.atan2(w.y - P.y, w.x - P.x);
+  w.talking = true; w.path = null; P.yaw = Math.atan2(w.y - P.y, w.x - P.x); TUTO.ev.walker = true;
   const done = () => { w.talking = false; w.wait = 1.2; };
   if (w.quiz && !p.asked.includes(w.idx)) {
     const Q = QGEN[Math.floor(Math.random() * QGEN.length)]();
@@ -111,7 +114,8 @@ export function doAction(forceInspect) {
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn();
     toast(`Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
-    if (EXPRESS.mode !== 'story') expressWrong();
+    if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();
+    else if (EXPRESS.mode === 'tuto') { /* le tutoriel ne compte pas les essais */ }
     else { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); }
   } else toast('Rien de spécial ici.');
 }

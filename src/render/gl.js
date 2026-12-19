@@ -70,7 +70,7 @@ export const GLR = (() => {
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK;
     void main(){ vec4 w = uM * vec4(aPos, 1.0); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind; gl_Position = uVP * w; }`;
   const FS_F = `precision mediump float;
-    uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat;
+    uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia;
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK;
     void main(){
@@ -79,10 +79,15 @@ export const GLR = (() => {
       float d = abs(dot(n, uL));
       vec3 c;
       if (uMode == 2) {
-        float lum = dot(vC.rgb, vec3(0.3, 0.59, 0.11));
-        c = d > 0.72 ? vec3(0.992, 0.992, 0.988) : (d > 0.45 ? vec3(0.933, 0.941, 0.949) : vec3(0.835, 0.851, 0.871));
-        c *= 0.70 + 0.30 * lum;
-        if (d < 0.48 && uFlat < 0.5) { float h = mod(gl_FragCoord.x + gl_FragCoord.y, 9.0); if (h < 1.4) c *= 0.70; }
+        /* encre : papier légèrement teinté de la couleur d'origine, trois tons selon l'éclairage,
+           hachures seulement sur les faces non horizontales tournées vers l'ombre (croisées dans l'ombre profonde) */
+        float sh = clamp(0.5 + 0.5 * dot(n, uL), 0.0, 1.0);
+        c = mix(vec3(0.985, 0.982, 0.972), vC.rgb, 0.18) * (sh > 0.62 ? 1.0 : (sh > 0.38 ? 0.94 : 0.88));
+        if (uHatch > 0.5 && abs(n.z) < 0.9) {   /* bâtiments et décor seulement : les personnages restent nets */
+          vec2 p = gl_FragCoord.xy;
+          if (sh <= 0.38) { if (mod(p.x + p.y, 8.0) < 1.2) c *= 0.7; if (sh < 0.12 && mod(p.x - p.y, 8.0) < 1.2) c *= 0.75; }
+          else if (sh <= 0.62 && mod(p.x + p.y, 14.0) < 1.0) c *= 0.84;
+        }
       } else {
         vec3 b = uMode == 1 ? mix(vC.rgb, vec3(0.957, 0.937, 0.902), 0.36) : vC.rgb;
         float lum = dot(b, vec3(0.3, 0.59, 0.11));
@@ -166,7 +171,7 @@ export const GLR = (() => {
     pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
     pw = prog(VS_W, FS_W, ['aPos', 'aA']);
     ps = prog(VS_S, FS_S, ['aPos']);
-    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia']);
     uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip']);
     uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip']);
     uni(ps, US, ['uVP', 'uCol', 'uClip']);
@@ -249,7 +254,9 @@ export const GLR = (() => {
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     gl.disable(gl.BLEND); gl.depthMask(true);
     setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);
+    gl.uniform1f(U.uHatch, 1);
     for (const s of statics) drawFill(s.mesh.fill);
+    gl.uniform1f(U.uHatch, 0);
     gl.uniform4fv(U.uClip, o.clip || NOCLIP);
     for (const it of insts) {
       if (it.alpha) continue;

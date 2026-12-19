@@ -10,6 +10,7 @@ import { POV } from '../game/pov.js';
 import { isDone, prog, resetSave, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
+import { TUTO, TUTO_STEPS } from '../game/tuto.js';
 import { W } from '../game/world.js';
 import { closeDlg } from './dialog.js';
 import { toast } from './toast.js';
@@ -38,6 +39,18 @@ export function renderCityBtns() {
 
 const showBtn = (id, on) => $(id).classList.toggle('show', !!on);
 
+function updateTutoCard() {
+  const st = TUTO_STEPS[TUTO.i], n = TUTO_STEPS.length;
+  $('expLvls').style.display = 'none'; $('caseDots').style.display = '';
+  const dots = $('caseDots'); dots.innerHTML = '';
+  TUTO_STEPS.forEach((_, i) => { const d = document.createElement('span'); d.className = 'dot' + (i < TUTO.i ? ' done' : i === TUTO.i ? ' cur' : ''); dots.appendChild(d); });
+  $('caseLvl').textContent = '🎓'; $('caseChapter').textContent = st ? `Tutoriel • étape ${TUTO.i + 1}/${n}` : 'Tutoriel terminé';
+  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? st.text(TUTO.ctx) : 'Tu connais tous les outils. Choisis un mode en haut de la fiche.';
+  $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
+  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', !!st);
+  $('btnNextCase').textContent = 'Passer cette étape →'; $('caseMeta').textContent = 'Chaque étape se valide toute seule.';
+}
+
 function updateExpressCard() {
   const c = EXPRESS.cur, e = exSave(), d = EXPRESS.daily, live = EXPRESS.running && c;
   $('caseDots').style.display = 'none'; $('expLvls').style.display = d ? 'none' : 'inline-flex';
@@ -52,12 +65,13 @@ function updateExpressCard() {
     $('caseClue').textContent = c ? 'Bien joué, détective ! Lance l\'affaire suivante quand tu es prêt.' : 'Une énigme, une à deux minutes : trouve la cachette, attrape le suspect, bats ton temps. Le niveau s\'adapte à tes réussites.';
     $('btnCaseHint').style.display = 'none'; $('caseHint').classList.remove('show');
   }
-  showBtn('btnAnswer', live && c.quiz); showBtn('btnReveal', live && S.classe); showBtn('btnNextCase', !live && !d);
+  showBtn('btnAnswer', live && c.quiz); showBtn('btnReveal', live && S.classe); showBtn('btnNextCase', !live && !d); $('btnNextCase').textContent = 'Affaire suivante →';
   $('caseMeta').textContent = live ? `Objectif : ${fmtT(EXPRESS.par)} pour 3 ★` : (e.auto ? `Niveau automatique : ${TIER_LVL[e.tier]}` : `Niveau choisi : ${TIER_LVL[e.tier]}`);
 }
 
 export function updateCard() {
   document.querySelectorAll('#modeTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === EXPRESS.mode));
+  if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
   $('caseDots').style.display = ''; $('expLvls').style.display = 'none';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);

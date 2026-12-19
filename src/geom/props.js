@@ -1,6 +1,6 @@
 /* Mobilier urbain et végétation. */
 import { adjustHex, TAU } from '../core/util.js';
-import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart } from './primitives.js';
+import { finalizePart, makeBoxPart, makeConePart, makeCylPart, makeGroupPart, makeLocalBuilder, makePyramid } from './primitives.js';
 
 export function makeMarketStall(cx, cy, z0, ang, colA = '#d13448', colB = '#fefce8', goods = 'fruits') {
   const b = makeLocalBuilder(cx, cy, z0, ang);
@@ -34,8 +34,8 @@ export function makeBeachSetup(cx, cy, z0, ang, col = '#0284c7') {
 
 export function makeBenchProp(cx, cy, z0, ang = 0) {
   const b = makeLocalBuilder(cx, cy, z0, ang);
-  b.box(-0.28, -0.09, 0, 0.05, 0.18, 0.15, '#1e293b', '#334155');
-  b.box( 0.23, -0.09, 0, 0.05, 0.18, 0.15, '#1e293b', '#334155');
+  b.box(-0.27, -0.06, 0, 0.03, 0.12, 0.15, '#475569', '#64748b');
+  b.box( 0.24, -0.06, 0, 0.03, 0.12, 0.15, '#475569', '#64748b');
   b.box(-0.31, -0.07, 0.15, 0.62, 0.14, 0.04, '#92400e', '#b45309', { includeBottom: true });
   b.box(-0.31, -0.09, 0.21, 0.62, 0.04, 0.12, '#b45309', '#d97706', { includeBottom: true });
   return makeGroupPart(b.parts);
@@ -118,14 +118,25 @@ export function makeTreeStd(tx, ty, z0, kind, col) {
       makeConePart(tx, ty, z0 + 0.52, 0.14 * s2, 0.3, 8, adjustHex(col, 1.12), { closeBottom: true })
     ]);
   }
-  const a = h * TAU;
+  /* feuillu : une seule couronne à facettes (anneaux concentriques, faces planes), sans volumes qui se chevauchent */
+  const a = h * TAU, r = 0.24 * s2, H = 0.44 * s2;
   return makeGroupPart([
-    makeCylPart(tx, ty, z0, 0.05, 0.27, 7, '#7c5338', '#5c3c27'),
-    makeRodPart([tx, ty, z0 + 0.2], [tx + Math.cos(a) * 0.09, ty + Math.sin(a) * 0.09, z0 + 0.34], 0.022, '#6b4630'),
-    makeDomePart(tx, ty, z0 + 0.25, 0.22 * s2, 0.22 * s2, 0.3 * s2, 10, 4, col, { ribStep: 3, closeBottom: true }),
-    makeDomePart(tx + Math.cos(a) * 0.1, ty + Math.sin(a) * 0.1, z0 + 0.33, 0.15 * s2, 0.15 * s2, 0.22 * s2, 9, 3, adjustHex(col, 1.1), { ribStep: 3, closeBottom: true }),
-    makeDomePart(tx - Math.cos(a + 0.6) * 0.1, ty - Math.sin(a + 0.6) * 0.1, z0 + 0.3, 0.13 * s2, 0.13 * s2, 0.19 * s2, 9, 3, adjustHex(col, 0.9), { ribStep: 3, closeBottom: true })
+    makeCylPart(tx, ty, z0, 0.045, 0.3, 7, '#7c5338', '#5c3c27'),
+    makeCrownPart(tx, ty, [[z0 + 0.22, r * 0.5], [z0 + 0.22 + H * 0.28, r * 0.97], [z0 + 0.22 + H * 0.62, r], [z0 + 0.22 + H * 0.9, r * 0.66], [z0 + 0.22 + H, r * 0.28]], 8, a, col)
   ]);
+}
+
+/* Couronne d'arbre : anneaux [z, rayon] reliés par des trapèzes plans, fond et sommet fermés */
+export function makeCrownPart(cx, cy, rings, n, rot, col) {
+  const ring = ([z, rr]) => Array.from({ length: n }, (_, i) => { const t = rot + i / n * TAU; return [cx + Math.cos(t) * rr, cy + Math.sin(t) * rr, z]; });
+  const R = rings.map(ring), faces = [];
+  for (let k = 0; k < R.length - 1; k++) for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, shade = k === 0 ? 0.86 : k === R.length - 2 ? 1.1 : 1;
+    faces.push({ verts: [R[k][i], R[k][j], R[k + 1][j], R[k + 1][i]], color: adjustHex(col, shade) });
+  }
+  faces.push({ verts: R[0].slice().reverse(), color: adjustHex(col, 0.7) });
+  faces.push({ verts: R[R.length - 1].slice(), color: adjustHex(col, 1.12) });
+  return finalizePart(faces, { center: [cx, cy, (rings[0][0] + rings[rings.length - 1][0]) / 2] });
 }
 
 export function makeLamp(lx, ly, z0 = 0) {
