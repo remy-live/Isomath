@@ -10,11 +10,11 @@ const O = 3, N = 12;   /* origine du repère et taille de la table */
 
 export default {
   id: 'pytha',
-  label: 'Pythagoria', icon: '✖', meta: 'Case = abscisse × ordonnée', yaw: 0.62, pitch: 0.86, showGrid: false, showAxes: true,
+  label: 'Pythagoria', icon: '✖', meta: 'Case = abscisse × ordonnée', yaw: 0.62, pitch: 0.86, showGrid: false, showAxes: false,
   build() {
     const C = newCity('pytha');
     C.math = { ox: O, oy: O };
-    C.table = { n: N, op: '×' };
+    C.table = { n: N, op: '×', stalls: [] };   /* stalls : étals posés sur des cases, avec leur prix (= valeur de la case) */
     /* socle et bords de la carte */
     G.rect(C, 0, 0, GRID, GRID, 0, PAL.base);
     const sk = [[0, 0, GRID, 0], [GRID, 0, GRID, GRID], [GRID, GRID, 0, GRID], [0, GRID, 0, 0]];
@@ -24,11 +24,10 @@ export default {
     for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
       const x = O + i, y = O + j, head = i === 0 || j === 0;
       if (i === 0 && j === 0) continue;
-      const col = head ? '#cbd5e1' : (i + j) % 2 ? '#f8f4ea' : '#ebe4d3';
+      const col = head ? (j === 0 ? '#d13448' : '#1f6feb') : (i + j) % 2 ? '#f8f4ea' : '#ebe4d3';   /* facteurs : abscisses en rouge, ordonnées en bleu */
       G.rect(C, x - 0.43, y - 0.43, x + 0.43, y + 0.43, 0.004, col);
     }
     G.rect(C, O - 0.43, O - 0.43, O + 0.43, O + 0.43, 0.004, '#1f6feb');
-    C.labels.push({ name: '×', x: O, y: O, z: 0.05, axis: true });
     /* bordures de la place */
     for (const [ax, ay, bx, by] of [[O - 0.55, O - 0.55, O + N + 0.55, O - 0.55], [O + N + 0.55, O - 0.55, O + N + 0.55, O + N + 0.55], [O + N + 0.55, O + N + 0.55, O - 0.55, O + N + 0.55], [O - 0.55, O + N + 0.55, O - 0.55, O - 0.55]])
       G.line(C, ax, ay, bx, by, 0.006, '#a8a29e', 0.08);
@@ -45,6 +44,21 @@ export default {
       else { PROP.lamp(C, 16.3, t + 1.1); PROP.lamp(C, t + 1.1, 16.3); }
     }
     PROP.fountain(C, 16.8, 16.8, 0.5);
+    /* sur le plateau : repères et obstacles posés sur des cases (coordonnées de la table) */
+    const at = (i, j) => [O + i, O + j];
+    PROP.fountain(C, ...at(7, 7), 0.42);
+    for (const [i, j] of [[3, 10], [4, 10], [10, 3], [11, 4]]) PROP.tree(C, ...at(i, j), 'round');
+    PROP.bench(C, ...at(6, 2), 0); PROP.bench(C, ...at(2, 6), Math.PI / 2);
+    PROP.statue(C, ...at(12, 12));
+    for (const [i, j] of [[9, 11], [11, 9]]) PROP.lamp(C, ...at(i, j));
+    /* étals du marché : chacun affiche son prix, qui est la valeur de sa case */
+    const stallCols = [['#d13448', '#fefce8'], ['#16a34a', '#fefce8'], ['#f59e0b', '#fff7ed'], ['#7c3aed', '#faf5ff']];
+    [[3, 8], [9, 4], [5, 11], [11, 5], [7, 8], [8, 6]].forEach(([i, j], k) => {
+      const [x, y] = at(i, j), c = stallCols[k % stallCols.length];
+      PROP.stall(C, x, y, 0, c[0], c[1], k % 2 ? 'flowers' : 'fruits');
+      C.table.stalls.push({ i, j, v: i * j });
+      C.labels.push({ name: `${i * j} €`, x, y, z: 0.75, axis: true });
+    });
     PROP.statue(C, 1.3, 1.3);
     for (const [x, y] of [[O - 0.75, O + N + 0.75], [O + N + 0.75, O - 0.75], [O + N + 0.75, O + N + 0.75]]) PROP.lamp(C, x, y);
     /* passants : sur la place et dans le parc */
@@ -53,7 +67,7 @@ export default {
     C.nWalkers = 11;
     C.zAt = () => 0; C.blocked = () => false; C.roadAt = () => 0;
     C.spots = [
-      { x: O + 7, y: O + 7, z: 0.2, icon: '🧮', title: 'La case 7 × 7', desc: '49 : un carré parfait, sur la grande diagonale de la table.' },
+      { x: 2.4, y: 14.6, z: 0.2, icon: '🧮', title: 'Le boulier du maître', desc: '7 × 7 = 49 : un carré parfait, sur la grande diagonale de la table… là où coule la fontaine.' },
       { x: 16.8, y: 15.4, z: 0.2, icon: '🦆', title: 'Canards comptables', desc: 'Ils nagent par 3… puis par 4. Combien sont-ils ? Un multiple de 12 !' },
       { x: 1.3, y: 2.6, z: 0.2, icon: '🏛️', title: 'Statue de Pythagore', desc: 'Le savant grec a donné son nom à la table de multiplication… et à un célèbre théorème.' }
     ];
@@ -62,7 +76,7 @@ export default {
   },
   quest: {
     title: 'Le Chat des Tables', piece: 'l\'étui du compas',
-    intro: "Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Chaque case de la grande place a une abscisse et une ordonnée de 1 à 12, et elle « vaut » leur produit… ou leur somme. Le Chat des Tables s'y cache avec l'étui du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.",
+    intro: "Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit… ou leur somme. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec l'étui du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.",
     steps: [
       { lvl: '6e', title: 'Première empreinte', at: [3, 4], who: { id: 'maitre', name: 'Le maître d\'école', look: 'maitre', off: [0.55, -0.55] },
         clue: 'Une empreinte de patte sur la case 3 × 4 : abscisse 3, ordonnée 4. Vas-y et inspecte !',

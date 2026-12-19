@@ -42,6 +42,8 @@ export function step(dt) {
     if (S.seenGoal !== goal) { S.seenGoal = goal; S.seen = new Set(); }
     const m = toMath(P.x, P.y), i = Math.round(m[0]), j = Math.round(m[1]);
     if (Math.hypot(m[0] - i, m[1] - j) < 0.32 && i >= 1 && j >= 1 && i <= W.C.table.n && j <= W.C.table.n) S.seen.add(i + ',' + j);
+    const tr = EXPRESS.running && EXPRESS.cur && EXPRESS.cur.trails;   /* traces de pattes : elles apparaissent quand on passe près d'elles */
+    if (tr) for (const col of tr) for (let jj = 1; jj <= W.C.table.n; jj++) if (Math.hypot(m[0] - col, m[1] - jj) < 1.6) S.seen.add(col + ',' + jj);
   }
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow) { S.tCx = P.x; S.tCy = P.y; }

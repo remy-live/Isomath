@@ -86,18 +86,40 @@ export function drawOverlay(cam, vis, dt) {
     const o = pr(ox - 0.42, oy - 0.42, 0.03); c.fillStyle = '#0f172a'; c.fillText('O', o.x, o.y);
     const xe = pr(GRID + 1.5, oy, 0.03), ye = pr(ox, GRID + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
-  /* Pythagoria : valeur de chaque case (toutes, ou seulement celles où le détective est passé) */
+  /* Pythagoria : facteurs peints sur les bords, valeurs des cases (toutes, ou celles où le détective est passé),
+     traces de pattes des colonnes d'une affaire « traces », miaulement près des cachettes */
   if (C.table) {
-    const st = curStep(), op = (st && st.op) || (EXPRESS.cur && EXPRESS.cur.op) || C.table.op, { ox, oy } = C.math;
-    const f = clamp(cam.scale * 0.3, 9, 22);
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${f.toFixed(0)}px sans-serif`; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.85)';
-    for (let j = 1; j <= C.table.n; j++) for (let i = 1; i <= C.table.n; i++) {
-      const seen = S.seen && S.seen.has(i + ',' + j); if (!S.tableShow && !seen) continue;
-      const x = ox + i, y = oy + j; if (cam.persp && Math.hypot(x - P.x, y - P.y) > 7) continue;
-      const q = pr(x, y, 0.02); if (q.behind || q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
+    const st = curStep(), cur = EXPRESS.cur, op = (st && st.op) || (cur && cur.op) || C.table.op, { ox, oy } = C.math, n = C.table.n;
+    const f = clamp(cam.scale * 0.3, 9, 22), fh = clamp(cam.scale * 0.42, 11, 30), vis2 = q => !q.behind && q.x > -30 && q.y > -30 && q.x < vis.W + 30 && q.y < vis.H + 30;
+    const near = (x, y) => !cam.persp || Math.hypot(x - P.x, y - P.y) < 8;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `900 ${fh.toFixed(0)}px sans-serif`; c.fillStyle = '#fff';
+    for (let k = 1; k <= n; k++) for (const [x, y] of [[ox + k, oy], [ox, oy + k]]) { if (!near(x, y)) continue; const q = pr(x, y, 0.02); if (vis2(q)) c.fillText(String(k), q.x, q.y); }
+    { const q = pr(ox, oy, 0.02); if (vis2(q)) c.fillText(op, q.x, q.y); }
+    const trails = cur && EXPRESS.running && cur.trails ? cur.trails : [], TCOL = ['#ea580c', '#7c3aed', '#0f766e'];
+    c.font = `800 ${f.toFixed(0)}px sans-serif`; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.85)';
+    for (let j = 1; j <= n; j++) for (let i = 1; i <= n; i++) {
+      const x = ox + i, y = oy + j; if (!near(x, y)) continue;
+      const seen = S.seen && S.seen.has(i + ',' + j), ti = trails.indexOf(i);
+      if (ti >= 0 && (seen || S.tableShow)) {   /* trace de patte : pastille colorée portant la valeur */
+        const q = pr(x, y, 0.03); if (!vis2(q)) continue;
+        c.fillStyle = TCOL[ti]; c.beginPath(); c.arc(q.x, q.y, f * 0.95, 0, TAU); c.fill();
+        c.fillStyle = '#fff'; c.fillText(String(i * j), q.x, q.y); continue;
+      }
+      if (!S.tableShow && !seen) continue;
+      const q = pr(x, y, 0.02); if (!vis2(q)) continue;
       const v = String(op === '+' ? i + j : i * j); c.strokeText(v, q.x, q.y); c.fillStyle = seen && !S.tableShow ? '#1d4ed8' : '#475569'; c.fillText(v, q.x, q.y);
     }
-    const o = pr(ox, oy, 0.03); if (!o.behind) { c.font = '900 20px sans-serif'; c.fillStyle = '#fff'; c.fillText(op, o.x, o.y); }
+    if (cur && EXPRESS.running && cur.meow && cur.targets) {   /* on entend miauler quand on s'approche d'une cachette */
+      for (const tg of cur.targets) {
+        if (EXPRESS.found.some(f2 => f2[0] === tg[0] && f2[1] === tg[1])) continue;
+        const x = ox + tg[0], y = oy + tg[1], d = Math.hypot(x - P.x, y - P.y); if (d > 2.2) continue;
+        const q = pr(x, y, 0.03); if (!vis2(q)) continue;
+        c.strokeStyle = `rgba(245,158,11,${(1 - d / 2.2) * 0.9})`; c.lineWidth = 2.5; c.setLineDash([4, 4]);
+        for (let r = 0; r < 3; r++) { const rr = (cam.scale * 0.25) * (1 + r * 0.6 + (t * 0.8 % 0.6)); c.beginPath(); c.ellipse(q.x, q.y, rr, rr * Math.max(0.35, Math.sin(cam.pitch)), 0, 0, TAU); c.stroke(); }
+        c.setLineDash([]);
+      }
+    }
   }
   /* tracé de preuve (se dessine progressivement) */
   if (S.proof) {

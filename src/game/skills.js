@@ -15,8 +15,9 @@ export const SKILLS = [
   { id: 'raisonner', lvl: '5e', label: 'Vérifier des affirmations', models: ['intrus'] },
   { id: 'pythagore', lvl: '4e', label: 'Théorème de Pythagore', models: ['pythagore', 'distance'] },
   { id: 'translation', lvl: '4e', label: 'Translation', models: ['translation'] },
-  { id: 'tables', lvl: '6e', label: 'Tables d\'addition et de multiplication', models: ['sommeCase', 'produitCase', 'abscSomme', 'carres', 'toutesCases'] },
-  { id: 'equations', lvl: '5e', label: 'Trouver le nombre qui manque', models: ['abscProduit', 'deuxConditions', 'sommeDiff', 'doubleProduit'] }
+  { id: 'tables', lvl: '6e', label: 'Tables d\'addition et de multiplication', models: ['sommeCase', 'produitCase', 'abscSomme', 'carres', 'toutesCases', 'miaou'] },
+  { id: 'equations', lvl: '5e', label: 'Trouver le nombre qui manque', models: ['abscProduit', 'deuxConditions', 'sommeDiff', 'doubleProduit', 'etal'] },
+  { id: 'multiples', lvl: '5e', label: 'Multiples et diviseurs communs', models: ['traces', 'memeLigne'] }
 ];
 
 export const GRADES = [
@@ -25,7 +26,7 @@ export const GRADES = [
   { at: 3, label: 'Inspecteur', icon: '🎖️' },
   { at: 5, label: 'Inspecteur principal', icon: '🏅' },
   { at: 8, label: 'Commissaire', icon: '⭐' },
-  { at: 12, label: 'Grand détective', icon: '🏆' }
+  { at: 13, label: 'Grand détective', icon: '🏆' }
 ];
 
 export const skillOfModel = id => SKILLS.find(s => s.models.includes(id)) || null;

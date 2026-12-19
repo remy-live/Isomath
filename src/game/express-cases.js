@@ -375,6 +375,68 @@ TEMPLATES.push(
       proof: [['pt', [x, y], `${x} × ${y} = ${p}`]], diagnose: tableDiag(X, '×', p),
       check: () => y === 2 * x && x * y === p };
   } }
+,
+
+  /* le chat miaule la valeur de sa case : retrouver les facteurs, donc toutes les cachettes possibles */
+  { id: 'miaou', table: true, tier: [1, 2], make(X) {
+    return tries(40, () => {
+      const v = X.ri(2, 12) * X.ri(2, 12), T = cellsWith(X, '×', v); if (T.length < 2 || T.length > 4) return null;
+      return { title: 'Le chat miaule', op: '×', targets: T, need: T.length, meow: true,
+        clue: `« Miaou… ${v} ! » Le chat miaule la valeur de sa case. ${T.length} cases valent ${v} : il saute de l'une à l'autre, inspecte-les toutes pour le coincer. On l'entend quand on s'approche.`,
+        hint: `Cherche toutes les façons d'écrire ${v} comme produit de deux facteurs de 1 à 12 (pense à échanger les deux facteurs).`,
+        found: `${v} = ${T.filter(([x, y]) => x <= y).map(([x, y]) => `${x} × ${y}`).join(' = ')} : les cachettes étaient ${T.map(([x, y]) => `(${x} ; ${y})`).join(', ')}.`,
+        proof: T.map(c => ['pt', c, String(v)]), diagnose: tableDiag(X, '×', v),
+        check: () => T.every(([x, y]) => x * y === v) && T.length === cellsWith(X, '×', v).length };
+    });
+  } },
+
+  /* un étal affiche son prix (la valeur de sa case) ; la cachette vaut autant, dans une colonne donnée */
+  { id: 'etal', table: true, tier: [2], make(X) {
+    const stalls = X.table.stalls || []; if (!stalls.length) return null;
+    return tries(30, () => {
+      const st = X.pick(stalls), v = st.v, cols = [];
+      for (let c = 1; c <= X.table.n; c++) if (v % c === 0 && v / c <= X.table.n && c !== st.i && X.has(c, v / c)) cols.push(c);
+      if (!cols.length) return null;
+      const c = X.pick(cols), r = v / c;
+      return { title: 'Au prix de l\'étal', op: '×', at: [c, r], marks: [['pt', [st.i, st.j], '?']],
+        clue: `L'étal marqué « ? » vend tout ${v} €. Le chat s'est caché sur une case qui vaut autant, dans la colonne d'abscisse ${c}.`,
+        hint: `Le prix de l'étal est la valeur de sa case. ${c} × ? = ${v} : le nombre qui manque est ${v} ÷ ${c}.`,
+        found: `L'étal vaut ${st.i} × ${st.j} = ${v}. Dans la colonne ${c} : ${c} × ${r} = ${v}, donc la case (${c} ; ${r}).`,
+        proof: [['pt', [st.i, st.j], `${v} €`], ['seg', [c, 0], [c, r], 1], ['pt', [c, r], `${c} × ${r} = ${v}`]], diagnose: tableDiag(X, '×', v),
+        check: () => c * r === v && st.i * st.j === v };
+    });
+  } },
+
+  /* traces de pattes dans des colonnes : le plus petit nombre présent dans toutes (sans prononcer « PPCM ») */
+  { id: 'traces', table: true, tier: [2, 3], make(X) {
+    return tries(20, () => {
+      const sets3 = [[3, 4, 6], [2, 4, 6], [4, 6, 8], [3, 6, 9]], sets2 = [[4, 6], [3, 4], [2, 3], [6, 8], [4, 10], [6, 9], [3, 5], [2, 5], [8, 12], [6, 10], [9, 12]];
+      const cols = X.ri(0, 2) === 0 ? X.pick(sets3) : X.pick(sets2);
+      const g = (a, b) => (b ? g(b, a % b) : a), L = cols.reduce((m, k) => m * k / g(m, k));
+      const T = cols.map(k => [k, L / k]); if (T.some(([, y]) => y > X.table.n)) return null;
+      const names = cols.slice(0, -1).join(', ') + ' et ' + cols[cols.length - 1];
+      return { title: 'Les traces qui se rejoignent', op: '×', targets: T, need: T.length, trails: cols,
+        clue: `${['', '', 'Deux', 'Trois'][cols.length]} chats laissent des traces de pattes, chacun seulement dans sa colonne : abscisses ${names}. Chaque trace porte la valeur de sa case. Trouve le plus petit nombre marqué dans toutes ces colonnes, et inspecte les ${cols.length} cases où il est écrit. Les traces apparaissent quand tu passes près d'elles.`,
+        hint: `Dans la colonne ${cols[0]}, les traces valent ${cols[0]}, ${cols[0] * 2}, ${cols[0] * 3}… Écris le début de chaque liste et cherche le premier nombre commun.`,
+        found: `Colonne par colonne : ${cols.map(k => `${k}, ${k * 2}, ${k * 3}…`).join(' / ')} : le premier nombre commun est ${L} : ${T.map(([x, y]) => `${x} × ${y}`).join(', ')}.`,
+        proof: T.map(c => ['pt', c, String(L)]), diagnose: tableDiag(X, '×', L),
+        check: () => T.every(([x, y]) => x * y === L) && ![...Array(L - 1)].some((_, k) => cols.every(c => (k + 1) % c === 0)) };
+    });
+  } },
+
+  /* deux nombres sur la même ligne, la plus haute possible (sans prononcer « PGCD ») */
+  { id: 'memeLigne', table: true, tier: [3], make(X) {
+    const [a, b] = X.pick([[24, 36], [18, 30], [20, 30], [16, 40], [21, 35], [27, 45], [12, 18], [30, 45], [28, 42], [36, 60], [40, 60], [32, 48]]);
+    const g = (p, q) => (q ? g(q, p % q) : p), y = g(a, b);
+    if (a / y > X.table.n || b / y > X.table.n || y > X.table.n) return null;
+    const T = [[a / y, y], [b / y, y]];
+    return { title: 'La même ligne', op: '×', targets: T, need: 2,
+      clue: `Le chat a marqué ${a} et ${b} sur deux cases de la MÊME ligne (même ordonnée), la plus haute possible. Inspecte ces deux cases.`,
+      hint: `Sur la ligne d'ordonnée y, les cases valent y, 2y, 3y… : ${a} et ${b} doivent être tous les deux des multiples de y. Cherche le plus grand y qui convient.`,
+      found: `Le plus grand nombre qui divise à la fois ${a} et ${b} est ${y} : sur la ligne ${y}, ${a / y} × ${y} = ${a} et ${b / y} × ${y} = ${b}.`,
+      proof: [['seg', [0, y], [12, y], 1], ...T.map(c => ['pt', c, String(c[0] * c[1])])], diagnose: tableDiag(X, '×'),
+      check: () => a % y === 0 && b % y === 0 && ![...Array(X.table.n - y)].some((_, k) => { const z = y + k + 1; return a % z === 0 && b % z === 0 && a / z <= X.table.n && b / z <= X.table.n; }) };
+  } }
 );
 
 export const TIER_LVL = ['', '6e', '5e', '4e'];
