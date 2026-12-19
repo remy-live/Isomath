@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp, GRID, TAU } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { toMath, toWorld } from '../game/coords.js';
+import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setMode, setTier } from '../game/express.js';
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
@@ -11,7 +12,8 @@ import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { GLR, makeCamera } from '../render/gl.js';
-import { foldCardOnSmall, renderBook, syncToggles } from './hud.js';
+import { closeDlg } from './dialog.js';
+import { foldCardOnSmall, renderBook, syncToggles, updateCard } from './hud.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
@@ -107,10 +109,17 @@ export function bindEvents() {
   $('btnTiltDown').addEventListener('click', () => tilt(-0.18));
   $('btnFoldCase').addEventListener('click', () => { const cc = $('caseCard'); cc.classList.toggle('collapsed'); $('btnFoldCase').textContent = cc.classList.contains('collapsed') ? '+' : '−'; });
   const hint = () => {
+    if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
     if (!curStep()) { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; saveGame(); loadCity(W.id); return; }
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
+  $('modeTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-mode]'); if (!b) return; SFX.click(); closeDlg(true); setMode(b.dataset.mode); });
+  $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); });
+  $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
+  $('btnReveal').addEventListener('click', () => { SFX.click(); expressReveal(); });
+  $('btnNextCase').addEventListener('click', () => { SFX.click(); newCase(); });
+  $('btnClasse').addEventListener('click', () => { SFX.click(); S.classe = !S.classe; document.body.classList.toggle('classe', S.classe); $('btnClasse').classList.toggle('active', S.classe); updateCard(); });
   $('btnAudio').addEventListener('click', () => { S.muted = !S.muted; $('audioIcon').textContent = S.muted ? '🔇' : '🔊'; });
   $('btnHelp').addEventListener('click', () => { $('helpIntro').textContent = "Incarne le détective et résous les enquêtes mathématiques de chaque ville."; $('btnStart').textContent = 'Reprendre'; $('helpModal').classList.add('show'); });
   $('btnCloseHelp').addEventListener('click', () => $('btnStart').click());
@@ -179,6 +188,7 @@ export function bindEvents() {
     if (e.code === 'PageUp') { tilt(0.18); return; } if (e.code === 'PageDown') { tilt(-0.18); return; }
     if (e.code === 'KeyV') { if (!e.repeat) setPov(!POV.on); return; }
     if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
+    else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
     else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); $('bookModal').classList.remove('show'); }
     keys.add(e.code);
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) S.follow = true;

@@ -5,6 +5,8 @@ import { clamp, fmtFr } from './core/util.js';
 import { SFX } from './game/audio.js';
 import { OUTFITS } from './game/characters.js';
 import { toMath, toWorld } from './game/coords.js';
+import { makeCase, TEMPLATES } from './game/express-cases.js';
+import { caseContext, dailyCases, dailyCity, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, startDaily, tickExpress } from './game/express.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
@@ -28,6 +30,7 @@ export function step(dt) {
   const raw = inputRaw();
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
   if (POV.on) updatePov(dt);
+  tickExpress(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow) { S.tCx = P.x; S.tCy = P.y; }
   S.yaw += (S.tYaw - S.yaw) * e; S.pitch += (S.tPitch - S.pitch) * e; S.zoom += (S.tZoom - S.zoom) * e;
@@ -49,6 +52,7 @@ export function render(dt) {
   const tg = Math.round(S.pitch * 180 / Math.PI), yd = Math.round(((S.yaw * 180 / Math.PI) % 360 + 360) % 360);
   if (TELE.tilt !== tg) { TELE.tilt = tg; $('sldTilt').value = tg; $('valTilt').textContent = tg + '°'; }
   if (TELE.yawd !== yd) { TELE.yawd = yd; $('sldYaw').value = yd; $('valYaw').textContent = yd + '°'; }
+  const tm = EXPRESS.mode === 'story' ? '' : `⏱ ${fmtT(EXPRESS.t)}`; if ($('caseTimer').textContent !== tm) $('caseTimer').textContent = tm;
   if (S.gps) { const txt = `📍 Détective : ${(() => { const m = toMath(P.x, P.y); return `(${fmtFr(m[0], 1)} ; ${fmtFr(m[1], 1)})`; })()}`; if ($('coordText').textContent !== txt) $('coordText').textContent = txt; }
   else if ($('coordText').textContent !== '📏') $('coordText').textContent = '📏';
 }
@@ -64,6 +68,7 @@ export function boot() {
   if (!GLR.init($('gl'))) { document.body.insertAdjacentHTML('beforeend', '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-weight:700">Ce jeu a besoin de WebGL. Active l\'accélération graphique du navigateur ou essaie un autre navigateur.</div>'); return; }
   S.theme = clamp(Number((SAVE.design || {}).theme) || 0, 0, THEMES.length - 1);
   S.outfit = clamp(Number((SAVE.design || {}).outfit) || 0, 0, OUTFITS.length - 1);
+  S.lite = !!(SAVE.design || {}).lite;
   GLR.resize(); initMeshes(); buildDesignPanel(); bindEvents();
   const first = CITY_ORDER.includes(SAVE.last) ? SAVE.last : 'grid';
   loadCity(first, { quiet: true, snap: true }); applyDesign();
@@ -76,7 +81,7 @@ export function boot() {
     if (!S.started) { S.started = true; const p = prog(W.id), q = QUESTS[W.id]; if (!p.intro && !isDone(W.id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); } }
   });
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

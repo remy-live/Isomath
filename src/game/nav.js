@@ -28,6 +28,20 @@ export const NAV = {
     }
     return best;
   },
+  /* Cases que l'on peut atteindre à pied depuis (x, y) */
+  reachable(x, y) {
+    const N = this.N, cost = this.cost, seen = new Uint8Array(N * N), s = this.nearest(this.cell(x, y));
+    if (s < 0) return seen;
+    const q = new Int32Array(N * N); let h = 0, t = 0; q[t++] = s; seen[s] = 1;
+    while (h < t) {
+      const c = q[h++], ci = c % N, cj = Math.floor(c / N);
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= N || j >= N) continue;
+        const n = j * N + i; if (!seen[n] && cost[n] > 0) { seen[n] = 1; q[t++] = n; }
+      }
+    }
+    return seen;
+  },
   los(a, b, maxCost = 3) {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / 0.05);
     for (let k = 1; k < n; k++) { const t = k / n, c = this.cost[this.cell(lerp(a[0], b[0], t), lerp(a[1], b[1], t))]; if (!(c > 0) || c > maxCost) return false; }

@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { clamp, TAU } from '../core/util.js';
 import { SFX } from './audio.js';
 import { fmtPt, toWorld } from './coords.js';
+import { EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
@@ -14,7 +15,10 @@ import { nextDlg, openDlg } from '../ui/dialog.js';
 import { foldCardOnSmall, renderCityBtns, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
-export const curStep = () => { const q = QUESTS[W.id], p = prog(W.id); return p.step < q.steps.length ? q.steps[p.step] : null; };
+export const curStep = () => {
+  if (EXPRESS.mode !== 'story') return expressStep();
+  const q = QUESTS[W.id], p = prog(W.id); return p.step < q.steps.length ? q.steps[p.step] : null;
+};
 
 export function burstConfetti(wx, wy) {
   const cols = ['#1f6feb', '#d13448', '#15803d', '#f59e0b', '#6d28d9', '#ec4899'];
@@ -22,6 +26,7 @@ export function burstConfetti(wx, wy) {
 }
 
 export function solveStep() {
+  if (EXPRESS.mode !== 'story') { expressSolve(); return; }
   const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
   S.proof = st.proof ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
@@ -90,6 +95,7 @@ export function doAction(forceInspect) {
   if (it.kind === 'solve') { solveStep(); return; }
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
+    if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }
     n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
     const text = n.step < p.step ? own.found : (n.cat ? '« Miaou ? »' : '« Bonjour, détective ! Je n\'ai rien remarqué d\'anormal pour l\'instant… Suis bien tes indices. »');
     openDlg([{ who: '💬 ' + n.name, text }], () => { n.talking = false; });
@@ -103,9 +109,10 @@ export function doAction(forceInspect) {
   }
   P.anim = 'inspect'; P.animT = 0.8;
   if (st) {
-    const p = prog(W.id); p.fails++; S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn();
+    S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn();
     toast(`Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
-    if (p.fails >= 2) $('caseHint').classList.add('show');
+    if (EXPRESS.mode !== 'story') expressWrong();
+    else { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); }
   } else toast('Rien de spécial ici.');
 }
 

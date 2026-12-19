@@ -3,6 +3,13 @@
 Jeu d'enquête mathématique en 3D isométrique pour le collège, prévu pour **AtoutMath**.
 On incarne un détective qui parcourt six petites villes pour retrouver les morceaux du Compas d'Or. Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
 
+Trois façons de jouer, choisies en haut de la fiche d'enquête :
+- **📁 Grande enquête** : six chapitres écrits à la main, un par ville.
+- **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit.
+- **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
+
+Pour la classe : **🏫 Classe** agrandit la fiche pour le vidéoprojecteur et ajoute « Révéler » (le détective va à la solution, le tracé s'affiche). Dans le carnet, l'élève saisit son prénom et peut **copier ou télécharger ses résultats** (fichier CSV pour un tableur). Dans 🎨 Design, l'affichage **Léger** soulage les ordinateurs lents.
+
 Auteur : Rémy DEVODDERE
 
 ## Démarrer
@@ -33,6 +40,9 @@ src/
     _modele.js        modèle commenté pour créer une ville
   game/               règles du jeu
     investigation.js  étapes, témoins, objets à regarder, passants, bouton d'action
+    express-cases.js  ★ modèles d'affaires express (une énigme générée au hasard par modèle)
+    express.js        affaires express et défi du jour : chrono, étoiles, niveau, export
+    suspects.js       ★ les chats voleurs à attraper dans les affaires express
     questions.js      ★ questions des passants (générées au hasard)
     places.js         ★ ce que l'on voit en regardant un monument
     characters.js     ★ apparences : passants, témoins, voleurs, tenues du détective
@@ -75,6 +85,10 @@ Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surt
 
 **Un objet à regarder** : `addLook(C, 'clé', x, y, rayon)` dans la construction de la ville ; les textes sont dans `LOOK_TXT` (`world/kit.js`) et `POI_DESC` (`game/places.js`) pour les monuments.
 
+**Un modèle d'affaire express** : ajouter un objet à `TEMPLATES` dans `game/express-cases.js` (le haut du fichier décrit tout). Il tire ses nombres avec le hasard du contexte `X` (jamais `Math.random`, sinon le défi du jour ne serait plus le même pour tous), choisit la cachette dans `X.K` (points praticables et atteignables) et fournit `check()`, qui vérifie la réponse indépendamment du texte : `npm test` génère des centaines d'affaires par ville et refuse toute réponse fausse ou cachette inaccessible.
+
+**Un suspect** : une ligne dans `SUSPECTS` (`game/suspects.js`).
+
 **Une ambiance** : un objet de plus dans `THEMES` (`game/themes.js`). **Une tenue** : dans `OUTFITS` (`game/characters.js`).
 
 ## Comment ça marche, en bref
@@ -84,7 +98,8 @@ Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surt
 - **Navigation** (`game/nav.js`) : une grille de 144 × 144 cases marque les zones praticables ; traverser une chaussée hors passage piéton coûte cher, donc les passants et le détective en clic-pour-aller empruntent les passages.
 - **Circulation** (`game/world.js`) : conduite à droite, arrêt devant les piétons, priorité au plus proche aux croisements. Les personnes ne se traversent pas et sont repoussées hors des véhicules.
 - **Vue derrière le détective** (`game/pov.js`, touche V ou bouton 🎥 Derrière) : caméra en perspective placée dans le dos du détective ; ↑ ↓ avancent et reculent, ← → tournent, glisser oriente la vue, la molette règle la distance. Devant un bâtiment, la caméra se rapproche puis monte au-dessus du détective, sans jamais entrer dans le mur (vérifié par `tests/scenarios/pov.js`).
-- **Sauvegarde** : `localStorage` (progression, étoiles, pièces, questions déjà posées, design choisi).
+- **Affaires express** (`game/express.js`) : l'objectif de temps dépend du trajet réel jusqu'à la cachette ; 3 ★ sans erreur ni indice dans le temps, 2 ★ avec une seule erreur ou jusqu'au double du temps. En niveau automatique, trois affaires à 3 ★ font monter d'un niveau, deux à 1 ★ font redescendre.
+- **Sauvegarde** : `localStorage` (progression, étoiles, pièces, questions déjà posées, design choisi, affaires express, suspects, défis du jour, journal des résultats).
 
 ## Débogage
 

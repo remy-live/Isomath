@@ -1,0 +1,243 @@
+/* Affaires express et défi du jour : déroulement, chrono, étoiles, suspects attrapés, niveau qui s'adapte.
+   Les énigmes elles-mêmes sont dans express-cases.js. */
+import { CITY_ORDER } from '../cities/index.js';
+import { $ } from '../core/dom.js';
+import { mulberry32 } from '../core/util.js';
+import { SFX } from './audio.js';
+import { toWorld } from './coords.js';
+import { makeCase, TIER_LVL } from './express-cases.js';
+import { burstConfetti, walkTo } from './investigation.js';
+import { loadCity } from './loader.js';
+import { NAV } from './nav.js';
+import { POV } from './pov.js';
+import { SAVE, saveGame } from './save.js';
+import { S } from './state.js';
+import { SUSPECTS } from './suspects.js';
+import { W } from './world.js';
+import { openDlg } from '../ui/dialog.js';
+import { renderCityBtns, updateCard } from '../ui/hud.js';
+import { toast } from '../ui/toast.js';
+
+/* mode : 'story' (grande enquête), 'express' (affaires à la suite) ou 'daily' (défi du jour : 5 affaires identiques pour tous) */
+export const EXPRESS = { mode: 'story', cur: null, t: 0, running: false, errs: 0, hints: 0, par: 60, revealed: false, daily: null, cand: null, candSet: null, candCity: null };
+
+export const DAILY_TIERS = [1, 1, 2, 2, 3];
+
+export function exSave() {
+  const e = SAVE.express || (SAVE.express = {});
+  e.tier ??= 1; e.auto ??= true; e.up ??= 0; e.down ??= 0; e.solved ??= 0; e.suspects ??= []; e.log ??= []; e.daily ??= {}; e.name ??= '';
+  return e;
+}
+
+export const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+export const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+const hashStr = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+/* Points où l'on peut cacher un suspect : coordonnées entières, praticables et atteignables depuis le départ
+   (les chaussées sont admises : dans une ville quadrillée, les rues passent justement par les points entiers) */
+function candidates() {
+  if (EXPRESS.candCity === W.id) return;
+  const C = W.C, { ox, oy } = C.math; let sx = C.spawn.x, sy = C.spawn.y;
+  if (!NAV.free(sx, sy)) { const c = NAV.nearest(NAV.cell(sx, sy)); if (c >= 0) [sx, sy] = NAV.pos(c); }
+  const reach = NAV.reachable(sx, sy), K = [];
+  for (let wy = 1; wy <= 17; wy++) for (let wx = 1; wx <= 17; wx++) {
+    if (!reach[NAV.cell(wx, wy)]) continue;
+    if (![[0, 0], [0.13, 0], [-0.13, 0], [0, 0.13], [0, -0.13]].every(([dx, dy]) => NAV.free(wx + dx, wy + dy))) continue;
+    K.push([wx - ox, wy - oy]);
+  }
+  EXPRESS.cand = K; EXPRESS.candSet = new Set(K.map(p => p.join(','))); EXPRESS.candCity = W.id;
+}
+
+/* Contexte donné aux modèles d'affaires (voir express-cases.js) */
+export function caseContext(rng = Math.random) {
+  candidates();
+  const { ox, oy } = W.C.math, K = EXPRESS.cand, set = EXPRESS.candSet;
+  return { r: rng, ri: (a, b) => a + Math.floor(rng() * (b - a + 1)), pick: t => t[Math.floor(rng() * t.length)], sgn: () => (rng() < 0.5 ? -1 : 1),
+    K, has: (x, y) => set.has(x + ',' + y), inMap: (x, y) => x + ox >= 0.5 && x + ox <= 17.5 && y + oy >= 0.5 && y + oy <= 17.5,
+    xmin: -ox, xmax: 18 - ox, ymin: -oy, ymax: 18 - oy };
+}
+
+/* L'étape « à trouver » que voit le reste du jeu (bouton d'action, inspection) */
+export const expressStep = () => (EXPRESS.running && EXPRESS.cur && EXPRESS.cur.at ? { ...EXPRESS.cur, r: 0.5 } : null);
+
+function parTime(c) {
+  let len = 0;
+  if (c.at) {
+    const t = toWorld(c.at), P = W.player, path = NAV.path(P.x, P.y, t[0], t[1]) || [[P.x, P.y], t];
+    for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+  }
+  return Math.ceil((15 + 8 * c.tier + len / 1.6 * 1.4) / 5) * 5;
+}
+
+function removeSuspect() { W.npcs = W.npcs.filter(n => !n.express); }
+
+function spawnSuspect(sp, at) {
+  removeSuspect();
+  if (!at) return;
+  const P = W.player, t = toWorld(at);
+  let best = null;
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = t[0] + Math.cos(a) * 0.38, y = t[1] + Math.sin(a) * 0.38; if (NAV.free(x, y) && Math.hypot(x - P.x, y - P.y) > 0.25) { best = [x, y]; break; } }
+  if (!best) return;
+  const [x, y] = best, yaw = Math.atan2(P.y - y, P.x - x);
+  W.npcs.push({ kind: 'npc', express: true, id: 'express', name: sp.name, cat: true, col: sp.col, col2: sp.col2, mask: true, sit: true, sc: 1.25,
+    x, y, z: W.C.zAt(x, y), yaw, yaw0: yaw, seed: x * 3 + y, phase: 0, mv: 0, step: -1, hidden: false });
+}
+
+function begin(c) {
+  EXPRESS.cur = c; EXPRESS.t = 0; EXPRESS.errs = 0; EXPRESS.hints = 0; EXPRESS.running = true; EXPRESS.revealed = false;
+  S.proof = c.marks ? { prims: c.marks, t: 0 } : null; S.wrong = null; S.quizFails = 0;
+  removeSuspect(); EXPRESS.par = parTime(c);
+  /* repères dessinés dès le début (point mystère, témoins…) : la caméra va les montrer ; bouger le détective la ramène sur lui */
+  const pts = (c.marks || []).filter(m => m[0] === 'pt').map(m => toWorld(m[1]));
+  if (pts.length && !POV.on) { S.follow = false; S.tCx = pts.reduce((s, p) => s + p[0], 0) / pts.length; S.tCy = pts.reduce((s, p) => s + p[1], 0) / pts.length; }
+  $('caseHint').classList.remove('show'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
+  updateCard();
+}
+
+export function newCase() {
+  const e = exSave();
+  EXPRESS.mode = 'express'; EXPRESS.daily = null;
+  begin(makeCase(caseContext(), e.tier, EXPRESS.cur && EXPRESS.cur.id));
+}
+
+export function setMode(m) {
+  if (m === 'story') { EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }
+  if (m === 'daily') { startDaily(); return; }
+  newCase();
+}
+
+export function setTier(t) {
+  const e = exSave();
+  if (t === 'auto') e.auto = true; else { e.auto = false; e.tier = t; }
+  e.up = e.down = 0; saveGame();
+  if (EXPRESS.mode === 'express') newCase(); else updateCard();
+}
+
+/* Après chaque ville chargée */
+export function onCityLoaded() {
+  if (EXPRESS.mode === 'express') newCase();
+  else if (EXPRESS.mode === 'daily' && (!EXPRESS.daily || EXPRESS.daily.city !== W.id)) { toast('Défi du jour abandonné : place aux affaires express.', 'warn'); newCase(); }
+}
+
+/* Chrono : il tourne pendant l'affaire, y compris pendant qu'on répond, mais pas pendant les autres dialogues */
+export function tickExpress(dt) { if (EXPRESS.running && (!S.dlg || S.dlg.exQuiz)) EXPRESS.t += dt; }
+
+export function expressWrong() {
+  EXPRESS.errs++;
+  if (EXPRESS.errs >= 2) $('caseHint').classList.add('show');
+}
+
+export function expressHint() {
+  const h = $('caseHint');
+  if (!h.classList.contains('show') && EXPRESS.running) EXPRESS.hints++;
+  h.classList.toggle('show'); $('caseCard').classList.remove('collapsed');
+}
+
+/* Répondre à une affaire à QCM */
+export function expressAnswer() {
+  const c = EXPRESS.cur; if (!c || !c.quiz || !EXPRESS.running) return;
+  S.quizFails = 0;
+  openDlg([{ who: '✍️ ' + c.title, text: c.quiz.q, quiz: { ...c.quiz, single: false } }], () => { EXPRESS.errs += S.quizFails; expressSolve(); });
+  S.dlg.exQuiz = true;
+}
+
+/* Mode classe : montrer la solution à tout le monde (ne compte ni étoiles ni suspect) */
+export function expressReveal() {
+  const c = EXPRESS.cur; if (!c || !EXPRESS.running) return;
+  EXPRESS.revealed = true;
+  if (c.at) { const t = toWorld(c.at); S.proof = { prims: c.proof, t: 0 }; walkTo(t[0], t[1], () => expressSolve()); }
+  else expressSolve();
+}
+
+function starsFor(t, par, pen) { return pen === 0 && t <= par ? 3 : pen <= 1 && t <= par * 2 ? 2 : 1; }
+
+function nextSuspect(e) {
+  const free = SUSPECTS.filter(s => !e.suspects.includes(s.id));
+  const sp = free.length ? free[Math.floor(Math.random() * free.length)] : SUSPECTS[Math.floor(Math.random() * SUSPECTS.length)];
+  const isNew = free.length > 0; if (isNew) e.suspects.push(sp.id);
+  return { sp, isNew };
+}
+
+function adapt(e, stars) {
+  if (!e.auto) return '';
+  if (stars === 3) { e.up++; e.down = 0; } else if (stars === 1) { e.down++; e.up = 0; } else { e.up = 0; e.down = 0; }
+  if (e.up >= 3 && e.tier < 3) { e.tier++; e.up = 0; return `\n\n📈 Bravo ! Tu passes aux énigmes de ${TIER_LVL[e.tier]}.`; }
+  if (e.down >= 2 && e.tier > 1) { e.tier--; e.down = 0; return `\n\n📉 On revient aux énigmes de ${TIER_LVL[e.tier]} pour s'entraîner.`; }
+  return '';
+}
+
+export function expressSolve() {
+  const c = EXPRESS.cur; if (!c || !EXPRESS.running) return;
+  EXPRESS.running = false; W.player.path = null;
+  const e = exSave(), t = EXPRESS.t, pen = EXPRESS.errs + EXPRESS.hints, d = EXPRESS.daily;
+  S.proof = { prims: c.proof, t: 0 };
+  const spot = c.catchAt === undefined ? c.at : c.catchAt;
+  if (spot) { const w = toWorld(spot); burstConfetti(w[0], w[1]); }
+  SFX.ok();
+  if (EXPRESS.revealed) {
+    openDlg([{ who: '👁 Solution', text: c.found, buttons: [{ label: 'Affaire suivante →', cls: 'green', fn: () => (d ? dailyNext() : newCase()) }] }]);
+    if (d) { d.total += t; d.stars.push(0); }
+    updateCard(); return;
+  }
+  const stars = starsFor(t, EXPRESS.par, pen), { sp, isNew } = nextSuspect(e);
+  spawnSuspect(sp, spot);
+  e.solved++;
+  e.log.push({ d: new Date().toISOString(), city: W.id, lvl: c.lvl, title: c.title, t: Math.round(t), stars, errs: pen, daily: d ? d.key : '' });
+  if (e.log.length > 400) e.log.splice(0, e.log.length - 400);
+  const lvlMsg = d ? '' : adapt(e, stars);
+  saveGame(); renderCityBtns(); updateCard();
+  const score = `⏱ ${fmtT(t)} (objectif ${fmtT(EXPRESS.par)}) • ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${pen ? ` • ${pen} erreur${pen > 1 ? 's' : ''} ou indice${pen > 1 ? 's' : ''}` : ''}`;
+  const text = `${c.found}\n\n${score}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}`;
+  let buttons;
+  if (d) {
+    d.total += t; d.stars.push(stars);
+    buttons = d.idx < d.cases.length - 1 ? [{ label: `Affaire ${d.idx + 2}/${d.cases.length} →`, cls: 'green', fn: dailyNext }] : [{ label: 'Voir le résultat du défi →', cls: 'green', fn: dailyDone }];
+  } else buttons = [{ label: 'Pause', cls: '' }, { label: 'Affaire suivante →', cls: 'green', fn: newCase }];
+  openDlg([{ who: `🚨 Suspect attrapé : ${sp.name}`, text, buttons }]);
+}
+
+/* ---------- Défi du jour : même ville et mêmes affaires pour toute la classe ---------- */
+export function dailyCases(key) {
+  const rng = mulberry32(hashStr('isomacro-' + key)), X = caseContext(rng); let prev = null;
+  return DAILY_TIERS.map(t => { const c = makeCase(X, t, prev); prev = c.id; return c; });
+}
+
+export const dailyCity = key => CITY_ORDER[hashStr('ville-' + key) % CITY_ORDER.length];
+
+export function startDaily(key = todayKey()) {
+  const city = dailyCity(key);
+  EXPRESS.mode = 'daily'; EXPRESS.daily = { key, city, idx: 0, cases: [], total: 0, stars: [] };
+  loadCity(city, { quiet: true });   /* on repart du point de départ de la ville : même trajet pour tout le monde */
+  EXPRESS.daily.cases = dailyCases(key);
+  begin(EXPRESS.daily.cases[0]);
+  toast(`Défi du jour : ${EXPRESS.daily.cases.length} affaires, le chrono tourne !`, 'ok');
+}
+
+function dailyNext() { const d = EXPRESS.daily; if (!d) return newCase(); d.idx++; begin(d.cases[d.idx]); }
+
+function dailyDone() {
+  const e = exSave(), d = EXPRESS.daily, got = d.stars.reduce((a, b) => a + b, 0), max = d.cases.length * 3, revealed = d.stars.includes(0);
+  const rec = e.daily[d.key] || (e.daily[d.key] = { best: null, stars: 0, tries: 0 });
+  let msg = '';
+  if (!revealed) {
+    rec.tries++;
+    if (rec.best === null || d.total < rec.best) { msg = rec.best === null ? '' : '\n🏅 Nouveau record du jour !'; rec.best = Math.round(d.total); rec.stars = got; }
+    saveGame();
+  }
+  const [y, m, dd] = d.key.split('-');
+  const text = `Défi du ${dd}/${m}/${y} terminé en ${fmtT(d.total)} avec ${got} étoile${got > 1 ? 's' : ''} sur ${max}.${msg}` +
+    (rec.best !== null ? `\nTon meilleur temps aujourd'hui : ${fmtT(rec.best)}.` : '') + (revealed ? '\n(Solutions affichées : ce passage ne compte pas.)' : '') +
+    '\nCompare ton temps avec ta classe : tout le monde a les mêmes affaires aujourd\'hui.';
+  openDlg([{ who: '📅 Défi du jour', text, buttons: [{ label: 'Rejouer le défi', cls: '', fn: () => startDaily(d.key) }, { label: 'Affaires express →', cls: 'green', fn: newCase }] }]);
+  EXPRESS.mode = 'express'; EXPRESS.daily = null; EXPRESS.cur = null; updateCard();
+}
+
+/* ---------- Export des résultats (pour l'enseignant) ---------- */
+export function resultsCsv() {
+  const e = exSave(), name = (e.name || 'Élève').replace(/[;\n]/g, ' ');
+  const rows = [['Élève', 'Date', 'Mode', 'Ville', 'Niveau', 'Affaire', 'Temps (s)', 'Étoiles', 'Erreurs et indices']];
+  for (const r of e.log) rows.push([name, r.d.slice(0, 16).replace('T', ' '), r.daily ? 'Défi du ' + r.daily : 'Express', r.city, r.lvl, r.title, r.t, r.stars, r.errs]);
+  return rows.map(r => r.join(';')).join('\n');
+}

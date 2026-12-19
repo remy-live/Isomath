@@ -26,6 +26,11 @@ const LIMITS = {
     [r.inWater === 0, `détective dans l'eau : ${r.inWater}`],
     [Number(r.dist) > 40, `détective presque immobile (${r.dist})`]
   ],
+  express: r => [
+    [r.nIssues === 0, `${r.nIssues} problème(s) : ${r.issues.join(' ; ')}`],
+    [r.solved === 3, `affaires résolues : ${r.solved}/3`],
+    [r.models >= 5, `trop peu de modèles d'affaires utilisés : ${r.models}`]
+  ],
   pov: r => [
     [r.bad === 0, `caméra invalide : ${r.bad}`],
     [r.camInWall <= 15, `caméra dans un bâtiment : ${r.camInWall} images`],
@@ -39,7 +44,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 let failures = 0;
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['pov', 'pov.js']]) {
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['pov', 'pov.js'], ['express', 'express.js']]) {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

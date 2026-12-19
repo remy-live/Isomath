@@ -2,13 +2,17 @@
 import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
+import { TIER_LVL } from '../game/express-cases.js';
+import { EXPRESS, exSave, fmtT, resultsCsv, setMode } from '../game/express.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { POV } from '../game/pov.js';
-import { isDone, prog, resetSave } from '../game/save.js';
+import { isDone, prog, resetSave, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
+import { SUSPECTS } from '../game/suspects.js';
 import { W } from '../game/world.js';
 import { closeDlg } from './dialog.js';
+import { toast } from './toast.js';
 
 export function syncToggles() {
   $('btnAxes').classList.toggle('active', S.showAxes); $('btnGrid').classList.toggle('active', S.showGrid);
@@ -32,7 +36,31 @@ export function renderCityBtns() {
   $('starCount').textContent = `${stars}★ ${coins}🪙`;
 }
 
+const showBtn = (id, on) => $(id).classList.toggle('show', !!on);
+
+function updateExpressCard() {
+  const c = EXPRESS.cur, e = exSave(), d = EXPRESS.daily, live = EXPRESS.running && c;
+  $('caseDots').style.display = 'none'; $('expLvls').style.display = d ? 'none' : 'inline-flex';
+  document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
+  $('caseChapter').textContent = d ? `Défi du jour • affaire ${d.idx + 1}/${d.cases.length}` : `Express • ${e.solved} résolue${e.solved > 1 ? 's' : ''}`;
+  $('caseHint').textContent = c ? '💡 ' + c.hint : '';
+  if (live) {
+    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').textContent = c.clue;
+    $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
+  } else {
+    $('caseLvl').textContent = '⚡'; $('caseTitle').textContent = c ? 'Affaire classée !' : 'Affaires express';
+    $('caseClue').textContent = c ? 'Bien joué, détective ! Lance l\'affaire suivante quand tu es prêt.' : 'Une énigme, une à deux minutes : trouve la cachette, attrape le suspect, bats ton temps. Le niveau s\'adapte à tes réussites.';
+    $('btnCaseHint').style.display = 'none'; $('caseHint').classList.remove('show');
+  }
+  showBtn('btnAnswer', live && c.quiz); showBtn('btnReveal', live && S.classe); showBtn('btnNextCase', !live && !d);
+  $('caseMeta').textContent = live ? `Objectif : ${fmtT(EXPRESS.par)} pour 3 ★` : (e.auto ? `Niveau automatique : ${TIER_LVL[e.tier]}` : `Niveau choisi : ${TIER_LVL[e.tier]}`);
+}
+
 export function updateCard() {
+  document.querySelectorAll('#modeTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === EXPRESS.mode));
+  if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
+  $('caseDots').style.display = ''; $('expLvls').style.display = 'none';
+  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
   const q = QUESTS[W.id], p = prog(W.id), st = curStep(), def = CITY_DEFS[W.id];
   $('caseChapter').textContent = q.title; $('caseMeta').textContent = def.meta;
   const dots = $('caseDots'); dots.innerHTML = '';
@@ -59,7 +87,39 @@ export function renderBook() {
     html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${Math.min(p.step, q.steps.length)}/${q.steps.length} • ${p.coins} 🪙 • curiosités ${p.spots.length}</span></div>`;
     for (let i = 0; i < Math.min(p.step, q.steps.length); i++) { const st = q.steps[i]; html += `<div class="book-item"><b>${'★'.repeat(p.stars[i] || 1)}${'☆'.repeat(3 - (p.stars[i] || 1))} ${st.title} <span>(${st.lvl})</span></b><span>${st.found}</span></div>`; }
   });
+  const e = exSave();
+  html += `<div class="book-city"><span>⚡ Affaires express</span><span>${e.solved} résolue${e.solved > 1 ? 's' : ''} • niveau ${TIER_LVL[e.tier]}${e.auto ? ' (auto)' : ''}</span></div>`;
+  html += `<p style="font-size:12px;color:var(--muted)">Suspects attrapés : ${e.suspects.length} sur ${SUSPECTS.length}.</p><div class="suspects">`;
+  for (const sp of SUSPECTS) if (e.suspects.includes(sp.id)) html += `<span class="suspect got" style="--c:${sp.col};--c2:${sp.col2}"><i></i>${sp.name}</span>`;
+  if (e.suspects.length < SUSPECTS.length) html += `<span class="suspect">❔ ${SUSPECTS.length - e.suspects.length} encore en fuite</span>`;
+  html += '</div>';
+  const days = Object.keys(e.daily).sort().reverse().slice(0, 7);
+  html += '<div class="book-city"><span>📅 Défis du jour</span></div>';
+  html += days.length ? days.map(k => { const r = e.daily[k], [y, m, d] = k.split('-'); return `<div class="daily-row"><span>${d}/${m}/${y}</span><span>${r.best === null ? '—' : fmtT(r.best)} • ${r.stars}★ • ${r.tries} essai${r.tries > 1 ? 's' : ''}</span></div>`; }).join('')
+    : '<p style="font-size:12px;color:var(--muted)">Pas encore de défi terminé. Lance « 📅 Défi du jour » en haut de la fiche.</p>';
+  html += '<div class="book-city"><span>📤 Résultats pour l\'enseignant</span></div>';
+  html += `<div class="export-row"><input id="pupilName" maxlength="40" placeholder="Prénom et classe (ex. : Léo 5e B)" value="${e.name.replace(/"/g, '&quot;')}"><button class="pbtn" id="btnCopyRes">📋 Copier</button><button class="pbtn" id="btnDlRes">⬇ Fichier CSV</button></div>`;
+  html += `<p style="font-size:11.5px;color:var(--muted)">${e.log.length} affaire${e.log.length > 1 ? 's' : ''} enregistrée${e.log.length > 1 ? 's' : ''} (date, ville, niveau, temps, étoiles). Le fichier s'ouvre dans un tableur.</p>`;
   html += '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="pbtn red" id="btnResetAll">Tout recommencer</button></div>';
   body.innerHTML = html;
-  $('btnResetAll').addEventListener('click', () => { resetSave(); $('bookModal').classList.remove('show'); loadCity('grid'); });
+  $('pupilName').addEventListener('input', ev => { e.name = ev.target.value; saveGame(); });
+  $('btnCopyRes').addEventListener('click', () => copyText(resultsCsv()));
+  $('btnDlRes').addEventListener('click', () => {
+    const blob = new Blob(['\ufeff' + resultsCsv()], { type: 'text/csv;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `isomacro-${(e.name || 'resultats').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ +/g, '-') || 'resultats'}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Si le téléchargement ne démarre pas, utilise « Copier » et colle dans un tableur.');
+  });
+  $('btnResetAll').addEventListener('click', () => { resetSave(); setMode('story'); $('bookModal').classList.remove('show'); loadCity('grid'); });
+}
+
+/* Copie dans le presse-papiers, avec une solution de repli si l'API est refusée */
+export function copyText(txt) {
+  const done = () => toast('Résultats copiés : colle-les dans un tableur ou un courriel.', 'ok');
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    ta.remove(); if (ok) done(); else toast('Copie impossible ici : utilise « Fichier CSV ».', 'warn');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
 }

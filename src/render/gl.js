@@ -62,6 +62,7 @@ export function buildMeshData(parts) {
 }
 
 export const GLR = (() => {
+  let lite = false;   /* affichage léger : résolution normale (pas de rétina) et sans ombres portées */
   let gl = null, pf = null, pl = null, pw = null, ps = null, pk = null, skyBuf = null, canvas = null, W = 1, H = 1, dpr = 1;
   const U = {}, UL = {}, UW = {}, US = {}, UK = {};
   const VS_F = `attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol; attribute float aKind;
@@ -193,7 +194,7 @@ export const GLR = (() => {
   }
   function free(m) { if (!m) return; if (m.b) { gl.deleteBuffer(m.b); return; } for (const k of ['fill', 'alpha', 'line', 'water']) if (m[k]) gl.deleteBuffer(m[k].b); }
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : 2);
     W = window.innerWidth; H = window.innerHeight;
     const w = Math.floor(W * dpr), h = Math.floor(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -258,7 +259,7 @@ export const GLR = (() => {
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.enable(gl.BLEND);
     /* 2. ombres portées (une seule couche, même là où elles se chevauchent) */
-    if (shadow && shadow.n && T.shadow > 0) {
+    if (!lite && shadow && shadow.n && T.shadow > 0) {
       gl.useProgram(ps); attribs(1);
       setM(US.uVP, cam.vp); gl.uniform4fv(US.uCol, [T.shadowCol[0], T.shadowCol[1], T.shadowCol[2], ink ? 0.1 : T.shadow]); gl.uniform4fv(US.uClip, NOCLIP);
       gl.depthFunc(gl.LESS); gl.depthMask(true);
@@ -294,7 +295,8 @@ export const GLR = (() => {
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
-  return { init, mesh, shadowMesh, free, resize, frame, get size() { return { W, H, dpr }; } };
+  const setLite = v => { lite = !!v; };
+  return { init, mesh, shadowMesh, free, resize, frame, setLite, get size() { return { W, H, dpr }; } };
 })();
 
 /* Caméra orthographique : mêmes conventions que l'original (+X à droite, +Y vers le haut en vue 2D) */

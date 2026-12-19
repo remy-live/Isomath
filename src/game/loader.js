@@ -3,6 +3,7 @@ import { CITY_DEFS, QUESTS } from '../cities/index.js';
 import { GRID } from '../core/util.js';
 import { LOOKS, OUTFITS } from './characters.js';
 import { toWorld } from './coords.js';
+import { EXPRESS, onCityLoaded } from './express.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
 import { enterPov, POV } from './pov.js';
@@ -65,8 +66,9 @@ export function loadCity(id, opts = {}) {
   if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
   syncToggles(); renderCityBtns(); updateCard();
   SAVE.last = id; saveGame();
+  onCityLoaded();
   if (!opts.quiet) {
-    if (!p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
+    if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
     else toast(def.label);
   }
 }
