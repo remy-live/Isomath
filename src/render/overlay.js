@@ -1,10 +1,10 @@
 /* Calque 2D : noms des lieux, graduations, règle, tracés de preuve, lumières de nuit, confettis. */
 import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, fmtFr, GRID, TAU, WATER_Z } from '../core/util.js';
-import { fmtPt, toWorld } from '../game/coords.js';
+import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
+import { NAV } from '../game/nav.js';
 import { prog } from '../game/save.js';
-import { SKETCH, snapMath } from '../game/sketch.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
@@ -87,7 +87,7 @@ export function drawOverlay(cam, vis, dt) {
     const o = pr(ox - 0.42, oy - 0.42, 0.03); c.fillStyle = '#0f172a'; c.fillText('O', o.x, o.y);
     const xe = pr(GRID + 1.5, oy, 0.03), ye = pr(ox, GRID + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
-  /* Pythagoria : facteurs peints sur les bords, valeurs des cases (toutes, ou celles où le détective est passé),
+  /* Pythagoria : facteurs peints sur les bords, calcul de la case sous le détective,
      miaulement près des cachettes, nombre aimé par chaque chat à poser */
   if (C.table) {
     const cur = EXPRESS.cur, { ox, oy } = C.math, n = C.table.n;
@@ -100,10 +100,13 @@ export function drawOverlay(cam, vis, dt) {
     c.font = `800 ${f.toFixed(0)}px sans-serif`; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.85)';
     for (let j = 1; j <= n; j++) for (let i = 1; i <= n; i++) {
       const x = ox + i, y = oy + j; if (!near(x, y)) continue;
-      const seen = S.seen && S.seen.has(i + ',' + j);
-      if (!S.tableShow && !seen) continue;
+      if (!S.tableShow) continue;   /* valeurs affichées seulement si l'enseignant le demande (réglage valeurs=1 ou barre de debug) */
       const q = pr(x, y, 0.02); if (!vis2(q)) continue;
-      const v = String(i * j); c.strokeText(v, q.x, q.y); c.fillStyle = seen && !S.tableShow ? '#1d4ed8' : '#475569'; c.fillText(v, q.x, q.y);
+      const v = String(i * j); c.strokeText(v, q.x, q.y); c.fillStyle = '#475569'; c.fillText(v, q.x, q.y);
+    }
+    { /* sous les pieds du détective : le calcul seulement, jamais le résultat */
+      const m = toMath(P.x, P.y), i = Math.round(m[0]), j = Math.round(m[1]);
+      if (Math.hypot(m[0] - i, m[1] - j) < 0.42 && i >= 1 && j >= 1 && i <= n && j <= n) { const q = pr(P.x, P.y, P.z - 0.02); if (vis2(q)) pill(c, `${i} × ${j}`, q.x, q.y + 16, { bg: '#17202a', fg: '#fff', noStroke: true, h: 20, font: '800 12.5px sans-serif' }); }
     }
     if (cur && EXPRESS.running && cur.meow && cur.targets) {   /* on entend miauler quand on s'approche d'une cachette */
       for (const tg of cur.targets) {
@@ -152,25 +155,16 @@ export function drawOverlay(cam, vis, dt) {
       if (pm[2] && k > 0.6) pill(c, pm[2], q.x, q.y + 17, { bg: '#15803d', fg: '#fff', noStroke: true, h: 16, font: '700 10.4px sans-serif' });
     }
   }
-  /* brouillon du crayon (repère maths, violet) */
-  if (SKETCH.items.length || SKETCH.pending) {
-    const W3 = m => { const w = toWorld(m); return [w[0], w[1], gz(w[0], w[1]) + 0.05]; };
-    c.strokeStyle = '#7c3aed'; c.lineWidth = 2.6; c.lineCap = 'round';
-    for (const it of SKETCH.items) {
-      if (it.k === 'seg') { polyline(c, cam, [W3(it.a), W3(it.b)], false); c.stroke(); }
-      else if (it.k === 'line') {
-        const A = toWorld(it.a), B = toWorld(it.b), dx = B[0] - A[0], dy = B[1] - A[1];
-        let t0 = -1e9, t1 = 1e9;
-        for (const [p, q] of [[-dx, A[0]], [dx, GRID - A[0]], [-dy, A[1]], [dy, GRID - A[1]]]) { if (Math.abs(p) < 1e-9) { if (q < 0) t0 = 1e9; continue; } const r = q / p; if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r); }
-        if (t0 < t1) { const pts = []; for (let i = 0; i <= 24; i++) { const tt = t0 + (t1 - t0) * i / 24, x = A[0] + dx * tt, y = A[1] + dy * tt; pts.push([x, y, gz(x, y) + 0.05]); } c.setLineDash([10, 6]); polyline(c, cam, pts, false); c.stroke(); c.setLineDash([]); }
-      }
+  /* debug : emprises des objets solides (rouge) et cases interdites de la grille de déplacement (points) */
+  if (S.debugCol) {
+    c.strokeStyle = 'rgba(220,38,38,0.85)'; c.lineWidth = 1.5;
+    for (const o of C.col) {
+      const pts = o.r !== undefined ? [...Array(12)].map((_, i) => [o.x + Math.cos(i / 12 * TAU) * o.r, o.y + Math.sin(i / 12 * TAU) * o.r])
+        : [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [o.cx + u * o.hw * o.c - v * o.hd * o.s, o.cy + u * o.hw * o.s + v * o.hd * o.c]);
+      polyline(c, cam, pts.map(([x, y]) => [x, y, gz(x, y) + 0.02]), true); c.stroke();
     }
-    const dot = (m, hollow) => { const q = pr(...W3(m)); if (q.behind) return; c.beginPath(); c.arc(q.x, q.y, 5.5, 0, TAU); c.fillStyle = hollow ? '#fff' : '#7c3aed'; c.fill(); c.strokeStyle = hollow ? '#7c3aed' : '#fff'; c.lineWidth = 2; c.stroke(); return q; };
-    for (const it of SKETCH.items) for (const m of it.k === 'pt' ? [it.a] : [it.a, it.b]) { const q = dot(m); if (q && it.k === 'pt') pill(c, fmtPt(...toWorld(m)), q.x, q.y - 15, { bg: '#7c3aed', fg: '#fff', noStroke: true, h: 16, font: '700 10.4px sans-serif' }); }
-    if (SKETCH.pending) {
-      dot(SKETCH.pending, true);
-      if (S.hover) { const h = snapMath(S.hover); c.strokeStyle = 'rgba(124,58,237,0.55)'; c.lineWidth = 2; c.setLineDash([4, 4]); polyline(c, cam, [W3(SKETCH.pending), W3(h)], false); c.stroke(); c.setLineDash([]); }
-    }
+    c.fillStyle = 'rgba(220,38,38,0.55)';
+    for (let y = P.y - 4; y < P.y + 4; y += 0.125) for (let x = P.x - 4; x < P.x + 4; x += 0.125) if (!NAV.free(x, y)) { const q = pr(x, y, gz(x, y) + 0.01); if (!q.behind) c.fillRect(q.x - 1.5, q.y - 1.5, 3, 3); }
   }
   /* destination, erreur */
   if (S.dest && P.path) { const q = pr(S.dest[0], S.dest[1], gz(S.dest[0], S.dest[1]) + 0.02); c.strokeStyle = '#1f6feb'; c.lineWidth = 2.2; c.beginPath(); c.ellipse(q.x, q.y, 9 + Math.sin(t * 6) * 1.5, (9 + Math.sin(t * 6) * 1.5) * Math.max(0.35, Math.sin(cam.pitch)), 0, 0, TAU); c.stroke(); }

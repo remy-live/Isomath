@@ -4,14 +4,15 @@
      • objet global défini AVANT le script du jeu : window.ISOMACRO_CONFIG = { vue: '2d', verrou: ['vue'], … }
    Clés :
      vue     '2d' (plan vu de dessus) | 'iso' (perspective isométrique) | 'derriere' (caméra dans le dos du détective)
-     verrou  liste parmi 'vue', 'ville', 'mode', 'design', 'valeurs', ou 'tout' : l'élève ne peut plus changer ces réglages
+     verrou  liste parmi 'vue', 'ville', 'mode', 'design', ou 'tout' : l'élève ne peut plus changer ces réglages
      mode    'enquete' | 'express' | 'defi' | 'tuto'          ville  identifiant de ville (grid, radial, coastal, medieval, zero, rives)
      niveau  '6e' | '5e' | '4e' | 'auto' (affaires express)    theme  identifiant d'ambiance (jour, pastel, encre, soir, nuit, hiver, automne, ancien)
      leger   1 : affichage léger                               classe 1 : mode classe (vidéoprojecteur)
      intro   0 : pas d'écran d'accueil, on joue tout de suite
+     calculatrice 0 : pas de calculatrice pour l'élève
+     debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
      meteo   'beau' | 'pluie' | 'neige' | 'brouillard' | 'orage' | 'vent'
-     valeurs 1 : valeurs des cases de Pythagoria affichées ; 0 : cachées (révélées quand le détective passe dessus)
-     (verrou 'valeurs' : l'élève ne peut pas changer ce choix) */
+     valeurs 1 : valeurs des cases de Pythagoria affichées (par défaut, l'élève ne voit que le calcul sous ses pieds) */
 export const CFG = readConfig();
 
 function readConfig() {
@@ -23,7 +24,7 @@ function readConfig() {
   const yes = v => ['1', 'true', 'oui'].includes(low(v));
   const vue = low(get('vue')), mode = low(get('mode')), niveau = low(get('niveau'));
   const lock = new Set(list(g.verrou !== undefined ? g.verrou : q.get('verrou')));
-  if (lock.has('tout')) ['vue', 'ville', 'mode', 'design', 'valeurs'].forEach(k => lock.add(k));
+  if (lock.has('tout')) ['vue', 'ville', 'mode', 'design'].forEach(k => lock.add(k));
   return {
     vue: ['2d', 'iso', 'derriere'].includes(vue) ? vue : null,
     lock,
@@ -34,6 +35,8 @@ function readConfig() {
     leger: yes(get('leger')),
     classe: yes(get('classe')),
     intro: low(get('intro')) !== '0',
+    calculatrice: low(get('calculatrice')) !== '0',
+    debug: yes(get('debug')),
     meteo: ['beau', 'pluie', 'neige', 'brouillard', 'orage', 'vent'].includes(low(get('meteo'))) ? low(get('meteo')) : null,
     valeurs: get('valeurs') === null || get('valeurs') === undefined ? null : yes(get('valeurs'))
   };

@@ -8,18 +8,18 @@ import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { unlockedBy } from './cosmetics.js';
 import { makeCase, TIER_LVL } from './express-cases.js';
-import { burstConfetti, walkTo } from './investigation.js';
+import { burstConfetti, tableCell, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
 import { SAVE, saveGame } from './save.js';
-import { clearSketch } from './sketch.js';
 import { GRADES, MASTER, recordSkill } from './skills.js';
 import { S } from './state.js';
 import { SUSPECTS } from './suspects.js';
 import { onTutoCity, startTuto } from './tuto.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
+import { clearDraft } from '../ui/draft.js';
 import { renderCityBtns, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
@@ -85,6 +85,7 @@ function parTime(c) {
   const walk = t => { const path = NAV.path(from[0], from[1], t[0], t[1]) || [from, t]; for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); from = t; };
   if (c.at) walk(toWorld(c.at));
   else if (c.cats) c.goalCells.forEach(g => walk(toWorld(g)));
+  else if (c.deliver) { walk(toWorld(c.deliver.spots[0])); walk(toWorld(c.deliver.to.at)); }
   else if (c.targets) {   /* tournée des cases à trouver, de la plus proche en plus proche */
     const left = c.targets.map(toWorld);
     for (let k = 0; k < c.need && left.length; k++) { left.sort((a, b) => Math.hypot(a[0] - from[0], a[1] - from[1]) - Math.hypot(b[0] - from[0], b[1] - from[1])); walk(left.shift()); }
@@ -107,10 +108,10 @@ function spawnSuspect(sp, at) {
 }
 
 function begin(c) {
-  EXPRESS.cur = c; EXPRESS.found = []; S.seen = new Set(); EXPRESS.t = 0;
+  EXPRESS.cur = c; EXPRESS.found = []; EXPRESS.t = 0; EXPRESS.hintTri = false;
   spawnCats(c); EXPRESS.errs = 0; EXPRESS.hints = 0; EXPRESS.running = true; EXPRESS.revealed = false;
   S.proof = c.marks ? { prims: c.marks, t: 0 } : null; S.wrong = null; S.quizFails = 0;
-  removeSuspect(); clearSketch(); EXPRESS.par = parTime(c);
+  removeSuspect(); clearDraft(); EXPRESS.par = parTime(c);
   /* repères dessinés dès le début (point mystère, témoins…) : la caméra va les montrer ; bouger le détective la ramène sur lui */
   const pts = (c.marks || []).filter(m => m[0] === 'pt').map(m => toWorld(m[1]));
   if (pts.length && !POV.on) { S.follow = false; S.tCx = pts.reduce((s, p) => s + p[0], 0) / pts.length; S.tCy = pts.reduce((s, p) => s + p[1], 0) / pts.length; }
@@ -123,6 +124,9 @@ export function newCase() {
   EXPRESS.mode = 'express'; EXPRESS.daily = null;
   begin(makeCase(caseContext(), e.tier, EXPRESS.cur && EXPRESS.cur.id));
 }
+
+/* démarre une affaire donnée (barre de debug) */
+export function newCaseFrom(c) { EXPRESS.mode = 'express'; EXPRESS.daily = null; begin(c); }
 
 export function setMode(m) {
   if (m === 'story') { removeCats(); EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }
@@ -174,17 +178,11 @@ function followCats(dt) {
   }
 }
 
-/* case de la table sous le détective, ou null */
-function cellUnder() {
-  const T = W.C.table; if (!T) return null;
-  const m = toMath(W.player.x, W.player.y), i = Math.round(m[0]), j = Math.round(m[1]);
-  return Math.hypot(m[0] - i, m[1] - j) < 0.42 && i >= 1 && j >= 1 && i <= T.n && j <= T.n ? [i, j] : null;
-}
 
 /* ce que la touche Espace fera avec les chats ici (null : rien à voir avec les chats) */
 export function catAction() {
   if (!EXPRESS.running || !EXPRESS.cats.length) return null;
-  const cell = cellUnder(); if (!cell) return null;
+  const cell = tableCell(); if (!cell) return null;
   const sitting = EXPRESS.cats.find(k => k.at && k.at[0] === cell[0] && k.at[1] === cell[1]);
   if (sitting) return { kind: 'pick', cat: sitting, label: `🐈 Reprendre ${sitting.def.name}` };
   const next = EXPRESS.cats.find(k => !k.at);
@@ -195,13 +193,16 @@ export function doCatAction(a) {
   if (a.kind === 'pick') { a.cat.at = null; a.cat.v = 0; SFX.click(); toast(`${a.cat.def.name[0].toUpperCase() + a.cat.def.name.slice(1)} te suit à nouveau.`); updateCard(); return; }
   const v = a.cell[0] * a.cell[1];
   if (!a.cat.def.accepts(v)) { EXPRESS.errs++; SFX.warn(); toast(a.cat.def.refuse(v), 'warn'); if (EXPRESS.errs >= 2) $('caseHint').classList.add('show'); return; }
-  a.cat.at = a.cell; a.cat.v = v; SFX.talk(); S.seen.add(a.cell.join(','));
+  a.cat.at = a.cell; a.cat.v = v; SFX.talk();
   if (EXPRESS.cats.some(k => !k.at)) { toast(`Miaou ! ${a.cat.def.name[0].toUpperCase() + a.cat.def.name.slice(1)} s'installe sur ${v}.`, 'ok'); return; }
   const r = EXPRESS.cur.judge(EXPRESS.cats.map(k => ({ i: k.at[0], j: k.at[1], v: k.v })));
   if (r.done) { expressSolve(); return; }
   if (r.error) EXPRESS.errs++;
   SFX.warn(); toast(r.msg, 'warn');
 }
+
+/* une erreur qui n'est pas une inspection (mauvaise livraison…) */
+export function countError() { EXPRESS.errs++; if (EXPRESS.errs >= 2) $('caseHint').classList.add('show'); }
 
 export function expressWrong() {
   const m = toMath(W.player.x, W.player.y), r = [Math.round(m[0]), Math.round(m[1])];
@@ -225,8 +226,8 @@ export function explainMiss(c, m) {
 }
 
 export function expressHint() {
-  const h = $('caseHint');
-  if (!h.classList.contains('show') && EXPRESS.running) EXPRESS.hints++;
+  const h = $('caseHint'), c = EXPRESS.cur;
+  if (!h.classList.contains('show') && EXPRESS.running) { EXPRESS.hints++; if (c && c.hintMarks) S.proof = { prims: [...(c.marks || []), ...c.hintMarks], t: 0 }; }   /* l'indice se dessine aussi sur le plan */
   h.classList.toggle('show'); $('caseCard').classList.remove('collapsed');
 }
 
@@ -234,7 +235,7 @@ export function expressHint() {
 export function expressAnswer() {
   const c = EXPRESS.cur; if (!c || !c.quiz || !EXPRESS.running) return;
   S.quizFails = 0;
-  openDlg([{ who: '✍️ ' + c.title, text: c.quiz.q, quiz: { ...c.quiz, single: false } }], () => { EXPRESS.errs += S.quizFails; expressSolve(); });
+  openDlg([{ who: '✍️ ' + c.title, text: c.quiz.q, quiz: { ...c.quiz, single: false }, onHint: () => { if (!EXPRESS.hintTri) { EXPRESS.hintTri = true; EXPRESS.hints++; } } }], () => { EXPRESS.errs += S.quizFails; expressSolve(); });
   S.dlg.exQuiz = true;
 }
 
@@ -243,6 +244,7 @@ export function expressReveal() {
   const c = EXPRESS.cur; if (!c || !EXPRESS.running) return;
   EXPRESS.revealed = true;
   if (c.cats) { EXPRESS.cats.forEach((k, i) => { k.at = c.goalCells[i]; k.v = k.at[0] * k.at[1]; }); expressSolve(); return; }
+  if (c.deliver) { const t = toWorld(c.deliver.to.at); S.proof = { prims: c.proof, t: 0 }; walkTo(t[0], t[1], () => expressSolve()); return; }
   const goal = c.at || (c.targets && c.targets[0]);
   if (goal) { const t = toWorld(goal); S.proof = { prims: c.proof, t: 0 }; walkTo(t[0], t[1], () => expressSolve()); }
   else expressSolve();
@@ -280,7 +282,7 @@ export function expressSolve() {
   EXPRESS.running = false; W.player.path = null;
   const e = exSave(), t = EXPRESS.t, pen = EXPRESS.errs + EXPRESS.hints, d = EXPRESS.daily;
   S.proof = { prims: c.proof, t: 0 };
-  const spot = c.cats ? null : c.catchAt !== undefined ? c.catchAt : c.at || EXPRESS.found[EXPRESS.found.length - 1] || (c.targets && c.targets[0]);   /* les chats posés font la fête eux-mêmes */
+  const spot = c.cats || c.deliver ? null : c.catchAt !== undefined ? c.catchAt : c.at || EXPRESS.found[EXPRESS.found.length - 1] || (c.targets && c.targets[0]);   /* les chats posés font la fête eux-mêmes */
   if (c.cats) { const w = toWorld(EXPRESS.cats[EXPRESS.cats.length - 1].at); burstConfetti(w[0], w[1]); }
   if (spot) { const w = toWorld(spot); burstConfetti(w[0], w[1]); }
   SFX.ok();

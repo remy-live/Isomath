@@ -1,0 +1,39 @@
+/* Génère SCENARIO.md : toutes les grandes enquêtes, étape par étape, avec les réponses (pour l'enseignant et le débogage),
+   et la liste des modèles d'affaires express. Lancer : npm run scenario */
+import { writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { CITIES } from '../src/cities/index.js';
+import { TEMPLATES } from '../src/game/express-cases.js';
+import { SKILLS, skillOfModel } from '../src/game/skills.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const P = p => `(${String(p[0]).replace('-', '−')} ; ${String(p[1]).replace('-', '−')})`;
+const L = [];
+L.push('# IsoMacro — scénario complet', '', '_Fichier généré par `npm run scenario` à partir du code : ne pas le modifier à la main._', '');
+L.push('Coordonnées dans le repère de chaque ville (abscisse ; ordonnée), 1 carreau = 100 m.', '');
+for (const c of CITIES) {
+  const q = c.quest;
+  L.push(`## ${c.icon} ${c.label} — « ${q.title} »`, '', `Identifiant : \`${c.id}\` • pièce à retrouver : ${q.piece}`, '', `> ${q.intro}`, '');
+  q.steps.forEach((st, i) => {
+    L.push(`### Étape ${i + 1} — ${st.title} (${st.lvl})`, '');
+    L.push(`- **Énoncé** : ${st.clue}`);
+    if (st.deliver) {
+      L.push(`- **Livraison** : ${st.deliver.item.name}. Bon animal en **${P(st.deliver.spots[0])}** ; leurres en ${st.deliver.spots.slice(1).map(P).join(', ')}.`);
+      L.push(`- **Destinataire** : ${st.who.name}, en ${P(st.at)}.`);
+    } else L.push(`- **Réponse** : aller en **${P(st.at)}** et inspecter${st.who ? ` (témoin : ${st.who.name})` : ''}.`);
+    L.push(`- **Indice** : ${st.hint}`);
+    L.push(`- **Ce qu'on apprend** : ${st.found}`);
+    if (st.quiz) L.push(`- **Question** : ${st.quiz.q} → **${st.quiz.opts[st.quiz.ok]}** (${st.quiz.why})`);
+    L.push('');
+  });
+}
+L.push('## ⚡ Affaires express : modèles', '', 'Chaque affaire est générée au hasard à partir d\'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.', '');
+L.push('| Modèle | Niveaux | Ville | Compétence |', '|---|---|---|---|');
+const LV = ['', '6e', '5e', '4e'];
+for (const t of TEMPLATES) { const sk = skillOfModel(t.id); L.push(`| \`${t.id}\` | ${t.tier.map(k => LV[k]).join(', ')} | ${t.table ? 'Pythagoria' : 'toutes sauf Pythagoria'} | ${sk ? sk.label : '—'} |`); }
+L.push('', '## 🎖️ Compétences', '');
+for (const s of SKILLS) L.push(`- **${s.label}** (${s.lvl}) : ${s.models.map(m => `\`${m}\``).join(', ')}`);
+L.push('');
+await writeFile(path.join(root, 'SCENARIO.md'), L.join('\n'));
+console.log(`SCENARIO.md — ${CITIES.length} villes, ${CITIES.reduce((n, c) => n + c.quest.steps.length, 0)} étapes, ${TEMPLATES.length} modèles express`);

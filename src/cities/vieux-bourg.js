@@ -1,7 +1,7 @@
 /* Vieux-Bourg — rivière sinueuse, deux ponts (x = 5 et x = 12), remparts et moulins.
    Thèmes : médiatrice, Pythagore, symétrie centrale, proportionnalité. */
 import { M4 } from '../core/math3d.js';
-import { clamp, GRID, TAU, WATER_Z } from '../core/util.js';
+import { clamp, fmtCoord, GRID, TAU, WATER_Z } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { finalizePart, makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makePyramid, makeRodPart, makeRotZBox, makeThickGableRoof } from '../geom/primitives.js';
 import { makeTreeStd } from '../geom/props.js';
@@ -131,6 +131,13 @@ export default {
         found: "« Une ombre ? Elle a filé vers la Chapelle. » T2 (15 ; 2) → C (9 ; 8) → (3 ; 14) : C est bien le milieu.",
         quiz: { q: '« Les ailes de mon moulin font 12 tours par minute. » Combien de tours en 2 min 30 s ?', opts: ['24', '27', '30', '36'], ok: 2, why: '2 min 30 s = 2,5 min, et 2,5 × 12 = 30 tours (proportionnalité).' },
         proof: [['seg', [15, 2], [3, 14]], ['pt', [15, 2], 'T2'], ['pt', [9, 8], 'C'], ['pt', [3, 14], 'symétrique']] },
+      { lvl: '5e', title: 'Le chat de la fromagère', at: [4, 14], who: { id: 'livr', name: 'La fromagère', look: 'fromagere', off: [0.5, 0] },
+        deliver: { item: { name: 'le chat de la fromagère', kind: 'cat', col: '#f59e0b', col2: '#fde68a' }, spots: [[11, 16], [11, 11], [8, 12]],
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien dormait au milieu du segment qui relie (9 ; 15) et (13 ; 17). »` },
+        clue: "Le chat de la fromagère a disparu ! Trois chats roux se ressemblent dans le bourg : le sien dort au milieu du segment qui relie (9 ; 15) et (13 ; 17). Prends-le (touche Espace) et rapporte-le à la fromagère, en (4 ; 14).",
+        hint: "Abscisse du milieu : (9 + 13) ÷ 2. Ordonnée : (15 + 17) ÷ 2.",
+        found: "« Camembert ! Il était en (11 ; 16) : (9 + 13) ÷ 2 = 11 et (15 + 17) ÷ 2 = 16. Merci, détective ! Il a griffé un voleur qui passait par les remparts. »",
+        proof: [['pt', [11, 16], 'le bon'], ['pt', [4, 14], '']] },
       { lvl: '4e', title: 'Cinq cents mètres de la Chapelle', at: [13, 15], who: { id: 'fouine', ...THIEF('La Fouine Médiatrice', '#78716c', '#f5f5f4'), off: [0.5, 0.4] },
         clue: "Le meunier : « Elle se cache de l'autre côté de la rivière, à exactement 500 m de la porte de la Chapelle (9 ; 12), sur la droite x = 13, avec une ordonnée supérieure à 12. »",
         hint: "Écart d'abscisse : 13 − 9 = 4. Il faut un écart d'ordonnée d tel que 4² + d² = 5². Deux points possibles : garde celui dont l'ordonnée dépasse 12.",

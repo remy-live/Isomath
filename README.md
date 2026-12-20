@@ -9,11 +9,14 @@ Quatre façons de jouer, choisies en haut de la fiche d'enquête :
 - **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
 
-**✖ Pythagoria**, la septième ville, est bâtie sur une table de multiplication géante (table de Pythagore). Les facteurs sont peints en grand sur les bords (de 1 à 12, en rouge pour l'abscisse, en bleu pour l'ordonnée) et chaque case vaut leur produit. Sur la place : une fontaine, des arbres, des bancs, une statue, et des étals qui affichent leur prix, qui est la valeur de leur case. Le bouton 🔢 affiche les valeurs ou les cache : elles se révèlent alors sous les pas du détective et se recachent à chaque nouvel objectif.
+**✖ Pythagoria**, la septième ville, est bâtie sur une table de multiplication géante (table de Pythagore). Les facteurs sont peints en grand sur les bords (de 1 à 12, en rouge pour l'abscisse, en bleu pour l'ordonnée) et chaque case vaut leur produit. Sur la place : une fontaine, des arbres, des bancs, une statue, et des étals qui affichent leur prix, qui est la valeur de leur case. Sous les pieds du détective s'affiche seulement le calcul de la case (« 6 × 7 »), jamais le résultat : c'est à l'élève de calculer. Inspecter une mauvaise case dit ce qu'elle vaut et coûte une étoile. L'enseignant peut afficher toutes les valeurs avec le réglage `valeurs=1`.
 Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui manque, produit et somme des facteurs, la diagonale des carrés, « l'ordonnée est le double de l'abscisse », toutes les cases qui valent 36, **le chat qui miaule** la valeur de sa case (toutes les cachettes, on l'entend quand on s'approche), **l'étal** (une case qui vaut le prix de l'étal, dans une colonne donnée), **les chats difficiles** (le chat du 4 ne s'assoit que sur un multiple de 4… il faut poser tous les chats sur des cases de même valeur, la plus petite possible : le plus petit multiple commun, sans le nommer) et **sur la même ligne** (le chat du 24 et le chat du 36 veulent dormir sur la même ligne, la plus haute : le plus grand diviseur commun). Les chats suivent le détective et se posent avec la touche Espace ; un chat refuse une case qui n'est pas dans sa table, et le jeu explique pourquoi. Trois compétences : tables, facteur qui manque, multiples et diviseurs communs.
 
 Pour apprendre et rester motivé :
-- **✏️ Crayon** : le brouillon du détective. Points accrochés au quadrillage, segments, droites, gomme. Il ne coûte aucune étoile.
+- **Mini-carte et brouillon** : le plan vu de dessus dans un coin (quadrillage, axes, bâtiments, détective, repères de l'énigme). Un clic (ou la touche C) l'agrandit en brouillon : stylo, trait droit, couleurs, épaisseur, gomme. Le dessin reste visible sur la miniature et s'efface à chaque nouvel objectif. Il ne coûte aucune étoile.
+- **Schémas dans les questions** : quand une question cite des points, un petit schéma les place sur un quadrillage. Pour une distance, le bouton « Indice » y trace en pointillés le triangle rectangle et la longueur de ses côtés (en affaire express, c'est compté comme un indice).
+- **🧮 Calculatrice** (touche K) : + − × ÷, parenthèses, carré, racine carrée. L'enseignant peut la retirer (`calculatrice=0`).
+- **Livraisons** : retrouver le bon animal parmi plusieurs qui se ressemblent (le bon est désigné par un calcul : milieu, symétrique, case de la table…) et l'apporter à son propriétaire, avec la touche Espace. Une étape de livraison dans chaque grande enquête, et des livraisons générées dans les affaires express. Un mauvais animal est refusé avec une explication, et coûte une étoile.
 - **Erreurs expliquées** : quand on inspecte au mauvais endroit, le jeu dit ce qui cloche (abscisse et ordonnée inversées, bonne abscisse mais mauvaise ordonnée, déplacement à l'envers, centre de symétrie au lieu du symétrique…).
 - **Compétences et grades** : chaque affaire express travaille une compétence (repérage, milieu, symétries, médiatrice, relatifs, Pythagore, translation…). Elle est maîtrisée après 3 réussites à au moins 2 ★. Le grade (Stagiaire → Grand détective) monte avec les compétences maîtrisées ; le carnet affiche la carte des compétences.
 - **Météo** (🎨 Design) : beau temps, pluie, neige, brouillard, orage avec éclairs, vent qui emporte des feuilles.
@@ -61,9 +64,16 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `leger`, `classe` | `1` : affichage léger, mode classe |
 | `intro` | `0` : pas d'écran d'accueil |
 | `meteo` | `beau`, `pluie`, `neige`, `brouillard`, `orage`, `vent` |
-| `valeurs` | `1` / `0` : valeurs des cases de Pythagoria affichées ou cachées (avec `verrou=valeurs`, l'élève ne peut pas changer) |
+| `valeurs` | `1` : valeurs des cases de Pythagoria affichées (sinon, seulement le calcul sous le détective) |
+| `calculatrice` | `0` : pas de calculatrice |
+| `debug` | `1` : ouvre la barre de debug |
 
-Tout est lu dans `src/game/config.js`. Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
+Tout est lu dans `src/game/config.js`.
+
+## Débogage
+
+- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Vues (iso, 2D, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces.
+- **Scénario** : `SCENARIO.md` donne toutes les étapes de toutes les villes avec leurs réponses, la liste des modèles d'affaires express et les compétences. Il est généré depuis le code par `npm run scenario` (et à chaque `npm test`). Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
 
 ## Organisation du code
 
@@ -85,7 +95,7 @@ src/
     tuto.js           ★ étapes du tutoriel guidé
     skills.js         ★ compétences et grades
     cosmetics.js      ★ garde-robe : objets, prix, grades requis
-    sketch.js         crayon (brouillon sur le plan)
+    delivery.js       livraisons (prendre, échanger, donner)
     config.js         réglages imposés par la page d'accueil (AtoutMath)
     questions.js      ★ questions des passants (générées au hasard)
     places.js         ★ ce que l'on voit en regardant un monument
@@ -103,7 +113,7 @@ src/
     paths.js transpose.js
   geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
   render/             WebGL (gl.js), ombres, personnages et véhicules, calque 2D
-  ui/                 fiche, carnet, dialogues, panneau Design, commandes
+  ui/                 fiche, carnet, dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js), barre de debug (debug.js)
 tools/                serveur de dev, construction, générateur d'imports
 tests/                tests automatiques (Playwright)
 ```

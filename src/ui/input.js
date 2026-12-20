@@ -9,14 +9,16 @@ import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setMode, s
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
-import { prog, SAVE, saveGame } from '../game/save.js';
-import { clearSketch, SKETCH, SKETCH_TOOLS, sketchTap } from '../game/sketch.js';
+import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
 import { GLR, makeCamera } from '../render/gl.js';
+import { bindCalc, toggleCalc } from './calc.js';
+import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { closeDlg } from './dialog.js';
+import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { foldCardOnSmall, renderBook, syncToggles, updateCard } from './hud.js';
 import { toast } from './toast.js';
 
@@ -61,7 +63,6 @@ export function onTap(sx, sy) {
     if (Math.hypot(sx - q.x, sy - q.y) < 18) { const p = prog(W.id); if (!p.spots.includes(i)) { p.spots.push(i); saveGame(); } SFX.click(); toast(`${ms.icon} ${ms.title} — ${ms.desc}`); return; }
   }
   const w = cam.unproj(sx, sy, 0);
-  if (SKETCH.on) { $('sketchText').textContent = sketchTap(w); SFX.click(); return; }
   if (S.ruler) { const pt = snapPt(w); if (!S.rulerA || S.rulerB) { S.rulerA = pt; S.rulerB = null; SFX.click(); } else { S.rulerB = pt; SFX.talk(); } return; }
   if (S.dlg) return;
   for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
@@ -110,11 +111,10 @@ export function bindEvents() {
   $('btnGrid').addEventListener('click', () => { S.showGrid = !S.showGrid; syncToggles(); SFX.click(); });
   $('btnLabels').addEventListener('click', () => { S.showLabels = !S.showLabels; syncToggles(); SFX.click(); });
   $('btnGps').addEventListener('click', () => { S.gps = !S.gps; syncToggles(); SFX.click(); });
-  $('btnRuler').addEventListener('click', () => { S.ruler = !S.ruler; if (S.ruler) SKETCH.on = false; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
-  SKETCH_TOOLS.forEach(([k, label]) => { const b = document.createElement('button'); b.className = 'seg-btn'; b.dataset.tool = k; b.textContent = label; $('sketchTools').appendChild(b); });
-  $('sketchTools').addEventListener('click', ev => { const b = ev.target.closest('[data-tool]'); if (!b) return; SKETCH.tool = b.dataset.tool; SKETCH.pending = null; syncToggles(); SFX.click(); });
-  $('btnPencil').addEventListener('click', () => { SKETCH.on = !SKETCH.on; if (SKETCH.on) { S.ruler = false; $('sketchText').textContent = 'Clique le plan : les tracés s\'accrochent au quadrillage.'; } SKETCH.pending = null; syncToggles(); SFX.click(); });
-  $('btnClearSketch').addEventListener('click', () => { clearSketch(); $('sketchText').textContent = 'Brouillon effacé.'; SFX.click(); });
+  $('btnRuler').addEventListener('click', () => { S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
+  bindDraft();
+  bindCalc(CFG.calculatrice);
+  bindDebug();
   $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });
   $('btnView2D').addEventListener('click', () => { SFX.click(); set2D(!S.is2D); });
   $('btnPov').addEventListener('click', () => { SFX.click(); setPov(!POV.on); });
@@ -133,7 +133,6 @@ export function bindEvents() {
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
-  $('btnValues').addEventListener('click', () => { S.tableShow = !S.tableShow; SAVE.design = { ...(SAVE.design || {}), tableShow: S.tableShow }; saveGame(); updateCard(); SFX.click(); });
   $('modeTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-mode]'); if (!b) return; SFX.click(); closeDlg(true); setMode(b.dataset.mode); });
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
@@ -207,10 +206,11 @@ export function bindEvents() {
     if (e.code === 'KeyF') { if (!e.repeat && !S.dlg) doAction(true); return; }
     if (e.code === 'PageUp') { tilt(0.18); return; } if (e.code === 'PageDown') { tilt(-0.18); return; }
     if (e.code === 'KeyV') { if (!e.repeat && !viewLocked()) setPov(!POV.on); return; }
-    if (e.code === 'KeyC') { if (!e.repeat) $('btnPencil').click(); return; }
+    if (e.code === 'KeyK' && CFG.calculatrice) { toggleCalc(); return; }
+    if (e.code === 'KeyC') { if (!e.repeat) { if (DRAFT.open) closeDraft(); else openDraft(); } return; }
     if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
     else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
-    else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (SKETCH.on) $('btnPencil').click(); $('bookModal').classList.remove('show'); }
+    else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); }
     keys.add(e.code);
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) S.follow = true;
   });

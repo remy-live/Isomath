@@ -1,0 +1,395 @@
+# IsoMacro — scénario complet
+
+_Fichier généré par `npm run scenario` à partir du code : ne pas le modifier à la main._
+
+Coordonnées dans le repère de chaque ville (abscisse ; ordonnée), 1 carreau = 100 m.
+
+## ▦ Géomé-Ville — « Le Vol du Compas d'Or »
+
+Identifiant : `grid` • pièce à retrouver : la branche gauche
+
+> Cette nuit, le Compas d'Or a disparu du Musée des Sciences de Géomé-Ville ! Le voleur l'a démonté en six morceaux. Retrouve sa piste : chaque indice est un problème de géométrie.
+
+### Étape 1 — Le témoin du Musée (6e)
+
+- **Énoncé** : Commence par interroger le gardien : il t'attend au carrefour du Musée des Sciences, au point de coordonnées (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le gardien du Musée).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe X rouge, l'ordonnée (2e nombre) sur l'axe Y bleu.
+- **Ce qu'on apprend** : « Le voleur portait un masque… et une longue queue ! Il a tourné à angle droit pour prendre la rue x = 3, en direction du canal, et il a couru exactement 600 m. »
+
+### Étape 2 — Tout droit vers le canal (6e)
+
+- **Énoncé** : Depuis le carrefour du Musée (3 ; 3), le voleur a couru 600 m en ligne droite sur la rue x = 3, en direction du canal (son ordonnée augmente). Rappel : 1 carreau = 100 m. Où s'est-il arrêté ?
+- **Réponse** : aller en **(3 ; 9)** et inspecter.
+- **Indice** : Sur la rue x = 3, l'abscisse reste 3. 600 m = 6 carreaux, donc l'ordonnée augmente de 6.
+- **Ce qu'on apprend** : Des miettes de croissant sur le Pont de Pierre ! (3 ; 3) → ordonnée + 6 → (3 ; 9).
+- **Question** : Le voleur est passé de la rue y = 3 à la rue x = 3 : ces deux rues sont perpendiculaires. Quel angle forment-elles ? → **90°** (Deux droites perpendiculaires forment un angle droit : 90°.)
+
+### Étape 3 — Le reflet dans le canal (5e)
+
+- **Énoncé** : Les miettes viennent de la Boulangerie (3 ; 6). Un mot griffonné : « Rendez-vous au symétrique de la Boulangerie par rapport au canal. » L'axe du canal est la droite y = 9.
+- **Réponse** : aller en **(3 ; 12)** et inspecter (témoin : La jardinière des Serres).
+- **Indice** : La Boulangerie est à 3 carreaux de l'axe. Son symétrique est à 3 carreaux de l'autre côté, sur la même perpendiculaire à l'axe.
+- **Ce qu'on apprend** : « Oui, il est passé devant mes Serres ! » (3 ; 6) et (3 ; 12) sont à la même distance de l'axe y = 9 : ils sont symétriques.
+
+### Étape 4 — À mi-chemin (5e)
+
+- **Énoncé** : La jardinière : « Il avait rendez-vous exactement au milieu du segment qui relie l'Observatoire (15 ; 3) à la Tour de l'Horloge (9 ; 15). »
+- **Réponse** : aller en **(12 ; 9)** et inspecter.
+- **Indice** : Milieu : on fait la moyenne des abscisses (15 + 9) ÷ 2, puis la moyenne des ordonnées (3 + 15) ÷ 2.
+- **Ce qu'on apprend** : Un ticket de bus tombé sur le Pont à Haubans ! ((15 + 9) ÷ 2 ; (3 + 15) ÷ 2) = (12 ; 9).
+
+### Étape 5 — Demi-tour autour du Grand Pont (5e)
+
+- **Énoncé** : Au dos du ticket : « Je file au symétrique du Marché Couvert (6 ; 15) par rapport au Grand Pont d'Euclide (9 ; 9). »
+- **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : L'épicier).
+- **Indice** : Le centre (9 ; 9) est le milieu. De (6 ; 15) à (9 ; 9) : +3 en abscisse, −6 en ordonnée. Refais le même déplacement à partir de (9 ; 9).
+- **Ce qu'on apprend** : « Il m'a acheté du lait… pour un chat ? » (6 ; 15) → (9 ; 9) → (12 ; 3) : deux fois le même déplacement, c'est une symétrie centrale.
+
+### Étape 6 — Le chat de la fleuriste (6e)
+
+- **Énoncé** : Le chat de la fleuriste s'est sauvé ! Trois chats identiques traînent dans le quartier : le sien dort au milieu du segment qui relie (4 ; 14) et (10 ; 16). Trouve-le (touche Espace pour le prendre) et apporte-le à la fleuriste, qui t'attend en (14 ; 12).
+- **Livraison** : le chat de la fleuriste. Bon animal en **(7 ; 15)** ; leurres en (6 ; 11), (9 ; 11).
+- **Destinataire** : La fleuriste, en (14 ; 12).
+- **Indice** : Le milieu a pour abscisse (4 + 10) ÷ 2 et pour ordonnée (14 + 16) ÷ 2.
+- **Ce qu'on apprend** : « Mon Pompon ! Il était bien en (7 ; 15) : (4 + 10) ÷ 2 = 7 et (14 + 16) ÷ 2 = 15. Merci, détective… Ce matin, il a vu filer quelqu'un avec un objet doré. »
+
+### Étape 7 — Deux cercles, une cachette (6e)
+
+- **Énoncé** : L'épicier : « Il se cache à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), à un carrefour dont l'ordonnée est inférieure à 15. » (distances à vol d'oiseau)
+- **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Chat Pi).
+- **Indice** : Les points à 300 m d'un lieu forment un cercle de rayon 3 carreaux. Les deux cercles se coupent en deux points : un seul a une ordonnée inférieure à 15.
+- **Ce qu'on apprend** : Le Chat Pi ! « Miaou… d'accord, je rends ce morceau. Mais mes cinq complices ont emporté les autres dans les villes voisines ! »
+
+## ◎ Place de l'Étoile — « La Ronde du Renard »
+
+Identifiant : `radial` • pièce à retrouver : la branche droite
+
+> Le Renard Radian tourne en rond sur la Place de l'Étoile. Ici tout est affaire d'angles : six avenues régulières partent de l'Obélisque O (9 ; 9), et deux anneaux l'entourent (rayons 300 m et 600 m).
+
+### Étape 1 — Au centre de tout (6e)
+
+- **Énoncé** : Rends-toi au centre de symétrie de la place : le pied de l'Obélisque, là où se rejoindraient les six avenues.
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : Le serveur du café).
+- **Indice** : C'est la place ronde surélevée, au milieu de la carte : le point O (9 ; 9).
+- **Ce qu'on apprend** : « Je l'ai vu ! Il est entré sur le PETIT anneau par le carrefour Est, au point (12 ; 9), puis il est ressorti au point symétrique par rapport à l'Obélisque. »
+
+### Étape 2 — Juste en face (5e)
+
+- **Énoncé** : Trouve le symétrique du point (12 ; 9) par rapport au centre O (9 ; 9).
+- **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : La fleuriste).
+- **Indice** : O doit être le milieu. De (12 ; 9) à O, l'abscisse diminue de 3 : diminue-la encore de 3.
+- **Ce qu'on apprend** : « Il a traversé toute la place en ligne droite ! » (12 ; 9) et (6 ; 9) sont diamétralement opposés : un demi-tour, soit 180°.
+
+### Étape 3 — Cent vingt degrés (5e)
+
+- **Énoncé** : La fleuriste : « Il a rejoint le GRAND anneau au point (3 ; 9). Puis il a tourné de 120° autour de l'Obélisque, dans le sens des aiguilles d'une montre, sans quitter le grand anneau. »
+- **Réponse** : aller en **(12 ; 14.2)** et inspecter (témoin : Le kiosquier).
+- **Indice** : Un tour complet = 360°, partagé en 6 par les avenues. 120°, c'est donc deux avenues plus loin. Pars de (3 ; 9) et tourne dans le sens des aiguilles d'une montre : l'ordonnée commence par augmenter.
+- **Ce qu'on apprend** : « Deux avenues plus loin, c'est bien ici : l'avenue repérée 60° ! »
+- **Question** : Les 6 avenues sont régulièrement espacées. Quel angle y a-t-il entre deux avenues voisines ? → **60°** (360° ÷ 6 = 60°.)
+
+### Étape 4 — Triangle équilatéral (5e)
+
+- **Énoncé** : Le kiosquier : « Il parlait d'un triangle équilatéral. Ses sommets : l'Obélisque O, le carrefour Est du grand anneau E (15 ; 9)… et sa prochaine étape, dont l'ordonnée est inférieure à 9. »
+- **Réponse** : aller en **(12 ; 3.8)** et inspecter.
+- **Indice** : OE = 600 m. Dans un triangle équilatéral, les trois côtés sont égaux et les angles mesurent 60° : cherche sur le grand anneau, une avenue plus loin que E, du côté où l'ordonnée est inférieure à 9.
+- **Ce qu'on apprend** : Une empreinte de patte ! O, E et ce point forment bien un triangle équilatéral de côté 600 m.
+
+### Étape 5 — Le chien du kiosquier (6e)
+
+- **Énoncé** : Le chien du kiosquier a fugué ! Trois chiens se ressemblent sur la place : le sien est au milieu du segment qui relie (4 ; 4) et (10 ; 8). Prends-le (touche Espace) et ramène-le au kiosquier, en (3 ; 12).
+- **Livraison** : le chien du kiosquier. Bon animal en **(7 ; 6)** ; leurres en (4 ; 2), (6 ; 2).
+- **Destinataire** : Le kiosquier, en (3 ; 12).
+- **Indice** : Le milieu a pour abscisse (4 + 10) ÷ 2 et pour ordonnée (4 + 8) ÷ 2.
+- **Ce qu'on apprend** : « Médor ! Il était en (7 ; 6), au milieu de (4 ; 4) et (10 ; 8). Merci ! Il aboyait après un drôle de passant qui tournait autour de la place. »
+
+### Étape 6 — Un quart de tour (6e)
+
+- **Énoncé** : Près de l'empreinte, un message : « Rendez-vous sur le PETIT anneau (rayon 300 m). Pars du carrefour Est (12 ; 9) et fais un quart de tour dans le sens inverse des aiguilles d'une montre. »
+- **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Renard Radian).
+- **Indice** : Un quart de tour = 90°. En partant de l'Est dans le sens inverse des aiguilles d'une montre, on arrive sur l'avenue verticale, 3 carreaux au-dessus du centre (même abscisse que O, ordonnée + 3).
+- **Ce qu'on apprend** : Le Renard Radian ! « Bien joué, détective… je tournais en rond de toute façon. Voici mon morceau. »
+- **Question** : Quelle longueur de petit anneau a-t-il parcourue ? (périmètre d'un cercle = 2 × π × rayon) → **≈ 471 m** (Périmètre ≈ 2 × 3,14 × 300 ≈ 1 885 m. Un quart de tour : 1 885 ÷ 4 ≈ 471 m.)
+
+## ≈ Port-Courbe — « Le Secret de la Baie »
+
+Identifiant : `coastal` • pièce à retrouver : la vis centrale
+
+> Une barque suspecte a accosté cette nuit à Port-Courbe. Ici les rues sont courbes, mais le quadrillage reste ton meilleur allié… avec le théorème de Pythagore et l'outil Règle.
+
+### Étape 1 — Au bout de la jetée (6e)
+
+- **Énoncé** : La jetée est le segment d'extrémités (12 ; 7) et (12 ; 2). Va jusqu'à son extrémité qui a la plus petite ordonnée, au pied du phare.
+- **Réponse** : aller en **(12 ; 2)** et inspecter (témoin : Le gardien du phare).
+- **Indice** : Compare les ordonnées des deux extrémités : 7 et 2. La plus petite est 2.
+- **Ce qu'on apprend** : « Une barque a déposé quelqu'un ici, puis elle est repartie vers la bouée rouge, là-bas, au point (8 ; 5). »
+- **Question** : À vol d'oiseau, quelle distance sépare le phare (12 ; 2) de la bouée rouge (8 ; 5) ? → **500 m** (Écarts : 4 et 3. Pythagore : 4² + 3² = 16 + 9 = 25 = 5². Donc 5 carreaux = 500 m.)
+
+### Étape 2 — Un kilomètre tout rond (4e)
+
+- **Énoncé** : Le gardien du phare : « Il a caché son sac sur la plage, à exactement 1 km du phare (12 ; 2), à l'endroit où l'abscisse vaut 4. »
+- **Réponse** : aller en **(4 ; 8)** et inspecter.
+- **Indice** : 1 km = 10 carreaux. Écart d'abscisse : 12 − 4 = 8. Cherche l'écart d'ordonnée d tel que 8² + d² = 10².
+- **Ce qu'on apprend** : Le sac est là, sous un parasol ! 8² + 6² = 64 + 36 = 100 = 10² : le point (4 ; 8) est bien à 1 km du phare.
+
+### Étape 3 — Le ticket du glacier (6e)
+
+- **Énoncé** : Dans le sac, un ticket du Glacier des Vagues. Sa boutique donne sur la corniche, au point (6 ; 10). Va l'interroger.
+- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : Le glacier).
+- **Indice** : Abscisse 6, ordonnée 10 : c'est sur la route de la corniche, devant l'auvent rose.
+- **Ce qu'on apprend** : « Un drôle de client pressé ! Il voulait savoir combien mesure la corniche… »
+- **Question** : Sur le plan, la corniche mesure environ 19 carreaux (1 carreau = 100 m). Quelle est sa longueur réelle ? → **1,9 km** (19 × 100 m = 1 900 m = 1,9 km.)
+
+### Étape 4 — Le chat du marin (5e)
+
+- **Énoncé** : Le chat du marin a quitté le bateau ! Trois chats noir et blanc se ressemblent sur le port : le sien dort au milieu du segment qui relie (5 ; 10) et (11 ; 14). Prends-le (touche Espace) et rapporte-le au marin, en (14 ; 15).
+- **Livraison** : le chat du marin. Bon animal en **(8 ; 12)** ; leurres en (6 ; 8), (9 ; 8).
+- **Destinataire** : Le marin, en (14 ; 15).
+- **Indice** : Abscisse du milieu : (5 + 11) ÷ 2. Ordonnée : (10 + 14) ÷ 2.
+- **Ce qu'on apprend** : « Moussaillon ! (5 + 11) ÷ 2 = 8 et (10 + 14) ÷ 2 = 12 : il était bien en (8 ; 12). Merci ! Il a des traces de peinture dorée sur les moustaches… »
+
+### Étape 5 — À égale distance (6e)
+
+- **Énoncé** : Le glacier : « Il a rendez-vous sur la corniche, à égale distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13). »
+- **Réponse** : aller en **(10 ; 8.3)** et inspecter (témoin : La Loutre Hypoténuse).
+- **Indice** : Les points à égale distance de deux points forment la médiatrice du segment. Ici, c'est la droite x = 10 : cherche où elle coupe la corniche.
+- **Ce qu'on apprend** : La Loutre Hypoténuse ! « Flûte, la médiatrice m'a trahie… Tiens, voilà la vis du Compas. »
+- **Question** : La médiatrice du segment [Mimosa – Azur] le coupe en son milieu. Quel angle forme-t-elle avec ce segment ? → **90°** (La médiatrice est perpendiculaire au segment : 90°.)
+
+## ♜ Vieux-Bourg — « L'Ombre des Remparts »
+
+Identifiant : `medieval` • pièce à retrouver : la pointe sèche
+
+> Une ombre furtive a franchi la porte du Vieux-Bourg. Les vieilles pierres gardent des secrets… que seuls Pythagore et les symétries peuvent percer.
+
+### Étape 1 — Entre les deux tours (6e)
+
+- **Énoncé** : Le veilleur a vu l'ombre s'arrêter à égale distance de la tour T1 (3 ; 2) et de la tour T2 (15 ; 2), sur la ligne d'ordonnée 5.
+- **Réponse** : aller en **(9 ; 5)** et inspecter (témoin : La fromagère).
+- **Indice** : À égale distance de T1 et de T2 : sur la médiatrice de [T1T2], c'est-à-dire la droite x = 9.
+- **Ce qu'on apprend** : « À la fontaine, oui ! Puis elle a marché 400 m en faisant diminuer son abscisse, et ensuite 300 m en faisant augmenter son ordonnée. »
+
+### Étape 2 — Le raccourci de Pythagore (4e)
+
+- **Énoncé** : Depuis la fontaine (9 ; 5) : 400 m en faisant diminuer l'abscisse, puis 300 m en faisant augmenter l'ordonnée. Où arrive-t-on ?
+- **Réponse** : aller en **(5 ; 8)** et inspecter.
+- **Indice** : 400 m = 4 carreaux : l'abscisse diminue de 4. 300 m = 3 carreaux : l'ordonnée augmente de 3.
+- **Ce qu'on apprend** : Au pied du Pont des Marchands ! Une inscription est gravée dans la pierre…
+- **Question** : À vol d'oiseau, quelle distance sépare la fontaine (9 ; 5) du point (5 ; 8) ? → **500 m** (4² + 3² = 25 = 5² : 500 m à vol d'oiseau (et non 700 m en suivant les deux côtés).)
+
+### Étape 3 — Symétrie du Vieux Chêne (5e)
+
+- **Énoncé** : L'inscription : « Je me cache au symétrique de la tour T2 (15 ; 2) par rapport au Vieux Chêne C (9 ; 8). »
+- **Réponse** : aller en **(3 ; 14)** et inspecter (témoin : Le meunier).
+- **Indice** : De T2 à C : −6 en abscisse, +6 en ordonnée. Refais exactement le même déplacement à partir de C.
+- **Ce qu'on apprend** : « Une ombre ? Elle a filé vers la Chapelle. » T2 (15 ; 2) → C (9 ; 8) → (3 ; 14) : C est bien le milieu.
+- **Question** : « Les ailes de mon moulin font 12 tours par minute. » Combien de tours en 2 min 30 s ? → **30** (2 min 30 s = 2,5 min, et 2,5 × 12 = 30 tours (proportionnalité).)
+
+### Étape 4 — Le chat de la fromagère (5e)
+
+- **Énoncé** : Le chat de la fromagère a disparu ! Trois chats roux se ressemblent dans le bourg : le sien dort au milieu du segment qui relie (9 ; 15) et (13 ; 17). Prends-le (touche Espace) et rapporte-le à la fromagère, en (4 ; 14).
+- **Livraison** : le chat de la fromagère. Bon animal en **(11 ; 16)** ; leurres en (11 ; 11), (8 ; 12).
+- **Destinataire** : La fromagère, en (4 ; 14).
+- **Indice** : Abscisse du milieu : (9 + 13) ÷ 2. Ordonnée : (15 + 17) ÷ 2.
+- **Ce qu'on apprend** : « Camembert ! Il était en (11 ; 16) : (9 + 13) ÷ 2 = 11 et (15 + 17) ÷ 2 = 16. Merci, détective ! Il a griffé un voleur qui passait par les remparts. »
+
+### Étape 5 — Cinq cents mètres de la Chapelle (4e)
+
+- **Énoncé** : Le meunier : « Elle se cache de l'autre côté de la rivière, à exactement 500 m de la porte de la Chapelle (9 ; 12), sur la droite x = 13, avec une ordonnée supérieure à 12. »
+- **Réponse** : aller en **(13 ; 15)** et inspecter (témoin : La Fouine Médiatrice).
+- **Indice** : Écart d'abscisse : 13 − 9 = 4. Il faut un écart d'ordonnée d tel que 4² + d² = 5². Deux points possibles : garde celui dont l'ordonnée dépasse 12.
+- **Ce qu'on apprend** : La Fouine Médiatrice ! « Quatre, trois, cinq… encore ce triangle ! Prends la pointe du Compas, détective. »
+
+## ✛ Île Zéro — « Le Raton des Relatifs »
+
+Identifiant : `zero` • pièce à retrouver : la mine de crayon
+
+> Sur l'Île Zéro, l'origine O (0 ; 0) est en plein centre, à la Borne Zéro. À gauche de l'axe des ordonnées, les abscisses sont négatives ; sous l'axe des abscisses, les ordonnées sont négatives. Le Raton Relatif adore brouiller les signes !
+
+### Étape 1 — Abscisse négative (5e)
+
+- **Énoncé** : Rends-toi au carrefour de la Bibliothèque : abscisse −3, ordonnée 3.
+- **Réponse** : aller en **(−3 ; 3)** et inspecter (témoin : La bibliothécaire).
+- **Indice** : Pars de la Borne Zéro : l'abscisse −3 est à 3 carreaux du côté des abscisses négatives, l'ordonnée 3 à 3 carreaux du côté des ordonnées positives.
+- **Ce qu'on apprend** : « Il a consulté un livre sur les symétries, puis il est parti vers le symétrique de ce carrefour par rapport à l'axe des ordonnées. »
+
+### Étape 2 — Miroir sur l'axe des ordonnées (5e)
+
+- **Énoncé** : Trouve le symétrique du point (−3 ; 3) par rapport à l'axe des ordonnées (la promenade verticale).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le maître d'école).
+- **Indice** : L'ordonnée ne change pas ; l'abscisse devient son opposé.
+- **Ce qu'on apprend** : « Je l'ai vu ! Il est reparti vers le symétrique de ce carrefour par rapport à l'axe des abscisses. »
+
+### Étape 3 — Miroir sur l'axe des abscisses (5e)
+
+- **Énoncé** : Trouve le symétrique du point (3 ; 3) par rapport à l'axe des abscisses (la promenade horizontale).
+- **Réponse** : aller en **(3 ; −3)** et inspecter.
+- **Indice** : Cette fois l'abscisse ne change pas ; l'ordonnée devient son opposé.
+- **Ce qu'on apprend** : Un papier froissé devant le Théâtre : « J'ajoute −9 à mon abscisse et +6 à mon ordonnée. »
+
+### Étape 4 — Additionner des relatifs (5e)
+
+- **Énoncé** : Le voleur était au point (3 ; −3). Il ajoute −9 à son abscisse et +6 à son ordonnée. Où est-il maintenant ?
+- **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : L'arbitre du Stade).
+- **Indice** : 3 + (−9) = −6 et (−3) + 6 = 3.
+- **Ce qu'on apprend** : « Il vient de filer ! Son complice l'attend au point dont les deux coordonnées sont les opposées de celles d'ici. »
+- **Question** : Sur la rue y = 3, quelle distance sépare les points (−6 ; 3) et (6 ; 3) ? → **1 200 m** (6 − (−6) = 12 carreaux, soit 1 200 m.)
+
+### Étape 5 — Le chat du pêcheur (5e)
+
+- **Énoncé** : Le chat du pêcheur s'est enfui ! Trois chats gris se ressemblent sur l'île : le sien est au symétrique du point (−4 ; 0) par rapport à l'origine du repère. Prends-le (touche Espace) et rapporte-le au pêcheur, en (−3 ; 0).
+- **Livraison** : le chat du pêcheur. Bon animal en **(4 ; 0)** ; leurres en (3 ; −4), (6 ; −4).
+- **Destinataire** : Le pêcheur, en (−3 ; 0).
+- **Indice** : Le symétrique par rapport à l'origine a les coordonnées opposées : l'opposé de −4 est 4, l'opposé de 0 est 0.
+- **Ce qu'on apprend** : « Sardine ! Le symétrique de (−4 ; 0) par rapport à l'origine est (4 ; 0) : c'est là qu'il dormait. Merci ! Il a vu une barque filer vers l'autre rive. »
+
+### Étape 6 — Les opposés (5e)
+
+- **Énoncé** : Trouve le point dont l'abscisse et l'ordonnée sont les opposées de celles de (−6 ; 3).
+- **Réponse** : aller en **(6 ; −3)** et inspecter (témoin : Le Raton Relatif).
+- **Indice** : L'opposé de −6 est 6 ; l'opposé de 3 est −3. C'est aussi le symétrique par rapport à l'origine O.
+- **Ce qu'on apprend** : Le Raton Relatif ! « Moins par moins… je m'y perds moi-même. Voilà la mine du Compas ! »
+
+## ⇄ Les Deux-Rives — « L'Hermine aux Vecteurs »
+
+Identifiant : `rives` • pièce à retrouver : la molette
+
+> Dernière piste : aux Deux-Rives, l'Hermine Vecteur ne se déplace que par translations. Même direction, même sens, même longueur… à toi de glisser comme elle !
+
+### Étape 1 — La même translation (4e)
+
+- **Énoncé** : La translation qui envoie le point A (3 ; 3) sur le point B (6 ; 9) a emporté l'Hermine depuis la Gare (12 ; 3). Où a-t-elle atterri ?
+- **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : Le chef de chantier).
+- **Indice** : De A à B : +3 en abscisse et +6 en ordonnée. Applique exactement le même déplacement au point (12 ; 3).
+- **Ce qu'on apprend** : « Une hermine blanche ? Elle a bondi par ici, oui ! »
+- **Question** : Quelle est, à vol d'oiseau, la longueur du déplacement de A (3 ; 3) à B (6 ; 9) ? → **≈ 671 m** (3² + 6² = 9 + 36 = 45, et √45 ≈ 6,71 carreaux, soit environ 671 m.)
+
+### Étape 2 — Le quatrième sommet (5e)
+
+- **Énoncé** : Le chef de chantier : « Elle a dit : mon prochain arrêt est le point D tel que ABCD soit un parallélogramme, avec A (3 ; 3), B (12 ; 3) et C (15 ; 12). »
+- **Réponse** : aller en **(6 ; 12)** et inspecter.
+- **Indice** : Dans un parallélogramme ABCD, on va de B à C comme on va de A à D. De B à C : +3 et +9.
+- **Ce qu'on apprend** : Des traces de pattes blanches ! D (6 ; 12) : les côtés opposés [AB] et [DC] sont parallèles et de même longueur.
+
+### Étape 3 — Sur un pont (4e)
+
+- **Énoncé** : Un message : « Je t'attends sur un pont, à exactement 500 m de D (6 ; 12), avec une ordonnée supérieure à 12. »
+- **Réponse** : aller en **(10 ; 15)** et inspecter.
+- **Indice** : Triplet 3-4-5 : un écart de 4 en abscisse et de 3 en ordonnée donne exactement 5 carreaux. Les ponts sont dans le prolongement des rues horizontales.
+- **Ce qu'on apprend** : Une touffe de poils blancs sur la Passerelle ! 4² + 3² = 5² : (10 ; 15) est bien à 500 m de D.
+
+### Étape 4 — Le chien du meunier (5e)
+
+- **Énoncé** : Le chien du meunier a traversé la rivière ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, en (3 ; 3).
+- **Livraison** : le chien du meunier. Bon animal en **(7 ; 9)** ; leurres en (6 ; 5), (3 ; 6).
+- **Destinataire** : Le meunier, en (3 ; 3).
+- **Indice** : Abscisse du milieu : (4 + 10) ÷ 2. Ordonnée : (7 + 11) ÷ 2.
+- **Ce qu'on apprend** : « Farine ! (4 + 10) ÷ 2 = 7 et (7 + 11) ÷ 2 = 9 : il était en (7 ; 9). Merci ! Il a reniflé une piste qui mène au bout du chemin… »
+
+### Étape 5 — Le dernier bond (4e)
+
+- **Énoncé** : « Dernier bond : une translation qui enlève 4 à mon abscisse et 6 à mon ordonnée. » Elle partait du point (10 ; 15).
+- **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : L'Hermine Vecteur).
+- **Indice** : 10 − 4 = … et 15 − 6 = …
+- **Ce qu'on apprend** : L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, la molette : ton Compas d'Or est complet ! »
+- **Question** : Quelle translation ramènerait l'Hermine à son point de départ (10 ; 15) ? → **+4 en abscisse, +6 en ordonnée** (La translation « retour » a la même direction et la même longueur, mais le sens contraire.)
+
+## ✖ Pythagoria — « Le Chat des Tables »
+
+Identifiant : `pytha` • pièce à retrouver : l'étui du compas
+
+> Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec l'étui du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.
+
+### Étape 1 — Première empreinte (6e)
+
+- **Énoncé** : Une empreinte de patte sur la case 3 × 4 : abscisse 3, ordonnée 4. Vas-y et inspecte !
+- **Réponse** : aller en **(3 ; 4)** et inspecter (témoin : Le maître d'école).
+- **Indice** : Compte 3 cases le long de l'axe rouge, puis 4 cases le long de l'axe bleu. Cette case vaut 3 × 4 = 12.
+- **Ce qu'on apprend** : « Le chat est passé par là en récitant : 12, 24, 36… Il comptait de 12 en 12 ! »
+
+### Étape 2 — Le facteur qui manque (6e)
+
+- **Énoncé** : Il a rejoint la case d'abscisse 8 qui vaut 56.
+- **Réponse** : aller en **(8 ; 7)** et inspecter (témoin : La libraire).
+- **Indice** : 8 × ? = 56 : le facteur qui manque est l'ordonnée. Récite la table de 8.
+- **Ce qu'on apprend** : « Il a traversé en courant ! 8 × 7 = 56, bien vu, détective. »
+
+### Étape 3 — Le nombre qui manque (5e)
+
+- **Énoncé** : Puis la case d'abscisse 6 qui vaut 42 dans la table de MULTIPLICATION.
+- **Réponse** : aller en **(6 ; 7)** et inspecter (témoin : L'épicier).
+- **Indice** : 6 × ? = 42 : le nombre qui manque est 42 ÷ 6.
+- **Ce qu'on apprend** : « 6 × 7 = 42 ! Il a posé une caisse de 42 pommes ici… et il est reparti. »
+- **Question** : Quelle autre case de la table vaut aussi 42 ? → **(7 ; 6)** (7 × 6 = 42 : on peut échanger l'abscisse et l'ordonnée, le produit ne change pas.)
+
+### Étape 4 — Deux indices (5e)
+
+- **Énoncé** : Le chat a dormi sur une case dont le produit vaut 36 et la somme 13. Son abscisse est plus petite que son ordonnée.
+- **Réponse** : aller en **(4 ; 9)** et inspecter (témoin : Le glacier).
+- **Indice** : Les produits égaux à 36 : 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6. Lequel a une somme égale à 13 ?
+- **Ce qu'on apprend** : « Une sieste sur la case (4 ; 9) : 4 × 9 = 36 et 4 + 9 = 13. Il est parti vers la grande diagonale… »
+
+### Étape 5 — Le chat de la boulangère (5e)
+
+- **Énoncé** : Le chat de la boulangère s'est perdu sur la grande place ! Trois chats se ressemblent : le sien dort sur la case de la colonne 6 (abscisse 6) qui vaut 66. Prends-le (touche Espace) et rapporte-le à la boulangère, en (9 ; 7).
+- **Livraison** : le chat de la boulangère. Bon animal en **(6 ; 11)** ; leurres en (6 ; 6), (3 ; 7).
+- **Destinataire** : La boulangère, en (9 ; 7).
+- **Indice** : 6 × ? = 66 : le facteur qui manque est 66 ÷ 6.
+- **Ce qu'on apprend** : « Brioche ! 6 × 11 = 66 : il dormait sur la case (6 ; 11). Merci, détective ! Il a vu le Chat des Tables filer vers la diagonale. »
+
+### Étape 6 — La diagonale des carrés (5e)
+
+- **Énoncé** : Dernier indice : le chat se cache sur la diagonale des carrés (abscisse = ordonnée), sur la case qui vaut 81.
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : Le Chat des Tables).
+- **Indice** : Sur la diagonale, chaque case vaut un nombre multiplié par lui-même : quel nombre fois lui-même donne 81 ?
+- **Ce qu'on apprend** : Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici l'étui du compas. »
+- **Question** : Sur la diagonale, combien de cases valent moins de 50 ? → **7** (1, 4, 9, 16, 25, 36, 49 : les carrés de 1 à 7 sont inférieurs à 50, et 8 × 8 = 64 ne l'est pas.)
+
+## ⚡ Affaires express : modèles
+
+Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.
+
+| Modèle | Niveaux | Ville | Compétence |
+|---|---|---|---|
+| `reperage` | 6e | toutes sauf Pythagoria | Se repérer dans un plan |
+| `lecture` | 6e | toutes sauf Pythagoria | Se repérer dans un plan |
+| `trajet` | 6e | toutes sauf Pythagoria | Calculer un déplacement |
+| `symAxe` | 6e, 5e | toutes sauf Pythagoria | Symétrique par rapport à une droite |
+| `milieuDroit` | 6e | toutes sauf Pythagoria | Milieu d'un segment |
+| `milieu` | 5e, 4e | toutes sauf Pythagoria | Milieu d'un segment |
+| `symCentre` | 5e, 4e | toutes sauf Pythagoria | Symétrique par rapport à un point |
+| `relatifs` | 5e | toutes sauf Pythagoria | Additionner des nombres relatifs |
+| `mediatrice` | 5e, 4e | toutes sauf Pythagoria | Médiatrice : à égale distance |
+| `intrus` | 5e, 4e | toutes sauf Pythagoria | Vérifier des affirmations |
+| `pythagore` | 4e | toutes sauf Pythagoria | Théorème de Pythagore |
+| `translation` | 4e | toutes sauf Pythagoria | Translation |
+| `distance` | 4e | toutes sauf Pythagoria | Théorème de Pythagore |
+| `livraison` | 6e, 5e, 4e | toutes sauf Pythagoria | — |
+| `livraisonTable` | 6e, 5e, 4e | Pythagoria | — |
+| `produitCase` | 6e | Pythagoria | Tables de multiplication |
+| `carres` | 6e, 5e | Pythagoria | Tables de multiplication |
+| `miaou` | 6e, 5e | Pythagoria | Tables de multiplication |
+| `abscProduit` | 5e | Pythagoria | Trouver le facteur qui manque |
+| `etal` | 5e | Pythagoria | Trouver le facteur qui manque |
+| `deuxConditions` | 5e, 4e | Pythagoria | Trouver le facteur qui manque |
+| `toutesCases` | 5e, 4e | Pythagoria | Tables de multiplication |
+| `doubleProduit` | 4e | Pythagoria | Trouver le facteur qui manque |
+| `chatsMultiples` | 6e, 5e, 4e | Pythagoria | Multiples et diviseurs communs |
+| `chatsLigne` | 4e | Pythagoria | Multiples et diviseurs communs |
+
+## 🎖️ Compétences
+
+- **Se repérer dans un plan** (6e) : `reperage`, `lecture`
+- **Calculer un déplacement** (6e) : `trajet`
+- **Symétrique par rapport à une droite** (6e) : `symAxe`
+- **Milieu d'un segment** (6e) : `milieuDroit`, `milieu`
+- **Additionner des nombres relatifs** (5e) : `relatifs`
+- **Symétrique par rapport à un point** (5e) : `symCentre`
+- **Médiatrice : à égale distance** (5e) : `mediatrice`
+- **Vérifier des affirmations** (5e) : `intrus`
+- **Théorème de Pythagore** (4e) : `pythagore`, `distance`
+- **Translation** (4e) : `translation`
+- **Tables de multiplication** (6e) : `produitCase`, `carres`, `toutesCases`, `miaou`
+- **Trouver le facteur qui manque** (5e) : `abscProduit`, `deuxConditions`, `doubleProduit`, `etal`
+- **Multiples et diviseurs communs** (5e) : `chatsMultiples`, `chatsLigne`

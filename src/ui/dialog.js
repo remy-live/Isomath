@@ -3,6 +3,7 @@ import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
+import { questionFigure } from './draft.js';
 
 export function openDlg(pages, onDone) { S.dlg = { pages, i: 0, onDone, solved: false }; W.frozen = true; W.player.path = null; renderDlg(); SFX.talk(); }
 
@@ -11,6 +12,13 @@ export function closeDlg(silent) { if (!S.dlg) return; const d = S.dlg; S.dlg = 
 export function renderDlg() {
   const d = S.dlg, pg = d.pages[d.i]; d.solved = !pg.quiz;
   $('dlgWho').textContent = pg.who; $('dlgText').textContent = pg.text;
+  const fig = pg.quiz ? questionFigure(pg.text) : null;   /* schéma des points cités dans une question */
+  $('dlgFig').innerHTML = fig || ''; $('dlgFig').style.display = fig ? '' : 'none';
+  if (fig && /distance|vol d'oiseau|parcour/i.test(pg.text)) {   /* indice : le triangle rectangle en pointillés */
+    const b = document.createElement('button'); b.className = 'pbtn'; b.textContent = '💡 Indice : le triangle rectangle';
+    b.addEventListener('click', () => { $('dlgFig').innerHTML = questionFigure(pg.text, true); if (pg.onHint) pg.onHint(); SFX.click(); });
+    $('dlgFig').appendChild(b);
+  }
   const opts = $('dlgOpts'), why = $('dlgWhy'), foot = $('dlgFoot'); opts.innerHTML = ''; foot.innerHTML = ''; why.className = 'dlg-why'; why.textContent = '';
   const addNext = () => {
     foot.innerHTML = '';

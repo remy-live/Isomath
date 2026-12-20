@@ -2,13 +2,15 @@
 (async () => {
   const G = window.IsoMacro, issues = [];
   localStorage.clear(); G.loadCity('grid', { quiet: true, snap: true });
-  /* crayon : point, segment, gomme */
-  const w = m => { const t = G.toWorld(m); return { x: t[0] + 0.1, y: t[1] - 0.1 }; };
-  G.SKETCH.tool = 'pt'; G.sketchTap(w([3, 4]));
-  G.SKETCH.tool = 'seg'; G.sketchTap(w([1, 1])); G.sketchTap(w([5, 1]));
-  if (G.SKETCH.items.length !== 2 || G.SKETCH.items[0].a.join() !== '3,4') issues.push('crayon : tracés mal enregistrés');
-  G.SKETCH.tool = 'erase'; G.sketchTap(w([3, 1]));
-  if (G.SKETCH.items.length !== 1) issues.push('crayon : la gomme n\'efface pas le segment');
+  /* brouillon : un tracé reste jusqu'à l'énigme suivante ; schéma des questions */
+  G.DRAFT.strokes.push({ col: '#000', w: 3, pts: [[1, 1], [5, 5]] }); G.openDraft(); G.closeDraft();
+  if (G.DRAFT.strokes.length !== 1) issues.push('brouillon : tracé perdu à la fermeture');
+  G.setMode('express'); if (G.DRAFT.strokes.length) issues.push('brouillon : pas effacé à la nouvelle affaire'); G.setMode('story');
+  const fig = G.questionFigure('Quelle distance sépare A(9 ; 2) de B(8 ; 6) ?');
+  if (!fig || (fig.match(/<circle/g) || []).length !== 2) issues.push('schéma : points de la question non dessinés');
+  /* calculatrice */
+  for (const [e, v] of [['3² + 4²', 25], ['√(9 + 16)', 5], ['7 ÷ 2', 3.5], ['2 × (3 − 5)', -4], ['1,5 × 4', 6]]) { let r; try { r = G.evaluate(e); } catch (err) { r = err.message; } if (r !== v) issues.push(`calculatrice : ${e} = ${r}`); }
+  try { G.evaluate('5 ÷ 0'); issues.push('calculatrice : division par zéro acceptée'); } catch (err) { /* attendu */ }
   /* erreurs expliquées */
   const c = { at: [3, 7] };
   if (!/inversé/.test(G.explainMiss(c, [7, 3]))) issues.push('erreur : inversion abscisse/ordonnée non détectée');

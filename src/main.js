@@ -7,6 +7,7 @@ import { OUTFITS } from './game/characters.js';
 import { CFG, viewLocked } from './game/config.js';
 import { toMath, toWorld } from './game/coords.js';
 import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
+import { followDelivery, syncDelivery } from './game/delivery.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
@@ -14,7 +15,6 @@ import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
 import { POV, povCamera, povInput, updatePov } from './game/pov.js';
 import { isDone, prog, SAVE, saveGame } from './game/save.js';
-import { SKETCH, sketchTap } from './game/sketch.js';
 import { recordSkill } from './game/skills.js';
 import { S, TELE } from './game/state.js';
 import { THEMES } from './game/themes.js';
@@ -23,8 +23,11 @@ import { updateSim, W } from './game/world.js';
 import { collectInstances, initMeshes } from './render/actors.js';
 import { GLR } from './render/gl.js';
 import { drawOverlay, resizeOverlay } from './render/overlay.js';
+import { evaluate } from './ui/calc.js';
+import { updateDebug } from './ui/debug.js';
 import { applyDesign, buildDesignPanel, dressPlayer } from './ui/design.js';
 import { openDlg } from './ui/dialog.js';
+import { clearDraft, closeDraft, DRAFT, openDraft, questionFigure, updateMiniMap } from './ui/draft.js';
 import { bindEvents, curCam, enforceView, inputRaw, inputVec, onTap, set2D, setPov } from './ui/input.js';
 import { colDist } from './world/kit.js';
 
@@ -36,13 +39,7 @@ export function step(dt) {
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
   if (POV.on) updatePov(dt);
   tickExpress(dt); tickTuto(dt); enforceView();
-  /* Pythagoria : la case où se tient le détective révèle sa valeur (si les valeurs sont cachées) ; on recache tout à chaque nouvel objectif */
-  if (W.C.table) {
-    const goal = EXPRESS.mode === 'story' ? 's' + prog(W.id).step : EXPRESS.cur;
-    if (S.seenGoal !== goal) { S.seenGoal = goal; S.seen = new Set(); }
-    const m = toMath(P.x, P.y), i = Math.round(m[0]), j = Math.round(m[1]);
-    if (Math.hypot(m[0] - i, m[1] - j) < 0.32 && i >= 1 && j >= 1 && i <= W.C.table.n && j <= W.C.table.n) S.seen.add(i + ',' + j);
-  }
+  syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.mode === 'tuto' ? null : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow) { S.tCx = P.x; S.tCy = P.y; }
   S.yaw += (S.tYaw - S.yaw) * e; S.pitch += (S.tPitch - S.pitch) * e; S.zoom += (S.tZoom - S.zoom) * e;
@@ -57,6 +54,7 @@ export function render(dt) {
   const statics = [{ mesh: W.mesh }]; if (S.showGrid) statics.push({ mesh: W.gridMesh }); if (S.showAxes) statics.push({ mesh: W.axesMesh });
   GLR.frame(cam, { T: THEMES[S.theme], mode: S.mode, clip: W.C.clip, time: W.time }, statics, inst, W.shadow);
   drawOverlay(cam, vis, dt);
+  updateMiniMap(performance.now()); updateDebug();
   TELE.inst = inst.length;
   $('compassNeedle').setAttribute('transform', `rotate(${(-S.yaw * 180 / Math.PI).toFixed(1)})`);
   const P = W.player, it = S.dlg ? null : findInteract(), lbl = S.dlg ? '➜ Continuer' : (it.label || '🔍 Inspecter ici');
@@ -82,7 +80,7 @@ export function boot() {
   S.outfit = clamp(Number((SAVE.design || {}).outfit) || 0, 0, OUTFITS.length - 1);
   S.lite = !!(SAVE.design || {}).lite || CFG.leger;
   S.weather = CFG.meteo || (SAVE.design || {}).weather || 'beau';
-  S.tableShow = CFG.valeurs !== null ? CFG.valeurs : !!(SAVE.design || {}).tableShow;
+  S.tableShow = !!CFG.valeurs;   /* valeurs des cases de Pythagoria : seulement si l'enseignant les impose */
   if (CFG.theme) { const k = THEMES.findIndex(t => t.id === CFG.theme); if (k >= 0) S.theme = k; }
   for (const k of ['ville', 'mode', 'design']) document.body.classList.toggle('lock-' + k, CFG.lock.has(k));
   document.body.classList.toggle('lock-vue', viewLocked()); document.body.classList.toggle('lock-2d', viewLocked() && CFG.vue === '2d');
@@ -108,7 +106,7 @@ export function boot() {
   if (CFG.lock.has('mode')) $('btnTuto').style.display = 'none';
   if (!CFG.intro) { $('helpModal').classList.remove('show'); start(CFG.mode); }
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { spawnCatsForTest: spawnCats, dressPlayer, SKETCH, sketchTap, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

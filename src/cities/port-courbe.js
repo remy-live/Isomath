@@ -1,6 +1,6 @@
 /* Port-Courbe — une baie, une plage, une corniche courbe et la jetée x = 12.
    Thèmes : Pythagore, échelle, médiatrice. */
-import { BED_Z, clamp, GRID, lerp, TAU, WATER_Z } from '../core/util.js';
+import { BED_Z, clamp, fmtCoord, GRID, lerp, TAU, WATER_Z } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { makeBoxPart, makeCylPart } from '../geom/primitives.js';
 import { colRect, G, newCity, PAL, placeShop, PROP } from '../world/kit.js';
@@ -105,6 +105,13 @@ export default {
         hint: "Abscisse 6, ordonnée 10 : c'est sur la route de la corniche, devant l'auvent rose.",
         found: "« Un drôle de client pressé ! Il voulait savoir combien mesure la corniche… »",
         quiz: { q: 'Sur le plan, la corniche mesure environ 19 carreaux (1 carreau = 100 m). Quelle est sa longueur réelle ?', opts: ['190 m', '1,9 km', '19 km', '190 km'], ok: 1, why: '19 × 100 m = 1 900 m = 1,9 km.' } },
+      { lvl: '5e', title: 'Le chat du marin', at: [14, 15], who: { id: 'livr', name: 'Le marin', look: 'marin', off: [0.5, 0] },
+        deliver: { item: { name: 'le chat du marin', kind: 'cat', col: '#1f2937', col2: '#f8fafc' }, spots: [[8, 12], [6, 8], [9, 8]],
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien dormait au milieu du segment qui relie (5 ; 10) et (11 ; 14). »` },
+        clue: "Le chat du marin a quitté le bateau ! Trois chats noir et blanc se ressemblent sur le port : le sien dort au milieu du segment qui relie (5 ; 10) et (11 ; 14). Prends-le (touche Espace) et rapporte-le au marin, en (14 ; 15).",
+        hint: "Abscisse du milieu : (5 + 11) ÷ 2. Ordonnée : (10 + 14) ÷ 2.",
+        found: "« Moussaillon ! (5 + 11) ÷ 2 = 8 et (10 + 14) ÷ 2 = 12 : il était bien en (8 ; 12). Merci ! Il a des traces de peinture dorée sur les moustaches… »",
+        proof: [['pt', [8, 12], 'le bon'], ['pt', [14, 15], '']] },
       { lvl: '6e', title: 'À égale distance', at: [10, 8.3], r: 0.75, who: { id: 'loutre', ...THIEF('La Loutre Hypoténuse', '#92400e', '#fde68a', false), off: [0.1, -0.72] },
         clue: "Le glacier : « Il a rendez-vous sur la corniche, à égale distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13). »",
         hint: "Les points à égale distance de deux points forment la médiatrice du segment. Ici, c'est la droite x = 10 : cherche où elle coupe la corniche.",

@@ -1,5 +1,6 @@
 /* Les Deux-Rives — Géomé-Ville « transposée » : le fleuve est vertical (x = 9), via transposeCity().
    Thèmes : translations, parallélogramme, Pythagore. */
+import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { gridCity, laneX, laneY } from '../world/grid-city.js';
 import { transposeCity } from '../world/transpose.js';
@@ -61,6 +62,13 @@ export default {
         hint: "Triplet 3-4-5 : un écart de 4 en abscisse et de 3 en ordonnée donne exactement 5 carreaux. Les ponts sont dans le prolongement des rues horizontales.",
         found: "Une touffe de poils blancs sur la Passerelle ! 4² + 3² = 5² : (10 ; 15) est bien à 500 m de D.",
         proof: [['circ', [6, 12], 5], ['seg', [6, 12], [10, 15]], ['pt', [6, 12], 'D'], ['pt', [10, 15], ''], ['pt', [10, 9], '']] },
+      { lvl: '5e', title: 'Le chien du meunier', at: [3, 3], who: { id: 'livr', name: 'Le meunier', look: 'meunier', off: [0.5, 0] },
+        deliver: { item: { name: 'le chien du meunier', kind: 'dog', col: '#e5e7eb', col2: '#78350f' }, spots: [[7, 9], [6, 5], [3, 6]],
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien était au milieu du segment qui relie (4 ; 7) et (10 ; 11). »` },
+        clue: "Le chien du meunier a traversé la rivière ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, en (3 ; 3).",
+        hint: "Abscisse du milieu : (4 + 10) ÷ 2. Ordonnée : (7 + 11) ÷ 2.",
+        found: "« Farine ! (4 + 10) ÷ 2 = 7 et (7 + 11) ÷ 2 = 9 : il était en (7 ; 9). Merci ! Il a reniflé une piste qui mène au bout du chemin… »",
+        proof: [['pt', [7, 9], 'le bon'], ['pt', [3, 3], '']] },
       { lvl: '4e', title: 'Le dernier bond', at: [6, 9], who: { id: 'hermine', ...THIEF("L'Hermine Vecteur", '#f8fafc', '#e2e8f0', false), off: [-0.63, 0.63] },
         clue: "« Dernier bond : une translation qui enlève 4 à mon abscisse et 6 à mon ordonnée. » Elle partait du point (10 ; 15).",
         hint: "10 − 4 = … et 15 − 6 = …",

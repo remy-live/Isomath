@@ -1,5 +1,6 @@
 /* Île Zéro — l'origine O est au centre (repère décalé : C.math = { ox: 9, oy: 9 }).
    Thèmes : nombres relatifs, quatre quadrants, symétries par rapport aux axes. */
+import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { makeBoxPart, makeCylPart, makeGroupPart, makePyramid } from '../geom/primitives.js';
 import { gridCity } from '../world/grid-city.js';
@@ -70,6 +71,13 @@ export default {
         found: "« Il vient de filer ! Son complice l'attend au point dont les deux coordonnées sont les opposées de celles d'ici. »",
         quiz: { q: 'Sur la rue y = 3, quelle distance sépare les points (−6 ; 3) et (6 ; 3) ?', opts: ['0 m', '600 m', '1 200 m', '3 600 m'], ok: 2, why: '6 − (−6) = 12 carreaux, soit 1 200 m.' },
         proof: [['seg', [3, -3], [-6, -3], 1], ['seg', [-6, -3], [-6, 3], 1], ['pt', [3, -3], '(3 ; −3)'], ['pt', [-6, 3], '(−6 ; 3)']] },
+      { lvl: '5e', title: 'Le chat du pêcheur', at: [-3, 0], who: { id: 'livr', name: 'Le pêcheur', look: 'pecheur', off: [0.5, 0] },
+        deliver: { item: { name: 'le chat du pêcheur', kind: 'cat', col: '#94a3b8', col2: '#475569' }, spots: [[4, 0], [3, -4], [6, -4]],
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien était au symétrique du point (−4 ; 0) par rapport à l'origine. »` },
+        clue: "Le chat du pêcheur s'est enfui ! Trois chats gris se ressemblent sur l'île : le sien est au symétrique du point (−4 ; 0) par rapport à l'origine du repère. Prends-le (touche Espace) et rapporte-le au pêcheur, en (−3 ; 0).",
+        hint: "Le symétrique par rapport à l'origine a les coordonnées opposées : l'opposé de −4 est 4, l'opposé de 0 est 0.",
+        found: "« Sardine ! Le symétrique de (−4 ; 0) par rapport à l'origine est (4 ; 0) : c'est là qu'il dormait. Merci ! Il a vu une barque filer vers l'autre rive. »",
+        proof: [['pt', [4, 0], 'le bon'], ['pt', [-3, 0], '']] },
       { lvl: '5e', title: 'Les opposés', at: [6, -3], who: { id: 'raton', ...THIEF('Le Raton Relatif', '#9ca3af', '#e5e7eb'), off: [0.63, -0.63] },
         clue: "Trouve le point dont l'abscisse et l'ordonnée sont les opposées de celles de (−6 ; 3).",
         hint: "L'opposé de −6 est 6 ; l'opposé de 3 est −3. C'est aussi le symétrique par rapport à l'origine O.",

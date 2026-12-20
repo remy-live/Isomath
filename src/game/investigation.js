@@ -3,8 +3,9 @@ import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { clamp, TAU } from '../core/util.js';
 import { SFX } from './audio.js';
-import { fmtPt, toWorld } from './coords.js';
-import { catAction, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
+import { fmtPt, toMath, toWorld } from './coords.js';
+import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
+import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
@@ -13,6 +14,7 @@ import { S } from './state.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
+import { clearDraft } from '../ui/draft.js';
 import { foldCardOnSmall, renderCityBtns, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
@@ -39,7 +41,7 @@ export function solveStep() {
   if (st.quiz) pages.push({ who: st.who ? '❓ ' + st.who.name : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
   openDlg(pages, () => {
     if (n) n.talking = false;
-    p.stars[p.step] = clamp(3 - p.fails - S.quizFails, 1, 3); p.step++; p.fails = 0; saveGame(); updateCard(); renderCityBtns();
+    p.stars[p.step] = clamp(3 - p.fails - S.quizFails, 1, 3); p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderCityBtns();
     if (last) chapterDone(); else { toast('Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−'; }
   });
 }
@@ -63,9 +65,10 @@ export function nearNpc(r = 0.8) {
 
 /* Ce que le bouton d'action fera ici (même ordre de priorité que doAction) */
 export function findInteract() {
+  const da = deliveryAction(); if (da) return da;   /* livraison : prendre, échanger, donner */
   const ca = catAction(); if (ca) return ca;   /* Pythagoria : poser ou reprendre un chat */
   const P = W.player, st = curStep(), n = nearNpc();
-  if (st) { const t = toWorld(st.at); if (Math.hypot(P.x - t[0], P.y - t[1]) <= (st.r || 0.55) || (n && st.who && n.id === st.who.id)) return { kind: 'solve' }; }
+  if (st && !st.deliver) { const t = toWorld(st.at); if (Math.hypot(P.x - t[0], P.y - t[1]) <= (st.r || 0.55) || (n && st.who && n.id === st.who.id)) return { kind: 'solve' }; }
   if (n) return { kind: 'npc', o: n, label: `💬 Parler : ${n.name}` };
   let bw = null, bd = 0.7;
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
@@ -98,8 +101,14 @@ export function doAction(forceInspect) {
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
   if (it.kind === 'solve') { solveStep(); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
+  if (it.kind === 'take' || it.kind === 'give') {
+    if (EXPRESS.mode === 'story') doDeliveryAction(it, solveStep, () => { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); });
+    else doDeliveryAction(it, expressSolve, countError);
+    return;
+  }
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
+    if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }
     n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
     const text = n.step < p.step ? own.found : (n.cat ? '« Miaou ? »' : '« Bonjour, détective ! Je n\'ai rien remarqué d\'anormal pour l\'instant… Suis bien tes indices. »');
@@ -115,11 +124,19 @@ export function doAction(forceInspect) {
   P.anim = 'inspect'; P.animT = 0.8;
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn();
-    toast(`Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
+    const cell = tableCell();
+    toast(cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
     if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();
     else if (EXPRESS.mode === 'tuto') { /* le tutoriel ne compte pas les essais */ }
     else { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); }
   } else toast('Rien de spécial ici.');
+}
+
+/* case de la table de Pythagoria sous le détective, ou null */
+export function tableCell() {
+  const T = W.C.table; if (!T) return null;
+  const m = toMath(W.player.x, W.player.y), i = Math.round(m[0]), j = Math.round(m[1]);
+  return Math.hypot(m[0] - i, m[1] - j) < 0.42 && i >= 1 && j >= 1 && i <= T.n && j <= T.n ? [i, j] : null;
 }
 
 export function walkTo(x, y, cb) {

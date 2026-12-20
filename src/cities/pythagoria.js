@@ -2,7 +2,7 @@
    Chaque case de la grande place a pour coordonnées (abscisse ; ordonnée) de 1 à 12 et « vaut »
    abscisse × ordonnée : c'est une table de multiplication.
    Repère maths décalé de 3 : la case (1 ; 1) est au point du monde (4 ; 4). Les valeurs peuvent être affichées ou cachées (bouton 🔢). */
-import { GRID } from '../core/util.js';
+import { fmtCoord, GRID } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { G, newCity, PAL, placeHouse, placeShop, PROP } from '../world/kit.js';
 
@@ -99,6 +99,13 @@ export default {
         hint: 'Les produits égaux à 36 : 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6. Lequel a une somme égale à 13 ?',
         found: "« Une sieste sur la case (4 ; 9) : 4 × 9 = 36 et 4 + 9 = 13. Il est parti vers la grande diagonale… »",
         proof: [['pt', [4, 9], '4 × 9 = 36'], ['pt', [9, 4], '']] },
+      { lvl: '5e', title: 'Le chat de la boulangère', at: [9, 7], who: { id: 'livr', name: 'La boulangère', look: 'cheffe', off: [0.5, 0] },
+        deliver: { item: { name: 'le chat de la boulangère', kind: 'cat', col: '#d97706', col2: '#fef3c7' }, spots: [[6, 11], [6, 6], [3, 7]],
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien dormait sur la case de la colonne 6 qui vaut 66. »` },
+        clue: "Le chat de la boulangère s'est perdu sur la grande place ! Trois chats se ressemblent : le sien dort sur la case de la colonne 6 (abscisse 6) qui vaut 66. Prends-le (touche Espace) et rapporte-le à la boulangère, en (9 ; 7).",
+        hint: "6 × ? = 66 : le facteur qui manque est 66 ÷ 6.",
+        found: "« Brioche ! 6 × 11 = 66 : il dormait sur la case (6 ; 11). Merci, détective ! Il a vu le Chat des Tables filer vers la diagonale. »",
+        proof: [['pt', [6, 11], 'le bon'], ['pt', [9, 7], '']] },
       { lvl: '5e', title: 'La diagonale des carrés', at: [9, 9], who: { id: 'chat', ...THIEF('Le Chat des Tables', '#f59e0b', '#7c2d12'), off: [0.6, 0.6] },
         clue: 'Dernier indice : le chat se cache sur la diagonale des carrés (abscisse = ordonnée), sur la case qui vaut 81.',
         hint: 'Sur la diagonale, chaque case vaut un nombre multiplié par lui-même : quel nombre fois lui-même donne 81 ?',

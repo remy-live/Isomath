@@ -222,6 +222,7 @@ export const TEMPLATES = [
         hint: `Trace le triangle rectangle : de A, rejoins ${line} en ${car(v)}. L'hypoténuse mesure ${car(d)} : le théorème de Pythagore donne le troisième côté.`,
         found: `${d}² = ${v}² + c², donc c² = ${d * d} − ${v * v} = ${u * u} et c = ${u}. Le suspect est à ${car(u)} du pied de la perpendiculaire : ${P(a, b)}.`,
         proof: [['seg', A, [a, b]], ['seg', A, F, 1], ['seg', F, [a, b], 1], ['pt', A, 'A'], ['pt', [a, b], `${d * 100} m`]],
+        hintMarks: [['seg', A, F, 1], ['pt', F, 'angle droit']],
         check: () => hyp(A[0] - a, A[1] - b) === d && (hor ? Math.sign(a - A[0]) === su : Math.sign(b - A[1]) === su),
         diagnose: p => (at(p, F) ? 'Tu es au pied de la perpendiculaire : il reste le troisième côté du triangle, à calculer avec Pythagore.' : at(p, hor ? [2 * A[0] - a, b] : [a, 2 * A[1] - b]) ? `Bonne distance, mauvais côté : relis si l'${coord} doit être plus grande ou plus petite que celle de A.` : null) };
     });
@@ -255,10 +256,63 @@ export const TEMPLATES = [
         clue: `Le suspect a filé en ligne droite de A${P(...A)} à B${P(...B)}. Quelle distance a-t-il parcourue ? Bouton « Répondre ».`,
         hint: 'Complète le segment [AB] en triangle rectangle avec une ligne horizontale et une verticale, puis utilise le théorème de Pythagore.',
         found: quiz.why, proof: [['seg', A, B], ['seg', A, [B[0], A[1]], 1], ['seg', [B[0], A[1]], B, 1], ['pt', A, 'A'], ['pt', B, 'B']],
+        hintMarks: [['seg', A, [B[0], A[1]], 1], ['seg', [B[0], A[1]], B, 1]],
         check: () => quiz.opts[quiz.ok] === m(hyp(B[0] - A[0], B[1] - A[1])) };
     });
-  } }
+  } },
+
+  /* ---------- livraisons : retrouver le bon animal parmi plusieurs, l'apporter à quelqu'un (voir delivery.js) ---------- */
+  { id: 'livraison', tier: [1, 2, 3], make(X, tier) { return makeDelivery(X, tier); } },
+  { id: 'livraisonTable', table: true, tier: [1, 2, 3], make(X, tier) { return makeDelivery(X, tier); } }
 ];
+
+/* Destinataires possibles et leurs animaux (look : apparence, voir characters.js) */
+const OWNERS = [
+  { name: 'la fleuriste', look: 'fleuriste', pet: 'cat', col: '#f8fafc', col2: '#f59e0b' }, { name: 'le facteur', look: 'gardien', pet: 'dog', col: '#b45309', col2: '#78350f' },
+  { name: 'la fromagère', look: 'fromagere', pet: 'cat', col: '#f59e0b', col2: '#fde68a' }, { name: 'le pêcheur', look: 'pecheur', pet: 'cat', col: '#94a3b8', col2: '#475569' },
+  { name: 'le glacier', look: 'glacier', pet: 'dog', col: '#e5e7eb', col2: '#78350f' }, { name: 'la jardinière', look: 'jardiniere', pet: 'cat', col: '#1f2937', col2: '#f8fafc' }
+];
+
+function makeDelivery(X, tier) {
+  return tries(30, () => {
+    const T = X.pick(X.K), R = X.pick(X.K), dTR = Math.hypot(T[0] - R[0], T[1] - R[1]);
+    if (dTR < 3 || dTR > 9) return null;
+    const far = (p, qs, m) => qs.every(q => Math.hypot(p[0] - q[0], p[1] - q[1]) >= m);
+    const decoys = [];
+    for (let k = 0; k < 40 && decoys.length < (tier === 1 ? 2 : 3); k++) { const p = X.pick(X.K); if (far(p, [T, R, ...decoys], 2) && Math.hypot(p[0] - T[0], p[1] - T[1]) <= 6) decoys.push(p); }
+    if (decoys.length < 2) return null;
+    const o = X.pick(OWNERS), animal = o.pet === 'cat' ? 'chat' : 'chien', item = { name: `le ${animal} ${o.name.startsWith('la ') ? 'de ' + o.name : 'du ' + o.name.slice(3)}`, kind: o.pet, col: o.col, col2: o.col2 };
+    /* où est le bon animal : dit avec des maths, plus ou moins directement selon le niveau */
+    let where, rel, ok, hint, found;
+    if (X.table) {
+      const [a, b] = T, v = a * b;
+      if (a < 1 || b < 1 || a > X.table.n || b > X.table.n) return null;
+      if (tier === 1) { where = `sur la case ${a} × ${b}`; hint = `Colonne ${a}, ligne ${b}.`; found = `La case ${a} × ${b} est en (${a} ; ${b}).`; ok = () => true; }
+      else { where = `sur la case de la colonne ${a} qui vaut ${v}`; hint = `${a} × ? = ${v} : le facteur qui manque est ${v} ÷ ${a}.`; found = `${a} × ${b} = ${v} : il était sur la case (${a} ; ${b}).`; ok = () => a * b === v; }
+      rel = where;
+    } else if (tier === 1) {
+      where = `en ${P(...T)}`; hint = 'Lis les coordonnées : l\'abscisse d\'abord, sur l\'axe rouge.'; found = `Il était bien en ${P(...T)}.`; ok = () => true; rel = where;
+    } else if (tier === 2) {
+      const v = [X.ri(1, 3) * X.sgn(), X.ri(1, 3) * X.sgn()], A = [T[0] - v[0], T[1] - v[1]], B = [T[0] + v[0], T[1] + v[1]];
+      if (!X.inMap(...A) || !X.inMap(...B)) return null;
+      where = `au milieu du segment qui relie ${P(...A)} et ${P(...B)}`; hint = 'Le milieu a pour abscisse la moyenne des abscisses, et pour ordonnée la moyenne des ordonnées.';
+      found = `(${fn(A[0])} + ${par(B[0])}) ÷ 2 = ${fn(T[0])} et (${fn(A[1])} + ${par(B[1])}) ÷ 2 = ${fn(T[1])} : il était en ${P(...T)}.`; ok = () => (A[0] + B[0]) / 2 === T[0] && (A[1] + B[1]) / 2 === T[1]; rel = where;
+    } else {
+      const v = [X.ri(-3, 3), X.ri(-3, 3)]; if (!v[0] && !v[1]) return null;
+      const Cc = [T[0] + v[0], T[1] + v[1]], A = [T[0] + 2 * v[0], T[1] + 2 * v[1]];
+      if (!X.inMap(...A) || !X.inMap(...Cc)) return null;
+      where = `au symétrique du point ${P(...A)} par rapport au point ${P(...Cc)}`; hint = 'Le centre de symétrie est le milieu du segment qui relie le point à son symétrique.';
+      found = `${P(...Cc)} est le milieu de ${P(...A)} et ${P(...T)} : il était en ${P(...T)}.`; ok = () => (A[0] + T[0]) / 2 === Cc[0] && (A[1] + T[1]) / 2 === Cc[1]; rel = where;
+    }
+    const spots = [T, ...decoys];
+    return { title: `${item.name[3].toUpperCase()}${item.name.slice(4)} perdu`,   /* « Chat de la fleuriste perdu » */
+      deliver: { item, spots, to: { name: o.name, look: o.look, at: R }, wrong: p => `« Ce n'est pas le mien ! Celui-là était en ${P(p[0], p[1])}. Le mien est ${rel}. »` },
+      clue: `${item.name[0].toUpperCase() + item.name.slice(1)} s'est perdu ! ${spots.length} animaux se ressemblent : le bon est ${where}. Prends-le (touche Espace) et apporte-le à ${o.name}, qui attend en ${P(...R)}.`,
+      hint, found: `${found} ${o.name[0].toUpperCase() + o.name.slice(1)} te remercie !`,
+      proof: [['pt', T, 'le bon'], ['pt', R, '']],
+      check: () => ok() && decoys.every(d => d[0] !== T[0] || d[1] !== T[1]) };
+  });
+}
 
 /* ---------- Pythagoria : la table de Pythagore (cases de 1 à 12, valeur = abscisse × ordonnée) ----------
    Ces modèles portent table: true et ne servent que dans une ville qui a une table (X.table).
@@ -430,7 +484,7 @@ export const TIER_LVL = ['', '6e', '5e', '4e'];
 export function makeCase(X, tier, avoid = null) {
   const forCity = t => !!t.table === !!X.table;
   const pool = TEMPLATES.filter(t => forCity(t) && t.tier.includes(tier) && t.id !== avoid);
-  const ok = c => c && (c.at ? X.has(...c.at) : c.cats ? c.goalCells.length === c.cats.length : !c.targets || (c.targets.length >= c.need && c.targets.every(p => X.has(...p))));
+  const ok = c => c && (c.at ? X.has(...c.at) : c.deliver ? [...c.deliver.spots, c.deliver.to.at].every(p => X.has(...p)) : c.cats ? c.goalCells.length === c.cats.length : !c.targets || (c.targets.length >= c.need && c.targets.every(p => X.has(...p))));
   for (let i = 0; i < 60; i++) {
     const tpl = X.pick(pool), c = tpl.make(X, tier);
     if (ok(c)) return { ...c, id: tpl.id, tier, lvl: TIER_LVL[tier] };

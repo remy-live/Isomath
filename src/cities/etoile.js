@@ -1,6 +1,6 @@
 /* Place de l'Étoile — plan radial : obélisque O (9 ; 9), anneaux de rayons 3 et 6, six avenues à 60°.
    Thèmes : angles, rotations, symétrie centrale, triangle équilatéral, périmètre du cercle. */
-import { angDiff, TAU } from '../core/util.js';
+import { angDiff, fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { makeBoxPart, makeCylPart, makeGroupPart, makePyramid } from '../geom/primitives.js';
 import { colCirc, G, newCity, PAL, placeHouse, placeShop, PROP } from '../world/kit.js';
@@ -109,6 +109,13 @@ export default {
         hint: "OE = 600 m. Dans un triangle équilatéral, les trois côtés sont égaux et les angles mesurent 60° : cherche sur le grand anneau, une avenue plus loin que E, du côté où l'ordonnée est inférieure à 9.",
         found: "Une empreinte de patte ! O, E et ce point forment bien un triangle équilatéral de côté 600 m.",
         proof: [['poly', [[9, 9], [15, 9], [12, 3.8]]], ['pt', [9, 9], 'O'], ['pt', [15, 9], 'E'], ['pt', [12, 3.8], '']] },
+      { lvl: '6e', title: 'Le chien du kiosquier', at: [3, 12], who: { id: 'livr', name: 'Le kiosquier', look: 'kiosquier', off: [0.5, 0] },
+        deliver: { item: { name: 'le chien du kiosquier', kind: 'dog', col: '#b45309', col2: '#78350f' }, spots: [[7, 6], [4, 2], [6, 2]],
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien se cachait au milieu du segment qui relie (4 ; 4) et (10 ; 8). »` },
+        clue: "Le chien du kiosquier a fugué ! Trois chiens se ressemblent sur la place : le sien est au milieu du segment qui relie (4 ; 4) et (10 ; 8). Prends-le (touche Espace) et ramène-le au kiosquier, en (3 ; 12).",
+        hint: "Le milieu a pour abscisse (4 + 10) ÷ 2 et pour ordonnée (4 + 8) ÷ 2.",
+        found: "« Médor ! Il était en (7 ; 6), au milieu de (4 ; 4) et (10 ; 8). Merci ! Il aboyait après un drôle de passant qui tournait autour de la place. »",
+        proof: [['pt', [7, 6], 'le bon'], ['pt', [3, 12], '']] },
       { lvl: '6e', title: 'Un quart de tour', at: [9, 12], who: { id: 'renard', ...THIEF('Le Renard Radian', '#ea580c', '#f8fafc', false), off: [0, 0.66] },
         clue: "Près de l'empreinte, un message : « Rendez-vous sur le PETIT anneau (rayon 300 m). Pars du carrefour Est (12 ; 9) et fais un quart de tour dans le sens inverse des aiguilles d'une montre. »",
         hint: "Un quart de tour = 90°. En partant de l'Est dans le sens inverse des aiguilles d'une montre, on arrive sur l'avenue verticale, 3 carreaux au-dessus du centre (même abscisse que O, ordonnée + 3).",

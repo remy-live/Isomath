@@ -2,7 +2,6 @@
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
-import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, fmtT, resultsCsv, setMode } from '../game/express.js';
@@ -10,7 +9,6 @@ import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { POV } from '../game/pov.js';
 import { isDone, prog, resetSave, saveGame } from '../game/save.js';
-import { SKETCH } from '../game/sketch.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
@@ -23,9 +21,7 @@ export function syncToggles() {
   $('btnAxes').classList.toggle('active', S.showAxes); $('btnGrid').classList.toggle('active', S.showGrid);
   $('btnLabels').classList.toggle('active', S.showLabels); $('btnGps').classList.toggle('active', S.gps);
   $('btnRuler').classList.toggle('active', S.ruler); $('btnView2D').classList.toggle('active', S.is2D); $('btnPov').classList.toggle('active', POV.on);
-  $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler || SKETCH.on);
-  $('btnPencil').classList.toggle('active', SKETCH.on); $('sketchBar').classList.toggle('show', SKETCH.on);
-  document.querySelectorAll('#sketchTools .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === SKETCH.tool));
+  $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
 }
 
@@ -76,8 +72,6 @@ function updateExpressCard() {
 }
 
 export function updateCard() {
-  $('btnValues').style.display = W.C && W.C.table && !CFG.lock.has('valeurs') ? '' : 'none';
-  $('btnValues').classList.toggle('blue', !!S.tableShow); $('btnValues').textContent = S.tableShow ? '🔢 Valeurs affichées' : '🔢 Valeurs cachées';
   document.querySelectorAll('#modeTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === EXPRESS.mode));
   if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }

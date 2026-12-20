@@ -1,5 +1,6 @@
 /* Géomé-Ville — la ville quadrillée : canal y = 9, cinq ponts.
    Thèmes : lire des coordonnées, perpendiculaires, symétrie axiale et centrale, milieu, cercles. */
+import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { gridCity, laneX, laneY } from '../world/grid-city.js';
 
@@ -75,6 +76,13 @@ export default {
         hint: "Le centre (9 ; 9) est le milieu. De (6 ; 15) à (9 ; 9) : +3 en abscisse, −6 en ordonnée. Refais le même déplacement à partir de (9 ; 9).",
         found: "« Il m'a acheté du lait… pour un chat ? » (6 ; 15) → (9 ; 9) → (12 ; 3) : deux fois le même déplacement, c'est une symétrie centrale.",
         proof: [['seg', [6, 15], [12, 3]], ['pt', [6, 15], 'Marché'], ['pt', [9, 9], 'centre'], ['pt', [12, 3], 'symétrique']] },
+      { lvl: '6e', title: 'Le chat de la fleuriste', at: [14, 12], who: { id: 'livr', name: 'La fleuriste', look: 'fleuriste', off: [0.5, 0] },
+        deliver: { item: { name: 'le chat de la fleuriste', kind: 'cat', col: '#f8fafc', col2: '#f59e0b' }, spots: [[7, 15], [6, 11], [9, 11]],
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien dormait au milieu du segment qui relie (4 ; 14) et (10 ; 16). »` },
+        clue: "Le chat de la fleuriste s'est sauvé ! Trois chats identiques traînent dans le quartier : le sien dort au milieu du segment qui relie (4 ; 14) et (10 ; 16). Trouve-le (touche Espace pour le prendre) et apporte-le à la fleuriste, qui t'attend en (14 ; 12).",
+        hint: "Le milieu a pour abscisse (4 + 10) ÷ 2 et pour ordonnée (14 + 16) ÷ 2.",
+        found: "« Mon Pompon ! Il était bien en (7 ; 15) : (4 + 10) ÷ 2 = 7 et (14 + 16) ÷ 2 = 15. Merci, détective… Ce matin, il a vu filer quelqu'un avec un objet doré. »",
+        proof: [['pt', [7, 15], 'le bon'], ['pt', [14, 12], '']] },
       { lvl: '6e', title: 'Deux cercles, une cachette', at: [9, 12], who: { id: 'chatpi', ...THIEF('Le Chat Pi', '#1f2937', '#111827'), off: [0.63, 0.63] },
         clue: "L'épicier : « Il se cache à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), à un carrefour dont l'ordonnée est inférieure à 15. » (distances à vol d'oiseau)",
         hint: "Les points à 300 m d'un lieu forment un cercle de rayon 3 carreaux. Les deux cercles se coupent en deux points : un seul a une ordonnée inférieure à 15.",
