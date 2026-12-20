@@ -16,7 +16,7 @@ import { buildShadows } from '../render/shadows.js';
 import { dressPlayer } from '../ui/design.js';
 import { openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
-import { renderCityBtns, syncToggles, updateCard } from '../ui/hud.js';
+import { renderProgress, syncToggles, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 export function buildHelpers(C) {
@@ -68,7 +68,7 @@ export function loadCity(id, opts = {}) {
   clearDraft();
   S.cx = S.tCx = sx; S.cy = S.tCy = sy; S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
   if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
-  syncToggles(); renderCityBtns(); updateCard();
+  syncToggles(); renderProgress(); updateCard();
   SAVE.last = id; saveGame();
   onCityLoaded();
   if (!opts.quiet) {

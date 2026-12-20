@@ -75,8 +75,8 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   await page.waitForFunction(() => window.IsoMacro && window.IsoMacro.EXPRESS.cur);
   const r = await page.evaluate(() => {
     const G = window.IsoMacro; G.setPov(true); for (let i = 0; i < 10; i++) G.step(1 / 30);
-    return { city: G.W.id, is2D: G.S.is2D, pov: G.POV.on, mode: G.EXPRESS.mode, lvl: G.EXPRESS.cur.lvl, modal: document.getElementById('helpModal').classList.contains('show'),
-      hidden: getComputedStyle(document.getElementById('cityBtns')).display === 'none' && getComputedStyle(document.getElementById('btnPov')).display === 'none' };
+    return { city: G.W.id, is2D: G.S.is2D, pov: G.POV.on, mode: G.EXPRESS.mode, lvl: G.EXPRESS.cur.lvl, modal: document.getElementById('homeModal').classList.contains('show'),
+      hidden: getComputedStyle(document.getElementById('viewSeg').parentNode).display === 'none' };
   });
   const bad = [[r.city === 'zero', 'ville imposée'], [r.is2D && !r.pov, 'vue 2D verrouillée'], [r.mode === 'express' && r.lvl === '5e', 'mode et niveau imposés'], [!r.modal, 'écran d\'accueil'], [r.hidden, 'boutons verrouillés masqués']].filter(([ok]) => !ok).map(([, m]) => m);
   for (const e of errors) bad.push('erreur JavaScript : ' + e);

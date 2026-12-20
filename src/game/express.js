@@ -12,6 +12,7 @@ import { burstConfetti, tableCell, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
+import { earnPov, povUnlockPage } from './reward.js';
 import { SAVE, saveGame } from './save.js';
 import { GRADES, MASTER, recordSkill } from './skills.js';
 import { S } from './state.js';
@@ -20,7 +21,8 @@ import { onTutoCity, startTuto } from './tuto.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
-import { renderCityBtns, updateCard } from '../ui/hud.js';
+import { renderProgress, updateCard } from '../ui/hud.js';
+import { setPov } from '../ui/input.js';
 import { toast } from '../ui/toast.js';
 
 /* mode : 'story' (grande enquête), 'express' (affaires à la suite), 'daily' (défi du jour : 5 affaires identiques pour tous) ou 'tuto' (tutoriel, voir tuto.js) */
@@ -297,18 +299,19 @@ export function expressSolve() {
   const sk = recordSkill(e.skills, c.id, stars);
   e.log.push({ d: new Date().toISOString(), city: W.id, lvl: c.lvl, title: c.title, t: Math.round(t), stars, errs: pen, daily: d ? d.key : '' });
   if (e.log.length > 400) e.log.splice(0, e.log.length - 400);
-  const lvlMsg = d ? '' : adapt(e, stars);
-  saveGame(); renderCityBtns(); updateCard();
+  const lvlMsg = d ? '' : adapt(e, stars), pov = earnPov(stars);
+  saveGame(); renderProgress(); updateCard();
   const score = `⏱ ${fmtT(t)} (objectif ${fmtT(EXPRESS.par)}) • ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${pen ? ` • ${pen} erreur${pen > 1 ? 's' : ''} ou indice${pen > 1 ? 's' : ''}` : ''}`;
   const skMsg = !sk ? '' : sk.mastered ? `\n✔ Compétence maîtrisée : ${sk.skill.label} !` : `\n🧠 ${sk.skill.label} : ${Math.min(sk.count, MASTER)}/${MASTER}${stars < 2 ? ' (il faut au moins 2 ★ pour progresser)' : ''}`;
   const promo = sk && sk.promoted ? `\n\n🎉 Promotion : tu deviens ${sk.promoted.icon} ${sk.promoted.label} !${unlockedBy(GRADES.indexOf(sk.promoted)).length ? ' Nouveau dans la garde-robe : ' + unlockedBy(GRADES.indexOf(sk.promoted)).join(', ') + '.' : ''}` : '';
-  const text = `${c.found}\n\n${score} • +${stars} 🪙${skMsg}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}${promo}`;
+  const text = `${c.found}\n\n${score} • +${stars} 🪙${pov ? '\n' + pov.text : ''}${skMsg}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}${promo}`;
   let buttons;
   if (d) {
     d.total += t; d.stars.push(stars);
     buttons = d.idx < d.cases.length - 1 ? [{ label: `Affaire ${d.idx + 2}/${d.cases.length} →`, cls: 'green', fn: dailyNext }] : [{ label: 'Voir le résultat du défi →', cls: 'green', fn: dailyDone }];
   } else buttons = [{ label: 'Pause', cls: '' }, { label: 'Affaire suivante →', cls: 'green', fn: newCase }];
-  openDlg([{ who: `🚨 Suspect attrapé : ${sp.name}`, text, buttons }]);
+  const res = { who: `🚨 Suspect attrapé : ${sp.name}`, text, buttons };
+  openDlg(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res]);
 }
 
 /* ---------- Défi du jour : même ville et mêmes affaires pour toute la classe ---------- */

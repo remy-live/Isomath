@@ -9,13 +9,15 @@ import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep,
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
+import { earnPov, povUnlockPage } from './reward.js';
 import { isDone, prog, saveGame } from './save.js';
 import { S } from './state.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
-import { foldCardOnSmall, renderCityBtns, updateCard } from '../ui/hud.js';
+import { foldCardOnSmall, renderProgress, updateCard } from '../ui/hud.js';
+import { setPov } from '../ui/input.js';
 import { toast } from '../ui/toast.js';
 
 export const curStep = () => {
@@ -41,12 +43,17 @@ export function solveStep() {
   if (st.quiz) pages.push({ who: st.who ? '❓ ' + st.who.name : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
   openDlg(pages, () => {
     if (n) n.talking = false;
-    p.stars[p.step] = clamp(3 - p.fails - S.quizFails, 1, 3); p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderCityBtns();
-    if (last) chapterDone(); else { toast('Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−'; }
+    const stars = clamp(3 - p.fails - S.quizFails, 1, 3), pov = earnPov(stars);
+    p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderProgress();
+    if (last) chapterDone(pov); else {
+      toast(pov ? pov.text : 'Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
+      if (pov && pov.first) openDlg([povUnlockPage(null, () => setPov(true))]);
+    }
   });
 }
 
-export function chapterDone() {
+/* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) */
+export function chapterDone(pov) {
   const q = QUESTS[W.id], p = prog(W.id), got = p.stars.reduce((a, b) => a + (b || 0), 0), max = q.steps.length * 3;
   const next = CITY_ORDER.find(id => !isDone(id)), all = !next;
   burstConfetti(W.player.x, W.player.y);
@@ -54,7 +61,8 @@ export function chapterDone() {
     : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or : ${got} étoiles sur ${max}. La piste continue dans une autre ville…`;
   const buttons = [{ label: 'Rester ici', cls: '' }];
   if (next) buttons.push({ label: `Aller à ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
-  openDlg([{ who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text, buttons }]);
+  const res = { who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text: pov ? `${text}\n${pov.text}` : text, buttons };
+  openDlg(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res]);
 }
 
 export function nearNpc(r = 0.8) {
@@ -86,7 +94,7 @@ export function talkWalker(w) {
   if (w.quiz && !p.asked.includes(w.idx)) {
     const Q = QGEN[Math.floor(Math.random() * QGEN.length)]();
     p.asked.push(w.idx); saveGame();       /* la question est « consommée » dès qu'elle est posée */
-    Q.onAnswer = good => { if (good) { p.coins++; saveGame(); renderCityBtns(); } };
+    Q.onAnswer = good => { if (good) { p.coins++; saveGame(); renderProgress(); } };
     openDlg([{ who: '🙋 Un passant', text: ASK_INTROS[Math.floor(Math.random() * ASK_INTROS.length)] + ' ' + Q.q, quiz: Q }], done);
   } else {
     const text = w.quiz ? '« On a déjà parlé, détective ! Une question, pas plus. Bonne enquête ! »' : CHATS[Math.floor(Math.random() * CHATS.length)];

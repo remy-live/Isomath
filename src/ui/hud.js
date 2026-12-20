@@ -2,52 +2,106 @@
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
+import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
-import { EXPRESS, exSave, fmtT, resultsCsv, setMode } from '../game/express.js';
+import { EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { POV } from '../game/pov.js';
-import { isDone, prog, resetSave, saveGame } from '../game/save.js';
+import { fmtReserve, povFree, povReserve } from '../game/reward.js';
+import { isDone, prog, resetSave, SAVE, saveGame } from '../game/save.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
 import { TUTO, TUTO_STEPS } from '../game/tuto.js';
 import { W } from '../game/world.js';
-import { closeDlg } from './dialog.js';
+import { closeDlg, openDlg } from './dialog.js';
 import { toast } from './toast.js';
 
+const setOn = (id, on) => { const b = $(id); b.classList.toggle('active', !!on); if (b.hasAttribute('role')) b.setAttribute('aria-checked', String(!!on)); };
+
 export function syncToggles() {
-  $('btnAxes').classList.toggle('active', S.showAxes); $('btnGrid').classList.toggle('active', S.showGrid);
-  $('btnLabels').classList.toggle('active', S.showLabels); $('btnGps').classList.toggle('active', S.gps);
-  $('btnRuler').classList.toggle('active', S.ruler); $('btnView2D').classList.toggle('active', S.is2D); $('btnPov').classList.toggle('active', POV.on);
+  setOn('btnAxes', S.showAxes); setOn('btnGrid', S.showGrid); setOn('btnLabels', S.showLabels); setOn('btnGps', S.gps);
+  setOn('btnAudio', !S.muted); setOn('btnClasse', S.classe); setOn('btnRuler', S.ruler);
   $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
+  $('btnVille').setAttribute('aria-pressed', String(!POV.on)); $('btnPas').setAttribute('aria-pressed', String(POV.on));
+  syncPas();
 }
 
-export function renderCityBtns() {
-  const nav = $('cityBtns'); nav.innerHTML = '';
+/* Libellé du bouton « Dans ses pas » : cadenas, réserve disponible, ou compte à rebours pendant qu'on l'utilise */
+export function syncPas() {
+  const free = povFree(), sec = povReserve().sec, ok = free || sec > 0;
+  const txt = free ? '👁 Dans ses pas' : ok ? `👁 Dans ses pas · ${fmtReserve(sec)}` : '🔒 Dans ses pas';
+  if ($('pasLbl').textContent !== txt) $('pasLbl').textContent = txt;
+  $('btnPas').classList.toggle('ready', ok);
+}
+
+/* Une ville de la grande enquête s'ouvre quand la précédente est finie (ou si on y a déjà commencé) */
+export function cityUnlocked(id) {
+  const i = CITY_ORDER.indexOf(id);
+  return i <= 0 || isDone(CITY_ORDER[i - 1]) || isDone(id) || prog(id).step > 0 || (CFG.lock.has('ville') && CFG.ville === id);
+}
+
+/* Ville où reprendre la grande enquête : la ville actuelle si elle est en cours, sinon la première non terminée */
+export function storyCity() {
+  if (CFG.lock.has('ville')) return W.id;
+  if (!isDone(W.id) && cityUnlocked(W.id)) return W.id;
+  return CITY_ORDER.find(id => !isDone(id)) || W.id;
+}
+
+const totalStars = () => CITY_ORDER.reduce((a, id) => a + prog(id).stars.reduce((x, y) => x + (y || 0), 0), 0);
+
+/* Étoiles, pièces et grade (barre du haut), et l'accueil s'il est ouvert */
+export function renderProgress() {
+  const g = GRADES[currentGrade()];
+  $('starCount').textContent = `${totalStars()}★ ${coinsLeft()}🪙`; $('gradeLbl').textContent = `${g.icon} ${g.label}`;
+  if ($('homeModal').classList.contains('show')) renderHome();
+}
+
+/* Accueil « Comment veux-tu jouer ? » : méta des cartes, niveau des affaires express, frise des villes */
+export function renderHome() {
+  const g = GRADES[currentGrade()], e = exSave(), sc = storyCity(), q = QUESTS[sc], p = prog(sc), d = e.daily[todayKey()];
+  $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
+  $('storyMeta').textContent = isDone(sc) ? 'Toutes les villes sont résolues : rejoue celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
+  $('btnStart').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? 'Continuer' : 'Commencer';
+  $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
+  document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
+  document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('imposed', c.dataset.mode === CFG.mode));
+  const row = $('cityRow'); row.innerHTML = '';
   CITY_ORDER.forEach(id => {
-    const b = document.createElement('button'), d = CITY_DEFS[id];
-    b.className = 'city-btn' + (id === W.id ? ' active' : '');
-    b.innerHTML = `${d.icon} ${d.label}${isDone(id) ? ' <span class="ck">✔</span>' : ''}`;
-    b.addEventListener('click', () => { if (id === W.id) return; SFX.click(); closeDlg(true); loadCity(id); });
-    nav.appendChild(b);
+    const b = document.createElement('button'), open = cityUnlocked(id), done = isDone(id), cp = prog(id), n = QUESTS[id].steps.length;
+    b.className = 'city-chip' + (done ? ' done' : id === sc ? ' cur' : '');
+    b.disabled = !open;
+    b.innerHTML = `<b>${CITY_DEFS[id].icon} ${CITY_DEFS[id].label}</b><small>${done ? '✔ Résolue' : !open ? '🔒 Fermée' : cp.step ? `En cours • ${cp.step}/${n}` : 'Ouverte'}</small>`;
+    b.addEventListener('click', () => { SFX.click(); playMode('story', id); });
+    row.appendChild(b);
   });
-  let stars = 0; for (const id of CITY_ORDER) stars += prog(id).stars.reduce((a, b) => a + (b || 0), 0);
-  $('starCount').textContent = `${stars}★ ${coinsLeft()}🪙`;
-  const g = GRADES[currentGrade()]; $('btnGrade').textContent = `${g.icon} ${g.label}`;
+}
+
+export function openHome() { closeDlg(true); renderHome(); $('homeModal').classList.add('show'); }
+
+/* Lance un mode depuis l'accueil ; city : ville choisie sur la frise (grande enquête) */
+export function playMode(mode, city) {
+  SFX.ensure(); $('homeModal').classList.remove('show'); document.body.classList.add('started'); closeDlg(true);
+  if (mode !== 'story') { setMode(mode); return; }
+  const id = city || storyCity();
+  if (EXPRESS.mode !== 'story') setMode('story');
+  if (id !== W.id) { loadCity(id); return; }   /* le chargement ouvre l'introduction de la ville */
+  const p = prog(id), q = QUESTS[id];
+  if (!p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
 }
 
 const showBtn = (id, on) => $(id).classList.toggle('show', !!on);
 
 function updateTutoCard() {
   const st = TUTO_STEPS[TUTO.i], n = TUTO_STEPS.length;
-  $('expLvls').style.display = 'none'; $('caseDots').style.display = '';
+  $('caseDots').style.display = '';
   const dots = $('caseDots'); dots.innerHTML = '';
   TUTO_STEPS.forEach((_, i) => { const d = document.createElement('span'); d.className = 'dot' + (i < TUTO.i ? ' done' : i === TUTO.i ? ' cur' : ''); dots.appendChild(d); });
   $('caseLvl').textContent = '🎓'; $('caseChapter').textContent = st ? `Tutoriel • étape ${TUTO.i + 1}/${n}` : 'Tutoriel terminé';
-  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? st.text(TUTO.ctx) : 'Tu connais tous les outils. Choisis un mode en haut de la fiche.';
+  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? st.text(TUTO.ctx) : 'Tu connais tous les outils. Choisis un mode : Menu, puis « Changer de mode ».';
   $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', !!st);
   $('btnNextCase').textContent = 'Passer cette étape →'; $('caseMeta').textContent = 'Chaque étape se valide toute seule.';
@@ -55,8 +109,7 @@ function updateTutoCard() {
 
 function updateExpressCard() {
   const c = EXPRESS.cur, e = exSave(), d = EXPRESS.daily, live = EXPRESS.running && c;
-  $('caseDots').style.display = 'none'; $('expLvls').style.display = d ? 'none' : 'inline-flex';
-  document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
+  $('caseDots').style.display = 'none';
   $('caseChapter').textContent = d ? `Défi du jour • affaire ${d.idx + 1}/${d.cases.length}` : `Express • ${e.solved} résolue${e.solved > 1 ? 's' : ''}`;
   $('caseHint').textContent = c ? '💡 ' + c.hint : '';
   if (live) {
@@ -72,10 +125,9 @@ function updateExpressCard() {
 }
 
 export function updateCard() {
-  document.querySelectorAll('#modeTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === EXPRESS.mode));
   if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
-  $('caseDots').style.display = ''; $('expLvls').style.display = 'none';
+  $('caseDots').style.display = '';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
   const q = QUESTS[W.id], p = prog(W.id), st = curStep(), def = CITY_DEFS[W.id];
   $('caseChapter').textContent = q.title; $('caseMeta').textContent = def.meta;
@@ -87,7 +139,7 @@ export function updateCard() {
     $('caseClue').textContent = st.clue; $('caseHint').textContent = '💡 ' + st.hint; $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
-    $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou choisis une autre ville en haut de l'écran.`;
+    $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : Menu, puis « Changer de mode ».`;
     $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '↺ Rejouer';
   }
 }
@@ -118,7 +170,7 @@ export function renderBook() {
   const days = Object.keys(e.daily).sort().reverse().slice(0, 7);
   html += '<div class="book-city"><span>📅 Défis du jour</span></div>';
   html += days.length ? days.map(k => { const r = e.daily[k], [y, m, d] = k.split('-'); return `<div class="daily-row"><span>${d}/${m}/${y}</span><span>${r.best === null ? '—' : fmtT(r.best)} • ${r.stars}★ • ${r.tries} essai${r.tries > 1 ? 's' : ''}</span></div>`; }).join('')
-    : '<p style="font-size:12px;color:var(--muted)">Pas encore de défi terminé. Lance « 📅 Défi du jour » en haut de la fiche.</p>';
+    : '<p style="font-size:12px;color:var(--muted)">Pas encore de défi terminé. Lance le « Défi du jour » depuis l’accueil (Menu, puis « Changer de mode »).</p>';
   html += '<div class="book-city"><span>📤 Résultats pour l\'enseignant</span></div>';
   html += `<div class="export-row"><input id="pupilName" maxlength="40" placeholder="Prénom et classe (ex. : Léo 5e B)" value="${e.name.replace(/"/g, '&quot;')}"><button class="pbtn" id="btnCopyRes">📋 Copier</button><button class="pbtn" id="btnDlRes">⬇ Fichier CSV</button></div>`;
   html += `<p style="font-size:11.5px;color:var(--muted)">${e.log.length} affaire${e.log.length > 1 ? 's' : ''} enregistrée${e.log.length > 1 ? 's' : ''} (date, ville, niveau, temps, étoiles). Le fichier s'ouvre dans un tableur.</p>`;

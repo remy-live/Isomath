@@ -14,29 +14,37 @@
 
   <header class="topbar">
     <div class="bar-group">
-      <div class="brand"><span class="brand-dot"></span><span>IsoMacro</span><span class="brand-lbl" style="color:var(--muted);font-weight:600">• AtoutMath</span></div>
-      <button class="tbtn gold" id="btnBook" title="Carnet d'enquête">📓 Carnet <span id="starCount">0★</span></button>
-      <button class="tbtn" id="btnGrade" title="Ton grade de détective : il monte avec les compétences maîtrisées">🔰 Stagiaire</button>
+      <div class="brand"><span class="brand-dot"></span><span>IsoMacro</span></div>
+      <button class="tbtn gold" id="btnGrade" title="Tes étoiles et ton grade de détective : ouvre le carnet"><span id="starCount">0★</span><span id="gradeLbl">🔰 Stagiaire</span></button>
+      <button class="tbtn" id="btnBook" title="Carnet d'enquête">📓 Carnet</button>
     </div>
     <div class="bar-group">
-      <button class="tbtn" id="btnAxes" title="Axes X et Y">Axes</button>
-      <button class="tbtn" id="btnGrid" title="Quadrillage">Grille</button>
-      <button class="tbtn active" id="btnLabels" title="Noms des lieux">Noms</button>
-      <button class="tbtn active" id="btnGps" title="Afficher les coordonnées du détective">GPS</button>
-      <button class="tbtn" id="btnRuler" title="Règle : mesurer entre deux points (R)">📏 Règle</button>
-      <button class="tbtn" id="btnView2D" title="Plan vu de dessus">2D / 3D</button>
-      <button class="tbtn" id="btnPov" title="Suivre le détective de dos (V)">🎥 Derrière</button>
-      <button class="tbtn" id="btnCalc" title="Calculatrice (K)">🧮 Calcul</button>
-      <button class="tbtn" id="btnClasse" title="Mode classe : fiche en grand pour le vidéoprojecteur, bouton Révéler">🏫 Classe</button>
-      <button class="tbtn" id="btnDesign" title="Ambiance, tenue du détective, inclinaison">🎨 Design</button>
-    </div>
-    <div class="bar-group">
-      <button class="tbtn icon-only" id="btnHelp" title="Aide">?</button>
-      <button class="tbtn icon-only" id="btnAudio" title="Son"><span id="audioIcon">🔊</span></button>
+      <button class="tbtn" id="btnTools" aria-expanded="false" aria-controls="toolsPanel">🧰 Outils</button>
+      <button class="tbtn" id="btnMenu" aria-expanded="false" aria-controls="menuPanel">☰ Menu</button>
     </div>
   </header>
 
-  <nav class="city-switcher" id="cityBtns" aria-label="Choisir la ville"></nav>
+  <div class="pop-panel tools-panel" id="toolsPanel" role="menu" aria-label="Outils">
+    <button class="tool-row" id="btnRuler" role="menuitem"><span class="tool-key">R</span><span><b>Règle</b><small>Mesurer entre deux points du plan</small></span></button>
+    <button class="tool-row" id="btnCalc" role="menuitem"><span class="tool-key">K</span><span><b>Calculatrice</b><small>+ − × ÷, carré, racine carrée</small></span></button>
+    <button class="tool-row" id="btnDraft" role="menuitem"><span class="tool-key">C</span><span><b>Brouillon</b><small>Dessiner sur le plan, gommer, couleurs</small></span></button>
+  </div>
+
+  <div class="pop-panel menu-panel" id="menuPanel" role="menu" aria-label="Menu">
+    <div class="menu-sec">Jouer</div>
+    <button class="menu-row" id="btnHome" role="menuitem">🏠 Changer de mode</button>
+    <button class="menu-row" id="btnDesign" role="menuitem">🎨 Ambiance, tenue, garde-robe</button>
+    <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
+    <div class="menu-sec">Affichage</div>
+    <button class="menu-row tog" id="btnAxes" role="menuitemcheckbox">Axes gradués<i></i></button>
+    <button class="menu-row tog" id="btnGrid" role="menuitemcheckbox">Quadrillage<i></i></button>
+    <button class="menu-row tog" id="btnLabels" role="menuitemcheckbox">Noms des lieux<i></i></button>
+    <button class="menu-row tog" id="btnGps" role="menuitemcheckbox">Coordonnées du détective<i></i></button>
+    <button class="menu-row tog" id="btnAudio" role="menuitemcheckbox">Son<i></i></button>
+    <div class="menu-sec">Pour l'enseignant</div>
+    <button class="menu-row tog" id="btnClasse" role="menuitemcheckbox">🏫 Mode classe (vidéoprojecteur)<i></i></button>
+    <button class="menu-row" id="btnExport" role="menuitem">📤 Résultats des élèves</button>
+  </div>
 
   <aside class="case-card" id="caseCard">
     <div class="case-head">
@@ -44,14 +52,7 @@
       <div style="display:flex;align-items:center;gap:6px"><span class="case-timer" id="caseTimer"></span><button class="pbtn" id="btnFoldCase" title="Réduire / Ouvrir" style="padding:3px 9px">−</button></div>
     </div>
     <div class="case-body">
-      <div class="seg-group mode-tabs" id="modeTabs">
-        <button class="seg-btn" data-mode="tuto" title="Apprendre à jouer, pas à pas">🎓 Tuto</button>
-        <button class="seg-btn" data-mode="story" title="Les six chapitres du Compas d'Or">📁 Enquête</button>
-        <button class="seg-btn" data-mode="express" title="Mini-enquêtes d'une à deux minutes, générées au hasard">⚡ Express</button>
-        <button class="seg-btn" data-mode="daily" title="Cinq affaires, les mêmes pour toute la classe aujourd'hui">📅 Défi</button>
-      </div>
-      <div class="case-chapter"><span id="caseChapter"></span><span class="dots" id="caseDots"></span>
-        <span class="seg-group lvl-seg" id="expLvls"><button class="seg-btn" data-tier="auto" title="Le niveau s'adapte à tes réussites">Auto</button><button class="seg-btn" data-tier="1">6e</button><button class="seg-btn" data-tier="2">5e</button><button class="seg-btn" data-tier="3">4e</button></span></div>
+      <div class="case-chapter"><span id="caseChapter"></span><span class="dots" id="caseDots"></span></div>
       <p class="case-clue" id="caseClue"></p>
       <div class="case-hint" id="caseHint"></div>
       <div class="exp-actions" id="expActions">
@@ -69,25 +70,20 @@
   <div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>
 
   <div class="bottom-left">
-    <button class="minimap" id="miniMap" title="Brouillon : agrandir le plan pour dessiner (C)" aria-label="Ouvrir le brouillon"><canvas id="miniCv" width="320" height="320"></canvas><span>✏️ Brouillon</span></button>
+    <button class="minimap" id="miniMap" title="Brouillon : agrandir le plan pour dessiner (C)" aria-label="Ouvrir le brouillon"><canvas id="miniCv" width="320" height="320"></canvas><span>Plan · brouillon</span></button>
     <div class="ruler-banner" id="rulerBanner"><span id="rulerText">Règle : clique un premier point</span><button class="pbtn" id="btnClearRuler" style="padding:2px 7px">Effacer</button></div>
     <div class="coord-pill" id="coordPill"><span id="coordText">📍 —</span><span id="snapBadge" style="color:var(--blue);font-weight:700"></span></div>
   </div>
 
-  <div class="act-wrap"><div style="display:flex;gap:6px;align-items:center"><button class="act-btn" id="btnAct"><span id="actLbl">🔍 Inspecter ici</span><span class="act-key hide-sm">E</span></button><button class="act-btn sec" id="btnInspect" title="Inspecter le sol ici (F)">🔍<span class="act-key hide-sm">F</span></button></div></div>
-
-  <div class="bottom-right">
-    <div class="cam-pill">
-      <button class="tbtn icon-only" id="btnRotL" title="Pivoter">⟲</button><button class="tbtn icon-only" id="btnRotR" title="Pivoter">⟳</button>
-      <button class="tbtn icon-only" id="btnTiltUp" title="Redresser le plan (vue plus du dessus) — Page ↑">⤒</button><button class="tbtn icon-only" id="btnTiltDown" title="Incliner le plan — Page ↓">⤓</button>
-      <button class="tbtn icon-only" id="btnZoomOut" title="Zoom −">−</button><button class="tbtn icon-only" id="btnMap" title="Vue d'ensemble / suivre le détective (M)">⌖</button><button class="tbtn icon-only" id="btnZoomIn" title="Zoom +">+</button>
+  <div class="view-wrap">
+    <div class="view-seg" id="viewSeg" role="group" aria-label="Point de vue">
+      <button class="view-btn" id="btnVille" aria-pressed="true">Ville</button>
+      <button class="view-btn" id="btnPas" aria-pressed="false" title="La vue dans le dos du détective : elle se gagne avec les affaires à 3 étoiles (V)"><span id="pasLbl">🔒 Dans ses pas</span></button>
     </div>
-    <div class="compass-box" id="compassBox" title="Nord en haut">
-      <svg width="50" height="50" viewBox="-27 -27 54 54"><circle r="24" fill="none" stroke="rgba(15,23,42,0.14)" stroke-width="1.5"/>
-        <g id="compassNeedle"><polygon points="0,-19 5,0 -5,0" fill="#d13448"/><polygon points="0,19 5,0 -5,0" fill="#94a3b8"/><text y="-10" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff">N</text></g>
-        <circle r="3" fill="#0f172a"/></svg>
-    </div>
+    <button class="view-recenter" id="btnRecenter" title="Revenir derrière le détective, vue normale">⌖ Recentrer</button>
   </div>
+
+  <div class="act-wrap"><button class="act-btn" id="btnAct"><span class="act-key">Espace</span><span id="actLbl">🔍 Inspecter ici</span></button></div>
 
   <aside class="side-panel" id="designPanel">
     <div class="panel-head"><span>🎨 Design</span><button class="pbtn" id="btnCloseDesign" style="padding:3px 9px">✕</button></div>
@@ -142,27 +138,47 @@
     </div>
   </div>
 
+  <div class="modal-backdrop home-backdrop" id="homeModal">
+    <div class="home-box" role="dialog" aria-labelledby="homeTitle">
+      <header class="home-head">
+        <div><div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div><h1 id="homeTitle">Comment veux-tu jouer ?</h1></div>
+        <span class="home-grade" id="homeGrade"></span>
+      </header>
+      <p class="home-intro" id="homeIntro"></p>
+      <div class="mode-cards">
+        <div class="mode-card" data-mode="tuto"><span class="mode-tag green">Pour commencer</span><b>Apprendre</b><p>Un parcours guidé : se repérer avec l'abscisse et l'ordonnée, utiliser le plan, parler aux passants.</p><span class="mode-meta">5 minutes</span><button class="pbtn" id="btnTuto">Commencer</button></div>
+        <div class="mode-card main" data-mode="story"><span class="mode-tag teal">L'aventure</span><b>La grande enquête</b><p>Suis la piste du Compas d'Or de ville en ville : témoins, énigmes, livraisons.</p><span class="mode-meta" id="storyMeta"></span><button class="pbtn green" id="btnStart">Continuer</button></div>
+        <div class="mode-card" data-mode="express"><span class="mode-tag orange">Vite fait</span><b>Affaire express</b><p>Une affaire courte et chronométrée, à ton niveau. 3 étoiles à gagner.</p>
+          <span class="seg-group lvl-seg" id="expLvls" aria-label="Niveau"><button class="seg-btn" data-tier="auto" title="Le niveau s'adapte à tes réussites">Auto</button><button class="seg-btn" data-tier="1">6e</button><button class="seg-btn" data-tier="2">5e</button><button class="seg-btn" data-tier="3">4e</button></span>
+          <button class="pbtn" id="btnExpress">Jouer</button></div>
+        <div class="mode-card" data-mode="daily"><span class="mode-tag violet">Aujourd'hui</span><b>Défi du jour</b><p>Les mêmes affaires pour toute la classe. Qui fera le meilleur temps ?</p><span class="mode-meta" id="dailyMeta"></span><button class="pbtn" id="btnDaily">Jouer</button></div>
+      </div>
+      <section class="home-cities" id="homeCities" aria-label="Les villes">
+        <div class="home-cities-head"><b>La grande enquête, ville après ville</b><span>La ville suivante s'ouvre quand on a fini la précédente.</span></div>
+        <div class="city-row" id="cityRow"></div>
+      </section>
+      <div class="home-foot"><button class="pbtn" id="btnCloseHome">Retour au jeu</button></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="helpModal">
     <div class="modal-box">
-      <div class="panel-head"><span id="helpTitle">Détective, à toi de jouer !</span><button class="pbtn" id="btnCloseHelp">✕</button></div>
+      <div class="panel-head"><span>Aide et touches</span><button class="pbtn" id="btnCloseHelp">✕</button></div>
       <div class="modal-body">
-        <p id="helpIntro"></p>
         <div class="keys">
           <span><span class="kbd">Z Q S D</span> <span class="kbd">↑ ← ↓ →</span></span><span>Se déplacer (<span class="kbd">Maj</span> pour courir)</span>
           <span><span class="kbd">Clic</span> / toucher le sol</span><span>Le détective s'y rend tout seul</span>
-          <span><span class="kbd">E</span> ou <span class="kbd">Espace</span></span><span>Inspecter l'endroit / parler à un témoin</span>
-          <span><span class="kbd">Glisser</span></span><span>Déplacer la carte • clic droit (ou deux doigts) : pivoter</span>
+          <span><span class="kbd">Espace</span> ou <span class="kbd">E</span></span><span>Le gros bouton d'action : inspecter, parler, prendre, donner</span>
+          <span><span class="kbd">F</span></span><span>Inspecter le sol même si quelqu'un est à côté</span>
+          <span><span class="kbd">Glisser</span></span><span>Tourner et incliner la ville (clic droit ou Maj : déplacer le plan)</span>
           <span><span class="kbd">Molette</span> / pincer</span><span>Zoomer</span>
-          <span><span class="kbd">Page ↑</span> <span class="kbd">Page ↓</span> / <span class="kbd">⤒ ⤓</span></span><span>Redresser ou incliner le plan (deux doigts vers le haut ou le bas sur tablette)</span>
-          <span><span class="kbd">V</span> / <span class="kbd">🎥</span></span><span>Suivre le détective de dos : ↑ ↓ avancer et reculer, ← → tourner, glisser pour regarder autour</span>
-          <span><span class="kbd">M</span> <span class="kbd">R</span> <span class="kbd">H</span></span><span>Vue d'ensemble • Règle • Indice</span>
+          <span><span class="kbd">V</span></span><span>Vue « Dans ses pas » : elle se gagne, 2 minutes par affaire à 3 étoiles</span>
+          <span><span class="kbd">M</span></span><span>Vue d'ensemble de la ville</span>
+          <span><span class="kbd">R</span> <span class="kbd">K</span> <span class="kbd">C</span></span><span>Outils : règle, calculatrice, brouillon</span>
+          <span><span class="kbd">H</span></span><span>Indice</span>
           <span><span class="kbd">N</span></span><span>Affaire express suivante</span>
-          <span><span class="kbd">K</span></span><span>Calculatrice</span>
-          <span><span class="kbd">C</span></span><span>Brouillon : la mini-carte en grand, pour dessiner (ça ne coûte aucune étoile)</span>
         </div>
-        <p style="font-size:12px;color:var(--muted)"><b>Quatre façons de jouer</b>, en haut de la fiche : 🎓 le tutoriel pas à pas, 📁 la grande enquête du Compas d'Or, ⚡ les affaires express (une énigme, une à deux minutes, chrono et étoiles, un suspect à attraper à chaque fois) et 📅 le défi du jour (cinq affaires, les mêmes pour toute la classe : comparez vos temps !).</p>
-        <p style="font-size:12px;color:var(--muted)">Lis l'indice, trouve le bon point sur le plan, vas-y avec ton détective puis inspecte. Moins tu te trompes, plus tu gagnes d'étoiles. Approche-toi des objets pour les regarder, et des passants marqués d'un « ? » : chacun te pose une seule question, qui rapporte une pièce 🪙 si tu réponds juste.</p>
-        <div style="display:flex;justify-content:flex-end;gap:6px"><button class="pbtn" id="btnTuto" style="padding:9px 16px;font-size:13px">🎓 Faire le tutoriel</button><button class="pbtn green" id="btnStart" style="padding:9px 16px;font-size:13px">Commencer l'enquête →</button></div>
+        <p style="font-size:12px;color:var(--muted)">Lis l'objectif en haut à gauche, trouve le bon point sur le plan, vas-y avec ton détective puis appuie sur le bouton d'action. Moins tu te trompes, plus tu gagnes d'étoiles. Les passants marqués d'un « ? » te posent chacun une question, qui rapporte une pièce 🪙 si tu réponds juste.</p>
       </div>
     </div>
   </div>

@@ -2,7 +2,6 @@
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from './cities/index.js';
 import { $ } from './core/dom.js';
 import { clamp, fmtFr } from './core/util.js';
-import { SFX } from './game/audio.js';
 import { OUTFITS } from './game/characters.js';
 import { CFG, viewLocked } from './game/config.js';
 import { toMath, toWorld } from './game/coords.js';
@@ -14,7 +13,8 @@ import { curStep, doAction, findInteract, walkTo } from './game/investigation.js
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
 import { POV, povCamera, povInput, updatePov } from './game/pov.js';
-import { isDone, prog, SAVE, saveGame } from './game/save.js';
+import { earnPov, povReserve } from './game/reward.js';
+import { prog, SAVE } from './game/save.js';
 import { recordSkill } from './game/skills.js';
 import { S, TELE } from './game/state.js';
 import { THEMES } from './game/themes.js';
@@ -26,9 +26,10 @@ import { drawOverlay, resizeOverlay } from './render/overlay.js';
 import { evaluate } from './ui/calc.js';
 import { updateDebug } from './ui/debug.js';
 import { applyDesign, buildDesignPanel, dressPlayer } from './ui/design.js';
-import { openDlg } from './ui/dialog.js';
+import { closeDlg } from './ui/dialog.js';
 import { clearDraft, closeDraft, DRAFT, openDraft, questionFigure, updateMiniMap } from './ui/draft.js';
-import { bindEvents, curCam, enforceView, inputRaw, inputVec, onTap, set2D, setPov } from './ui/input.js';
+import { cityUnlocked, openHome, playMode, storyCity, syncPas } from './ui/hud.js';
+import { bindEvents, cameraMoved, curCam, enforceView, inputRaw, inputVec, onTap, recenter, set2D, setPov, tickPas, togglePas } from './ui/input.js';
 import { colDist } from './world/kit.js';
 
 let lastT = performance.now(), fpsT = lastT, fpsN = 0;
@@ -38,7 +39,7 @@ export function step(dt) {
   const raw = inputRaw();
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
   if (POV.on) updatePov(dt);
-  tickExpress(dt); tickTuto(dt); enforceView();
+  tickExpress(dt); tickTuto(dt); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.mode === 'tuto' ? null : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow) { S.tCx = P.x; S.tCy = P.y; }
@@ -56,9 +57,10 @@ export function render(dt) {
   drawOverlay(cam, vis, dt);
   updateMiniMap(performance.now()); updateDebug();
   TELE.inst = inst.length;
-  $('compassNeedle').setAttribute('transform', `rotate(${(-S.yaw * 180 / Math.PI).toFixed(1)})`);
+  if (POV.on || TELE.pasT !== Math.ceil(povReserve().sec)) { TELE.pasT = Math.ceil(povReserve().sec); syncPas(); }
+  $('btnRecenter').classList.toggle('show', cameraMoved());
   const P = W.player, it = S.dlg ? null : findInteract(), lbl = S.dlg ? '➜ Continuer' : (it.label || '🔍 Inspecter ici');
-  if ($('actLbl').textContent !== lbl) { $('actLbl').textContent = lbl; $('btnAct').classList.toggle('talk', !!it && (it.kind === 'npc' || it.kind === 'walker' || it.kind === 'look')); $('btnInspect').classList.toggle('show', !!it && it.kind !== 'inspect' && it.kind !== 'solve'); }
+  if ($('actLbl').textContent !== lbl) { $('actLbl').textContent = lbl; $('btnAct').classList.toggle('talk', !!it && (it.kind === 'npc' || it.kind === 'walker' || it.kind === 'look')); }
   const tg = Math.round(S.pitch * 180 / Math.PI), yd = Math.round(((S.yaw * 180 / Math.PI) % 360 + 360) % 360);
   if (TELE.tilt !== tg) { TELE.tilt = tg; $('sldTilt').value = tg; $('valTilt').textContent = tg + '°'; }
   if (TELE.yawd !== yd) { TELE.yawd = yd; $('sldYaw').value = yd; $('valYaw').textContent = yd + '°'; }
@@ -90,23 +92,10 @@ export function boot() {
   if (CFG.vue === '2d') set2D(true); else if (CFG.vue === 'derriere') setPov(true);
   if (CFG.niveau) setTier(CFG.niveau);
   if (CFG.classe) $('btnClasse').click();
-  const fresh = !Object.values(SAVE.cities).some(c => c.step > 0 || c.intro);
-  $('helpIntro').textContent = `Le Compas d'Or a été volé au Musée des Sciences et démonté en ${NB_TXT} morceaux, cachés dans ${NB_TXT} villes. Incarne le détective : chaque indice est un petit problème de géométrie.`;
-  $('btnStart').textContent = fresh ? "Commencer l'enquête →" : "Reprendre l'enquête →";
-  $('helpModal').classList.add('show');
-  const start = mode => {
-    SFX.ensure(); $('helpModal').classList.remove('show');
-    if (S.started) return;
-    S.started = true;
-    if (mode && mode !== 'story') { setMode(mode); return; }
-    const p = prog(W.id), q = QUESTS[W.id]; if (!p.intro && !isDone(W.id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
-  };
-  $('btnStart').addEventListener('click', () => start(CFG.mode));
-  $('btnTuto').addEventListener('click', () => start('tuto'));
-  if (CFG.lock.has('mode')) $('btnTuto').style.display = 'none';
-  if (!CFG.intro) { $('helpModal').classList.remove('show'); start(CFG.mode); }
+  $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en ${NB_TXT} morceaux, cachés dans ${NB_TXT} villes. Incarne le détective : chaque indice est un petit problème de géométrie.`;
+  if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

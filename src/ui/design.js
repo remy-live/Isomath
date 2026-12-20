@@ -11,7 +11,7 @@ import { W } from '../game/world.js';
 import { GLR } from '../render/gl.js';
 import { buildShadows } from '../render/shadows.js';
 import { WEATHERS } from '../render/weather.js';
-import { renderCityBtns } from './hud.js';
+import { renderProgress } from './hud.js';
 import { toast } from './toast.js';
 
 export function applyDesign() {
@@ -47,7 +47,7 @@ export function renderWardrobe() {
       b.className = 'ward-item ' + st; b.textContent = it.label;
       tag.textContent = st === 'worn' ? 'porté' : st === 'owned' ? 'à toi' : st === 'locked' ? '🔒 ' + GRADES[it.grade].label : it.price + ' 🪙';
       b.appendChild(tag);
-      b.addEventListener('click', () => { const msg = useItem(it.id); toast(msg, st === 'locked' || st === 'expensive' ? 'warn' : 'ok'); SFX.click(); dressPlayer(); renderWardrobe(); renderCityBtns(); });
+      b.addEventListener('click', () => { const msg = useItem(it.id); toast(msg, st === 'locked' || st === 'expensive' ? 'warn' : 'ok'); SFX.click(); dressPlayer(); renderWardrobe(); renderProgress(); });
       grid.appendChild(b);
     }
   }

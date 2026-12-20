@@ -3,14 +3,18 @@
 Jeu d'enquête mathématique en 3D isométrique pour le collège, prévu pour **AtoutMath**.
 On incarne un détective qui parcourt six petites villes pour retrouver les morceaux du Compas d'Or. Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
 
-Quatre façons de jouer, choisies en haut de la fiche d'enquête :
+Au lancement, l'accueil « **Comment veux-tu jouer ?** » propose quatre façons de jouer (on y revient par Menu, puis « Changer de mode ») :
 - **🎓 Tuto** : neuf petites missions qui apprennent à se déplacer, lire abscisse et ordonnée, aller à un point puis à un lieu, parler à un passant, mesurer, changer de vue, ouvrir le carnet. Chaque étape se valide toute seule.
-- **📁 Grande enquête** : six chapitres écrits à la main, un par ville.
-- **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit.
+- **📁 Grande enquête** : sept chapitres écrits à la main, un par ville. Les villes s'ouvrent une à une : la suivante quand on a fini la précédente (frise des villes sur l'accueil).
+- **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit sur l'accueil.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
 
 **✖ Pythagoria**, la septième ville, est bâtie sur une table de multiplication géante (table de Pythagore). Les facteurs sont peints en grand sur les bords (de 1 à 12, en rouge pour l'abscisse, en bleu pour l'ordonnée) et chaque case vaut leur produit. Sur la place : une fontaine, des arbres, des bancs, une statue, et des étals qui affichent leur prix, qui est la valeur de leur case. Sous les pieds du détective s'affiche seulement le calcul de la case (« 6 × 7 »), jamais le résultat : c'est à l'élève de calculer. Inspecter une mauvaise case dit ce qu'elle vaut et coûte une étoile. L'enseignant peut afficher toutes les valeurs avec le réglage `valeurs=1`.
 Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui manque, produit et somme des facteurs, la diagonale des carrés, « l'ordonnée est le double de l'abscisse », toutes les cases qui valent 36, **le chat qui miaule** la valeur de sa case (toutes les cachettes, on l'entend quand on s'approche), **l'étal** (une case qui vaut le prix de l'étal, dans une colonne donnée), **les chats difficiles** (le chat du 4 ne s'assoit que sur un multiple de 4… il faut poser tous les chats sur des cases de même valeur, la plus petite possible : le plus petit multiple commun, sans le nommer) et **sur la même ligne** (le chat du 24 et le chat du 36 veulent dormir sur la même ligne, la plus haute : le plus grand diviseur commun). Les chats suivent le détective et se posent avec la touche Espace ; un chat refuse une case qui n'est pas dans sa table, et le jeu explique pourquoi. Trois compétences : tables, facteur qui manque, multiples et diviseurs communs.
+
+**L'écran de jeu** reste simple : l'objectif en haut à gauche, la mini-carte en bas à gauche, un seul gros bouton d'action en bas à droite (son texte change : inspecter, parler, prendre, donner), et en haut ses étoiles et son grade, le **Carnet**, les **🧰 Outils** (règle, calculatrice, brouillon) et le **☰ Menu** (changer de mode, ambiance et garde-robe, aide, affichages, mode classe, résultats). On glisse pour faire tourner la ville, molette ou deux doigts pour zoomer ; « Recentrer » apparaît quand la caméra a bougé.
+
+**👁 Vue « Dans ses pas »** (la caméra dans le dos du détective) : c'est une récompense. Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express ou du défi) rapporte 2 minutes de cette vue, jusqu'à 10 minutes en réserve. La réserve se vide quand on l'utilise (pas pendant les dialogues) ; le bouton en bas au centre affiche le temps qui reste. Elle est gratuite dans le tutoriel et quand l'enseignant l'impose (`vue=derriere`). Le plan 2D, c'est la mini-carte ; la vue 2D plein écran reste possible par l'adresse (`vue=2d`) ou la barre de debug.
 
 Pour apprendre et rester motivé :
 - **Mini-carte et brouillon** : le plan vu de dessus dans un coin (quadrillage, axes, bâtiments, détective, repères de l'énigme). Un clic (ou la touche C) l'agrandit en brouillon : stylo, trait droit, couleurs, épaisseur, gomme. Le dessin reste visible sur la miniature et s'efface à chaque nouvel objectif. Il ne coûte aucune étoile.
@@ -19,10 +23,10 @@ Pour apprendre et rester motivé :
 - **Livraisons** : retrouver le bon animal parmi plusieurs qui se ressemblent (le bon est désigné par un calcul : milieu, symétrique, case de la table…) et l'apporter à son propriétaire, avec la touche Espace. Une étape de livraison dans chaque grande enquête, et des livraisons générées dans les affaires express. Un mauvais animal est refusé avec une explication, et coûte une étoile.
 - **Erreurs expliquées** : quand on inspecte au mauvais endroit, le jeu dit ce qui cloche (abscisse et ordonnée inversées, bonne abscisse mais mauvaise ordonnée, déplacement à l'envers, centre de symétrie au lieu du symétrique…).
 - **Compétences et grades** : chaque affaire express travaille une compétence (repérage, milieu, symétries, médiatrice, relatifs, Pythagore, translation…). Elle est maîtrisée après 3 réussites à au moins 2 ★. Le grade (Stagiaire → Grand détective) monte avec les compétences maîtrisées ; le carnet affiche la carte des compétences.
-- **Météo** (🎨 Design) : beau temps, pluie, neige, brouillard, orage avec éclairs, vent qui emporte des feuilles.
-- **Garde-robe** (🎨 Design) : chapeaux, manteaux, accessoires et un compagnon qui suit le détective, achetés avec les pièces 🪙 (une par question de passant réussie, une par étoile en affaire express). Certains objets sont réservés à un grade.
+- **Météo** (Menu, « Ambiance ») : beau temps, pluie, neige, brouillard, orage avec éclairs, vent qui emporte des feuilles.
+- **Garde-robe** (Menu, « Ambiance, tenue, garde-robe ») : chapeaux, manteaux, accessoires et un compagnon qui suit le détective, achetés avec les pièces 🪙 (une par question de passant réussie, une par étoile en affaire express). Certains objets sont réservés à un grade.
 
-Pour la classe : **🏫 Classe** agrandit la fiche pour le vidéoprojecteur et ajoute « Révéler » (le détective va à la solution, le tracé s'affiche). Dans le carnet, l'élève saisit son prénom et peut **copier ou télécharger ses résultats** (fichier CSV pour un tableur). Dans 🎨 Design, l'affichage **Léger** soulage les ordinateurs lents.
+Pour la classe : **🏫 Mode classe** (dans le Menu) agrandit la fiche pour le vidéoprojecteur et ajoute « Révéler » (le détective va à la solution, le tracé s'affiche). Dans le carnet, l'élève saisit son prénom et peut **copier ou télécharger ses résultats** (fichier CSV pour un tableur). Dans l'ambiance, l'affichage **Léger** soulage les ordinateurs lents.
 
 Auteur : Rémy DEVODDERE
 
@@ -55,14 +59,14 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 
 | clé | valeurs |
 |---|---|
-| `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective) |
+| `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
 | `ville` | `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
-| `intro` | `0` : pas d'écran d'accueil |
+| `intro` | `0` : pas d'écran d'accueil « Comment veux-tu jouer ? » |
 | `meteo` | `beau`, `pluie`, `neige`, `brouillard`, `orage`, `vent` |
 | `valeurs` | `1` : valeurs des cases de Pythagoria affichées (sinon, seulement le calcul sous le détective) |
 | `calculatrice` | `0` : pas de calculatrice |
@@ -72,7 +76,7 @@ Tout est lu dans `src/game/config.js`.
 
 ## Débogage
 
-- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Vues (iso, 2D, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces.
+- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Vues (iso, 2D, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces, +2 minutes de vue « Dans ses pas ».
 - **Scénario** : `SCENARIO.md` donne toutes les étapes de toutes les villes avec leurs réponses, la liste des modèles d'affaires express et les compétences. Il est généré depuis le code par `npm run scenario` (et à chaque `npm test`). Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
 
 ## Organisation du code
@@ -103,6 +107,7 @@ src/
     themes.js         ★ ambiances (jour, nuit, hiver…)
     world.js          simulation : détective, passants, véhicules, bateaux
     pov.js            vue derrière le détective (caméra en perspective qui le suit)
+    reward.js         la vue « Dans ses pas » comme récompense : réserve de minutes gagnées avec 3 étoiles
     nav.js            grille de passage et chemins (A*)
     loader.js         chargement d'une ville
     save.js state.js audio.js coords.js
@@ -113,7 +118,7 @@ src/
     paths.js transpose.js
   geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
   render/             WebGL (gl.js), ombres, personnages et véhicules, calque 2D
-  ui/                 fiche, carnet, dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js), barre de debug (debug.js)
+  ui/                 fiche, accueil, menus Outils et Menu, carnet, dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js), barre de debug (debug.js)
 tools/                serveur de dev, construction, générateur d'imports
 tests/                tests automatiques (Playwright)
 ```
@@ -157,7 +162,7 @@ Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surt
 - **Ambiances** : couleurs, neige, automne, nuit (fenêtres et phares allumés) et sépia sont calculées dans le shader à partir de la nature de chaque face (chaussée, trottoir, vitre…).
 - **Navigation** (`game/nav.js`) : une grille de 144 × 144 cases marque les zones praticables ; traverser une chaussée hors passage piéton coûte cher, donc les passants et le détective en clic-pour-aller empruntent les passages.
 - **Circulation** (`game/world.js`) : conduite à droite, arrêt devant les piétons, priorité au plus proche aux croisements. Les personnes ne se traversent pas et sont repoussées hors des véhicules.
-- **Vue derrière le détective** (`game/pov.js`, touche V ou bouton 🎥 Derrière) : caméra en perspective placée dans le dos du détective ; ↑ ↓ avancent et reculent, ← → tournent, glisser oriente la vue, la molette règle la distance. Devant un bâtiment, la caméra se rapproche puis monte au-dessus du détective, sans jamais entrer dans le mur (vérifié par `tests/scenarios/pov.js`).
+- **Vue derrière le détective** (`game/pov.js`, touche V ou bouton « Dans ses pas », réserve dans `game/reward.js`) : caméra en perspective placée dans le dos du détective ; ↑ ↓ avancent et reculent, ← → tournent, glisser oriente la vue, la molette règle la distance. Devant un bâtiment, la caméra se rapproche puis monte au-dessus du détective, sans jamais entrer dans le mur (vérifié par `tests/scenarios/pov.js`).
 - **Affaires express** (`game/express.js`) : l'objectif de temps dépend du trajet réel jusqu'à la cachette ; 3 ★ sans erreur ni indice dans le temps, 2 ★ avec une seule erreur ou jusqu'au double du temps. En niveau automatique, trois affaires à 3 ★ font monter d'un niveau, deux à 1 ★ font redescendre.
 - **Sauvegarde** : `localStorage` (progression, étoiles, pièces, questions déjà posées, design choisi, affaires express, suspects, défis du jour, journal des résultats).
 

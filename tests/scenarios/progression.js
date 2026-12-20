@@ -42,5 +42,28 @@
     if (G.EXPRESS.running) issues.push('chats : la bonne solution ne résout pas l\'affaire');
   } else issues.push('chats : affaire introuvable');
   G.setMode('story');
+  /* vue « Dans ses pas » : fermée sans réserve, gagnée avec 3 étoiles, qui se vide en l'utilisant */
+  G.closeDlgForTest(); const rv = G.povReserve(); rv.sec = 0; rv.seen = false; G.setPov(false);
+  G.togglePas(true); if (G.POV.on) issues.push('dans ses pas : ouverte sans réserve');
+  if (G.earnPov(2)) issues.push('dans ses pas : gagnée avec 2 étoiles');
+  const won = G.earnPov(3); if (!won || !won.first || rv.sec !== 120) issues.push('dans ses pas : 3 étoiles ne rapportent pas 2 minutes');
+  if (G.earnPov(3).first) issues.push('dans ses pas : annonce de déblocage répétée');
+  rv.sec = 0.5; G.togglePas(true); if (!G.POV.on) issues.push('dans ses pas : refusée malgré la réserve');
+  for (let i = 0; i < 30; i++) G.step(1 / 30);
+  if (G.POV.on || rv.sec !== 0) issues.push('dans ses pas : la réserve ne se vide pas');
+  rv.sec = 9999; G.earnPov(3); if (rv.sec > 600) issues.push('dans ses pas : réserve non plafonnée');
+  /* villes ouvertes une à une, accueil */
+  const [c0, c1, c2] = G.CITY_ORDER;
+  for (const id of G.CITY_ORDER) Object.assign(G.prog(id), { step: 0, intro: true });
+  if (!G.cityUnlocked(c0) || G.cityUnlocked(c1)) issues.push('villes : ouverture initiale');
+  G.prog(c0).step = G.QUESTS[c0].steps.length;
+  if (!G.cityUnlocked(c1) || G.cityUnlocked(c2)) issues.push('villes : la suivante ne s\'ouvre pas');
+  G.openHome(); const chips = [...document.querySelectorAll('#cityRow .city-chip')];
+  if (chips.length !== G.CITY_ORDER.length || !chips[2].disabled || chips[1].disabled) issues.push('accueil : frise des villes');
+  chips[1].click();
+  if (G.W.id !== c1 || G.EXPRESS.mode !== 'story' || document.getElementById('homeModal').classList.contains('show')) issues.push('accueil : la frise ne lance pas la ville');
+  G.closeDlgForTest(); G.openHome(); document.querySelector('.mode-card[data-mode="express"] .pbtn').click();
+  if (G.EXPRESS.mode !== 'express' || !G.EXPRESS.running) issues.push('accueil : la carte « Affaire express » ne lance pas d\'affaire');
+  G.setMode('story');
   return [{ city: 'progression', issues }];
 })()

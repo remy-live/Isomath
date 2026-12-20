@@ -3,12 +3,13 @@
      • paramètres d'adresse : isomacro.html?vue=2d&verrou=vue,ville&ville=zero&mode=express&niveau=5e
      • objet global défini AVANT le script du jeu : window.ISOMACRO_CONFIG = { vue: '2d', verrou: ['vue'], … }
    Clés :
-     vue     '2d' (plan vu de dessus) | 'iso' (perspective isométrique) | 'derriere' (caméra dans le dos du détective)
+     vue     '2d' (plan vu de dessus) | 'iso' (perspective isométrique) | 'derriere' (caméra dans le dos du détective ;
+             sinon cette vue se gagne avec les affaires à 3 étoiles, voir game/reward.js)
      verrou  liste parmi 'vue', 'ville', 'mode', 'design', ou 'tout' : l'élève ne peut plus changer ces réglages
      mode    'enquete' | 'express' | 'defi' | 'tuto'          ville  identifiant de ville (grid, radial, coastal, medieval, zero, rives)
      niveau  '6e' | '5e' | '4e' | 'auto' (affaires express)    theme  identifiant d'ambiance (jour, pastel, encre, soir, nuit, hiver, automne, ancien)
      leger   1 : affichage léger                               classe 1 : mode classe (vidéoprojecteur)
-     intro   0 : pas d'écran d'accueil, on joue tout de suite
+     intro   0 : pas d'écran d'accueil (« Comment veux-tu jouer ? »), on joue tout de suite
      calculatrice 0 : pas de calculatrice pour l'élève
      debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
      meteo   'beau' | 'pluie' | 'neige' | 'brouillard' | 'orage' | 'vent'

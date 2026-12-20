@@ -28,17 +28,17 @@ export const TUTO_STEPS = [
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]]], done: c => Math.abs(toMath(W.player.x, W.player.y)[0] - c.T[0]) < 0.3 },
   { title: 'L\'ordonnée', text: c => `Parfait ! Maintenant, rejoins la ligne verte où l'ordonnée vaut ${fnc(c.T[1])}.`,
     guide: c => [['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]]], done: c => Math.abs(toMath(W.player.x, W.player.y)[1] - c.T[1]) < 0.3 },
-  { title: 'Un point', text: c => `Les deux à la fois : va au point (${fnc(c.T[0])} ; ${fnc(c.T[1])}), là où les deux lignes se croisent, puis appuie sur E (ou sur le bouton « Inspecter ») pour fouiller.`,
+  { title: 'Un point', text: c => `Les deux à la fois : va au point (${fnc(c.T[0])} ; ${fnc(c.T[1])}), là où les deux lignes se croisent, puis appuie sur Espace (ou sur le gros bouton d’action, en bas à droite) pour fouiller.`,
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]], ['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]], ['pt', c.T, '?']], at: c => c.T, done: () => TUTO.ev.inspected },
   { title: 'Un lieu', text: c => `Les étiquettes des lieux indiquent leurs coordonnées. Rends-toi à : ${c.poi.name}.`,
     guide: c => [['pt', c.poiM, c.poi.name]], done: c => Math.hypot(W.player.x - c.poi.x, W.player.y - c.poi.y) < 1.35 },
   { title: 'Un passant', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 🪙. Approche-toi de l\'un d\'eux et parle-lui avec E.',
     done: () => TUTO.ev.walker },
-  { title: 'La règle', text: () => 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou sur le bouton « Règle »), puis clique deux points du plan.',
+  { title: 'La règle', text: () => 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou ouvre « Outils » en haut, puis « Règle »), puis clique deux points du plan.',
     done: () => !!(S.rulerA && S.rulerB) },
-  { title: 'Le point de vue', skip: () => viewLocked(), text: () => 'Change de point de vue : pivote avec ⟲ ⟳, incline avec ⤒ ⤓, ou essaie le plan 2D et la vue 🎥 Derrière.',
-    done: c => Math.abs(S.tYaw - c.yaw) > 0.4 || Math.abs(S.tPitch - c.pitch) > 0.25 || S.is2D || POV.on },
-  { title: 'Le carnet', text: () => 'Ton carnet 📓 garde tes affaires résolues, tes étoiles et les suspects attrapés. Ouvre-le avec le bouton en haut à gauche.',
+  { title: 'Le point de vue', skip: () => viewLocked(), text: () => 'Glisse sur la ville pour la faire tourner (molette ou deux doigts : zoomer). Le bouton « Recentrer » remet tout en place.\nEn bas, la vue « Dans ses pas » suit le détective de dos. D\'habitude elle se gagne avec les affaires à 3 étoiles : ici, essaie-la gratuitement !',
+    done: c => Math.abs(S.tYaw - c.yaw) > 0.4 || Math.abs(S.tPitch - c.pitch) > 0.25 || POV.on },
+  { title: 'Le carnet', text: () => 'Ton carnet 📓 garde tes affaires résolues, tes étoiles et les suspects attrapés. Ouvre-le avec le bouton « Carnet » en haut.',
     done: () => TUTO.ev.book }
 ];
 

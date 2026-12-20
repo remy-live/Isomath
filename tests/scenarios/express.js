@@ -41,7 +41,7 @@
       else { G.EXPRESS.running && document.getElementById('btnAnswer').click(); [...document.querySelectorAll('#dlgOpts .dlg-opt')][c.quiz.ok].click(); click('#dlgFoot .pbtn.green'); }
       if (!G.EXPRESS.running && /Suspect attrapé/.test(document.getElementById('dlgWho').textContent)) solved++;
       else issues.push(`${c.id} : affaire non résolue`);
-      click('#dlgFoot .pbtn.green');
+      for (let g = 0; g < 4 && G.S.dlg && !G.EXPRESS.running; g++) click('#dlgFoot .pbtn.green');   /* le résultat peut avoir plusieurs pages (première récompense) */
       G.step(1 / 30);
     }
     out.push({ city: id, cases: n, models: seen.size, solved, issues: issues.slice(0, 5), nIssues: issues.length });

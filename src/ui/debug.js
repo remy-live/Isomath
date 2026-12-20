@@ -11,13 +11,14 @@ import { caseContext, EXPRESS, exSave, newCaseFrom, setMode } from '../game/expr
 import { curStep, solveStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { POV } from '../game/pov.js';
+import { earnPov } from '../game/reward.js';
 import { prog, resetSave, saveGame } from '../game/save.js';
 import { S, TELE } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
 import { WEATHERS } from '../render/weather.js';
 import { applyDesign } from './design.js';
-import { renderCityBtns, updateCard } from './hud.js';
+import { renderProgress, syncPas, updateCard } from './hud.js';
 import { PITCH_MAX, set2D, setPov } from './input.js';
 
 const DBG = { on: false, built: false };
@@ -64,11 +65,11 @@ function build() {
     row('Réponse', el('span', { id: 'dbgAnswer', className: 'dbg-answer' })),
     row('Enquête', btn('Aller à la réponse', () => { const a = answerPoint(); if (a) { const t = toWorld(a); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; } }),
       btn('Valider l\'étape', () => { if (EXPRESS.mode === 'story' && curStep()) solveStep(); }),
-      btn('◀ Étape', () => { const p = prog(W.id); p.step = Math.max(0, p.step - 1); saveGame(); updateCard(); renderCityBtns(); }),
-      btn('Étape ▶', () => { const p = prog(W.id), n = QUESTS[W.id].steps.length; p.step = Math.min(n, p.step + 1); saveGame(); updateCard(); renderCityBtns(); }),
+      btn('◀ Étape', () => { const p = prog(W.id); p.step = Math.max(0, p.step - 1); saveGame(); updateCard(); renderProgress(); }),
+      btn('Étape ▶', () => { const p = prog(W.id), n = QUESTS[W.id].steps.length; p.step = Math.min(n, p.step + 1); saveGame(); updateCard(); renderProgress(); }),
       btn('Tout effacer', () => { resetSave(); loadCity(W.id); setMode('story'); })),
     row('Express', ...expressPicker()),
-    row('Divers', btn('+50 🪙', () => { exSave().coins += 50; saveGame(); renderCityBtns(); }), el('span', { id: 'dbgMsg', className: 'dbg-msg' }))
+    row('Divers', btn('+50 🪙', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }), el('span', { id: 'dbgMsg', className: 'dbg-msg' }))
   );
   DBG.built = true;
 }

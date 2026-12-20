@@ -1,14 +1,15 @@
 /* Commandes : clavier, souris, tactile, manette virtuelle, caméra. */
 import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { angDiff, BASE_SCALE, clamp, GRID, TAU } from '../core/util.js';
+import { angDiff, BASE_SCALE, clamp, GRID } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
-import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setMode, setTier } from '../game/express.js';
+import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setTier } from '../game/express.js';
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
+import { POV_GAIN, povAvailable, tickPov } from '../game/reward.js';
 import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { TUTO, tutoSkip } from '../game/tuto.js';
@@ -17,9 +18,8 @@ import { GLR, makeCamera } from '../render/gl.js';
 import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
-import { closeDlg } from './dialog.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
-import { foldCardOnSmall, renderBook, syncToggles, updateCard } from './hud.js';
+import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
@@ -49,8 +49,35 @@ export const curCam = () => {
 export function setPov(on) {
   if (on === POV.on) return;
   if (on) { if (S.is2D) S.is2D = false; S.ruler = false; enterPov(); toast('Vue derrière le détective : ↑ ↓ pour avancer, ← → pour tourner'); }
-  else { leavePov(); S.follow = true; S.tPitch = CITY_DEFS[W.id].pitch; }
+  else { leavePov(); S.follow = true; S.tPitch = CITY_DEFS[W.id].pitch; saveGame(); }
   syncToggles();
+}
+
+/* Le bouton « Dans ses pas » (et la touche V) : la vue se gagne, voir game/reward.js */
+export function togglePas(on = !POV.on) {
+  if (viewLocked()) return;
+  if (on && !povAvailable()) { toast(`🔒 Résous une affaire avec 3 étoiles : chacune rapporte ${POV_GAIN / 60} minutes de vue « Dans ses pas ».`, 'warn'); SFX.click(); return; }
+  SFX.click(); setPov(on);
+}
+
+/* Fin de la réserve pendant qu'on utilise la vue */
+export function tickPas(dt) {
+  const paused = DRAFT.open || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
+}
+
+/* Revenir à la vue normale, derrière le détective */
+export function recenter() {
+  if (POV.on) setPov(false);
+  const d = CITY_DEFS[W.id];
+  S.follow = true; S.tYaw = S.yaw + angDiff(d.yaw, S.yaw); S.tPitch = d.pitch; S.tZoom = 3.0; S.is2D = false; syncToggles();
+}
+
+/* Le bouton « Recentrer » n'apparaît que si la caméra a été déplacée */
+export function cameraMoved() {
+  if (POV.on || viewLocked()) return false;
+  const d = CITY_DEFS[W.id];
+  return !S.follow || Math.abs(angDiff(S.tYaw, d.yaw)) > 0.05 || Math.abs(S.tPitch - d.pitch) > 0.05 || Math.abs(S.tZoom - 3.0) > 0.25;
 }
 
 export function snapPt(w) { const m = toMath(w.x, w.y), rx = Math.round(m[0]), ry = Math.round(m[1]); if (Math.hypot(m[0] - rx, m[1] - ry) < 0.3) { const q = toWorld([rx, ry]); return { x: q[0], y: q[1] }; } return { x: Math.round(w.x * 10) / 10, y: Math.round(w.y * 10) / 10 }; }
@@ -94,10 +121,6 @@ export function tilt(d) {
 }
 /* zoom : k > 1 rapproche */
 export function zoomBy(k) { if (POV.on) povZoom(1 / k); else S.tZoom = clamp(S.tZoom * k, 0.4, 4.5); }
-export function rotateBy(a) {
-  if (POV.on) { POV.tHead -= a; POV.manualT = 0; return; }
-  S.tYaw += a; S.is2D = false; if (S.tPitch > 1.5) S.tPitch = CITY_DEFS[W.id].pitch; syncToggles();
-}
 
 export function toggleMap() {
   if (POV.on) { setPov(false); S.follow = false; S.tZoom = Math.min(1.0, Math.min(GLR.size.W, GLR.size.H) / 760); S.tCx = 9; S.tCy = 9; return; }
@@ -107,24 +130,29 @@ export function toggleMap() {
 
 export function bindEvents() {
   const cv = $('gl');
+  bindPopups();
   $('btnAxes').addEventListener('click', () => { S.showAxes = !S.showAxes; syncToggles(); SFX.click(); });
   $('btnGrid').addEventListener('click', () => { S.showGrid = !S.showGrid; syncToggles(); SFX.click(); });
   $('btnLabels').addEventListener('click', () => { S.showLabels = !S.showLabels; syncToggles(); SFX.click(); });
   $('btnGps').addEventListener('click', () => { S.gps = !S.gps; syncToggles(); SFX.click(); });
-  $('btnRuler').addEventListener('click', () => { S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
+  $('btnRuler').addEventListener('click', () => { closePopups(); S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
   bindDraft();
   bindCalc(CFG.calculatrice);
   bindDebug();
   $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });
-  $('btnView2D').addEventListener('click', () => { SFX.click(); set2D(!S.is2D); });
-  $('btnPov').addEventListener('click', () => { SFX.click(); setPov(!POV.on); });
+  $('btnDraft').addEventListener('click', () => { closePopups(); openDraft(); });
+  $('btnVille').addEventListener('click', () => togglePas(false));
+  $('btnPas').addEventListener('click', () => togglePas(true));
+  $('btnRecenter').addEventListener('click', () => { SFX.click(); recenter(); });
   $('btnGrade').addEventListener('click', () => { $('btnBook').click(); });
-  $('btnDesign').addEventListener('click', () => { renderWardrobe(); const pn = $('designPanel'); pn.classList.toggle('show'); $('btnDesign').classList.toggle('active', pn.classList.contains('show')); SFX.click(); });
-  $('btnCloseDesign').addEventListener('click', () => { $('designPanel').classList.remove('show'); $('btnDesign').classList.remove('active'); });
+  $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
+  $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
+  $('btnExport').addEventListener('click', () => { closePopups(); $('btnBook').click(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });
+  document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', ev => { if (ev.target.closest('#expLvls')) return; SFX.click(); playMode(c.dataset.mode); }));
+  $('btnDesign').addEventListener('click', () => { closePopups(); renderWardrobe(); $('designPanel').classList.toggle('show'); SFX.click(); });
+  $('btnCloseDesign').addEventListener('click', () => { $('designPanel').classList.remove('show'); });
   $('sldTilt').addEventListener('input', e => { setPov(false); S.tPitch = clamp(Number(e.target.value) * Math.PI / 180, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); });
   $('sldYaw').addEventListener('input', e => { const v = Number(e.target.value) * Math.PI / 180; S.tYaw = S.yaw + angDiff(v, S.yaw); });
-  $('btnTiltUp').addEventListener('click', () => tilt(0.18));
-  $('btnTiltDown').addEventListener('click', () => tilt(-0.18));
   $('btnFoldCase').addEventListener('click', () => { const cc = $('caseCard'); cc.classList.toggle('collapsed'); $('btnFoldCase').textContent = cc.classList.contains('collapsed') ? '+' : '−'; });
   const hint = () => {
     if (EXPRESS.mode === 'tuto') return;
@@ -133,27 +161,19 @@ export function bindEvents() {
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
-  $('modeTabs').addEventListener('click', ev => { const b = ev.target.closest('[data-mode]'); if (!b) return; SFX.click(); closeDlg(true); setMode(b.dataset.mode); });
-  $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); });
+  $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); renderHome(); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
   $('btnReveal').addEventListener('click', () => { SFX.click(); expressReveal(); });
   $('btnNextCase').addEventListener('click', () => { SFX.click(); if (EXPRESS.mode === 'tuto') tutoSkip(); else newCase(); });
-  $('btnClasse').addEventListener('click', () => { SFX.click(); S.classe = !S.classe; document.body.classList.toggle('classe', S.classe); $('btnClasse').classList.toggle('active', S.classe); updateCard(); });
-  $('btnAudio').addEventListener('click', () => { S.muted = !S.muted; $('audioIcon').textContent = S.muted ? '🔇' : '🔊'; });
-  $('btnHelp').addEventListener('click', () => { $('helpIntro').textContent = "Incarne le détective et résous les enquêtes mathématiques de chaque ville."; $('btnStart').textContent = 'Reprendre'; $('helpModal').classList.add('show'); });
-  $('btnCloseHelp').addEventListener('click', () => $('btnStart').click());
+  $('btnClasse').addEventListener('click', () => { SFX.click(); S.classe = !S.classe; document.body.classList.toggle('classe', S.classe); syncToggles(); updateCard(); });
+  $('btnAudio').addEventListener('click', () => { S.muted = !S.muted; syncToggles(); });
+  $('btnHelp').addEventListener('click', () => { closePopups(); $('helpModal').classList.add('show'); });
+  $('btnCloseHelp').addEventListener('click', () => $('helpModal').classList.remove('show'));
   $('btnBook').addEventListener('click', () => { TUTO.ev.book = true; renderBook(); $('bookModal').classList.add('show'); SFX.click(); });
   $('btnCloseBook').addEventListener('click', () => $('bookModal').classList.remove('show'));
   $('btnAct').addEventListener('click', () => doAction());
-  $('btnInspect').addEventListener('click', () => doAction(true));
-  $('btnRotL').addEventListener('click', () => rotateBy(-Math.PI / 4));
-  $('btnRotR').addEventListener('click', () => rotateBy(Math.PI / 4));
-  $('btnZoomIn').addEventListener('click', () => zoomBy(1.25));
-  $('btnZoomOut').addEventListener('click', () => zoomBy(1 / 1.25));
-  $('btnMap').addEventListener('click', toggleMap);
-  $('compassBox').addEventListener('click', () => { if (POV.on) return; S.tYaw = Math.round(S.yaw / TAU) * TAU; toast('Nord en haut'); });
 
-  /* carte : glisser = déplacer, clic droit / Maj / deux doigts = pivoter, tap = marcher */
+  /* carte : glisser = tourner et incliner, clic droit / Maj = déplacer le plan, deux doigts = zoomer et tourner, tap = marcher */
   const ptrs = new Map(); let moved = false, btn = 0, pinch = null;
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => {
@@ -176,7 +196,7 @@ export function bindEvents() {
     if (!moved && Math.hypot(dx, dy) < 3) { p.x -= dx; p.y -= dy; return; }
     moved = true;
     if (POV.on) { povLook(dx, dy); return; }
-    if (btn === 2 || e.shiftKey) { S.tYaw -= dx * 0.008; S.tPitch = clamp(S.tPitch - dy * 0.006, PITCH_MIN, PITCH_MAX); S.is2D = false; }
+    if (btn !== 2 && !e.shiftKey && !(viewLocked() && CFG.vue === '2d')) { S.tYaw -= dx * 0.008; S.tPitch = clamp(S.tPitch - dy * 0.006, PITCH_MIN, PITCH_MAX); S.is2D = false; }
     else {
       const s = BASE_SCALE * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), sp = Math.max(0.3, Math.sin(S.pitch)), rx = -dx / s, uy = dy / (s * sp);
       S.follow = false; S.tCx = clamp(S.tCx + rx * cy + uy * sy, -1, GRID + 1); S.tCy = clamp(S.tCy - rx * sy + uy * cy, -1, GRID + 1); S.cx = S.tCx; S.cy = S.tCy;
@@ -201,19 +221,37 @@ export function bindEvents() {
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-    if ($('helpModal').classList.contains('show')) { if (e.code === 'Enter' || e.code === 'Space') $('btnStart').click(); return; }
+    if ($('homeModal').classList.contains('show')) return;
+    if ($('helpModal').classList.contains('show')) { if (['Enter', 'Space', 'Escape'].includes(e.code)) $('helpModal').classList.remove('show'); return; }
     if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { if (!e.repeat) doAction(); return; }
     if (e.code === 'KeyF') { if (!e.repeat && !S.dlg) doAction(true); return; }
     if (e.code === 'PageUp') { tilt(0.18); return; } if (e.code === 'PageDown') { tilt(-0.18); return; }
-    if (e.code === 'KeyV') { if (!e.repeat && !viewLocked()) setPov(!POV.on); return; }
+    if (e.code === 'KeyV') { if (!e.repeat) togglePas(); return; }
     if (e.code === 'KeyK' && CFG.calculatrice) { toggleCalc(); return; }
     if (e.code === 'KeyC') { if (!e.repeat) { if (DRAFT.open) closeDraft(); else openDraft(); } return; }
     if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
     else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
-    else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); }
+    else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); closePopups(); }
     keys.add(e.code);
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) S.follow = true;
   });
   window.addEventListener('keyup', e => keys.delete(e.code));
   window.addEventListener('blur', () => keys.clear());
+}
+
+/* Panneaux « Outils » et « Menu » : un seul ouvert à la fois, fermés par un clic ailleurs */
+const POPUPS = [['btnTools', 'toolsPanel'], ['btnMenu', 'menuPanel']];
+
+export function closePopups() { for (const [b, p] of POPUPS) { $(p).classList.remove('show'); $(b).classList.remove('active'); $(b).setAttribute('aria-expanded', 'false'); } }
+
+function bindPopups() {
+  for (const [b, p] of POPUPS) {
+    $(b).addEventListener('click', ev => {
+      ev.stopPropagation(); const open = !$(p).classList.contains('show'); closePopups(); SFX.click();
+      if (open) { $(p).classList.add('show'); $(b).classList.add('active'); $(b).setAttribute('aria-expanded', 'true'); }
+    });
+    $(p).addEventListener('click', ev => ev.stopPropagation());
+  }
+  document.addEventListener('click', closePopups);
+  $('gl').addEventListener('pointerdown', closePopups);
 }
