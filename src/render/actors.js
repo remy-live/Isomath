@@ -1,6 +1,6 @@
 /* Rendu des acteurs animés : personnages articulés, animaux, véhicules, bateaux. */
 import { M4 } from '../core/math3d.js';
-import { adjustHex, angDiff, clamp, TAU, tintOf, WATER_Z } from '../core/util.js';
+import { adjustHex, angDiff, clamp, lerp, TAU, tintOf, WATER_Z } from '../core/util.js';
 import { PERSON_K } from '../game/characters.js';
 import { HUNT } from '../game/hunt.js';
 import { SIDE } from '../game/sidequests.js';
@@ -108,13 +108,24 @@ function pushHair(I, Hj, L, time, seed) {
   else if (st === 'spiky') for (const [dx, dy] of [[0.02, 0.025], [-0.015, -0.02], [0.025, -0.03], [-0.02, 0.03]]) pushBox(I, Hj, 0.022, 0.022, 0.03, h, dx, dy, 0.108, true);
 }
 
-/* Visage : yeux qui clignent, lunettes, barbe ou moustache */
-function pushFace(I, Hj, L, time, seed) {
-  const blink = (time * 0.7 + seed * 0.37) % 4 < 0.12, eh = blink ? 0.003 : 0.018;
-  pushBox(I, Hj, 0.008, 0.016, eh, '#0f172a', 0.045, 0.021, 0.058, true); pushBox(I, Hj, 0.008, 0.016, eh, '#0f172a', 0.045, -0.021, 0.058, true);
-  if (L.glasses) { pushBox(I, Hj, 0.006, 0.072, 0.006, '#1e293b', 0.05, 0, 0.066, true); pushBox(I, Hj, 0.006, 0.026, 0.024, '#334155', 0.049, 0.021, 0.058, true); pushBox(I, Hj, 0.006, 0.026, 0.024, '#334155', 0.049, -0.021, 0.058, true); }
-  if (L.beard === 'mustache') pushBox(I, Hj, 0.008, 0.04, 0.01, L.hair, 0.047, 0, 0.033, true);
-  else if (L.beard) pushBox(I, Hj, 0.02, 0.08, 0.04, L.beard, 0.038, 0, 0.02, true);
+/* Visage : blanc de l'œil et pupille (elle suit le regard), paupières qui clignent, sourcils, nez, oreilles, bouche qui s'ouvre
+   quand le personnage parle, joues roses des enfants ; puis lunettes, barbe ou moustache. gaze : −1 (à droite) … 1 (à gauche). */
+function pushFace(I, Hj, L, time, seed, o) {
+  const blink = (time * 0.7 + seed * 0.37) % 4 < 0.12, dark = '#0f172a', shade = adjustHex(L.skin, 0.9);
+  for (const s of [1, -1]) {
+    if (blink) pushBox(I, Hj, 0.008, 0.02, 0.003, dark, 0.045, s * 0.021, 0.058, true);
+    else { pushBox(I, Hj, 0.006, 0.024, 0.02, '#f8fafc', 0.0445, s * 0.021, 0.058, true); pushBox(I, Hj, 0.008, 0.012, 0.016, dark, 0.045, s * 0.021 + o.gaze * 0.005, 0.057, true); }
+    pushBox(I, Hj, 0.006, 0.024, 0.005, L.hair, 0.046, s * 0.021, 0.074 + (o.talking ? 0.002 : 0), true);   /* sourcil */
+    pushBox(I, Hj, 0.02, 0.008, 0.022, L.skin, -0.002, s * 0.047, 0.052, true);                              /* oreille */
+    if (o.kid) pushBox(I, Hj, 0.004, 0.012, 0.008, '#fda4af', 0.0445, s * 0.03, 0.04, true);
+  }
+  pushBox(I, Hj, 0.012, 0.012, 0.014, shade, 0.048, 0, 0.045, true);                                          /* nez */
+  if (L.glasses) { pushBox(I, Hj, 0.006, 0.072, 0.006, '#1e293b', 0.05, 0, 0.066, true); for (const s of [1, -1]) { pushBox(I, Hj, 0.004, 0.028, 0.004, '#334155', 0.051, s * 0.021, 0.07, true); pushBox(I, Hj, 0.004, 0.028, 0.004, '#334155', 0.051, s * 0.021, 0.046, true); } }
+  if (L.beard === 'mustache') pushBox(I, Hj, 0.008, 0.04, 0.01, L.hair, 0.047, 0, 0.035, true);
+  else if (L.beard) { pushBox(I, Hj, 0.02, 0.08, 0.04, L.beard, 0.038, 0, 0.02, true); return; }
+  /* bouche : un sourire fin ; elle s'ouvre et se ferme quand le personnage parle */
+  const open = o.talking ? 0.004 + 0.012 * Math.max(0, Math.sin(time * 9 + seed)) : 0.004;
+  pushBox(I, Hj, 0.006, o.talking ? 0.02 : 0.026, open, '#7f1d1d', 0.0455, 0, 0.026, true);
 }
 
 export function pushPerson(I, p, time) {
@@ -152,6 +163,14 @@ export function pushPerson(I, p, time) {
   pushBox(I, B, 0.09 * bw * (1 + 0.035 * breath), 0.144 * bw, 0.146, L.coat, 0, 0, 0.073);
   if (L.stripes) for (const z of [0.05, 0.1]) pushBox(I, B, 0.093 * bw, 0.147 * bw, 0.016, L.stripes, 0, 0, z, true);
   if (L.detective) pushBox(I, B, 0.094, 0.148, 0.018, '#5b4636', 0, 0, 0.03, true);
+  /* détails du vêtement, selon le personnage : boutons, fermeture éclair ou poches ; une ceinture quand on voit le pantalon */
+  if (!L.apron && !L.detective && !L.stripes) {
+    const kind = Math.floor(seed * 7.3 + 0.5) % 3, light = adjustHex(L.coat, 1.3), deep = adjustHex(L.coat, 0.78);
+    if (kind === 0) for (const z of [0.045, 0.08, 0.115]) pushBox(I, B, 0.006, 0.012, 0.012, light, 0.045 * bw, 0, z, true);
+    else if (kind === 1) pushBox(I, B, 0.004, 0.008, 0.13, deep, 0.045 * bw, 0, 0.073, true);
+    else for (const s of [1, -1]) pushBox(I, B, 0.004, 0.034, 0.026, deep, 0.045 * bw, s * 0.04 * bw, 0.04, true);
+    if (!L.dress && !L.skirt) { pushBox(I, B, 0.093 * bw, 0.147 * bw, 0.012, '#3f3f46', 0, 0, 0.006, true); pushBox(I, B, 0.006, 0.018, 0.014, '#d4af37', 0.046 * bw, 0, 0.006, true); }
+  }
   pushBox(I, B, 0.074, 0.1, 0.022, L.scarf || L.collar || '#f8fafc', 0.012, 0, 0.15, true);
   if (L.scarf) pushBox(I, B, 0.012, 0.03, 0.07, L.scarf, 0.05, 0.03, 0.115, true);
   if (L.apron) pushBox(I, B, 0.012, 0.112, 0.17, '#ffffff', 0.048, 0, 0.04);
@@ -160,12 +179,14 @@ export function pushPerson(I, p, time) {
   if (L.acc === 'camera') { pushBox(I, B, 0.03, 0.06, 0.04, '#111827', 0.058, 0, 0.09, true); pushBox(I, B, 0.02, 0.02, 0.02, '#64748b', 0.075, 0, 0.09, true); }
   /* tête : regarde autour à l'arrêt, baisse les yeux sur son téléphone, hoche la tête en écoutant */
   let hy = (1 - mv) * 0.4 * Math.sin(time * 0.6 + seed * 3), hp = 0;
-  if (p.lookYaw !== undefined) hy = clamp(angDiff(p.lookYaw, p.yaw), -1.1, 1.1);
+  /* un personnage à l'arrêt tourne la tête vers le détective qui s'approche (progressivement : pas de sursaut) */
+  const Pl = W.player, dP = Pl && p !== Pl ? Math.hypot(Pl.x - p.x, Pl.y - p.y) : 9, notice = clamp((1.7 - dP) / 0.6, 0, 1) * idle;
+  if (notice > 0) hy = lerp(hy, clamp(angDiff(Math.atan2(Pl.y - p.y, Pl.x - p.x), p.yaw), -1.1, 1.1), notice);
   if (a === 'inspect') hp = 0.25; else if (a === 'phone' || a === 'watch') { hp = 0.35; hy *= 0.2; } else if (a === 'listen') { hp = 0.08 + 0.08 * Math.sin(time * 4 + seed); hy = 0; } else if (a === 'talk' || a === 'chat') hy = 0.15 * Math.sin(time * 1.3 + seed);
   /* la tête reste tournée vers l'avant pendant que les épaules balancent, et compense l'inclinaison du buste */
   const Hj = M4.mul(B, M4.T(0, 0, 0.158 + 0.002 * breath), M4.RZ(hy - shYaw * 0.8), M4.RY(hp - lean * 0.6), M4.RX(-bank * 0.7), M4.S(kid ? 1.12 : 1));
   pushBox(I, Hj, 0.088, 0.088, 0.088, L.skin, 0, 0, 0.05);
-  pushFace(I, Hj, L, time, seed);
+  pushFace(I, Hj, L, time, seed, { gaze: clamp(hy * 1.5, -1, 1) * (1 - notice), talking: a === 'talk' || a === 'chat', kid });
   if (L.hat !== 'toque') pushHair(I, Hj, L, time, seed);
   if (L.hat === 'fedora') { pushBox(I, Hj, 0.15, 0.15, 0.014, L.hatCol, 0, 0, 0.104); pushBox(I, Hj, 0.094, 0.094, 0.042, L.hatCol, 0, 0, 0.13); pushBox(I, Hj, 0.097, 0.097, 0.012, '#27272a', 0, 0, 0.116, true); }
   else if (L.hat === 'cap') { pushBox(I, Hj, 0.096, 0.096, 0.026, L.hatCol, 0, 0, 0.108); pushBox(I, Hj, 0.05, 0.08, 0.01, L.hatCol, 0.066, 0, 0.1, true); }
@@ -297,7 +318,11 @@ export function pushVehicle(I, v, C) {
 
 export function collectInstances(I, cam, vis) {
   const C = W.C, t = W.time;
-  const on = (x, y) => { const p = cam.proj(x, y, 0); return p.x > -80 && p.y > -120 && p.x < vis.W + 80 && p.y < vis.H + 80; };
+  /* à dessiner ? En vue de dessus, on teste le pied de l'objet à l'écran. En perspective, les pieds d'un personnage proche sont
+     souvent sous le bas de l'écran alors que son buste est visible : tout ce qui est près de l'œil est dessiné, le reste est testé à mi-hauteur. */
+  const on = cam.persp
+    ? (x, y) => { const d = cam.depth([x, y, 0.25]); if (d < -1) return false; if (d < 4) return true; const p = cam.proj(x, y, 0.25); return p.x > -vis.W * 0.25 && p.x < vis.W * 1.25 && p.y > -vis.H * 0.5 && p.y < vis.H * 1.5; }
+    : (x, y) => { const p = cam.proj(x, y, 0); return p.x > -80 && p.y > -120 && p.x < vis.W + 80 && p.y < vis.H + 80; };
   for (const v of W.vehicles) if (on(v.x, v.y)) pushVehicle(I, v, C);
   for (const b of W.boats) {
     const q = pathAt(b.path, b.s), z = (C.waterZ ?? WATER_Z) + Math.sin(t * 2.2 + b.seed) * 0.012 - 0.02;

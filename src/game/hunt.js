@@ -29,7 +29,7 @@ const state = () => { const p = prog(W.id); if (!p.hunt || p.hunt.fete !== HUNT.
 export function spawnHunt(C, keep) {
   if (HUNT.mesh) { GLR.free(HUNT.mesh); HUNT.mesh = null; }
   HUNT.items = []; HUNT.fete = C.fete || null;
-  if (!HUNT.fete) { updateHuntLine(); return; }
+  if (!HUNT.fete || C.mini) { HUNT.fete = null; updateHuntLine(); return; }
   const rnd = mulberry32(C.id.length * 313 + HUNT.fete.id.length * 29 + 1), { ox, oy } = C.math;
   /* cachettes : atteignables à pied, jamais sur une chaussée, à l'écart des points entiers (où se jouent les énigmes) */
   const seen = NAV.reachable(C.spawn.x, C.spawn.y), offRoad = (x, y) => [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].every(([dx, dy]) => C.roadAt(x + dx, y + dy) === 0);

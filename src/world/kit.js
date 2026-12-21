@@ -13,7 +13,9 @@ export const PAL = {
 
 export function newCity(id) {
   return { id, ground: [], parts: [], col: [], looks: [], lamps: [], pois: [], npcs: [], spots: [], anim: [], traffic: [], boats: [], crosswalks: [], chimneys: [],
-    wander: [], labels: [], math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true };
+    wander: [], labels: [], math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true,
+    /* land : les axes et leurs graduations vont de land[0] à land[1] ; view : [x0, y0, côté] du carré montré par la mini-carte (mini-villes, maison) */
+    land: [0, GRID], view: [0, 0, GRID] };
 }
 
 /* --- sols --- */
@@ -144,7 +146,7 @@ export const NAMES = { fountain: 'Fontaine', statue: 'Statue', bench: 'Banc', bu
 /* o.text, o.ask : pour un objet dont le texte dépend de ce qui est posé (nombre de vélos…) */
 export function addLook(C, k, x, y, r, o = {}) {
   const A = ASKS[k] || {}, ask = o.ask || (A.q ? { q: A.q, answer: A.answer, hint: A.hint } : null);
-  C.looks.push({ k, x, y, r, name: NAMES[k], text: o.text || A.text || pickTxt(k, x, y), ask });
+  C.looks.push({ k, x, y, r, name: o.name || NAMES[k], text: o.text || A.text || pickTxt(k, x, y), ask });
 }
 
 /* Point situé à la distance d devant un objet tourné de ang (son côté −y local) */

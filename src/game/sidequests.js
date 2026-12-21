@@ -29,6 +29,7 @@ function spotNear(m) { const t = toWorld(m); if (NAV.free(t[0], t[1])) return t;
 /* X : contexte des affaires express (points atteignables, affiches, lieux), voir express.js caseContext */
 export function spawnSideQuests(C, X) {
   SIDE.givers = []; SIDE.dog = null; SIDE.active = null;
+  if (C.mini) return;
   const rnd = mulberry32(C.id.length * 71 + 3), done = prog(W.id).side || [], taken = [];
   const pickK = minFrom => { for (let t = 0; t < 60; t++) { const k = X.K[Math.floor(rnd() * X.K.length)]; if (minFrom.every(m => Math.hypot(m[0] - k[0], m[1] - k[1]) > 4)) return k; } return null; };
   const spot = () => { for (let t = 0; t < 60; t++) { const w = C.wander[Math.floor(rnd() * C.wander.length)]; if (w && taken.every(q => Math.hypot(q[0] - w.x, q[1] - w.y) > 3) && Math.hypot(C.spawn.x - w.x, C.spawn.y - w.y) > 1) { taken.push([w.x, w.y]); return [w.x, w.y]; } } return null; };

@@ -1,6 +1,6 @@
 /* Calque 2D : noms des lieux, graduations, règle, tracés de preuve, lumières de nuit, confettis. */
 import { $ } from '../core/dom.js';
-import { clamp, fmtCoord, fmtFr, GRID, TAU } from '../core/util.js';
+import { clamp, fmtCoord, fmtFr, TAU } from '../core/util.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { NAV } from '../game/nav.js';
@@ -40,7 +40,7 @@ export function drawOverlay(cam, vis, dt) {
   const tooFar = o => cam.persp && Math.hypot(o.x - W.player.x, o.y - W.player.y) > 8;
   const c = octx, C = W.C, P = W.player, t = W.time;
   c.setTransform(vis.dpr, 0, 0, vis.dpr, 0, 0); c.clearRect(0, 0, vis.W, vis.H);
-  drawWeather(c, vis, dt, S.weather);   /* sous les étiquettes, qui restent lisibles */
+  drawWeather(c, vis, dt, C.indoor ? 'beau' : S.weather);   /* sous les étiquettes, qui restent lisibles */
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
   /* lumières de la nuit */
   const T = THEMES[S.theme];
@@ -66,7 +66,8 @@ export function drawOverlay(cam, vis, dt) {
   if (S.showAxes) {
     const { ox, oy } = C.math, step = S.zoom >= 1.5 ? 1 : 3;
     c.font = '800 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (let i = 0; i <= GRID; i++) {
+    const [A0, A1] = C.land;
+    for (let i = A0; i <= A1; i++) {
       if ((i - ox) % step !== 0) continue;
       const a = pr(i, oy, 0.03), b = pr(ox, i, 0.03);
       c.fillStyle = '#d13448'; c.beginPath(); c.arc(a.x, a.y, 2.6, 0, TAU); c.fill();
@@ -76,7 +77,7 @@ export function drawOverlay(cam, vis, dt) {
       if (i !== oy) { c.fillStyle = '#1d4ed8'; c.fillText(fmtCoord(i - oy), lf.x, lf.y); }
     }
     const o = pr(ox - 0.42, oy - 0.42, 0.03); c.fillStyle = '#0f172a'; c.fillText('O', o.x, o.y);
-    const xe = pr(GRID + 1.5, oy, 0.03), ye = pr(ox, GRID + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
+    const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, A1 + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
   /* Pythagoria : facteurs peints sur les bords, calcul de la case sous le détective,
      miaulement près des cachettes, nombre aimé par chaque chat à poser */

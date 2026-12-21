@@ -37,10 +37,10 @@ export function buildHelpers(C) {
   for (let i = 0; i <= GRID; i++) for (let s = 0; s < GRID; s += 0.5) {
     seg(i, s, i, s + 0.5, (i - ox) % 3 === 0 ? 0.034 : 0.018); seg(s, i, s + 0.5, i, (i - oy) % 3 === 0 ? 0.034 : 0.018);
   }
-  const z = 0.03, L = GRID + 0.75;
-  ax.push({ verts: [[0, oy - 0.04, z], [L, oy - 0.04, z], [L, oy + 0.04, z], [0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
+  const z = 0.03, [A0, A1] = C.land, L = A1 + 0.75;
+  ax.push({ verts: [[A0, oy - 0.04, z], [L, oy - 0.04, z], [L, oy + 0.04, z], [A0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
     { verts: [[L, oy - 0.16, z], [L + 0.34, oy, z], [L, oy + 0.16, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
-    ...Array.from({ length: GRID + 1 }, (_, i) => { const y0 = i, y1 = i < GRID ? i + 1 : L, zz = (C.terraced ? Math.max(0, C.zAt(ox + 0.05, Math.min(GRID - 0.01, i + 0.5))) : 0) + z;   /* axe des ordonnées, niveau par niveau */
+    ...Array.from({ length: A1 - A0 + 1 }, (_, n) => { const i = A0 + n, y0 = i, y1 = i < A1 ? i + 1 : L, zz = (C.terraced ? Math.max(0, C.zAt(ox + 0.05, Math.min(A1 - 0.01, i + 0.5))) : 0) + z;   /* axe des ordonnées, niveau par niveau */
       return { verts: [[ox - 0.04, y0, zz], [ox + 0.04, y0, zz], [ox + 0.04, y1, zz], [ox - 0.04, y1, zz]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] }; }),
     { verts: [[ox - 0.16, L, z], [ox + 0.16, L, z], [ox, L + 0.34, z]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] });
   return { grid: GLR.mesh([{ faces: gl }]), axes: GLR.mesh([{ faces: ax }]) };
@@ -61,6 +61,7 @@ function contactShadows(C) {
 export function loadCity(id, opts = {}) {
   if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); GLR.free(W.axesMesh); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
   const def = CITY_DEFS[id], C = def.build();
+  C.mini = !!def.mini;   /* mini-ville : une prise en main, sans services des passants ni chasse de fête (trop peu de place) */
   W.C = C; W.id = id; W.smoke = [];
   const q = QUESTS[id], p = prog(id);
   const keep = q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(pt => toWorld(pt));

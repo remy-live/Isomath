@@ -56,7 +56,9 @@ export function render(dt) {
   const cam = curCam(), inst = [];
   collectInstances(inst, cam, vis);
   const statics = [{ mesh: W.mesh }]; if (S.showGrid) statics.push({ mesh: W.gridMesh }); if (S.showAxes) statics.push({ mesh: W.axesMesh });
-  GLR.frame(cam, { T: THEMES[S.theme], mode: S.mode, clip: W.C.clip, time: W.time }, statics, inst, W.shadow);
+  /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
+  const T = THEMES[S.theme];
+  GLR.frame(cam, { T: W.C.indoor ? { ...T, snow: 0, autumn: 0, spring: 0 } : T, mode: S.mode, clip: W.C.clip, time: W.time }, statics, inst, W.shadow);
   drawOverlay(cam, vis, dt);
   updateMiniMap(performance.now()); updateDebug();
   TELE.inst = inst.length;
@@ -94,7 +96,7 @@ export function boot() {
   for (const k of ['ville', 'mode', 'design']) document.body.classList.toggle('lock-' + k, CFG.lock.has(k));
   document.body.classList.toggle('lock-vue', viewLocked()); document.body.classList.toggle('lock-2d', viewLocked() && CFG.vue === '2d');
   GLR.resize(); initMeshes(); buildDesignPanel(); bindEvents();
-  const first = CITY_ORDER.includes(CFG.ville) ? CFG.ville : CITY_ORDER.includes(SAVE.last) ? SAVE.last : 'grid';
+  const first = CITY_ORDER.includes(CFG.ville) ? CFG.ville : CITY_ORDER.includes(SAVE.last) ? SAVE.last : CITY_ORDER[0];
   loadCity(first, { quiet: true, snap: true }); applyDesign();
   if (CFG.vue === '2d') set2D(true); else if (CFG.vue === 'derriere') setPov(true);
   if (CFG.niveau) setTier(CFG.niveau);

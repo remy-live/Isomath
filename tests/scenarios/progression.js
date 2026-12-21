@@ -5,6 +5,20 @@
   /* brouillon : un tracé reste jusqu'à l'énigme suivante ; schéma des questions */
   G.DRAFT.strokes.push({ col: '#000', w: 3, pts: [[1, 1], [5, 5]] }); G.openDraft(); G.closeDraft();
   if (G.DRAFT.strokes.length !== 1) issues.push('brouillon : tracé perdu à la fermeture');
+  { /* annuler / rétablir : un trait tracé à la souris sur le brouillon, puis Annuler, Rétablir, Tout effacer, Annuler */
+    G.openDraft();
+    const cv = document.getElementById('draftCv'), r = cv.getBoundingClientRect(), n0 = G.DRAFT.strokes.length;
+    const ev = (type, fx, fy) => cv.dispatchEvent(new PointerEvent(type, { clientX: r.left + r.width * fx, clientY: r.top + r.height * fy, pointerId: 1, bubbles: true }));
+    cv.setPointerCapture = () => {}; ev('pointerdown', 0.3, 0.3); ev('pointermove', 0.5, 0.5); ev('pointermove', 0.6, 0.4); ev('pointerup', 0.6, 0.4);
+    const undo = document.getElementById('btnDraftUndo'), redo = document.getElementById('btnDraftRedo');
+    if (G.DRAFT.strokes.length !== n0 + 1) issues.push('brouillon : trait non enregistré');
+    undo.click(); if (G.DRAFT.strokes.length !== n0) issues.push('brouillon : Annuler ne retire pas le trait');
+    redo.click(); if (G.DRAFT.strokes.length !== n0 + 1) issues.push('brouillon : Rétablir ne remet pas le trait');
+    document.getElementById('btnDraftClear').click(); if (G.DRAFT.strokes.length) issues.push('brouillon : Tout effacer sans effet');
+    undo.click(); if (G.DRAFT.strokes.length !== n0 + 1) issues.push('brouillon : Tout effacer ne s\'annule pas');
+    if (redo.disabled) issues.push('brouillon : Rétablir grisé alors qu\'il reste un pas à rétablir');
+    G.closeDraft();
+  }
   G.setMode('express'); if (G.DRAFT.strokes.length) issues.push('brouillon : pas effacé à la nouvelle affaire'); G.setMode('story');
   const fig = G.questionFigure('Quelle distance sépare A(9 ; 2) de B(8 ; 6) ?');
   if (!fig || (fig.match(/<circle/g) || []).length !== 2) issues.push('schéma : points de la question non dessinés');

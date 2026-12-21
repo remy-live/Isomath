@@ -14,10 +14,10 @@
     }
     const onRoad = C.col.filter(k => k.r !== undefined && k.r <= 0.32 && C.roadAt(k.x, k.y) > 0).length;   /* objets dorés compris */
     if (onRoad) issues.push(`${onRoad} objet(s) rond(s) sur une chaussée`);
-    if (C.fete) { const tpl = G.TEMPLATES.find(t => t.id === 'chasse'), X = G.caseContext(), c = tpl.make(X, 2);
+    if (C.fete && !C.mini) { const tpl = G.TEMPLATES.find(t => t.id === 'chasse'), X = G.caseContext(), c = tpl.make(X, 2);
       if (!c || c.targets.length !== 3 || !c.targets.every(p => X.has(...p))) issues.push('chasse : points invalides'); }
-    /* chasse de fête : six objets dorés atteignables ; les ramasser tous rapporte 5 pièces, une seule fois */
-    if (C.fete) {
+    /* chasse de fête : six objets dorés atteignables ; les ramasser tous rapporte 5 pièces, une seule fois (pas dans une mini-ville) */
+    if (C.fete && !C.mini) {
       const H = G.HUNT, p = G.prog(id), c0 = p.coins;
       if (H.items.length < 3) issues.push(`chasse : ${H.items.length} objet(s) doré(s)`);
       for (const it of H.items) {

@@ -58,28 +58,30 @@ export function renderDlg() {
 function numPad(num, d, opts, why, foot, addNext) {
   let tries = 0;
   const inp = document.createElement('input'); inp.className = 'num-in'; inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Ta réponse');
-  const pad = document.createElement('div'); pad.className = 'num-pad';
+  const pad = document.createElement('div'); pad.className = 'num-pad';   /* l'écran, les douze touches, puis Valider (voir .num-pad dans styles.css) */
   const check = () => {
     if (d.solved) return;
     const v = Number(inp.value.replace(',', '.').replace('−', '-').trim());
     if (inp.value.trim() === '' || !Number.isFinite(v)) { why.className = 'dlg-why show warn'; why.textContent = 'Écris un nombre, puis valide.'; return; }
     if (Math.abs(v - num.answer) < 1e-9) {
-      d.solved = true; inp.disabled = true; pad.querySelectorAll('button').forEach(b => { b.disabled = true; }); SFX.ok();
+      d.solved = true; inp.disabled = true; pad.querySelectorAll('button').forEach(b => { b.disabled = true; }); pad.classList.add('done'); SFX.ok();
       why.className = 'dlg-why show'; why.textContent = `✔ Exact ! +${num.onGood(tries)} XP`; addNext(); return;
     }
     tries++; SFX.warn(); why.className = 'dlg-why show warn';
     why.textContent = (v < num.answer ? 'Trop petit.' : 'Trop grand.') + (tries >= 2 && num.hint ? ' Un coup de pouce : ' + num.hint : ' Essaie encore.');
     inp.select();
   };
-  for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', ',', '⌫']) {
+  const keys = [];
+  for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', '⌫']) {
     const b = document.createElement('button'); b.className = 'num-key'; b.textContent = k; b.type = 'button';
+    if (k === '⌫') b.setAttribute('aria-label', 'Effacer le dernier chiffre');
     b.addEventListener('click', () => { SFX.click(); inp.value = k === '⌫' ? inp.value.slice(0, -1) : inp.value + k; });
-    pad.appendChild(b);
+    keys.push(b);
   }
   const ok = document.createElement('button'); ok.className = 'pbtn green num-ok'; ok.textContent = 'Valider'; ok.type = 'button'; ok.addEventListener('click', check);
   inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); check(); } });
-  const row = document.createElement('div'); row.className = 'num-row'; row.append(inp, ok);
-  opts.append(row, pad);
+  pad.append(inp, ...keys, ok);
+  opts.append(pad);
   const later = document.createElement('button'); later.className = 'pbtn'; later.textContent = 'Plus tard'; later.style.padding = '8px 14px'; later.addEventListener('click', () => closeDlg(true)); foot.appendChild(later);
   if (!S.touch) setTimeout(() => inp.focus(), 0);   /* au clavier : on tape tout de suite ; au doigt : les touches, sans ouvrir le clavier du téléphone */
 }

@@ -59,6 +59,7 @@ export const LOOKS = {
   pecheur: { coat: '#0f766e', pant: '#475569', skin: '#f6d5b0', hair: '#64748b', collar: '#f8fafc', hat: 'straw' },
   jardiniere: { coat: '#15803d', pant: '#3f6212', skin: '#c68642', hair: '#451a03', collar: '#bbf7d0', hat: 'straw', apron: true, long: true },
   epicier: { coat: '#ea580c', pant: '#334155', skin: '#f3d2c1', hair: '#78350f', collar: '#fff', apron: true },
+  boulangere: { coat: '#f8fafc', pant: '#334155', skin: '#f6d5b0', hair: '#92400e', collar: '#fde68a', hat: 'toque', apron: true, long: true },
   serveur: { coat: '#111827', pant: '#111827', skin: '#f6d5b0', hair: '#1e293b', collar: '#fff', apron: true },
   fleuriste: { coat: '#db2777', pant: '#7c2d12', skin: '#f3d2c1', hair: '#b45309', collar: '#fce7f3', long: true, dress: true, apron: true },
   kiosquier: { coat: '#475569', pant: '#1e293b', skin: '#8d5524', hair: '#1e293b', collar: '#facc15', hat: 'beret', hatCol: '#b91c1c' },

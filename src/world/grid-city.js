@@ -83,13 +83,13 @@ export function buildBridge(C, bx, def, mid, half) {
   C.labels.push({ name: def.name, x: bx, y: mid, z: def.zPeak + (st === 'haubans' ? 2.0 : st === 'bowstring' ? 1.1 : 0.5), small: true });
 }
 
-export function axisBlocks(roads, cut) {
+export function axisBlocks(roads, cut, from = 0, to = GRID) {
   const marks = roads.map(r => ({ a: r - 0.5, b: r + 0.5, t: 'road', r }));
   if (cut) marks.push({ a: cut[0], b: cut[1], t: 'canal' });
   marks.sort((p, q) => p.a - q.a);
-  const segs = []; let cur = 0, curT = 'edge';
+  const segs = []; let cur = from, curT = 'edge';
   for (const m of marks) { if (m.a - cur > 0.3) segs.push({ a: cur, b: m.a, ta: curT, tb: m.t }); cur = m.b; curT = m.t; }
-  if (GRID - cur > 0.3) segs.push({ a: cur, b: GRID, ta: curT, tb: 'edge' });
+  if (to - cur > 0.3) segs.push({ a: cur, b: to, ta: curT, tb: 'edge' });
   return segs;
 }
 
@@ -278,13 +278,16 @@ export function gridCity(cfg) {
   const pedX = (cfg.ped && cfg.ped.x) || [], pedY = (cfg.ped && cfg.ped.y) || [];
   const rnd = mulberry32(cfg.seed || 7);
   C.rx = RXs; C.ry = RYs; C.canal = canal;
+  /* cfg.land = [a, b] (avec island) : la terre n'occupe que le carré de a à b ; autour, la mer. Sert aux mini-villes. */
+  const [LA, LB] = cfg.land || [0, GRID];
+  if (cfg.land) { C.land = [LA, LB]; C.inside = (x, y) => x >= LA && x <= LB && y >= LA && y <= LB; C.view = [LA - 1, LA - 1, LB - LA + 2]; C.clip = [LA - 3, LA - 3, LB + 3, LB + 3]; }
   /* --- socle --- */
   if (cfg.island) {
     G.rect(C, -9, -9, GRID + 9, GRID + 9, WATER_Z, '#38bdf8');
     const e = 1.5, zb = -0.66, S = pal.sand;
-    G.quad(C, [0, 0, 0], [GRID, 0, 0], [GRID + e, -e, zb], [-e, -e, zb], S); G.quad(C, [GRID, 0, 0], [GRID, GRID, 0], [GRID + e, GRID + e, zb], [GRID + e, -e, zb], S);
-    G.quad(C, [GRID, GRID, 0], [0, GRID, 0], [-e, GRID + e, zb], [GRID + e, GRID + e, zb], S); G.quad(C, [0, GRID, 0], [0, 0, 0], [-e, -e, zb], [-e, GRID + e, zb], S);
-    G.rect(C, 0, 0, GRID, GRID, 0, pal.base);
+    G.quad(C, [LA, LA, 0], [LB, LA, 0], [LB + e, LA - e, zb], [LA - e, LA - e, zb], S); G.quad(C, [LB, LA, 0], [LB, LB, 0], [LB + e, LB + e, zb], [LB + e, LA - e, zb], S);
+    G.quad(C, [LB, LB, 0], [LA, LB, 0], [LA - e, LB + e, zb], [LB + e, LB + e, zb], S); G.quad(C, [LA, LB, 0], [LA, LA, 0], [LA - e, LA - e, zb], [LA - e, LB + e, zb], S);
+    G.rect(C, LA, LA, LB, LB, 0, pal.base);
   } else {
     const zs = -0.88, side = (ax, ay, bx2, by2, col, zt = 0) => G.quad(C, [ax, ay, zt], [bx2, by2, zt], [bx2, by2, zs], [ax, ay, zs], col);
     side(0, 0, GRID, 0, pal.skirtA); side(GRID, GRID, 0, GRID, pal.skirtA);
@@ -302,22 +305,22 @@ export function gridCity(cfg) {
   const nearRoad = (v, arr) => arr.some(r => Math.abs(v - r) < 0.8);
   for (const r of RYs) {
     const pd = pedY.includes(r);
-    G.rect(C, 0, r - 0.5, GRID, r + 0.5, 0.003, pd ? pal.prom : pal.road);
-    if (!pd) G.dash(C, 0, r, GRID, r, 0.008, pal.mark, 0.035, 0.26, 0.26, x => !nearRoad(x, RXs));
+    G.rect(C, LA, r - 0.5, LB, r + 0.5, 0.003, pd ? pal.prom : pal.road);
+    if (!pd) G.dash(C, LA, r, LB, r, 0.008, pal.mark, 0.035, 0.26, 0.26, x => !nearRoad(x, RXs));
   }
   for (const r of RXs) {
     const pd = pedX.includes(r), col = pd ? pal.prom : pal.road;
     if (canal) { G.rect(C, r - 0.5, 0, r + 0.5, canal.a, 0.0035, col); G.rect(C, r - 0.5, canal.b, r + 0.5, GRID, 0.0035, col); }
-    else G.rect(C, r - 0.5, 0, r + 0.5, GRID, 0.0035, col);
+    else G.rect(C, r - 0.5, LA, r + 0.5, LB, 0.0035, col);
     if (!pd && !(canal && canal.bridges[r] && canal.bridges[r].style === 'passerelle'))
-      G.dash(C, r, 0, r, GRID, 0.008, pal.mark, 0.035, 0.26, 0.26, (x, y) => !nearRoad(y, RYs) && !(canal && Math.abs(y - canal.mid) < BR_HS + 0.1));
+      G.dash(C, r, LA, r, LB, 0.008, pal.mark, 0.035, 0.26, 0.26, (x, y) => !nearRoad(y, RYs) && !(canal && Math.abs(y - canal.mid) < BR_HS + 0.1));
   }
   /* --- bordures de trottoir : un liseré plus sombre le long de chaque chaussée, interrompu aux carrefours --- */
   const kerb = adjustHex(pal.road, 0.86);
-  for (const r of RYs) if (!pedY.includes(r)) for (const s of [-0.5, 0.5]) G.dash(C, 0, r + s, GRID, r + s, 0.0046, kerb, 0.035, 0.25, 0, x => !RXs.some(q => Math.abs(x - q) < 0.52));
-  for (const r of RXs) if (!pedX.includes(r)) for (const s of [-0.5, 0.5]) G.dash(C, r + s, 0, r + s, GRID, 0.0046, kerb, 0.035, 0.25, 0, (x, y) => !RYs.some(q => Math.abs(y - q) < 0.52) && !(canal && Math.abs(y - canal.mid) < BR_HS + 0.05));
+  for (const r of RYs) if (!pedY.includes(r)) for (const s of [-0.5, 0.5]) G.dash(C, LA, r + s, LB, r + s, 0.0046, kerb, 0.035, 0.25, 0, x => !RXs.some(q => Math.abs(x - q) < 0.52));
+  for (const r of RXs) if (!pedX.includes(r)) for (const s of [-0.5, 0.5]) G.dash(C, r + s, LA, r + s, LB, 0.0046, kerb, 0.035, 0.25, 0, (x, y) => !RYs.some(q => Math.abs(y - q) < 0.52) && !(canal && Math.abs(y - canal.mid) < BR_HS + 0.05));
   /* --- îlots --- */
-  const bxs = axisBlocks(RXs, null), bys = axisBlocks(RYs, canal ? [canal.a, canal.b] : null);
+  const bxs = axisBlocks(RXs, null, LA, LB), bys = axisBlocks(RYs, canal ? [canal.a, canal.b] : null, LA, LB);
   C.blocks = [];
   const specOf = (i, j) => (cfg.lots[bys.length - 1 - j] || [])[i] || 'trees';
   if (currentFete()) {   /* la zone de fête s'installe dans le square le plus proche du départ du détective (world/fetes-decor.js) */
@@ -336,10 +339,10 @@ export function gridCity(cfg) {
     C.blocks.push({ B, I });
   }));
   /* --- passages piétons à chaque carrefour --- */
-  const okY = y => y > 0.3 && y < GRID - 0.3 && !(canal && Math.abs(y - canal.mid) < BR_HS);
+  const okY = y => y > LA + 0.3 && y < LB - 0.3 && !(canal && Math.abs(y - canal.mid) < BR_HS);
   for (const rx of RXs) for (const ry of RYs) {
     if (!pedX.includes(rx)) for (const s of [-1, 1]) { const y = ry + s * 0.63; if (okY(y)) G.zebra(C, rx, y, 0.5, 0.13, 0); }
-    if (!pedY.includes(ry)) for (const s of [-1, 1]) { const x = rx + s * 0.63; if (x > 0.3 && x < GRID - 0.3) G.zebra(C, x, ry, 0.5, 0.13, Math.PI / 2); }
+    if (!pedY.includes(ry)) for (const s of [-1, 1]) { const x = rx + s * 0.63; if (x > LA + 0.3 && x < LB - 0.3) G.zebra(C, x, ry, 0.5, 0.13, Math.PI / 2); }
     for (const sx of [-1, 1]) for (const sy of [-1, 1]) C.wander.push({ x: rx + sx * 0.63, y: ry + sy * 0.63 });
   }
   /* --- ponts --- */
@@ -351,9 +354,9 @@ export function gridCity(cfg) {
       for (const b of C.bridges) if (Math.abs(x - b.x) <= b.hw + 0.02) return bridgeProf(Math.abs(y - canal.mid), b.def, b.half).zTop + 0.006;
       if (y > canal.a && y < canal.b) return WATER_Z;
     }
-    return 0;
+    return cfg.land && !C.inside(x, y) ? WATER_Z : 0;
   };
-  C.blocked = (x, y) => x < 0.06 || y < 0.06 || x > GRID - 0.06 || y > GRID - 0.06 ||
+  C.blocked = (x, y) => x < LA + 0.06 || y < LA + 0.06 || x > LB - 0.06 || y > LB - 0.06 ||
     (canal && y > canal.a - 0.05 && y < canal.b + 0.05 && !C.bridges.some(b => Math.abs(x - b.x) <= b.hw - 0.06));
   const inZebra = (x, y) => { for (const k of C.crosswalks) { const dx = x - k.cx, dy = y - k.cy; if (Math.abs(dx * k.c + dy * k.s) <= k.ha && Math.abs(-dx * k.s + dy * k.c) <= k.hb + 0.02) return true; } return false; };
   C.roadAt = (x, y) => {
@@ -372,7 +375,7 @@ export function gridCity(cfg) {
   if (fete) bxs.forEach((sx, i) => carY.forEach((r, j) => {
     if ((i + j) % 2 || sx.b - sx.a < 1.2) return;
     const x = (sx.a + sx.b) / 2 + 0.31, a = [x, r - 0.83], b = [x, r + 0.83];
-    if ([a, b].some(p => p[1] < 0.3 || p[1] > GRID - 0.3 || C.blocked(p[0], p[1]) || C.col.some(k => colDist(k, p[0], p[1]) < 0.1))) return;
+    if ([a, b].some(p => p[1] < LA + 0.3 || p[1] > LB - 0.3 || C.blocked(p[0], p[1]) || C.col.some(k => colDist(k, p[0], p[1]) < 0.1))) return;
     C.parts.push(makeStreetGarland(fete.id, a, b)); colCirc(C, a[0], a[1], 0.03); colCirc(C, b[0], b[1], 0.03); addLook(C, 'garland', a[0], a[1], 0.3); addLook(C, 'garland', b[0], b[1], 0.3);
   }));
   if (cfg.after) cfg.after(C, pal, rnd);

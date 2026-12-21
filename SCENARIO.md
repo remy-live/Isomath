@@ -4,6 +4,68 @@ _Fichier généré par `npm run scenario` à partir du code : ne pas le modifier
 
 Coordonnées dans le repère de chaque ville (abscisse ; ordonnée), 1 carreau = 100 m.
 
+## 🌱 Le Hameau — « Premiers pas »
+
+Identifiant : `hameau` • pièce à retrouver : la première vis
+
+> Bienvenue au Hameau, détective ! Deux chemins, quatre terrains : c'est tout petit, parfait pour apprendre. Chaque point a deux nombres : son abscisse (sur l'axe rouge) et son ordonnée (sur l'axe bleu).
+
+### Étape 1 — Le croisement (6e)
+
+- **Énoncé** : La boulangère t'attend au croisement des deux chemins : le point (3 ; 3). Abscisse 3, ordonnée 3.
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La boulangère).
+- **Indice** : Avance tout droit : tu es déjà sur le chemin d'abscisse 3. Arrête-toi quand l'ordonnée vaut 3.
+- **Ce qu'on apprend** : « Bonjour ! Quelqu'un a pris ma recette secrète. Il est parti sur ce chemin : même ordonnée que moi, mais son abscisse vaut 5. »
+
+### Étape 2 — L'abscisse change (6e)
+
+- **Énoncé** : Le voleur a gardé la même ordonnée que le croisement (3 ; 3), mais son abscisse vaut 5. Va à ce point.
+- **Réponse** : aller en **(5 ; 3)** et inspecter.
+- **Indice** : L'ordonnée reste 3 : tu restes sur le même chemin. L'abscisse 5 se lit sur l'axe rouge.
+- **Ce qu'on apprend** : De la farine par terre ! Tu es au point (5 ; 3) : abscisse 5, ordonnée 3.
+
+### Étape 3 — L'ordonnée change (6e)
+
+- **Énoncé** : Les traces de farine repartent vers l'autre chemin. Le voleur se cache au point d'abscisse 3 et d'ordonnée 5.
+- **Réponse** : aller en **(3 ; 5)** et inspecter (témoin : Le Chaton Farine).
+- **Indice** : Reviens au croisement (3 ; 3), puis prends le chemin d'abscisse 3 jusqu'à l'ordonnée 5.
+- **Ce qu'on apprend** : Le Chaton Farine ! « Miaou… Je voulais juste un croissant. Tiens, ta recette, et une vis du Compas d'Or en prime. »
+
+## 🍀 Les Quatre-Chemins — « Le Bouquet envolé »
+
+Identifiant : `chemins` • pièce à retrouver : la deuxième vis
+
+> Aux Quatre-Chemins, il y a quatre croisements. Attention à l'ordre : dans (3 ; 6), le premier nombre est l'abscisse, le second est l'ordonnée. (6 ; 3), ce n'est pas le même point !
+
+### Étape 1 — La fleuriste (6e)
+
+- **Énoncé** : La fleuriste t'attend au croisement (3 ; 6) : abscisse 3, ordonnée 6.
+- **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : La fleuriste).
+- **Indice** : L'abscisse d'abord : reste sur le chemin d'abscisse 3. Puis avance jusqu'à l'ordonnée 6.
+- **Ce qu'on apprend** : « Mon plus beau bouquet a disparu ! Le voleur s'est trompé de croisement : il cherchait (3 ; 6), il est allé en (6 ; 3). »
+
+### Étape 2 — Dans l'autre sens (6e)
+
+- **Énoncé** : Le voleur a inversé les deux nombres : il est allé au point (6 ; 3). Abscisse 6, ordonnée 3.
+- **Réponse** : aller en **(6 ; 3)** et inspecter.
+- **Indice** : Cette fois l'abscisse vaut 6 (axe rouge) et l'ordonnée vaut 3 (axe bleu) : c'est le croisement de l'Épicerie.
+- **Ce qu'on apprend** : Un pétale devant l'Épicerie ! (6 ; 3) et (3 ; 6) sont bien deux points différents.
+- **Question** : Dans le point (6 ; 3), quel nombre est l'ordonnée ? → **3** (Le second nombre est l'ordonnée : ici, 3. Le premier, 6, est l'abscisse.)
+
+### Étape 3 — Deux carreaux plus loin (6e)
+
+- **Énoncé** : Depuis (6 ; 3), le voleur a continué sur le même chemin : son abscisse a augmenté de 2, son ordonnée n'a pas changé.
+- **Réponse** : aller en **(8 ; 3)** et inspecter.
+- **Indice** : 6 + 2 pour l'abscisse ; l'ordonnée reste 3.
+- **Ce qu'on apprend** : Encore un pétale ! 6 + 2 = 8 : tu es au point (8 ; 3).
+
+### Étape 4 — Le dernier croisement (6e)
+
+- **Énoncé** : Le voleur se cache au seul croisement que tu n'as pas encore vu de près : son abscisse et son ordonnée valent toutes les deux 6.
+- **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : Le Chat Pétale).
+- **Indice** : Les quatre croisements sont (3 ; 3), (3 ; 6), (6 ; 3) et (6 ; 6).
+- **Ce qu'on apprend** : Le Chat Pétale ! « Miaou… C'était pour offrir. Tiens, le bouquet, et une vis du Compas d'Or. »
+
 ## 🏡 Petit-Repère — « L'Étui disparu »
 
 Identifiant : `village` • pièce à retrouver : l'étui
@@ -395,6 +457,57 @@ Identifiant : `pytha` • pièce à retrouver : l'étui du compas
 - **Indice** : Sur la diagonale, chaque case vaut un nombre multiplié par lui-même : quel nombre fois lui-même donne 81 ?
 - **Ce qu'on apprend** : Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici l'étui du compas. »
 - **Question** : Sur la diagonale, combien de cases valent moins de 50 ? → **7** (1, 4, 9, 16, 25, 36, 49 : les carrés de 1 à 7 sont inférieurs à 50, et 8 × 8 = 64 ne l'est pas.)
+
+## 🏠 Le Manoir — « Le Collier du Manoir »
+
+Identifiant : `manoir` • pièce à retrouver : l'anneau
+
+> Te voilà devant le Manoir. Ici, 1 carreau = 2 m, et le quadrillage continue à l'intérieur : chaque pièce a ses points. Le collier de Madame a disparu… Entre par la porte et mène l'enquête de pièce en pièce !
+
+### Étape 1 — Le majordome (6e)
+
+- **Énoncé** : Entre dans le manoir par la porte, puis rejoins le majordome dans l'entrée, au point (2 ; 5).
+- **Réponse** : aller en **(2 ; 5)** et inspecter (témoin : Le majordome).
+- **Indice** : La porte est sur le chemin d'abscisse 2. Avance tout droit jusqu'à l'ordonnée 5.
+- **Ce qu'on apprend** : « Détective, enfin ! Le collier de Madame a disparu. La cuisinière a vu quelque chose : elle est dans la cuisine, à la même ordonnée que moi, mais à l'abscisse 10. »
+
+### Étape 2 — La cuisinière (6e)
+
+- **Énoncé** : La cuisinière est dans la cuisine : même ordonnée que le majordome (2 ; 5), mais son abscisse vaut 10.
+- **Réponse** : aller en **(10 ; 5)** et inspecter (témoin : La cuisinière).
+- **Indice** : Garde l'ordonnée 5 : traverse le salon tout droit, les deux portes sont sur ton chemin.
+- **Ce qu'on apprend** : « J'ai entendu un tiroir grincer dans le bureau ! » Tu es au point (10 ; 5).
+- **Question** : De (2 ; 5) à (10 ; 5), tu as parcouru 8 carreaux. Rappel : 1 carreau = 2 m. Quelle distance, en mètres ? → **16 m** (8 × 2 m = 16 m.)
+
+### Étape 3 — Le tiroir du bureau (5e)
+
+- **Énoncé** : Le bruit venait du bureau. Depuis la cuisinière (10 ; 5), fais ce déplacement : abscisse −4, ordonnée +3.
+- **Réponse** : aller en **(6 ; 8)** et inspecter.
+- **Indice** : Abscisse : 10 − 4. Ordonnée : 5 + 3. Pour entrer dans le bureau, passe par le salon.
+- **Ce qu'on apprend** : Te voilà dans le bureau : 10 − 4 = 6 et 5 + 3 = 8, le point (6 ; 8). Un tiroir est ouvert… et il y a des traces de pattes !
+
+### Étape 4 — Le chat de Madame (5e)
+
+- **Énoncé** : Madame est dans la chambre, au point (2 ; 9). Sa chatte Minette a tout vu, mais elle s'est cachée : elle est au symétrique du point (2 ; 9) par rapport à la droite d'abscisse 6. Trois chats blancs se promènent : prends le bon (Espace) et ramène-le à Madame.
+- **Livraison** : le chat de Madame. Bon animal en **(10 ; 9)** ; leurres en (8 ; 9), (11 ; 9).
+- **Destinataire** : Madame de Géomé, en (2 ; 9).
+- **Indice** : (2 ; 9) est à 4 carreaux de la droite d'abscisse 6. Son symétrique est à 4 carreaux de l'autre côté, avec la même ordonnée.
+- **Ce qu'on apprend** : « Minette ! » Elle était bien dans la salle de bain, en (10 ; 9) : 6 + 4 = 10. « Regardez, elle fixe le salon… »
+
+### Étape 5 — Sous le coussin (5e)
+
+- **Énoncé** : Minette regarde un point du salon : le milieu du segment qui relie le tiroir du bureau (6 ; 8) et le point (8 ; 4).
+- **Réponse** : aller en **(7 ; 6)** et inspecter.
+- **Indice** : Milieu : (6 + 8) ÷ 2 pour l'abscisse, (8 + 4) ÷ 2 pour l'ordonnée.
+- **Ce qu'on apprend** : Un mot est caché sous le tapis ! ((6 + 8) ÷ 2 ; (8 + 4) ÷ 2) = (7 ; 6).
+- **Question** : Le salon est un rectangle de 8 m sur 9 m. Quelle est son aire ? → **72 m²** (Aire d'un rectangle : 8 × 9 = 72 m². (34 m, c'est son périmètre.))
+
+### Étape 6 — La cachette (5e)
+
+- **Énoncé** : Le mot dit : « Mon abscisse est le triple de 3. Mon ordonnée dépasse mon abscisse de 2. » Trouve la cachette.
+- **Réponse** : aller en **(9 ; 11)** et inspecter (témoin : Le Chat Baignoire).
+- **Indice** : Abscisse : 3 × 3. Ordonnée : cette abscisse + 2. Dans quelle pièce est ce point ?
+- **Ce qu'on apprend** : Le Chat Baignoire, caché derrière le panier à linge ! « Miaou… 3 × 3 = 9 et 9 + 2 = 11. Bien joué. Voilà le collier, et l'anneau du Compas d'Or. »
 
 ## 🐢 Île Tortue — « Le Trésor de l'Île Tortue »
 

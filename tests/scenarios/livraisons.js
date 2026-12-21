@@ -5,7 +5,7 @@
   for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
     const W = G.W, q = G.QUESTS[id], k = q.steps.findIndex(st => st.deliver), issues = [];
-    if (k < 0) { out.push({ city: id, issues: ['aucune étape de livraison'] }); continue; }
+    if (k < 0) { if (!G.CITY_DEFS[id].mini) out.push({ city: id, issues: ['aucune étape de livraison'] }); continue; }   /* les mini-villes n'en ont pas */
     const st = q.steps[k], p = G.prog(id); p.step = k; G.step(1 / 30);
     for (const sp of st.deliver.spots) { const t = G.toWorld(sp), path = G.NAV.path(W.C.spawn.x, W.C.spawn.y, t[0], t[1]); if (!path || Math.hypot(path[path.length - 1][0] - t[0], path[path.length - 1][1] - t[1]) > 0.4) issues.push(`animal en ${sp} inaccessible`); }
     const go = (x, y) => { W.player.x = x; W.player.y = y; W.player.path = null; };

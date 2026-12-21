@@ -367,7 +367,7 @@ export function makePerspCamera(eye, look, fovy, W, H) {
   };
   const h = norm([f[0], f[1], 0]), hz = toScreen([eye[0] + h[0] * 1000, eye[1] + h[1] * 1000, eye[2]]);
   return {
-    persp: true, vp, eye, pitch: Math.asin(clamp(-f[2], -1, 1)),
+    persp: true, vp, eye, depth, pitch: Math.asin(clamp(-f[2], -1, 1)),
     scale: H / (2 * Math.tan(fovy / 2) * Math.hypot(...sub(look, eye))),
     horizonNdc: clamp(1 - 2 * hz.y / H, -1.5, 1.5),
     /* un point derrière la caméra est renvoyé très loin hors de l'écran (behind = true) */
