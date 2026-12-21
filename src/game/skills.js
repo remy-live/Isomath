@@ -8,6 +8,7 @@ export const SKILLS = [
   { id: 'reperer', lvl: '6e', label: 'Se repérer dans un plan', models: ['reperage', 'lecture', 'quelLieu', 'affiche', 'chasse'] },
   { id: 'deplacer', lvl: '6e', label: 'Calculer un déplacement', models: ['trajet', 'carreaux'] },
   { id: 'symAxe', lvl: '6e', label: 'Symétrique par rapport à une droite', models: ['symAxe'] },
+  { id: 'angles', lvl: '6e', label: 'Mesurer et construire un angle', models: ['angleMesure', 'angleConstruit'] },
   { id: 'milieu', lvl: '6e', label: 'Milieu d\'un segment', models: ['milieuDroit', 'milieu'] },
   { id: 'relatifs', lvl: '5e', label: 'Additionner des nombres relatifs', models: ['relatifs'] },
   { id: 'symCentre', lvl: '5e', label: 'Symétrique par rapport à un point', models: ['symCentre'] },

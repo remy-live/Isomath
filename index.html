@@ -131,15 +131,26 @@
   <div class="draft-modal" id="draftModal">
     <div class="draft-box">
       <div class="draft-bar">
-        <span class="seg-group" id="draftTools"></span>
+        <b class="draft-title">Brouillon</b>
         <span class="draft-cols" id="draftColors"></span>
         <span class="seg-group" id="draftWidths"><button class="seg-btn" data-w="3">fin</button><button class="seg-btn" data-w="7">épais</button></span>
         <span class="seg-group"><button class="seg-btn" id="btnDraftUndo" title="Annuler (Ctrl+Z)" aria-label="Annuler le dernier tracé">↶ Annuler</button><button class="seg-btn" id="btnDraftRedo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir le tracé annulé">↷ Rétablir</button></span>
         <button class="pbtn" id="btnDraftClear">Tout effacer</button>
         <button class="pbtn green" id="btnDraftClose">Fermer</button>
       </div>
-      <canvas id="draftCv" width="1024" height="1024"></canvas>
-      <div class="draft-note">Ton brouillon : dessine pour chercher, il reste visible sur la mini-carte. Il s'efface à la prochaine énigme.</div>
+      <div class="draft-body">
+        <div class="draft-tools" id="draftTools"></div>
+        <canvas id="draftCv" width="1024" height="1024"></canvas>
+        <aside class="draft-side">
+          <b class="draft-goal-title" id="draftGoalTitle"></b>
+          <p class="draft-goal-clue" id="draftGoalClue"></p>
+          <div class="case-hint" id="draftGoalHint"></div>
+          <button class="pbtn" id="btnDraftHint">💡 Indice</button>
+          <div class="draft-group">Mes points</div>
+          <div id="draftPts"></div>
+          <div class="draft-note">Les points et les tracés restent sur la mini-carte. Ils s'effacent à l'énigme suivante.</div>
+        </aside>
+      </div>
     </div>
   </div>
 

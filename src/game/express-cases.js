@@ -337,6 +337,41 @@ export const TEMPLATES = [
     });
   } },
 
+  /* ---------- angles : à mesurer ou à construire avec le rapporteur du brouillon ---------- */
+  { id: 'angleMesure', tier: [1, 2], make(X, tier) {
+    return tries(40, () => {
+      const [u, v] = X.pick(tier === 1 ? [[1, 1], [-1, 1], [0, 1], [1, -1], [-1, -1]] : [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, 3], [3, 1], [-1, 1]]), n = X.ri(2, tier === 1 ? 4 : 2);
+      const O = [X.ri(X.xmin + 2, X.xmax - 2), X.ri(X.ymin + 2, X.ymax - 2)], A = [O[0] + X.ri(3, 5), O[1]], B = [O[0] + u * n, O[1] + v * n];
+      if (!X.inMap(...O) || !X.inMap(...A) || !X.inMap(...B)) return null;
+      const deg = Math.round(Math.acos(u / hyp(u, v)) * 180 / Math.PI), d = x => `${x}°`;
+      const quiz = { q: 'Quelle est la mesure de l\'angle AOB, au degré près ? Sers-toi du rapporteur du brouillon.',
+        ...qcm(X, d(deg), [d(180 - deg), d(deg + 20), d(Math.abs(deg - 25)), d(90), d(deg + 40)]),
+        why: `Centre du rapporteur sur O, zéro sur la demi-droite [OA) : la demi-droite [OB) passe par la graduation ${deg}°. L'angle est ${deg < 90 ? 'aigu' : deg === 90 ? 'droit' : 'obtus'}${deg === 90 ? '' : ` : ce n'est donc pas ${180 - deg}°, qu'on lit sur l'autre sens de graduation`}.` };
+      const fig = [['seg', O, A], ['seg', O, B], ['pt', O, 'O'], ['pt', A, 'A'], ['pt', B, 'B']];
+      return { title: 'L\'angle du virage', quiz, catchAt: X.has(...B) ? B : null, marks: fig,
+        clue: 'Le suspect venait de A, il a tourné au point O et il est reparti vers B. Les trois points sont sur le plan : mesure l\'angle AOB. Bouton « Répondre ».',
+        hint: 'Ouvre le brouillon et sors le rapporteur : pose son centre sur O, tourne-le pour mettre le zéro sur la demi-droite [OA), puis lis la graduation où passe [OB).',
+        found: quiz.why, proof: fig,
+        check: () => { let t = Math.abs(Math.atan2(B[1] - O[1], B[0] - O[0]) - Math.atan2(A[1] - O[1], A[0] - O[0])) * 180 / Math.PI; if (t > 180) t = 360 - t; return quiz.opts[quiz.ok] === d(Math.round(t)); } };
+    });
+  } },
+
+  { id: 'angleConstruit', tier: [2, 3], make(X) {
+    return tries(40, () => {
+      const O = X.pick(X.K), ang = X.pick([45, 135]), s = X.sgn(), n = X.ri(2, 5);
+      const A = [O[0] + 4, O[1]], T = [O[0] + (ang === 45 ? n : -n), O[1] + s * n];
+      if (!X.inMap(...A) || !X.has(...T)) return null;
+      const side = s > 0 ? 'croissantes' : 'décroissantes';
+      return { title: 'Virage au rapporteur', at: T, marks: [['pt', O, 'O'], ['pt', A, 'A']],
+        clue: `Le suspect est parti du point O${P(...O)}. Sa route est une demi-droite d'origine O qui fait un angle de ${ang}° avec la demi-droite [OA), où A${P(...A)}. Il est allé du côté des ordonnées ${side} et se cache au point d'abscisse ${fn(T[0])}.`,
+        hint: 'Dans le brouillon : centre le rapporteur sur O avec le zéro sur [OA), verrouille-le et marque la graduation. Trace ensuite la demi-droite à la règle, jusqu\'à la bonne abscisse.',
+        found: `Avec un angle de ${ang}°, la demi-droite suit les diagonales des carreaux : un carreau en ordonnée pour chaque carreau en abscisse. De O : ${dlt(T[0] - O[0])} en abscisse et ${dlt(T[1] - O[1])} en ordonnée, soit ${P(...T)}.`,
+        proof: [['seg', O, A, 1], ['seg', O, T], ['pt', O, 'O'], ['pt', A, 'A'], ['pt', T, 'cachette']],
+        check: () => Math.abs(Math.abs(Math.atan2(T[1] - O[1], T[0] - O[0])) * 180 / Math.PI - ang) < 1e-9 && Math.sign(T[1] - O[1]) === s && A[1] === O[1] && A[0] > O[0],
+        diagnose: p => (at(p, [T[0], 2 * O[1] - T[1]]) ? `Bon angle, mais du mauvais côté de [OA) : le suspect est allé du côté des ordonnées ${side}.` : at(p, [2 * O[0] - T[0], T[1]]) ? `Tu as lu l'autre sens de graduation : ${180 - ang}° au lieu de ${ang}°. Le zéro doit être sur [OA).` : null) };
+    });
+  } },
+
   /* ---------- livraisons : retrouver le bon animal parmi plusieurs, l'apporter à quelqu'un (voir delivery.js) ---------- */
   { id: 'livraison', tier: [1, 2, 3], make(X, tier) { return makeDelivery(X, tier); } },
   { id: 'livraisonTable', table: true, tier: [1, 2, 3], make(X, tier) { return makeDelivery(X, tier); } }

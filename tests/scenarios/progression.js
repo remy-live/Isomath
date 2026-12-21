@@ -17,6 +17,40 @@
     document.getElementById('btnDraftClear').click(); if (G.DRAFT.strokes.length) issues.push('brouillon : Tout effacer sans effet');
     undo.click(); if (G.DRAFT.strokes.length !== n0 + 1) issues.push('brouillon : Tout effacer ne s\'annule pas');
     if (redo.disabled) issues.push('brouillon : Rétablir grisé alors qu\'il reste un pas à rétablir');
+    document.getElementById('btnDraftClear').click();
+    /* point : il s'aimante sur un nœud du quadrillage, prend un nom et s'inscrit dans « Mes points » */
+    const [x0, y0, size] = G.W.C.view, at = (x, y) => [(x - x0) / size, 1 - (y - y0) / size];
+    const tap = (x, y) => { const f = at(x, y); ev('pointerdown', ...f); ev('pointerup', ...f); };
+    const drag = (a, b) => { const fa = at(...a), fb = at(...b); ev('pointerdown', ...fa); for (let i = 1; i <= 8; i++) ev('pointermove', fa[0] + (fb[0] - fa[0]) * i / 8, fa[1] + (fb[1] - fa[1]) * i / 8); ev('pointerup', ...fb); };
+    const tool = k => document.querySelector(`#draftTools [data-tool="${k}"]`).click(), kit = k => document.querySelector(`#draftTools [data-kit="${k}"]`).click();
+    const cx = Math.round(x0 + size / 2), cy = Math.round(y0 + size / 2), last = () => G.DRAFT.strokes[G.DRAFT.strokes.length - 1];
+    tool('point'); tap(cx + 0.2, cy - 0.15);
+    if (!last() || !last().pt || last().pt[0] !== cx || last().pt[1] !== cy) issues.push('brouillon : le point ne s\'aimante pas sur le quadrillage');
+    if (document.querySelectorAll('#draftPts .draft-pt').length !== 1) issues.push('brouillon : le point n\'apparaît pas dans « Mes points »');
+    if (!document.getElementById('draftGoalClue').textContent) issues.push('brouillon : l\'objectif n\'est pas rappelé à côté du plan');
+    /* règle : le stylo posé près de son bord trace droit, le long du bord */
+    tool('pen'); kit('ruler');
+    const R = { ...G.TROUSSE.ruler }; if (!R.on) issues.push('trousse : la règle ne sort pas');
+    drag([R.x + 0.5, R.y + 0.15], [R.x + 3.02, R.y + 0.3]);
+    { const t = last(); if (!t.pts || t.pts.length !== 2 || Math.abs(t.pts[0][1] - R.y) > 1e-6 || Math.abs(t.pts[1][1] - R.y) > 1e-6 || Math.abs(t.pts[1][0] - (R.x + 3)) > 1e-6) issues.push('trousse : le trait ne suit pas le bord de la règle'); }
+    drag([R.x + 1, R.y - 0.4], [R.x + 2, R.y + 2.6]);   /* prise par le corps : la règle se déplace et son zéro s'aimante */
+    if (G.TROUSSE.ruler.x !== R.x + 1 || G.TROUSSE.ruler.y !== R.y + 3) issues.push('trousse : la règle ne se déplace pas');
+    kit('ruler'); if (G.TROUSSE.ruler.on) issues.push('trousse : la règle ne se range pas');
+    /* compas : un quart de tour en tenant le crayon trace un arc dont tous les points sont à un rayon du centre */
+    kit('compass');
+    { const K = G.TROUSSE.compass, n0 = G.DRAFT.strokes.length, f0 = at(K.x + K.r, K.y + 0.5);
+      ev('pointerdown', ...f0); for (let i = 1; i <= 12; i++) { const t = i / 12 * Math.PI / 2; ev('pointermove', ...at(K.x + (K.r + 0.3) * Math.cos(t + 0.1), K.y + (K.r + 0.3) * Math.sin(t + 0.1))); } ev('pointerup', ...f0);
+      const arc = G.DRAFT.strokes.length === n0 + 1 ? last() : null;
+      if (!arc || arc.pts.length < 8 || arc.pts.some(q => Math.abs(Math.hypot(q[0] - K.x, q[1] - K.y) - K.r) > 1e-6)) issues.push('trousse : le compas ne trace pas un arc de cercle');
+      kit('compass'); }
+    /* rapporteur : verrouillé, toucher son bord pose une marque à la graduation visée */
+    kit('prot');
+    { const T = G.TROUSSE.prot, k = 1024 / size; tap(T.x, T.y + 48 / k);
+      if (!T.locked) issues.push('trousse : le cadenas du rapporteur ne verrouille pas');
+      const d = 190 / k, a = 50 * Math.PI / 180; tap(T.x + d * Math.cos(a), T.y + d * Math.sin(a));
+      if (!last().mark || last().mark !== '50°') issues.push('trousse : marque du rapporteur attendue à 50°, obtenu ' + (last().mark || 'rien'));
+      kit('prot'); }
+    document.getElementById('btnDraftClear').click();
     G.closeDraft();
   }
   G.setMode('express'); if (G.DRAFT.strokes.length) issues.push('brouillon : pas effacé à la nouvelle affaire'); G.setMode('story');

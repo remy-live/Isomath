@@ -734,6 +734,8 @@ Chaque affaire est générée au hasard à partir d'un modèle (src/game/express
 | `pythagore` | 4e | toutes sauf Pythagoria | Théorème de Pythagore |
 | `translation` | 4e | toutes sauf Pythagoria | Translation |
 | `distance` | 4e | toutes sauf Pythagoria | Théorème de Pythagore |
+| `angleMesure` | 6e, 5e | toutes sauf Pythagoria | Mesurer et construire un angle |
+| `angleConstruit` | 5e, 4e | toutes sauf Pythagoria | Mesurer et construire un angle |
 | `livraison` | 6e, 5e, 4e | toutes sauf Pythagoria | — |
 | `livraisonTable` | 6e, 5e, 4e | Pythagoria | — |
 | `produitCase` | 6e | Pythagoria | Tables de multiplication |
@@ -752,6 +754,7 @@ Chaque affaire est générée au hasard à partir d'un modèle (src/game/express
 - **Se repérer dans un plan** (6e) : `reperage`, `lecture`, `quelLieu`, `affiche`, `chasse`
 - **Calculer un déplacement** (6e) : `trajet`, `carreaux`
 - **Symétrique par rapport à une droite** (6e) : `symAxe`
+- **Mesurer et construire un angle** (6e) : `angleMesure`, `angleConstruit`
 - **Milieu d'un segment** (6e) : `milieuDroit`, `milieu`
 - **Additionner des nombres relatifs** (5e) : `relatifs`
 - **Symétrique par rapport à un point** (5e) : `symCentre`

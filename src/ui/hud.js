@@ -158,6 +158,9 @@ export function updateCard() {
   }
 }
 
+/* ce que la fiche affiche en ce moment, pour le rappeler ailleurs (panneau du brouillon) */
+export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); return { title: $('caseTitle').textContent, clue: $('caseClue').textContent, hint: h.textContent, shown: h.classList.contains('show'), can: b.style.display !== 'none' && b.textContent.includes('Indice') }; };
+
 export function foldCardOnSmall() { if (window.innerWidth < 700 && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }
 
 export function renderBook() {
