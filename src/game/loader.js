@@ -4,6 +4,7 @@ import { GRID } from '../core/util.js';
 import { LOOKS, OUTFITS } from './characters.js';
 import { toWorld } from './coords.js';
 import { EXPRESS, onCityLoaded } from './express.js';
+import { spawnFauna } from './fauna.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
 import { enterPov, POV } from './pov.js';
@@ -18,6 +19,7 @@ import { openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
 import { renderProgress, syncToggles, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
+import { decorate } from '../world/decor.js';
 
 export function buildHelpers(C) {
   const gl = [], ax = [], { ox, oy } = C.math;
@@ -42,8 +44,9 @@ export function loadCity(id, opts = {}) {
   if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); GLR.free(W.axesMesh); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
   const def = CITY_DEFS[id], C = def.build();
   W.C = C; W.id = id; W.smoke = [];
-  NAV.build(C);
   const q = QUESTS[id], p = prog(id);
+  decorate(C, q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(pt => toWorld(pt)));
+  NAV.build(C);
   q.steps.forEach((st, i) => {
     if (!st.who) return;
     const t = toWorld(st.at); let x = t[0] + st.who.off[0], y = t[1] + st.who.off[1];
@@ -58,7 +61,7 @@ export function loadCity(id, opts = {}) {
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: poiText(p.name) }));
   const h = buildHelpers(C); W.gridMesh = h.grid; W.axesMesh = h.axes;
   W.anim = C.anim.map(a => ({ mesh: GLR.mesh(a.parts), fn: a.fn }));
-  spawnActors(C);
+  spawnActors(C); spawnFauna(C);
   let sx = C.spawn.x, sy = C.spawn.y;
   if (!NAV.free(sx, sy)) { const c = NAV.nearest(NAV.cell(sx, sy)); if (c >= 0) [sx, sy] = NAV.pos(c); }
   W.player = { kind: 'player', x: sx, y: sy, z: C.zAt(sx, sy), yaw: C.spawn.yaw || 0, look: OUTFITS[S.outfit].look, sc: 1.12, seed: 1, phase: 0, mv: 0, path: null, pi: 0 };

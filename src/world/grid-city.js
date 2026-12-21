@@ -1,7 +1,8 @@
 /* Générateur de ville quadrillée : îlots, trottoirs, canal, ponts.
    Règle d'or : chaussée = ±0,50 ; trottoir = 0,50 → 0,76 ; tout le bâti est au-delà. */
 import { adjustHex, BED_Z, clamp, GRID, lerp, mulberry32, WATER_Z } from '../core/util.js';
-import { finalizePart, makeBoxPart, makeDomePart, makePyramid, makeRodPart } from '../geom/primitives.js';
+import { posterAt } from '../game/posters.js';
+import { finalizePart, makeBoxPart, makeDomePart, makePyramid, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { addLook, colRect, G, newCity, PAL, placeHouse, placeShop, PROP } from './kit.js';
 import { LM, placeLM } from './landmarks.js';
 import { makePath } from './paths.js';
@@ -92,6 +93,46 @@ export function axisBlocks(roads, cut) {
 
 export const INSET = { road: 0.27, edge: 0.3, canal: 0.25 };
 
+/* Nombre pseudo-aléatoire stable tiré d'une position (n'utilise pas le hasard de la ville : le reste du plan ne bouge pas) */
+const hash = (x, y, k = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+
+/* Un objet de rue dans une bande de terrain (à la place d'un arbre) : vélos, bac à fleurs, panneau d'affiche, boîte aux lettres.
+   ang : orientation (l'affiche regarde vers −y local, à l'opposé du bâtiment) ; len : place disponible le long de la bande */
+function stripDecor(C, x, y, ang, len, u) {
+  const k = Math.floor(u * 10) % 4;
+  if (k === 0 && len >= 0.8) PROP.bikes(C, x, y, ang, ['#dc2626', '#2563eb', '#16a34a'].slice(0, 2 + Math.floor(hash(x, y, 12) * 2)));
+  else if (k === 1 && len >= 0.75) PROP.board(C, x, y, ang, posterAt(hash(x, y, 13) * 1000));
+  else if (k === 2 && len >= 0.55) PROP.planter(C, x, y, ang, ['#ec4899', '#a855f7', '#f97316'][Math.floor(hash(x, y, 14) * 3)]);
+  else PROP.mailbox(C, x, y, ang);
+}
+
+/* Une maison « pas alignée » dans son emplacement A (profondeur total) : taille variable, un peu tournée, plus ou moins en retrait,
+   avec un jardinet devant, parfois une haie et une affiche sur la façade. Elle reste toujours dans son emplacement. */
+function looseHouse(C, A, total, style, pal) {
+  const h = k => hash(A.cx, A.cy, k);
+  const w = A.w * (0.74 + 0.26 * h(1)), d = 1.18 * (0.8 + 0.2 * h(2)), th = (h(3) - 0.5) * 0.3;
+  const c = Math.abs(Math.cos(th)), sn = Math.abs(Math.sin(th));
+  const along = w / 2 * c + d / 2 * sn, depth = w / 2 * sn + d / 2 * c;
+  const slack = Math.max(0, A.w / 2 - along), shift = (h(4) - 0.5) * 2 * slack;
+  const back = -total / 2 + depth, front = total / 2 - depth - 0.1, set = back + (front - back) * (0.25 + 0.75 * h(5));
+  const ux = A.fy !== 0 ? 1 : 0, uy = A.fx !== 0 ? 1 : 0;                 /* direction de la rue */
+  const hx = A.cx + ux * shift + A.fx * set, hy = A.cy + uy * shift + A.fy * set, ang = A.ang + th;
+  placeHouse(C, hx, hy, w, d, ang, style);
+  const gap = total / 2 - set - depth;                                     /* jardinet devant la maison */
+  if (gap > 0.22 && h(6) < 0.6) {                                          /* haie basse au bord du jardinet, avec une ouverture */
+    const ex = A.cx + A.fx * (total / 2 - 0.06), ey = A.cy + A.fy * (total / 2 - 0.06), half = A.w / 2 - 0.04;
+    for (const sgn of [-1, 1]) {
+      const a0 = sgn < 0 ? -half : 0.16, a1 = sgn < 0 ? -0.16 : half, mid = (a0 + a1) / 2, len = a1 - a0;
+      C.parts.push(makeRotZBox(ex + ux * mid, ey + uy * mid, 0, len, 0.08, 0.13, ux ? 0 : Math.PI / 2, '#3f7d4a', '#4d9a5a'));
+      colRect(C, ex + ux * mid, ey + uy * mid, len, 0.08, ux ? 0 : Math.PI / 2);
+    }
+  }
+  if (h(7) < 0.6) {                                                        /* affiche sur la façade, entre la fenêtre et la porte */
+    const cs = Math.cos(ang), ss = Math.sin(ang), lx = -0.03 * w, ly = d / 2 + 0.008;
+    PROP.wallPoster(C, hx + lx * cs - ly * ss, hy + lx * ss + ly * cs, 0.2, ang + Math.PI, posterAt(h(8) * 1000));
+  }
+}
+
 export function fillLot(C, B, I, spec, rnd, pal) {
   const [main, rawName] = spec.split('|').map(s => s.trim()), tk = main.split(/\s+/), kind = tk[0];
   const am = rawName && rawName.match(/^(.*?)\s*@(-?[\d.]+),(-?[\d.]+)$/), name = am ? am[1] : rawName;
@@ -127,7 +168,7 @@ export function fillLot(C, B, I, spec, rnd, pal) {
     if (name) C.pois.push({ name, x: A.cx, y: A.cy, z: 1.9, ...address(A) });
   } else if (kind === 'house') {
     const face = tk[2] || 'N', A = anchor(face, 1.4, 1.42); F = A.F;
-    placeHouse(C, A.cx - A.fx * 0.11, A.cy - A.fy * 0.11, A.w, 1.18, A.ang, Number(tk[1]) || 0);
+    looseHouse(C, A, 1.42, Number(tk[1]) || 0, pal);
     if (name) C.pois.push({ name, x: A.cx, y: A.cy, z: 1.9, ...address(A) });
   } else if (kind === 'lm') {
     const def = LM[tk[1]](), face = tk[2] || 'N', along = (face === 'N' || face === 'S');
@@ -175,7 +216,10 @@ export function fillLot(C, B, I, spec, rnd, pal) {
       const n = Math.min(3, Math.max(1, Math.floor(Math.max(w, h) / 0.75)));
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n, x = w > h ? x0 + t * w : (x0 + x1) / 2, y = w > h ? (y0 + y1) / 2 : y0 + t * h;
-        if (rnd() < 0.85) PROP.tree(C, x, y, rnd() < 0.3 ? 'pine' : 'round');
+        const tree = rnd() < 0.85, pine = rnd() < 0.3, alt = hash(x, y, 11);
+        const fcx = (F.x0 + F.x1) / 2, fcy = (F.y0 + F.y1) / 2;   /* l'objet tourne le dos au bâtiment */
+        if (alt < 0.4) stripDecor(C, x, y, w > h ? (y < fcy ? 0 : Math.PI) : (x < fcx ? -Math.PI / 2 : Math.PI / 2), Math.max(w, h) / n, alt);
+        else if (tree) PROP.tree(C, x, y, pine ? 'pine' : 'round');
       }
     }
   }

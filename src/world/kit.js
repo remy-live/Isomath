@@ -2,7 +2,7 @@
 import { adjustHex, GRID, TAU, WATER_Z } from '../core/util.js';
 import { makeClassicHouse, makeShopBuilding } from '../geom/buildings.js';
 import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart } from '../geom/primitives.js';
-import { makeBeachSetup, makeBenchProp, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMarketStall, makeNewsstandProp, makePalmTree, makePhoneBoothProp, makeTrashTrioProp, makeTreeStd } from '../geom/props.js';
+import { makeBeachSetup, makeBenchProp, makeBikeRack, makeBillboard, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMailbox, makeMarketStall, makeMorrisColumn, makeNewsstandProp, makePalmTree, makePhoneBoothProp, makePlanter, makeTrashTrioProp, makeTreeStd, makeWallPoster } from '../geom/props.js';
 
 export const PAL = {
   base: '#e4ece0', road: '#d5dce3', pave: '#efeadf', lot: '#e6e1d4', grass: '#d3e6c6', water: '#60a5fa', bed: '#475569',
@@ -98,6 +98,9 @@ export const LOOK_TXT = {
   terrace: ['Vu de dessus, un parasol est un disque… et une table ronde aussi.', 'Menu : café 1,80 €, croissant 1,20 €. Les deux : 3 €.'],
   trash: ['Trois bacs : jaune, vert, bleu. Un tiers chacun ?', 'Affiche : « Une canette met 200 ans à disparaître. »'],
   beach: ['Le dossier du transat fait un angle d\'environ 120° avec l\'assise.', 'Un seau de sable en forme de cône… le château fort de quelqu\'un.'],
+  bikes: ['Trois vélos garés. Une roue de 70 cm de diamètre fait environ 2,20 m à chaque tour (π × 0,70).', 'Un vélo a deux roues, un tricycle trois : 4 vélos et 2 tricycles, ça fait 14 roues.'],
+  planter: ['Un bac à fleurs : 5 fleurs, en alternance rose et jaune.', 'Un bac à fleurs rectangulaire de 48 cm sur 20 cm.'],
+  mailbox: ['Une boîte aux lettres. Levée du courrier à 12 h et à 17 h : 5 heures entre les deux.', 'Une boîte aux lettres. Un timbre coûte 1,39 € : 10 timbres coûtent 13,90 €.'],
   kiosk: ['Le kiosque a 8 côtés : c\'est un octogone. Ses angles intérieurs mesurent 135°.'],
   buoy: ['Une bouée qui flotte. Son ancre la garde au même endroit.']
 };
@@ -105,9 +108,18 @@ export const LOOK_TXT = {
 export const pickTxt = (k, x, y) => { const a = LOOK_TXT[k]; return a[Math.floor(Math.abs(Math.sin(x * 3.7 + y * 9.1)) * 997) % a.length]; };
 
 export const NAMES = { fountain: 'Fontaine', statue: 'Statue', bench: 'Banc', bus: 'Arrêt de bus', booth: 'Cabine téléphonique', news: 'Kiosque à journaux', stall: 'Étal du marché',
-  flowers: 'Étal de fleurs', cheese: 'Étal de fromages', terrace: 'Terrasse de café', trash: 'Poubelles de tri', beach: 'Parasol et transat', kiosk: 'Kiosque', buoy: 'Bouée' };
+  flowers: 'Étal de fleurs', bikes: 'Vélos garés', planter: 'Bac à fleurs', mailbox: 'Boîte aux lettres', cheese: 'Étal de fromages', terrace: 'Terrasse de café', trash: 'Poubelles de tri', beach: 'Parasol et transat', kiosk: 'Kiosque', buoy: 'Bouée' };
 
 export const addLook = (C, k, x, y, r) => C.looks.push({ k, x, y, r, name: NAMES[k], text: pickTxt(k, x, y) });
+
+/* Point situé à la distance d devant un objet tourné de ang (son côté −y local) */
+const front = (x, y, ang, d) => [x + Math.sin(ang) * d, y - Math.cos(ang) * d];
+
+/* Une affiche à lire : elle est aussi notée dans C.posters, pour les énigmes qui s'en servent */
+export function addPoster(C, P, x, y, r = 0.75) {
+  const look = { k: 'poster', x, y, r, name: `Affiche : ${P.title}`, text: P.text, poster: P };
+  C.looks.push(look); (C.posters || (C.posters = [])).push({ ...P, x, y, look });
+}
 
 export const PROP = {
   tree(C, x, y, kind = 'round', col, z = 0) { C.parts.push(makeTreeStd(x, y, z, kind, col || (kind === 'pine' ? '#3d7351' : TREE_COLS[Math.floor((x * 7 + y * 13) % 4)]))); colCirc(C, x, y, 0.07); },
@@ -122,6 +134,19 @@ export const PROP = {
   terrace(C, x, y, ang = 0, col = '#d13448') { C.parts.push(makeCafeTerrace(x, y, 0, ang, col)); colRect(C, x, y, 0.7, 0.4, ang); addLook(C, 'terrace', x, y, 0.6); },
   stall(C, x, y, ang = 0, a = '#d13448', b = '#fefce8', goods = 'fruits') { C.parts.push(makeMarketStall(x, y, 0, ang, a, b, goods)); colRect(C, x, y, 0.96, 0.5, ang); addLook(C, goods === 'fruits' ? 'stall' : goods, x, y, 0.7); },
   beach(C, x, y, z, ang, col) { C.parts.push(makeBeachSetup(x, y, z, ang, col)); colRect(C, x, y, 0.5, 0.5, ang); addLook(C, 'beach', x, y, 0.6); },
+  morris(C, x, y, posters) {
+    C.parts.push(makeMorrisColumn(x, y, 0, posters)); colCirc(C, x, y, 0.21);
+    addPoster(C, posters[0], x, y, 0.8);   /* on lit l'affiche principale de la colonne */
+  },
+  board(C, x, y, ang, P) {
+    C.parts.push(makeBillboard(x, y, 0, ang, P)); colRect(C, x, y, 0.7, 0.08, ang);
+    addPoster(C, P, ...front(x, y, ang, 0.3), 0.75);
+  },
+  /* (x, y) : le mur ; l'affiche se lit depuis le trottoir, devant */
+  wallPoster(C, x, y, z, ang, P) { C.parts.push(makeWallPoster(x, y, z, ang, P)); addPoster(C, P, ...front(x, y, ang, 0.45), 0.6); },
+  bikes(C, x, y, ang, cols) { C.parts.push(makeBikeRack(x, y, 0, ang, cols)); colRect(C, x, y, 0.76, 0.32, ang); addLook(C, 'bikes', x, y, 0.6); },
+  planter(C, x, y, ang, col) { C.parts.push(makePlanter(x, y, 0, ang, col)); colRect(C, x, y, 0.5, 0.22, ang); addLook(C, 'planter', x, y, 0.5); },
+  mailbox(C, x, y, ang) { C.parts.push(makeMailbox(x, y, 0, ang)); colCirc(C, x, y, 0.1); addLook(C, 'mailbox', x, y, 0.45); },
   hydrant(C, x, y) {
     C.parts.push(makeGroupPart([makeCylPart(x, y, 0, 0.055, 0.035, 8, '#64748b', '#94a3b8'), makeCylPart(x, y, 0.035, 0.042, 0.18, 8, '#dc2626', '#ef4444', { smooth: true }),
       makeDomePart(x, y, 0.215, 0.046, 0.046, 0.042, 8, 3, '#ef4444', { closeBottom: true })])); colCirc(C, x, y, 0.05);

@@ -148,3 +148,68 @@ export function makeLamp(lx, ly, z0 = 0) {
     makePyramid(lx, ly, z0 + 0.742, 0.045, 0.045, 0.05, '#1e293b')
   ]);
 }
+
+/* ---------- Affiches et mobilier de rue ---------- */
+
+/* Une affiche à plat, tournée vers −y du repère local : fond, bandeau de titre, lignes de texte, dessin */
+export function posterPanel(b, x, y, z, w, h, P) {
+  b.box(x - w / 2, y, z, w, 0.012, h, P.bg, P.bg);
+  b.box(x - w / 2 + 0.015, y - 0.004, z + h * 0.74, w - 0.03, 0.006, h * 0.18, P.fg, P.fg);
+  for (let k = 0; k < 3; k++) b.box(x - w / 2 + 0.025, y - 0.004, z + h * (0.16 + k * 0.17), w * (k === 1 ? 0.38 : 0.5), 0.006, h * 0.06, P.ink, P.ink);
+  b.box(x + w * 0.12, y - 0.005, z + h * 0.18, w * 0.28, 0.006, h * 0.42, P.fg, P.fg);
+}
+
+/* Colonne d'affichage ronde, avec des affiches sur quatre côtés */
+export function makeMorrisColumn(cx, cy, z0, posters) {
+  const parts = [makeCylPart(cx, cy, z0, 0.2, 0.06, 12, '#14532d', '#166534'), makeCylPart(cx, cy, z0 + 0.06, 0.17, 0.84, 12, '#15803d', '#15803d', { smooth: true }),
+    makeCylPart(cx, cy, z0 + 0.9, 0.21, 0.05, 12, '#14532d', '#166534'), makeConePart(cx, cy, z0 + 0.95, 0.19, 0.14, 12, '#166534', { closeBottom: true }), makeCylPart(cx, cy, z0 + 1.09, 0.03, 0.06, 6, '#facc15', '#fde047')];
+  posters.forEach((P, k) => { const b = makeLocalBuilder(cx, cy, z0, k * Math.PI / 2 + Math.PI / 4); posterPanel(b, 0, -0.178, 0.22, 0.2, 0.56, P); parts.push(...b.parts); });
+  return makeGroupPart(parts);
+}
+
+/* Panneau d'affichage sur deux pieds, la même affiche des deux côtés */
+export function makeBillboard(cx, cy, z0, ang, P) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.box(-0.3, -0.015, 0, 0.04, 0.03, 0.42, '#334155', '#475569'); b.box(0.26, -0.015, 0, 0.04, 0.03, 0.42, '#334155', '#475569');
+  b.box(-0.34, -0.02, 0.36, 0.68, 0.04, 0.5, '#e2e8f0', '#cbd5e1');
+  posterPanel(b, 0, -0.032, 0.39, 0.6, 0.44, P);
+  const back = makeLocalBuilder(cx, cy, z0, ang + Math.PI); posterPanel(back, 0, -0.032, 0.39, 0.6, 0.44, P);   /* la même affiche des deux côtés */
+  return makeGroupPart([...b.parts, ...back.parts]);
+}
+
+/* Affiche collée sur un mur (repère du mur : l'affiche dépasse vers −y) */
+export function makeWallPoster(cx, cy, z, ang, P, w = 0.2, h = 0.26) {
+  const b = makeLocalBuilder(cx, cy, z, ang); posterPanel(b, 0, -0.012, 0, w, h, P); return makeGroupPart(b.parts);
+}
+
+/* Arceaux avec deux ou trois vélos garés */
+export function makeBikeRack(cx, cy, z0, ang, cols) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.box(-0.36, -0.01, 0.16, 0.72, 0.02, 0.02, '#64748b', '#94a3b8');
+  [-0.36, 0.34].forEach(x => b.box(x, -0.01, 0, 0.02, 0.02, 0.18, '#64748b', '#94a3b8'));
+  cols.forEach((col, i) => {
+    const x = -0.24 + i * 0.24;
+    for (const wy of [-0.14, 0.14]) b.box(x - 0.006, wy - 0.07, 0.0, 0.012, 0.14, 0.14, '#1e293b', '#334155');
+    b.box(x - 0.01, -0.12, 0.08, 0.02, 0.24, 0.02, col, col); b.box(x - 0.01, -0.06, 0.08, 0.02, 0.02, 0.1, col, col);
+    b.box(x - 0.025, -0.08, 0.18, 0.05, 0.05, 0.015, '#111827', '#111827'); b.box(x - 0.03, 0.1, 0.17, 0.06, 0.015, 0.015, '#334155', '#334155');
+  });
+  return makeGroupPart(b.parts);
+}
+
+/* Bac à fleurs */
+export function makePlanter(cx, cy, z0, ang, flower = '#ec4899') {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.box(-0.24, -0.1, 0, 0.48, 0.2, 0.16, '#a16207', '#78350f');
+  b.box(-0.22, -0.08, 0.16, 0.44, 0.16, 0.03, '#4d7c0f', '#65a30d');
+  for (let i = 0; i < 5; i++) b.box(-0.19 + i * 0.09, -0.04 + (i % 2) * 0.05, 0.19, 0.04, 0.04, 0.05, i % 2 ? '#facc15' : flower, i % 2 ? '#fde047' : flower);
+  return makeGroupPart(b.parts);
+}
+
+/* Boîte aux lettres jaune sur son pied */
+export function makeMailbox(cx, cy, z0, ang) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.box(-0.02, -0.02, 0, 0.04, 0.04, 0.3, '#334155', '#475569');
+  b.box(-0.09, -0.07, 0.3, 0.18, 0.14, 0.2, '#facc15', '#eab308');
+  b.box(-0.06, -0.074, 0.44, 0.12, 0.006, 0.015, '#1e293b', '#1e293b');
+  return makeGroupPart(b.parts);
+}

@@ -1,6 +1,7 @@
 /* État du monde et simulation : détective, passants, véhicules, bateaux, fumées. */
 import { angDiff, mulberry32, TAU } from '../core/util.js';
 import { PERSON_K, randomLook } from './characters.js';
+import { updateFauna } from './fauna.js';
 import { NAV } from './nav.js';
 import { boatSpec, vehicleSpec } from '../render/actors.js';
 import { colDist, colPush } from '../world/kit.js';
@@ -92,6 +93,20 @@ export function steerAround(p, ux, uy) {
   return [vx / n, vy / n];
 }
 
+/* Allure des passants selon leur rôle (unités par seconde) */
+const WALK_SPEED = { jogger: 0.95, kid: 0.5, elder: 0.26, phone: 0.32, tourist: 0.34 };
+
+/* Ce qu'un passant fait quand il s'arrête : regarder autour, consulter son téléphone, sa montre, s'étirer */
+const IDLES = ['', '', 'watch', 'phone', 'stretch'];
+
+/* Un passant arrêté près d'un autre engage la conversation : ils se font face et parlent à tour de rôle */
+function startChat(w, o) {
+  const t = 4 + Math.random() * 5;
+  w.chat = o; o.chat = w; w.path = o.path = null; w.wait = o.wait = t; w.chatSeed = o.chatSeed = Math.random() * 10;
+}
+
+function endChat(w) { const o = w.chat; w.chat = null; if (o && o.chat === w) { o.chat = null; o.wait = Math.min(o.wait, 0.4); } }
+
 export function spawnActors(C) {
   const rnd = mulberry32(C.id.length * 97 + 5);
   W.walkers = []; W.vehicles = []; W.boats = []; W.npcs = []; W.pets = [];
@@ -99,7 +114,7 @@ export function spawnActors(C) {
   for (let i = 0; i < nW && C.wander.length; i++) {
     const sp = C.wander[Math.floor(rnd() * C.wander.length)], k = randomLook(i, rnd);
     const w = { kind: 'walker', idx: i, x: sp.x, y: sp.y, z: C.zAt(sp.x, sp.y), yaw: rnd() * TAU, look: k.look, sc: k.sc * 1.15, role: k.role, seed: i * 1.7, phase: rnd() * 6, mv: 0, wait: rnd() * 2,
-      speed: (k.role === 'jogger' ? 0.95 : k.role === 'kid' ? 0.5 : 0.4) + rnd() * 0.1, run: k.role === 'jogger', path: null, pi: 0 };
+      speed: (WALK_SPEED[k.role] ?? 0.4) + rnd() * 0.1, run: k.role === 'jogger', path: null, pi: 0 };
     if (i % 3 === 1) w.quiz = true;
     if (k.pet) { w.pet = { ...k.pet, x: w.x, y: w.y, z: w.z, yaw: w.yaw, phase: 0, mv: 0, seed: i, sc: 0.9 }; W.pets.push(w.pet); }
     W.walkers.push(w);
@@ -135,8 +150,21 @@ export function updateSim(dt, input) {
   for (const w of W.walkers) {
     let mv = 0;
     if (w.talking) {
+      if (w.chat) endChat(w);
+      w.anim = 'talk';
       w.yaw += angDiff(Math.atan2(P.y - w.y, P.x - w.x), w.yaw) * Math.min(1, dt * 6); w.mv += (0 - w.mv) * Math.min(1, dt * 10);
       continue;
+    }
+    if (w.chat) {
+      const o = w.chat, d = Math.hypot(o.x - w.x, o.y - w.y);
+      if ((w.wait -= dt) <= 0 || d > 1 || o.talking) endChat(w);
+      else {
+        w.yaw += angDiff(Math.atan2(o.y - w.y, o.x - w.x), w.yaw) * Math.min(1, dt * 5);
+        const turn = Math.floor(W.time / 2.2 + w.chatSeed) % 2, first = w.idx < o.idx;
+        w.anim = (turn === 0) === first ? 'chat' : 'listen';
+        w.mv += (0 - w.mv) * Math.min(1, dt * 10); w.z = C.zAt(w.x, w.y);
+        continue;
+      }
     }
     if (w.path) {
       w.waiting = walkerMustYield(w);
@@ -145,9 +173,13 @@ export function updateSim(dt, input) {
     }
     else if ((w.wait -= dt) <= 0) {
       const tg = C.wander[Math.floor(Math.random() * C.wander.length)];
-      if (tg && Math.hypot(tg.x - w.x, tg.y - w.y) > 1.2) { w.path = NAV.path(w.x, w.y, tg.x + (Math.random() - 0.5) * 0.1, tg.y + (Math.random() - 0.5) * 0.1); w.pi = 0; }
-      w.wait = 1.5 + Math.random() * 4;
+      const mate = W.walkers.find(o => o !== w && !o.path && !o.chat && !o.talking && Math.hypot(o.x - w.x, o.y - w.y) < 0.7);
+      if (mate && Math.random() < 0.6) startChat(w, mate);
+      else if (tg && Math.hypot(tg.x - w.x, tg.y - w.y) > 1.2) { w.path = NAV.path(w.x, w.y, tg.x + (Math.random() - 0.5) * 0.1, tg.y + (Math.random() - 0.5) * 0.1); w.pi = 0; }
+      if (!w.chat) w.wait = 1.5 + Math.random() * 4;
+      w.idle = w.role === 'phone' ? 'phone' : IDLES[Math.floor(Math.random() * IDLES.length)];
     }
+    if (!w.chat) w.anim = w.role === 'phone' ? 'phone' : w.mv < 0.3 && !w.path ? w.idle || '' : '';
     /* on ne se traverse pas : écartement doux entre personnes */
     for (const o of [P, ...W.walkers, ...W.npcs]) {
       if (o === w || o.hidden) continue;
@@ -224,6 +256,7 @@ export function updateSim(dt, input) {
   pushOutOfVehicles(P, 0.085, free);
   for (const w of W.walkers) pushOutOfVehicles(w, 0.07, walkable);
   for (const b of W.boats) { b.s += b.v * dt; if (b.s > b.path.len) b.s -= b.path.len; }
+  updateFauna(dt);
   /* fumées */
   if (C.chimneys.length && Math.random() < dt * 3.5) { const ch = C.chimneys[Math.floor(Math.random() * C.chimneys.length)]; W.smoke.push({ x: ch.x, y: ch.y, z: ch.z, r: 0.05, a: 0.5 }); }
   for (let i = W.smoke.length - 1; i >= 0; i--) { const s = W.smoke[i]; s.z += dt * 0.34; s.x += dt * 0.14; s.r += dt * 0.09; s.a -= dt * 0.22; if (s.a <= 0.01) W.smoke.splice(i, 1); }

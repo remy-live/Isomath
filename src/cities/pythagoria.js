@@ -14,6 +14,7 @@ export default {
   build() {
     const C = newCity('pytha');
     C.math = { ox: O, oy: O };
+    C.noDecor = true;   /* chaque case de la table compte : pas de décor automatique (world/decor.js) */
     C.table = { n: N, stalls: [] };   /* stalls : étals posés sur des cases, avec leur prix (= valeur de la case) */
     /* socle et bords de la carte */
     G.rect(C, 0, 0, GRID, GRID, 0, PAL.base);

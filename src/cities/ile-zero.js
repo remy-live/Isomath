@@ -44,6 +44,7 @@ export default {
       { x: 15.7, y: 15.7, z: 0.2, icon: '☀️', title: 'Quartier des positifs', desc: 'Au Nord-Est, les deux coordonnées sont positives.' },
       { x: 9.7, y: 15.2, z: 0.2, icon: '📏', title: 'Axe des ordonnées', desc: 'Sur cette promenade, l’abscisse vaut toujours 0.' }
     ];
+    C.seagulls = 4;
     C.spawn = { x: 9, y: 8.3, yaw: 1.57 };
     return C;
   },

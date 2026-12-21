@@ -94,54 +94,92 @@ export function pushShadow(I, x, y, z, rx, ry = rx, yaw = 0) {
   I.push({ mesh: MESH.disc, M: M4.mul(M4.T(x, y, z + 0.013), M4.RZ(yaw), M4.S(rx, ry, 1)), tint: [0.06, 0.09, 0.16, 0.2], alpha: true, flat: true, noLine: true });
 }
 
+/* Cheveux selon la coiffure (repère de la tête) */
+function pushHair(I, Hj, L, time, seed) {
+  const h = L.hair, st = L.hairStyle || (L.long ? 'long' : 'short');
+  if (st === 'bald') { pushBox(I, Hj, 0.03, 0.094, 0.036, h, -0.04, 0, 0.04, true); return; }
+  if (st === 'curly') { I.push({ mesh: MESH.dome, M: M4.mul(Hj, M4.T(-0.006, 0, 0.078), M4.S(0.066, 0.066, 0.05)), tint: tintOf(h) }); pushBox(I, Hj, 0.04, 0.11, 0.07, h, -0.04, 0, 0.05, true); return; }
+  pushBox(I, Hj, 0.094, 0.096, 0.028, h, -0.003, 0, 0.088, true);
+  pushBox(I, Hj, 0.026, 0.094, st === 'long' ? 0.11 : 0.062, h, -0.043, 0, st === 'long' ? 0.036 : 0.056, true);
+  if (st === 'bun') pushBox(I, Hj, 0.04, 0.04, 0.04, h, -0.05, 0, 0.11, true);
+  else if (st === 'pony') { const Pj = M4.mul(Hj, M4.T(-0.055, 0, 0.085), M4.RY(-0.5 - 0.25 * Math.sin(time * 7 + seed))); pushBox(I, Pj, 0.024, 0.026, 0.08, h, 0, 0, -0.04, true); }
+  else if (st === 'spiky') for (const [dx, dy] of [[0.02, 0.025], [-0.015, -0.02], [0.025, -0.03], [-0.02, 0.03]]) pushBox(I, Hj, 0.022, 0.022, 0.03, h, dx, dy, 0.108, true);
+}
+
+/* Visage : yeux qui clignent, lunettes, barbe ou moustache */
+function pushFace(I, Hj, L, time, seed) {
+  const blink = (time * 0.7 + seed * 0.37) % 4 < 0.12, eh = blink ? 0.003 : 0.018;
+  pushBox(I, Hj, 0.008, 0.016, eh, '#0f172a', 0.045, 0.021, 0.058, true); pushBox(I, Hj, 0.008, 0.016, eh, '#0f172a', 0.045, -0.021, 0.058, true);
+  if (L.glasses) { pushBox(I, Hj, 0.006, 0.072, 0.006, '#1e293b', 0.05, 0, 0.066, true); pushBox(I, Hj, 0.006, 0.026, 0.024, '#334155', 0.049, 0.021, 0.058, true); pushBox(I, Hj, 0.006, 0.026, 0.024, '#334155', 0.049, -0.021, 0.058, true); }
+  if (L.beard === 'mustache') pushBox(I, Hj, 0.008, 0.04, 0.01, L.hair, 0.047, 0, 0.033, true);
+  else if (L.beard) pushBox(I, Hj, 0.02, 0.08, 0.04, L.beard, 0.038, 0, 0.02, true);
+}
+
 export function pushPerson(I, p, time) {
-  const L = p.look, sc = (p.sc || 1) * PERSON_K, mv = p.mv || 0, ph = p.phase || 0, a = p.anim || '', seed = p.seed || 0;
-  const run = p.run ? 1.25 : 1;
-  const bob = 0.012 * mv * (1 - Math.cos(2 * ph)) * 0.5 + (1 - mv) * 0.003 * Math.sin(time * 2.2 + seed);
-  const lean = 0.09 * mv * run + (a === 'inspect' ? 0.42 : 0);
+  const L = p.look, sc = (p.sc || 1) * PERSON_K, mv = p.mv || 0, ph = p.phase || 0, a = p.anim || '', seed = p.seed || 0, bw = L.body || 1;
+  const run = p.run ? 1.25 : 1, elder = L.acc === 'cane', kid = p.role === 'kid';
+  const hop = kid ? 0.02 * mv * Math.abs(Math.sin(ph)) : 0;
+  const bob = 0.012 * mv * (1 - Math.cos(2 * ph)) * 0.5 + (1 - mv) * 0.003 * Math.sin(time * 2.2 + seed) + hop;
+  const lean = 0.09 * mv * run + (a === 'inspect' ? 0.42 : 0) + (elder ? 0.16 : 0) + (a === 'phone' ? 0.06 : 0);
+  const sway = 0.06 * mv * Math.sin(ph);                 /* les épaules tournent avec le pas */
   const R = M4.mul(M4.T(p.x, p.y, p.z), M4.RZ(p.yaw), M4.S(sc));
-  const B = M4.mul(R, M4.T(0, 0, 0.165 + bob), M4.RY(lean));
-  const A = 0.62 * mv * run;
+  const B = M4.mul(R, M4.T(0, 0, 0.165 + bob), M4.RZ(sway), M4.RY(lean));
+  const A = 0.62 * mv * run * (elder ? 0.6 : 1);
   pushShadow(I, p.x, p.y, p.z, 0.12 * sc);
   for (const s of [1, -1]) {
     const th = s * A * Math.sin(ph), kn = 1.0 * mv * Math.max(0, s * Math.cos(ph));
-    const Jh = M4.mul(R, M4.T(0, s * 0.034, 0.165 + bob), M4.RY(-th));
+    const Jh = M4.mul(R, M4.T(0, s * 0.034 * bw, 0.165 + bob), M4.RY(-th));
     pushBox(I, Jh, 0.05, 0.05, 0.085, L.pant, 0, 0, -0.04, true);
     const Jk = M4.mul(Jh, M4.T(0, 0, -0.08), M4.RY(kn));
-    pushBox(I, Jk, 0.046, 0.046, 0.08, L.pant, 0, 0, -0.04, true);
+    pushBox(I, Jk, 0.046, 0.046, 0.08, L.skirt ? L.skin : L.pant, 0, 0, -0.04, true);
     pushBox(I, Jk, 0.078, 0.05, 0.03, L.shoe || '#1e293b', 0.014, 0, -0.07, true);
   }
-  if (L.dress || L.detective) pushBox(I, B, L.detective ? 0.1 : 0.098, 0.154, L.detective ? 0.08 : 0.1, L.coat, 0, 0, L.detective ? -0.03 : -0.04);
-  pushBox(I, B, 0.09, 0.144, 0.146, L.coat, 0, 0, 0.073);
+  if (L.dress || L.detective) pushBox(I, B, L.detective ? 0.1 : 0.098, 0.154 * bw, L.detective ? 0.08 : 0.1, L.coat, 0, 0, L.detective ? -0.03 : -0.04);
+  if (L.skirt) pushBox(I, B, 0.104, 0.16 * bw, 0.075, L.pant, 0, 0, -0.03);
+  pushBox(I, B, 0.09 * bw, 0.144 * bw, 0.146, L.coat, 0, 0, 0.073);
+  if (L.stripes) for (const z of [0.05, 0.1]) pushBox(I, B, 0.093 * bw, 0.147 * bw, 0.016, L.stripes, 0, 0, z, true);
   if (L.detective) pushBox(I, B, 0.094, 0.148, 0.018, '#5b4636', 0, 0, 0.03, true);
-  pushBox(I, B, 0.074, 0.1, 0.022, L.collar || '#f8fafc', 0.012, 0, 0.15, true);
+  pushBox(I, B, 0.074, 0.1, 0.022, L.scarf || L.collar || '#f8fafc', 0.012, 0, 0.15, true);
+  if (L.scarf) pushBox(I, B, 0.012, 0.03, 0.07, L.scarf, 0.05, 0.03, 0.115, true);
   if (L.apron) pushBox(I, B, 0.012, 0.112, 0.17, '#ffffff', 0.048, 0, 0.04);
   if (L.acc === 'backpack') pushBox(I, B, 0.045, 0.1, 0.11, L.accCol, -0.067, 0, 0.085);
   if (L.acc === 'surf') pushBox(I, B, 0.42, 0.03, 0.11, L.accCol || '#06b6d4', 0.02, -0.125, 0.06);
-  /* tête */
-  let hy = (1 - mv) * 0.4 * Math.sin(time * 0.6 + seed * 3);
+  if (L.acc === 'camera') { pushBox(I, B, 0.03, 0.06, 0.04, '#111827', 0.058, 0, 0.09, true); pushBox(I, B, 0.02, 0.02, 0.02, '#64748b', 0.075, 0, 0.09, true); }
+  /* tête : regarde autour à l'arrêt, baisse les yeux sur son téléphone, hoche la tête en écoutant */
+  let hy = (1 - mv) * 0.4 * Math.sin(time * 0.6 + seed * 3), hp = 0;
   if (p.lookYaw !== undefined) hy = clamp(angDiff(p.lookYaw, p.yaw), -1.1, 1.1);
-  const Hj = M4.mul(B, M4.T(0, 0, 0.158), M4.RZ(hy), M4.RY(a === 'inspect' ? 0.25 : 0));
+  if (a === 'inspect') hp = 0.25; else if (a === 'phone' || a === 'watch') { hp = 0.35; hy *= 0.2; } else if (a === 'listen') { hp = 0.08 + 0.08 * Math.sin(time * 4 + seed); hy = 0; } else if (a === 'talk' || a === 'chat') hy = 0.15 * Math.sin(time * 1.3 + seed);
+  const Hj = M4.mul(B, M4.T(0, 0, 0.158), M4.RZ(hy), M4.RY(hp), M4.S(kid ? 1.12 : 1));
   pushBox(I, Hj, 0.088, 0.088, 0.088, L.skin, 0, 0, 0.05);
-  pushBox(I, Hj, 0.008, 0.016, 0.018, '#0f172a', 0.045, 0.021, 0.058, true); pushBox(I, Hj, 0.008, 0.016, 0.018, '#0f172a', 0.045, -0.021, 0.058, true);
-  if (L.hat !== 'toque') { pushBox(I, Hj, 0.094, 0.096, 0.028, L.hair, -0.003, 0, 0.088, true); pushBox(I, Hj, 0.026, 0.094, L.long ? 0.11 : 0.062, L.hair, -0.043, 0, L.long ? 0.036 : 0.056, true); }
+  pushFace(I, Hj, L, time, seed);
+  if (L.hat !== 'toque') pushHair(I, Hj, L, time, seed);
   if (L.hat === 'fedora') { pushBox(I, Hj, 0.15, 0.15, 0.014, L.hatCol, 0, 0, 0.104); pushBox(I, Hj, 0.094, 0.094, 0.042, L.hatCol, 0, 0, 0.13); pushBox(I, Hj, 0.097, 0.097, 0.012, '#27272a', 0, 0, 0.116, true); }
   else if (L.hat === 'cap') { pushBox(I, Hj, 0.096, 0.096, 0.026, L.hatCol, 0, 0, 0.108); pushBox(I, Hj, 0.05, 0.08, 0.01, L.hatCol, 0.066, 0, 0.1, true); }
   else if (L.hat === 'beret') pushBox(I, Hj, 0.116, 0.116, 0.024, L.hatCol, -0.008, 0.008, 0.108);
   else if (L.hat === 'toque') { pushBox(I, Hj, 0.092, 0.092, 0.022, '#f8fafc', 0, 0, 0.105); pushBox(I, Hj, 0.078, 0.078, 0.07, '#ffffff', 0, 0, 0.15); }
   else if (L.hat === 'straw') { pushBox(I, Hj, 0.17, 0.17, 0.012, '#eab308', 0, 0, 0.104); pushBox(I, Hj, 0.09, 0.09, 0.034, '#facc15', 0, 0, 0.126); }
   else if (L.hat === 'helmet') pushBox(I, Hj, 0.1, 0.1, 0.045, L.hatCol, 0, 0, 0.115);
-  /* bras */
+  /* bras : s = 1 bras droit, s = −1 bras gauche */
+  const speak = Math.sin(time * 5 + seed);
   for (const s of [1, -1]) {
     let ua = -s * A * 0.85 * Math.sin(ph), el = 0.22 + 0.25 * mv, spread = 0;
+    if (p.run && mv > 0.5) el = 1.3;
     if (s === -1) {
       if (a === 'wave') { ua = 2.7; el = 0.35 + 0.45 * Math.sin(time * 9); spread = -0.25; }
-      else if (a === 'talk') { ua = 0.85 + 0.22 * Math.sin(time * 5 + seed); el = 1.15 + 0.2 * Math.sin(time * 3.1); }
+      else if (a === 'talk' || a === 'chat') { ua = 0.85 + 0.22 * speak; el = 1.15 + 0.2 * Math.sin(time * 3.1); }
       else if (a === 'inspect') { ua = 1.15; el = 0.55; }
+      else if (a === 'phone') { ua = 0.55; el = 1.65; }
+      else if (a === 'stretch') { ua = 2.9; el = 0.1; spread = -0.2 * Math.sin(time * 2); }
       else if (L.acc === 'magnifier') { ua = 0.45 + ua * 0.3; el = 1.25; }
       else if (L.acc === 'umbrella') { ua = 0.35; el = 1.7; }
-    } else if (a === 'talk') { ua = 0.3; el = 0.9; }
-    const Js = M4.mul(B, M4.T(0, s * 0.09, 0.13), M4.RX(spread * s), M4.RY(-ua));
+    } else {
+      if (a === 'talk') { ua = 0.3; el = 0.9; }
+      else if (a === 'chat') { ua = 0.5 + 0.3 * Math.max(0, -speak); el = 1.0; spread = 0.15; }
+      else if (a === 'watch') { ua = 0.7; el = 1.6; spread = -0.3; }
+      else if (a === 'stretch') { ua = 2.9; el = 0.1; spread = 0.2 * Math.sin(time * 2); }
+      else if (elder) { ua = 0.35 + 0.15 * mv * Math.sin(ph); el = 0.3; }
+    }
+    const Js = M4.mul(B, M4.T(0, s * 0.09 * bw, 0.13), M4.RX(spread * s), M4.RY(-ua));
     pushBox(I, Js, 0.036, 0.036, 0.07, L.coat, 0, 0, -0.035, true);
     const Je = M4.mul(Js, M4.T(0, 0, -0.07), M4.RY(-el));
     pushBox(I, Je, 0.032, 0.032, 0.06, L.coat, 0, 0, -0.03, true);
@@ -151,7 +189,13 @@ export function pushPerson(I, p, time) {
       pushBox(I, Je, 0.012, 0.064, 0.064, '#1e293b', 0, 0, -0.158);
       I.push({ mesh: MESH.cube, M: M4.mul2(Je, [0.016, 0, 0, 0, 0, 0.046, 0, 0, 0, 0, 0.046, 0, 0, 0, -0.158, 1]), tint: [0.73, 0.9, 0.99, 0.7], alpha: true, noLine: true });
     }
+    if (s === -1 && a === 'phone') pushBox(I, Je, 0.014, 0.034, 0.05, '#111827', 0.016, 0, -0.08, true);
     if (s === 1 && L.acc === 'bag') { pushBox(I, Je, 0.034, 0.075, 0.08, L.accCol, 0, 0, -0.125); pushBox(I, Je, 0.008, 0.02, 0.03, '#78350f', 0, 0, -0.085, true); }
+  }
+  if (elder) {   /* canne : posée au sol à chaque pas */
+    const cz = 0.09 - 0.02 * mv * Math.abs(Math.sin(ph));
+    const Cj = M4.mul(R, M4.T(0.1 + 0.03 * mv * Math.sin(ph), 0.1 * bw, cz), M4.RY(0.12));
+    pushBox(I, Cj, 0.014, 0.014, 0.19, '#78350f', 0, 0, -0.005, true); pushBox(I, Cj, 0.04, 0.014, 0.014, '#78350f', 0.015, 0, 0.09, true);
   }
   if (L.acc === 'umbrella') {
     pushBox(I, B, 0.012, 0.012, 0.3, '#334155', 0.06, -0.09, 0.22, true);
@@ -161,23 +205,55 @@ export function pushPerson(I, p, time) {
 
 /* chien / chat */
 export function pushPet(I, d, time) {
-  const cat = d.kind === 'cat', sc = (d.sc || 1) * PERSON_K, mv = d.mv || 0, ph = (d.phase || 0) * 1.6;
+  const cat = d.kind === 'cat', sc = (d.sc || 1) * PERSON_K * (d.breed === 'small' ? 0.72 : 1), mv = d.mv || 0, ph = (d.phase || 0) * 1.6;
+  const lg = d.breed === 'long' ? 1.45 : 1, lh = d.breed === 'long' ? 0.6 : 1;   /* teckel : long et bas sur pattes */
   const R = M4.mul(M4.T(d.x, d.y, d.z), M4.RZ(d.yaw), M4.S(sc));
   pushShadow(I, d.x, d.y, d.z, 0.09 * sc, 0.05 * sc, d.yaw);
-  const sit = d.sit ? 1 : 0, Bd = M4.mul(R, M4.T(0, 0, 0.075), M4.RY(-0.5 * sit));
-  pushBox(I, Bd, 0.15, 0.066, 0.07, d.col, 0, 0, 0);
-  const Hd = M4.mul(Bd, M4.T(0.085, 0, 0.045), M4.RY(0.5 * sit), M4.RZ(0.25 * Math.sin(time * 0.9 + (d.seed || 0))));
+  const sit = d.sit ? 1 : 0, Bd = M4.mul(R, M4.T(0, 0, 0.075 - 0.046 * (1 - lh)), M4.RY(-0.5 * sit));
+  pushBox(I, Bd, 0.15 * lg, 0.066, 0.07, d.col, 0, 0, 0);
+  const Hd = M4.mul(Bd, M4.T(0.085 * lg, 0, 0.045), M4.RY(0.5 * sit), M4.RZ(0.25 * Math.sin(time * 0.9 + (d.seed || 0))));
   pushBox(I, Hd, 0.07, 0.064, 0.06, d.col2 || d.col, 0, 0, 0);
   pushBox(I, Hd, 0.032, 0.034, 0.026, cat ? d.col : adjustHex(d.col, 0.8), 0.045, 0, -0.012, true);
   pushBox(I, Hd, 0.008, 0.012, 0.012, '#0f172a', 0.036, 0.02, 0.012, true); pushBox(I, Hd, 0.008, 0.012, 0.012, '#0f172a', 0.036, -0.02, 0.012, true);
   for (const s of [1, -1]) pushBox(I, Hd, 0.018, 0.02, cat ? 0.034 : 0.026, cat ? d.col : adjustHex(d.col, 0.75), cat ? 0 : -0.01, s * 0.024, cat ? 0.042 : 0.03, true);
   if (d.mask) pushBox(I, Hd, 0.012, 0.066, 0.02, '#0f172a', 0.031, 0, 0.012, true);
   [[0.05, 0.022, 1], [0.05, -0.022, -1], [-0.05, 0.022, -1], [-0.05, -0.022, 1]].forEach(([lx, ly, s]) => {
-    const J = M4.mul(R, M4.T(lx, ly, 0.045), M4.RY(-s * 0.55 * mv * Math.sin(ph) - (lx < 0 ? 0.9 * sit : 0)));
-    pushBox(I, J, 0.022, 0.02, 0.046, adjustHex(d.col, 0.85), 0, 0, -0.022, true);
+    const J = M4.mul(R, M4.T(lx * lg, ly, 0.045 * lh), M4.RY(-s * 0.55 * mv * Math.sin(ph) - (lx < 0 ? 0.9 * sit : 0)));
+    pushBox(I, J, 0.022, 0.02, 0.046 * lh, adjustHex(d.col, 0.85), 0, 0, -0.022 * lh, true);
   });
-  const Tj = M4.mul(Bd, M4.T(-0.075, 0, 0.02), M4.RZ(0.5 * Math.sin(time * (cat ? 2 : 9) + (d.seed || 0))), M4.RY(cat ? 1.25 : 0.7));
+  const Tj = M4.mul(Bd, M4.T(-0.075 * lg, 0, 0.02), M4.RZ((cat ? 0.5 : 0.5 + 0.3 * mv) * Math.sin(time * (cat ? 2 : 9 + 5 * mv) + (d.seed || 0))), M4.RY(cat ? 1.25 : 0.7));
   pushBox(I, Tj, cat ? 0.1 : 0.06, 0.016, 0.016, d.col2 || d.col, cat ? -0.05 : -0.03, 0, 0, true);
+}
+
+/* pigeon ou mouette : picore (tête qui plonge), marche, vole (ailes qui battent) */
+export function pushBird(I, b, time) {
+  const sc = b.gull ? 1.5 : 1, fly = b.st === 'fly' || b.gull, R = M4.mul(M4.T(b.x, b.y, b.z), M4.RZ(b.yaw), M4.S(sc * PERSON_K));
+  if (!b.gull) pushShadow(I, b.x, b.y, W.C.zAt(b.x, b.y), 0.05, 0.03, b.yaw);
+  const body = M4.mul(R, M4.T(0, 0, fly ? 0.02 : 0.05));
+  pushBox(I, body, 0.1, 0.055, 0.055, b.col, 0, 0, 0);
+  pushBox(I, body, 0.05, 0.04, 0.02, adjustHex(b.col, 0.8), -0.07, 0, 0.005, true);
+  const peck = b.st === 'peck' ? Math.max(0, Math.sin(time * 6 + b.seed)) : 0;
+  const Hd = M4.mul(body, M4.T(0.05, 0, 0.04), M4.RY(peck * 1.1));
+  pushBox(I, Hd, 0.045, 0.04, 0.04, b.gull ? '#f8fafc' : '#475569', 0.01, 0, 0.01);
+  pushBox(I, Hd, 0.025, 0.012, 0.012, b.gull ? '#f59e0b' : '#1e293b', 0.04, 0, 0.005, true);
+  if (!b.gull) pushBox(I, Hd, 0.008, 0.042, 0.012, '#10b981', -0.005, 0, -0.01, true);
+  if (fly) {
+    const flap = b.gull ? 0.25 * Math.sin(time * 3 + b.seed) : 0.9 * Math.sin(time * 22 + b.seed);
+    for (const s of [1, -1]) { const Wj = M4.mul(body, M4.T(0, s * 0.025, 0.02), M4.RX(s * flap)); pushBox(I, Wj, 0.06, 0.12 * (b.gull ? 1.4 : 1), 0.01, adjustHex(b.col, 0.9), 0, s * 0.06, 0, true); }
+  } else for (const s of [1, -1]) pushBox(I, R, 0.008, 0.008, 0.03, '#f97316', 0, s * 0.015, 0.012, true);
+}
+
+/* cane (brune) ou caneton (jaune), qui flotte en se balançant */
+export function pushDuck(I, d, time) {
+  const z = (W.C.waterZ ?? WATER_Z) + Math.sin(time * 2 + d.seed) * 0.006, k = d.mom ? 1 : 0.55;
+  const R = M4.mul(M4.T(d.x, d.y, z), M4.RZ(d.yaw), M4.RX(Math.sin(time * 1.7 + d.seed) * 0.08), M4.S(k * PERSON_K));
+  const col = d.mom ? '#a16207' : '#fde047';
+  pushBox(I, R, 0.16, 0.09, 0.06, col, 0, 0, 0.02);
+  pushBox(I, R, 0.05, 0.07, 0.03, d.mom ? '#78350f' : '#facc15', -0.08, 0, 0.05, true);
+  const Hd = M4.mul(R, M4.T(0.07, 0, 0.07), M4.RZ(0.3 * Math.sin(time * 0.8 + d.seed)));
+  pushBox(I, Hd, 0.06, 0.055, 0.06, d.mom ? '#166534' : '#fde047', 0, 0, 0.02);
+  pushBox(I, Hd, 0.04, 0.03, 0.014, '#f97316', 0.045, 0, 0.012, true);
+  pushBox(I, Hd, 0.008, 0.058, 0.01, '#0f172a', 0.02, 0, 0.03, true);
 }
 
 export function pushVehicle(I, v, C) {
@@ -206,6 +282,11 @@ export function collectInstances(I, cam, vis) {
   for (const w of W.walkers) if (on(w.x, w.y)) pushPerson(I, w, t);
   for (const n of W.npcs) if (!n.hidden && on(n.x, n.y)) { if (n.cat) pushPet(I, n, t); else pushPerson(I, n, t); }
   for (const d of W.pets) if (on(d.x, d.y)) pushPet(I, d, t);
+  if (W.fauna) {
+    for (const b of W.fauna.birds) if (on(b.x, b.y)) pushBird(I, b, t);
+    for (const d of W.fauna.ducks) if (on(d.x, d.y)) pushDuck(I, d, t);
+    for (const c of W.fauna.cats) if (on(c.x, c.y)) pushPet(I, c, t);
+  }
   pushPerson(I, W.player, t);
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
 }

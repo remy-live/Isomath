@@ -82,6 +82,7 @@ export default {
       { x: 9.3, y: coast(9.3) + 0.4, z: 0, icon: '🐚', title: 'Coquillage spirale', desc: 'Une spirale parfaite ! Les maths se cachent même dans le sable.' },
       { x: 17, y: cY(17) - 0.75, z: 0.1, icon: '🔭', title: 'Longue-vue', desc: 'À l’échelle 1 carreau = 100 m, la baie mesure 1,8 km de large.' }
     ];
+    C.seagulls = 4;
     C.spawn = { x: 11.3, y: cY(11.3) + 0.72, yaw: -1.4 };
     return C;
   },

@@ -9,16 +9,35 @@ export const PANTS = ['#1e293b', '#334155', '#3f6212', '#7c2d12', '#1e3a8a', '#4
 
 export const UMBS = ['#ec4899', '#0284c7', '#f59e0b', '#10b981', '#7c3aed'];
 
+export const SCARVES = ['#dc2626', '#f59e0b', '#0ea5e9', '#a855f7', '#16a34a', '#f8fafc'];
+
+/* Coiffures : short (courte), long, bun (chignon), pony (queue de cheval), curly (frisée), bald (dégarnie), spiky (en épis) */
+export const HAIR_STYLES = ['short', 'long', 'bun', 'pony', 'curly', 'spiky'];
+
+/* Rôles des passants : ce qu'ils portent et comment ils bougent (render/actors.js, game/world.js) */
+const ROLES = ['shopper', 'dogwalker', 'plain', 'kid', 'umbrella', 'elder', 'phone', 'tourist', 'plain', 'jogger', 'kid', 'shopper'];
+
 export function randomLook(i, rnd) {
-  const role = ['shopper', 'dogwalker', 'plain', 'kid', 'umbrella', 'plain', 'shopper', 'jogger'][i % 8];
-  const L = { coat: COATS[Math.floor(rnd() * COATS.length)], pant: PANTS[Math.floor(rnd() * PANTS.length)], skin: SKINS[Math.floor(rnd() * SKINS.length)],
-    hair: HAIRS[Math.floor(rnd() * HAIRS.length)], collar: rnd() < 0.5 ? '#f8fafc' : '#fde68a', shoe: '#1e293b', long: rnd() < 0.4, dress: rnd() < 0.22 };
-  if (rnd() < 0.3) { L.hat = rnd() < 0.5 ? 'cap' : 'beret'; L.hatCol = COATS[Math.floor(rnd() * COATS.length)]; }
-  if (role === 'shopper') { L.acc = 'bag'; L.accCol = '#f59e0b'; }
+  const role = ROLES[i % ROLES.length], pick = a => a[Math.floor(rnd() * a.length)];
+  const L = { coat: pick(COATS), pant: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), collar: rnd() < 0.5 ? '#f8fafc' : '#fde68a', shoe: pick(['#1e293b', '#451a03', '#f8fafc', '#7c2d12']),
+    hairStyle: pick(HAIR_STYLES), body: 0.9 + rnd() * 0.25 };
+  L.long = L.hairStyle === 'long';
+  if (rnd() < 0.25) L.skirt = true; else if (rnd() < 0.12) L.dress = true;
+  if (rnd() < 0.22) L.glasses = true;
+  if (rnd() < 0.18) L.beard = rnd() < 0.5 ? L.hair : 'mustache';
+  if (rnd() < 0.2) L.scarf = pick(SCARVES);
+  if (rnd() < 0.3) L.stripes = pick(['#f8fafc', '#1e293b', '#fde68a']);
+  if (rnd() < 0.3) { L.hat = rnd() < 0.5 ? 'cap' : 'beret'; L.hatCol = pick(COATS); }
+  if (role === 'shopper') { L.acc = 'bag'; L.accCol = pick(['#f59e0b', '#fde68a', '#a3e635', '#f472b6']); }
   else if (role === 'umbrella') { L.acc = 'umbrella'; L.accCol = UMBS[i % UMBS.length]; }
-  else if (role === 'kid') { L.acc = 'backpack'; L.accCol = '#f59e0b'; L.hat = 'cap'; L.hatCol = '#ef4444'; L.dress = false; }
-  else if (role === 'jogger') { L.dress = false; L.pant = '#0f172a'; L.coat = '#f97316'; L.collar = '#f97316'; }
-  return { look: L, role, sc: role === 'kid' ? 0.76 : 0.94 + rnd() * 0.1, pet: role === 'dogwalker' ? { kind: 'dog', col: rnd() < 0.5 ? '#b45309' : '#f5f5f4', col2: '#92400e' } : null };
+  else if (role === 'kid') { L.acc = 'backpack'; L.accCol = pick(['#f59e0b', '#22c55e', '#3b82f6', '#ec4899']); L.hat = rnd() < 0.5 ? 'cap' : undefined; L.hatCol = '#ef4444'; L.dress = false; L.beard = undefined; L.body = 1; }
+  else if (role === 'jogger') { L.dress = L.skirt = false; L.pant = '#0f172a'; L.coat = pick(['#f97316', '#22d3ee', '#a3e635']); L.collar = L.coat; L.hairStyle = rnd() < 0.5 ? 'pony' : 'short'; L.scarf = undefined; L.shoe = '#f8fafc'; }
+  else if (role === 'elder') { L.hair = pick(['#e5e7eb', '#cbd5e1', '#9ca3af']); L.hairStyle = pick(['bald', 'bun', 'short', 'curly']); L.acc = 'cane'; L.glasses = rnd() < 0.7; L.coat = pick(['#78716c', '#57534e', '#7c2d12', '#334155', '#166534']); }
+  else if (role === 'phone') { L.acc = 'phone'; }
+  else if (role === 'tourist') { L.acc = 'camera'; L.hat = pick(['straw', 'cap']); L.hatCol = '#f8fafc'; L.coat = pick(['#fde047', '#f0abfc', '#5eead4', '#fdba74']); L.stripes = undefined; }
+  if (L.hat && (L.hairStyle === 'curly' || L.hairStyle === 'spiky')) L.hairStyle = 'short';
+  const sc = role === 'kid' ? 0.72 + rnd() * 0.08 : role === 'elder' ? 0.9 : 0.94 + rnd() * 0.1;
+  return { look: L, role, sc, pet: role === 'dogwalker' ? { kind: 'dog', col: pick(['#b45309', '#f5f5f4', '#1f2937', '#d6b98c']), col2: pick(['#92400e', '#f5f5f4', '#78350f']), breed: pick(['', 'long', 'small']) } : null };
 }
 
 /* Échelle des personnages : un adulte est un peu plus haut qu'une voiture, comme en vrai */
