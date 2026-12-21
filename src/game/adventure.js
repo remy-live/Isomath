@@ -121,13 +121,14 @@ export function onAdvCity() {
     initSoko(); ADV.st = { errors: 0 };
     /* tout l'entrepôt à l'écran : la caméra se pose au centre du niveau, à un zoom qui dépend de sa taille */
     S.tCx = S.cx = SOKO.W / 2; S.tCy = S.cy = SOKO.H / 2;
-    S.tZoom = Math.max(1, Math.min(3, Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SOKO.W + SOKO.H) * 34)));
+    S.tZoom = Math.max(1, Math.min(3, Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SOKO.W + SOKO.H) * (SOKO.W + SOKO.H > 18 ? 42 : 34))));   /* un grand niveau : plus de marge autour */
   }
   else if (ch.type === 'table') ADV.st = { errors: 0, round: 0, ...ch.make(rnd) };
   else if (ch.type === 'code') ADV.st = { errors: 0, ...ch.make(rnd) };
   else if (ch.type === 'suspects') ADV.st = makeSuspects(C, rnd);
   else if (ch.type === 'chase') ADV.st = { ...makeChase(C, rnd), t0: W.time };
-  else if (ch.type === 'mystery') { const p = gridPoints(C, rnd)[0]; ADV.st = { errors: 0, asked: 0, pt: [p.mx, p.my], X: [0, 18], Y: [0, 18] }; }
+  /* à deux (duo) : pas de point tiré au hasard, c'est le premier joueur qui cache le trésor */
+  else if (ch.type === 'mystery') { const p = gridPoints(C, rnd)[0]; ADV.st = { errors: 0, asked: 0, pt: ch.duo ? null : [p.mx, p.my], X: [0, 18], Y: [0, 18] }; }
   else if (ch.type === 'collect') {
     const d = ch.make(rnd, advTable()), spots = placeItems(C, d.items.length, rnd);
     const items = d.items.slice(0, spots.length).map((it, k) => ({ ...it, ...spots[k], z: C.zAt(spots[k].x, spots[k].y), hue: COLORS[k % COLORS.length], seed: k * 1.3, taken: false }));
@@ -183,6 +184,10 @@ export function advAction() {
   const st = ADV.st, ch = chapter(), P = W.player;
   if (EXPRESS.mode !== 'aventure' || !st || st.done) return null;
   if (ch.type === 'soko' && sokoAtExit()) return { kind: 'adv', exit: true, label: '🚪 Sortir du labyrinthe' };
+  if (ch.type === 'mystery' && !st.pt) {
+    const m = toMath(P.x, P.y).map(Math.round), w = toWorld(m);
+    return Math.hypot(P.x - w[0], P.y - w[1]) < 0.4 ? { kind: 'adv', hide: m, label: `🙈 Cacher le trésor ici : ${pt(m[0], m[1])}` } : null;
+  }
   if (ch.type === 'mystery') return { kind: 'adv', ask: true, label: '❓ Poser une question' };
   if (ch.type === 'soko') { const t = sokoTarget(); return t ? { kind: 'adv', push: t, label: t.free ? `📦 Pousser la caisse${SOKO.def.goal === 'any' ? '' : ' ' + t.k.v}` : '📦 Caisse bloquée de ce côté' } : null; }
   if (ch.type === 'table') { const c = tableCell(); return c ? { kind: 'adv', cell: c, label: '🔍 Vérifier cette case' } : null; }
@@ -206,6 +211,11 @@ export function doAdvAction(a) {
     updateCard(); return;
   }
   if (a.exit) { completeChapter(st.errors); return; }
+  if (a.hide) {   /* à deux : le trésor est caché, le détective revient au départ pour ne rien trahir, et on passe l'appareil */
+    st.pt = a.hide; const C = W.C; Object.assign(W.player, { x: C.spawn.x, y: C.spawn.y, z: C.zAt(C.spawn.x, C.spawn.y), path: null }); SFX.ok();
+    openDlg([{ who: '🙈 Trésor caché !', text: "Le détective est revenu à son point de départ. Passe l'appareil au deuxième joueur : à lui de retrouver le trésor en posant des questions." }]);
+    updateCard(); return;
+  }
   if (a.ask) {   /* le point mystère : deux questions fermées (chacune coupe en deux ce qui reste possible), ou annoncer le point où l'on se tient */
     const here = toMath(W.player.x, W.player.y).map(Math.round), buttons = [];
     const q = (axis, word, i) => {
@@ -299,6 +309,7 @@ export function advCard() {
   if (ch.type === 'soko') return { ...base, soko: true, clue: ch.intro, meta: `${SOKO.moves} coup${SOKO.moves > 1 ? 's' : ''}` };
   if (ch.type === 'table') return { ...base, clue: `Trouve une case de la table qui vaut ${st.rounds[st.round].v}, place-toi dessus et vérifie.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'code') return { ...base, clue: ch.intro, meta: 'Le code a trois chiffres' };
+  if (ch.type === 'mystery' && !st.pt) return { ...base, clue: 'Premier joueur : pendant que l\'autre ne regarde pas, va te placer sur un point du quadrillage et cache le trésor avec le bouton d\'action.', meta: 'À deux joueurs' };
   if (ch.type === 'mystery') return { ...base, clue: ch.intro, meta: `Abscisse entre ${st.X[0]} et ${st.X[1]} • ordonnée entre ${st.Y[0]} et ${st.Y[1]} • ${st.asked} question${st.asked > 1 ? 's' : ''}${err}` };
   if (ch.type === 'suspects') return { ...base, clue: ch.intro, meta: `${st.people.length} suspects${err}` };
   if (ch.type === 'chase') {
@@ -338,7 +349,7 @@ export const advAnswer = () => {
   const st = ADV.st, ch = chapter(); if (EXPRESS.mode !== 'aventure' || !st || st.done) return '';
   if (ch.type === 'code') return `code ${st.answer}`;
   if (ch.type === 'table') return `une case qui vaut ${st.rounds[st.round].v}`;
-  if (ch.type === 'mystery') return `le point ${pt(st.pt[0], st.pt[1])}`;
+  if (ch.type === 'mystery') return st.pt ? `le point ${pt(st.pt[0], st.pt[1])}` : 'trésor pas encore caché';
   if (ch.type === 'suspects') return `le menteur : ${st.people.find(p => p.liar).name}`;
   if (ch.type === 'chase') return `se poster en ${pt(st.route[st.k + 1].mx, st.route[st.k + 1].my)}`;
   if (ch.type === 'collect' && curRound().sum) return `total ${curRound().unit(curRound().sum)}`;

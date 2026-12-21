@@ -30,6 +30,10 @@ Puis (33 chapitres) : **la dalle « × 2 »** de l'Entrepôt (case `*` : elle do
 
 **Décor vivant** : flaques sous la pluie (`game/puddles.js`) ; le toit du Manoir, visible du jardin, s'efface en fondu quand on entre (`C.draw`, ce qu'une ville dessine elle-même à chaque image) ; en « Journée qui passe », les halos des lampadaires s'allument à la nuit.
 
+**Rendu** (`render/gl.js`) : les **ombres portées** passent par une carte d'ombre, une « carte des hauteurs vue du soleil » refaite quand la ville ou le soleil change ; elles tombent sur le sol, les murs, les toits et les personnages (l'ancienne ombre plaquée au sol ne sert plus qu'au rendu encre ; rien en affichage léger). Le **vent** fait osciller les feuillages (pièces marquées `sway`, faces et contours ensemble ; coupé à l'intérieur et quand les arbres portent les décorations d'une fête, plus fort par temps d'orage). Les **vitrines** montrent une étagère garnie et le commerçant derrière son comptoir.
+
+**Cache-cache à deux** (chapitre `duo`, 34 chapitres en tout) : le premier joueur cache lui-même le trésor sur un point, le second le retrouve avec des questions fermées.
+
 **Petites animations** : le détective lève les bras quand il réussit et se gratte la tête sur une erreur (`emote` dans `game/world.js`) ; feu d'artifice et passants qui applaudissent à la fin d'une enquête ; empreintes dans la neige (`game/footprints.js`) ; ambiance « 🌗 Journée qui passe » (le jour, le coucher de soleil, la nuit, en cinq minutes : `cycleTheme` dans `game/themes.js`) ; l'Entrepôt est garni de rayonnages, de cartons et de bidons.
 
 **Bilan de fin d'enquête** : à la fin de chaque ville, une page récapitule les étapes (point et étoiles), puis une question porte sur l'enquête elle-même (à quel point s'est jouée telle étape ?).

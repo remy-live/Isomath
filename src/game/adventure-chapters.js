@@ -195,6 +195,10 @@ export const CHAPTERS = [
     intro: "Un trésor est caché sur un point du quadrillage. Avec le bouton d'action, pose des questions fermées (« l'abscisse est-elle supérieure à 9 ? ») : chaque réponse élimine la moitié des points. Quand tu sais où il est, va te placer dessus et annonce-le. À deux, l'un peut lire les réponses et l'autre chercher.",
     hint: 'Chaque question coupe en deux ce qui reste possible : cinq questions suffisent pour l\'abscisse, cinq pour l\'ordonnée.' },
 
+  { id: 'duo', icon: '👥', title: 'Cache-cache à deux', type: 'mystery', duo: true, city: 'village',
+    intro: "Un jeu pour deux. Le premier joueur cache le trésor sur un point du quadrillage, sans que l'autre regarde. Le deuxième joueur le retrouve en posant des questions fermées, puis va se placer dessus. Ensuite, on échange les rôles avec « Recommencer ».",
+    hint: 'Chaque question coupe en deux ce qui reste possible : dix questions suffisent toujours.' },
+
   { id: 'suspects', icon: '🕵️', title: 'Les trois suspects', type: 'suspects', city: 'village',
     intro: "Trois suspects jurent qu'ils n'ont pas bougé. Chacun te dit, par un calcul, à quel point il se trouve. Va les interroger, calcule le point qu'ils annoncent et compare avec l'endroit où ils se tiennent vraiment : celui dont le calcul ne tombe pas juste est le voleur. Accuse-le !",
     hint: 'Lis sur le quadrillage le point où le suspect se tient. Puis fais son calcul : si tu ne trouves pas le même point, il ment.' },

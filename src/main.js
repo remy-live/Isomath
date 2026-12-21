@@ -64,7 +64,7 @@ export function render(dt) {
   const statics = [{ mesh: W.mesh }]; if (S.showGrid) statics.push({ mesh: W.gridMesh }); if (S.showAxes) statics.push({ mesh: W.axesMesh });
   /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
   const T0 = THEMES[S.theme], T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
-  GLR.frame(cam, { T: W.C.indoor ? { ...T, snow: 0, autumn: 0, spring: 0 } : T, mode: S.mode, clip: W.C.clip, time: W.time }, statics, inst, W.shadow);
+  GLR.frame(cam, { T: W.C.indoor ? { ...T, snow: 0, autumn: 0, spring: 0 } : T, mode: S.mode, clip: W.C.clip, time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
   drawOverlay(cam, vis, dt);
   updateMiniMap(performance.now()); updateDebug();
   TELE.inst = inst.length;

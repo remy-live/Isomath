@@ -41,6 +41,15 @@ export function makeShopBuilding(cx, cy, z0, w, d, ang, themeKey, opts = {}) {
   const winX = fx0 + 0.02, doorX = fx0 + fw - doorW - 0.02;
   b.box(winX, yf + 0.034, 0.16, winW, 0.022, 0.31, th.interior, th.interior, { includeBottom: true });
 
+  /* l'intérieur vu par la vitrine : une étagère garnie au fond, et le commerçant derrière son comptoir */
+  b.box(winX + 0.02, yf + 0.04, 0.325, winW - 0.04, 0.02, 0.012, th.wood, th.wood, { includeBottom: true });
+  for (let i = 0; i < 4; i++) b.box(winX + 0.04 + i * (winW - 0.1) / 4, yf + 0.04, 0.337, 0.06, 0.02, 0.07, ['#fde68a', '#fca5a5', '#93c5fd', '#86efac'][(i + Math.round(cx * 3 + cy)) % 4 < 0 ? 0 : Math.abs(i + Math.round(cx * 3 + cy)) % 4], '#ffffff', { includeBottom: true });
+  if (winW > 0.42) {
+    const kx = winX + winW - 0.1;
+    b.box(kx - 0.02, yf + 0.047, 0.16, 0.12, 0.022, 0.07, th.wood, th.wood, { includeBottom: true });           /* comptoir */
+    b.box(kx, yf + 0.045, 0.23, 0.08, 0.02, 0.1, '#f8fafc', '#f8fafc', { includeBottom: true });                 /* buste */
+    b.box(kx + 0.015, yf + 0.045, 0.33, 0.05, 0.022, 0.055, '#f6d5b0', '#4a3222', { includeBottom: true });       /* tête */
+  }
   const dispCols = th.prop === 'bakery' ? ['#f59e0b','#d97706','#fde68a'] :
                    th.prop === 'florist' ? ['#ec4899','#facc15','#22c55e'] :
                    th.prop === 'books' ? ['#3b82f6','#ef4444','#10b981'] :

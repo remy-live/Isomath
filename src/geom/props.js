@@ -126,21 +126,24 @@ export function makeBareTree(tx, ty, z0) {
   return makeGroupPart(parts);
 }
 
+/* un feuillage : il bouge avec le vent (voir « sway » dans render/gl.js) */
+const windy = part => { part.sway = true; return part; };
+
 export function makeTreeStd(tx, ty, z0, kind, col) {
   const h = Math.abs(Math.sin(tx * 12.9898 + ty * 78.233)) , s2 = 0.82 + h * 0.42;
   if (kind === 'pine') {
     return makeGroupPart([
       makeCylPart(tx, ty, z0, 0.05, 0.2, 7, '#7c5338', '#5c3c27'),
-      makeConePart(tx, ty, z0 + 0.16, 0.25 * s2, 0.34, 8, adjustHex(col, 0.92), { closeBottom: true }),
-      makeConePart(tx, ty, z0 + 0.34, 0.2 * s2, 0.32, 8, col, { closeBottom: true }),
-      makeConePart(tx, ty, z0 + 0.52, 0.14 * s2, 0.3, 8, adjustHex(col, 1.12), { closeBottom: true })
+      windy(makeConePart(tx, ty, z0 + 0.16, 0.25 * s2, 0.34, 8, adjustHex(col, 0.92), { closeBottom: true })),
+      windy(makeConePart(tx, ty, z0 + 0.34, 0.2 * s2, 0.32, 8, col, { closeBottom: true })),
+      windy(makeConePart(tx, ty, z0 + 0.52, 0.14 * s2, 0.3, 8, adjustHex(col, 1.12), { closeBottom: true }))
     ]);
   }
   /* feuillu : une seule couronne à facettes (anneaux concentriques, faces planes), sans volumes qui se chevauchent */
   const a = h * TAU, K = CROWNS[Math.floor(Math.abs(Math.sin(tx * 39.3 + ty * 11.7)) * 997) % CROWNS.length], r = K.r * s2, H = K.H * s2, zc = z0 + K.trunk - 0.08;
   return makeGroupPart([
     makeCylPart(tx, ty, z0, 0.045, K.trunk, 7, '#7c5338', '#5c3c27'),
-    makeCrownPart(tx, ty, K.rings.map(([u, v]) => [zc + H * u, r * v]), 8, a, col)
+    windy(makeCrownPart(tx, ty, K.rings.map(([u, v]) => [zc + H * u, r * v]), 8, a, col))
   ]);
 }
 

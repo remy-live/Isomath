@@ -42,6 +42,12 @@
       G.closeDlgForTest(); place(liar.x + 0.4, liar.y); act(); click('je l\'accuse');
     } else if (ch.type === 'mystery') {
       const click = part => { const b = [...document.querySelectorAll('#dlgFoot button')].find(q => q.textContent.includes(part)); if (b) b.click(); return !!b; };
+      if (ch.duo) {   /* à deux : le premier joueur cache le trésor sur le point où il se tient */
+        if (st.pt) issues.push('point déjà choisi avant que le joueur ne le cache');
+        const hide = G.toWorld([5, 4]); place(hide[0], hide[1]); const a0 = act(); G.closeDlgForTest();
+        if (!a0 || !st.pt || st.pt[0] !== 5 || st.pt[1] !== 4) issues.push('trésor non caché au point choisi');
+        if (Math.hypot(W.player.x - C.spawn.x, W.player.y - C.spawn.y) > 0.01) issues.push('le détective ne revient pas au départ');
+      }
       for (let n = 0; n < 30; n++) { act(); if (!click('>')) break; }
       if (st.X[0] !== st.pt[0] || st.X[1] !== st.pt[0] || st.Y[0] !== st.pt[1] || st.Y[1] !== st.pt[1]) issues.push('les réponses ne mènent pas au point caché');
       G.closeDlgForTest(); const t = G.toWorld(st.pt); place(t[0], t[1]); act(); click('Il est ici');
