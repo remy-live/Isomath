@@ -37,6 +37,7 @@
     ev('pointermove', ...at(R.x + 1, R.y - 0.3)); if (!cv.style.cursor.includes('svg')) issues.push('trousse : le stylo devient une main en approchant de la règle (' + cv.style.cursor + ')');
     { const n0 = G.DRAFT.strokes.length; drag([R.x + 4, R.y - 0.2], [R.x + 6, R.y - 0.25]);
       if (G.DRAFT.strokes.length !== n0 + 1 || Math.abs(last().pts[1][1] - R.y) > 1e-6 || G.TROUSSE.ruler.x !== R.x) issues.push('trousse : impossible de tracer contre la règle, stylo posé sur elle'); }
+    ev('pointermove', ...at(R.x + 1, R.y - 0.8)); if (cv.style.cursor !== 'grab') issues.push('trousse : stylo actif, loin des graduations, la règle devrait se prendre (' + cv.style.cursor + ')');
     /* aucun outil : la main prend la règle ; pendant le geste elle suit le doigt sans palier, l'aimant n'agit qu'au lâcher */
     tool('pen'); if (G.DRAFT.tool !== null) issues.push('brouillon : le stylo ne se désactive pas en recliquant');
     ev('pointermove', 0.9, 0.05); if (cv.style.cursor !== 'default') issues.push('brouillon : curseur d\'outil alors qu\'aucun outil n\'est actif');

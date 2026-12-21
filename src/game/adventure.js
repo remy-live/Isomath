@@ -339,6 +339,9 @@ export function advLabels() {
   const out = SOKO.on ? sokoLabels() : [], o = { bg: 'rgba(15,23,42,0.92)', fg: '#fff', font: '800 12.5px sans-serif', h: 21, noStroke: true };
   for (const it of ADV.st.items || []) if (!it.taken) out.push({ x: it.x, y: it.y, z: it.z + 0.42, text: it.label, pie: it.pie, o });
   for (const p of ADV.st.people || []) out.push({ x: p.x, y: p.y, z: p.z + 0.66, text: p.name, o });
+  /* manche où le détective « porte » un nombre (compléments) : il s'affiche au-dessus de lui, en gros */
+  const r = ADV.st.rounds && !ADV.st.done ? curRound() : null, P = W.player;
+  if (r && r.carry !== undefined) out.push({ x: P.x, y: P.y, z: (P.z || 0) + 1.05, text: String(r.carry), o: { bg: '#f59e0b', fg: '#17202a', font: '800 17px sans-serif', h: 28, noStroke: true } });
   if (chapter().type === 'code' && !ADV.st.done) { const t = toWorld(chapter().at); out.push({ x: t[0], y: t[1], z: 0.5, text: '🔢 Digicode', o }); }
   return out;
 }

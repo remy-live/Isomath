@@ -42,7 +42,7 @@ export const CHAPTERS = [
     make(rnd) {
       const as = shuffle([1, 2, 3, 4, 6, 7, 8, 9], rnd).slice(0, 5);
       return { items: shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rnd).map(v => ({ label: String(v), v })),
-        rounds: as.map(a => ({ text: `Tu portes le ${a}. Ramasse son complément à 10.`, ok: it => it.v === 10 - a, why: it => `${a} + ${it.v} = ${a + it.v} : ce n'est pas 10.` })) };
+        rounds: as.map(a => ({ carry: a, text: `Tu portes le ${a}. Ramasse son complément à 10.`, ok: it => it.v === 10 - a, why: it => `${a} + ${it.v} = ${a + it.v} : ce n'est pas 10.` })) };
     } },
 
   { id: 'compl100', icon: '💯', title: 'Les compléments à 100', type: 'collect', city: 'grid',
@@ -52,7 +52,7 @@ export const CHAPTERS = [
       const as = shuffle([35, 60, 72, 15, 48, 81, 26], rnd).slice(0, 5), vals = new Set(as.map(a => 100 - a));
       for (const a of as) { vals.add(110 - a); if (vals.size >= 10) break; }   /* pièges : l'erreur d'une dizaine */
       return { items: shuffle([...vals], rnd).map(v => ({ label: String(v), v })),
-        rounds: as.map(a => ({ text: `Tu portes le ${a}. Ramasse son complément à 100.`, ok: it => it.v === 100 - a, why: it => `${a} + ${it.v} = ${a + it.v} : ce n'est pas 100.` })) };
+        rounds: as.map(a => ({ carry: a, text: `Tu portes le ${a}. Ramasse son complément à 100.`, ok: it => it.v === 100 - a, why: it => `${a} + ${it.v} = ${a + it.v} : ce n'est pas 100.` })) };
     } },
 
   soko('soko1', '📦', "L'Entrepôt : première caisse", "Bienvenue à l'Entrepôt ! Place-toi contre la caisse et appuie sur le bouton d'action pour la pousser d'une case. Amène-la sur la dalle jaune. On ne peut que pousser, jamais tirer : en cas d'erreur, utilise « Annuler le coup ».", 'Pour pousser la caisse vers la dalle, place-toi de l\'autre côté de la caisse.'),

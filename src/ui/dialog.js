@@ -49,7 +49,7 @@ export function renderDlg() {
     });
   } else if (pg.num) numPad(pg.num, d, opts, why, foot, addNext);
   else addNext();
-  opts.classList.toggle('num', !!pg.num);
+  opts.classList.toggle('num', !!pg.num); opts.parentNode.classList.toggle('num', !!pg.num);   /* avec un pavé numérique, l'énigme se lit à côté (voir .dlg-body.num) */
   $('dlg').classList.add('show');
 }
 

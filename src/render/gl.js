@@ -389,6 +389,7 @@ export function makeCamera(yaw, pitch, cx, cy, cz, scale, ox, oy, W, H) {
               right[2] * sx, up[2] * sy, -eye[2] / D, 0, (ox * 2 / W - 1) - dr * sx, (1 - oy * 2 / H) - du * sy, de / D, 1];
   return {
     yaw, pitch, cx, cy, cz, scale, ox, oy, right, up, eye, vp,
+    scaleAt: () => scale,   /* vue de dessus : la même échelle partout */
     proj(wx, wy, wz) {
       const dx = wx - cx, dy = wy - cy, dz = wz - cz;
       return { x: ox + (dx * right[0] + dy * right[1]) * scale, y: oy - (dx * up[0] + dy * up[1] + dz * up[2]) * scale };
@@ -427,6 +428,7 @@ export function makePerspCamera(eye, look, fovy, W, H) {
     scale: H / (2 * Math.tan(fovy / 2) * Math.hypot(...sub(look, eye))),
     horizonNdc: clamp(1 - 2 * hz.y / H, -1.5, 1.5),
     /* un point derrière la caméra est renvoyé très loin hors de l'écran (behind = true) */
+    scaleAt: (x, y, z) => H / (2 * Math.tan(fovy / 2) * Math.max(depth([x, y, z]), NEAR_CLIP)),   /* pixels par unité à cet endroit : tout rapetisse avec la distance */
     proj(x, y, z) { const p = [x, y, z]; if (depth(p) < NEAR_CLIP) return { x: -1e5, y: -1e5, behind: true }; return toScreen(p); },
     projSeg(a, b) {
       const da = depth(a), db = depth(b);

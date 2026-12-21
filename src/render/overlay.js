@@ -63,11 +63,14 @@ export function drawOverlay(cam, vis, dt) {
     for (const l of C.lamps) {
       const top = pr(l.x, l.y, l.z), gr = pr(l.x, l.y, 0.01);
       if (top.x < -80 || top.y < -80 || top.x > vis.W + 80 || top.y > vis.H + 80) continue;
-      glow(gr.x, gr.y, cam.scale * 0.85, 0.22, '255,200,110'); glow(top.x, top.y, cam.scale * 0.22, 0.55, '255,225,150');
+      if (top.behind || gr.behind) continue;
+      /* le halo a la taille de la lampe à l'écran : loin, il rapetisse ; tout près (vue de derrière), il est plafonné et adouci pour ne pas éblouir */
+      const sc = cam.scaleAt(l.x, l.y, l.z), k = cam.persp ? Math.min(sc, vis.H * 0.16) : sc, soft = cam.persp ? 0.55 : 1;
+      glow(gr.x, gr.y, k * 0.85, 0.22 * soft, '255,200,110'); glow(top.x, top.y, k * 0.22, 0.55 * soft, '255,225,150');
     }
     for (const v of W.vehicles) {
       const f = pr(v.x + Math.cos(v.yaw) * (v.spec.half + 0.35), v.y + Math.sin(v.yaw) * (v.spec.half + 0.35), 0.02);
-      glow(f.x, f.y, cam.scale * 0.45, 0.28, '255,240,190');
+      if (!f.behind) glow(f.x, f.y, (cam.persp ? Math.min(cam.scaleAt(v.x, v.y, 0.02), vis.H * 0.16) : cam.scale) * 0.45, cam.persp ? 0.16 : 0.28, '255,240,190');
     }
     c.globalCompositeOperation = 'source-over';
   }

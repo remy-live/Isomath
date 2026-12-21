@@ -284,13 +284,12 @@ const CURSORS = {
   rotate: cursorOf('<circle cx="12" cy="12" r="10" fill="#e0c3fc" stroke="#000" stroke-width="1.2"/><path d="M17 12a5 5 0 1 1-5-5M10 4.5l2.5 2.5L10 9.5" stroke="#000" stroke-width="1.8"/>', 14, 14, 'alias'),
   point: 'crosshair' };
 const ZONE_CURSOR = { move: 'grab', rotate: CURSORS.rotate, turn: CURSORS.rotate, resize: 'ew-resize', trace: CURSORS.pen, mark: 'crosshair', flip: 'pointer', lock: 'pointer', swap: 'pointer', dbl: 'pointer' };
-/* Sans outil actif, la main prend l'instrument par où on le touche. Avec un outil (stylo, point, gomme), le corps des instruments ne se prend plus :
-   on doit pouvoir tracer contre un bord, ou poser un point sur une graduation. Restent les boutons, les poignées, le crayon du compas et le bord du rapporteur. */
-const BODY = { ruler: ['move'], square: ['move'], prot: ['move'], compass: ['move', 'turn'] };
+/* Sans outil actif, la main prend l'instrument par où on le touche. Avec un outil (stylo, point, gomme), le corps d'un instrument ne se prend plus
+   près d'un bord gradué : là, on trace contre le bord ou on pose un point sur une graduation. Ailleurs sur l'instrument, la main revient. */
 function zoneAt(p) {
   for (const kind of [...TROUSSE_KINDS].reverse()) {
     const zone = trousseHit(kind, p, kRef()); if (!zone) continue;
-    if (DRAFT.tool && BODY[kind].includes(zone)) continue;
+    if (DRAFT.tool && zone === 'move' && guideAt(p)) continue;
     return [kind, zone];
   }
   return null;
