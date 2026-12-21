@@ -8,6 +8,7 @@ import { prog } from '../game/save.js';
 import { SIDE } from '../game/sidequests.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
+import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
 import { drawWeather } from './weather.js';
 import { pathAt } from '../world/paths.js';
@@ -218,6 +219,11 @@ export function drawOverlay(cam, vis, dt) {
       c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 8.5, 0, TAU); c.fill(); c.stroke();
       c.fillStyle = '#fff'; c.font = '900 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', q.x, q.y + 0.5);
     } }
+  /* portes des bâtiments où l'on peut entrer : icône et étoiles gagnées */
+  for (const d of C.doors || []) {
+    const q = pr(d.x, d.y, C.zAt(d.x, d.y) + 0.75 + Math.sin(t * 2.5 + d.x) * 0.03); if (q.x < -30 || q.y < -30 || q.x > vis.W + 30 || q.y > vis.H + 30) continue;
+    const b = trialBest(d); pill(c, `🚪 Entrer • ${b}/3 ★`, q.x, q.y, { bg: 'rgba(124,58,237,0.92)', fg: '#fff', noStroke: true, font: '700 11px sans-serif', h: 19 });
+  }
   /* habitants qui demandent un service (« ! ») */
   for (const g of SIDE.givers) {
     const d = Math.hypot(g.x - P.x, g.y - P.y), q = pr(g.x, g.y, g.z + 0.52 + Math.sin(t * 3 + g.seed) * 0.03);

@@ -8,7 +8,7 @@ import { GRID, mulberry32 } from '../core/util.js';
 import { posterAt } from '../game/posters.js';
 import { colDist, PROP } from './kit.js';
 
-const KINDS = ['morris', 'board', 'bikes', 'planter', 'mailbox', 'planter', 'board', 'bikes'];
+const KINDS = ['morris', 'clock', 'bikes', 'well', 'board', 'swing', 'planter', 'signpost', 'slide', 'mailbox', 'barrels', 'board', 'bikes', 'planter'];
 const FLOWERS = ['#ec4899', '#f43f5e', '#a855f7', '#f97316'];
 const BIKE_COLS = ['#dc2626', '#2563eb', '#16a34a', '#f59e0b', '#0f766e', '#7c3aed'];
 
@@ -32,7 +32,7 @@ export function decorate(C, keep = []) {
   if (C.noDecor) return;
   const rnd = mulberry32(C.id.length * 131 + 17), placed = [], far = (x, y, d) => placed.every(p => Math.hypot(p[0] - x, p[1] - y) > d);
   const clear = [...keep, ...(C.keepClear || []), ...C.pois.map(p => [p.x, p.y]), ...C.wander.map(w => [w.x, w.y]), [C.spawn.x, C.spawn.y]];
-  const n = C.decorCount ?? 9;
+  const n = C.decorCount ?? 12;
   for (let t = 0; t < 900 && placed.length < n; t++) {
     const x = 0.8 + rnd() * (GRID - 1.6), y = 0.8 + rnd() * (GRID - 1.6);
     if (!far(x, y, 2.2) || clear.some(p => Math.hypot(p[0] - x, p[1] - y) < 0.95)) continue;
@@ -42,7 +42,8 @@ export function decorate(C, keep = []) {
     else if (kind === 'board') PROP.board(C, x, y, ang, posterAt(rnd() * 1000));
     else if (kind === 'bikes') PROP.bikes(C, x, y, ang, [0, 1, 2].slice(0, 2 + Math.floor(rnd() * 2)).map(() => BIKE_COLS[Math.floor(rnd() * BIKE_COLS.length)]));
     else if (kind === 'planter') PROP.planter(C, x, y, ang, FLOWERS[Math.floor(rnd() * FLOWERS.length)]);
-    else PROP.mailbox(C, x, y, ang);
+    else if (kind === 'well') PROP.well(C, x, y);
+    else PROP[kind](C, x, y, ang);   /* boîte aux lettres, horloge, panneau indicateur, balançoire, toboggan, tonneaux */
     placed.push([x, y]);
   }
 }

@@ -231,3 +231,56 @@ export function makeMailbox(cx, cy, z0, ang) {
   b.box(-0.06, -0.074, 0.44, 0.12, 0.006, 0.015, '#1e293b', '#1e293b');
   return makeGroupPart(b.parts);
 }
+
+/* ---------- Autres objets de rue et de square ---------- */
+
+/* Horloge sur son mât (deux cadrans dos à dos) */
+export function makeStreetClock(cx, cy, z0, ang) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.cyl(0, 0, 0, 0.05, 0.05, 8, '#1e293b', '#334155'); b.cyl(0, 0, 0.05, 0.02, 0.6, 6, '#334155', '#475569');
+  b.box(-0.11, -0.035, 0.62, 0.22, 0.07, 0.22, '#1e293b', '#334155');
+  for (const y of [-0.04, 0.034]) { b.box(-0.09, y, 0.64, 0.18, 0.006, 0.18, '#f8fafc', '#f8fafc'); b.box(-0.006, y - 0.002, 0.73, 0.012, 0.01, 0.075, '#111827', '#111827'); b.box(-0.006, y - 0.002, 0.724, 0.06, 0.01, 0.012, '#111827', '#111827'); }
+  return makeGroupPart(b.parts);
+}
+
+/* Panneau indicateur à trois flèches */
+export function makeSignpost(cx, cy, z0, ang) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.cyl(0, 0, 0, 0.022, 0.72, 6, '#57534e', '#78716c');
+  [['#1d4ed8', 0.58, 0.02], ['#15803d', 0.46, -0.24], ['#b91c1c', 0.34, 0.02]].forEach(([c, z, x]) => b.box(x, -0.012, z, 0.24, 0.024, 0.085, c, c, { includeBottom: true }));
+  return makeGroupPart(b.parts);
+}
+
+/* Puits de pierre avec son petit toit */
+export function makeWell(cx, cy, z0) {
+  return makeGroupPart([makeCylPart(cx, cy, z0, 0.2, 0.2, 10, '#a8a29e', '#57534e', { smooth: true }), makeCylPart(cx, cy, z0 + 0.2, 0.22, 0.03, 10, '#d6d3d1', '#1e3a5f'),
+    makeBoxPart(cx - 0.2, cy - 0.015, z0 + 0.23, 0.03, 0.03, 0.34, '#78350f', '#92400e'), makeBoxPart(cx + 0.17, cy - 0.015, z0 + 0.23, 0.03, 0.03, 0.34, '#78350f', '#92400e'),
+    makePyramid(cx, cy, z0 + 0.57, 0.27, 0.2, 0.16, '#9a3412')]);
+}
+
+/* Balançoire : portique et deux sièges */
+export function makeSwing(cx, cy, z0, ang) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  for (const x of [-0.34, 0.31]) b.box(x, -0.015, 0, 0.03, 0.03, 0.52, '#dc2626', '#ef4444');
+  b.box(-0.34, -0.015, 0.52, 0.68, 0.03, 0.03, '#dc2626', '#ef4444', { includeBottom: true });
+  for (const x of [-0.16, 0.12]) { b.box(x - 0.045, -0.004, 0.17, 0.006, 0.006, 0.35, '#475569', '#475569'); b.box(x + 0.045, -0.004, 0.17, 0.006, 0.006, 0.35, '#475569', '#475569'); b.box(x - 0.055, -0.03, 0.15, 0.11, 0.06, 0.02, '#facc15', '#fde047', { includeBottom: true }); }
+  return makeGroupPart(b.parts);
+}
+
+/* Toboggan : échelle, plate-forme et glissière */
+export function makeSlide(cx, cy, z0, ang) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.box(-0.3, -0.09, 0, 0.03, 0.03, 0.36, '#2563eb', '#3b82f6'); b.box(-0.3, 0.06, 0, 0.03, 0.03, 0.36, '#2563eb', '#3b82f6');
+  for (let i = 0; i < 4; i++) b.box(-0.3, -0.07, 0.06 + i * 0.08, 0.02, 0.14, 0.015, '#93c5fd', '#93c5fd', { includeBottom: true });
+  b.box(-0.3, -0.09, 0.36, 0.16, 0.18, 0.025, '#facc15', '#fde047', { includeBottom: true });
+  b.pushPoly([{ verts: [[-0.14, -0.08, 0.37], [0.34, -0.08, 0.03], [0.34, 0.08, 0.03], [-0.14, 0.08, 0.37]], color: '#ef4444', doubleSided: true }], { center: [0.1, 0, 0.2] });
+  return makeGroupPart(b.parts);
+}
+
+/* Tonneaux et caisses empilés */
+export function makeBarrels(cx, cy, z0, ang) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.cyl(-0.12, 0, 0, 0.09, 0.2, 8, '#92400e', '#b45309', { smooth: true }); b.cyl(0.08, 0.04, 0, 0.09, 0.2, 8, '#a16207', '#ca8a04', { smooth: true });
+  b.box(-0.02, -0.2, 0, 0.16, 0.14, 0.13, '#d6b98c', '#e7d3b0'); b.box(-0.09, -0.02, 0.2, 0.14, 0.12, 0.11, '#d6b98c', '#e7d3b0');
+  return makeGroupPart(b.parts);
+}

@@ -396,6 +396,57 @@ Identifiant : `pytha` • pièce à retrouver : l'étui du compas
 - **Ce qu'on apprend** : Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici l'étui du compas. »
 - **Question** : Sur la diagonale, combien de cases valent moins de 50 ? → **7** (1, 4, 9, 16, 25, 36, 49 : les carrés de 1 à 7 sont inférieurs à 50, et 8 × 8 = 64 ne l'est pas.)
 
+## ⛰ Mont-Gradin — « Les Marches du Trésor »
+
+Identifiant : `gradin` • pièce à retrouver : la vis centrale
+
+> Mont-Gradin est bâtie sur trois terrasses : celle du bas (altitude 0 m), celle du milieu (12 m) et celle du haut (24 m). Des escaliers de 60 marches les relient. Un morceau du Compas d'Or est caché ici… Et dans cette ville, certains bâtiments ont une porte 🚪 : entre, une épreuve t'attend !
+
+### Étape 1 — La marchande du bas (6e)
+
+- **Énoncé** : Commence par la terrasse du bas : la marchande t'attend au point (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La marchande).
+- **Indice** : Abscisse 3 sur l'axe rouge, ordonnée 3 sur l'axe bleu. Tu es déjà sur la bonne terrasse.
+- **Ce qu'on apprend** : « Le voleur est monté par l'escalier ! Il allait vers la Bibliothèque : elle est au milieu du segment qui relie mon étal (3 ; 3) au point (15 ; 15). »
+
+### Étape 2 — Au milieu de la ville (5e)
+
+- **Énoncé** : La Bibliothèque est devant le milieu du segment qui relie (3 ; 3) et (15 ; 15). Va à ce milieu : il faudra monter un escalier.
+- **Réponse** : aller en **(9 ; 9)** et inspecter.
+- **Indice** : Milieu : (3 + 15) ÷ 2 pour l'abscisse, (3 + 15) ÷ 2 pour l'ordonnée. Les escaliers vers la terrasse du milieu sont aux abscisses 3, 9 et 15.
+- **Ce qu'on apprend** : Te voilà devant la Bibliothèque, sur la terrasse du milieu : ((3 + 15) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9).
+- **Question** : Tu viens de monter un escalier de 60 marches de 20 cm chacune. De combien de mètres es-tu monté ? → **12 m** (60 × 20 cm = 1 200 cm, soit 12 m.)
+
+### Étape 3 — L'horloger (6e)
+
+- **Énoncé** : Sur la même terrasse : l'horloger est au point qui a la même ordonnée que (9 ; 9), et une abscisse plus grande de 5.
+- **Réponse** : aller en **(14 ; 9)** et inspecter (témoin : L'horloger).
+- **Indice** : L'ordonnée reste 9. L'abscisse : 9 + 5.
+- **Ce qu'on apprend** : « Il est passé devant ma boutique en courant ! Il a fait peur au chat de la bibliothécaire, qui s'est sauvé tout en haut. » 9 + 5 = 14 : le point (14 ; 9).
+
+### Étape 4 — Le chat de la bibliothécaire (5e)
+
+- **Énoncé** : Trois chats identiques se promènent sur la terrasse du haut. Celui de la bibliothécaire est au symétrique du point (12 ; 15) par rapport à la droite d'abscisse 9. Monte le chercher (Espace pour le prendre) et ramène-le à la bibliothécaire, en (9 ; 9).
+- **Livraison** : le chat de la bibliothécaire. Bon animal en **(6 ; 15)** ; leurres en (12 ; 15), (3 ; 15).
+- **Destinataire** : La bibliothécaire, en (9 ; 9).
+- **Indice** : Le point (12 ; 15) est à 3 carreaux de la droite d'abscisse 9. Son symétrique est à 3 carreaux de l'autre côté, avec la même ordonnée. Les escaliers vers le haut sont aux abscisses 6 et 12.
+- **Ce qu'on apprend** : « Mon Gribouille ! Il était bien en (6 ; 15) : 9 − 3 = 6, et l'ordonnée ne change pas. Merci ! J'ai vu le voleur redescendre tout en bas. »
+
+### Étape 5 — Tout en bas (5e)
+
+- **Énoncé** : Le voleur est redescendu sur la terrasse du bas : il s'est arrêté au symétrique du point (3 ; 15) par rapport au centre de la ville, (9 ; 9).
+- **Réponse** : aller en **(15 ; 3)** et inspecter.
+- **Indice** : De (3 ; 15) à (9 ; 9) : +6 en abscisse, −6 en ordonnée. Refais le même déplacement à partir de (9 ; 9).
+- **Ce qu'on apprend** : Une vis dorée est tombée ici ! (3 ; 15) → (9 ; 9) → (15 ; 3) : deux fois le même déplacement.
+- **Question** : Le voleur est passé de la terrasse du haut (24 m) à celle du bas (0 m). De combien son altitude a-t-elle changé ? → **−24 m** (Il descend : 0 − 24 = −24 m.)
+
+### Étape 6 — Entre deux escaliers (5e)
+
+- **Énoncé** : Fausse piste ! Le voleur est remonté tout en haut. Il se cache sur la droite d'ordonnée 14, à la même distance des deux escaliers du haut, dont les pieds sont en (6 ; 11) et (12 ; 11).
+- **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Perché).
+- **Indice** : À la même distance de deux points de même ordonnée : son abscisse est au milieu, (6 + 12) ÷ 2.
+- **Ce qu'on apprend** : Le Chat Perché ! « Miaou… Trois terrasses, cinq escaliers, et tu m'as quand même trouvé. Tiens, voilà la vis centrale du Compas. »
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

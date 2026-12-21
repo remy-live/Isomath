@@ -8,7 +8,7 @@ import { M4 } from '../core/math3d.js';
 import { GRID, mulberry32 } from '../core/util.js';
 import { bunnyParts, ghostParts, makeBasket, makeCauldron, makeChalet, makeEgg, makeGift, makePumpkin, makeScarecrow, makeSnowman, makeXmasTree, starParts } from '../geom/fetes.js';
 import { makeBoxPart, makeGroupPart } from '../geom/primitives.js';
-import { colCirc, colDist, colRect } from './kit.js';
+import { addLook, colCirc, colDist, colRect, putFete } from './kit.js';
 
 const GIFT_COLS = [['#dc2626', '#fde047'], ['#16a34a', '#f8fafc'], ['#2563eb', '#f472b6'], ['#f8fafc', '#dc2626']];
 const EGG_COLS = [['#fde047', '#f472b6'], ['#93c5fd', '#fef08a'], ['#86efac', '#c084fc'], ['#fdba74', '#67e8f9']];
@@ -46,21 +46,21 @@ export function festive(C, fete, keep = []) {
   if (zone) {
     /* chaque objet de la zone prend la première place libre, du centre vers l'extérieur */
     const spots = ringPts(zone[0], zone[1]), take = r => { const i = spots.findIndex(p => ok(p[0], p[1], r)); return i < 0 ? null : spots.splice(i, 1)[0]; };
-    const place = (r, make) => { const p = take(r); if (p) put(make(p[0], p[1]), p[0], p[1], r); return p; };
+    const place = (r, make, look) => { const p = take(r); if (p) { put(make(p[0], p[1]), p[0], p[1], r); if (look) addLook(C, look, p[0], p[1], r + 0.3); } return p; };
     let main = null;
     if (fete.id === 'noel') {
       main = place(0.42, (x, y) => makeXmasTree(x, y, 1));
       if (main) C.anim.push({ parts: starParts(), fn: t => M4.mul(M4.T(main[0], main[1], 1.4), M4.RZ(t * 1.5)) });
-      for (let k = 0; k < 2; k++) { const p = take(0.5); if (p) { C.parts.push(makeChalet(p[0], p[1], k ? '#166534' : '#b91c1c')); colRect(C, p[0], p[1], 0.86, 0.72); } }
-      place(0.15, makeSnowman);
-      for (let k = 0; k < 6; k++) { const c = GIFT_COLS[k % 4]; place(0.11, (x, y) => makeGift(x, y, 0.13 + (k % 2) * 0.04, c[0], c[1])); }
+      for (let k = 0; k < 2; k++) { const p = take(0.5); if (p) { C.parts.push(makeChalet(p[0], p[1], k ? '#166534' : '#b91c1c')); colRect(C, p[0], p[1], 0.86, 0.72); addLook(C, 'chalet', p[0], p[1], 0.85); } }
+      place(0.15, makeSnowman, 'snowman');
+      for (let k = 0; k < 6; k++) { const c = GIFT_COLS[k % 4]; place(0.11, (x, y) => makeGift(x, y, 0.13 + (k % 2) * 0.04, c[0], c[1]), 'gift'); }
     } else if (fete.id === 'halloween') {
       main = place(0.15, makeScarecrow); place(0.2, makeCauldron);
-      for (let k = 0; k < 8; k++) { const r = 0.09 + (k % 3) * 0.03; place(r + 0.02, (x, y) => makePumpkin(x, y, r, k % 2 === 0)); }
+      for (let k = 0; k < 8; k++) { const r = 0.09 + (k % 3) * 0.03; place(r + 0.02, (x, y) => makePumpkin(x, y, r, k % 2 === 0), 'pumpkin'); }
       if (main) for (let g = 0; g < 2; g++) C.anim.push({ parts: ghostParts(), fn: t => { const a = t * (0.5 + g * 0.2) + g * 3; return M4.mul(M4.T(main[0] + Math.cos(a) * 0.9, main[1] + Math.sin(a) * 0.9, 0.8 + 0.12 * Math.sin(t * 2 + g)), M4.RZ(a + Math.PI / 2), M4.RX(0.15 * Math.sin(t * 1.7 + g))); } });
     } else {
       main = place(0.32, (x, y) => makeEgg(x, y, 0.3, '#fde047', '#f472b6')); place(0.17, makeBasket);
-      for (let k = 0; k < 7; k++) { const c = EGG_COLS[k % 4]; place(0.09, (x, y) => makeEgg(x, y, 0.07, c[0], c[1])); }
+      for (let k = 0; k < 7; k++) { const c = EGG_COLS[k % 4]; place(0.09, (x, y) => makeEgg(x, y, 0.07, c[0], c[1]), 'egg'); }
       /* le lapin fait le tour de l'œuf géant en bondissant */
       if (main) C.anim.push({ parts: bunnyParts(), fn: t => { const a = t * 0.9, hop = Math.abs(Math.sin(t * 5)); return M4.mul(M4.T(main[0] + Math.cos(a) * 0.42, main[1] + Math.sin(a) * 0.42, 0.1 * hop), M4.RZ(a + Math.PI / 2), M4.RY(-0.25 * hop)); } });
     }
@@ -71,9 +71,7 @@ export function festive(C, fete, keep = []) {
   for (let t = 0, n = 0; t < 4000 && n < 22; t++) {
     const x = 0.7 + rnd() * (GRID - 1.4), y = 0.7 + rnd() * (GRID - 1.4);
     if ((zone && Math.hypot(zone[0] - x, zone[1] - y) < 2.2) || placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 1.2) || !ok(x, y, 0.2)) continue;
-    if (fete.id === 'noel') { if (n % 3 === 0) put(makeXmasTree(x, y, 0.55), x, y, 0.16); else if (n % 3 === 1) put(makeSnowman(x, y), x, y, 0.15); else { const c = GIFT_COLS[n % 4]; put(makeGift(x, y, 0.16, c[0], c[1]), x, y, 0.11); } }
-    else if (fete.id === 'halloween') put(makePumpkin(x, y, 0.1 + (n % 3) * 0.03, n % 2 === 0), x, y, 0.13);
-    else { const c = EGG_COLS[n % 4]; put(makeEgg(x, y, 0.09 + (n % 2) * 0.03, c[0], c[1]), x, y, 0.12); }
+    putFete(C, fete.id, n % 3, x, y);
     placed.push([x, y]); n++;
   }
   /* --- lampadaires : ampoules de couleur (Noël), lanternes orange (Halloween), rubans pastel (Pâques) --- */

@@ -44,6 +44,9 @@ export default {
       { type: 'bus', path: laneY(9, -1), s: 6, v: 0.95, col: '#1f6feb' }
     ];
     C.boats = [];
+    /* Portes : bâtiments où l'on entre pour une épreuve de trois questions (game/trials.js : biblio, horloger, atelier, tresor).
+       (x, y) : le point devant la porte, sur un endroit où l'on peut marcher.
+       C.doors = [{ x: 9.6, y: 8.2, name: 'Mairie', trial: 'atelier' }]; */
     /* Curiosités : icônes à toucher, sans enjeu, pour le plaisir d'explorer */
     C.spots = [{ x: 9.6, y: 14.4, z: 0.2, icon: '🐦', title: 'Pigeon', desc: 'Il tourne autour de la fontaine… en décrivant un cercle.' }];
     return C;

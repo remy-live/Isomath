@@ -9,8 +9,9 @@ import medieval from './vieux-bourg.js';
 import zero from './ile-zero.js';
 import rives from './deux-rives.js';
 import pytha from './pythagoria.js';
+import gradin from './mont-gradin.js';
 
-export const CITIES = [village, grid, radial, coastal, medieval, zero, rives, pytha];
+export const CITIES = [village, grid, radial, coastal, medieval, zero, rives, pytha, gradin];
 export const CITY_ORDER = CITIES.map(c => c.id);
 export const CITY_DEFS = Object.fromEntries(CITIES.map(c => [c.id, c]));
 export const QUESTS = Object.fromEntries(CITIES.map(c => [c.id, c.quest]));

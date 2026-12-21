@@ -2,6 +2,7 @@
 import { M4 } from '../core/math3d.js';
 import { adjustHex, angDiff, clamp, TAU, tintOf, WATER_Z } from '../core/util.js';
 import { PERSON_K } from '../game/characters.js';
+import { HUNT } from '../game/hunt.js';
 import { SIDE } from '../game/sidequests.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/primitives.js';
@@ -312,6 +313,8 @@ export function collectInstances(I, cam, vis) {
     for (const c of W.fauna.cats) if (on(c.x, c.y)) pushPet(I, c, t);
   }
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);
+  /* chasse de fête : les objets dorés tournent et flottent un peu */
+  if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
   pushPerson(I, W.player, t);
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
 }

@@ -6,6 +6,7 @@ import { SFX } from './audio.js';
 import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
 import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
+import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
@@ -13,6 +14,7 @@ import { earnPov, povUnlockPage } from './reward.js';
 import { isDone, prog, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, talkGiver } from './sidequests.js';
 import { S } from './state.js';
+import { doorAction, enterDoor } from './trials.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
@@ -88,6 +90,9 @@ export function findInteract() {
   const sa = sideAction(); if (sa) return sa;   /* quête d'un passant : prendre ou rendre le chien */
   const P = W.player, st = curStep(), n = nearNpc();
   if (st && !st.deliver) { const t = toWorld(st.at); if (Math.hypot(P.x - t[0], P.y - t[1]) <= (st.r || 0.55) || (n && st.who && n.id === st.who.id)) return { kind: 'solve' }; }
+  /* après l'objectif en cours (jamais masqué), avant les conversations : objet doré de la chasse de fête, porte d'un bâtiment */
+  const ha = huntAction(); if (ha) return ha;
+  const dr = doorAction(); if (dr) return dr;
   if (n) return { kind: 'npc', o: n, label: `💬 Parler : ${n.name}` };
   let bg = null, bgd = 0.8;
   for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
@@ -139,6 +144,8 @@ export function doAction(forceInspect) {
   }
   if (it.kind === 'walker') { talkWalker(it.o); return; }
   if (it.kind === 'giver') { talkGiver(it.o); return; }
+  if (it.kind === 'hunt') { collectHunt(it.o); return; }
+  if (it.kind === 'door') { enterDoor(it.o); return; }
   if (it.kind === 'sidePick' || it.kind === 'sideGive') { doSideAction(it); return; }
   if (it.kind === 'look') {
     P.yaw = Math.atan2(it.o.y - P.y, it.o.x - P.x); P.anim = 'inspect'; P.animT = 0.9;

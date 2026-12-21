@@ -9,6 +9,7 @@ import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { followDelivery, syncDelivery } from './game/delivery.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
+import { HUNT, huntAction, updateHuntLine } from './game/hunt.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
@@ -19,6 +20,7 @@ import { SIDE, sideAction } from './game/sidequests.js';
 import { recordSkill } from './game/skills.js';
 import { S, TELE } from './game/state.js';
 import { THEMES } from './game/themes.js';
+import { doorAction, trialBest, TRIALS } from './game/trials.js';
 import { tickTuto, TUTO, TUTO_STEPS } from './game/tuto.js';
 import { updateSim, W } from './game/world.js';
 import { collectInstances, initMeshes } from './render/actors.js';
@@ -60,6 +62,7 @@ export function render(dt) {
   TELE.inst = inst.length;
   if (POV.on || TELE.pasT !== Math.ceil(povReserve().sec)) { TELE.pasT = Math.ceil(povReserve().sec); syncPas(); }
   $('btnRecenter').classList.toggle('show', cameraMoved());
+  if ((TELE.huntT = (TELE.huntT || 0) + 1) % 20 === 0) updateHuntLine();
   const P = W.player, it = S.dlg ? null : findInteract(), lbl = S.dlg ? '➜ Continuer' : (it.label || '🔍 Inspecter ici');
   if ($('actLbl').textContent !== lbl) { $('actLbl').textContent = lbl; $('btnAct').classList.toggle('talk', !!it && (it.kind === 'npc' || it.kind === 'walker' || it.kind === 'look')); }
   const tg = Math.round(S.pitch * 180 / Math.PI), yd = Math.round(((S.yaw * 180 / Math.PI) % 360 + 360) % 360);
@@ -99,7 +102,7 @@ export function boot() {
   $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en morceaux, cachés de ville en ville (${NB_TXT} villes à explorer). Incarne le détective : chaque indice est un petit problème de géométrie.`;
   if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

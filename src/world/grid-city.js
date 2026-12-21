@@ -3,9 +3,9 @@
 import { adjustHex, BED_Z, clamp, GRID, lerp, mulberry32, WATER_Z } from '../core/util.js';
 import { currentFete } from '../game/fetes.js';
 import { posterAt } from '../game/posters.js';
-import { makeEgg, makeGift, makePumpkin, makeSnowman, makeStreetGarland, makeXmasTree } from '../geom/fetes.js';
+import { makeStreetGarland } from '../geom/fetes.js';
 import { finalizePart, makeBoxPart, makeDomePart, makePyramid, makeRodPart, makeRotZBox } from '../geom/primitives.js';
-import { addLook, colCirc, colDist, colRect, G, newCity, PAL, placeHouse, placeShop, PROP } from './kit.js';
+import { addLook, colCirc, colDist, colRect, G, newCity, PAL, placeHouse, placeShop, PROP, putFete } from './kit.js';
 import { LM, placeLM } from './landmarks.js';
 import { makePath } from './paths.js';
 
@@ -110,12 +110,7 @@ function grassDetail(C, x0, y0, x1, y1, col) {
 }
 
 /* Un objet de fête dans une bande de terrain : petit sapin, bonhomme de neige, cadeau ; citrouilles ; œufs */
-function feteItem(C, id, x, y, u) {
-  const k = Math.floor(u * 100) % 3;
-  if (id === 'noel') { if (k === 0) { C.parts.push(makeXmasTree(x, y, 0.6)); colCirc(C, x, y, 0.17); } else if (k === 1) { C.parts.push(makeSnowman(x, y)); colCirc(C, x, y, 0.15); } else { C.parts.push(makeGift(x, y, 0.17, '#dc2626', '#fde047')); colCirc(C, x, y, 0.11); } }
-  else if (id === 'halloween') { C.parts.push(makePumpkin(x, y, 0.1 + k * 0.03, k !== 1)); colCirc(C, x, y, 0.14); }
-  else { C.parts.push(makeEgg(x, y, 0.09 + k * 0.025, ['#fde047', '#93c5fd', '#86efac'][k], ['#f472b6', '#fef08a', '#c084fc'][k])); colCirc(C, x, y, 0.12); }
-}
+function feteItem(C, id, x, y, u) { putFete(C, id, Math.floor(u * 100) % 3, x, y); }
 
 /* Un objet de rue dans une bande de terrain (à la place d'un arbre) : vélos, bac à fleurs, panneau d'affiche, boîte aux lettres.
    ang : orientation (l'affiche regarde vers −y local, à l'opposé du bâtiment) ; len : place disponible le long de la bande */
@@ -124,7 +119,8 @@ function stripDecor(C, x, y, ang, len, u) {
   if (k === 0 && len >= 0.8) PROP.bikes(C, x, y, ang, ['#dc2626', '#2563eb', '#16a34a'].slice(0, 2 + Math.floor(hash(x, y, 12) * 2)));
   else if (k === 1 && len >= 0.75) PROP.board(C, x, y, ang, posterAt(hash(x, y, 13) * 1000));
   else if (k === 2 && len >= 0.55) PROP.planter(C, x, y, ang, ['#ec4899', '#a855f7', '#f97316'][Math.floor(hash(x, y, 14) * 3)]);
-  else PROP.mailbox(C, x, y, ang);
+  else if (hash(x, y, 15) < 0.5) PROP.mailbox(C, x, y, ang);
+  else [PROP.clock, PROP.signpost, PROP.barrels][Math.floor(hash(x, y, 16) * 3)](C, x, y, ang);
 }
 
 /* Une maison « pas alignée » dans son emplacement A (profondeur total) : taille variable, un peu tournée, plus ou moins en retrait,
@@ -145,7 +141,7 @@ function looseHouse(C, A, total, style, pal) {
     for (const sgn of [-1, 1]) {
       const a0 = sgn < 0 ? -half : 0.16, a1 = sgn < 0 ? -0.16 : half, mid = (a0 + a1) / 2, len = a1 - a0;
       C.parts.push(makeRotZBox(ex + ux * mid, ey + uy * mid, 0, len, 0.08, 0.13, ux ? 0 : Math.PI / 2, '#3f7d4a', '#4d9a5a'));
-      colRect(C, ex + ux * mid, ey + uy * mid, len, 0.08, ux ? 0 : Math.PI / 2);
+      colRect(C, ex + ux * mid, ey + uy * mid, len, 0.08, ux ? 0 : Math.PI / 2); addLook(C, 'hedge', ex + ux * mid, ey + uy * mid, 0.3);
     }
   }
   if (h(7) < 0.6) {                                                        /* affiche sur la façade, entre la fenêtre et la porte */
@@ -365,7 +361,7 @@ export function gridCity(cfg) {
     if ((i + j) % 2 || sx.b - sx.a < 1.2) return;
     const x = (sx.a + sx.b) / 2 + 0.31, a = [x, r - 0.83], b = [x, r + 0.83];
     if ([a, b].some(p => p[1] < 0.3 || p[1] > GRID - 0.3 || C.blocked(p[0], p[1]) || C.col.some(k => colDist(k, p[0], p[1]) < 0.1))) return;
-    C.parts.push(makeStreetGarland(fete.id, a, b)); colCirc(C, a[0], a[1], 0.03); colCirc(C, b[0], b[1], 0.03);
+    C.parts.push(makeStreetGarland(fete.id, a, b)); colCirc(C, a[0], a[1], 0.03); colCirc(C, b[0], b[1], 0.03); addLook(C, 'garland', a[0], a[1], 0.3); addLook(C, 'garland', b[0], b[1], 0.3);
   }));
   if (cfg.after) cfg.after(C, pal, rnd);
   return C;

@@ -1,7 +1,7 @@
 /* Vue « Dans ses pas » (caméra dans le dos du détective) : une récompense.
    Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express, affaire du défi) ajoute POV_GAIN secondes
    à une réserve, plafonnée à POV_MAX. La réserve se vide pendant qu'on utilise cette vue, et s'arrête pendant les dialogues.
-   Elle est gratuite dans le tutoriel, et quand l'enseignant l'impose (vue=derriere). */
+   Elle est gratuite dans le tutoriel, quand l'enseignant l'impose (vue=derriere) et tant que la barre de debug est ouverte. */
 import { CFG } from './config.js';
 import { EXPRESS } from './express.js';
 import { POV } from './pov.js';
@@ -13,7 +13,7 @@ export const POV_GAIN = 120, POV_MAX = 600;
 export const povReserve = () => SAVE.pov || (SAVE.pov = { sec: 0, seen: false });
 
 /* La vue ne coûte rien ici */
-export const povFree = () => EXPRESS.mode === 'tuto' || CFG.vue === 'derriere';
+export const povFree = () => EXPRESS.mode === 'tuto' || CFG.vue === 'derriere' || !!S.debug;   /* la barre de debug a la priorité */
 
 export const povAvailable = () => povFree() || povReserve().sec > 0;
 

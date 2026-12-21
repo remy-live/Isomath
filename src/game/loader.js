@@ -6,6 +6,7 @@ import { fmtPt, toWorld } from './coords.js';
 import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
+import { spawnHunt } from './hunt.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
 import { enterPov, POV } from './pov.js';
@@ -29,7 +30,7 @@ export function buildHelpers(C) {
   const seg = (x0, y0, x1, y1, w) => {
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; if (!C.inside(mx, my)) return;
     const zz = C.zAt(mx, my); if (zz < -0.2) return;
-    const z = Math.min(zz, 0) + 0.011, h = w / 2, vert = x0 === x1;
+    const z = (C.terraced ? zz : Math.min(zz, 0)) + 0.011, h = w / 2, vert = x0 === x1;   /* ville en terrasses : le quadrillage suit chaque niveau */
     gl.push({ verts: vert ? [[x0 - h, y0, z], [x0 + h, y0, z], [x0 + h, y1, z], [x0 - h, y1, z]] : [[x0, y0 - h, z], [x1, y0 - h, z], [x1, y0 + h, z], [x0, y0 + h, z]], color: '#0f172a', alpha: 0.15, noEdge: true, n: [0, 0, 1] });
   };
   for (let i = 0; i <= GRID; i++) for (let s = 0; s < GRID; s += 0.5) {
@@ -38,7 +39,8 @@ export function buildHelpers(C) {
   const z = 0.03, L = GRID + 0.75;
   ax.push({ verts: [[0, oy - 0.04, z], [L, oy - 0.04, z], [L, oy + 0.04, z], [0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
     { verts: [[L, oy - 0.16, z], [L + 0.34, oy, z], [L, oy + 0.16, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
-    { verts: [[ox - 0.04, 0, z], [ox + 0.04, 0, z], [ox + 0.04, L, z], [ox - 0.04, L, z]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] },
+    ...Array.from({ length: GRID + 1 }, (_, i) => { const y0 = i, y1 = i < GRID ? i + 1 : L, zz = (C.terraced ? Math.max(0, C.zAt(ox + 0.05, Math.min(GRID - 0.01, i + 0.5))) : 0) + z;   /* axe des ordonnées, niveau par niveau */
+      return { verts: [[ox - 0.04, y0, zz], [ox + 0.04, y0, zz], [ox + 0.04, y1, zz], [ox - 0.04, y1, zz]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] }; }),
     { verts: [[ox - 0.16, L, z], [ox + 0.16, L, z], [ox, L + 0.34, z]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] });
   return { grid: GLR.mesh([{ faces: gl }]), axes: GLR.mesh([{ faces: ax }]) };
 }
@@ -92,7 +94,8 @@ export function loadCity(id, opts = {}) {
   syncToggles(); renderProgress(); updateCard();
   SAVE.last = id; saveGame();
   onCityLoaded();
-  spawnSideQuests(C, caseContext());
+  const X = caseContext();
+  spawnSideQuests(C, X); spawnHunt(C, X, keep);
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
     else toast(C.fete && C.fete.zone ? `${currentFete().label} à ${def.label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);
