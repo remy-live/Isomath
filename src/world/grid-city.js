@@ -222,6 +222,18 @@ export function fillLot(C, B, I, spec, rnd, pal) {
       else if (it === 'fountain') PROP.fountain(C, x, y, 0.27);
     });
     return;
+  } else if (kind === 'parking') {
+    /* parking : deux rangées de places peintes au sol, quelques voitures garées ; le texte et la question comptent ce que l'on voit */
+    G.rect(C, I.x0, I.y0, I.x1, I.y1, 0.006, '#aab2bc');
+    const n = Math.max(2, Math.floor((Iw - 0.1) / 0.32)), bw = (Iw - 0.1) / n, cols = ['#d13448', '#2563eb', '#f8fafc', '#16a34a', '#facc15', '#334155', '#f97316'];
+    let cars = 0;
+    for (const [row, y0, y1] of [[0, I.y0 + 0.04, I.y0 + 0.58], [1, I.y1 - 0.58, I.y1 - 0.04]]) {
+      for (let k = 0; k <= n; k++) G.line(C, I.x0 + 0.05 + k * bw, y0, I.x0 + 0.05 + k * bw, y1, 0.008, '#ffffff', 0.025);
+      for (let k = 0; k < n; k++) if (hash(mx + k, my + row, 31) < 0.6) { PROP.car(C, I.x0 + 0.05 + (k + 0.5) * bw, (y0 + y1) / 2, row ? Math.PI : 0, cols[Math.floor(hash(mx + k, my + row, 32) * cols.length)]); cars++; }
+    }
+    addLook(C, 'parking', mx, my, 0.9, { text: `Un parking de ${2 * n} places : 2 rangées de ${n}. ${cars} voiture${cars > 1 ? 's y sont garées' : ' y est garée'}.`,
+      ask: { q: 'Combien de places sont encore libres ?', answer: 2 * n - cars, hint: `Il y a ${2 * n} places en tout : enlève celles qui sont prises.` } });
+    if (name) C.pois.push({ name, x: mx, y: my, z: 0.8, ...address({ cx: mx, cy: my, fx: 0, fy: 0 }) });
   } else if (kind === 'vieux') {
     /* vieux quartier : petites maisons posées de travers autour d'une ruelle pavée en biais (le quadrillage, lui, reste droit) */
     G.rect(C, I.x0 - 0.02, I.y0 - 0.02, I.x1 + 0.02, I.y1 + 0.02, 0.006, pal.cobble);

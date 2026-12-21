@@ -14,7 +14,7 @@ const GIFT_COLS = [['#dc2626', '#fde047'], ['#16a34a', '#f8fafc'], ['#2563eb', '
 const EGG_COLS = [['#fde047', '#f472b6'], ['#93c5fd', '#fef08a'], ['#86efac', '#c084fc'], ['#fdba74', '#67e8f9']];
 
 const TEXT = {
-  noel: ['Grand sapin de Noël', "Le grand sapin : 3 étages de 12 boules, soit 3 × 12 = 36 boules. Tout en haut, une étoile qui tourne."],
+  noel: ['Grand sapin de Noël', "Le grand sapin de la ville : 3 étages de boules de toutes les couleurs, et tout en haut une étoile dorée qui tourne."],
   halloween: ['Coin des citrouilles', "Un épouvantail, un chaudron qui fume et des citrouilles. Recette de la soupe : 1 citrouille pour 4 personnes, donc 3 citrouilles pour 12."],
   paques: ['Jardin de Pâques', "Un œuf géant à bandes : 3 bandes jaunes et 2 bandes roses. Le lapin en a caché d'autres dans toute la ville…"]
 };

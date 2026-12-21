@@ -1,6 +1,6 @@
 /* Calque 2D : noms des lieux, graduations, règle, tracés de preuve, lumières de nuit, confettis. */
 import { $ } from '../core/dom.js';
-import { clamp, fmtCoord, fmtFr, GRID, TAU, WATER_Z } from '../core/util.js';
+import { clamp, fmtCoord, fmtFr, GRID, TAU } from '../core/util.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { NAV } from '../game/nav.js';
@@ -11,7 +11,6 @@ import { THEMES } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
 import { drawWeather } from './weather.js';
-import { pathAt } from '../world/paths.js';
 
 /* Calque 2D (canvas #ov) posé sur la scène WebGL : noms, repères, règle, tracés de preuve, effets */
 const ovc = $('ov'), octx = ovc.getContext('2d');
@@ -58,16 +57,6 @@ export function drawOverlay(cam, vis, dt) {
       glow(f.x, f.y, cam.scale * 0.45, 0.28, '255,240,190');
     }
     c.globalCompositeOperation = 'source-over';
-  }
-  /* sillages des bateaux */
-  c.strokeStyle = 'rgba(255,255,255,0.55)'; c.lineWidth = 1.4;
-  for (const b of W.boats) {
-    const q = pathAt(b.path, b.s), hz = (C.waterZ ?? WATER_Z) + 0.01, L = b.spec.len || 1;
-    for (let k = 1; k <= 3; k++) {
-      const back = L * 0.5 + k * 0.32, wdt = 0.12 + k * 0.1, bx = q.x - q.tx * back, by = q.y - q.ty * back;
-      const a1 = pr(bx - q.ty * wdt, by + q.tx * wdt, hz), a2 = pr(bx + q.ty * wdt, by - q.tx * wdt, hz), m = pr(q.x - q.tx * (back - 0.3), q.y - q.ty * (back - 0.3), hz);
-      c.globalAlpha = 0.6 - k * 0.15; c.beginPath(); c.moveTo(a1.x, a1.y); c.lineTo(m.x, m.y); c.lineTo(a2.x, a2.y); c.stroke();
-    }
   }
   c.globalAlpha = 1;
   /* fumées */

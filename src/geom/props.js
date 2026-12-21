@@ -200,35 +200,46 @@ export function makeWallPoster(cx, cy, z, ang, P, w = 0.2, h = 0.26) {
   const b = makeLocalBuilder(cx, cy, z, ang); posterPanel(b, 0, -0.012, 0, w, h, P); return makeGroupPart(b.parts);
 }
 
-/* Arceaux avec deux ou trois vélos garés */
+/* Arceau avec deux ou trois vélos garés côte à côte (un par couleur de cols).
+   Chaque vélo : deux roues (pneu, jante et rayons), un cadre en tubes, une fourche, un guidon, une selle. */
 export function makeBikeRack(cx, cy, z0, ang, cols) {
-  const b = makeLocalBuilder(cx, cy, z0, ang);
-  b.box(-0.36, -0.01, 0.16, 0.72, 0.02, 0.02, '#64748b', '#94a3b8');
-  [-0.36, 0.34].forEach(x => b.box(x, -0.01, 0, 0.02, 0.02, 0.18, '#64748b', '#94a3b8'));
+  const b = makeLocalBuilder(cx, cy, z0, ang), n = cols.length, span = (n - 1) * 0.2, R = 0.075;
+  const rod = (p, q, r, col) => b.parts.push(makeRodPart(b.T(...p), b.T(...q), r, col));
+  const disc = (x, y, r, col) => { const v = []; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; v.push([x, y + Math.cos(a) * r, R + Math.sin(a) * r]); } b.pushPoly([{ verts: v, color: col, doubleSided: true }], { center: [x, y, R] }); };
+  /* l'arceau : une barre devant les roues avant */
+  rod([-span / 2 - 0.12, 0.2, 0], [-span / 2 - 0.12, 0.2, 0.2], 0.014, '#64748b'); rod([span / 2 + 0.12, 0.2, 0], [span / 2 + 0.12, 0.2, 0.2], 0.014, '#64748b');
+  rod([-span / 2 - 0.12, 0.2, 0.2], [span / 2 + 0.12, 0.2, 0.2], 0.014, '#94a3b8');
   cols.forEach((col, i) => {
-    const x = -0.24 + i * 0.24;
-    for (const wy of [-0.14, 0.14]) b.box(x - 0.006, wy - 0.07, 0.0, 0.012, 0.14, 0.14, '#1e293b', '#334155');
-    b.box(x - 0.01, -0.12, 0.08, 0.02, 0.24, 0.02, col, col); b.box(x - 0.01, -0.06, 0.08, 0.02, 0.02, 0.1, col, col);
-    b.box(x - 0.025, -0.08, 0.18, 0.05, 0.05, 0.015, '#111827', '#111827'); b.box(x - 0.03, 0.1, 0.17, 0.06, 0.015, 0.015, '#334155', '#334155');
+    const x = -span / 2 + i * 0.2, A = [x, -0.13, R], F = [x, 0.13, R], BB = [x, -0.02, R + 0.005], S = [x, -0.055, 0.2], Hd = [x, 0.095, 0.205];
+    for (const yw of [-0.13, 0.13]) { disc(x - 0.006, yw, R, '#1e293b'); disc(x + 0.006, yw, R, '#1e293b'); disc(x - 0.008, yw, R * 0.72, '#cbd5e1'); disc(x + 0.008, yw, R * 0.72, '#cbd5e1'); disc(x - 0.01, yw, 0.014, '#475569'); disc(x + 0.01, yw, 0.014, '#475569'); }
+    rod(A, BB, 0.008, col); rod(A, S, 0.008, col); rod(BB, S, 0.009, col); rod(BB, Hd, 0.009, col); rod(S, Hd, 0.009, col); rod(Hd, F, 0.008, '#475569');
+    rod(S, [x, -0.06, 0.235], 0.006, '#475569'); b.box(x - 0.018, -0.095, 0.235, 0.036, 0.07, 0.014, '#111827', '#1f2937', { includeBottom: true });   /* selle */
+    rod(Hd, [x, 0.09, 0.245], 0.006, '#475569'); rod([x - 0.055, 0.09, 0.245], [x + 0.055, 0.09, 0.245], 0.007, '#111827');                               /* guidon */
+    b.box(x - 0.012, -0.03, R - 0.01, 0.024, 0.02, 0.02, '#475569', '#64748b');                                                                              /* pédalier */
   });
   return makeGroupPart(b.parts);
 }
 
-/* Bac à fleurs */
+/* Bac à fleurs en bois : 5 fleurs en quinconce (tige, cœur, pétales) */
 export function makePlanter(cx, cy, z0, ang, flower = '#ec4899') {
   const b = makeLocalBuilder(cx, cy, z0, ang);
-  b.box(-0.24, -0.1, 0, 0.48, 0.2, 0.16, '#a16207', '#78350f');
-  b.box(-0.22, -0.08, 0.16, 0.44, 0.16, 0.03, '#4d7c0f', '#65a30d');
-  for (let i = 0; i < 5; i++) b.box(-0.19 + i * 0.09, -0.04 + (i % 2) * 0.05, 0.19, 0.04, 0.04, 0.05, i % 2 ? '#facc15' : flower, i % 2 ? '#fde047' : flower);
+  b.box(-0.24, -0.1, 0.02, 0.48, 0.2, 0.15, '#a16207', '#78350f'); b.box(-0.25, -0.11, 0.15, 0.5, 0.22, 0.025, '#854d0e', '#854d0e', { includeBottom: true });
+  for (const x of [-0.2, 0.17]) b.box(x, -0.09, 0, 0.03, 0.18, 0.02, '#57534e', '#57534e');
+  b.box(-0.23, -0.09, 0.172, 0.46, 0.18, 0.012, '#3f2d1c', '#4d7c0f');
+  for (let i = 0; i < 5; i++) {
+    const x = -0.18 + i * 0.09, y = i % 2 ? 0.035 : -0.035, c = i % 2 ? '#facc15' : flower, h = 0.07 + (i % 3) * 0.015;
+    b.box(x - 0.005, y - 0.005, 0.18, 0.01, 0.01, h, '#15803d', '#15803d'); b.box(x - 0.022, y + 0.004, 0.2, 0.02, 0.006, 0.02, '#22c55e', '#22c55e', { includeBottom: true });
+    b.dome(x, y, 0.18 + h, 0.032, 0.032, 0.022, 6, 2, c, { closeBottom: true }); b.box(x - 0.01, y - 0.01, 0.18 + h + 0.018, 0.02, 0.02, 0.012, '#92400e', '#b45309');
+  }
   return makeGroupPart(b.parts);
 }
 
-/* Boîte aux lettres jaune sur son pied */
+/* Boîte aux lettres jaune : pied, caisse au toit arrondi, fente, plaque des levées */
 export function makeMailbox(cx, cy, z0, ang) {
   const b = makeLocalBuilder(cx, cy, z0, ang);
-  b.box(-0.02, -0.02, 0, 0.04, 0.04, 0.3, '#334155', '#475569');
-  b.box(-0.09, -0.07, 0.3, 0.18, 0.14, 0.2, '#facc15', '#eab308');
-  b.box(-0.06, -0.074, 0.44, 0.12, 0.006, 0.015, '#1e293b', '#1e293b');
+  b.box(-0.05, -0.05, 0, 0.1, 0.1, 0.02, '#334155', '#475569'); b.box(-0.02, -0.02, 0.02, 0.04, 0.04, 0.26, '#334155', '#475569');
+  b.box(-0.1, -0.075, 0.28, 0.2, 0.15, 0.19, '#facc15', '#eab308'); b.dome(0, 0, 0.47, 0.1, 0.075, 0.035, 8, 2, '#eab308', {});
+  b.box(-0.07, -0.079, 0.41, 0.14, 0.006, 0.018, '#1e293b', '#1e293b'); b.box(-0.06, -0.079, 0.31, 0.12, 0.006, 0.07, '#f8fafc', '#f8fafc'); b.box(-0.045, -0.082, 0.345, 0.09, 0.004, 0.01, '#1e3a8a', '#1e3a8a');
   return makeGroupPart(b.parts);
 }
 
@@ -282,5 +293,16 @@ export function makeBarrels(cx, cy, z0, ang) {
   const b = makeLocalBuilder(cx, cy, z0, ang);
   b.cyl(-0.12, 0, 0, 0.09, 0.2, 8, '#92400e', '#b45309', { smooth: true }); b.cyl(0.08, 0.04, 0, 0.09, 0.2, 8, '#a16207', '#ca8a04', { smooth: true });
   b.box(-0.02, -0.2, 0, 0.16, 0.14, 0.13, '#d6b98c', '#e7d3b0'); b.box(-0.09, -0.02, 0.2, 0.14, 0.12, 0.11, '#d6b98c', '#e7d3b0');
+  return makeGroupPart(b.parts);
+}
+
+/* Voiture garée (immobile) : caisse, habitacle vitré, quatre roues, phares. L'avant est du côté +y local. */
+export function makeParkedCar(cx, cy, z0, ang, col) {
+  const b = makeLocalBuilder(cx, cy, z0, ang);
+  b.box(-0.105, -0.23, 0.045, 0.21, 0.46, 0.09, col, adjustHex(col, 1.1), { includeBottom: true });
+  b.box(-0.095, -0.15, 0.135, 0.19, 0.25, 0.075, '#93c5fd', adjustHex(col, 1.15));
+  for (const [x, y] of [[-0.115, -0.15], [0.085, -0.15], [-0.115, 0.11], [0.085, 0.11]]) b.box(x, y, 0, 0.03, 0.08, 0.075, '#1e293b', '#334155');
+  b.box(-0.09, 0.228, 0.08, 0.05, 0.006, 0.03, '#fef08a', '#fef08a'); b.box(0.04, 0.228, 0.08, 0.05, 0.006, 0.03, '#fef08a', '#fef08a');
+  b.box(-0.09, -0.234, 0.08, 0.05, 0.006, 0.03, '#b91c1c', '#b91c1c'); b.box(0.04, -0.234, 0.08, 0.05, 0.006, 0.03, '#b91c1c', '#b91c1c');
   return makeGroupPart(b.parts);
 }

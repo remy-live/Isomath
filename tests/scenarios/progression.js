@@ -52,6 +52,24 @@
   for (let i = 0; i < 30; i++) G.step(1 / 30);
   if (G.POV.on || rv.sec !== 0) issues.push('dans ses pas : la réserve ne se vide pas');
   rv.sec = 9999; G.earnPov(3); if (rv.sec > 600) issues.push('dans ses pas : réserve non plafonnée');
+  /* question d'un objet : pavé numérique, la réponse n'est jamais affichée, XP une seule fois par sorte d'objet */
+  { G.closeDlgForTest(); const o = G.W.C.looks.find(l => l.ask && l.k === 'lamp'), P = G.W.player, xp0 = G.SAVE.xp || 0;
+    if (!o) issues.push('objet : aucun lampadaire à question');
+    else {
+      const ask = () => { P.x = o.x + 0.12; P.y = o.y; P.path = null; G.S.dlg = null; G.doAction(G.LOOK_FOR_TEST(o)); };
+      ask(); document.querySelector('#dlgFoot .pbtn').click();
+      const inp = document.querySelector('.num-in'), ok = document.querySelector('.num-ok'), why = () => document.getElementById('dlgWhy').textContent;
+      if (!inp) issues.push('objet : pas de pavé numérique');
+      else {
+        inp.value = String(o.ask.answer + 5); ok.click();
+        if (!/Trop grand/.test(why()) || why().includes(String(o.ask.answer))) issues.push('objet : correction fausse ou qui donne la réponse');
+        inp.value = String(o.ask.answer); ok.click();
+        if ((G.SAVE.xp || 0) - xp0 !== 3) issues.push(`objet : ${(G.SAVE.xp || 0) - xp0} XP au lieu de 3 après une erreur`);
+        G.closeDlgForTest(); ask(); document.querySelector('#dlgFoot .pbtn')?.click();
+        if (document.querySelector('.num-in') && G.S.dlg) issues.push('objet : question reposée');
+        G.closeDlgForTest();
+      }
+    } }
   /* villes ouvertes une à une, accueil */
   const [c0, c1, c2] = G.CITY_ORDER;
   for (const id of G.CITY_ORDER) Object.assign(G.prog(id), { step: 0, intro: true });

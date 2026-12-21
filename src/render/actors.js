@@ -303,6 +303,15 @@ export function collectInstances(I, cam, vis) {
     const q = pathAt(b.path, b.s), z = (C.waterZ ?? WATER_Z) + Math.sin(t * 2.2 + b.seed) * 0.012 - 0.02;
     if (!on(q.x, q.y)) continue;
     I.push({ mesh: b.spec.mesh, M: M4.mul(M4.T(q.x, q.y, z), M4.RZ(Math.atan2(q.ty, q.tx)), M4.RX(Math.sin(t * 1.7 + b.seed) * 0.035)) });
+    /* sillage : trois chevrons posés sur l'eau, derrière le bateau (dans la scène : un bâtiment devant les cache) */
+    const L = b.spec.len || 1, hz = (C.waterZ ?? WATER_Z) + 0.012;
+    for (let k = 1; k <= 3; k++) {
+      const back = L * 0.5 + k * 0.32, wd = 0.12 + k * 0.1, mx = q.x - q.tx * (back - 0.3), my = q.y - q.ty * (back - 0.3);
+      for (const s of [1, -1]) {
+        const ex = q.x - q.tx * back - s * q.ty * wd, ey = q.y - q.ty * back + s * q.tx * wd;
+        I.push({ mesh: MESH.cube, M: M4.mul(M4.T((mx + ex) / 2, (my + ey) / 2, hz), M4.RZ(Math.atan2(ey - my, ex - mx)), M4.S(Math.hypot(ex - mx, ey - my), 0.022, 0.002)), tint: [1, 1, 1, 0.6 - k * 0.15], alpha: true, flat: true, noLine: true });
+      }
+    }
   }
   for (const w of W.walkers) if (on(w.x, w.y)) pushPerson(I, w, t);
   for (const n of W.npcs) if (!n.hidden && on(n.x, n.y)) { if (n.cat) pushPet(I, n, t); else pushPerson(I, n, t); }

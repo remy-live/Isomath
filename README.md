@@ -1,11 +1,11 @@
 # IsoMacro — Enquêtes à Géomé-Ville
 
 Jeu d'enquête mathématique en 3D isométrique pour le collège, prévu pour **AtoutMath**.
-On incarne un détective qui parcourt neuf petites villes pour retrouver les morceaux du Compas d'Or. La première, **🏡 Petit-Repère**, est un village d'initiation : six étapes très simples (lire des coordonnées, un déplacement, une affiche à lire, une livraison, un milieu sur une même rue). Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
+On incarne un détective qui parcourt douze villes pour retrouver les morceaux du Compas d'Or. La première, **🏡 Petit-Repère**, est un village d'initiation : six étapes très simples (lire des coordonnées, un déplacement, une affiche à lire, une livraison, un milieu sur une même rue). Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
 
 Au lancement, l'accueil « **Comment veux-tu jouer ?** » propose quatre façons de jouer (on y revient par Menu, puis « Changer de mode ») :
 - **🎓 Tuto** : neuf petites missions qui apprennent à se déplacer, lire abscisse et ordonnée, aller à un point puis à un lieu, parler à un passant, mesurer, changer de vue, ouvrir le carnet. Chaque étape se valide toute seule.
-- **📁 Grande enquête** : neuf chapitres écrits à la main, un par ville. Les villes s'ouvrent une à une : la suivante quand on a fini la précédente (frise des villes sur l'accueil).
+- **📁 Grande enquête** : douze chapitres écrits à la main, un par ville. Les villes s'ouvrent une à une : la suivante quand on a fini la précédente (frise des villes sur l'accueil).
 - **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit sur l'accueil.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
 
@@ -16,7 +16,13 @@ Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui
 
 **👁 Vue « Dans ses pas »** (la caméra dans le dos du détective) : c'est une récompense. Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express ou du défi) rapporte 2 minutes de cette vue, jusqu'à 10 minutes en réserve. La réserve se vide quand on l'utilise (pas pendant les dialogues) ; le bouton en bas au centre affiche le temps qui reste. Elle est gratuite dans le tutoriel, quand l'enseignant l'impose (`vue=derriere`) et tant que la barre de debug est ouverte (le debug a la priorité). Le plan 2D, c'est la mini-carte ; la vue 2D plein écran reste possible par l'adresse (`vue=2d`) ou la barre de debug.
 
-**⛰ Mont-Gradin**, la neuvième ville, est bâtie sur **trois terrasses** (altitudes 0 m, 12 m et 24 m) reliées par cinq **escaliers** ; pas de voitures. Le quadrillage suit chaque niveau. Quatre bâtiments y ont une **porte 🚪** : on « entre » avec le bouton d'action pour une **épreuve** de trois questions tirées au hasard sur le thème du lieu (Bibliothèque : décimaux et fractions ; Horlogerie : heures et angles ; Atelier du géomètre : périmètre, aire, angles ; Salle du Trésor : priorités, relatifs, facteur manquant). Une étoile par bonne réponse, le meilleur score est gardé, chaque nouvelle étoile rapporte une pièce. C'est un écran d'épreuve : on ne se promène pas à l'intérieur. Pour en ajouter : `C.doors` dans une ville et une entrée dans `game/trials.js`.
+**⛰ Mont-Gradin** est bâtie sur **trois terrasses** (altitudes 0 m, 12 m et 24 m) reliées par cinq **escaliers** ; pas de voitures. Le quadrillage suit chaque niveau. Quatre bâtiments y ont une **porte 🚪** : on « entre » avec le bouton d'action pour une **épreuve** de trois questions tirées au hasard sur le thème du lieu (Bibliothèque : décimaux et fractions ; Horlogerie : heures et angles ; Atelier du géomètre : périmètre, aire, angles ; Salle du Trésor : priorités, relatifs, facteur manquant). Une étoile par bonne réponse, le meilleur score est gardé, chaque nouvelle étoile rapporte une pièce. C'est un écran d'épreuve : on ne se promène pas à l'intérieur. Pour en ajouter : `C.doors` dans une ville et une entrée dans `game/trials.js`.
+
+**🔺 Butte-Carrée** est la deuxième ville en hauteur : une pyramide de trois carrés emboîtés (0 m, 12 m, 24 m), six escaliers dans les quatre directions, un Observatoire où l'on entre (épreuve `observatoire`). Les deux villes partagent `world/terraces.js` (escaliers dans n'importe quel sens, parapets, maisons posées en hauteur).
+
+**🐢 Île Tortue** est une île presque déserte : quatre chemins de sable sans voitures, cinq bâtiments dont un phare, des bois, la plage. **🏙 Mégapole** est la très grande ville : vingt-cinq carrefours, des gratte-ciel, douze véhicules et deux **parkings** (nouveau type de parcelle `parking` : places marquées au sol, voitures garées qui sont de vrais obstacles).
+
+**Objets qui posent une question** (`ASKS` dans `world/kit.js`) : la description d'un objet dit toujours ce qu'on voit vraiment (trois vélos dessinés = « trois vélos »). Certains objets posent ensuite une question de calcul sur ce qu'ils montrent (roues des vélos, places libres du parking, boules du sapin…). On répond avec un petit **pavé numérique** ; une réponse fausse dit seulement « Trop petit » ou « Trop grand », puis donne une piste après deux erreurs, jamais la réponse. Une bonne réponse rapporte des **XP** (5 du premier coup, 3 au deuxième essai, 1 ensuite), affichés en haut à côté des étoiles ; chaque type d'objet ne pose sa question qu'une fois par ville. Tous les objets sont solides, y compris ceux de la chasse de fête.
 
 **La vie des villes** :
 - **Passants** variés (coiffures, lunettes, barbes, écharpes, jupes, personnes âgées avec canne, touristes, joggeurs, enfants) et animés : vrai cycle de marche (bassin, genoux, chevilles, épaules), course, respiration, pauses (téléphone, montre, étirement), conversations à deux. Les véhicules piquent du nez au freinage.
@@ -75,7 +81,7 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
-| `ville` | `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `gradin` |
+| `ville` | `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `tortue`, `gradin`, `butte`, `mega` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
@@ -90,7 +96,7 @@ Tout est lu dans `src/game/config.js`.
 
 ## Débogage
 
-- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Vues (iso, 2D, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces, +2 minutes de vue « Dans ses pas ».
+- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Tant qu'elle est ouverte, toutes les villes sont débloquées et la vue « Dans ses pas » est libre. Vues (iso, 2D, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces, +2 minutes de vue « Dans ses pas ».
 - **Scénario** : `SCENARIO.md` donne toutes les étapes de toutes les villes avec leurs réponses, la liste des modèles d'affaires express et les compétences. Il est généré depuis le code par `npm run scenario` (et à chaque `npm test`). Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
 
 ## Organisation du code

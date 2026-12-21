@@ -4,7 +4,7 @@ import { currentFete } from '../game/fetes.js';
 import { makeClassicHouse, makeShopBuilding } from '../geom/buildings.js';
 import { makeEgg, makeFacadeDecor, makeGift, makePumpkin, makeSnowman, makeXmasTree } from '../geom/fetes.js';
 import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart } from '../geom/primitives.js';
-import { makeBareTree, makeBarrels, makeBeachSetup, makeBenchProp, makeBikeRack, makeBillboard, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMailbox, makeMarketStall, makeMorrisColumn, makeNewsstandProp, makePalmTree, makePhoneBoothProp, makePlanter, makeSignpost, makeSlide, makeStreetClock, makeSwing, makeTrashTrioProp, makeTreeStd, makeWallPoster, makeWell } from '../geom/props.js';
+import { makeBareTree, makeBarrels, makeBeachSetup, makeBenchProp, makeBikeRack, makeBillboard, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMailbox, makeMarketStall, makeMorrisColumn, makeNewsstandProp, makePalmTree, makeParkedCar, makePhoneBoothProp, makePlanter, makeSignpost, makeSlide, makeStreetClock, makeSwing, makeTrashTrioProp, makeTreeStd, makeWallPoster, makeWell } from '../geom/props.js';
 
 export const PAL = {
   base: '#e4ece0', road: '#d5dce3', pave: '#efeadf', lot: '#e6e1d4', grass: '#d3e6c6', water: '#60a5fa', bed: '#475569',
@@ -101,34 +101,37 @@ export const LOOK_TXT = {
   flowers: ['Bouquet de 12 tulipes : 9 €, soit 0,75 € la tulipe.', 'Roses : 2 € pièce, ou 10 roses pour 17 €. Économie : 3 €.'],
   cheese: ['Le fromage rond est coupé en 8 parts égales : chaque part forme un angle de 45°.'],
   terrace: ['Vu de dessus, un parasol est un disque… et une table ronde aussi.', 'Menu : café 1,80 €, croissant 1,20 €. Les deux : 3 €.'],
-  trash: ['Trois bacs : jaune, vert, bleu. Un tiers chacun ?', 'Affiche : « Une canette met 200 ans à disparaître. »'],
   beach: ['Le dossier du transat fait un angle d\'environ 120° avec l\'assise.', 'Un seau de sable en forme de cône… le château fort de quelqu\'un.'],
-  bikes: ['Trois vélos garés. Une roue de 70 cm de diamètre fait environ 2,20 m à chaque tour (π × 0,70).', 'Un vélo a deux roues, un tricycle trois : 4 vélos et 2 tricycles, ça fait 14 roues.'],
-  planter: ['Un bac à fleurs : 5 fleurs, en alternance rose et jaune.', 'Un bac à fleurs rectangulaire de 48 cm sur 20 cm.'],
   mailbox: ['Une boîte aux lettres. Levée du courrier à 12 h et à 17 h : 5 heures entre les deux.', 'Une boîte aux lettres. Un timbre coûte 1,39 € : 10 timbres coûtent 13,90 €.'],
   tree: ['Un arbre. Son tronc est presque un cylindre, et son ombre tourne avec le soleil.', 'Un arbre. On dit qu\'un arbre de 20 ans a 20 cernes dans son tronc : un cercle de plus chaque année.', 'Un bel arbre de 8 m de haut. Sur le plan, 1 carreau vaut 100 m : plus de 12 arbres comme lui, bout à bout.'],
   pine: ['Un sapin : vu de côté, c\'est un triangle ; vu de dessus, un disque. En volume, c\'est un cône.', 'Un sapin. Ses trois étages sont trois cônes de plus en plus petits.'],
   bare: ['Un arbre sans feuilles. Chaque branche se divise en deux, puis encore en deux : 1, 2, 4, 8…'],
   bloom: ['Un arbre en fleurs. Chaque fleur a 5 pétales : 20 fleurs, cela fait 100 pétales.'],
-  palm: ['Un palmier. Ses 6 palmes sont régulièrement réparties : 360° ÷ 6 = 60° entre deux palmes.'],
-  lamp: ['Un lampadaire. Il y en a un tous les 50 m environ : 20 lampadaires pour 1 km de rue.', 'Un lampadaire. Sa lanterne est un petit cube surmonté d\'une pyramide.', 'Un lampadaire. Allumé de 18 h à 6 h : 12 heures par nuit.'],
   hydrant: ['Une borne à incendie rouge : un cylindre coiffé d\'une demi-sphère.'],
   hedge: ['Une haie bien taillée : un pavé droit, long et étroit.'],
-  clock: ['L\'horloge indique 3 h : la petite aiguille sur le 3, la grande sur le 12. Elles forment un angle droit.', 'Une horloge de rue. En une heure, la grande aiguille fait un tour complet : 360°.'],
-  signpost: ['Trois flèches : « Gare 400 m », « Mairie 250 m », « Parc 150 m ». En tout, 800 m de promenade.', 'Un panneau indicateur. Deux flèches pointent dans des directions opposées : un angle plat, 180°.'],
-  well: ['Un vieux puits, profond de 12 m. Le seau descend de 2 m par seconde : il touche l\'eau en 6 secondes.', 'Un puits rond. Son bord est un cercle ; son ouverture, un disque.'],
-  swing: ['Une balançoire. Elle fait un aller-retour en 2 secondes : 30 allers-retours par minute.'],
   slide: ['Un toboggan. Sa glissière, le sol et l\'échelle forment un triangle rectangle.'],
-  barrels: ['Deux tonneaux et deux caisses. Un tonneau contient 200 litres : les deux, 400 litres.'],
-  gift: ['Un cadeau ! Un cube de 20 cm d\'arête : il a 6 faces carrées de 20 cm de côté à emballer.', 'Un cadeau entouré d\'un ruban en croix. Sur chaque face, le ruban dessine deux axes de symétrie.'],
-  snowman: ['Un bonhomme de neige : trois boules de plus en plus petites, et une carotte en forme de cône.'],
-  xmas: ['Un petit sapin décoré. 3 étages de 12 boules : 36 boules en tout.'],
-  pumpkin: ['Une citrouille. Ses côtes la partagent en 10 quartiers égaux : 36° chacun.', 'Une citrouille-lanterne : deux yeux carrés et une bouche rectangulaire. Son visage a un axe de symétrie.'],
-  egg: ['Un œuf décoré de bandes. Il a un axe de symétrie… mais pas de centre de symétrie.', 'Un œuf de Pâques : 3 bandes d\'une couleur, 2 de l\'autre. 3 cinquièmes et 2 cinquièmes.'],
   chalet: ['Un chalet du marché de Noël. Chocolat chaud : 2,50 €. Deux chocolats et une gaufre à 3 € : 8 €.'],
   garland: ['Une guirlande tendue entre deux mâts. Elle pend un peu au milieu : la ligne droite serait plus courte.'],
   kiosk: ['Le kiosque a 8 côtés : c\'est un octogone. Ses angles intérieurs mesurent 135°.'],
   buoy: ['Une bouée qui flotte. Son ancre la garde au même endroit.']
+};
+
+/* Objets qui posent une question : le texte décrit exactement ce que l'on voit (sans donner le résultat), la réponse se tape au pavé numérique.
+   Une bonne réponse rapporte des XP, une fois par sorte d'objet et par ville (game/investigation.js). hint : coup de pouce après deux erreurs. */
+export const ASKS = {
+  xmas: { text: 'Un sapin décoré : 3 étages, et 12 boules à chaque étage.', q: 'Combien de boules porte ce sapin ?', answer: 36, hint: '3 étages de 12 boules : une multiplication.' },
+  gift: { text: 'Un cadeau en forme de cube, entouré d\'un ruban en croix.', q: 'Combien de faces a un cube ?', answer: 6, hint: 'Compte le dessus, le dessous et les côtés.' },
+  egg: { text: 'Un œuf de Pâques à bandes : 3 bandes d\'une couleur, 2 de l\'autre.', q: 'Sur 10 œufs comme celui-ci, combien de bandes en tout ?', answer: 50, hint: 'Un œuf a 3 + 2 bandes.' },
+  pumpkin: { text: 'Une citrouille : ses côtes la partagent en 10 quartiers égaux.', q: 'Un tour complet fait 360°. Quel angle occupe un quartier, en degrés ?', answer: 36, hint: 'Partage 360 en 10 parts égales.' },
+  snowman: { text: 'Un bonhomme de neige : trois boules de plus en plus petites, une carotte en forme de cône, un chapeau cylindrique.' },
+  palm: { text: 'Un palmier : 6 palmes régulièrement réparties autour du tronc.', q: 'Quel angle y a-t-il entre deux palmes voisines, en degrés ?', answer: 60, hint: 'Un tour complet fait 360° : partage-le en 6.' },
+  clock: { text: 'Une horloge de rue. Elle indique 3 h pile : la petite aiguille sur le 3, la grande sur le 12.', q: 'Quel angle forment les deux aiguilles, en degrés ?', answer: 90, hint: 'Elles sont écartées d\'un quart de tour.' },
+  barrels: { text: 'Deux tonneaux de 200 litres chacun, et deux caisses.', q: 'Combien de litres contiennent les deux tonneaux ensemble ?', answer: 400, hint: 'Deux fois 200 litres.' },
+  swing: { text: 'Une balançoire à deux sièges. Elle fait un aller-retour en 2 secondes.', q: 'Combien d\'allers-retours fait-elle en une minute ?', answer: 30, hint: 'Une minute, c\'est 60 secondes.' },
+  signpost: { text: 'Un panneau à trois flèches : « Gare 400 m », « Mairie 250 m », « Parc 150 m ».', q: 'Combien de mètres font les trois distances réunies ?', answer: 800, hint: '400 + 250 + 150.' },
+  well: { text: 'Un vieux puits, profond de 12 m. Le seau descend de 2 m par seconde.', q: 'En combien de secondes le seau touche-t-il le fond ?', answer: 6, hint: '12 m à parcourir, 2 m chaque seconde.' },
+  lamp: { text: 'Un lampadaire. Il s\'allume à 18 h et s\'éteint à 6 h du matin.', q: 'Combien d\'heures reste-t-il allumé ?', answer: 12, hint: 'De 18 h à minuit, puis de minuit à 6 h.' },
+  trash: { text: 'Trois bacs de tri : un jaune, un vert, un bleu. Chaque bac contient 120 litres.', q: 'Combien de litres contiennent les trois bacs ensemble ?', answer: 360, hint: 'Trois fois 120 litres.' }
 };
 
 export const pickTxt = (k, x, y) => { const a = LOOK_TXT[k]; return a[Math.floor(Math.abs(Math.sin(x * 3.7 + y * 9.1)) * 997) % a.length]; };
@@ -136,9 +139,13 @@ export const pickTxt = (k, x, y) => { const a = LOOK_TXT[k]; return a[Math.floor
 export const NAMES = { fountain: 'Fontaine', statue: 'Statue', bench: 'Banc', bus: 'Arrêt de bus', booth: 'Cabine téléphonique', news: 'Kiosque à journaux', stall: 'Étal du marché',
   tree: 'Arbre', pine: 'Sapin', bare: 'Arbre sans feuilles', bloom: 'Arbre en fleurs', palm: 'Palmier', lamp: 'Lampadaire', hydrant: 'Borne à incendie', hedge: 'Haie', clock: 'Horloge', signpost: 'Panneau indicateur',
   well: 'Puits', swing: 'Balançoire', slide: 'Toboggan', barrels: 'Tonneaux et caisses', gift: 'Cadeau', snowman: 'Bonhomme de neige', xmas: 'Sapin de Noël', pumpkin: 'Citrouille', egg: 'Œuf de Pâques', chalet: 'Chalet de Noël', garland: 'Guirlande',
-  flowers: 'Étal de fleurs', bikes: 'Vélos garés', planter: 'Bac à fleurs', mailbox: 'Boîte aux lettres', cheese: 'Étal de fromages', terrace: 'Terrasse de café', trash: 'Poubelles de tri', beach: 'Parasol et transat', kiosk: 'Kiosque', buoy: 'Bouée' };
+  parking: 'Parking', flowers: 'Étal de fleurs', bikes: 'Vélos garés', planter: 'Bac à fleurs', mailbox: 'Boîte aux lettres', cheese: 'Étal de fromages', terrace: 'Terrasse de café', trash: 'Poubelles de tri', beach: 'Parasol et transat', kiosk: 'Kiosque', buoy: 'Bouée' };
 
-export const addLook = (C, k, x, y, r) => C.looks.push({ k, x, y, r, name: NAMES[k], text: pickTxt(k, x, y) });
+/* o.text, o.ask : pour un objet dont le texte dépend de ce qui est posé (nombre de vélos…) */
+export function addLook(C, k, x, y, r, o = {}) {
+  const A = ASKS[k] || {}, ask = o.ask || (A.q ? { q: A.q, answer: A.answer, hint: A.hint } : null);
+  C.looks.push({ k, x, y, r, name: NAMES[k], text: o.text || A.text || pickTxt(k, x, y), ask });
+}
 
 /* Point situé à la distance d devant un objet tourné de ang (son côté −y local) */
 const front = (x, y, ang, d) => [x + Math.sin(ang) * d, y - Math.cos(ang) * d];
@@ -182,14 +189,22 @@ export const PROP = {
   },
   /* (x, y) : le mur ; l'affiche se lit depuis le trottoir, devant */
   wallPoster(C, x, y, z, ang, P) { C.parts.push(makeWallPoster(x, y, z, ang, P)); addPoster(C, P, ...front(x, y, ang, 0.45), 0.6); },
-  bikes(C, x, y, ang, cols) { C.parts.push(makeBikeRack(x, y, 0, ang, cols)); colRect(C, x, y, 0.76, 0.32, ang); addLook(C, 'bikes', x, y, 0.6); },
-  planter(C, x, y, ang, col) { C.parts.push(makePlanter(x, y, 0, ang, col)); colRect(C, x, y, 0.5, 0.22, ang); addLook(C, 'planter', x, y, 0.5); },
+  bikes(C, x, y, ang, cols) {
+    const n = cols.length;
+    C.parts.push(makeBikeRack(x, y, 0, ang, cols)); colRect(C, x, y, 0.2 + n * 0.2, 0.44, ang);
+    addLook(C, 'bikes', x, y, 0.6, { text: `${n === 2 ? 'Deux' : 'Trois'} vélos garés à un arceau.`, ask: { q: `Combien de roues ont ces ${n} vélos, en tout ?`, answer: 2 * n, hint: 'Chaque vélo a 2 roues.' } });
+  },
+  planter(C, x, y, ang, col) {
+    C.parts.push(makePlanter(x, y, 0, ang, col)); colRect(C, x, y, 0.5, 0.22, ang);
+    addLook(C, 'planter', x, y, 0.5, { text: 'Un bac à fleurs : 5 fleurs plantées en quinconce.', ask: { q: 'Avec 4 bacs comme celui-ci, combien de fleurs y aurait-il ?', answer: 20, hint: '4 bacs de 5 fleurs.' } });
+  },
   clock(C, x, y, ang = 0) { C.parts.push(makeStreetClock(x, y, 0, ang)); colCirc(C, x, y, 0.06); addLook(C, 'clock', x, y, 0.45); },
   signpost(C, x, y, ang = 0) { C.parts.push(makeSignpost(x, y, 0, ang)); colCirc(C, x, y, 0.05); addLook(C, 'signpost', x, y, 0.45); },
   well(C, x, y, z = 0) { C.parts.push(makeWell(x, y, z)); colCirc(C, x, y, 0.24); addLook(C, 'well', x, y, 0.6); },
   swing(C, x, y, ang = 0) { C.parts.push(makeSwing(x, y, 0, ang)); colRect(C, x, y, 0.72, 0.2, ang); addLook(C, 'swing', x, y, 0.6); },
   slide(C, x, y, ang = 0) { C.parts.push(makeSlide(x, y, 0, ang)); colRect(C, x, y, 0.68, 0.22, ang); addLook(C, 'slide', x, y, 0.6); },
   barrels(C, x, y, ang = 0) { C.parts.push(makeBarrels(x, y, 0, ang)); colRect(C, x, y, 0.42, 0.44, ang); addLook(C, 'barrels', x, y, 0.55); },
+  car(C, x, y, ang, col) { C.parts.push(makeParkedCar(x, y, 0, ang, col)); colRect(C, x, y, 0.24, 0.48, ang); },
   mailbox(C, x, y, ang) { C.parts.push(makeMailbox(x, y, 0, ang)); colCirc(C, x, y, 0.1); addLook(C, 'mailbox', x, y, 0.45); },
   hydrant(C, x, y) {
     C.parts.push(makeGroupPart([makeCylPart(x, y, 0, 0.055, 0.035, 8, '#64748b', '#94a3b8'), makeCylPart(x, y, 0.035, 0.042, 0.18, 8, '#dc2626', '#ef4444', { smooth: true }),

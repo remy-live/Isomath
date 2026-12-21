@@ -6,14 +6,11 @@
 import { fmtCoord, GRID } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { POSTERS } from '../game/posters.js';
-import { makeClassicHouse } from '../geom/buildings.js';
-import { makeBoxPart, makeGroupPart } from '../geom/primitives.js';
-import { placeParts } from '../render/gl.js';
-import { colRect, G, HOUSE_STYLES, newCity, PROP } from '../world/kit.js';
+import { G, newCity, PROP } from '../world/kit.js';
+import { buildStairs, parapet, stairZ, terraceHall, terraceHouse } from '../world/terraces.js';
 
 const H = 0.6;                                                          /* hauteur d'une terrasse */
-const STAIRS = [{ x: 3, y0: 5, L: 0 }, { x: 9, y0: 5, L: 0 }, { x: 15, y0: 5, L: 0 }, { x: 6, y0: 11, L: 1 }, { x: 12, y0: 11, L: 1 }];
-const STEPS = 6;
+const STAIRS = [[3, 5.5, 0], [9, 5.5, 0], [15, 5.5, 0], [6, 11.5, 1], [12, 11.5, 1]].map(([x, y, L]) => ({ x, y, L, up: [0, 1], name: `Escalier ${x}` }));
 
 export default {
   id: 'gradin',
@@ -22,7 +19,7 @@ export default {
     const C = newCity('gradin'); C.terraced = true;
     const level = y => (y >= 12 ? 2 : y >= 6 ? 1 : 0);
     C.zAt = (x, y) => {
-      for (const s of STAIRS) if (Math.abs(x - s.x) <= 0.5 && y >= s.y0 && y < s.y0 + 1) return s.L * H + (Math.floor((y - s.y0) * STEPS) + 1) / STEPS * H;
+      for (const s of STAIRS) { const z = stairZ(s, x, y, H); if (z !== null) return z; }
       return level(y) * H;
     };
     C.blocked = (x, y) => x < 0.06 || y < 0.06 || x > GRID - 0.06 || y > GRID - 0.06;
@@ -36,30 +33,12 @@ export default {
     for (let L = 0; L < 3; L++) for (const x of [0, GRID]) side(x, L * 6, x, L * 6 + 6, L * H, '#64748b');
     /* une allée plus claire au milieu de chaque terrasse, et un parterre d'herbe au fond */
     for (let L = 0; L < 3; L++) { G.rect(C, 0.4, L * 6 + 2.5, GRID - 0.4, L * 6 + 3.5, L * H + 0.003, '#efe9dc'); if (L < 2) G.rect(C, 0.4, L * 6 + 0.4, GRID - 0.4, L * 6 + 1.4, L * H + 0.003, '#d3e6c6'); }
-    /* --- escaliers : six marches, deux rampes --- */
-    for (const s of STAIRS) {
-      const z0 = s.L * H;
-      for (let i = 0; i < STEPS; i++) C.parts.push(makeBoxPart(s.x - 0.5, s.y0 + i / STEPS, z0, 1, 1 / STEPS, (i + 1) / STEPS * H, i % 2 ? '#d6cfc2' : '#cfc7b8', '#ebe5d8'));
-      for (const d of [-0.56, 0.56]) { C.parts.push(makeBoxPart(s.x + d - 0.05, s.y0, z0, 0.1, 1, H + 0.16, '#b9ad98', '#d6cfc2')); colRect(C, s.x + d, s.y0 + 0.5, 0.1, 1); }
-      C.labels.push({ name: `Escalier ${s.x}`, x: s.x, y: s.y0 + 0.5, z: z0 + H + 0.5, small: true });
-    }
-    /* --- parapets en haut de chaque mur, ouverts devant les escaliers --- */
-    for (let L = 1; L < 3; L++) {
-      const cuts = STAIRS.filter(s => s.L === L - 1).map(s => s.x).sort((a, b) => a - b), xs = [0, ...cuts.flatMap(x => [x - 0.5, x + 0.5]), GRID];
-      for (let k = 0; k < xs.length; k += 2) { const a = xs[k], b = xs[k + 1]; C.parts.push(makeBoxPart(a, L * 6 - 0.04, L * H, b - a, 0.14, 0.14, WALL, '#d6cfc2')); colRect(C, (a + b) / 2, L * 6 + 0.03, b - a, 0.14); }
-    }
-    /* --- bâtiments (porte tournée vers le bas de la ville) --- */
-    const house = (x, y, style, w = 1.3, d = 1.1) => {
-      const s = HOUSE_STYLES[style % HOUSE_STYLES.length], g = makeClassicHouse(0, 0, w, d, s[4], s[0], s[1], s[2], s[3], 0);
-      C.parts.push(makeGroupPart(placeParts([g], x, y, Math.PI, 1, level(y) * H))); colRect(C, x, y, w + 0.06, d + 0.06);
-    };
-    /* un bâtiment nommé, avec une porte où l'on entre pour une épreuve */
-    const hall = (x, y, style, name, trial, ax, ay) => {
-      house(x, y, style, 1.6, 1.2);
-      C.pois.push({ name, x, y, z: level(y) * H + 1.9, ax, ay });
-      C.doors.push({ x: x - 0.37, y: y - 0.85, name, trial });
-    };
-    C.doors = [];
+    /* --- escaliers, puis parapets en haut de chaque mur --- */
+    buildStairs(C, STAIRS, H);
+    for (let L = 1; L < 3; L++) parapet(C, true, L * 6, 0, GRID, L * H, STAIRS.filter(s => s.L === L - 1).map(s => s.x), 1);
+    /* --- bâtiments (porte tournée vers le bas de la ville) ; quatre ont une porte où l'on entre pour une épreuve --- */
+    const house = (x, y, style) => terraceHouse(C, x, y, level(y) * H, style);
+    const hall = (x, y, style, name, trial, ax, ay) => terraceHall(C, x, y, level(y) * H, style, name, trial, ax, ay);
     hall(6, 4.2, 4, 'Atelier du géomètre', 'atelier', 6, 3); house(12, 4.2, 1); house(1.6, 1.4, 3);
     hall(9, 10.3, 0, 'Bibliothèque', 'biblio', 9, 9); hall(14, 10.3, 2, 'Horlogerie', 'horloger', 14, 9); house(3.4, 10.3, 5); house(16.6, 7.6, 1);
     hall(9, 16.3, 0, 'Salle du Trésor', 'tresor', 9, 15); house(4, 16.3, 3); house(14, 16.3, 5); house(16.6, 13.6, 2);

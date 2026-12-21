@@ -108,7 +108,8 @@ function startChat(w, o) {
   w.chat = o; o.chat = w; w.path = o.path = null; w.wait = o.wait = t; w.chatSeed = o.chatSeed = Math.random() * 10;
 }
 
-function endChat(w) { const o = w.chat; w.chat = null; if (o && o.chat === w) { o.chat = null; o.wait = Math.min(o.wait, 0.4); } }
+function endChat(w) { const o = w.chat; w.chat = null; w.chatCd = 25; if (o) o.chatCd = 25;   /* on ne rebavarde pas tout de suite : la ville doit rester en mouvement */
+  if (o && o.chat === w) { o.chat = null; o.wait = Math.min(o.wait, 0.4); } }
 
 export function spawnActors(C) {
   const rnd = mulberry32(C.id.length * 97 + 5);
@@ -159,6 +160,7 @@ export function updateSim(dt, input) {
       w.yaw += angDiff(Math.atan2(P.y - w.y, P.x - w.x), w.yaw) * Math.min(1, dt * 6); w.mv += (0 - w.mv) * Math.min(1, dt * 10);
       continue;
     }
+    if (w.chatCd > 0) w.chatCd -= dt;
     if (w.chat) {
       const o = w.chat, d = Math.hypot(o.x - w.x, o.y - w.y);
       if ((w.wait -= dt) <= 0 || d > 1 || o.talking) endChat(w);
@@ -178,7 +180,7 @@ export function updateSim(dt, input) {
     else if ((w.wait -= dt) <= 0) {
       const tg = C.wander[Math.floor(Math.random() * C.wander.length)];
       const offRoad = o => C.roadAt(o.x, o.y) === 0;   /* on ne bavarde pas au milieu de la chaussée */
-      const mate = offRoad(w) && W.walkers.find(o => o !== w && !o.path && !o.chat && !o.talking && offRoad(o) && Math.hypot(o.x - w.x, o.y - w.y) < 0.7);
+      const mate = !(w.chatCd > 0) && offRoad(w) && W.walkers.find(o => o !== w && !(o.chatCd > 0) && !o.path && !o.chat && !o.talking && offRoad(o) && Math.hypot(o.x - w.x, o.y - w.y) < 0.7);
       if (mate && Math.random() < 0.6) startChat(w, mate);
       else if (tg && Math.hypot(tg.x - w.x, tg.y - w.y) > 1.2) { w.path = NAV.path(w.x, w.y, tg.x + (Math.random() - 0.5) * 0.1, tg.y + (Math.random() - 0.5) * 0.1); w.pi = 0; }
       if (!w.chat) w.wait = 1.5 + Math.random() * 4;

@@ -95,7 +95,7 @@ export function loadCity(id, opts = {}) {
   SAVE.last = id; saveGame();
   onCityLoaded();
   const X = caseContext();
-  spawnSideQuests(C, X); spawnHunt(C, X, keep);
+  spawnSideQuests(C, X); spawnHunt(C, keep);
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
     else toast(C.fete && C.fete.zone ? `${currentFete().label} à ${def.label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);

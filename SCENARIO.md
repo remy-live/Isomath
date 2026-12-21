@@ -396,6 +396,56 @@ Identifiant : `pytha` • pièce à retrouver : l'étui du compas
 - **Ce qu'on apprend** : Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici l'étui du compas. »
 - **Question** : Sur la diagonale, combien de cases valent moins de 50 ? → **7** (1, 4, 9, 16, 25, 36, 49 : les carrés de 1 à 7 sont inférieurs à 50, et 8 × 8 = 64 ne l'est pas.)
 
+## 🐢 Île Tortue — « Le Trésor de l'Île Tortue »
+
+Identifiant : `tortue` • pièce à retrouver : la pointe sèche
+
+> Bienvenue sur l'Île Tortue ! Ici, pas de voitures : quatre chemins de sable, un phare, quelques maisons… et un voleur qui croyait être tranquille. Un morceau du Compas d'Or est caché sur l'île.
+
+### Étape 1 — Le pêcheur (6e)
+
+- **Énoncé** : Le pêcheur répare ses filets au croisement des chemins, au point (5 ; 5).
+- **Réponse** : aller en **(5 ; 5)** et inspecter (témoin : Le pêcheur).
+- **Indice** : Abscisse 5 sur l'axe rouge, ordonnée 5 sur l'axe bleu.
+- **Ce qu'on apprend** : « J'ai vu quelqu'un filer sur le chemin ! Son ordonnée n'a pas changé, mais son abscisse a augmenté de 8. »
+
+### Étape 2 — Sur le chemin du bas (6e)
+
+- **Énoncé** : Depuis (5 ; 5), le voleur a suivi le chemin : son ordonnée n'a pas changé, son abscisse a augmenté de 8. Où est-il arrivé ?
+- **Réponse** : aller en **(13 ; 5)** et inspecter.
+- **Indice** : 5 + 8 pour l'abscisse ; l'ordonnée reste 5.
+- **Ce qu'on apprend** : Des empreintes dans le sable ! 5 + 8 = 13 : le point (13 ; 5).
+- **Question** : Il a parcouru 8 carreaux. Rappel : 1 carreau = 100 m. Quelle distance, en mètres ? → **800 m** (8 × 100 m = 800 m.)
+
+### Étape 3 — Le reflet du phare (5e)
+
+- **Énoncé** : Les empreintes mènent au symétrique du point (13 ; 5) par rapport à la droite d'ordonnée 9.
+- **Réponse** : aller en **(13 ; 13)** et inspecter (témoin : La gardienne du phare).
+- **Indice** : (13 ; 5) est à 4 carreaux de la droite d'ordonnée 9. Son symétrique est à 4 carreaux de l'autre côté, avec la même abscisse.
+- **Ce qu'on apprend** : « Il est passé au pied de mon phare ! » 9 + 4 = 13 : le point (13 ; 13). « Et mon chien l'a suivi… il n'est pas revenu. »
+
+### Étape 4 — Le chien de la gardienne (5e)
+
+- **Énoncé** : Trois chiens blancs se promènent sur l'île. Celui de la gardienne attend au milieu du segment qui relie (5 ; 13) et (13 ; 13). Va le chercher (Espace) et ramène-le à la gardienne, qui est descendue en (13 ; 9).
+- **Livraison** : le chien de la gardienne. Bon animal en **(9 ; 13)** ; leurres en (5 ; 13), (13 ; 5).
+- **Destinataire** : La gardienne du phare, en (13 ; 9).
+- **Indice** : Les deux points ont la même ordonnée, 13. L'abscisse du milieu : (5 + 13) ÷ 2.
+- **Ce qu'on apprend** : « Écume ! Te voilà ! » Il était bien en (9 ; 13) : (5 + 13) ÷ 2 = 9. « Il a flairé le voleur : de l'autre côté de l'île ! »
+
+### Étape 5 — De l'autre côté de l'île (5e)
+
+- **Énoncé** : Le voleur est passé au symétrique du point (13 ; 9) par rapport au centre de l'île, le point (9 ; 9).
+- **Réponse** : aller en **(5 ; 9)** et inspecter.
+- **Indice** : De (13 ; 9) à (9 ; 9) : −4 en abscisse, l'ordonnée ne change pas. Refais le même déplacement à partir de (9 ; 9).
+- **Ce qu'on apprend** : Une pelle plantée dans le sable ! (13 ; 9) → (9 ; 9) → (5 ; 9) : deux fois le même déplacement.
+
+### Étape 6 — À égale distance (5e)
+
+- **Énoncé** : Le trésor est enterré sur le chemin d'ordonnée 5, à égale distance de la Cabane de plage (5 ; 5) et du point (13 ; 5).
+- **Réponse** : aller en **(9 ; 5)** et inspecter (témoin : Le Chat Corsaire).
+- **Indice** : À égale distance de deux points d'un même chemin : c'est leur milieu. (5 + 13) ÷ 2.
+- **Ce qu'on apprend** : Le Chat Corsaire ! « Miaou… Mon île déserte n'était pas assez déserte. Tiens, la pointe sèche du Compas. »
+
 ## ⛰ Mont-Gradin — « Les Marches du Trésor »
 
 Identifiant : `gradin` • pièce à retrouver : la vis centrale
@@ -446,6 +496,107 @@ Identifiant : `gradin` • pièce à retrouver : la vis centrale
 - **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Perché).
 - **Indice** : À la même distance de deux points de même ordonnée : son abscisse est au milieu, (6 + 12) ÷ 2.
 - **Ce qu'on apprend** : Le Chat Perché ! « Miaou… Trois terrasses, cinq escaliers, et tu m'as quand même trouvé. Tiens, voilà la vis centrale du Compas. »
+
+## 🔺 Butte-Carrée — « Le Sommet des Trois Carrés »
+
+Identifiant : `butte` • pièce à retrouver : la molette
+
+> Butte-Carrée est une pyramide de trois carrés : le rez-de-chaussée (altitude 0 m), le premier étage (12 m) et le sommet (24 m). Tout y est symétrique… ce qui devrait t'aider. Un morceau du Compas d'Or est caché ici, et l'Observatoire a une porte 🚪 : entre, une épreuve t'attend !
+
+### Étape 1 — Le guide (6e)
+
+- **Énoncé** : Le guide de la Butte t'attend au rez-de-chaussée, au point (2 ; 2).
+- **Réponse** : aller en **(2 ; 2)** et inspecter (témoin : Le guide).
+- **Indice** : Abscisse 2 sur l'axe rouge, ordonnée 2 sur l'axe bleu : tout près de toi.
+- **Ce qu'on apprend** : « Ici, tout est symétrique ! Le voleur le sait : il a couru jusqu'au symétrique de ce point par rapport à la droite d'abscisse 9, celle du grand escalier. »
+
+### Étape 2 — De l'autre côté de l'escalier (5e)
+
+- **Énoncé** : Le voleur a couru jusqu'au symétrique du point (2 ; 2) par rapport à la droite d'abscisse 9.
+- **Réponse** : aller en **(16 ; 2)** et inspecter.
+- **Indice** : (2 ; 2) est à 7 carreaux de la droite d'abscisse 9. Son symétrique est à 7 carreaux de l'autre côté, avec la même ordonnée.
+- **Ce qu'on apprend** : Une trace de craie ! 9 + 7 = 16 : le point (16 ; 2).
+- **Question** : Le premier étage est un carré de 10 carreaux de côté. Rappel : 1 carreau = 100 m. Quel est son périmètre ? → **4 000 m** (Un côté : 10 × 100 m = 1 000 m. Périmètre : 4 × 1 000 m = 4 000 m.)
+
+### Étape 3 — Au premier étage (5e)
+
+- **Énoncé** : Depuis (16 ; 2), le voleur a fait ce déplacement : abscisse −4, ordonnée +10. Il faudra monter un escalier.
+- **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : La jardinière).
+- **Indice** : Abscisse : 16 − 4. Ordonnée : 2 + 10. Les escaliers vers le premier étage sont au milieu de chaque côté.
+- **Ce qu'on apprend** : « Il est passé par ici ! » 16 − 4 = 12 et 2 + 10 = 12 : le point (12 ; 12). « Il a fait peur au chat du jardinier, qui s'est sauvé. »
+
+### Étape 4 — Le chat du jardinier (5e)
+
+- **Énoncé** : Trois chats gris se promènent au premier étage. Celui du jardinier est au symétrique du point (6 ; 12) par rapport au centre de la ville, (9 ; 9). Va le chercher (Espace) et ramène-le au jardinier, en (6 ; 12).
+- **Livraison** : le chat du jardinier. Bon animal en **(12 ; 6)** ; leurres en (6 ; 6), (13 ; 9).
+- **Destinataire** : Le jardinier, en (6 ; 12).
+- **Indice** : De (6 ; 12) à (9 ; 9) : +3 en abscisse, −3 en ordonnée. Refais le même déplacement à partir de (9 ; 9).
+- **Ce qu'on apprend** : « Nuage ! » Il était bien en (12 ; 6) : 9 + 3 = 12 et 9 − 3 = 6. « Le voleur ? Il est monté tout en haut. »
+
+### Étape 5 — Au sommet (5e)
+
+- **Énoncé** : Le voleur s'est arrêté au point situé à égale distance des quatre coins du premier étage : (4 ; 4), (14 ; 4), (14 ; 14) et (4 ; 14).
+- **Réponse** : aller en **(9 ; 9)** et inspecter.
+- **Indice** : C'est le centre du carré : le milieu d'une diagonale. (4 + 14) ÷ 2 pour l'abscisse comme pour l'ordonnée.
+- **Ce qu'on apprend** : Te voilà au sommet, devant l'Observatoire : (4 + 14) ÷ 2 = 9, le point (9 ; 9). Mais le voleur est déjà reparti…
+- **Question** : Tu es au sommet, à l'altitude 24 m. Le voleur a une cachette dans une cave, à l'altitude −6 m. Quel est l'écart d'altitude ? → **30 m** (24 − (−6) = 24 + 6 = 30 m.)
+
+### Étape 6 — Tout en bas (5e)
+
+- **Énoncé** : Il est redescendu au rez-de-chaussée ! Il se cache au symétrique du point (16 ; 2) par rapport au centre de la ville, (9 ; 9).
+- **Réponse** : aller en **(2 ; 16)** et inspecter (témoin : Le Chat Sommet).
+- **Indice** : De (16 ; 2) à (9 ; 9) : −7 en abscisse, +7 en ordonnée. Refais le même déplacement à partir de (9 ; 9).
+- **Ce qu'on apprend** : Le Chat Sommet ! « Miaou… Trois carrés, six escaliers, et tu m'as retrouvé. » 9 − 7 = 2 et 9 + 7 = 16. « Tiens, la molette du Compas. »
+
+## 🏙 Mégapole — « Course dans la Mégapole »
+
+Identifiant : `mega` • pièce à retrouver : l'écrou
+
+> Mégapole : vingt-cinq carrefours, des tours de verre, des bus, des taxis… Le voleur pense qu'on ne le retrouvera jamais dans une ville aussi grande. Mais une grande ville, c'est d'abord un grand quadrillage !
+
+### Étape 1 — À la Gare Centrale (6e)
+
+- **Énoncé** : Le chef de gare t'attend devant la Gare Centrale, au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le chef de gare).
+- **Indice** : Abscisse 3, ordonnée 3 : le carrefour est tout près de ton point de départ.
+- **Ce qu'on apprend** : « Il a sauté dans un taxi ! J'ai entendu : gardez la même ordonnée, et multipliez l'abscisse par 5. »
+
+### Étape 2 — En taxi (6e)
+
+- **Énoncé** : Depuis (3 ; 3), le taxi a gardé la même ordonnée et l'abscisse a été multipliée par 5. Où le voleur est-il descendu ?
+- **Réponse** : aller en **(15 ; 3)** et inspecter.
+- **Indice** : 3 × 5 pour l'abscisse ; l'ordonnée reste 3.
+- **Ce qu'on apprend** : Un ticket de taxi par terre ! 3 × 5 = 15 : le carrefour (15 ; 3).
+- **Question** : Le taxi a roulé 1 200 m en 4 minutes. Combien de mètres par minute ? → **300 m** (1 200 ÷ 4 = 300 m par minute.)
+
+### Étape 3 — Le cœur de la ville (5e)
+
+- **Énoncé** : Sur le ticket : « Rendez-vous au milieu du segment qui relie (15 ; 3) et (3 ; 15). »
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : L'agente de circulation).
+- **Indice** : Milieu : (15 + 3) ÷ 2 pour l'abscisse, (3 + 15) ÷ 2 pour l'ordonnée.
+- **Ce qu'on apprend** : « Oui, il a traversé mon carrefour ! » ((15 + 3) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9). « Il a failli écraser le chien du gardien du parking, qui s'est sauvé. »
+
+### Étape 4 — Le chien du gardien (5e)
+
+- **Énoncé** : Trois chiens noirs traînent dans la ville. Celui du gardien est au symétrique de la Tour Pi (6 ; 12) par rapport au centre de la ville (9 ; 9). Va le chercher (Espace) et ramène-le au gardien, devant le Parking du Centre, en (9 ; 12).
+- **Livraison** : le chien du gardien. Bon animal en **(12 ; 6)** ; leurres en (6 ; 6), (15 ; 15).
+- **Destinataire** : Le gardien du parking, en (9 ; 12).
+- **Indice** : De (6 ; 12) à (9 ; 9) : +3 en abscisse, −3 en ordonnée. Refais le même déplacement à partir de (9 ; 9).
+- **Ce qu'on apprend** : « Réglisse ! Merci ! » Il était bien en (12 ; 6) : 9 + 3 = 12 et 9 − 3 = 6. « Le voleur ? Il est parti vers le Théâtre. »
+
+### Étape 5 — Vers le Théâtre (5e)
+
+- **Énoncé** : Depuis le carrefour (12 ; 6), le voleur a fait ce déplacement : abscisse −6, ordonnée +9. Où est-il arrivé ?
+- **Réponse** : aller en **(6 ; 15)** et inspecter.
+- **Indice** : Abscisse : 12 − 6. Ordonnée : 6 + 9.
+- **Ce qu'on apprend** : Te voilà devant le Théâtre : 12 − 6 = 6 et 6 + 9 = 15, le carrefour (6 ; 15). Sur l'affiche, un mot griffonné…
+
+### Étape 6 — Le carrefour secret (5e)
+
+- **Énoncé** : Le mot : « Je me cache au carrefour dont l'abscisse et l'ordonnée sont égales, et dont la somme vaut 24. »
+- **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : Le Chat Gratte-Ciel).
+- **Indice** : Deux nombres égaux dont la somme est 24 : chacun vaut 24 ÷ 2.
+- **Ce qu'on apprend** : Le Chat Gratte-Ciel ! « Miaou… Vingt-cinq carrefours, et tu as trouvé le bon. 12 + 12 = 24. Voilà l'écrou du Compas. »
 
 ## ⚡ Affaires express : modèles
 

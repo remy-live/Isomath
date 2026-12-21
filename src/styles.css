@@ -228,3 +228,14 @@ body:not(.started) #btnCloseHome { display: none; }
 .view-rot:hover { background: #eff6ff; }
 @media (max-width: 700px) { .view-rot { width: 36px; height: 36px; font-size: 16px; } }
 .side-line.hunt { background: #fef3c7; color: #78350f; }
+
+/* Pavé numérique des questions d'objets : discret, sous la question */
+.dlg-opts.num { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.num-row { display: flex; gap: 8px; align-items: center; }
+.num-in { width: 120px; font-family: inherit; font-size: 18px; font-weight: 700; text-align: center; padding: 7px 8px; border: 1.5px solid var(--border-strong); border-radius: 10px; background: #fff; color: var(--ink); }
+.num-in:focus { outline: 2px solid #93c5fd; outline-offset: 1px; }
+.num-ok { padding: 9px 14px; font-size: 13px; }
+.num-pad { display: grid; grid-template-columns: repeat(6, 34px); gap: 4px; }
+.num-key { height: 30px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-family: inherit; font-size: 13px; font-weight: 700; color: #475569; cursor: pointer; }
+.num-key:hover:not(:disabled) { background: #eff6ff; } .num-key:disabled { opacity: 0.5; }
+@media (max-width: 700px) { .num-pad { grid-template-columns: repeat(6, 40px); } .num-key { height: 38px; } }

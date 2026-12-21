@@ -11,7 +11,7 @@ import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
 import { earnPov, povUnlockPage } from './reward.js';
-import { isDone, prog, saveGame } from './save.js';
+import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, talkGiver } from './sidequests.js';
 import { S } from './state.js';
 import { doorAction, enterDoor } from './trials.js';
@@ -121,10 +121,11 @@ export function talkWalker(w) {
   }
 }
 
+/* forceInspect : true = fouiller le sol même si quelque chose est à portée ; un objet { kind, o } = faire cette action-là (tests) */
 export function doAction(forceInspect) {
   SFX.ensure();
   if (S.dlg) { nextDlg(); return; }
-  let it = findInteract(); const P = W.player, st = curStep();
+  let it = forceInspect && forceInspect.kind ? forceInspect : findInteract(); const P = W.player, st = curStep();
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
   if (it.kind === 'solve') { solveStep(); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
@@ -149,8 +150,12 @@ export function doAction(forceInspect) {
   if (it.kind === 'sidePick' || it.kind === 'sideGive') { doSideAction(it); return; }
   if (it.kind === 'look') {
     P.yaw = Math.atan2(it.o.y - P.y, it.o.x - P.x); P.anim = 'inspect'; P.animT = 0.9;
-    const note = posterNote(it.o);
-    openDlg([{ who: '👁 ' + it.o.name, text: note ? `${it.o.text}\n\n✏️ Griffonné au crayon : « ${note} »` : it.o.text }]);
+    const note = posterNote(it.o), o = it.o, p = prog(W.id), known = (p.objs || []).includes(o.k);
+    const pages = [{ who: '👁 ' + o.name, text: note ? `${o.text}\n\n✏️ Griffonné au crayon : « ${note} »` : o.ask && known ? `${o.text}\n\n✔ Tu as déjà répondu à la question de cet objet dans cette ville.` : o.text }];
+    /* question de l'objet : réponse au pavé numérique, XP une fois par sorte d'objet et par ville (5, 3 ou 1 selon le nombre d'essais) */
+    if (o.ask && !known) pages.push({ who: '❓ ' + o.name, text: o.ask.q, num: { answer: o.ask.answer, hint: o.ask.hint,
+      onGood: tries => { const xp = tries === 0 ? 5 : tries === 1 ? 3 : 1; SAVE.xp = (SAVE.xp || 0) + xp; (p.objs || (p.objs = [])).push(o.k); saveGame(); renderProgress(); return xp; } } });
+    openDlg(pages);
     return;
   }
   P.anim = 'inspect'; P.animT = 0.8;

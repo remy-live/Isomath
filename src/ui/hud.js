@@ -39,10 +39,10 @@ export function syncPas() {
   $('btnPas').classList.toggle('ready', ok);
 }
 
-/* Une ville de la grande enquête s'ouvre quand la précédente est finie (ou si on y a déjà commencé) */
+/* Une ville de la grande enquête s'ouvre quand la précédente est finie (ou si on y a déjà commencé). Barre de debug ouverte : tout est ouvert. */
 export function cityUnlocked(id) {
   const i = CITY_ORDER.indexOf(id);
-  return i <= 0 || isDone(CITY_ORDER[i - 1]) || isDone(id) || prog(id).step > 0 || (CFG.lock.has('ville') && CFG.ville === id);
+  return i <= 0 || S.debug || isDone(CITY_ORDER[i - 1]) || isDone(id) || prog(id).step > 0 || (CFG.lock.has('ville') && CFG.ville === id);
 }
 
 /* Ville où reprendre la grande enquête : la ville actuelle si elle est en cours, sinon la première non terminée */
@@ -57,7 +57,7 @@ const totalStars = () => CITY_ORDER.reduce((a, id) => a + prog(id).stars.reduce(
 /* Étoiles, pièces et grade (barre du haut), et l'accueil s'il est ouvert */
 export function renderProgress() {
   const g = GRADES[currentGrade()];
-  $('starCount').textContent = `${totalStars()}★ ${coinsLeft()}🪙`; $('gradeLbl').textContent = `${g.icon} ${g.label}`;
+  $('starCount').textContent = `${totalStars()}★ ${coinsLeft()}🪙 ${SAVE.xp || 0} XP`; $('gradeLbl').textContent = `${g.icon} ${g.label}`;
   if ($('homeModal').classList.contains('show')) renderHome();
 }
 

@@ -90,7 +90,7 @@ function expressPicker() {
 }
 
 export function toggleDebug(force) {
-  DBG.on = force ?? !DBG.on; S.debug = DBG.on;   /* barre ouverte : le debug passe avant les règles du jeu (vue « Dans ses pas » libre) */
+  DBG.on = force ?? !DBG.on; S.debug = DBG.on; renderProgress();   /* barre ouverte : le debug passe avant les règles du jeu (vue « Dans ses pas » libre) */
   if (DBG.on && !DBG.built) build();
   $('debugBar').classList.toggle('show', DBG.on);
 }

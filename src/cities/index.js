@@ -10,8 +10,11 @@ import zero from './ile-zero.js';
 import rives from './deux-rives.js';
 import pytha from './pythagoria.js';
 import gradin from './mont-gradin.js';
+import butte from './butte-carree.js';
+import tortue from './ile-tortue.js';
+import mega from './megapole.js';
 
-export const CITIES = [village, grid, radial, coastal, medieval, zero, rives, pytha, gradin];
+export const CITIES = [village, grid, radial, coastal, medieval, zero, rives, pytha, tortue, gradin, butte, mega];
 export const CITY_ORDER = CITIES.map(c => c.id);
 export const CITY_DEFS = Object.fromEntries(CITIES.map(c => [c.id, c]));
 export const QUESTS = Object.fromEntries(CITIES.map(c => [c.id, c.quest]));

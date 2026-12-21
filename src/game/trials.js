@@ -35,6 +35,14 @@ export const TRIALS = {
       mkQ(`Dans un triangle, deux angles mesurent ${A}° et ${B}°. Combien mesure le troisième ?`, 180 - A - B, [360 - A - B, A + B, 90 - B], `La somme des trois angles vaut 180° : 180 − ${A} − ${B} = ${180 - A - B}°.`, '°')
     ];
   } },
+  observatoire: { title: "L'Observatoire", icon: '🔭', intro: "Sous la coupole, une grande lunette pointe vers le ciel. L'astronome chuchote : « Trois questions avant de regarder les étoiles ! »", make() {
+    const k = rint(3, 9), m = pick([5, 10, 12, 15, 20]), a = 10 * rint(3, 7), b = 10 * rint(2, 6);
+    return [
+      mkQ(`L'observatoire est à l'altitude 24 m. Sa cave est à l'altitude −${k} m. Quel est l'écart entre les deux ?`, 24 + k, [24 - k, k, 26 + k], `De −${k} m à 0 m : ${k} m. De 0 m à 24 m : 24 m. En tout : ${k} + 24 = ${24 + k} m.`, ' m'),
+      mkQ(`Cette nuit, on voit une étoile filante toutes les ${m} minutes. Combien en voit-on en une heure ?`, 60 / m, [60 - m, 60 + m, 6 * m], `Une heure, c'est 60 minutes : 60 ÷ ${m} = ${60 / m}.`),
+      mkQ(`La lunette a tourné de ${a}°, puis encore de ${b}°. De combien de degrés doit-elle encore tourner pour avoir fait un demi-tour (180°) ?`, 180 - a - b, [360 - a - b, 180 - a, 185 - b], `Elle a déjà tourné de ${a} + ${b} = ${a + b}°. Il manque 180 − ${a + b} = ${180 - a - b}°.`, '°')
+    ];
+  } },
   tresor: { title: 'La Salle du Trésor', icon: '🔐', intro: "Une lourde porte blindée, et un cadran à trois chiffres. Sur un papier : « Chaque calcul donne un chiffre du code. »", make() {
     const a = rint(2, 9), b = rint(2, 5), c = rint(2, 5), u = rint(6, 12), v = rint(2, 5), n = rint(3, 9), x = rint(2, 9);
     return [
