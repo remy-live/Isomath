@@ -18,7 +18,7 @@ import { W } from '../game/world.js';
 import { cardView } from './hud.js';
 import { compassTip, drawTrousse, protMark, TROUSSE, TROUSSE_KINDS, TROUSSE_REF, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
 
-export const DRAFT = { strokes: [], past: [], future: [], tool: 'pen', color: '#1f2937', width: 3, open: false, cur: null, drag: null, base: null, baseCity: null, lastMini: 0, raf: 0 };
+export const DRAFT = { strokes: [], past: [], future: [], tool: 'pen', color: '#1f2937', width: 3, open: false, cur: null, drag: null, base: null, baseCity: null, lastMini: 0, raf: 0, view: null, touch: new Map(), pinch: null, pan: null };
 
 export const DRAFT_COLORS = ['#1f2937', '#d13448', '#1f6feb', '#15803d', '#b45309'];
 const svg = d => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -43,18 +43,29 @@ export function redoDraft() { if (!DRAFT.future.length) return; DRAFT.past.push(
 function syncHistory() { const u = $('btnDraftUndo'), r = $('btnDraftRedo'); if (u) { u.disabled = !DRAFT.past.length; r.disabled = !DRAFT.future.length; } syncSide(); }
 
 /* La ville a été reconstruite : le fond du plan est à redessiner, et les instruments (taillés pour l'ancien plan) sont rangés */
-export function resetPlan() { DRAFT.base = null; DRAFT.baseCity = null; trousseOff(); }
+export function resetPlan() { DRAFT.base = null; DRAFT.baseCity = null; DRAFT.view = null; trousseOff(); }
 
 /* le carré du monde montré par le plan : toute la carte, ou seulement la terre d'une mini-ville (C.view = [x0, y0, côté]) */
-const view = N => { const [x0, y0, size] = W.C.view, k = N / size; return { x0, y0, size, k, X: x => (x - x0) * k, Y: y => N - (y - y0) * k }; };
+const view = (N, V = W.C.view) => { const [x0, y0, size] = V, k = N / size; return { x0, y0, size, k, X: x => (x - x0) * k, Y: y => N - (y - y0) * k }; };
+/* le brouillon agrandi peut zoomer : DRAFT.view est alors le carré montré, à l'intérieur de C.view (null : tout le plan) */
+const planView = () => DRAFT.view || W.C.view;
+const zoomed = () => !!DRAFT.view;
+function setView(x0, y0, size) {
+  const [X0, Y0, full] = W.C.view; size = clamp(size, full / 6, full);
+  DRAFT.view = size > full - 1e-9 ? null : [clamp(x0, X0, X0 + full - size), clamp(y0, Y0, Y0 + full - size), size];
+  const fit = $('btnDraftZoomFit'); if (fit) fit.disabled = !DRAFT.view;
+}
+/* zoom d'un facteur f en gardant le point p (monde) au même endroit de l'écran */
+function zoomAt(p, f) { const [x0, y0, size] = planView(), full = W.C.view[2], n = clamp(size * f, full / 6, full), r = n / size; setView(p[0] - (p[0] - x0) * r, p[1] - (p[1] - y0) * r, n); }
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const mathPt = p => { const { ox, oy } = W.C.math; return `(${fmtCoord(p[0] - ox)} ; ${fmtCoord(p[1] - oy)})`; };
 
 /* fond du plan, dessiné une fois par ville dans un canevas hors écran (1024 px) : sol, eau, rues, parcs, bâtiments, arbres, axes */
 function baseLayer() {
   if (DRAFT.baseCity === W.id && DRAFT.base) return DRAFT.base;
-  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const c = cv.getContext('2d'), C = W.C, { x0, y0, size, k, X, Y } = view(N), st = size / 144, g0 = Math.ceil(x0), g1 = Math.floor(x0 + size), h0 = Math.ceil(y0), h1 = Math.floor(y0 + size);
+  const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N * 2;   /* dessiné deux fois plus fin que l'écran : il reste net quand on zoome */
+  const c = cv.getContext('2d'); c.scale(2, 2);
+  const C = W.C, { x0, y0, size, k, X, Y } = view(N), st = size / 144, g0 = Math.ceil(x0), g1 = Math.floor(x0 + size), h0 = Math.ceil(y0), h1 = Math.floor(y0 + size);
   c.fillStyle = '#f3f1ea'; c.fillRect(0, 0, N, N);
   for (let y = y0; y < y0 + size; y += st) for (let x = x0; x < x0 + size; x += st) {   /* eau, rues et trottoirs, case par case */
     const cx = x + st / 2, cy = y + st / 2, z = C.zAt(cx, cy), r = C.roadAt(cx, cy);
@@ -120,8 +131,9 @@ function project(c, N, g, p, col, read) {
 
 /* le plan complet (fond, repères de l'énigme, tracés et points, détective, instruments) sur un canevas carré de taille N */
 function drawPlan(cv) {
-  const N = cv.width, c = cv.getContext('2d'), g = view(N), { X, Y } = g, big = N >= 600, u = N / 1024;
-  c.drawImage(baseLayer(), 0, 0, N, N);
+  const N = cv.width, c = cv.getContext('2d'), big = N >= 600, V = big ? planView() : W.C.view, g = view(N, V), { X, Y } = g, u = N / 1024;
+  const base = baseLayer(), [fx, fy, full] = W.C.view, kb = base.width / full;
+  c.drawImage(base, (V[0] - fx) * kb, base.height - (V[1] + V[2] - fy) * kb, V[2] * kb, V[2] * kb, 0, 0, N, N);
   if (W.C.fete && W.C.fete.zone) { c.font = `${N * 0.075}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(W.C.fete.item.icon, X(W.C.fete.zone[0]), Y(W.C.fete.zone[1])); }   /* la zone de fête */
   if (S.proof && S.proof.prims) {   /* points et segments de l'énigme (repère maths) */
     c.strokeStyle = '#f59e0b'; c.fillStyle = '#f59e0b'; c.lineWidth = Math.max(1.5, N / 220);
@@ -154,7 +166,7 @@ function drawPlan(cv) {
   c.fillStyle = '#17202a'; c.strokeStyle = '#fff'; c.lineWidth = Math.max(2, N / 300);
   c.beginPath(); c.moveTo(r * 1.4, 0); c.lineTo(-r, r * 0.9); c.lineTo(-r * 0.45, 0); c.lineTo(-r, -r * 0.9); c.closePath(); c.fill(); c.stroke(); c.restore();
   if (!big) return;
-  drawTrousse(c, N, W.C.view, DRAFT.drag && DRAFT.drag.zone === 'resize' ? DRAFT.drag.kind : null);
+  drawTrousse(c, N, V, DRAFT.drag && DRAFT.drag.zone === 'resize' ? DRAFT.drag.kind : null);
   for (const [name, x, y, col] of labels) { c.font = `800 ${19 * u}px sans-serif`; pill(c, N, name, x + c.measureText(name).width / 2 + 22 * u, y - 24 * u, '#fff', '#17202a', 19 * u, col); }   /* les noms restent lisibles par-dessus les instruments */
 }
 
@@ -169,11 +181,11 @@ export function updateMiniMap(now) {
 /* ---------- le brouillon agrandi ---------- */
 function toPlan(ev) {
   const cv = $('draftCv'), r = cv.getBoundingClientRect();
-  const [x0, y0, size] = W.C.view;
+  const [x0, y0, size] = planView();
   return [x0 + (ev.clientX - r.left) / r.width * size, y0 + (1 - (ev.clientY - r.top) / r.height) * size];
 }
-const kRef = () => TROUSSE_REF / W.C.view[2];
-const tol = () => 0.42 * W.C.view[2] / 18;   /* portée de l'aimant et de la gomme, en carreaux : la même à l'écran quelle que soit la taille du plan */
+const kRef = () => TROUSSE_REF / planView()[2];
+const tol = () => 0.42 * planView()[2] / 18;   /* portée de l'aimant et de la gomme, en carreaux : la même à l'écran quelle que soit la taille du plan */
 
 /* ---------- aimant : points posés, extrémités des traits droits, repères de l'énigme, puis nœuds du quadrillage ---------- */
 function targets() {
@@ -256,7 +268,7 @@ function dragTo(p) {
 function settle(g) {
   const o = TROUSSE[g.kind]; if (!TROUSSE.magnet) return;
   if (g.zone === 'move') { if (!o.snap) [o.x, o.y] = snap([o.x, o.y], true, tol() * 0.6); }   /* portée courte : un instrument posé entre deux nœuds y reste */
-  else if (g.zone === 'rotate') { if (g.kind !== 'compass') o.a = snapAngle(o, o.a); }
+  else if (g.zone === 'rotate') { if (g.kind !== 'compass') o.a = snapAngle(o, o.a); }   /* le compas, lui, tourne librement */
   else if (g.zone === 'resize') {
     const tip = compassTip(), q = snap(tip, false);
     if (q !== tip) { o.r = Math.hypot(q[0] - o.x, q[1] - o.y); o.a = Math.atan2(q[1] - o.y, q[0] - o.x); }
@@ -271,11 +283,21 @@ const CURSORS = {
   erase: cursorOf('<path d="M5 13l6-9 8 6-6 9H8l-3-6z" fill="#fff" stroke="#17202a" stroke-width="1.8"/><path d="M7 21h10" stroke="#17202a" stroke-width="1.8"/>', 9, 21, 'cell'),
   rotate: cursorOf('<circle cx="12" cy="12" r="10" fill="#e0c3fc" stroke="#000" stroke-width="1.2"/><path d="M17 12a5 5 0 1 1-5-5M10 4.5l2.5 2.5L10 9.5" stroke="#000" stroke-width="1.8"/>', 14, 14, 'alias'),
   point: 'crosshair' };
-const ZONE_CURSOR = { move: 'grab', rotate: CURSORS.rotate, resize: 'ew-resize', trace: CURSORS.pen, mark: 'crosshair', flip: 'pointer', lock: 'pointer', swap: 'pointer', dbl: 'pointer' };
-function zoneAt(p) { for (const kind of [...TROUSSE_KINDS].reverse()) { const zone = trousseHit(kind, p, kRef()); if (zone) return [kind, zone]; } return null; }
+const ZONE_CURSOR = { move: 'grab', rotate: CURSORS.rotate, turn: CURSORS.rotate, resize: 'ew-resize', trace: CURSORS.pen, mark: 'crosshair', flip: 'pointer', lock: 'pointer', swap: 'pointer', dbl: 'pointer' };
+/* Sans outil actif, la main prend l'instrument par où on le touche. Avec un outil (stylo, point, gomme), le corps des instruments ne se prend plus :
+   on doit pouvoir tracer contre un bord, ou poser un point sur une graduation. Restent les boutons, les poignées, le crayon du compas et le bord du rapporteur. */
+const BODY = { ruler: ['move'], square: ['move'], prot: ['move'], compass: ['move', 'turn'] };
+function zoneAt(p) {
+  for (const kind of [...TROUSSE_KINDS].reverse()) {
+    const zone = trousseHit(kind, p, kRef()); if (!zone) continue;
+    if (DRAFT.tool && BODY[kind].includes(zone)) continue;
+    return [kind, zone];
+  }
+  return null;
+}
 function setCursor(p) {
   const cv = $('draftCv'), g = DRAFT.drag, z = g ? [g.kind, g.zone] : zoneAt(p);
-  cv.style.cursor = g && g.zone === 'move' ? 'grabbing' : z ? ZONE_CURSOR[z[1]] : DRAFT.tool ? CURSORS[DRAFT.tool] : 'default';
+  cv.style.cursor = g && g.zone === 'move' ? 'grabbing' : DRAFT.pan ? 'grabbing' : z ? ZONE_CURSOR[z[1]] : DRAFT.tool ? CURSORS[DRAFT.tool] : zoomed() ? 'grab' : 'default';
 }
 /* le plan agrandi se redessine à chaque geste, au rythme de l'écran (la miniature, elle, se contente de dix images par seconde) */
 function redraw() { if (!DRAFT.raf) DRAFT.raf = requestAnimationFrame(() => { DRAFT.raf = 0; if (DRAFT.open) drawPlan($('draftCv')); }); }
@@ -289,7 +311,7 @@ function eraseAt(p) {
 }
 
 export function openDraft() { DRAFT.open = true; $('draftModal').classList.add('show'); syncDraftUi(); syncHistory(); drawPlan($('draftCv')); SFX.click(); }
-export function closeDraft() { DRAFT.open = false; DRAFT.cur = null; DRAFT.drag = null; $('draftModal').classList.remove('show'); }
+export function closeDraft() { DRAFT.open = false; DRAFT.cur = null; DRAFT.drag = null; DRAFT.pinch = null; DRAFT.pan = null; DRAFT.touch.clear(); $('draftModal').classList.remove('show'); }
 
 function syncDraftUi() {
   document.querySelectorAll('#draftTools [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === DRAFT.tool));
@@ -326,7 +348,7 @@ export function bindDraft() {
   tools.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.tool) DRAFT.tool = DRAFT.tool === b.dataset.tool ? null : b.dataset.tool;   /* un outil se pose en recliquant dessus : il reste la main */
-    else if (b.dataset.kit) trousseToggle(b.dataset.kit, W.C.view); else TROUSSE.magnet = !TROUSSE.magnet;
+    else if (b.dataset.kit) trousseToggle(b.dataset.kit, planView()); else TROUSSE.magnet = !TROUSSE.magnet;
     SFX.click(); syncDraftUi(); redraw();
   });
   cols.addEventListener('click', ev => { const b = ev.target.closest('[data-col]'); if (b) { DRAFT.color = b.dataset.col; if (DRAFT.tool === 'erase') DRAFT.tool = 'pen'; syncDraftUi(); } });
@@ -345,16 +367,31 @@ export function bindDraft() {
   const cv = $('draftCv');
   cv.addEventListener('pointerdown', ev => {
     cv.setPointerCapture(ev.pointerId); const p = toPlan(ev);
-    redraw();
+    redraw(); DRAFT.touch.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (DRAFT.touch.size === 2) {   /* deuxième doigt : on abandonne le geste en cours, les deux doigts zooment et déplacent le plan */
+      if (DRAFT.drag) settle(DRAFT.drag);
+      DRAFT.cur = null; DRAFT.drag = null; DRAFT.erasing = false; DRAFT.pan = null;
+      const [a, b] = [...DRAFT.touch.values()], r = cv.getBoundingClientRect(), [x0, y0, size] = planView(), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      DRAFT.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, size, mid: [x0 + (mx - r.left) / r.width * size, y0 + (1 - (my - r.top) / r.height) * size] };
+      return;
+    }
+    if (ev.button > 0) { if (zoomed()) { DRAFT.pan = p; setCursor(p); } return; }   /* clic droit ou molette enfoncée : glisser le plan, même avec un outil actif */
     const z = zoneAt(p); if (z) { grab(...z, p); setCursor(p); return; }   /* un instrument sous le doigt passe avant l'outil */
+    if (!DRAFT.tool) { if (zoomed()) { DRAFT.pan = p; setCursor(p); } return; }   /* la main sur le plan zoomé : on le fait glisser */
     if (DRAFT.tool === 'erase') { DRAFT.erasing = 'first'; eraseAt(p); return; }
     if (DRAFT.tool === 'point') { setStrokes([...DRAFT.strokes, { col: DRAFT.color, pt: snap(p) }]); SFX.click(); return; }
-    if (DRAFT.tool !== 'pen') return;
     const guide = guideAt(p), q = guide ? onGuide(guide, p) : p;
     DRAFT.cur = { col: DRAFT.color, w: DRAFT.width, pts: [q, q], guide };
   });
   cv.addEventListener('pointermove', ev => {
+    if (DRAFT.touch.has(ev.pointerId)) DRAFT.touch.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (DRAFT.pinch) {
+      if (DRAFT.touch.size < 2) return;
+      const [a, b] = [...DRAFT.touch.values()], r = cv.getBoundingClientRect(), z = DRAFT.pinch, size = clamp(z.size * z.d / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1), W.C.view[2] / 6, W.C.view[2]);
+      setView(z.mid[0] - ((a[0] + b[0]) / 2 - r.left) / r.width * size, z.mid[1] - (1 - ((a[1] + b[1]) / 2 - r.top) / r.height) * size, size); redraw(); return;
+    }
     const p = toPlan(ev);
+    if (DRAFT.pan) { const [x0, y0, size] = planView(); setView(x0 + DRAFT.pan[0] - p[0], y0 + DRAFT.pan[1] - p[1], size); redraw(); return; }
     if (DRAFT.drag) { dragTo(p); redraw(); return; }
     setCursor(p);
     if (DRAFT.erasing) { eraseAt(p); redraw(); return; }
@@ -362,8 +399,10 @@ export function bindDraft() {
     redraw();
     if (DRAFT.cur.guide) DRAFT.cur.pts[1] = onGuide(DRAFT.cur.guide, p); else DRAFT.cur.pts.push(p);
   });
-  const end = () => {
-    DRAFT.erasing = false; redraw();
+  const end = ev => {
+    DRAFT.touch.delete(ev.pointerId); redraw();
+    if (DRAFT.pinch) { if (!DRAFT.touch.size) DRAFT.pinch = null; return; }   /* le zoom à deux doigts finit quand les deux sont levés */
+    DRAFT.erasing = false; DRAFT.pan = null;
     if (DRAFT.drag) { settle(DRAFT.drag); DRAFT.drag = null; }
     const s = DRAFT.cur; DRAFT.cur = null; if (!s) return;
     if (s.guide) s.pts = s.pts.map(q => onGuide(s.guide, q, true));
@@ -374,6 +413,12 @@ export function bindDraft() {
     setStrokes([...DRAFT.strokes, ...add]);
   };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('contextmenu', ev => ev.preventDefault());
+  cv.addEventListener('wheel', ev => { ev.preventDefault(); zoomAt(toPlan(ev), ev.deltaY > 0 ? 1.18 : 1 / 1.18); redraw(); }, { passive: false });
+  const centre = () => { const [x0, y0, size] = planView(); return [x0 + size / 2, y0 + size / 2]; };
+  $('btnDraftZoomIn').addEventListener('click', () => { zoomAt(centre(), 1 / 1.5); redraw(); });
+  $('btnDraftZoomOut').addEventListener('click', () => { zoomAt(centre(), 1.5); redraw(); });
+  $('btnDraftZoomFit').addEventListener('click', () => { DRAFT.view = null; $('btnDraftZoomFit').disabled = true; redraw(); });
 }
 
 /* ---------- schéma joint aux questions : les points cités dans l'énoncé, sur un petit quadrillage ---------- */

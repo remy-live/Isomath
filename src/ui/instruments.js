@@ -1,6 +1,6 @@
 /* La trousse du brouillon : règle, équerre, compas et rapporteur, posés sur le plan et manipulés à la main.
-   Le compas et le rapporteur reprennent ceux de GéoMaster (mêmes formes, mêmes couleurs, mêmes prises) ;
-   la règle et l'équerre sont dessinées pour le plan : graduées en carreaux, la règle sans afficher de mesure (on lit les graduations).
+   Le compas, le rapporteur et l'équerre reprennent ceux de GéoMaster (mêmes formes, mêmes couleurs, mêmes prises) ;
+   L'équerre aussi, mais graduée en carreaux ; la règle est dessinée pour le plan : graduée en carreaux, sans afficher de mesure (on lit les graduations).
 
    Un instrument est décrit dans le repère du monde : { on, x, y, a } (a : angle en radians, sens direct) plus sa taille
    (len pour la règle, a1 et b1 pour l'équerre, r pour le compas), en carreaux.
@@ -12,7 +12,7 @@ export const TROUSSE = { ruler: { on: false }, square: { on: false }, prot: { on
 export const TROUSSE_KINDS = ['ruler', 'square', 'prot', 'compass'];   /* ordre de dessin : le compas par-dessus */
 export const TROUSSE_REF = 1024;
 
-const RULER_H = 58, RULER_M = 26, PROT_R = 200, CF = 1.5;   /* CF : le compas de GéoMaster, agrandi pour le doigt */
+const RULER_H = 58, RULER_M = 26, PROT_R = 200, SQ_BTN = 56, CF = 1.5;   /* CF : le compas de GéoMaster, agrandi pour le doigt */
 const INK = '#1c1917', WOOD = 'rgba(245, 236, 217, 0.9)', EDGE = '#8a4b2f';
 
 export function trousseOff() { for (const kd of TROUSSE_KINDS) TROUSSE[kd] = { on: false }; }
@@ -56,8 +56,8 @@ export function trousseHit(kind, p, k) {
   }
   if (kind === 'square') {
     const A = o.a1 * k, B = o.b1 * k;
-    if (Math.hypot(lx - A * 0.3, ly + B * 0.22) < 24) return 'flip';
-    if (Math.hypot(lx - (A + 26), ly + 4) < 28 || Math.hypot(lx + 4, ly + B + 26) < 28) return 'rotate';
+    if (Math.hypot(lx - SQ_BTN, ly + SQ_BTN) < 22) return 'flip';
+    if (Math.hypot(lx - (A + 24), ly) < 28 || Math.hypot(lx, ly + B + 24) < 28) return 'rotate';
     return lx >= -6 && ly <= 6 && lx / A - ly / B <= 1.03 ? 'move' : null;
   }
   if (kind === 'compass') {
@@ -66,7 +66,7 @@ export function trousseHit(kind, p, k) {
     if (Math.hypot(x - s.hx, y - (s.hy - 25)) < 20) return 'rotate';
     if (segDist(x, y, s.R, 4, s.R, -73) < 20 || Math.hypot(x - s.R, y + 35) < 18) return 'trace';
     if (segDist(x, y, s.hx, s.hy - 30, 0, 0) < 15) return 'move';
-    return segDist(x, y, s.hx, s.hy, s.R, -25) < 20 ? 'rotate' : null;
+    return segDist(x, y, s.hx, s.hy, s.R, -25) < 20 ? 'turn' : null;   /* la branche du crayon : tourner sans tracer */
   }
   const d = Math.hypot(lx, ly);
   if (Math.abs(lx) < 17) { if (ly > -63 && ly < -33) return 'lock'; if (ly > -95 && ly <= -65) return 'swap'; if (ly > -127 && ly <= -97) return 'dbl'; }
@@ -123,18 +123,27 @@ function drawRuler(c, o, k) {
   rotateHandle(c, L + RULER_M + 26, RULER_H / 2);
 }
 
+/* l'équerre de GéoMaster (style par défaut) : un gabarit qu'on regarde à travers, donc à moitié transparent et sans décor.
+   Les graduations s'arrêtent là où le triangle devient trop étroit pour les loger. */
 function drawSquare(c, o, k) {
-  const A = o.a1 * k, B = o.b1 * k;
-  c.beginPath(); c.moveTo(0, 0); c.lineTo(A, 0); c.lineTo(0, -B); c.closePath(); c.fillStyle = WOOD; c.fill(); c.lineJoin = 'round'; c.strokeStyle = EDGE; c.lineWidth = 2.6; c.stroke();
-  const g = 0.26; c.beginPath(); c.moveTo(A * g, -B * g * 0.55); c.lineTo(A * (1 - 2 * g) + A * g * 0.2, -B * g * 0.55); c.lineTo(A * g, -B * (1 - 1.9 * g)); c.closePath();   /* évidement */
-  c.fillStyle = 'rgba(255,255,255,0.45)'; c.fill(); c.lineWidth = 1.4; c.stroke();
-  graduate(c, o.a1 - 1, k, (x, h) => { c.moveTo(x, 0); c.lineTo(x, -h * 0.7); }, (v, x) => { if (v) c.fillText(v, x, -26); });
-  graduate(c, o.b1 - 1, k, (y, h) => { c.moveTo(0, -y); c.lineTo(h * 0.7, -y); }, (v, y) => { if (v) c.fillText(v, 26, -y); });
-  c.strokeStyle = '#c81e3a'; c.lineWidth = 2.2; c.strokeRect(0, -15, 15, 15);   /* le coin de l'angle droit */
-  c.save(); c.translate(A * 0.3, -B * 0.22);   /* bouton orange : un quart de tour */
-  c.beginPath(); c.roundRect(-19, -15, 38, 30, 10); c.fillStyle = '#fed7aa'; c.fill(); c.strokeStyle = '#7c2d12'; c.lineWidth = 2; c.stroke();
-  c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, 7, 0, Math.PI * 1.5); c.stroke(); c.beginPath(); c.moveTo(-3, -10); c.lineTo(1, -7); c.lineTo(-3, -4); c.stroke(); c.restore();
-  rotateHandle(c, A + 26, -4); rotateHandle(c, -4, -B - 26);
+  const A = o.a1 * k, B = o.b1 * k, fine = k >= 44;
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(A, 0); c.lineTo(0, -B); c.closePath(); c.lineJoin = 'round';
+  c.fillStyle = 'rgba(244, 233, 215, 0.5)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgb(140, 70, 47)'; c.stroke();
+  c.fillStyle = c.strokeStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 15px sans-serif';
+  const edge = (len, other, tick, text) => {
+    for (let i = 0; i * k / 10 <= len - 10; i++) {
+      const px = i * k / 10, unit = i % 10 === 0, half = i % 5 === 0; if (other * (len - px) / len < 35) break; if (!half && !fine) continue;
+      c.lineWidth = unit ? 1.5 : 1; c.beginPath(); tick(px, unit ? 14 : half ? 9 : 6); c.stroke();
+      if (unit && i) text(i / 10, px);
+    }
+  };
+  const upright = (v, x, y) => { c.save(); c.translate(x, y); c.rotate(o.a); c.fillText(v, 0, 0); c.restore(); };   /* les nombres restent droits quand l'équerre tourne */
+  edge(A, B, (x, h) => { c.moveTo(x, 0); c.lineTo(x, -h); }, (v, x) => upright(v, x, -26));
+  edge(B, A, (y, h) => { c.moveTo(0, -y); c.lineTo(h, -y); }, (v, y) => upright(v, 26, -y));
+  c.save(); c.translate(SQ_BTN, -SQ_BTN);   /* bouton : un quart de tour autour de l'angle droit */
+  c.beginPath(); c.roundRect(-14, -14, 28, 28, 6); c.fillStyle = '#D97D55'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke();
+  c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, 6, 0, Math.PI * 1.5); c.stroke(); c.beginPath(); c.moveTo(-2, -8.5); c.lineTo(1.5, -6); c.lineTo(-2, -3.5); c.stroke(); c.restore();
+  rotateHandle(c, A + 24, 0); rotateHandle(c, 0, -B - 24);
 }
 
 /* le compas de GéoMaster (style par défaut) */

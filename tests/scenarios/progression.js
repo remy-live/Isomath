@@ -33,18 +33,30 @@
     const R = { ...G.TROUSSE.ruler }; if (!R.on) issues.push('trousse : la règle ne sort pas');
     drag([R.x + 0.5, R.y + 0.15], [R.x + 3.02, R.y + 0.3]);
     { const t = last(); if (!t.pts || t.pts.length !== 2 || Math.abs(t.pts[0][1] - R.y) > 1e-6 || Math.abs(t.pts[1][1] - R.y) > 1e-6 || Math.abs(t.pts[1][0] - (R.x + 3)) > 1e-6) issues.push('trousse : le trait ne suit pas le bord de la règle'); }
-    /* la main sur la règle ; pendant le geste elle suit le doigt sans palier, l'aimant n'agit qu'au lâcher */
+    /* stylo actif : il garde son curseur sur la règle et trace contre le bord, même posé sur le corps de la règle */
+    ev('pointermove', ...at(R.x + 1, R.y - 0.3)); if (!cv.style.cursor.includes('svg')) issues.push('trousse : le stylo devient une main en approchant de la règle (' + cv.style.cursor + ')');
+    { const n0 = G.DRAFT.strokes.length; drag([R.x + 4, R.y - 0.2], [R.x + 6, R.y - 0.25]);
+      if (G.DRAFT.strokes.length !== n0 + 1 || Math.abs(last().pts[1][1] - R.y) > 1e-6 || G.TROUSSE.ruler.x !== R.x) issues.push('trousse : impossible de tracer contre la règle, stylo posé sur elle'); }
+    /* aucun outil : la main prend la règle ; pendant le geste elle suit le doigt sans palier, l'aimant n'agit qu'au lâcher */
+    tool('pen'); if (G.DRAFT.tool !== null) issues.push('brouillon : le stylo ne se désactive pas en recliquant');
+    ev('pointermove', 0.9, 0.05); if (cv.style.cursor !== 'default') issues.push('brouillon : curseur d\'outil alors qu\'aucun outil n\'est actif');
     ev('pointermove', ...at(R.x + 1, R.y - 0.4)); if (cv.style.cursor !== 'grab') issues.push('trousse : pas de curseur main sur la règle (' + cv.style.cursor + ')');
     ev('pointerdown', ...at(R.x + 1, R.y - 0.4)); ev('pointermove', ...at(R.x + 1.37, R.y - 0.4));
     if (Math.abs(G.TROUSSE.ruler.x - (R.x + 0.37)) > 1e-6) issues.push('trousse : la règle avance par paliers pendant le geste');
     if (cv.style.cursor !== 'grabbing') issues.push('trousse : pas de curseur main fermée pendant le déplacement');
     ev('pointermove', ...at(R.x + 1, R.y - 0.4)); ev('pointerup', ...at(R.x + 1, R.y - 0.4));
-    tool('pen'); if (G.DRAFT.tool !== null) issues.push('brouillon : le stylo ne se désactive pas en recliquant'); 
-    ev('pointermove', 0.9, 0.05); if (cv.style.cursor !== 'default') issues.push('brouillon : curseur d\'outil alors qu\'aucun outil n\'est actif');
-    tool('pen'); ev('pointermove', 0.9, 0.06); if (!cv.style.cursor.includes('svg')) issues.push('brouillon : pas de curseur stylo quand le stylo est actif');
-    drag([R.x + 1, R.y - 0.4], [R.x + 2, R.y + 2.6]);   /* prise par le corps : la règle se déplace et son zéro s'aimante */
+    drag([R.x + 1, R.y - 0.4], [R.x + 2, R.y + 2.6]);   /* prise par le corps : la règle se déplace et son zéro s'aimante au lâcher */
     if (G.TROUSSE.ruler.x !== R.x + 1 || G.TROUSSE.ruler.y !== R.y + 3) issues.push('trousse : la règle ne se déplace pas');
     kit('ruler'); if (G.TROUSSE.ruler.on) issues.push('trousse : la règle ne se range pas');
+    /* zoom : la molette agrandit autour du curseur, la main fait glisser le plan, « Tout voir » revient au plan entier */
+    { const f = at(cx, cy); cv.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: r.left + r.width * f[0], clientY: r.top + r.height * f[1], bubbles: true, cancelable: true }));
+      const V = G.DRAFT.view; if (!V || V[2] >= size) issues.push('brouillon : la molette ne zoome pas');
+      else { ev('pointerdown', 0.5, 0.5); ev('pointermove', 0.4, 0.5); ev('pointerup', 0.4, 0.5); if (!(G.DRAFT.view[0] > V[0])) issues.push('brouillon : le plan zoomé ne glisse pas sous la main'); }
+      { tool('pen'); const V1 = G.DRAFT.view, n0 = G.DRAFT.strokes.length, rc = (type, fx) => cv.dispatchEvent(new PointerEvent(type, { clientX: r.left + r.width * fx, clientY: r.top + r.height * 0.5, pointerId: 1, button: 2, bubbles: true }));
+        rc('pointerdown', 0.5); rc('pointermove', 0.55); rc('pointerup', 0.55); tool('pen');   /* vers la droite : le plan revient */
+        if (!G.DRAFT.view || !(G.DRAFT.view[0] < V1[0]) || G.DRAFT.strokes.length !== n0) issues.push('brouillon : le clic droit ne fait pas glisser le plan quand le stylo est actif'); }
+      document.getElementById('btnDraftZoomFit').click(); if (G.DRAFT.view) issues.push('brouillon : « Tout voir » ne rétablit pas le plan entier'); }
+    tool('pen');
     /* compas : un quart de tour en tenant le crayon trace un arc dont tous les points sont à un rayon du centre */
     kit('compass');
     { const K = G.TROUSSE.compass, n0 = G.DRAFT.strokes.length, f0 = at(K.x + K.r, K.y + 0.5);
