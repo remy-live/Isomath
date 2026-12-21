@@ -66,6 +66,11 @@ export const CHAPTERS = [
   soko('egal1', '⚖️', 'Les égalités à trous', "Chaque dalle porte une égalité où il manque un nombre. Pousse sur chaque dalle la caisse qui la rend vraie.", 'Pour 8 + ? = 15, cherche ce qu\'il faut ajouter à 8. Pour 3 × ? = 27, cherche dans la table de 3.'),
   soko('egal2', '⚖️', 'Les égalités jusqu\'à 100', 'Encore des égalités à trous, avec de plus grands nombres.', 'Pour ? − 12 = 30, le nombre cherché est plus grand que 30 : c\'est 30 + 12.'),
 
+  soko('dur1', '🏗️', "L'Entrepôt : dans le bon ordre", "Les niveaux se corsent : ici, l'ordre dans lequel tu pousses les caisses compte. Essaie de réussir en peu de coups.", 'Commence par la caisse qui gêne l\'autre.'),
+  soko('dur2', '🏗️', "L'Entrepôt : le recoin", 'Une caisse est coincée dans un recoin. Trouve par quel côté la sortir.', 'Une caisse contre un mur ne peut plus s\'en éloigner : garde-la au milieu des couloirs.'),
+  soko('dur3', '🏗️', "L'Entrepôt : trois caisses", 'Trois caisses, trois dalles, et peu de place pour tourner.', 'Remplis d\'abord la dalle du fond, sinon une caisse te barrera le chemin.'),
+  soko('prod4', '🧮', 'Les caisses : produit 48, somme 14', 'Pose sur les dalles les deux caisses dont le produit est 48 et dont la somme est 14. Les murs compliquent les trajets.', 'Les paires de produit 48 : 4 et 12, 6 et 8, 3 et 16… Laquelle a pour somme 14 ?'),
+
   { id: 'monnaie', icon: '🪙', title: 'Rendre la monnaie', type: 'collect', city: 'grid',
     intro: "À la boulangerie, chaque client paie avec un billet de 10 €. Ramasse la bourse qui contient exactement la monnaie à rendre.",
     hint: 'La monnaie à rendre, c\'est 10 € moins le prix. Complète d\'abord jusqu\'à l\'euro suivant, puis jusqu\'à 10 €.',
@@ -134,5 +139,60 @@ export const CHAPTERS = [
         used.add(e); s = e;
       }
       return { items: shuffle([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], rnd).map(v => ({ label: fr(v), v })), rounds };
-    } }
+    } },
+
+  { id: 'fractions', icon: '🥧', title: 'Les parts de tarte', type: 'collect', city: 'village',
+    intro: "À la boulangerie, chaque client commande une part de tarte en la décrivant. Ramasse l'étiquette qui porte la bonne fraction.",
+    hint: 'Le nombre du bas dit en combien de parts égales on coupe la tarte ; celui du haut, combien de parts on prend.',
+    make(rnd) {
+      const R = [['La moitié de la moitié d\'une tarte.', '1/4', 'Couper une moitié en deux, c\'est couper la tarte en 4.'], ['Trois parts d\'une tarte coupée en 4 parts égales.', '3/4', 'Le nombre de parts égales s\'écrit en bas.'],
+        ['Deux parts d\'une tarte coupée en 6 parts égales, écrites avec la fraction la plus simple.', '1/3', 'Deux sixièmes : regroupe les parts deux par deux.'], ['Le double d\'un quart de tarte.', '1/2', 'Deux quarts : regroupe-les.']];
+      return { items: shuffle(['1/4', '3/4', '1/3', '1/2', '1/8', '4/3', '2/3', '1/6'], rnd).map(v => ({ label: v, v })),
+        rounds: shuffle(R, rnd).map(([t, ans, w]) => ({ text: `Le client demande : « ${t} » Ramasse la bonne fraction.`, ok: it => it.v === ans, why: () => `Ce n'est pas cette fraction. ${w}` })) };
+    } },
+
+  { id: 'parking', icon: '🅿️', title: 'Clôture et goudron', type: 'collect', city: 'mega',
+    intro: "On refait les parkings de Mégapole. Pour chaque chantier, ramasse le panneau qui porte la bonne mesure : une longueur pour la clôture, une aire pour le goudron.",
+    hint: 'Le périmètre est le tour du parking, en mètres. L\'aire est sa surface, en mètres carrés : longueur × largeur.',
+    make(rnd) {
+      const R = [['Un parking rectangulaire mesure 6 m sur 4 m. Quelle longueur de clôture faut-il pour en faire le tour ?', '20 m', 'Le tour : 6 + 4 + 6 + 4.'], ['Le même parking de 6 m sur 4 m : quelle surface de goudron faut-il ?', '24 m²', 'Une surface se mesure en mètres carrés : 6 × 4.'],
+        ['Un parking carré a 7 m de côté. Quelle longueur de clôture faut-il ?', '28 m', 'Quatre côtés égaux : 4 × 7.'], ['Le même parking carré de 7 m de côté : quelle surface de goudron ?', '49 m²', 'Aire du carré : côté × côté.']];
+      return { items: shuffle(['20 m', '24 m²', '28 m', '49 m²', '10 m', '24 m', '14 m', '28 m²'], rnd).map(v => ({ label: v, v })),
+        rounds: R.map(([t, ans, w]) => ({ text: t + ' Ramasse le bon panneau.', ok: it => it.v === ans, why: () => `Ce n'est pas la bonne mesure. ${w}` })) };
+    } },
+
+  { id: 'horloge', icon: '🕰️', title: "L'heure exacte", type: 'collect', city: 'gradin',
+    intro: "L'horloger de Mont-Gradin a mélangé ses étiquettes. Pour chaque question d'horaire ou de durée, ramasse la bonne étiquette.",
+    hint: 'Il y a 60 minutes dans une heure : quand les minutes dépassent 60, on ajoute une heure et on enlève 60 minutes.',
+    make(rnd) {
+      const R = [['Le train part à 14 h 35 et le trajet dure 50 min. À quelle heure arrive-t-il ?', '15 h 25', '35 + 50 = 85 min, soit 1 h 25 min.'], ['Le film commence à 20 h 45 et dure 1 h 30 min. À quelle heure finit-il ?', '22 h 15', '45 + 30 = 75 min, soit 1 h 15 min.'],
+        ['Il est 9 h 50. La récréation sonne à 10 h 05. Dans combien de temps ?', '15 min', 'De 9 h 50 à 10 h : 10 min. Puis encore 5 min.']];
+      return { items: shuffle(['15 h 25', '22 h 15', '15 min', '14 h 85', '21 h 75', '55 min', '15 h 15'], rnd).map(v => ({ label: v, v })),
+        rounds: shuffle(R, rnd).map(([t, ans, w]) => ({ text: t + ' Ramasse la bonne étiquette.', ok: it => it.v === ans, why: () => `Ce n'est pas ça. ${w}` })) };
+    } },
+
+  { id: 'pont', icon: '🌉', title: "Le pont de l'Île Tortue", type: 'collect', city: 'tortue',
+    intro: "Il faut construire un pont de 4,5 m exactement. Ramasse des planches dont les longueurs, mises bout à bout, font 4,5 m : ni plus, ni moins. Si tu es bloqué, recommence.",
+    hint: 'Additionne les longueurs au fur et à mesure. 2,25 + 1,5 = 3,75 : que manque-t-il pour 4,5 ?',
+    make(rnd) {
+      return { items: shuffle([225, 150, 75, 130, 90, 270, 190], rnd).map(v => ({ label: `${fr(v / 100)} m`, v })),
+        rounds: [{ text: 'Ramasse des planches pour construire un pont de 4,5 m exactement.', sum: 450, unit: v => `${fr(v / 100)} m` }] };
+    } },
+
+  { id: 'priorites', icon: '🧠', title: 'Les priorités de calcul', type: 'collect', city: 'village',
+    intro: "Cinq calculs où il faut respecter les priorités : la multiplication et la division d'abord, les parenthèses avant tout. Ramasse à chaque fois le bon résultat… et méfie-toi du piège.",
+    hint: 'Sans parenthèses, on calcule d\'abord les multiplications et les divisions, puis les additions et les soustractions.',
+    make(rnd) {
+      const R = [['3 + 4 × 2', 11], ['20 − 2 × 5', 10], ['(3 + 4) × 2', 14], ['18 ÷ 3 + 3', 9], ['2 × 3 + 4 × 5', 26]];
+      return { items: shuffle([11, 14, 10, 90, 9, 3, 26, 50], rnd).map(v => ({ label: String(v), v })),
+        rounds: R.map(([e, ans]) => ({ text: `Calcule ${e}, puis ramasse le résultat.`, ok: it => it.v === ans, why: it => `${e} ne vaut pas ${it.v} : dans quel ordre as-tu fait les opérations ?` })) };
+    } },
+
+  { id: 'suspects', icon: '🕵️', title: 'Les trois suspects', type: 'suspects', city: 'village',
+    intro: "Trois suspects jurent qu'ils n'ont pas bougé. Chacun te dit, par un calcul, à quel point il se trouve. Va les interroger, calcule le point qu'ils annoncent et compare avec l'endroit où ils se tiennent vraiment : celui dont le calcul ne tombe pas juste est le voleur. Accuse-le !",
+    hint: 'Lis sur le quadrillage le point où le suspect se tient. Puis fais son calcul : si tu ne trouves pas le même point, il ment.' },
+
+  { id: 'poursuite', icon: '🏃', title: 'La poursuite finale', type: 'chase', city: 'grid',
+    intro: "Le voleur s'enfuit dans Géomé-Ville ! Avant chaque course, il crie son déplacement. Calcule le point où il va arriver, va t'y poster et attends-le. Au quatrième coup, tu l'attrapes.",
+    hint: 'Ajoute le premier nombre à son abscisse et le second à son ordonnée. « −2 » veut dire qu\'on enlève 2.' }
 ];

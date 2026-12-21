@@ -19,3 +19,19 @@ export const THEMES = [
 
 export const rgbf = h => hexToRgb(h).map(v => v / 255);
 THEMES.forEach(t => { t.waterA = rgbf(t.waterA); t.waterB = rgbf(t.waterB); });
+
+/* « Journée qui passe » : l'ambiance glisse du jour au coucher de soleil, puis à la nuit, et revient, en cinq minutes.
+   cycleTheme(t) fabrique l'ambiance du moment en mélangeant deux ambiances ci-dessus, champ par champ. */
+THEMES.push({ ...THEMES[0], id: 'cycle', label: '🌗 Journée qui passe', cycle: true });
+const byId = id => THEMES.find(t => t.id === id);
+function mix(A, B, k) {
+  const out = { ...A };
+  for (const f of ['bg', 'light', 'tint', 'sun', 'shadowCol', 'glintCol', 'lineCol', 'waterA', 'waterB']) out[f] = A[f].map((v, i) => v + (B[f][i] - v) * k);
+  for (const f of ['shadow', 'glint', 'glow', 'night']) out[f] = (A[f] || 0) + ((B[f] || 0) - (A[f] || 0)) * k;
+  return out;
+}
+const DAY = [[0, 'jour'], [0.4, 'jour'], [0.55, 'soir'], [0.65, 'nuit'], [0.88, 'nuit'], [0.95, 'soir'], [1, 'jour']];   /* moments de la journée (0 à 1) */
+export function cycleTheme(t, period = 300) {
+  const u = (t / period) % 1, i = DAY.findIndex(d => d[0] > u), a = DAY[i - 1], b = DAY[i], k = (u - a[0]) / (b[0] - a[0]);
+  return mix(byId(a[1]), byId(b[1]), k * k * (3 - 2 * k));
+}

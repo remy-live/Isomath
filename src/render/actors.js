@@ -3,6 +3,7 @@ import { M4 } from '../core/math3d.js';
 import { adjustHex, angDiff, clamp, lerp, TAU, tintOf, WATER_Z } from '../core/util.js';
 import { pushAdv } from '../game/adventure.js';
 import { PERSON_K } from '../game/characters.js';
+import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
 import { SIDE } from '../game/sidequests.js';
 import { W } from '../game/world.js';
@@ -130,7 +131,7 @@ function pushFace(I, Hj, L, time, seed, o) {
 }
 
 export function pushPerson(I, p, time) {
-  const L = p.look, sc = (p.sc || 1) * PERSON_K, mv = p.mv || 0, ph = p.phase || 0, a = p.anim || '', seed = p.seed || 0, bw = L.body || 1;
+  const L = p.look, sc = (p.sc || 1) * PERSON_K, mv = p.mv || 0, ph = p.phase || 0, a = p.emote && time < p.emote.until ? p.emote.k : p.anim || '', seed = p.seed || 0, bw = L.body || 1;
   const run = p.run ? 1.25 : 1, elder = L.acc === 'cane', kid = p.role === 'kid', idle = 1 - mv;
   /* --- cycle de marche : ph avance avec la distance parcourue (les pieds ne glissent pas) ; un tour = deux pas ---
      bassin : monte au milieu de l'appui, descend à la pose du talon ; il tourne avec la jambe qui avance, les épaules en sens inverse ;
@@ -203,8 +204,10 @@ export function pushPerson(I, p, time) {
   for (const s of [1, -1]) {
     const ap = ph + (s > 0 ? 0 : Math.PI), fw = Math.max(0, -Math.sin(ap));   /* le bras avance quand la jambe du même côté recule */
     let ua = -A * 0.9 * Math.sin(ap) + 0.04 * breath, el = 0.2 + mv * (p.run ? 1.25 : 0.25 + 0.4 * fw), spread = 0.03 * idle;
-    if (s === -1) {
-      if (a === 'wave') { ua = 2.7; el = 0.35 + 0.45 * Math.sin(time * 9); spread = -0.25; }
+    if (a === 'cheer') { ua = 2.85; el = 0.2 + 0.25 * Math.sin(time * 11 + s); spread = -0.28; }   /* les deux bras en l'air */
+    else if (s === -1) {
+      if (a === 'think') { ua = 2.25; el = 2.05 + 0.1 * Math.sin(time * 5); }   /* la main sur la tête */
+      else if (a === 'wave') { ua = 2.7; el = 0.35 + 0.45 * Math.sin(time * 9); spread = -0.25; }
       else if (a === 'talk' || a === 'chat') { ua = 0.85 + 0.22 * speak; el = 1.15 + 0.2 * Math.sin(time * 3.1); }
       else if (a === 'inspect') { ua = 1.15; el = 0.55; }
       else if (a === 'phone') { ua = 0.55; el = 1.65; }
@@ -350,6 +353,7 @@ export function collectInstances(I, cam, vis) {
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);
   /* chasse de fête : les objets dorés tournent et flottent un peu */
   if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
+  pushSteps(I, t);   /* empreintes dans la neige */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
   pushPerson(I, W.player, t);
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });

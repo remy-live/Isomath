@@ -17,7 +17,7 @@ import { doSideAction, SIDE, sideAction, talkGiver } from './sidequests.js';
 import { S } from './state.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
-import { W } from './world.js';
+import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
 import { foldCardOnSmall, renderProgress, updateCard } from '../ui/hud.js';
@@ -30,6 +30,12 @@ export const curStep = () => {
   if (EXPRESS.mode !== 'story') return expressStep();
   const q = QUESTS[W.id], p = prog(W.id); return p.step < q.steps.length ? q.steps[p.step] : null;
 };
+
+/* feu d'artifice de fin : une série de gerbes autour du détective */
+export function fireworks() {
+  const P = W.player;
+  for (let k = 0; k < 9; k++) setTimeout(() => { burstConfetti(P.x + (Math.random() - 0.5) * 5, P.y + (Math.random() - 0.5) * 5); SFX.click(); }, 250 + k * 380);
+}
 
 export function burstConfetti(wx, wy) {
   const cols = ['#1f6feb', '#d13448', '#15803d', '#f59e0b', '#6d28d9', '#ec4899'];
@@ -85,6 +91,8 @@ export function chapterDone(pov) {
   const buttons = [{ label: 'Rester ici', cls: '' }];
   if (next) buttons.push({ label: `Aller à ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
   const res = { who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text: pov ? `${text}\n${pov.text}` : text, buttons };
+  /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */
+  fireworks(); emote(W.player, 'cheer', 4); for (const w of W.walkers) if (Math.hypot(w.x - W.player.x, w.y - W.player.y) < 5) emote(w, 'cheer', 4);
   openDlg([...reviewPages(q, p), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);
 }
 
@@ -182,7 +190,7 @@ export function doAction(forceInspect) {
   }
   P.anim = 'inspect'; P.animT = 0.8;
   if (st) {
-    S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn();
+    S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn(); emote(P, 'think');
     const cell = tableCell();
     toast(cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
     if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();

@@ -21,14 +21,29 @@
         if (C.roadAt(it.x, it.y) > 0) issues.push(`objet ${it.label} sur une chaussée`);
       }
       /* une erreur volontaire : elle doit être comptée, et l'objet doit rester */
-      const rest0 = st.items.filter(it => !it.taken), wrong = rest0.find(it => !st.rounds[st.round].ok(it, rest0));
+      const rest0 = st.items.filter(it => !it.taken), r0 = st.rounds[st.round], wrong = r0.sum ? null : rest0.find(it => !r0.ok(it, rest0));
       if (wrong) { place(wrong.x + 0.3, wrong.y); act(); if (st.errors !== 1 || wrong.taken) issues.push('mauvais objet accepté ou erreur non comptée'); }
       for (let n = 0; n < 60 && !st.done; n++) {
-        const rest = st.items.filter(it => !it.taken), good = rest.find(it => st.rounds[st.round].ok(it, rest));
+        const rest = st.items.filter(it => !it.taken), r = st.rounds[st.round]; let good;
+        if (r.sum) {   /* total à atteindre : le premier sous-ensemble des objets restants qui fait exactement le compte */
+          const need = r.sum - (st.total || 0), pickSet = (k, left) => { if (left === 0) return []; for (let j = k; j < rest.length; j++) if (rest[j].v <= left) { const sub = pickSet(j + 1, left - rest[j].v); if (sub) return [rest[j], ...sub]; } return null; };
+          good = (pickSet(0, need) || [])[0];
+        } else good = rest.find(it => r.ok(it, rest));
         if (!good) { issues.push('manche sans bon objet'); break; }
         place(good.x + 0.3, good.y); const a = act();
         if (!a || a.item !== good) { issues.push(`objet ${good.label} impossible à ramasser`); break; }
       }
+    } else if (ch.type === 'suspects') {
+      if (st.people.length !== 3 || st.people.filter(p => p.liar).length !== 1) issues.push('il faut trois suspects dont un seul menteur');
+      const click = label => [...document.querySelectorAll('#dlgFoot button')].find(b => b.textContent.includes(label))?.click();
+      const honest = st.people.find(p => !p.liar), liar = st.people.find(p => p.liar);
+      place(honest.x + 0.4, honest.y); if (!act()) issues.push('suspect impossible à interroger'); click('je l\'accuse');
+      if (st.done || st.errors !== 1) issues.push('accuser un innocent doit compter une erreur');
+      G.closeDlgForTest(); place(liar.x + 0.4, liar.y); act(); click('je l\'accuse');
+    } else if (ch.type === 'chase') {
+      if (st.route.length !== 5) issues.push(`poursuite de ${st.route.length - 1} course(s) au lieu de 4`);
+      place(st.route[0].x, st.route[0].y); act(); if (st.errors !== 1) issues.push('se poster au mauvais point doit compter une erreur');
+      for (let n = 0; n < 6 && !st.done; n++) { const t = st.route[st.k + 1]; place(t.x, t.y); if (!act()) { issues.push('impossible de se poster'); break; } }
     } else if (ch.type === 'table') {
       for (let n = 0; n < 10 && !st.done; n++) {
         const v = st.rounds[st.round].v, T = C.table; let cell = null;

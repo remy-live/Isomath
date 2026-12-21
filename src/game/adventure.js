@@ -7,17 +7,18 @@ import { M4 } from '../core/math3d.js';
 import { mulberry32 } from '../core/util.js';
 import { CHAPTERS, TABLES } from './adventure-chapters.js';
 import { SFX } from './audio.js';
+import { LOOKS, THIEF } from './characters.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { EXPRESS, setMode } from './express.js';
-import { burstConfetti, tableCell } from './investigation.js';
+import { burstConfetti, fireworks, tableCell } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { SAVE, saveGame } from './save.js';
 import { initSoko, pushSoko, setSokoLevel, SOKO, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
-import { W } from './world.js';
-import { pushBox, pushShadow } from '../render/actors.js';
+import { emote, W } from './world.js';
+import { pushBox, pushPerson, pushPet, pushShadow } from '../render/actors.js';
 import { openDlg } from '../ui/dialog.js';
 import { renderProgress, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
@@ -63,7 +64,54 @@ export function leaveAdventure() {
 
 function clearChapter() {
   const st = ADV.st, C = W.C; ADV.st = null; stopSoko();
-  if (st && st.items && C) { for (const it of st.items) if (!it.taken) C.col.splice(C.col.indexOf(it.col), 1); NAV.build(C); }
+  if (!st || !C) return;
+  const cols = [...(st.items || []).filter(it => !it.taken), ...(st.people || [])].map(o => o.col).filter(Boolean);
+  for (const c of cols) C.col.splice(C.col.indexOf(c), 1);
+  if (cols.length) NAV.build(C);
+}
+
+/* points entiers du quadrillage où l'on peut se tenir, mélangés ; okPt(mx, my) : condition en plus */
+function gridPoints(C, rnd, okPt) {
+  const seen = NAV.reachable(C.spawn.x, C.spawn.y), out = [];
+  for (let mx = -2; mx <= 20; mx++) for (let my = -2; my <= 20; my++) {
+    const [x, y] = toWorld([mx, my]);
+    if (!C.inside(x, y) || !NAV.free(x, y) || !seen[NAV.cell(x, y)] || W.npcs.some(p => Math.hypot(p.x - x, p.y - y) < 0.9) || (okPt && !okPt(mx, my))) continue;
+    out.push({ mx, my, x, y, k: rnd() });
+  }
+  return out.sort((a, b) => a.k - b.k);
+}
+const pt = (x, y) => `(${x} ; ${y})`;
+const person = (C, p, look, name, seed) => ({ ...p, name, look, z: C.zAt(p.x, p.y), yaw: Math.atan2(C.spawn.y - p.y, C.spawn.x - p.x), sc: 1, seed, anim: '', mv: 0, phase: 0 });
+
+/* Les trois suspects : chacun annonce par un calcul le point où il se tient ; un seul calcul tombe ailleurs (le menteur) */
+function makeSuspects(C, rnd) {
+  const near = (p, lo, hi) => { const d = Math.hypot(p.x - C.spawn.x, p.y - C.spawn.y); return d > lo && d < hi; }, chosen = [];
+  const pts = gridPoints(C, rnd, (mx, my) => mx >= 4 && mx <= 14 && my >= 3 && my <= 14);
+  for (const far of [8, 30]) for (const p of pts) if (chosen.length < 3 && !chosen.includes(p) && near(p, 1.5, far) && chosen.every(q => Math.hypot(q.x - p.x, q.y - p.y) >= 2)) chosen.push(p);
+  const liar = Math.floor(rnd() * chosen.length), looks = ['fleuriste', 'pecheur', 'serveur', 'biblio', 'gardien', 'cheffe'].sort(() => rnd() - 0.5), names = ['Ada', 'Léon', 'Zoé'];
+  const CLAIMS = [
+    (x, y) => `« Je suis au milieu du segment qui relie ${pt(x - 2, y)} et ${pt(x + 2, y)}. »`,
+    (x, y) => `« Je suis au symétrique du point ${pt(x - 2, y)} par rapport à la droite d'abscisse ${x - 1}. »`,
+    (x, y) => `« Je suis parti du point ${pt(x - 3, y + 2)} et j'ai fait ce déplacement : abscisse +3, ordonnée −2. »`
+  ];
+  const people = chosen.map((p, i) => {
+    const s = person(C, p, LOOKS[looks[i]], names[i], 0.3 + i * 0.37), lie = i === liar;
+    colCirc(C, p.x, p.y, 0.1);
+    return { ...s, col: C.col[C.col.length - 1], liar: lie, claim: CLAIMS[i](p.mx + (lie ? 1 : 0), p.my) };   /* le menteur annonce le point d'à côté */
+  });
+  NAV.build(C);
+  return { errors: 0, people };
+}
+
+/* La poursuite : le voleur enchaîne quatre courses entre des points entiers libres, pas trop éloignés les uns des autres */
+function makeChase(C, rnd) {
+  const pts = gridPoints(C, rnd), d0 = p => Math.hypot(p.x - C.spawn.x, p.y - C.spawn.y), route = [pts.find(p => d0(p) > 2 && d0(p) < 6) || pts[0]];
+  while (route.length < 5) {
+    const a = route[route.length - 1], n = pts.find(p => !route.includes(p) && Math.max(Math.abs(p.mx - a.mx), Math.abs(p.my - a.my)) <= 5 && Math.abs(p.mx - a.mx) + Math.abs(p.my - a.my) >= 2);
+    if (!n) break; route.push(n);
+  }
+  /* le voleur est un chat masqué, comme dans les enquêtes : il se dessine avec pushPet */
+  return { errors: 0, k: 0, route, people: [{ ...person(C, route[0], null, 'Le Chat Filou', 0.7), ...THIEF('Le Chat Filou', '#f97316', '#9a3412'), sit: false }] };
 }
 
 /* ---------- mise en place d'un chapitre, une fois sa ville chargée ---------- */
@@ -77,6 +125,8 @@ export function onAdvCity() {
   }
   else if (ch.type === 'table') ADV.st = { errors: 0, round: 0, ...ch.make(rnd) };
   else if (ch.type === 'code') ADV.st = { errors: 0, ...ch.make(rnd) };
+  else if (ch.type === 'suspects') ADV.st = makeSuspects(C, rnd);
+  else if (ch.type === 'chase') ADV.st = makeChase(C, rnd);
   else if (ch.type === 'collect') {
     const d = ch.make(rnd, advTable()), spots = placeItems(C, d.items.length, rnd);
     const items = d.items.slice(0, spots.length).map((it, k) => ({ ...it, ...spots[k], z: C.zAt(spots[k].x, spots[k].y), hue: COLORS[k % COLORS.length], seed: k * 1.3, taken: false }));
@@ -125,7 +175,7 @@ function scatter(C, n, rnd, taken) {
 const left = () => ADV.st.items.filter(it => !it.taken);
 const curRound = () => ADV.st.rounds[ADV.st.round];
 /* une manche sans bon objet restant est finie (toujours le cas après le dernier bon ramassage) */
-function skipEmptyRounds() { const st = ADV.st; while (st.round < st.rounds.length && !left().some(it => curRound().ok(it, left()))) st.round++; }
+function skipEmptyRounds() { const st = ADV.st; while (st.round < st.rounds.length && !curRound().sum && !left().some(it => curRound().ok(it, left()))) st.round++; }
 
 /* ---------- bouton d'action ---------- */
 export function advAction() {
@@ -134,6 +184,11 @@ export function advAction() {
   if (ch.type === 'soko') { const t = sokoTarget(); return t ? { kind: 'adv', push: t, label: t.free ? `📦 Pousser la caisse${SOKO.def.goal === 'any' ? '' : ' ' + t.k.v}` : '📦 Caisse bloquée de ce côté' } : null; }
   if (ch.type === 'table') { const c = tableCell(); return c ? { kind: 'adv', cell: c, label: '🔍 Vérifier cette case' } : null; }
   if (ch.type === 'code') { const t = toWorld(ch.at); return Math.hypot(P.x - t[0], P.y - t[1]) < 0.7 ? { kind: 'adv', code: true, label: '🔢 Taper le code' } : null; }
+  if (ch.type === 'suspects') { const s = st.people.find(q => Math.hypot(q.x - P.x, q.y - P.y) < 0.75); return s ? { kind: 'adv', sus: s, label: `💬 Interroger ${s.name}` } : null; }
+  if (ch.type === 'chase') {
+    const m = toMath(P.x, P.y).map(Math.round), w = toWorld(m);
+    return Math.hypot(P.x - w[0], P.y - w[1]) < 0.4 ? { kind: 'adv', post: m, label: `✋ Attendre le voleur ici : ${pt(m[0], m[1])}` } : null;
+  }
   let best = null, bd = 0.62;
   for (const it of left()) { const d = Math.hypot(it.x - P.x, it.y - P.y); if (d < bd) { bd = d; best = it; } }
   return best ? { kind: 'adv', item: best, label: `🎁 Ramasser : ${best.label}` } : null;
@@ -141,14 +196,30 @@ export function advAction() {
 
 export function doAdvAction(a) {
   const st = ADV.st, ch = chapter();
+  const oops = msg => { st.errors++; SFX.warn(); emote(W.player, 'think'); toast(msg, 'warn'); updateCard(); };
   if (a.push) {
-    if (sokoPush(a.push.k, a.push.dc, a.push.dr) && sokoDone()) completeChapter(st.errors);
+    /* étoiles de l'Entrepôt : le nombre de coups, comparé à celui du solveur (par) */
+    if (sokoPush(a.push.k, a.push.dc, a.push.dr) && sokoDone()) { const par = SOKO.def.par || SOKO.moves; completeChapter(SOKO.moves <= par + 2 ? 0 : SOKO.moves <= par * 2 ? 1 : 3, `${SOKO.moves} coups (on peut y arriver en ${par}).`); }
+    updateCard(); return;
+  }
+  if (a.sus) {
+    const s = a.sus;
+    openDlg([{ who: `🕵️ ${s.name}`, text: `${s.claim}\nIl se tient au point que tu lis sous ses pieds, sur le quadrillage. Son calcul tombe-t-il juste ?`, buttons: [
+      { label: 'Il dit vrai', cls: '', fn: () => {} },
+      { label: "Il ment : je l'accuse !", cls: 'green', fn: () => { if (s.liar) completeChapter(st.errors); else oops(`Le calcul de ${s.name} tombe juste : ce n'est pas le voleur.`); } }] }]);
+    return;
+  }
+  if (a.post) {
+    const target = st.route[st.k + 1], th = st.people[0];
+    if (a.post[0] !== target.mx || a.post[1] !== target.my) { oops("Le voleur n'arrive pas ici. Refais le calcul : l'abscisse d'abord, puis l'ordonnée."); return; }
+    Object.assign(th, { x: target.x, y: target.y, z: W.C.zAt(target.x, target.y), mx: target.mx, my: target.my }); st.k++; SFX.ok();
+    if (st.k >= st.route.length - 1) completeChapter(st.errors); else toast('✔ Il arrive bien là… mais il repart aussitôt !', 'ok');
     updateCard(); return;
   }
   if (a.cell) {
     const v = a.cell[0] * a.cell[1], want = st.rounds[st.round].v;
     if (v === want) { SFX.ok(); toast(`✔ ${a.cell[0]} × ${a.cell[1]} = ${v}`, 'ok'); st.round++; if (st.round >= st.rounds.length) completeChapter(st.errors); }
-    else { st.errors++; SFX.warn(); toast(`Cette case vaut ${a.cell[0]} × ${a.cell[1]} = ${v} : ce n'est pas ${want}.`, 'warn'); }
+    else oops(`Cette case vaut ${a.cell[0]} × ${a.cell[1]} = ${v} : ce n'est pas ${want}.`);
     updateCard(); return;
   }
   if (a.code) {
@@ -156,8 +227,18 @@ export function doAdvAction(a) {
     return;
   }
   const it = a.item, r = curRound(), rest = left();
-  if (!r.ok(it, rest)) { st.errors++; SFX.warn(); toast(r.why(it, rest), 'warn'); updateCard(); return; }
-  it.taken = true; W.C.col.splice(W.C.col.indexOf(it.col), 1); NAV.build(W.C); SFX.ok();
+  const take = () => { it.taken = true; W.C.col.splice(W.C.col.indexOf(it.col), 1); NAV.build(W.C); SFX.ok(); };
+  if (r.sum) {   /* manche « total à atteindre » : on additionne ce qu'on ramasse, sans jamais dépasser */
+    const total = (st.total || 0) + it.v;
+    if (total > r.sum) { oops(`Avec cet objet, le total ferait ${r.unit(total)} : c'est trop. Il t'en faut ${r.unit(r.sum)} exactement.`); return; }
+    take(); st.total = total;
+    if (total === r.sum) { st.round++; st.total = 0; if (st.round >= st.rounds.length) completeChapter(st.errors); }
+    else if (!left().some(q => total + q.v <= r.sum)) toast("Plus aucun objet ne convient : il faut recommencer (bouton « Recommencer »).", 'warn');
+    else toast(`✔ Total : ${r.unit(total)}.`, 'ok');
+    updateCard(); return;
+  }
+  if (!r.ok(it, rest)) { oops(r.why(it, rest)); return; }
+  take();
   const before = st.round; skipEmptyRounds();
   if (st.round >= st.rounds.length) completeChapter(st.errors);
   else toast(st.round !== before ? '✔ Bien joué ! Manche suivante.' : `✔ ${it.label} : c'est un bon.`, 'ok');
@@ -170,13 +251,13 @@ export function advReset() { if (EXPRESS.mode === 'aventure') { clearChapter(); 
 export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inTuto) { ADV.inTuto = false; EXPRESS.mode = 'aventure'; if (!ADV.st) ADV.st = { errors: 0 }; completeChapter(0); } }
 
 /* ---------- fin d'un chapitre ---------- */
-function completeChapter(errors) {
+function completeChapter(errors, note) {
   const ch = chapter(), s = advSave(), stars = starsFor(errors), gain = Math.max(0, stars - (s.done[ch.id] || 0)) * 10, last = ADV.i >= CHAPTERS.length - 1;
   if (ADV.st) ADV.st.done = true;
   s.done[ch.id] = Math.max(s.done[ch.id] || 0, stars); if (!last) s.cur = Math.max(s.cur, ADV.i + 1);
   SAVE.xp = (SAVE.xp || 0) + gain; saveGame(); renderProgress(); updateCard();
-  burstConfetti(W.player.x, W.player.y); SFX.ok();
-  const text = `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}  ${errors ? `${errors} erreur${errors > 1 ? 's' : ''}.` : 'Sans une seule erreur !'}${gain ? ` +${gain} XP.` : ''}`
+  burstConfetti(W.player.x, W.player.y); SFX.ok(); emote(W.player, 'cheer', 3); if (last) fireworks();
+  const text = `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}  ${note || (errors ? `${errors} erreur${errors > 1 ? 's' : ''}.` : 'Sans une seule erreur !')}${gain ? ` +${gain} XP.` : ''}`
     + (last ? "\nC'était le dernier chapitre : l'aventure est terminée. Bravo ! Tu peux rejouer n'importe quel chapitre pour gagner les étoiles qui te manquent." : `\nChapitre suivant : ${CHAPTERS[ADV.i + 1].icon} ${CHAPTERS[ADV.i + 1].title}.`);
   const buttons = [{ label: '↺ Rejouer', cls: '', fn: () => advGoto(ADV.i) }];
   if (!last) buttons.push({ label: 'Chapitre suivant →', cls: 'green', fn: () => advGoto(ADV.i + 1) });
@@ -192,7 +273,13 @@ export function advCard() {
   if (ch.type === 'soko') return { ...base, soko: true, clue: ch.intro, meta: `${SOKO.moves} coup${SOKO.moves > 1 ? 's' : ''}` };
   if (ch.type === 'table') return { ...base, clue: `Trouve une case de la table qui vaut ${st.rounds[st.round].v}, place-toi dessus et vérifie.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'code') return { ...base, clue: ch.intro, meta: 'Le code a trois chiffres' };
+  if (ch.type === 'suspects') return { ...base, clue: ch.intro, meta: `${st.people.length} suspects${err}` };
+  if (ch.type === 'chase') {
+    const a = st.route[st.k], b = st.route[st.k + 1], sg = d => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '+0');
+    return { ...base, clue: `Le voleur est au point ${pt(a.mx, a.my)}. Il crie : « abscisse ${sg(b.mx - a.mx)}, ordonnée ${sg(b.my - a.my)} ! » Va te poster au point où il va arriver, et attends-le.`, meta: `Course ${st.k + 1}/${st.route.length - 1}${err}` };
+  }
   const r = curRound(); if (!r) return { ...base, clue: ch.intro, meta: '' };
+  if (r.sum) return { ...base, clue: r.text, meta: `Total : ${r.unit(st.total || 0)} sur ${r.unit(r.sum)}${err}` };
   const good = left().filter(it => r.ok(it, left())).length;
   return { ...base, clue: r.text, meta: (st.rounds.length > 1 ? `Manche ${st.round + 1}/${st.rounds.length}` : `Encore ${good} à ramasser`) + err };
 }
@@ -201,6 +288,7 @@ export function advCard() {
 export function pushAdv(I, t) {
   if (EXPRESS.mode !== 'aventure' || !ADV.st) return;
   if (SOKO.on) pushSoko(I, t);
+  for (const p of ADV.st.people || []) { if (p.cat) pushPet(I, p, t); else pushPerson(I, p, t); }
   for (const it of ADV.st.items || []) {
     if (it.taken) continue;
     const M = M4.mul(M4.T(it.x, it.y, it.z + 0.03 * Math.sin(t * 2.4 + it.seed) + 0.03), M4.RZ(it.seed));
@@ -212,6 +300,7 @@ export function advLabels() {
   if (EXPRESS.mode !== 'aventure' || !ADV.st) return [];
   const out = SOKO.on ? sokoLabels() : [], o = { bg: 'rgba(15,23,42,0.92)', fg: '#fff', font: '800 12.5px sans-serif', h: 21, noStroke: true };
   for (const it of ADV.st.items || []) if (!it.taken) out.push({ x: it.x, y: it.y, z: it.z + 0.42, text: it.label, o });
+  for (const p of ADV.st.people || []) out.push({ x: p.x, y: p.y, z: p.z + 0.66, text: p.name, o });
   if (chapter().type === 'code' && !ADV.st.done) { const t = toWorld(chapter().at); out.push({ x: t[0], y: t[1], z: 0.5, text: '🔢 Digicode', o }); }
   return out;
 }
@@ -222,6 +311,9 @@ export const advAnswer = () => {
   const st = ADV.st, ch = chapter(); if (EXPRESS.mode !== 'aventure' || !st || st.done) return '';
   if (ch.type === 'code') return `code ${st.answer}`;
   if (ch.type === 'table') return `une case qui vaut ${st.rounds[st.round].v}`;
+  if (ch.type === 'suspects') return `le menteur : ${st.people.find(p => p.liar).name}`;
+  if (ch.type === 'chase') return `se poster en ${pt(st.route[st.k + 1].mx, st.route[st.k + 1].my)}`;
+  if (ch.type === 'collect' && curRound().sum) return `total ${curRound().unit(curRound().sum)}`;
   if (ch.type === 'collect') return left().filter(it => curRound().ok(it, left())).map(it => { const m = toMath(it.x, it.y); return `${it.label} vers (${Math.round(m[0])} ; ${Math.round(m[1])})`; }).join(', ');
   return 'pousser les caisses (voir solveSoko)';
 };

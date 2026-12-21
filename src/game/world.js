@@ -12,6 +12,9 @@ import { pathAt } from '../world/paths.js';
 
 export const W = { C: null, id: '', mesh: null, player: null, walkers: [], npcs: [], vehicles: [], boats: [], anim: [], smoke: [], time: 0, pets: [] };
 
+/* une réaction passagère du personnage : 'cheer' (bras en l'air) ou 'think' (main sur la tête) */
+export function emote(p, k, dur = 1.8) { p.emote = { k, until: W.time + dur }; }
+
 export function tryMove(p, nx, ny, r) {
   const C = W.C;
   if (S.noclip && p === W.player) { p.x = nx; p.y = ny; return true; }   /* debug « traverser les murs » : le détective passe partout */

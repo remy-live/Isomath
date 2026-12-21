@@ -4,26 +4,35 @@
      goal 'any'     : une caisse sur chaque dalle ;
      goal 'sumprod' : les caisses posées sur les dalles ont pour somme « sum » et pour produit « prod » ;
      goal 'equal'   : pads { lettre: { label: '8 + ? = 15', v: 7 } } — chaque dalle attend la caisse qui complète son égalité.
-   On ne peut que pousser une caisse, d'une case, si la case suivante est libre. */
+   On ne peut que pousser une caisse, d'une case, si la case suivante est libre.
+   par : un nombre de coups qui suffit (trouvé par le solveur) ; il sert aux étoiles du niveau. */
 export const SOKO_LEVELS = [
-  { id: 'soko1', title: 'Première caisse', goal: 'any', crates: { a: 1 },
+  { id: 'soko1', par: 3, title: 'Première caisse', goal: 'any', crates: { a: 1 },
     map: ['########', '#      #', '# @a  A#', '#      #', '########'] },
-  { id: 'soko2', title: 'Deux caisses', goal: 'any', crates: { a: 1, b: 2 },
+  { id: 'soko2', par: 6, title: 'Deux caisses', goal: 'any', crates: { a: 1, b: 2 },
     map: ['########', '#   A  #', '# a    #', '#  b   #', '#@   B #', '#      #', '########'] },
-  { id: 'soko3', title: 'Le passage étroit', goal: 'any', crates: { a: 1, b: 2 },
+  { id: 'soko3', par: 13, title: 'Le passage étroit', goal: 'any', crates: { a: 1, b: 2 },
     map: ['#########', '#   #   #', '# a   A #', '#   #   #', '#@b #  B#', '#       #', '#########'] },
-  { id: 'prod1', title: 'Produit 24, somme 10', goal: 'sumprod', prod: 24, sum: 10, crates: { a: 8, b: 6, c: 3, d: 4 },
+  { id: 'prod1', par: 7, title: 'Produit 24, somme 10', goal: 'sumprod', prod: 24, sum: 10, crates: { a: 8, b: 6, c: 3, d: 4 },
     map: ['##########', '#        #', '# a b    #', '#      A #', '# c d  B #', '#@       #', '##########'] },
-  { id: 'prod2', title: 'Produit 36, somme 13', goal: 'sumprod', prod: 36, sum: 13, crates: { a: 9, b: 12, c: 6, d: 4, e: 3 },
+  { id: 'prod2', par: 14, title: 'Produit 36, somme 13', goal: 'sumprod', prod: 36, sum: 13, crates: { a: 9, b: 12, c: 6, d: 4, e: 3 },
     map: ['###########', '#         #', '# a b c   #', '#       A #', '#       B #', '# d e     #', '#@        #', '###########'] },
-  { id: 'prod3', title: 'Produit 40, somme 13', goal: 'sumprod', prod: 40, sum: 13, crates: { a: 10, b: 5, c: 4, d: 8, e: 20 },
+  { id: 'prod3', par: 15, title: 'Produit 40, somme 13', goal: 'sumprod', prod: 40, sum: 13, crates: { a: 10, b: 5, c: 4, d: 8, e: 20 },
     map: ['###########', '#    #    #', '# a     A #', '# b  #    #', '# c     B #', '# d  #    #', '#@e       #', '###########'] },
-  { id: 'egal1', title: 'Les égalités à trous', goal: 'equal', crates: { a: 6, b: 7, c: 9, d: 8 },
+  { id: 'egal1', par: 10, title: 'Les égalités à trous', goal: 'equal', crates: { a: 6, b: 7, c: 9, d: 8 },
     pads: { A: { label: '8 + ? = 15', v: 7 }, B: { label: '3 × ? = 27', v: 9 } },
     map: ['##########', '#        #', '# a b    #', '#      A #', '# c d  B #', '#@       #', '##########'] },
-  { id: 'egal2', title: 'Compléments à 100', goal: 'equal', crates: { a: 45, b: 35, c: 18, d: 42 },
+  { id: 'egal2', par: 15, title: 'Compléments à 100', goal: 'equal', crates: { a: 45, b: 35, c: 18, d: 42 },
     pads: { A: { label: '65 + ? = 100', v: 35 }, B: { label: '? − 12 = 30', v: 42 } },
-    map: ['###########', '#    #    #', '# a     A #', '# b  #    #', '# c     B #', '# d  #    #', '#@        #', '###########'] }
+    map: ['###########', '#    #    #', '# a     A #', '# b  #    #', '# c     B #', '# d  #    #', '#@        #', '###########'] },
+  { id: 'dur1', par: 5, title: 'Dans le bon ordre', goal: 'any', crates: { a: 1, b: 2 },
+    map: ['#######', '#A    #', '# ab  #', '#  @ B#', '#######'] },
+  { id: 'dur2', par: 8, title: 'Le recoin', goal: 'any', crates: { a: 1, b: 2 },
+    map: ['########', '#   #  #', '# a   A#', '## b#  #', '#  @  B#', '########'] },
+  { id: 'dur3', par: 8, title: 'Trois caisses', goal: 'any', crates: { a: 1, b: 2, c: 3 },
+    map: ['#########', '#A  #   #', '# a   b #', '#  #c#  #', '#   @ CB#', '#########'] },
+  { id: 'prod4', par: 9, title: 'Produit 48, somme 14', goal: 'sumprod', prod: 48, sum: 14, crates: { a: 12, b: 6, c: 4, d: 8, e: 3 },
+    map: ['##########', '#   #    #', '# a b  A #', '#   #    #', '# c d    #', '#  e#  B #', '#@       #', '##########'] }
 ];
 
 /* Lecture d'un niveau : cases (c ; r) comptées depuis le coin bas-gauche */

@@ -129,8 +129,7 @@ function updateExpressCard() {
 
 function updateAdvCard() {
   const v = advCard(), dots = $('caseDots');
-  dots.style.display = ''; dots.innerHTML = '';
-  for (let i = 0; i < v.n; i++) { const d = document.createElement('span'); d.className = 'dot' + (i === v.i ? ' cur' : i < v.i ? ' done' : ''); dots.appendChild(d); }
+  dots.style.display = 'none';   /* trop de chapitres pour une rangée de points : le numéro du chapitre suffit */
   $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = v.clue;
   $('caseHint').textContent = '💡 ' + v.hint; $('btnCaseHint').style.display = v.hint ? '' : 'none'; $('btnCaseHint').textContent = '💡 Indice';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false); showBtn('btnAdvUndo', v.soko); showBtn('btnAdvReset', true);
