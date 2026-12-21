@@ -3,7 +3,8 @@ import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from './cities/index.js';
 import { $ } from './core/dom.js';
 import { clamp, fmtCoord, fmtFr } from './core/util.js';
 import { CHAPTERS } from './game/adventure-chapters.js';
-import { ADV, advAction, advGoto, advSave, advSkip, advUndo, tickAdv } from './game/adventure.js';
+import { ADV, advAction, advGoto, advSave, advSkip, advTap, advUndo, tickAdv } from './game/adventure.js';
+import { BAKERY, SHOP_COINS } from './game/bakery-core.js';
 import { OUTFITS } from './game/characters.js';
 import { CFG, viewLocked } from './game/config.js';
 import { toMath, toWorld } from './game/coords.js';
@@ -39,7 +40,6 @@ import { clearDraft, closeDraft, DRAFT, openDraft, questionFigure, updateMiniMap
 import { cityUnlocked, openHome, playMode, storyCity, syncPas } from './ui/hud.js';
 import { bindEvents, cameraMoved, curCam, enforceView, inputRaw, inputVec, onTap, recenter, set2D, setPov, tickPas, togglePas } from './ui/input.js';
 import { TROUSSE } from './ui/instruments.js';
-import { SHOP } from './ui/shop.js';
 import { colDist } from './world/kit.js';
 
 let lastT = performance.now(), fpsT = lastT, fpsN = 0;
@@ -112,7 +112,7 @@ export function boot() {
   $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en morceaux, cachés de ville en ville (${NB_TXT} villes à explorer). Incarne le détective : chaque indice est un petit problème de géométrie.`;
   if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { SHOP, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { BAKERY, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

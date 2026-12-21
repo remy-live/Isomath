@@ -2,7 +2,7 @@
 import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp, GRID } from '../core/util.js';
-import { advReset, advUndo } from '../game/adventure.js';
+import { advReset, advTap, advUndo } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
@@ -21,7 +21,6 @@ import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
-import { bindShop, SHOP } from './shop.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
@@ -64,7 +63,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || SHOP.open || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -95,6 +94,7 @@ export function onTap(sx, sy) {
   if (S.ruler) { const pt = snapPt(w); if (!S.rulerA || S.rulerB) { S.rulerA = pt; S.rulerB = null; SFX.click(); } else { S.rulerB = pt; SFX.talk(); } return; }
   if (S.dlg) return;
   if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
+  { const t = advTap(sx, sy, cam); if (t) { walkTo(t.x, t.y, doAction); return; } }   /* aventure : un clic sur un objet à utiliser (les pièces de la boulangerie) y mène et s'en sert */
   for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
   walkTo(w.x, w.y);
 }
@@ -139,7 +139,7 @@ export function bindEvents() {
   $('btnLabels').addEventListener('click', () => { S.showLabels = !S.showLabels; syncToggles(); SFX.click(); });
   $('btnGps').addEventListener('click', () => { S.gps = !S.gps; syncToggles(); SFX.click(); });
   $('btnRuler').addEventListener('click', () => { closePopups(); S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
-  bindDraft(); bindShop();
+  bindDraft();
   bindCalc(CFG.calculatrice);
   bindDebug();
   $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });

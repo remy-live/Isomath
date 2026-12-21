@@ -71,7 +71,8 @@ export const CHAPTERS = [
   soko('prod4', '🧮', 'Les caisses : produit 48, somme 14', 'Pose sur les dalles les deux caisses dont le produit est 48 et dont la somme est 14. Les murs compliquent les trajets.', 'Les paires de produit 48 : 4 et 12, 6 et 8, 3 et 16… Laquelle a pour somme 14 ?'),
 
   { id: 'monnaie', icon: '🥖', title: 'À la caisse de la boulangerie', type: 'shop', city: 'grid', at: [3, 6],
-    intro: "La boulangère a besoin d'aide à la caisse ! Va à la Boulangerie, au carrefour (3 ; 6), et entre. Quatre clients à servir : rends à chacun sa monnaie, avec les pièces et les billets du tiroir.",
+    intro: "La boulangère a besoin d'aide à la caisse ! Va à la Boulangerie, au carrefour (3 ; 6), et entre.",
+    inside: "Te voilà derrière le comptoir. Chaque client annonce le prix et ce qu'il donne. Prends sa monnaie dans le tiroir étalé sur le comptoir : place-toi devant une pièce et appuie sur Espace, ou clique dessus. Puis va au plateau noir et rends-la au client. Pour les trois étoiles : la monnaie juste, avec le moins de pièces et de billets possible.",
     hint: 'La monnaie à rendre, c\'est ce que le client a donné moins le prix. Complète d\'abord jusqu\'à l\'euro suivant, puis jusqu\'à la somme donnée.',
     make(rnd) {
       const baskets = [['une baguette et un croissant', 230], ['deux pains au chocolat et un pain complet', 375], ['un pain de campagne et une tarte aux pommes', 640],

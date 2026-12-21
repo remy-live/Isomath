@@ -64,20 +64,27 @@
       }
     } else if (ch.type === 'shop') {
       const t = G.toWorld(ch.at); place(t[0], t[1]);
-      if (!act() || !G.SHOP.open) issues.push('boulangerie : impossible d\'entrer');
+      if (!act() || G.W.id !== 'boulangerie' || !G.ADV.st.inside) issues.push('boulangerie : impossible d\'entrer');
       else {
-        const till = v => document.querySelector(`#shopTill [data-v="${v}"]`).click(), give = () => document.getElementById('btnShopGive').click();
-        till(5); give();   /* 5 centimes ne sont jamais la bonne monnaie : une erreur, et le même client reste */
-        if (st.errors !== 1 || st.k !== 0) issues.push('boulangerie : une monnaie fausse devrait compter une erreur');
-        document.getElementById('btnShopEmpty').click();
-        for (let n = 0; n < 6 && !st.done && G.SHOP.open; n++) {
-          const c = st.clients[st.k]; let due = c.pay - c.price;
-          for (const v of [1000, 500, 200, 100, 50, 20, 10, 5]) while (due >= v) { till(v); due -= v; }
-          if (due) issues.push('boulangerie : monnaie impossible à composer avec le tiroir'); give();
+        G.closeDlgForTest();
+        const s2 = G.ADV.st, B = G.BAKERY, at = x => place(x, B.standY), take = v => { at(B.slotX(G.SHOP_COINS.indexOf(v))); return act(); };
+        if (s2.people.length !== s2.clients.length) issues.push('boulangerie : la file des clients est incomplète');
+        if (G.NAV.free && !G.NAV.free(B.slotX(0), B.standY)) issues.push('boulangerie : on ne peut pas se tenir derrière le comptoir');
+        at(B.giveX); { const a0 = act(); if (a0 && a0.kind === 'adv') issues.push('boulangerie : on peut rendre un plateau vide'); }
+        take(5); at(B.giveX); act();   /* 5 centimes ne sont jamais la bonne monnaie : une erreur, le même client reste */
+        if (s2.errors !== 1 || s2.k !== 0) issues.push('boulangerie : une monnaie fausse devrait compter une erreur');
+        at(B.binX); act(); if (s2.tray.length) issues.push('boulangerie : la corbeille ne vide pas le plateau');
+        /* le clic : toucher une pièce renvoie l'endroit où se placer pour la prendre */
+        { const cam = G.curCam ? G.curCam() : null; if (cam) { const q = cam.proj(B.slotX(2), B.rowY, B.top + 0.05), tp = G.advTap(q.x, q.y, cam); if (!tp || Math.abs(tp.x - B.slotX(2)) > 1e-6) issues.push('boulangerie : le clic sur une pièce ne mène pas à elle'); } }
+        for (let n = 0; n < 6 && !s2.done; n++) {
+          const c = s2.clients[s2.k]; let due = c.pay - c.price;
+          for (const v of G.SHOP_COINS) while (due >= v) { if (!take(v)) { issues.push('boulangerie : pièce impossible à prendre'); break; } due -= v; }
+          if (due) issues.push('boulangerie : monnaie impossible à composer avec le tiroir');
+          at(B.giveX); act();
         }
-        if (G.SHOP.open) issues.push('boulangerie : la boutique ne se ferme pas après le dernier client');
-        if (st.extra) issues.push('boulangerie : le minimum de pièces n\'est pas reconnu');
-        for (let k = 0; k < 4 && G.S.dlg && !st.done; k++) document.querySelector('#dlgFoot .pbtn')?.click();
+        if (!s2.done) issues.push('boulangerie : le chapitre ne se termine pas après le dernier client');
+        if (s2.extra) issues.push('boulangerie : le minimum de pièces n\'est pas reconnu');
+        for (let k = 0; k < 4 && G.S.dlg; k++) document.querySelector('#dlgFoot .pbtn')?.click();
       }
     } else if (ch.type === 'code') {
       const t = G.toWorld(ch.at); place(t[0], t[1]);
