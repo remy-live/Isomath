@@ -11,7 +11,7 @@ import { W } from './world.js';
 import { pushBox, pushShadow } from '../render/actors.js';
 import { colRect } from '../world/kit.js';
 
-export const SOKO = { def: SOKO_LEVELS[0], on: false, crates: [], pads: [], walls: new Set(), W: 0, H: 0, hist: [], moves: 0 };
+export const SOKO = { def: SOKO_LEVELS[0], on: false, crates: [], pads: [], walls: new Set(), doubles: new Set(), exit: null, dead: [], W: 0, H: 0, hist: [], moves: 0 };
 
 export function setSokoLevel(id) { SOKO.def = SOKO_LEVELS.find(l => l.id === id) || SOKO_LEVELS[0]; }
 
@@ -22,11 +22,16 @@ const cellFree = (c, r) => !SOKO.walls.has(c + ',' + r) && c >= 0 && r >= 0 && c
 /* À appeler une fois l'entrepôt chargé : pose les caisses du niveau */
 export function initSoko() {
   const P = parseLevel(SOKO.def), C = W.C;
-  Object.assign(SOKO, { on: true, W: P.W, H: P.H, walls: P.walls, pads: P.pads, hist: [], moves: 0 });
+  Object.assign(SOKO, { on: true, W: P.W, H: P.H, walls: P.walls, doubles: P.doubles, exit: P.exit, dead: (SOKO.def.dead || []).map(d => ({ ...d, hit: false })), pads: P.pads, hist: [], moves: 0 });
   SOKO.crates = P.crates.map(k => { colRect(C, k.c + 0.5, k.r + 0.5, 0.8, 0.8); return { ...k, fc: k.c, fr: k.r, t0: -9, col: C.col[C.col.length - 1] }; });
   NAV.build(C);
 }
-export function stopSoko() { SOKO.on = false; SOKO.crates = []; SOKO.pads = []; }
+export function stopSoko() { SOKO.on = false; SOKO.crates = []; SOKO.pads = []; SOKO.exit = null; SOKO.dead = []; }
+
+/* labyrinthe : la case où se tient le détective est-elle la sortie ? une impasse pas encore visitée ? */
+const cellOf = () => [Math.floor(W.player.x), Math.floor(W.player.y)];
+export const sokoAtExit = () => { const [c, r] = cellOf(); return !!SOKO.exit && SOKO.exit[0] === c && SOKO.exit[1] === r; };
+export function sokoDeadEnd() { const [c, r] = cellOf(), d = SOKO.dead.find(q => !q.hit && q.c === c && q.r === r); if (d) d.hit = true; return !!d; }
 
 export const sokoDone = () => sokoWon(SOKO.def, SOKO.crates, SOKO.pads);
 
@@ -45,8 +50,9 @@ export function sokoTarget() {
 /* Pousse une caisse d'une case. Renvoie false si la case suivante n'est pas libre. */
 export function sokoPush(k, dc, dr) {
   if (!cellFree(k.c + dc, k.r + dr)) { SFX.warn(); return false; }
-  SOKO.hist.push({ pos: SOKO.crates.map(q => [q.c, q.r]), px: W.player.x, py: W.player.y });
+  SOKO.hist.push({ pos: SOKO.crates.map(q => [q.c, q.r, q.v]), px: W.player.x, py: W.player.y });
   k.fc = k.c; k.fr = k.r; k.t0 = W.time; k.c += dc; k.r += dr; settle(k);
+  if (SOKO.doubles.has(k.c + ',' + k.r)) k.v *= 2;   /* dalle « × 2 » */
   SOKO.moves++; NAV.build(W.C); SFX.click();
   return true;
 }
@@ -54,7 +60,7 @@ export function sokoPush(k, dc, dr) {
 /* Annule le dernier coup : les caisses et le détective reprennent leur place */
 export function sokoUndo() {
   const h = SOKO.hist.pop(); if (!h) return false;
-  SOKO.crates.forEach((k, i) => { [k.c, k.r] = h.pos[i]; k.fc = k.c; k.fr = k.r; k.t0 = -9; settle(k); });
+  SOKO.crates.forEach((k, i) => { [k.c, k.r, k.v] = h.pos[i]; k.fc = k.c; k.fr = k.r; k.t0 = -9; settle(k); });
   W.player.x = h.px; W.player.y = h.py; W.player.path = null; SOKO.moves--; NAV.build(W.C); SFX.click();
   return true;
 }
@@ -75,6 +81,9 @@ export function pushSoko(I, t) {
 export function sokoLabels() {
   const L = SOKO.def, out = [], big = { bg: 'rgba(15,23,42,0.92)', fg: '#fff', font: '800 13px sans-serif', h: 22, noStroke: true };
   if (L.goal !== 'any') for (const k of SOKO.crates) out.push({ x: k.c + 0.5, y: k.r + 0.5, z: 0.72, text: String(k.v).replace('-', '−'), o: big });
+  for (const d of SOKO.doubles) { const [c, r] = d.split(',').map(Number); if (!crateAt(c, r)) out.push({ x: c + 0.5, y: r + 0.5, z: 0.1, text: '× 2', o: { bg: 'rgba(124,58,237,0.95)', fg: '#fff', font: '800 13px sans-serif', h: 22, noStroke: true } }); }
+  for (const sg of L.signs || []) out.push({ x: sg.c + 0.5, y: sg.r + 0.5, z: 0.75, text: sg.text, o: sg.text.includes('?') ? { bg: 'rgba(254,243,199,0.97)', fg: '#78350f', font: '800 13px sans-serif', h: 22, noStroke: true } : big });
+  if (SOKO.exit) out.push({ x: SOKO.exit[0] + 0.5, y: SOKO.exit[1] + 0.5, z: 0.5, text: '🚪 Sortie', o: big });
   if (L.goal === 'equal') for (const p of SOKO.pads) if (!crateAt(p.c, p.r)) out.push({ x: p.c + 0.5, y: p.r + 0.5, z: 0.12, text: p.label, o: { bg: 'rgba(254,243,199,0.96)', fg: '#78350f', font: '800 12px sans-serif', h: 20, noStroke: true } });
   if (L.goal === 'sumprod' && SOKO.pads.length) {
     const on = SOKO.pads.map(p => crateAt(p.c, p.r)), txt = v => (v ? String(v.v) : '?');

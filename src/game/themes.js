@@ -28,6 +28,7 @@ function mix(A, B, k) {
   const out = { ...A };
   for (const f of ['bg', 'light', 'tint', 'sun', 'shadowCol', 'glintCol', 'lineCol', 'waterA', 'waterB']) out[f] = A[f].map((v, i) => v + (B[f][i] - v) * k);
   for (const f of ['shadow', 'glint', 'glow', 'night']) out[f] = (A[f] || 0) + ((B[f] || 0) - (A[f] || 0)) * k;
+  out.lamps = out.night > 0.35;   /* les halos des lampadaires s'allument à la tombée de la nuit */
   return out;
 }
 const DAY = [[0, 'jour'], [0.4, 'jour'], [0.55, 'soir'], [0.65, 'nuit'], [0.88, 'nuit'], [0.95, 'soir'], [1, 'jour']];   /* moments de la journée (0 à 1) */

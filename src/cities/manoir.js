@@ -6,7 +6,9 @@
    Thèmes (6e-5e) : repérage, déplacement, symétrie axiale, milieu, aire d'un rectangle, écart de nombres relatifs. */
 import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
+import { W } from '../game/world.js';
 import { makeBoxPart, makeCylPart, makeDomePart } from '../geom/primitives.js';
+import { pushPane } from '../render/actors.js';
 import { addLook, colCirc, colRect, G, newCity, PROP } from '../world/kit.js';
 
 const W0 = 12, Y0 = 3, WALL_H = 0.4, WALL_T = 0.14;
@@ -133,6 +135,16 @@ export default {
       { x: 2, y: 3, z: 0.6, icon: '🚪', title: "La porte d'entrée", desc: 'Les portes font 1 carreau de large : 2 m. Les murs sont coupés à mi-hauteur pour voir les pièces.' },
       { x: 6.5, y: 5.4, z: 0.3, icon: '📐', title: 'Le salon', desc: 'Le salon est un rectangle de 4 carreaux sur 4,5 carreaux : 8 m sur 9 m.' }
     ];
+    /* le toit : visible depuis le jardin, il s'efface en fondu dès que le détective entre */
+    let roof = 1;
+    C.draw = I => {
+      const P = W.player, inside = P.y > Y0 + 0.05;
+      roof += ((inside ? 0 : 1) - roof) * 0.09; if (roof < 0.02) return;
+      pushPane(I, W0 / 2, (Y0 + W0) / 2, WALL_H + 0.08, W0 + 0.5, W0 - Y0 + 0.5, 0.12, [0.62, 0.22, 0.18, roof]);
+      pushPane(I, W0 / 2, (Y0 + W0) / 2, WALL_H + 0.24, W0 + 0.5, (W0 - Y0) * 0.62, 0.2, [0.7, 0.27, 0.21, roof]);
+      pushPane(I, W0 / 2, (Y0 + W0) / 2, WALL_H + 0.42, W0 + 0.5, (W0 - Y0) * 0.26, 0.16, [0.76, 0.32, 0.25, roof]);
+      pushPane(I, 9.6, 9, WALL_H + 0.62, 0.5, 0.5, 0.5, [0.55, 0.2, 0.16, roof]);
+    };
     C.spawn = { x: 2, y: 0.9, yaw: 1.57 };
     return C;
   },

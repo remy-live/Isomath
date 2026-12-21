@@ -20,7 +20,19 @@ export function resizeOverlay(vis) {
   if (ovc.width !== w || ovc.height !== h) { ovc.width = w; ovc.height = h; }
 }
 
-export function pill(c, text, x, y, o = {}) {
+export /* une tarte coupée en d parts égales, dont n sont colorées : l'étiquette des fractions (mode Aventure) */
+function drawPie(c, x, y, n, d) {
+  const R = 17, a0 = -Math.PI / 2;
+  c.save();
+  c.beginPath(); c.arc(x, y, R + 3, 0, TAU); c.fillStyle = 'rgba(15,23,42,0.92)'; c.fill();
+  c.beginPath(); c.arc(x, y, R, 0, TAU); c.fillStyle = '#fef3c7'; c.fill();
+  c.beginPath(); c.moveTo(x, y); c.arc(x, y, R, a0, a0 + TAU * n / d); c.closePath(); c.fillStyle = '#f59e0b'; c.fill();
+  c.strokeStyle = '#78350f'; c.lineWidth = 1.2;
+  for (let k = 0; k < d; k++) { const a = a0 + TAU * k / d; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); c.stroke(); }
+  c.restore();
+}
+
+function pill(c, text, x, y, o = {}) {
   if (x < -1e4) return;   /* point derrière la caméra */
   c.font = o.font || '700 10.8px ' + 'sans-serif';
   const tw = c.measureText(text).width + 12, h = o.h || 18;
@@ -44,7 +56,7 @@ export function drawOverlay(cam, vis, dt) {
   drawWeather(c, vis, dt, C.indoor ? 'beau' : S.weather);   /* sous les étiquettes, qui restent lisibles */
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
   /* lumières de la nuit */
-  const T = THEMES[S.theme];
+  const T = S.T || THEMES[S.theme];   /* l'ambiance du moment (elle change avec l'heure en « Journée qui passe ») */
   if (T.lamps) {
     c.globalCompositeOperation = 'lighter';
     const glow = (x, y, rad, a, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); };
@@ -188,7 +200,7 @@ export function drawOverlay(cam, vis, dt) {
       const q = pr(lb.x, lb.y, lb.z + 0.2); pill(c, lb.name, q.x, q.y, { bg: lb.axis ? 'rgba(15,118,110,0.92)' : 'rgba(255,255,255,0.78)', fg: lb.axis ? '#fff' : '#334155', font: '700 10px sans-serif', h: 16, noStroke: true });
     }
   }
-  for (const lb of advLabels()) { const q = pr(lb.x, lb.y, lb.z); pill(c, lb.text, q.x, q.y, lb.o); }   /* mode Aventure : nombres des objets et des caisses, toujours visibles */
+  for (const lb of advLabels()) { const q = pr(lb.x, lb.y, lb.z); if (lb.pie) drawPie(c, q.x, q.y - 8, lb.pie[0], lb.pie[1]); else pill(c, lb.text, q.x, q.y, lb.o); }   /* mode Aventure : nombres des objets et des caisses, toujours visibles */
   /* curiosités */
   const got = prog(W.id).spots;
   C.spots.forEach((ms, i) => {

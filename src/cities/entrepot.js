@@ -37,6 +37,8 @@ export default {
     }
     /* dalles : un cadre jaune et noir, comme au sol d'un entrepôt */
     for (const p of P.pads) { G.rect(C, p.c + 0.06, p.r + 0.06, p.c + 0.94, p.r + 0.94, 0.004, '#1f2937'); G.rect(C, p.c + 0.14, p.r + 0.14, p.c + 0.86, p.r + 0.86, 0.005, '#facc15'); G.rect(C, p.c + 0.24, p.r + 0.24, p.c + 0.76, p.r + 0.76, 0.006, '#fde68a'); }
+    for (const d of P.doubles) { const [c, r] = d.split(',').map(Number); G.rect(C, c + 0.08, r + 0.08, c + 0.92, r + 0.92, 0.004, '#5b21b6'); G.rect(C, c + 0.16, r + 0.16, c + 0.84, r + 0.84, 0.005, '#c4b5fd'); }   /* dalle « × 2 » */
+    if (P.exit) { G.rect(C, P.exit[0] + 0.06, P.exit[1] + 0.06, P.exit[0] + 0.94, P.exit[1] + 0.94, 0.004, '#166534'); G.rect(C, P.exit[0] + 0.14, P.exit[1] + 0.14, P.exit[0] + 0.86, P.exit[1] + 0.86, 0.005, '#86efac'); }
     C.spawn = { x: P.start[0] + 0.5, y: P.start[1] + 0.5, yaw: 0 };
     return C;
   },

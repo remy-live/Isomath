@@ -5,6 +5,7 @@ import { pushAdv } from '../game/adventure.js';
 import { PERSON_K } from '../game/characters.js';
 import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
+import { pushPuddles } from '../game/puddles.js';
 import { SIDE } from '../game/sidequests.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/primitives.js';
@@ -93,6 +94,10 @@ export function boatSpec(type) {
 export function pushBox(I, M, sx, sy, sz, hex, tx = 0, ty = 0, tz = 0, noLine = false) {
   I.push({ mesh: MESH.cube, M: M4.mul2(M, [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, tx, ty, tz, 1]), tint: tintOf(hex), noLine });
 }
+
+/* un disque plat et translucide posé au sol (flaque) ; une boîte translucide (toit qui s'efface) — rgba de 0 à 1 */
+export function pushDisc(I, x, y, z, rx, ry, yaw, rgba) { I.push({ mesh: MESH.disc, M: M4.mul(M4.T(x, y, z), M4.RZ(yaw), M4.S(rx, ry, 1)), tint: rgba, alpha: true, flat: true, noLine: true }); }
+export function pushPane(I, x, y, z, sx, sy, sz, rgba) { I.push({ mesh: MESH.cube, M: M4.mul(M4.T(x, y, z), M4.S(sx, sy, sz)), tint: rgba, alpha: true, noLine: true }); }
 
 export function pushShadow(I, x, y, z, rx, ry = rx, yaw = 0) {
   I.push({ mesh: MESH.disc, M: M4.mul(M4.T(x, y, z + 0.013), M4.RZ(yaw), M4.S(rx, ry, 1)), tint: [0.06, 0.09, 0.16, 0.2], alpha: true, flat: true, noLine: true });
@@ -353,7 +358,8 @@ export function collectInstances(I, cam, vis) {
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);
   /* chasse de fête : les objets dorés tournent et flottent un peu */
   if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
-  pushSteps(I, t);   /* empreintes dans la neige */
+  pushPuddles(I); pushSteps(I, t);   /* flaques sous la pluie, empreintes dans la neige */
+  if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
   pushPerson(I, W.player, t);
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });

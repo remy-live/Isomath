@@ -142,13 +142,13 @@ export const CHAPTERS = [
     } },
 
   { id: 'fractions', icon: '🥧', title: 'Les parts de tarte', type: 'collect', city: 'village',
-    intro: "À la boulangerie, chaque client commande une part de tarte en la décrivant. Ramasse l'étiquette qui porte la bonne fraction.",
-    hint: 'Le nombre du bas dit en combien de parts égales on coupe la tarte ; celui du haut, combien de parts on prend.',
+    intro: "À la boulangerie, chaque tarte est coupée en parts égales, et une partie est colorée en orange. Le client annonce une fraction : ramasse la tarte dont la partie orange vaut cette fraction. Attention, deux sixièmes, c'est aussi un tiers !",
+    hint: 'Compte les parts égales (le nombre du bas), puis les parts orange (le nombre du haut). Deux parts sur six, c\'est une part sur trois.',
     make(rnd) {
-      const R = [['La moitié de la moitié d\'une tarte.', '1/4', 'Couper une moitié en deux, c\'est couper la tarte en 4.'], ['Trois parts d\'une tarte coupée en 4 parts égales.', '3/4', 'Le nombre de parts égales s\'écrit en bas.'],
-        ['Deux parts d\'une tarte coupée en 6 parts égales, écrites avec la fraction la plus simple.', '1/3', 'Deux sixièmes : regroupe les parts deux par deux.'], ['Le double d\'un quart de tarte.', '1/2', 'Deux quarts : regroupe-les.']];
-      return { items: shuffle(['1/4', '3/4', '1/3', '1/2', '1/8', '4/3', '2/3', '1/6'], rnd).map(v => ({ label: v, v })),
-        rounds: shuffle(R, rnd).map(([t, ans, w]) => ({ text: `Le client demande : « ${t} » Ramasse la bonne fraction.`, ok: it => it.v === ans, why: () => `Ce n'est pas cette fraction. ${w}` })) };
+      const R = [['un quart', 1 / 4], ['trois quarts', 3 / 4], ['un tiers', 1 / 3], ['la moitié', 1 / 2], ['cinq sixièmes', 5 / 6]];
+      return { items: shuffle([[1, 4], [3, 4], [2, 6], [4, 8], [1, 8], [2, 3], [5, 6], [1, 6]], rnd).map(([n, d]) => ({ label: `tarte ${n}/${d}`, btn: 'cette tarte', pie: [n, d], v: n / d })),
+        rounds: shuffle(R, rnd).map(([t, val]) => ({ text: `Le client veut ${t} de la tarte. Ramasse la tarte dont la partie orange vaut ${t}.`, ok: it => Math.abs(it.v - val) < 1e-9,
+          why: () => `La partie orange de cette tarte ne vaut pas ${t}. Compte les parts égales, puis les parts orange.` })) };
     } },
 
   { id: 'parking', icon: '🅿️', title: 'Clôture et goudron', type: 'collect', city: 'mega',
@@ -188,11 +188,18 @@ export const CHAPTERS = [
         rounds: R.map(([e, ans]) => ({ text: `Calcule ${e}, puis ramasse le résultat.`, ok: it => it.v === ans, why: it => `${e} ne vaut pas ${it.v} : dans quel ordre as-tu fait les opérations ?` })) };
     } },
 
+  soko('double1', '✖️', "L'Entrepôt : la dalle qui double", "Nouvelle dalle, violette : « × 2 ». Une caisse poussée dessus voit son nombre doubler. Fais passer chaque caisse par la dalle violette, puis range-la sur la dalle jaune dont elle rend l'égalité vraie.", 'La caisse 6 doit devenir 12 : fais-la passer une seule fois sur la dalle violette.'),
+  soko('maze1', '🧭', 'Le labyrinthe des priorités', "À chaque carrefour, une pancarte pose un calcul, et chaque couloir porte un résultat. Le bon résultat mène au carrefour suivant, l'autre à une impasse. Trouve la sortie sans te tromper !", 'Sans parenthèses, la multiplication et la division passent avant l\'addition et la soustraction.'),
+
+  { id: 'mystere', icon: '❓', title: 'Le point mystère', type: 'mystery', city: 'village',
+    intro: "Un trésor est caché sur un point du quadrillage. Avec le bouton d'action, pose des questions fermées (« l'abscisse est-elle supérieure à 9 ? ») : chaque réponse élimine la moitié des points. Quand tu sais où il est, va te placer dessus et annonce-le. À deux, l'un peut lire les réponses et l'autre chercher.",
+    hint: 'Chaque question coupe en deux ce qui reste possible : cinq questions suffisent pour l\'abscisse, cinq pour l\'ordonnée.' },
+
   { id: 'suspects', icon: '🕵️', title: 'Les trois suspects', type: 'suspects', city: 'village',
     intro: "Trois suspects jurent qu'ils n'ont pas bougé. Chacun te dit, par un calcul, à quel point il se trouve. Va les interroger, calcule le point qu'ils annoncent et compare avec l'endroit où ils se tiennent vraiment : celui dont le calcul ne tombe pas juste est le voleur. Accuse-le !",
     hint: 'Lis sur le quadrillage le point où le suspect se tient. Puis fais son calcul : si tu ne trouves pas le même point, il ment.' },
 
   { id: 'poursuite', icon: '🏃', title: 'La poursuite finale', type: 'chase', city: 'grid',
-    intro: "Le voleur s'enfuit dans Géomé-Ville ! Avant chaque course, il crie son déplacement. Calcule le point où il va arriver, va t'y poster et attends-le. Au quatrième coup, tu l'attrapes.",
+    intro: "Le voleur s'enfuit dans Géomé-Ville ! Avant chaque course, il crie son déplacement. Calcule le point où il va arriver, va t'y poster et attends-le. Au quatrième coup, tu l'attrapes. Fais vite : au-delà de 2 min 30, tu perds une étoile.",
     hint: 'Ajoute le premier nombre à son abscisse et le second à son ordonnée. « −2 » veut dire qu\'on enlève 2.' }
 ];

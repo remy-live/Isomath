@@ -4,6 +4,8 @@
      goal 'any'     : une caisse sur chaque dalle ;
      goal 'sumprod' : les caisses posées sur les dalles ont pour somme « sum » et pour produit « prod » ;
      goal 'equal'   : pads { lettre: { label: '8 + ? = 15', v: 7 } } — chaque dalle attend la caisse qui complète son égalité.
+     goal 'exit'    : pas de caisse à ranger, il faut atteindre la case de sortie (X) ; signs : pancartes [{ c, r, text }].
+   Une case « * » double le nombre de la caisse qu'on pousse dessus.
    On ne peut que pousser une caisse, d'une case, si la case suivante est libre.
    par : un nombre de coups qui suffit (trouvé par le solveur) ; il sert aux étoiles du niveau. */
 export const SOKO_LEVELS = [
@@ -32,23 +34,44 @@ export const SOKO_LEVELS = [
   { id: 'dur3', par: 8, title: 'Trois caisses', goal: 'any', crates: { a: 1, b: 2, c: 3 },
     map: ['#########', '#A  #   #', '# a   b #', '#  #c#  #', '#   @ CB#', '#########'] },
   { id: 'prod4', par: 9, title: 'Produit 48, somme 14', goal: 'sumprod', prod: 48, sum: 14, crates: { a: 12, b: 6, c: 4, d: 8, e: 3 },
-    map: ['##########', '#   #    #', '# a b  A #', '#   #    #', '# c d    #', '#  e#  B #', '#@       #', '##########'] }
+    map: ['##########', '#   #    #', '# a b  A #', '#   #    #', '# c d    #', '#  e#  B #', '#@       #', '##########'] },
+  { id: 'double1', par: 14, title: 'La dalle qui double', goal: 'equal', crates: { a: 6, b: 10 },
+    pads: { A: { label: '3 × 4 = ?', v: 12 }, B: { label: '? ÷ 2 = 10', v: 20 } },
+    map: ['#########', '#       #', '# a *  A#', '#       #', '# b    B#', '#@      #', '#########'] },
+  { id: 'maze1', title: 'Le labyrinthe des priorités', goal: 'exit', crates: {},
+    ...makeMaze([{ q: '3 + 4 × 2', good: 11, bad: 14, side: 'L' }, { q: '20 − 2 × 5', good: 10, bad: 90, side: 'R' }, { q: '(2 + 3) × 4', good: 20, bad: 14, side: 'R' }, { q: '18 ÷ 3 + 3', good: 9, bad: 3, side: 'L' }]) }
 ];
+
+/* Labyrinthe à carrefours : à chaque carrefour une pancarte pose un calcul, et deux couloirs portent chacun un résultat.
+   Le bon couloir (side : 'L' gauche ou 'R' droite) rejoint le carrefour suivant ; l'autre est une impasse (dead). */
+function makeMaze(spec) {
+  const rows = ['#######', '###@###'], signs = [], dead = [];
+  spec.forEach((j, i) => {
+    const r = 2 + 4 * i, L = j.side === 'L';
+    rows.push('#     #', '# ### #', L ? '#   ###' : '###   #', i === spec.length - 1 ? '###X###' : '### ###');
+    signs.push({ c: 3, r, text: `${j.q} = ?` }, { c: 1, r: r + 1, text: String(L ? j.good : j.bad) }, { c: 5, r: r + 1, text: String(L ? j.bad : j.good) });
+    dead.push({ c: L ? 5 : 1, r: r + 1 });
+  });
+  rows.push('#######');
+  return { map: rows.reverse(), signs, dead };
+}
 
 /* Lecture d'un niveau : cases (c ; r) comptées depuis le coin bas-gauche */
 export function parseLevel(L) {
-  const H = L.map.length, Wd = Math.max(...L.map.map(r => r.length)), walls = new Set(), crates = [], pads = []; let start = [1, 1];
+  const H = L.map.length, Wd = Math.max(...L.map.map(r => r.length)), walls = new Set(), doubles = new Set(), crates = [], pads = []; let start = [1, 1], exit = null;
   L.map.forEach((row, t) => {
     const r = H - 1 - t;
     for (let c = 0; c < Wd; c++) {
       const ch = row[c] || '#';
       if (ch === '#') walls.add(c + ',' + r);
       else if (ch === '@') start = [c, r];
+      else if (ch === '*') doubles.add(c + ',' + r);
+      else if (ch === 'X') exit = [c, r];
       else if (ch >= 'a' && ch <= 'z') crates.push({ k: ch, v: L.crates[ch], c, r });
       else if (ch >= 'A' && ch <= 'Z') pads.push({ k: ch, c, r, ...((L.pads || {})[ch] || {}) });
     }
   });
-  return { W: Wd, H, walls, crates, pads, start };
+  return { W: Wd, H, walls, doubles, crates, pads, start, exit };
 }
 
 /* Le but est-il atteint ? crates : [{ v, c, r }], pads : [{ c, r, v? }] */
@@ -71,30 +94,33 @@ export function solveSoko(L, maxStates = 200000) {
     if (k === P.pads.length) { if (sokoWon(L, used.map((i, j) => ({ v: P.crates[i].v, c: P.pads[j].c, r: P.pads[j].r })), P.pads)) plans.push(used.slice()); return; }
     for (let i = 0; i < n; i++) if (!used.includes(i)) { used.push(i); pick(k + 1, used); used.pop(); }
   })(0, []);
-  if (!plans.length) return null;
-  const heur = pos => Math.min(...plans.map(pl => pl.reduce((a, i, j) => a + Math.abs(pos[i] % Wd - P.pads[j].c) + Math.abs((pos[i] - pos[i] % Wd) / Wd - P.pads[j].r), 0)));
+  if (!plans.length && !P.doubles.size) return null;
+  const xy = p => [p % Wd, (p - p % Wd) / Wd], twice = P.doubles.size > 0;
+  /* avec une dalle « × 2 », les nombres changent en route : on ne peut plus estimer la distance, on cherche sans guide */
+  const heur = (pos, vals) => (twice ? (sokoWon(L, pos.map((p, i) => ({ v: vals[i], c: xy(p)[0], r: xy(p)[1] })), P.pads) ? 0 : 1)
+    : Math.min(...plans.map(pl => pl.reduce((a, i, j) => a + Math.abs(xy(pos[i])[0] - P.pads[j].c) + Math.abs(xy(pos[i])[1] - P.pads[j].r), 0))));
   const reach = (pos, from) => {   /* cases que le détective atteint sans pousser */
     const occ = new Set(pos), seen = new Set([from]), todo = [from];
     while (todo.length) { const p = todo.pop(), c = p % Wd, r = (p - c) / Wd; for (const [dc, dr] of DIRS) { const q = id(c + dc, r + dr); if (!wall(c + dc, r + dr) && !occ.has(q) && !seen.has(q)) { seen.add(q); todo.push(q); } } }
     return seen;
   };
-  const key = (pos, region) => pos.join(',') + '|' + Math.min(...region);
-  const start = { pos: P.crates.map(k => id(k.c, k.r)), pl: id(...P.start), prev: null, mv: null, g: 0 };
-  const seen = new Set([key(start.pos, reach(start.pos, start.pl))]), buckets = [];
-  const put = s => { const f = s.g + 3 * heur(s.pos); (buckets[f] || (buckets[f] = [])).push(s); };
+  const key = (pos, region, vals) => pos.join(',') + '|' + Math.min(...region) + '|' + vals.join(',');
+  const start = { pos: P.crates.map(k => id(k.c, k.r)), vals: P.crates.map(k => k.v), pl: id(...P.start), prev: null, mv: null, g: 0 };
+  const seen = new Set([key(start.pos, reach(start.pos, start.pl), start.vals)]), buckets = [];
+  const put = s => { const f = s.g + 3 * heur(s.pos, s.vals); (buckets[f] || (buckets[f] = [])).push(s); };
   put(start);
   while (seen.size < maxStates) {
     const b = buckets.find(q => q && q.length); if (!b) return null;
     const s = b.pop();
-    if (heur(s.pos) === 0) { const out = []; for (let m = s; m.mv; m = m.prev) out.unshift(m.mv); return out; }
+    if (heur(s.pos, s.vals) === 0) { const out = []; for (let m = s; m.mv; m = m.prev) out.unshift(m.mv); return out; }
     const region = reach(s.pos, s.pl);
     s.pos.forEach((p, i) => {
       const c = p % Wd, r = (p - c) / Wd;
       for (const [dc, dr] of DIRS) {
         if (wall(c + dc, r + dr) || s.pos.includes(id(c + dc, r + dr)) || !region.has(id(c - dc, r - dr))) continue;
-        const pos = s.pos.slice(); pos[i] = id(c + dc, r + dr);
-        const k = key(pos, reach(pos, p)); if (seen.has(k)) continue;
-        seen.add(k); put({ pos, pl: p, prev: s, mv: { i, dc, dr }, g: s.g + 1 });
+        const pos = s.pos.slice(), vals = s.vals.slice(); pos[i] = id(c + dc, r + dr); if (P.doubles.has((c + dc) + ',' + (r + dr))) vals[i] *= 2;
+        const k = key(pos, reach(pos, p), vals); if (seen.has(k)) continue;
+        seen.add(k); put({ pos, vals, pl: p, prev: s, mv: { i, dc, dr }, g: s.g + 1 });
       }
     });
   }

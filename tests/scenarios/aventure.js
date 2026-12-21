@@ -40,6 +40,11 @@
       place(honest.x + 0.4, honest.y); if (!act()) issues.push('suspect impossible à interroger'); click('je l\'accuse');
       if (st.done || st.errors !== 1) issues.push('accuser un innocent doit compter une erreur');
       G.closeDlgForTest(); place(liar.x + 0.4, liar.y); act(); click('je l\'accuse');
+    } else if (ch.type === 'mystery') {
+      const click = part => { const b = [...document.querySelectorAll('#dlgFoot button')].find(q => q.textContent.includes(part)); if (b) b.click(); return !!b; };
+      for (let n = 0; n < 30; n++) { act(); if (!click('>')) break; }
+      if (st.X[0] !== st.pt[0] || st.X[1] !== st.pt[0] || st.Y[0] !== st.pt[1] || st.Y[1] !== st.pt[1]) issues.push('les réponses ne mènent pas au point caché');
+      G.closeDlgForTest(); const t = G.toWorld(st.pt); place(t[0], t[1]); act(); click('Il est ici');
     } else if (ch.type === 'chase') {
       if (st.route.length !== 5) issues.push(`poursuite de ${st.route.length - 1} course(s) au lieu de 4`);
       place(st.route[0].x, st.route[0].y); act(); if (st.errors !== 1) issues.push('se poster au mauvais point doit compter une erreur');
@@ -61,8 +66,14 @@
         for (let k = 0; k < 4 && G.S.dlg && !st.done; k++) document.querySelector('#dlgFoot .pbtn')?.click();
       }
     } else if (ch.type === 'soko') {
-      const L = G.SOKO.def, sol = G.solveSoko(L);
+      const L = G.SOKO.def, maze = L.goal === 'exit', sol = maze ? [] : G.solveSoko(L);
       if (L.id !== ch.level) issues.push('mauvais niveau chargé');
+      if (maze) {   /* labyrinthe : la sortie est atteignable, une impasse compte une erreur, la sortie valide le chapitre */
+        const ex = G.SOKO.exit, path = G.NAV.path(C.spawn.x, C.spawn.y, ex[0] + 0.5, ex[1] + 0.5), end = path && path[path.length - 1];
+        if (!end || Math.hypot(end[0] - ex[0] - 0.5, end[1] - ex[1] - 0.5) > 0.4) issues.push('sortie inaccessible');
+        const d = G.SOKO.dead[0]; place(d.c + 0.5, d.r + 0.5); G.tickAdv(); G.tickAdv(); if (st.errors !== 1) issues.push('impasse : erreur non comptée (ou comptée deux fois)');
+        place(ex[0] + 0.5, ex[1] + 0.5); if (!act()) issues.push('sortie sans action');
+      }
       if (!sol) issues.push('niveau sans solution');
       else for (const mv of sol) {
         const k = G.SOKO.crates[mv.i]; place(k.c + 0.5 - mv.dc * 0.75, k.r + 0.5 - mv.dr * 0.75);

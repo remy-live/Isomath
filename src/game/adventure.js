@@ -15,7 +15,7 @@ import { burstConfetti, fireworks, tableCell } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { SAVE, saveGame } from './save.js';
-import { initSoko, pushSoko, setSokoLevel, SOKO, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
+import { initSoko, pushSoko, setSokoLevel, SOKO, sokoAtExit, sokoDeadEnd, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
 import { pushBox, pushPerson, pushPet, pushShadow } from '../render/actors.js';
@@ -126,7 +126,8 @@ export function onAdvCity() {
   else if (ch.type === 'table') ADV.st = { errors: 0, round: 0, ...ch.make(rnd) };
   else if (ch.type === 'code') ADV.st = { errors: 0, ...ch.make(rnd) };
   else if (ch.type === 'suspects') ADV.st = makeSuspects(C, rnd);
-  else if (ch.type === 'chase') ADV.st = makeChase(C, rnd);
+  else if (ch.type === 'chase') ADV.st = { ...makeChase(C, rnd), t0: W.time };
+  else if (ch.type === 'mystery') { const p = gridPoints(C, rnd)[0]; ADV.st = { errors: 0, asked: 0, pt: [p.mx, p.my], X: [0, 18], Y: [0, 18] }; }
   else if (ch.type === 'collect') {
     const d = ch.make(rnd, advTable()), spots = placeItems(C, d.items.length, rnd);
     const items = d.items.slice(0, spots.length).map((it, k) => ({ ...it, ...spots[k], z: C.zAt(spots[k].x, spots[k].y), hue: COLORS[k % COLORS.length], seed: k * 1.3, taken: false }));
@@ -181,6 +182,8 @@ function skipEmptyRounds() { const st = ADV.st; while (st.round < st.rounds.leng
 export function advAction() {
   const st = ADV.st, ch = chapter(), P = W.player;
   if (EXPRESS.mode !== 'aventure' || !st || st.done) return null;
+  if (ch.type === 'soko' && sokoAtExit()) return { kind: 'adv', exit: true, label: '🚪 Sortir du labyrinthe' };
+  if (ch.type === 'mystery') return { kind: 'adv', ask: true, label: '❓ Poser une question' };
   if (ch.type === 'soko') { const t = sokoTarget(); return t ? { kind: 'adv', push: t, label: t.free ? `📦 Pousser la caisse${SOKO.def.goal === 'any' ? '' : ' ' + t.k.v}` : '📦 Caisse bloquée de ce côté' } : null; }
   if (ch.type === 'table') { const c = tableCell(); return c ? { kind: 'adv', cell: c, label: '🔍 Vérifier cette case' } : null; }
   if (ch.type === 'code') { const t = toWorld(ch.at); return Math.hypot(P.x - t[0], P.y - t[1]) < 0.7 ? { kind: 'adv', code: true, label: '🔢 Taper le code' } : null; }
@@ -191,7 +194,7 @@ export function advAction() {
   }
   let best = null, bd = 0.62;
   for (const it of left()) { const d = Math.hypot(it.x - P.x, it.y - P.y); if (d < bd) { bd = d; best = it; } }
-  return best ? { kind: 'adv', item: best, label: `🎁 Ramasser : ${best.label}` } : null;
+  return best ? { kind: 'adv', item: best, label: `🎁 Ramasser : ${best.btn || best.label}` } : null;
 }
 
 export function doAdvAction(a) {
@@ -201,6 +204,22 @@ export function doAdvAction(a) {
     /* étoiles de l'Entrepôt : le nombre de coups, comparé à celui du solveur (par) */
     if (sokoPush(a.push.k, a.push.dc, a.push.dr) && sokoDone()) { const par = SOKO.def.par || SOKO.moves; completeChapter(SOKO.moves <= par + 2 ? 0 : SOKO.moves <= par * 2 ? 1 : 3, `${SOKO.moves} coups (on peut y arriver en ${par}).`); }
     updateCard(); return;
+  }
+  if (a.exit) { completeChapter(st.errors); return; }
+  if (a.ask) {   /* le point mystère : deux questions fermées (chacune coupe en deux ce qui reste possible), ou annoncer le point où l'on se tient */
+    const here = toMath(W.player.x, W.player.y).map(Math.round), buttons = [];
+    const q = (axis, word, i) => {
+      const [lo, hi] = st[axis]; if (lo === hi) return;
+      const m = Math.floor((lo + hi) / 2);
+      buttons.push({ label: `${word} > ${m} ?`, cls: '', fn: () => { st.asked++; const yes = st.pt[i] > m; st[axis] = yes ? [m + 1, hi] : [lo, m]; toast(`${word} supérieure à ${m} ? ${yes ? 'Oui.' : 'Non.'}`, 'ok'); updateCard(); } });
+    };
+    q('X', 'Abscisse', 0); q('Y', 'Ordonnée', 1);
+    buttons.push({ label: `Il est ici : ${pt(here[0], here[1])} !`, cls: 'green', fn: () => {
+      if (here[0] === st.pt[0] && here[1] === st.pt[1]) completeChapter(st.errors + (st.asked > 10 ? 1 : 0) + (st.asked > 14 ? 2 : 0), `Trouvé en ${st.asked} question${st.asked > 1 ? 's' : ''}${st.errors ? ` et ${st.errors} erreur${st.errors > 1 ? 's' : ''}` : ''}.`);
+      else oops("Le trésor n'est pas ici. Relis ce que tu sais déjà sur son abscisse et son ordonnée.");
+    } });
+    openDlg([{ who: '❓ Le point mystère', text: 'Choisis une question, ou annonce le point où tu te tiens. Moins tu poses de questions, plus tu gagnes d\'étoiles.', buttons }]);
+    return;
   }
   if (a.sus) {
     const s = a.sus;
@@ -213,7 +232,8 @@ export function doAdvAction(a) {
     const target = st.route[st.k + 1], th = st.people[0];
     if (a.post[0] !== target.mx || a.post[1] !== target.my) { oops("Le voleur n'arrive pas ici. Refais le calcul : l'abscisse d'abord, puis l'ordonnée."); return; }
     Object.assign(th, { x: target.x, y: target.y, z: W.C.zAt(target.x, target.y), mx: target.mx, my: target.my }); st.k++; SFX.ok();
-    if (st.k >= st.route.length - 1) completeChapter(st.errors); else toast('✔ Il arrive bien là… mais il repart aussitôt !', 'ok');
+    if (st.k >= st.route.length - 1) { const secs = Math.round(W.time - st.t0), slow = secs > 150; completeChapter(st.errors + (slow ? 1 : 0), `${st.errors ? `${st.errors} erreur${st.errors > 1 ? 's' : ''}` : 'Aucune erreur'}, ${secs} s${slow ? ' (plus de 2 min 30 : une étoile de moins)' : ''}.`); }
+    else toast('✔ Il arrive bien là… mais il repart aussitôt !', 'ok');
     updateCard(); return;
   }
   if (a.cell) {
@@ -250,6 +270,12 @@ export function advReset() { if (EXPRESS.mode === 'aventure') { clearChapter(); 
 /* debug : valider le chapitre sans le jouer */
 export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inTuto) { ADV.inTuto = false; EXPRESS.mode = 'aventure'; if (!ADV.st) ADV.st = { errors: 0 }; completeChapter(0); } }
 
+/* À chaque image : dans le labyrinthe, entrer dans une impasse compte une erreur (une seule fois par impasse) */
+export function tickAdv() {
+  if (EXPRESS.mode !== 'aventure' || !ADV.st || ADV.st.done || !SOKO.on || !sokoDeadEnd()) return;
+  ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast("Impasse ! Ce n'était pas le bon résultat : reviens au carrefour.", 'warn'); updateCard();
+}
+
 /* ---------- fin d'un chapitre ---------- */
 function completeChapter(errors, note) {
   const ch = chapter(), s = advSave(), stars = starsFor(errors), gain = Math.max(0, stars - (s.done[ch.id] || 0)) * 10, last = ADV.i >= CHAPTERS.length - 1;
@@ -273,6 +299,7 @@ export function advCard() {
   if (ch.type === 'soko') return { ...base, soko: true, clue: ch.intro, meta: `${SOKO.moves} coup${SOKO.moves > 1 ? 's' : ''}` };
   if (ch.type === 'table') return { ...base, clue: `Trouve une case de la table qui vaut ${st.rounds[st.round].v}, place-toi dessus et vérifie.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'code') return { ...base, clue: ch.intro, meta: 'Le code a trois chiffres' };
+  if (ch.type === 'mystery') return { ...base, clue: ch.intro, meta: `Abscisse entre ${st.X[0]} et ${st.X[1]} • ordonnée entre ${st.Y[0]} et ${st.Y[1]} • ${st.asked} question${st.asked > 1 ? 's' : ''}${err}` };
   if (ch.type === 'suspects') return { ...base, clue: ch.intro, meta: `${st.people.length} suspects${err}` };
   if (ch.type === 'chase') {
     const a = st.route[st.k], b = st.route[st.k + 1], sg = d => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '+0');
@@ -299,7 +326,7 @@ export function pushAdv(I, t) {
 export function advLabels() {
   if (EXPRESS.mode !== 'aventure' || !ADV.st) return [];
   const out = SOKO.on ? sokoLabels() : [], o = { bg: 'rgba(15,23,42,0.92)', fg: '#fff', font: '800 12.5px sans-serif', h: 21, noStroke: true };
-  for (const it of ADV.st.items || []) if (!it.taken) out.push({ x: it.x, y: it.y, z: it.z + 0.42, text: it.label, o });
+  for (const it of ADV.st.items || []) if (!it.taken) out.push({ x: it.x, y: it.y, z: it.z + 0.42, text: it.label, pie: it.pie, o });
   for (const p of ADV.st.people || []) out.push({ x: p.x, y: p.y, z: p.z + 0.66, text: p.name, o });
   if (chapter().type === 'code' && !ADV.st.done) { const t = toWorld(chapter().at); out.push({ x: t[0], y: t[1], z: 0.5, text: '🔢 Digicode', o }); }
   return out;
@@ -311,6 +338,7 @@ export const advAnswer = () => {
   const st = ADV.st, ch = chapter(); if (EXPRESS.mode !== 'aventure' || !st || st.done) return '';
   if (ch.type === 'code') return `code ${st.answer}`;
   if (ch.type === 'table') return `une case qui vaut ${st.rounds[st.round].v}`;
+  if (ch.type === 'mystery') return `le point ${pt(st.pt[0], st.pt[1])}`;
   if (ch.type === 'suspects') return `le menteur : ${st.people.find(p => p.liar).name}`;
   if (ch.type === 'chase') return `se poster en ${pt(st.route[st.k + 1].mx, st.route[st.k + 1].my)}`;
   if (ch.type === 'collect' && curRound().sum) return `total ${curRound().unit(curRound().sum)}`;
