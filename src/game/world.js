@@ -174,7 +174,8 @@ export function updateSim(dt, input) {
     }
     else if ((w.wait -= dt) <= 0) {
       const tg = C.wander[Math.floor(Math.random() * C.wander.length)];
-      const mate = W.walkers.find(o => o !== w && !o.path && !o.chat && !o.talking && Math.hypot(o.x - w.x, o.y - w.y) < 0.7);
+      const offRoad = o => C.roadAt(o.x, o.y) === 0;   /* on ne bavarde pas au milieu de la chaussée */
+      const mate = offRoad(w) && W.walkers.find(o => o !== w && !o.path && !o.chat && !o.talking && offRoad(o) && Math.hypot(o.x - w.x, o.y - w.y) < 0.7);
       if (mate && Math.random() < 0.6) startChat(w, mate);
       else if (tg && Math.hypot(tg.x - w.x, tg.y - w.y) > 1.2) { w.path = NAV.path(w.x, w.y, tg.x + (Math.random() - 0.5) * 0.1, tg.y + (Math.random() - 0.5) * 0.1); w.pi = 0; }
       if (!w.chat) w.wait = 1.5 + Math.random() * 4;
