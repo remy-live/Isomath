@@ -1,6 +1,7 @@
 /* Générateur de ville quadrillée : îlots, trottoirs, canal, ponts.
    Règle d'or : chaussée = ±0,50 ; trottoir = 0,50 → 0,76 ; tout le bâti est au-delà. */
 import { adjustHex, BED_Z, clamp, GRID, lerp, mulberry32, WATER_Z } from '../core/util.js';
+import { currentFete } from '../game/fetes.js';
 import { posterAt } from '../game/posters.js';
 import { finalizePart, makeBoxPart, makeDomePart, makePyramid, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { addLook, colRect, G, newCity, PAL, placeHouse, placeShop, PROP } from './kit.js';
@@ -178,13 +179,16 @@ export function fillLot(C, B, I, spec, rnd, pal) {
   } else if (kind === 'park') {
     grass = true;
     const big = Math.min(Iw, Ih) > 1.2;
-    if (tk[1] === 'fountain') PROP.fountain(C, mx, my, 0.4);
+    /* pendant une fête, le premier square de la ville laisse sa place centrale à la zone de fête (world/fetes-decor.js) */
+    const party = !C.feteLot && tk[1] !== 'kiosk' && currentFete();
+    if (party) C.feteLot = [mx, my];
+    else if (tk[1] === 'fountain') PROP.fountain(C, mx, my, 0.4);
     else if (tk[1] === 'statue') PROP.statue(C, mx, my);
     else if (tk[1] === 'kiosk') { placeLM(C, 'kiosque', mx, my, 0, null, { s: 0.8 }); addLook(C, 'kiosk', mx, my, 1.0); }
     else PROP.tree(C, mx, my, 'round');
     const q = 0.26;
-    [[I.x0 + q, I.y0 + q], [I.x1 - q, I.y0 + q], [I.x0 + q, I.y1 - q], [I.x1 - q, I.y1 - q]].forEach(([x, y], i) => { if (big || i % 3 === 0) PROP.tree(C, x, y, i % 2 ? 'pine' : 'round'); });
-    if (big) { PROP.bench(C, mx, I.y0 + 0.14, 0); PROP.bench(C, mx, I.y1 - 0.14, Math.PI); PROP.lamp(C, I.x0 + 0.1, my); }
+    if (!party) [[I.x0 + q, I.y0 + q], [I.x1 - q, I.y0 + q], [I.x0 + q, I.y1 - q], [I.x1 - q, I.y1 - q]].forEach(([x, y], i) => { if (big || i % 3 === 0) PROP.tree(C, x, y, i % 2 ? 'pine' : 'round'); });
+    if (big && !party) { PROP.bench(C, mx, I.y0 + 0.14, 0); PROP.bench(C, mx, I.y1 - 0.14, Math.PI); PROP.lamp(C, I.x0 + 0.1, my); }
     if (name) C.pois.push({ name, x: mx, y: my, z: 1.1, ...address({ cx: mx, cy: my, fx: 0, fy: 0 }) });
   } else if (kind === 'quay') {
     const items = tk.slice(1), n = items.length, canalN = B.y.tb === 'canal', toCanal = canalN ? 0 : Math.PI, toRoad = canalN ? Math.PI : 0;
@@ -202,6 +206,19 @@ export function fillLot(C, B, I, spec, rnd, pal) {
       else if (it === 'fountain') PROP.fountain(C, x, y, 0.27);
     });
     return;
+  } else if (kind === 'vieux') {
+    /* vieux quartier : petites maisons posées de travers autour d'une ruelle pavée en biais (le quadrillage, lui, reste droit) */
+    G.rect(C, I.x0 - 0.02, I.y0 - 0.02, I.x1 + 0.02, I.y1 + 0.02, 0.006, pal.cobble);
+    G.line(C, I.x0 + 0.1, I.y0 + 0.2, I.x1 - 0.1, I.y1 - 0.2, 0.007, adjustHex(pal.cobble, 0.93), 0.34);
+    const hs = [], onAlley = (x, y) => { const ax = I.x1 - I.x0 - 0.2, ay = I.y1 - I.y0 - 0.4, t = clamp(((x - I.x0 - 0.1) * ax + (y - I.y0 - 0.2) * ay) / (ax * ax + ay * ay), 0, 1); return Math.hypot(x - (I.x0 + 0.1 + t * ax), y - (I.y0 + 0.2 + t * ay)); };
+    for (let t = 0; t < 400 && hs.length < 5; t++) {
+      const w = 0.8 + rnd() * 0.3, d = 0.66 + rnd() * 0.2, r = Math.hypot(w, d) / 2 + 0.04;
+      const x = I.x0 + r + rnd() * Math.max(0, Iw - 2 * r), y = I.y0 + r + rnd() * Math.max(0, Ih - 2 * r);
+      if (Iw < 2 * r || Ih < 2 * r || onAlley(x, y) < r + 0.1 || hs.some(q => Math.hypot(q[0] - x, q[1] - y) < q[2] + r + 0.1)) continue;
+      /* la porte regarde vers la ruelle, à un angle quelconque */
+      placeHouse(C, x, y, w, d, Math.atan2(y - my, x - mx) + Math.PI / 2 + (rnd() - 0.5) * 0.9, Math.floor(rnd() * 6)); hs.push([x, y, r]);
+    }
+    if (name) C.pois.push({ name, x: mx, y: my, z: 1.5, ...address({ cx: mx, cy: my, fx: 0, fy: 0 }) });
   } else if (kind === 'trees') {
     grass = true;
     const nx = Math.max(1, Math.floor(Iw / 0.75)), ny = Math.max(1, Math.floor(Ih / 0.75));

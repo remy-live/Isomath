@@ -24,6 +24,7 @@ export default {
          'park [fountain|statue|kiosk]'         square
          'quay <objets…>'                        bord de canal (tree pine lamp bench booth bus stall stall2 trash hydrant fountain)
          'trees'                                 petit bois
+         'vieux'                                 vieux quartier : petites maisons de travers autour d'une ruelle en biais
        Ajouter ' | Nom @x,y' pour afficher le nom du lieu et son adresse (un carrefour). */
     const C = gridCity({
       id: 'modele', seed: 3,

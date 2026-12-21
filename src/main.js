@@ -9,6 +9,7 @@ import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { followDelivery, syncDelivery } from './game/delivery.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
+import { currentFete } from './game/fetes.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
@@ -82,7 +83,8 @@ export function boot() {
   S.theme = clamp(Number((SAVE.design || {}).theme) || 0, 0, THEMES.length - 1);
   S.outfit = clamp(Number((SAVE.design || {}).outfit) || 0, 0, OUTFITS.length - 1);
   S.lite = !!(SAVE.design || {}).lite || CFG.leger;
-  S.weather = CFG.meteo || (SAVE.design || {}).weather || 'beau';
+  S.fete = (SAVE.design || {}).fete || 'auto';
+  S.weather = CFG.meteo || (SAVE.design || {}).weather || (currentFete() || {}).weather || 'beau';   /* sans choix de l'élève : la météo de la fête */
   S.tableShow = !!CFG.valeurs;   /* valeurs des cases de Pythagoria : seulement si l'enseignant les impose */
   if (CFG.theme) { const k = THEMES.findIndex(t => t.id === CFG.theme); if (k >= 0) S.theme = k; }
   for (const k of ['ville', 'mode', 'design']) document.body.classList.toggle('lock-' + k, CFG.lock.has(k));
@@ -93,7 +95,7 @@ export function boot() {
   if (CFG.vue === '2d') set2D(true); else if (CFG.vue === 'derriere') setPov(true);
   if (CFG.niveau) setTier(CFG.niveau);
   if (CFG.classe) $('btnClasse').click();
-  $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en ${NB_TXT} morceaux, cachés dans ${NB_TXT} villes. Incarne le détective : chaque indice est un petit problème de géométrie.`;
+  $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en morceaux, cachés de ville en ville (${NB_TXT} villes à explorer). Incarne le détective : chaque indice est un petit problème de géométrie.`;
   if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
   window.IsoMacro = { SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };

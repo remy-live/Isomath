@@ -49,7 +49,7 @@ export default {
   },
   quest: {
     title: "Le Vol du Compas d'Or", piece: 'la branche gauche',
-    intro: "Cette nuit, le Compas d'Or a disparu du Musée des Sciences de Géomé-Ville ! Le voleur l'a démonté en six morceaux. Retrouve sa piste : chaque indice est un problème de géométrie.",
+    intro: "Cette nuit, le Compas d'Or a disparu du Musée des Sciences de Géomé-Ville ! Le voleur l'a démonté en plusieurs morceaux. Retrouve sa piste : chaque indice est un problème de géométrie.",
     steps: [
       { lvl: '6e', title: 'Le témoin du Musée', at: [3, 3], who: { id: 'gardien', name: 'Le gardien du Musée', look: 'gardien', off: [-0.63, -0.63] },
         clue: "Commence par interroger le gardien : il t'attend au carrefour du Musée des Sciences, au point de coordonnées (3 ; 3).",
@@ -86,7 +86,7 @@ export default {
       { lvl: '6e', title: 'Deux cercles, une cachette', at: [9, 12], who: { id: 'chatpi', ...THIEF('Le Chat Pi', '#1f2937', '#111827'), off: [0.63, 0.63] },
         clue: "L'épicier : « Il se cache à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), à un carrefour dont l'ordonnée est inférieure à 15. » (distances à vol d'oiseau)",
         hint: "Les points à 300 m d'un lieu forment un cercle de rayon 3 carreaux. Les deux cercles se coupent en deux points : un seul a une ordonnée inférieure à 15.",
-        found: "Le Chat Pi ! « Miaou… d'accord, je rends ce morceau. Mais mes cinq complices ont emporté les autres dans les villes voisines ! »",
+        found: "Le Chat Pi ! « Miaou… d'accord, je rends ce morceau. Mais mes complices ont emporté les autres dans les villes voisines ! »",
         proof: [['circ', [9, 15], 3], ['circ', [12, 12], 3], ['pt', [9, 12], 'cachette'], ['pt', [12, 15], '']] }
     ]
   

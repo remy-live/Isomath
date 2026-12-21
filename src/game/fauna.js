@@ -42,6 +42,7 @@ export function spawnFauna(C) {
     }
   });
   if (C.seagulls) for (let i = 0; i < C.seagulls; i++) F.birds.push({ x: rnd() * GRID, y: rnd() * GRID, z: 2.2 + rnd() * 1.2, yaw: 0, st: 'glide', t: 0, seed: rnd() * 10, col: '#f8fafc', gull: true, cx: 3 + rnd() * 12, cy: 3 + rnd() * 12, R: 1.5 + rnd() * 2.5, w: (0.25 + rnd() * 0.2) * (rnd() < 0.5 ? 1 : -1) });
+  if (C.fete && C.fete.id === 'halloween') for (let i = 0; i < 6; i++) F.birds.push({ x: 0, y: 0, z: 1.4 + rnd() * 0.9, yaw: 0, st: 'glide', t: 0, seed: rnd() * 10, col: '#1f2937', gull: true, bat: true, cx: 3 + rnd() * 12, cy: 3 + rnd() * 12, R: 1 + rnd() * 2, w: (0.7 + rnd() * 0.5) * (rnd() < 0.5 ? 1 : -1) });
   for (let f = 0; f < Math.min(2, Math.floor(F.water.length / 6)); f++) {
     const [x, y] = F.water[Math.floor(rnd() * F.water.length)], mom = { x, y, yaw: rnd() * TAU, tgt: null, seed: rnd() * 10, mom: true };
     F.ducks.push(mom);

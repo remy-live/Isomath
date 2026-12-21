@@ -68,7 +68,7 @@ export function caseContext(rng = Math.random) {
   /* lieux nommés avec une adresse entière (repère maths) */
   const places = W.C.pois.filter(p => Number.isInteger(p.ax) && Number.isInteger(p.ay)).map(p => ({ name: p.name, m: toMath(p.ax, p.ay) }))
     .filter((p, i, all) => all.findIndex(q => q.name === p.name) === i);
-  return { posters, places, r: rng, ri: (a, b) => a + Math.floor(rng() * (b - a + 1)), pick: t => t[Math.floor(rng() * t.length)], sgn: () => (rng() < 0.5 ? -1 : 1),
+  return { fete: W.C.fete || null, posters, places, r: rng, ri: (a, b) => a + Math.floor(rng() * (b - a + 1)), pick: t => t[Math.floor(rng() * t.length)], sgn: () => (rng() < 0.5 ? -1 : 1),
     K, has: (x, y) => set.has(x + ',' + y), inMap: (x, y) => x + ox >= 0.5 && x + ox <= 17.5 && y + oy >= 0.5 && y + oy <= 17.5,
     xmin: -ox, xmax: 18 - ox, ymin: -oy, ymax: 18 - oy, table: W.C.table || null };
 }

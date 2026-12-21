@@ -5,7 +5,7 @@
 export const MASTER = 3;
 
 export const SKILLS = [
-  { id: 'reperer', lvl: '6e', label: 'Se repérer dans un plan', models: ['reperage', 'lecture', 'quelLieu', 'affiche'] },
+  { id: 'reperer', lvl: '6e', label: 'Se repérer dans un plan', models: ['reperage', 'lecture', 'quelLieu', 'affiche', 'chasse'] },
   { id: 'deplacer', lvl: '6e', label: 'Calculer un déplacement', models: ['trajet', 'carreaux'] },
   { id: 'symAxe', lvl: '6e', label: 'Symétrique par rapport à une droite', models: ['symAxe'] },
   { id: 'milieu', lvl: '6e', label: 'Milieu d\'un segment', models: ['milieuDroit', 'milieu'] },

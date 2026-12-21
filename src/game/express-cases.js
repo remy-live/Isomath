@@ -7,6 +7,7 @@
      X.has(x, y)     le point est-il dans X.K ?            X.inMap(x, y)  le point est-il sur la carte ?
      X.table         { n, stalls } si la ville est une table de Pythagore (sinon null) ; make(X, niveau) reçoit aussi le niveau
      X.posters       affiches que l'on peut aller lire : { title, look, m : [x, y] où on la lit, repère maths }
+     X.fete          la fête en cours ({ id, item: { many, the, icon } }), ou null
      X.places        lieux nommés de la ville avec leur adresse : { name, m : [x, y], repère maths }
      X.xmin … X.ymax bornes de la carte dans le repère maths
 
@@ -103,6 +104,23 @@ export const TEMPLATES = [
         found: `Milieu : ((${fn(E[0])} + ${par(F[0])}) ÷ 2 ; (${fn(E[1])} + ${par(F[1])}) ÷ 2) = ${P(a, b)}.`,
         proof: [['seg', E, F], ['pt', E, ''], ['pt', F, ''], ['pt', [a, b], 'milieu']],
         check: () => (E[0] + F[0]) / 2 === a && (E[1] + F[1]) / 2 === b };
+    });
+  } },
+
+  { id: 'chasse', tier: [1, 2], make(X, tier) {
+    if (!X.fete) return null;   /* seulement pendant une fête : chasse aux cadeaux, aux citrouilles ou aux œufs */
+    const it = X.fete.item;
+    return tries(20, () => {
+      const T = []; for (let k = 0; k < 40 && T.length < 3; k++) { const p = X.pick(X.K); if (T.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) >= 3)) T.push(p); }
+      if (T.length < 3) return null;
+      /* 6e : les coordonnées sont données ; 5e : chaque coordonnée est une petite opération à calculer */
+      const op = v => { const d = X.ri(1, 4); return X.r() < 0.5 ? `${fn(v - d)} + ${d}` : `${fn(v + d)} − ${d}`; };
+      const shown = tier === 1 ? T.map(p => P(...p)) : T.map(p => `(${op(p[0])} ; ${op(p[1])})`);
+      return { title: `La chasse aux ${it.many}`, targets: T, need: 3,
+        clue: `${it.icon} Le suspect a caché trois ${it.many} en ville pour brouiller les pistes. Ils sont aux points ${shown[0]}, ${shown[1]} et ${shown[2]}. Va inspecter chaque point !`,
+        hint: tier === 1 ? "Pour chaque point : l'abscisse d'abord (axe rouge), l'ordonnée ensuite (axe bleu). Commence par le plus proche de toi." : "Calcule d'abord chaque coordonnée, puis repère le point : abscisse sur l'axe rouge, ordonnée sur l'axe bleu.",
+        found: `Les trois ${it.many} étaient en ${T.map(p => P(...p)).join(', ')}.`,
+        proof: T.map(p => ['pt', p, it.icon]), check: () => T.length === 3 };
     });
   } },
 

@@ -1,11 +1,11 @@
 # IsoMacro — Enquêtes à Géomé-Ville
 
 Jeu d'enquête mathématique en 3D isométrique pour le collège, prévu pour **AtoutMath**.
-On incarne un détective qui parcourt six petites villes pour retrouver les morceaux du Compas d'Or. Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
+On incarne un détective qui parcourt huit petites villes pour retrouver les morceaux du Compas d'Or. La première, **🏡 Petit-Repère**, est un village d'initiation : six étapes très simples (lire des coordonnées, un déplacement, une affiche à lire, une livraison, un milieu sur une même rue). Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
 
 Au lancement, l'accueil « **Comment veux-tu jouer ?** » propose quatre façons de jouer (on y revient par Menu, puis « Changer de mode ») :
 - **🎓 Tuto** : neuf petites missions qui apprennent à se déplacer, lire abscisse et ordonnée, aller à un point puis à un lieu, parler à un passant, mesurer, changer de vue, ouvrir le carnet. Chaque étape se valide toute seule.
-- **📁 Grande enquête** : sept chapitres écrits à la main, un par ville. Les villes s'ouvrent une à une : la suivante quand on a fini la précédente (frise des villes sur l'accueil).
+- **📁 Grande enquête** : huit chapitres écrits à la main, un par ville. Les villes s'ouvrent une à une : la suivante quand on a fini la précédente (frise des villes sur l'accueil).
 - **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit sur l'accueil.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
 
@@ -15,6 +15,14 @@ Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui
 **L'écran de jeu** reste simple : l'objectif en haut à gauche, la mini-carte en bas à gauche, un seul gros bouton d'action en bas à droite (son texte change : inspecter, parler, prendre, donner), et en haut ses étoiles et son grade, le **Carnet**, les **🧰 Outils** (règle, calculatrice, brouillon) et le **☰ Menu** (changer de mode, ambiance et garde-robe, aide, affichages, mode classe, résultats). On glisse pour faire tourner la ville, molette ou deux doigts pour zoomer ; « Recentrer » apparaît quand la caméra a bougé.
 
 **👁 Vue « Dans ses pas »** (la caméra dans le dos du détective) : c'est une récompense. Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express ou du défi) rapporte 2 minutes de cette vue, jusqu'à 10 minutes en réserve. La réserve se vide quand on l'utilise (pas pendant les dialogues) ; le bouton en bas au centre affiche le temps qui reste. Elle est gratuite dans le tutoriel et quand l'enseignant l'impose (`vue=derriere`). Le plan 2D, c'est la mini-carte ; la vue 2D plein écran reste possible par l'adresse (`vue=2d`) ou la barre de debug.
+
+**La vie des villes** :
+- **Passants** variés (coiffures, lunettes, barbes, écharpes, jupes, personnes âgées avec canne, touristes, joggeurs, enfants) et animés : vrai cycle de marche (bassin, genoux, chevilles, épaules), course, respiration, pauses (téléphone, montre, étirement), conversations à deux. Les véhicules piquent du nez au freinage.
+- **Animaux** : chiens de plusieurs races, pigeons qui s'envolent quand on approche, canes et canetons en file sur l'eau, mouettes au bord de la mer, chats qui font la sieste.
+- **Décor** posé automatiquement dans les espaces libres (`world/decor.js`) : colonnes d'affiches, panneaux, vélos garés, bacs à fleurs, boîtes aux lettres. Les maisons des villes quadrillées sont de tailles variées, un peu tournées, plus ou moins en retrait, avec haies et affiches ; le lot `vieux` pose de petites maisons de travers autour d'une ruelle en biais.
+- **Affiches** (`game/posters.js`) : 16 affiches à lire (cirque, chat perdu, concert…), chacune avec un petit calcul exact. Une affiche peut porter un message griffonné qui sert d'indice (étape `poster` d'une enquête, affaire express « affiche »).
+- **Services des passants** (`game/sidequests.js`) : dans chaque ville, des habitants marqués « ! » demandent un service facile : retrouver un chien à des coordonnées et le ramener, aller lire une affiche pour répondre à une question, donner les coordonnées d'un lieu. Récompense : des pièces.
+- **Fêtes** (`game/fetes.js`, Menu → Ambiance → Fête) : **Noël, Halloween, Pâques**. « Selon la date » choisit tout seul (Noël du 1er décembre au 6 janvier, Halloween du 15 octobre au 2 novembre, Pâques autour du dimanche de Pâques). Chaque fête installe une zone à thème (grand sapin et cadeaux, coin des citrouilles avec épouvantail et fantômes, jardin de Pâques avec œuf géant et lapin), dissémine des objets en ville, costume un passant sur trois, colore les lampadaires, choisit une météo par défaut et ajoute l'affaire express « chasse » (trois cadeaux, citrouilles ou œufs à retrouver).
 
 Pour apprendre et rester motivé :
 - **Mini-carte et brouillon** : le plan vu de dessus dans un coin (quadrillage, axes, bâtiments, détective, repères de l'énigme). Un clic (ou la touche C) l'agrandit en brouillon : stylo, trait droit, couleurs, épaisseur, gomme. Le dessin reste visible sur la miniature et s'efface à chaque nouvel objectif. Il ne coûte aucune étoile.
@@ -62,11 +70,12 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
-| `ville` | `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha` |
+| `ville` | `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
 | `intro` | `0` : pas d'écran d'accueil « Comment veux-tu jouer ? » |
+| `fete` | `noel`, `halloween`, `paques`, `aucune` : impose la fête (sinon : selon la date, ou le choix de l'élève) |
 | `meteo` | `beau`, `pluie`, `neige`, `brouillard`, `orage`, `vent` |
 | `valeurs` | `1` : valeurs des cases de Pythagoria affichées (sinon, seulement le calcul sous le détective) |
 | `calculatrice` | `0` : pas de calculatrice |
@@ -107,11 +116,12 @@ src/
     themes.js         ★ ambiances (jour, nuit, hiver…)
     world.js          simulation : détective, passants, véhicules, bateaux
     pov.js            vue derrière le détective (caméra en perspective qui le suit)
+    posters.js        affiches à lire ; sidequests.js : services des passants ; fauna.js : animaux en liberté ; fetes.js : Noël, Halloween, Pâques
     reward.js         la vue « Dans ses pas » comme récompense : réserve de minutes gagnées avec 3 étoiles
     nav.js            grille de passage et chemins (A*)
     loader.js         chargement d'une ville
     save.js state.js audio.js coords.js
-  world/              construire une ville
+  world/              construire une ville (decor.js : décor automatique ; fetes-decor.js : décor des fêtes)
     kit.js            sols, obstacles, mobilier (PROP), objets à regarder
     grid-city.js      générateur de ville quadrillée (îlots, trottoirs, canal, ponts)
     landmarks.js      monuments (musée, gare, mairie, phare…)

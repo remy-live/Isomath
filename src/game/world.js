@@ -2,6 +2,7 @@
 import { angDiff, mulberry32, TAU } from '../core/util.js';
 import { PERSON_K, randomLook } from './characters.js';
 import { updateFauna } from './fauna.js';
+import { FETES } from './fetes.js';
 import { NAV } from './nav.js';
 import { SIDE, updateSide } from './sidequests.js';
 import { boatSpec, vehicleSpec } from '../render/actors.js';
@@ -61,7 +62,8 @@ export function stepPerson(p, dt, dx, dy, speed, faceYaw = null) {
     if (walkable(nx, ny)) { p.x = nx; p.y = ny; } else if (walkable(nx, p.y)) p.x = nx; else if (walkable(p.x, ny)) p.y = ny;
   }
   const moved = Math.hypot(p.x - ox, p.y - oy);
-  p.yaw += angDiff(faceYaw ?? Math.atan2(dy, dx), p.yaw) * Math.min(1, dt * 11);
+  const dYaw = angDiff(faceYaw ?? Math.atan2(dy, dx), p.yaw) * Math.min(1, dt * 11);
+  p.yaw += dYaw; p.turn = (p.turn || 0) * 0.85 + (dYaw / Math.max(dt, 1e-3)) * 0.15;   /* vitesse de rotation lissée : le corps penche dans les virages */
   p.phase += moved * 18.5 / ((p.sc || 1) * PERSON_K);
   return moved;
 }
@@ -117,6 +119,7 @@ export function spawnActors(C) {
     const w = { kind: 'walker', idx: i, x: sp.x, y: sp.y, z: C.zAt(sp.x, sp.y), yaw: rnd() * TAU, look: k.look, sc: k.sc * 1.15, role: k.role, seed: i * 1.7, phase: rnd() * 6, mv: 0, wait: rnd() * 2,
       speed: (WALK_SPEED[k.role] ?? 0.4) + rnd() * 0.1, run: k.role === 'jogger', path: null, pi: 0 };
     if (i % 3 === 1) w.quiz = true;
+    if (C.fete && i % 3 === 0 && k.role !== 'umbrella') w.look.hat = FETES.find(f => f.id === C.fete.id).hat;   /* un passant sur trois est costumé pour la fête */
     if (k.pet) { w.pet = { ...k.pet, x: w.x, y: w.y, z: w.z, yaw: w.yaw, phase: 0, mv: 0, seed: i, sc: 0.9 }; W.pets.push(w.pet); }
     W.walkers.push(w);
   }
@@ -249,7 +252,9 @@ export function updateSim(dt, input) {
     }
     v.braking = stop;
     v.stall = (stop && cross) ? v.stall + dt : Math.max(0, v.stall - dt * 2);
+    const was = v.cur;
     v.cur += ((stop ? 0 : v.vmax) - v.cur) * Math.min(1, dt * (stop ? 9 : 2.5));
+    v.acc = (v.acc || 0) * 0.8 + ((v.cur - was) / Math.max(dt, 1e-3)) * 0.2;
     const step = v.cur * dt; v.s += step; v.wAng += step / v.spec.rW;
     if (v.s > v.path.len) v.s -= v.path.len;
     placeVehicle(v);

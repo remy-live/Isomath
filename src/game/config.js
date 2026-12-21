@@ -12,6 +12,7 @@
      intro   0 : pas d'écran d'accueil (« Comment veux-tu jouer ? »), on joue tout de suite
      calculatrice 0 : pas de calculatrice pour l'élève
      debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
+     fete    'noel' | 'halloween' | 'paques' | 'aucune' : impose la fête (sinon : réglage de l'élève, par défaut selon la date)
      meteo   'beau' | 'pluie' | 'neige' | 'brouillard' | 'orage' | 'vent'
      valeurs 1 : valeurs des cases de Pythagoria affichées (par défaut, l'élève ne voit que le calcul sous ses pieds) */
 export const CFG = readConfig();
@@ -38,6 +39,7 @@ function readConfig() {
     intro: low(get('intro')) !== '0',
     calculatrice: low(get('calculatrice')) !== '0',
     debug: yes(get('debug')),
+    fete: ['noel', 'halloween', 'paques', 'aucune'].includes(low(get('fete'))) ? low(get('fete')) : null,
     meteo: ['beau', 'pluie', 'neige', 'brouillard', 'orage', 'vent'].includes(low(get('meteo'))) ? low(get('meteo')) : null,
     valeurs: get('valeurs') === null || get('valeurs') === undefined ? null : yes(get('valeurs'))
   };

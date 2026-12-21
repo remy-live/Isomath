@@ -5,6 +5,7 @@ import { LOOKS, OUTFITS } from './characters.js';
 import { toWorld } from './coords.js';
 import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnFauna } from './fauna.js';
+import { currentFete } from './fetes.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
 import { enterPov, POV } from './pov.js';
@@ -21,6 +22,7 @@ import { clearDraft } from '../ui/draft.js';
 import { renderProgress, syncToggles, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 import { decorate } from '../world/decor.js';
+import { festive } from '../world/fetes-decor.js';
 
 export function buildHelpers(C) {
   const gl = [], ax = [], { ox, oy } = C.math;
@@ -46,7 +48,9 @@ export function loadCity(id, opts = {}) {
   const def = CITY_DEFS[id], C = def.build();
   W.C = C; W.id = id; W.smoke = [];
   const q = QUESTS[id], p = prog(id);
-  decorate(C, q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(pt => toWorld(pt)));
+  const keep = q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(pt => toWorld(pt));
+  decorate(C, keep);
+  festive(C, currentFete(), keep);
   NAV.build(C);
   q.steps.forEach((st, i) => {
     if (!st.who) return;

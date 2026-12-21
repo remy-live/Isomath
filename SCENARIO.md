@@ -4,11 +4,61 @@ _Fichier généré par `npm run scenario` à partir du code : ne pas le modifier
 
 Coordonnées dans le repère de chaque ville (abscisse ; ordonnée), 1 carreau = 100 m.
 
+## 🏡 Petit-Repère — « L'Étui disparu »
+
+Identifiant : `village` • pièce à retrouver : l'étui
+
+> Bienvenue à Petit-Repère, détective stagiaire ! Première affaire, toute simple : l'étui du Compas d'Or a disparu de l'école. Pour retrouver le voleur, il suffit de bien lire les coordonnées : l'abscisse d'abord, l'ordonnée ensuite.
+
+### Étape 1 — La maîtresse (6e)
+
+- **Énoncé** : La maîtresse t'attend au carrefour de coordonnées (4 ; 4) : abscisse 4, ordonnée 4. Va la voir !
+- **Réponse** : aller en **(4 ; 4)** et inspecter (témoin : La maîtresse).
+- **Indice** : L'abscisse se lit sur l'axe rouge, l'ordonnée sur l'axe bleu. Ici, les deux valent 4.
+- **Ce qu'on apprend** : « L'étui était sur mon bureau ce matin ! J'ai vu une ombre filer vers la Mairie : au point d'abscisse 9 et d'ordonnée 4. »
+
+### Étape 2 — Devant la Mairie (6e)
+
+- **Énoncé** : Le voleur a filé vers le point d'abscisse 9 et d'ordonnée 4. Va inspecter ce point.
+- **Réponse** : aller en **(9 ; 4)** et inspecter.
+- **Indice** : Depuis (4 ; 4), l'ordonnée ne change pas : reste sur la même rue et avance jusqu'à l'abscisse 9.
+- **Ce qu'on apprend** : Des traces de pattes devant la Mairie ! Abscisse 9, ordonnée 4 : c'est bien le point (9 ; 4).
+- **Question** : Dans (9 ; 4), quel nombre est l'abscisse ? → **9** (On écrit toujours l'abscisse en premier : dans (9 ; 4), l'abscisse est 9 et l'ordonnée est 4.)
+
+### Étape 3 — Les traces de pattes (6e)
+
+- **Énoncé** : Les traces partent du point (9 ; 4) : l'abscisse augmente de 5, puis l'ordonnée augmente de 5. Où mènent-elles ?
+- **Réponse** : aller en **(14 ; 9)** et inspecter (témoin : L'épicière).
+- **Indice** : Abscisse : 9 + 5. Ordonnée : 4 + 5.
+- **Ce qu'on apprend** : « Un chat masqué est passé devant mon épicerie ! » 9 + 5 = 14 et 4 + 5 = 9 : les traces mènent en (14 ; 9).
+
+### Étape 4 — Le message de l'affiche (6e)
+
+- **Énoncé** : L'épicière : « Il a griffonné quelque chose sur l'affiche « Chat perdu », dans le square, près du point (6 ; 10). » Va lire l'affiche (bouton d'action), puis rends-toi où elle l'indique.
+- **Réponse** : aller en **(4 ; 14)** et inspecter (témoin : La boulangère).
+- **Indice** : Place-toi devant le panneau d'affichage du square et appuie sur Espace. Le message donne une abscisse, puis une ordonnée.
+- **Ce qu'on apprend** : « Oui, il est venu ici ! Il m'a pris un croissant et il a filé. » Le message disait (4 ; 14) : abscisse 4, ordonnée 14.
+
+### Étape 5 — Le chien du maire (6e)
+
+- **Énoncé** : Le chien du maire a suivi le voleur, puis il s'est perdu. Trois chiens se ressemblent : le sien attend au point d'abscisse 14 et d'ordonnée 4. Attention à ne pas inverser ! Prends-le (Espace) et ramène-le au maire, en (9 ; 4).
+- **Livraison** : le chien du maire. Bon animal en **(14 ; 4)** ; leurres en (4 ; 14), (14 ; 14).
+- **Destinataire** : Le maire, en (9 ; 4).
+- **Indice** : Abscisse 14 sur l'axe rouge, ordonnée 4 sur l'axe bleu : c'est (14 ; 4), pas (4 ; 14).
+- **Ce qu'on apprend** : « Filou ! Merci, détective. Il était bien en (14 ; 4) : l'abscisse d'abord. Mon chien a flairé le voleur : il se cache sur la rue d'ordonnée 14. »
+
+### Étape 6 — Au milieu de la rue (6e)
+
+- **Énoncé** : Le voleur se cache sur la rue d'ordonnée 14, exactement au milieu entre la Boulangerie (4 ; 14) et le carrefour (14 ; 14).
+- **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Zigzag).
+- **Indice** : Les deux points ont la même ordonnée, 14. Pour l'abscisse du milieu : (4 + 14) ÷ 2.
+- **Ce qu'on apprend** : Le Chat Zigzag ! « Miaou… bien joué. Je rends l'étui. Mais le Compas d'Or, lui, est déjà loin : mes amis l'ont emporté à Géomé-Ville ! »
+
 ## ▦ Géomé-Ville — « Le Vol du Compas d'Or »
 
 Identifiant : `grid` • pièce à retrouver : la branche gauche
 
-> Cette nuit, le Compas d'Or a disparu du Musée des Sciences de Géomé-Ville ! Le voleur l'a démonté en six morceaux. Retrouve sa piste : chaque indice est un problème de géométrie.
+> Cette nuit, le Compas d'Or a disparu du Musée des Sciences de Géomé-Ville ! Le voleur l'a démonté en plusieurs morceaux. Retrouve sa piste : chaque indice est un problème de géométrie.
 
 ### Étape 1 — Le témoin du Musée (6e)
 
@@ -59,7 +109,7 @@ Identifiant : `grid` • pièce à retrouver : la branche gauche
 - **Énoncé** : L'épicier : « Il se cache à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), à un carrefour dont l'ordonnée est inférieure à 15. » (distances à vol d'oiseau)
 - **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Chat Pi).
 - **Indice** : Les points à 300 m d'un lieu forment un cercle de rayon 3 carreaux. Les deux cercles se coupent en deux points : un seul a une ordonnée inférieure à 15.
-- **Ce qu'on apprend** : Le Chat Pi ! « Miaou… d'accord, je rends ce morceau. Mais mes cinq complices ont emporté les autres dans les villes voisines ! »
+- **Ce qu'on apprend** : Le Chat Pi ! « Miaou… d'accord, je rends ce morceau. Mais mes complices ont emporté les autres dans les villes voisines ! »
 
 ## ◎ Place de l'Étoile — « La Ronde du Renard »
 
@@ -356,6 +406,7 @@ Chaque affaire est générée au hasard à partir d'un modèle (src/game/express
 | `lecture` | 6e | toutes sauf Pythagoria | Se repérer dans un plan |
 | `trajet` | 6e | toutes sauf Pythagoria | Calculer un déplacement |
 | `affiche` | 6e, 5e | toutes sauf Pythagoria | Se repérer dans un plan |
+| `chasse` | 6e, 5e | toutes sauf Pythagoria | Se repérer dans un plan |
 | `carreaux` | 6e | toutes sauf Pythagoria | Calculer un déplacement |
 | `quelLieu` | 6e | toutes sauf Pythagoria | Se repérer dans un plan |
 | `symAxe` | 6e, 5e | toutes sauf Pythagoria | Symétrique par rapport à une droite |
@@ -383,7 +434,7 @@ Chaque affaire est générée au hasard à partir d'un modèle (src/game/express
 
 ## 🎖️ Compétences
 
-- **Se repérer dans un plan** (6e) : `reperage`, `lecture`, `quelLieu`, `affiche`
+- **Se repérer dans un plan** (6e) : `reperage`, `lecture`, `quelLieu`, `affiche`, `chasse`
 - **Calculer un déplacement** (6e) : `trajet`, `carreaux`
 - **Symétrique par rapport à une droite** (6e) : `symAxe`
 - **Milieu d'un segment** (6e) : `milieuDroit`, `milieu`
