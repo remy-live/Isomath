@@ -18,6 +18,7 @@ import { S, TELE } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
 import { WEATHERS } from '../render/weather.js';
+import { bindTestTable, openTestTable } from './debug-table.js';
 import { applyDesign } from './design.js';
 import { renderProgress, syncPas, updateCard } from './hud.js';
 import { PITCH_MAX, set2D, setPov } from './input.js';
@@ -76,6 +77,7 @@ function build() {
     row('Partout', el('label', {}, el('input', { type: 'checkbox', checked: !!S.noclip, onchange: e => { S.noclip = e.target.checked; } }), ' traverser les murs'),
       el('label', {}, el('input', { type: 'checkbox', checked: !!S.tapTeleport, onchange: e => { S.tapTeleport = e.target.checked; } }), ' clic = téléportation'),
       select([['', 'Aller à un lieu…'], ...W.C.pois.map((p, i) => [i, p.name])], '', v => { const p = W.C.pois[Number(v)]; if (v !== '' && p) { const t = p.ax !== undefined && p.ax !== null ? toWorld([p.ax, p.ay]) : [p.x, p.y]; W.player.x = t[0]; W.player.y = t[1]; W.player.z = W.C.zAt(t[0], t[1]); W.player.path = null; } })),
+    row('Tester', btn('📋 Tableau de test', openTestTable), el('span', { className: 'dbg-msg', textContent: ' tout le jeu en un tableau cliquable (Ctrl+Maj+E)', style: 'color:#cbd5e1' })),
     row('Divers', btn('+50 🪙', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }), el('span', { id: 'dbgMsg', className: 'dbg-msg' }))
   );
   DBG.built = true; DBG.city = W.id; DBG.mode = EXPRESS.mode; DBG.adv = ADV.i;
@@ -112,5 +114,6 @@ export function updateDebug() {
 
 export function bindDebug() {
   window.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); toggleDebug(); } });
+  bindTestTable();
   if (CFG.debug) toggleDebug(true);
 }

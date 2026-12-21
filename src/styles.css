@@ -247,3 +247,19 @@ body:not(.started) #btnCloseHome { display: none; }
   .num-in { grid-column: 4; grid-row: 1 / span 2; height: auto; text-align: center; }
   .num-ok { grid-column: 4; grid-row: 3 / span 2; height: auto; }
 }
+
+/* --- tableau de test (debug) --- */
+.test-box { width: min(1080px, 100%); max-height: 92vh; }
+.test-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+.test-head #testCount { color: var(--muted, #64748b); font-size: 12px; font-weight: 700; } .test-tip { flex: 1; color: #64748b; font-size: 11.5px; }
+.tt-sec h3 { margin: 4px 0 2px; font-size: 14px; } .tt-note { margin: 0 0 6px; color: #64748b; font-size: 11.5px; }
+.tt-opt { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; font-size: 12px; }
+.tt-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+.tt { border-collapse: collapse; width: 100%; font-size: 12px; }
+.tt th { position: sticky; top: 0; background: #f1f5f9; text-align: left; padding: 5px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; color: #475569; white-space: nowrap; }
+.tt td { padding: 3px 6px; border-top: 1px solid var(--border); white-space: nowrap; } .tt tr:hover td { background: #f8fafc; }
+.tt-name { font-weight: 700; } .tt-none { background: repeating-linear-gradient(135deg, #f8fafc 0 6px, #f1f5f9 6px 12px); }
+.tt-cell { font-family: inherit; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: #fff; color: var(--ink); cursor: pointer; }
+.tt-cell:hover { background: #eff6ff; border-color: #60a5fa; }
+.tt-cell.seen { background: #dcfce7; border-color: #86efac; color: #166534; } .tt-cell.seen::after { content: ' ✔'; }
+.tt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; } .tt-chips > b { width: 76px; font-size: 11px; text-transform: uppercase; color: #475569; }

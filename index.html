@@ -113,6 +113,13 @@
   </aside>
 
   <div class="debug-bar" id="debugBar" aria-label="Barre de debug"></div>
+  <div class="modal-backdrop" id="testModal">
+    <div class="modal-box test-box" role="dialog" aria-label="Tableau de test">
+      <div class="test-head"><b>📋 Tableau de test</b><span id="testCount"></span><span class="test-tip">Clic : y aller • Maj+clic : décocher</span>
+        <button class="pbtn" id="btnTestReset">Tout décocher</button><button class="pbtn" id="btnTestClose">Fermer</button></div>
+      <div class="modal-body" id="testBody"></div>
+    </div>
+  </div>
 
   <div class="calc-panel" id="calcPanel" role="dialog" aria-label="Calculatrice">
     <div class="calc-head"><span>🧮 Calculatrice</span><button class="pbtn" id="btnCalcClose" style="padding:2px 8px" aria-label="Fermer la calculatrice">✕</button></div>
