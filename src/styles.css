@@ -218,3 +218,7 @@ body:not(.started) #btnCloseHome { display: none; }
   .case-card { top: 104px; } .dlg { bottom: 86px; } .toast { top: 108px; }
   .case-clue { font-size: 13.5px; } .joy { bottom: 110px; } .minimap { width: 96px; height: 96px; }
 }
+
+/* Service demandé par un passant (game/sidequests.js), sous l'objectif */
+.side-line { display: none; margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: #fef9c3; color: #713f12; font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.side-line.show { display: block; }

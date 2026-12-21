@@ -2,6 +2,7 @@
 import { M4 } from '../core/math3d.js';
 import { adjustHex, angDiff, clamp, TAU, tintOf, WATER_Z } from '../core/util.js';
 import { PERSON_K } from '../game/characters.js';
+import { SIDE } from '../game/sidequests.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/primitives.js';
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
@@ -287,6 +288,7 @@ export function collectInstances(I, cam, vis) {
     for (const d of W.fauna.ducks) if (on(d.x, d.y)) pushDuck(I, d, t);
     for (const c of W.fauna.cats) if (on(c.x, c.y)) pushPet(I, c, t);
   }
+  for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);
   pushPerson(I, W.player, t);
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
 }

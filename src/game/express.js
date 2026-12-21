@@ -62,7 +62,13 @@ function candidates() {
 export function caseContext(rng = Math.random) {
   candidates();
   const { ox, oy } = W.C.math, K = EXPRESS.cand, set = EXPRESS.candSet;
-  return { r: rng, ri: (a, b) => a + Math.floor(rng() * (b - a + 1)), pick: t => t[Math.floor(rng() * t.length)], sgn: () => (rng() < 0.5 ? -1 : 1),
+  /* affiches que l'on peut aller lire (près d'un point praticable) : { title, look, m : position de lecture dans le repère maths } */
+  const posters = (W.C.posters || []).map(p => ({ title: p.title, look: p.look, m: toMath(p.look.x, p.look.y) }))
+    .filter(p => K.some(k => Math.hypot(k[0] - p.m[0], k[1] - p.m[1]) < 1));
+  /* lieux nommés avec une adresse entière (repère maths) */
+  const places = W.C.pois.filter(p => Number.isInteger(p.ax) && Number.isInteger(p.ay)).map(p => ({ name: p.name, m: toMath(p.ax, p.ay) }))
+    .filter((p, i, all) => all.findIndex(q => q.name === p.name) === i);
+  return { posters, places, r: rng, ri: (a, b) => a + Math.floor(rng() * (b - a + 1)), pick: t => t[Math.floor(rng() * t.length)], sgn: () => (rng() < 0.5 ? -1 : 1),
     K, has: (x, y) => set.has(x + ',' + y), inMap: (x, y) => x + ox >= 0.5 && x + ox <= 17.5 && y + oy >= 0.5 && y + oy <= 17.5,
     xmin: -ox, xmax: 18 - ox, ymin: -oy, ymax: 18 - oy, table: W.C.table || null };
 }
@@ -85,6 +91,7 @@ function nearestTarget() {
 function parTime(c) {
   let len = 0, from = [W.player.x, W.player.y];
   const walk = t => { const path = NAV.path(from[0], from[1], t[0], t[1]) || [from, t]; for (let i = 1; i < path.length; i++) len += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); from = t; };
+  if (c.poster) walk([c.poster.x, c.poster.y]);   /* d'abord lire l'affiche */
   if (c.at) walk(toWorld(c.at));
   else if (c.cats) c.goalCells.forEach(g => walk(toWorld(g)));
   else if (c.deliver) { walk(toWorld(c.deliver.spots[0])); walk(toWorld(c.deliver.to.at)); }

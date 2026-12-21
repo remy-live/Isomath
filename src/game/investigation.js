@@ -11,6 +11,7 @@ import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
 import { earnPov, povUnlockPage } from './reward.js';
 import { isDone, prog, saveGame } from './save.js';
+import { doSideAction, SIDE, sideAction, talkGiver } from './sidequests.js';
 import { S } from './state.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { W } from './world.js';
@@ -65,6 +66,15 @@ export function chapterDone(pov) {
   openDlg(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res]);
 }
 
+/* Message caché sur une affiche pour l'objectif en cours (étape d'enquête, affaire express), ou null */
+export function posterNote(look) {
+  if (!look.poster) return null;
+  const st = EXPRESS.mode === 'story' ? curStep() : null, c = EXPRESS.running ? EXPRESS.cur : null;
+  if (st && st.poster && st.poster.id === look.poster.id) return st.poster.msg;
+  if (c && c.poster === look) return c.posterMsg;
+  return null;
+}
+
 export function nearNpc(r = 0.8) {
   const P = W.player; let best = null, bd = r;
   for (const n of W.npcs) { if (n.hidden) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d < bd) { bd = d; best = n; } }
@@ -75,9 +85,13 @@ export function nearNpc(r = 0.8) {
 export function findInteract() {
   const da = deliveryAction(); if (da) return da;   /* livraison : prendre, échanger, donner */
   const ca = catAction(); if (ca) return ca;   /* Pythagoria : poser ou reprendre un chat */
+  const sa = sideAction(); if (sa) return sa;   /* quête d'un passant : prendre ou rendre le chien */
   const P = W.player, st = curStep(), n = nearNpc();
   if (st && !st.deliver) { const t = toWorld(st.at); if (Math.hypot(P.x - t[0], P.y - t[1]) <= (st.r || 0.55) || (n && st.who && n.id === st.who.id)) return { kind: 'solve' }; }
   if (n) return { kind: 'npc', o: n, label: `💬 Parler : ${n.name}` };
+  let bg = null, bgd = 0.8;
+  for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
+  if (bg) return { kind: 'giver', o: bg, label: bg.done || SIDE.active === bg ? `💬 Parler : ${bg.name}` : `🤝 ${bg.name} a besoin d'aide` };
   let bw = null, bd = 0.7;
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
   if (bw) { const asked = prog(W.id).asked.includes(bw.idx); return { kind: 'walker', o: bw, label: bw.quiz && !asked ? '🙋 Répondre à sa question' : '💬 Parler au passant' }; }
@@ -124,9 +138,12 @@ export function doAction(forceInspect) {
     return;
   }
   if (it.kind === 'walker') { talkWalker(it.o); return; }
+  if (it.kind === 'giver') { talkGiver(it.o); return; }
+  if (it.kind === 'sidePick' || it.kind === 'sideGive') { doSideAction(it); return; }
   if (it.kind === 'look') {
     P.yaw = Math.atan2(it.o.y - P.y, it.o.x - P.x); P.anim = 'inspect'; P.animT = 0.9;
-    openDlg([{ who: '👁 ' + it.o.name, text: it.o.text }]);
+    const note = posterNote(it.o);
+    openDlg([{ who: '👁 ' + it.o.name, text: note ? `${it.o.text}\n\n✏️ Griffonné au crayon : « ${note} »` : it.o.text }]);
     return;
   }
   P.anim = 'inspect'; P.animT = 0.8;

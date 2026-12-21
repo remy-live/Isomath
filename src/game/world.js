@@ -3,6 +3,7 @@ import { angDiff, mulberry32, TAU } from '../core/util.js';
 import { PERSON_K, randomLook } from './characters.js';
 import { updateFauna } from './fauna.js';
 import { NAV } from './nav.js';
+import { SIDE, updateSide } from './sidequests.js';
 import { boatSpec, vehicleSpec } from '../render/actors.js';
 import { colDist, colPush } from '../world/kit.js';
 import { pathAt } from '../world/paths.js';
@@ -181,7 +182,7 @@ export function updateSim(dt, input) {
     }
     if (!w.chat) w.anim = w.role === 'phone' ? 'phone' : w.mv < 0.3 && !w.path ? w.idle || '' : '';
     /* on ne se traverse pas : écartement doux entre personnes */
-    for (const o of [P, ...W.walkers, ...W.npcs]) {
+    for (const o of [P, ...W.walkers, ...W.npcs, ...SIDE.givers]) {
       if (o === w || o.hidden) continue;
       const dx = w.x - o.x, dy = w.y - o.y, d = Math.hypot(dx, dy), m = o === P ? 0.17 : 0.15;
       if (d < m && d > 1e-4) { const k = (m - d) * (o === P ? 1 : 0.5), nx = w.x + dx / d * k, ny = w.y + dy / d * k; if (walkable(nx, ny)) { w.x = nx; w.y = ny; } }
@@ -256,7 +257,7 @@ export function updateSim(dt, input) {
   pushOutOfVehicles(P, 0.085, free);
   for (const w of W.walkers) pushOutOfVehicles(w, 0.07, walkable);
   for (const b of W.boats) { b.s += b.v * dt; if (b.s > b.path.len) b.s -= b.path.len; }
-  updateFauna(dt);
+  updateFauna(dt); updateSide(dt);
   /* fumées */
   if (C.chimneys.length && Math.random() < dt * 3.5) { const ch = C.chimneys[Math.floor(Math.random() * C.chimneys.length)]; W.smoke.push({ x: ch.x, y: ch.y, z: ch.z, r: 0.05, a: 0.5 }); }
   for (let i = W.smoke.length - 1; i >= 0; i--) { const s = W.smoke[i]; s.z += dt * 0.34; s.x += dt * 0.14; s.r += dt * 0.09; s.a -= dt * 0.22; if (s.a <= 0.01) W.smoke.splice(i, 1); }

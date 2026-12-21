@@ -1,7 +1,7 @@
 /* Point d'entrée : boucle de jeu et démarrage. */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from './cities/index.js';
 import { $ } from './core/dom.js';
-import { clamp, fmtFr } from './core/util.js';
+import { clamp, fmtCoord, fmtFr } from './core/util.js';
 import { OUTFITS } from './game/characters.js';
 import { CFG, viewLocked } from './game/config.js';
 import { toMath, toWorld } from './game/coords.js';
@@ -15,6 +15,7 @@ import { NAV } from './game/nav.js';
 import { POV, povCamera, povInput, updatePov } from './game/pov.js';
 import { earnPov, povReserve } from './game/reward.js';
 import { prog, SAVE } from './game/save.js';
+import { SIDE, sideAction } from './game/sidequests.js';
 import { recordSkill } from './game/skills.js';
 import { S, TELE } from './game/state.js';
 import { THEMES } from './game/themes.js';
@@ -95,7 +96,7 @@ export function boot() {
   $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en ${NB_TXT} morceaux, cachés dans ${NB_TXT} villes. Incarne le détective : chaque indice est un petit problème de géométrie.`;
   if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

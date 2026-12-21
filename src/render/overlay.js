@@ -5,6 +5,7 @@ import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { NAV } from '../game/nav.js';
 import { prog } from '../game/save.js';
+import { SIDE } from '../game/sidequests.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
@@ -217,6 +218,14 @@ export function drawOverlay(cam, vis, dt) {
       c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 8.5, 0, TAU); c.fill(); c.stroke();
       c.fillStyle = '#fff'; c.font = '900 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', q.x, q.y + 0.5);
     } }
+  /* habitants qui demandent un service (« ! ») */
+  for (const g of SIDE.givers) {
+    const d = Math.hypot(g.x - P.x, g.y - P.y), q = pr(g.x, g.y, g.z + 0.52 + Math.sin(t * 3 + g.seed) * 0.03);
+    if (q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
+    if (!g.done && !g.talking) { c.fillStyle = SIDE.active === g ? '#16a34a' : '#eab308'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y - 4, 9.5, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.font = '900 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SIDE.active === g ? '…' : '!', q.x, q.y - 3.5); }
+    if (d < 2.2) pill(c, g.name, q.x, q.y + 12, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 });
+  }
   /* repère du détective (visible même derrière un bâtiment) */
   { const q = pr(P.x, P.y, P.z + 0.62), b = Math.sin(t * 4) * 2.5; c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x - 7, q.y - 9 + b); c.lineTo(q.x + 7, q.y - 9 + b); c.lineTo(q.x, q.y + 1 + b); c.closePath(); c.stroke(); c.fill(); }
   /* mouettes */

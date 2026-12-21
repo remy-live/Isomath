@@ -6,6 +6,8 @@
      X.K             points praticables et atteignables (repère maths, coordonnées entières)
      X.has(x, y)     le point est-il dans X.K ?            X.inMap(x, y)  le point est-il sur la carte ?
      X.table         { n, stalls } si la ville est une table de Pythagore (sinon null) ; make(X, niveau) reçoit aussi le niveau
+     X.posters       affiches que l'on peut aller lire : { title, look, m : [x, y] où on la lit, repère maths }
+     X.places        lieux nommés de la ville avec leur adresse : { name, m : [x, y], repère maths }
      X.xmin … X.ymax bornes de la carte dans le repère maths
 
    Une affaire :
@@ -14,6 +16,7 @@
        ou targets: [[x, y]…], need: n  → plusieurs bonnes cases, il faut en trouver n
        ou cats: [...], goalCells, judge  → des chats à poser sur des cases (voir Pythagoria)
        ou quiz: { q, opts, ok, why } → on répond depuis la fiche ; marks : repères dessinés dès le début
+       poster, posterMsg           → message griffonné sur une affiche (poster : l'objet à regarder, voir X.posters) : il faut d'abord la lire
        catchAt: [x, y]             → où apparaît le suspect une fois attrapé (par défaut : at)
        check()                     → vérifie, indépendamment du texte, que la réponse respecte l'énoncé (tests)
        diagnose(p)                 → facultatif : explique une erreur typique si l'élève inspecte le point p (repère maths) }
@@ -79,6 +82,61 @@ export const TEMPLATES = [
         check: () => sx + dx === a && sy + dy === b,
         diagnose: p => (at(p, [sx - dx, b]) || at(p, [a, sy - dy]) || at(p, [sx - dx, sy - dy]) ? 'Tu es allé dans le mauvais sens : quand une coordonnée augmente, on va vers les nombres plus grands ; quand elle diminue, vers les plus petits.' : at(p, [sx, sy]) ? 'Tu es au point de départ : il reste à faire les deux déplacements.' : null) };
     });
+  } },
+
+  { id: 'affiche', tier: [1, 2], make(X, tier) {
+    if (!X.posters.length) return null;
+    const A = X.pick(X.posters), near = P(Math.round(A.m[0]), Math.round(A.m[1]));
+    return tries(20, () => {
+      const [a, b] = X.pick(X.K);
+      if (Math.hypot(a - A.m[0], b - A.m[1]) < 3) return null;   /* le rendez-vous n'est pas à côté de l'affiche */
+      const base = { title: "Le message de l'affiche", at: [a, b], poster: A.look,
+        clue: `Le suspect a griffonné un message au crayon sur l'affiche « ${A.title} », près du point ${near}. Va la lire (bouton d'action devant l'affiche), puis rends-toi où elle l'indique.` };
+      if (tier === 1) return { ...base, posterMsg: `Rendez-vous au point ${P(a, b)}.`,
+        hint: `Approche-toi de l'affiche « ${A.title} » (près de ${near}) et appuie sur Espace pour la lire. Le message donne l'abscisse, puis l'ordonnée.`,
+        found: `Le message disait ${P(a, b)} : abscisse ${fn(a)}, ordonnée ${fn(b)}.`,
+        proof: [['pt', [Math.round(A.m[0]), Math.round(A.m[1])], 'affiche'], ['pt', [a, b], P(a, b)]], check: () => true };
+      const dx = X.ri(1, 4) * X.sgn(), dy = X.ri(1, 4) * X.sgn(), E = [a - dx, b - dy], F = [a + dx, b + dy];
+      if (!X.inMap(...E) || !X.inMap(...F)) return null;
+      return { ...base, posterMsg: `Rendez-vous au milieu du segment qui relie ${P(...E)} et ${P(...F)}.`,
+        hint: `Lis d'abord l'affiche « ${A.title} » (près de ${near}). Le milieu a pour abscisse la moyenne des abscisses, et pour ordonnée la moyenne des ordonnées.`,
+        found: `Milieu : ((${fn(E[0])} + ${par(F[0])}) ÷ 2 ; (${fn(E[1])} + ${par(F[1])}) ÷ 2) = ${P(a, b)}.`,
+        proof: [['seg', E, F], ['pt', E, ''], ['pt', F, ''], ['pt', [a, b], 'milieu']],
+        check: () => (E[0] + F[0]) / 2 === a && (E[1] + F[1]) / 2 === b };
+    });
+  } },
+
+  { id: 'carreaux', tier: [1], make(X) {
+    /* deux lieux sur la même droite (même abscisse ou même ordonnée), sinon deux points praticables */
+    const pairs = [];
+    for (const p of X.places) for (const q of X.places) if (p !== q && p.name < q.name && (p.m[0] === q.m[0] || p.m[1] === q.m[1]) && (p.m[0] !== q.m[0] || p.m[1] !== q.m[1])) pairs.push([p.name, p.m, q.name, q.m]);
+    return tries(20, () => {
+      let A, B, nA, nB;
+      if (pairs.length && X.r() < 0.7) [nA, A, nB, B] = X.pick(pairs);
+      else { A = X.pick(X.K); const vert = X.r() < 0.5, d = X.ri(2, 8) * X.sgn(); B = vert ? [A[0], A[1] + d] : [A[0] + d, A[1]]; if (!X.has(...B)) return null; nA = 'le point ' + P(...A); nB = 'le point ' + P(...B); }
+      const same = A[0] === B[0] ? 'abscisse' : 'ordonnée', other = same === 'abscisse' ? 1 : 0, n = Math.abs(B[other] - A[other]), good = `${n * 100} m`;
+      const name = (nm, m) => nm.startsWith('le point') ? nm : `${nm} ${P(...m)}`;
+      const quiz = { q: `Quelle distance le suspect a-t-il parcourue ?`, ...qcm(X, good, [`${n} m`, `${(n + 1) * 100} m`, `${(n - 1) * 100} m`, `${n * 10} m`, `${n * 1000} m`]),
+        why: `Les deux points ont la même ${same} ; l'autre coordonnée passe de ${fn(A[other])} à ${fn(B[other])} : ${car(n)}, soit ${n} × 100 m = ${good}.` };
+      return { title: 'Course en ligne droite', quiz, catchAt: B, marks: [['seg', A, B, 1], ['pt', A, ''], ['pt', B, '']],
+        clue: `Le suspect a couru en ligne droite de ${name(nA, A)} jusqu'à ${name(nB, B)}. Rappel : 1 carreau = 100 m. Quelle distance a-t-il parcourue ? Bouton « Répondre ».`,
+        hint: `Les deux points ont la même ${same}. Compte les carreaux entre ${fn(A[other])} et ${fn(B[other])}, puis multiplie par 100 m.`,
+        found: quiz.why, proof: [['seg', A, B], ['pt', A, ''], ['pt', B, '']],
+        check: () => quiz.opts[quiz.ok] === `${Math.abs(B[other] - A[other]) * 100} m` && A[1 - other] === B[1 - other] };
+    });
+  } },
+
+  { id: 'quelLieu', tier: [1], make(X) {
+    if (X.places.length < 4) return null;
+    const T = X.pick(X.places), good = T.name, others = X.places.filter(p => p.name !== good).map(p => p.name);
+    const sw = X.places.find(p => p.m[0] === T.m[1] && p.m[1] === T.m[0] && p.name !== good);   /* le lieu aux coordonnées inversées : piège classique */
+    const quiz = { q: `Quel lieu se trouve au point ${P(...T.m)} ?`, ...qcm(X, good, [...(sw ? [sw.name] : []), ...others.sort(() => X.r() - 0.5)]),
+      why: `Au point ${P(...T.m)} : abscisse ${fn(T.m[0])} (axe rouge), ordonnée ${fn(T.m[1])} (axe bleu). C'est ${good}.` };
+    return { title: 'La planque', quiz, catchAt: T.m,
+      clue: `Un indic a noté où se cache le suspect : au point ${P(...T.m)}. Quel lieu est-ce ? Regarde le plan, puis bouton « Répondre ».`,
+      hint: `Cherche ${fn(T.m[0])} sur l'axe rouge des abscisses et ${fn(T.m[1])} sur l'axe bleu des ordonnées. Attention à ne pas les inverser !`,
+      found: quiz.why, proof: [['seg', [T.m[0], 0], T.m, 1], ['seg', [0, T.m[1]], T.m, 1], ['pt', T.m, good]],
+      check: () => quiz.opts[quiz.ok] === T.name };
   } },
 
   { id: 'symAxe', tier: [1, 2], make(X) {

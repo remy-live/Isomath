@@ -355,6 +355,9 @@ Chaque affaire est générée au hasard à partir d'un modèle (src/game/express
 | `reperage` | 6e | toutes sauf Pythagoria | Se repérer dans un plan |
 | `lecture` | 6e | toutes sauf Pythagoria | Se repérer dans un plan |
 | `trajet` | 6e | toutes sauf Pythagoria | Calculer un déplacement |
+| `affiche` | 6e, 5e | toutes sauf Pythagoria | Se repérer dans un plan |
+| `carreaux` | 6e | toutes sauf Pythagoria | Calculer un déplacement |
+| `quelLieu` | 6e | toutes sauf Pythagoria | Se repérer dans un plan |
 | `symAxe` | 6e, 5e | toutes sauf Pythagoria | Symétrique par rapport à une droite |
 | `milieuDroit` | 6e | toutes sauf Pythagoria | Milieu d'un segment |
 | `milieu` | 5e, 4e | toutes sauf Pythagoria | Milieu d'un segment |
@@ -380,8 +383,8 @@ Chaque affaire est générée au hasard à partir d'un modèle (src/game/express
 
 ## 🎖️ Compétences
 
-- **Se repérer dans un plan** (6e) : `reperage`, `lecture`
-- **Calculer un déplacement** (6e) : `trajet`
+- **Se repérer dans un plan** (6e) : `reperage`, `lecture`, `quelLieu`, `affiche`
+- **Calculer un déplacement** (6e) : `trajet`, `carreaux`
 - **Symétrique par rapport à une droite** (6e) : `symAxe`
 - **Milieu d'un segment** (6e) : `milieuDroit`, `milieu`
 - **Additionner des nombres relatifs** (5e) : `relatifs`

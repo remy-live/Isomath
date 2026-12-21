@@ -11,6 +11,7 @@ import { loadCity } from '../game/loader.js';
 import { POV } from '../game/pov.js';
 import { fmtReserve, povFree, povReserve } from '../game/reward.js';
 import { isDone, prog, resetSave, SAVE, saveGame } from '../game/save.js';
+import { sideLineText } from '../game/sidequests.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
@@ -200,3 +201,6 @@ export async function saveCsv(filename, data) {
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+/* Ligne « Service » : la quête de passant en cours */
+export function updateSideLine() { const t = sideLineText(), el = $('sideLine'); el.textContent = t || ''; el.classList.toggle('show', !!t); }

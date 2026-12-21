@@ -3,12 +3,13 @@ import { CITY_DEFS, QUESTS } from '../cities/index.js';
 import { GRID } from '../core/util.js';
 import { LOOKS, OUTFITS } from './characters.js';
 import { toWorld } from './coords.js';
-import { EXPRESS, onCityLoaded } from './express.js';
+import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnFauna } from './fauna.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
 import { enterPov, POV } from './pov.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
+import { spawnSideQuests } from './sidequests.js';
 import { S } from './state.js';
 import { THEMES } from './themes.js';
 import { spawnActors, W } from './world.js';
@@ -74,6 +75,7 @@ export function loadCity(id, opts = {}) {
   syncToggles(); renderProgress(); updateCard();
   SAVE.last = id; saveGame();
   onCityLoaded();
+  spawnSideQuests(C, caseContext());
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
     else toast(def.label);
