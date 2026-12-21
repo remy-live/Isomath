@@ -18,7 +18,7 @@ import { W } from '../game/world.js';
 import { cardView } from './hud.js';
 import { compassTip, drawTrousse, protMark, TROUSSE, TROUSSE_KINDS, TROUSSE_REF, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
 
-export const DRAFT = { strokes: [], past: [], future: [], tool: 'pen', color: '#1f2937', width: 3, open: false, cur: null, drag: null, base: null, baseCity: null, lastMini: 0 };
+export const DRAFT = { strokes: [], past: [], future: [], tool: 'pen', color: '#1f2937', width: 3, open: false, cur: null, drag: null, base: null, baseCity: null, lastMini: 0, raf: 0 };
 
 export const DRAFT_COLORS = ['#1f2937', '#d13448', '#1f6feb', '#15803d', '#b45309'];
 const svg = d => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -182,13 +182,13 @@ function targets() {
   if (S.proof && S.proof.prims) for (const p of S.proof.prims) if (p[0] === 'pt') out.push(toWorld(p[1]));
   return out;
 }
-function snap(p, grid = true) {
+function snap(p, grid = true, reach = tol()) {
   if (!TROUSSE.magnet) return p;
-  let best = null, bd = tol();
+  let best = null, bd = reach;
   for (const t of targets()) { const d = Math.hypot(t[0] - p[0], t[1] - p[1]); if (d < bd) { bd = d; best = t; } }
   if (best) return [best[0], best[1]];
   const n = [Math.round(p[0]), Math.round(p[1])];
-  return grid && Math.hypot(n[0] - p[0], n[1] - p[1]) < tol() ? n : p;
+  return grid && Math.hypot(n[0] - p[0], n[1] - p[1]) < reach ? n : p;
 }
 /* un instrument qu'on tourne vise d'abord un point (son zéro passe dessus), sinon il s'arrête sur les crans de 15° */
 function snapAngle(o, a) {
@@ -216,9 +216,9 @@ function guideAt(p) {
   for (const g of trousseGuides()) { const dx = p[0] - g.o[0], dy = p[1] - g.o[1], t = dx * g.d[0] + dy * g.d[1], n = Math.abs(dy * g.d[0] - dx * g.d[1]); if (t >= g.t0 - 0.2 && t <= g.t1 + 0.2 && n < bd) { bd = n; best = g; } }
   return best;
 }
-function onGuide(g, p) {
+function onGuide(g, p, final = false) {
   let t = clamp((p[0] - g.o[0]) * g.d[0] + (p[1] - g.o[1]) * g.d[1], g.t0, g.t1);
-  if (TROUSSE.magnet) {   /* un point posé sur le bord attire le trait ; sinon les demi-carreaux de la graduation */
+  if (final && TROUSSE.magnet) {   /* un point posé sur le bord attire le trait ; sinon les demi-carreaux de la graduation */
     let bt = null, bd = tol();
     for (const q of targets()) { const dx = q[0] - g.o[0], dy = q[1] - g.o[1], tq = dx * g.d[0] + dy * g.d[1]; if (Math.abs(dy * g.d[0] - dx * g.d[1]) < 0.08 && tq >= g.t0 && tq <= g.t1 && Math.abs(tq - t) < bd) { bd = Math.abs(tq - t); bt = tq; } }
     if (bt !== null) t = bt; else { const h = Math.round(t * 2) / 2; if (Math.abs(h - t) < 0.1) t = h; }
@@ -239,20 +239,46 @@ function grab(kind, zone, p) {
 }
 function dragTo(p) {
   const g = DRAFT.drag, o = TROUSSE[g.kind];
-  if (g.zone === 'move') { [o.x, o.y] = snap([p[0] - g.off[0], p[1] - g.off[1]]); if (g.kind === 'square') restSquare(o); return; }
-  if (g.zone === 'resize') {   /* la mine suit le doigt : posée sur un point, elle prend exactement cette longueur */
-    const q = snap(p, false); let r = Math.hypot(q[0] - o.x, q[1] - o.y);
-    if (TROUSSE.magnet && q === p) { const h = Math.round(r * 2) / 2; if (Math.abs(h - r) < 0.12) r = h; }
-    o.r = Math.max(0.3, r); o.a = Math.atan2(q[1] - o.y, q[0] - o.x); return;
-  }
+  /* pendant le geste l'instrument suit le doigt, sans palier : l'aimant n'agit qu'au lâcher (voir settle) */
+  if (g.zone === 'move') { o.x = p[0] - g.off[0]; o.y = p[1] - g.off[1]; if (g.kind === 'square') restSquare(o); return; }
+  if (g.zone === 'resize') { o.r = Math.max(0.3, Math.hypot(p[0] - o.x, p[1] - o.y)); o.a = Math.atan2(p[1] - o.y, p[0] - o.x); return; }
   /* tourner (et tracer, pour le compas) : l'instrument tourne du même angle que le doigt autour de son point de pose */
   const now = Math.atan2(p[1] - o.y, p[0] - o.x), d = angDiff(now, g.ang); g.ang = now;
-  if (g.zone !== 'trace') { g.free += d; o.a = g.kind === 'compass' ? g.free : snapAngle(o, g.free); o.snap = false; return; }
+  if (g.zone !== 'trace') { o.a += d; o.snap = false; return; }
   const a0 = o.a, cur = DRAFT.cur; o.a += d; cur.sweep += d;
   if (Math.abs(cur.sweep) > TAU + 0.05) return;   /* le tour est complet : inutile de repasser sur le cercle */
   const n = Math.max(1, Math.ceil(Math.abs(d) / 0.05));
   for (let i = 1; i <= n; i++) { const t = a0 + d * i / n; cur.pts.push([o.x + o.r * Math.cos(t), o.y + o.r * Math.sin(t)]); }
 }
+
+/* au lâcher, l'aimant finit le geste : le point de pose sur un point ou un nœud tout proche, le zéro vers un point ou un cran de 15°,
+   la mine du compas sur un point ou un demi-carreau */
+function settle(g) {
+  const o = TROUSSE[g.kind]; if (!TROUSSE.magnet) return;
+  if (g.zone === 'move') { if (!o.snap) [o.x, o.y] = snap([o.x, o.y], true, tol() * 0.6); }   /* portée courte : un instrument posé entre deux nœuds y reste */
+  else if (g.zone === 'rotate') { if (g.kind !== 'compass') o.a = snapAngle(o, o.a); }
+  else if (g.zone === 'resize') {
+    const tip = compassTip(), q = snap(tip, false);
+    if (q !== tip) { o.r = Math.hypot(q[0] - o.x, q[1] - o.y); o.a = Math.atan2(q[1] - o.y, q[0] - o.x); }
+    else { const h = Math.round(o.r * 2) / 2; if (h > 0 && Math.abs(h - o.r) < 0.12) o.r = h; }
+  }
+}
+
+/* curseur : une main sur ce qui se déplace, une flèche tournante sur les poignées, sinon l'outil actif (stylo, croix du point, gomme) */
+const cursorOf = (d, x, y, fb) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`)}") ${x} ${y}, ${fb}`;
+const CURSORS = {
+  pen: cursorOf('<path d="M3 21l4.5-1L20 7.5 16.5 4 4 16.5 3 21z" fill="#fff" stroke="#17202a" stroke-width="1.8"/><path d="M14 6.5l3.5 3.5" stroke="#17202a" stroke-width="1.8"/><path d="M3 21l1.6-.4-1.2-1.2z" fill="#17202a" stroke="#17202a"/>', 3, 25, 'crosshair'),
+  erase: cursorOf('<path d="M5 13l6-9 8 6-6 9H8l-3-6z" fill="#fff" stroke="#17202a" stroke-width="1.8"/><path d="M7 21h10" stroke="#17202a" stroke-width="1.8"/>', 9, 21, 'cell'),
+  rotate: cursorOf('<circle cx="12" cy="12" r="10" fill="#e0c3fc" stroke="#000" stroke-width="1.2"/><path d="M17 12a5 5 0 1 1-5-5M10 4.5l2.5 2.5L10 9.5" stroke="#000" stroke-width="1.8"/>', 14, 14, 'alias'),
+  point: 'crosshair' };
+const ZONE_CURSOR = { move: 'grab', rotate: CURSORS.rotate, resize: 'ew-resize', trace: CURSORS.pen, mark: 'crosshair', flip: 'pointer', lock: 'pointer', swap: 'pointer', dbl: 'pointer' };
+function zoneAt(p) { for (const kind of [...TROUSSE_KINDS].reverse()) { const zone = trousseHit(kind, p, kRef()); if (zone) return [kind, zone]; } return null; }
+function setCursor(p) {
+  const cv = $('draftCv'), g = DRAFT.drag, z = g ? [g.kind, g.zone] : zoneAt(p);
+  cv.style.cursor = g && g.zone === 'move' ? 'grabbing' : z ? ZONE_CURSOR[z[1]] : DRAFT.tool ? CURSORS[DRAFT.tool] : 'default';
+}
+/* le plan agrandi se redessine à chaque geste, au rythme de l'écran (la miniature, elle, se contente de dix images par seconde) */
+function redraw() { if (!DRAFT.raf) DRAFT.raf = requestAnimationFrame(() => { DRAFT.raf = 0; if (DRAFT.open) drawPlan($('draftCv')); }); }
 
 function eraseAt(p) {
   const r = tol() * 0.75, close = q => Math.hypot(q[0] - p[0], q[1] - p[1]) < r * 1.3;
@@ -299,8 +325,9 @@ export function bindDraft() {
   DRAFT_COLORS.forEach(col => { const b = document.createElement('button'); b.className = 'draft-col'; b.dataset.col = col; b.style.background = col; b.setAttribute('aria-label', 'Couleur ' + col); cols.appendChild(b); });
   tools.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.tool) DRAFT.tool = b.dataset.tool; else if (b.dataset.kit) trousseToggle(b.dataset.kit, W.C.view); else TROUSSE.magnet = !TROUSSE.magnet;
-    SFX.click(); syncDraftUi();
+    if (b.dataset.tool) DRAFT.tool = DRAFT.tool === b.dataset.tool ? null : b.dataset.tool;   /* un outil se pose en recliquant dessus : il reste la main */
+    else if (b.dataset.kit) trousseToggle(b.dataset.kit, W.C.view); else TROUSSE.magnet = !TROUSSE.magnet;
+    SFX.click(); syncDraftUi(); redraw();
   });
   cols.addEventListener('click', ev => { const b = ev.target.closest('[data-col]'); if (b) { DRAFT.color = b.dataset.col; if (DRAFT.tool === 'erase') DRAFT.tool = 'pen'; syncDraftUi(); } });
   $('draftWidths').addEventListener('click', ev => { const b = ev.target.closest('[data-w]'); if (b) { DRAFT.width = Number(b.dataset.w); syncDraftUi(); } });
@@ -318,22 +345,28 @@ export function bindDraft() {
   const cv = $('draftCv');
   cv.addEventListener('pointerdown', ev => {
     cv.setPointerCapture(ev.pointerId); const p = toPlan(ev);
-    for (const kind of [...TROUSSE_KINDS].reverse()) { const zone = trousseHit(kind, p, kRef()); if (zone) { grab(kind, zone, p); return; } }   /* un instrument sous le doigt passe avant l'outil */
+    redraw();
+    const z = zoneAt(p); if (z) { grab(...z, p); setCursor(p); return; }   /* un instrument sous le doigt passe avant l'outil */
     if (DRAFT.tool === 'erase') { DRAFT.erasing = 'first'; eraseAt(p); return; }
     if (DRAFT.tool === 'point') { setStrokes([...DRAFT.strokes, { col: DRAFT.color, pt: snap(p) }]); SFX.click(); return; }
+    if (DRAFT.tool !== 'pen') return;
     const guide = guideAt(p), q = guide ? onGuide(guide, p) : p;
     DRAFT.cur = { col: DRAFT.color, w: DRAFT.width, pts: [q, q], guide };
   });
   cv.addEventListener('pointermove', ev => {
     const p = toPlan(ev);
-    if (DRAFT.drag) { dragTo(p); return; }
-    if (DRAFT.erasing) { eraseAt(p); return; }
+    if (DRAFT.drag) { dragTo(p); redraw(); return; }
+    setCursor(p);
+    if (DRAFT.erasing) { eraseAt(p); redraw(); return; }
     if (!DRAFT.cur) return;
+    redraw();
     if (DRAFT.cur.guide) DRAFT.cur.pts[1] = onGuide(DRAFT.cur.guide, p); else DRAFT.cur.pts.push(p);
   });
   const end = () => {
-    DRAFT.erasing = false; DRAFT.drag = null;
+    DRAFT.erasing = false; redraw();
+    if (DRAFT.drag) { settle(DRAFT.drag); DRAFT.drag = null; }
     const s = DRAFT.cur; DRAFT.cur = null; if (!s) return;
+    if (s.guide) s.pts = s.pts.map(q => onGuide(s.guide, q, true));
     if (s.pts.length < 2) return;
     if (s.pts.length <= 2 && Math.hypot(s.pts[1][0] - s.pts[0][0], s.pts[1][1] - s.pts[0][1]) <= 0.05) return;
     const add = [{ col: s.col, w: s.w, pts: s.pts }], Q = TROUSSE.square;

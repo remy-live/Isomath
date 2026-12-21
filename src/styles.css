@@ -124,7 +124,7 @@ body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-tex
 .draft-tool.active { border: 2px solid var(--ink); background: #eef2f7; }
 .draft-tool.out { border: 2px solid #8a4b2f; background: #fbf3e4; color: #6b3a22; }
 .draft-tool.magnet { margin-top: auto; } .draft-tool.magnet.active { border: 2px solid #1d4ed8; background: #eff5ff; color: #1e3a8a; }
-#draftCv { width: min(80vh, calc(100vw - 480px)); height: min(80vh, calc(100vw - 480px)); flex: none; border-radius: 10px; border: 1px solid var(--border); touch-action: none; cursor: crosshair; }
+#draftCv { width: min(80vh, calc(100vw - 480px)); height: min(80vh, calc(100vw - 480px)); flex: none; border-radius: 10px; border: 1px solid var(--border); touch-action: none; }
 .draft-side { width: 300px; flex: none; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; max-height: min(80vh, calc(100vw - 480px)); }
 .draft-goal-title { font-size: 15px; line-height: 1.3; } .draft-goal-clue { margin: 0; font-size: 13.5px; line-height: 1.5; }
 .draft-side .case-hint { font-size: 12.5px; } .draft-side .pbtn { align-self: flex-start; }

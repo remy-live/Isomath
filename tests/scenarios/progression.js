@@ -33,6 +33,15 @@
     const R = { ...G.TROUSSE.ruler }; if (!R.on) issues.push('trousse : la règle ne sort pas');
     drag([R.x + 0.5, R.y + 0.15], [R.x + 3.02, R.y + 0.3]);
     { const t = last(); if (!t.pts || t.pts.length !== 2 || Math.abs(t.pts[0][1] - R.y) > 1e-6 || Math.abs(t.pts[1][1] - R.y) > 1e-6 || Math.abs(t.pts[1][0] - (R.x + 3)) > 1e-6) issues.push('trousse : le trait ne suit pas le bord de la règle'); }
+    /* la main sur la règle ; pendant le geste elle suit le doigt sans palier, l'aimant n'agit qu'au lâcher */
+    ev('pointermove', ...at(R.x + 1, R.y - 0.4)); if (cv.style.cursor !== 'grab') issues.push('trousse : pas de curseur main sur la règle (' + cv.style.cursor + ')');
+    ev('pointerdown', ...at(R.x + 1, R.y - 0.4)); ev('pointermove', ...at(R.x + 1.37, R.y - 0.4));
+    if (Math.abs(G.TROUSSE.ruler.x - (R.x + 0.37)) > 1e-6) issues.push('trousse : la règle avance par paliers pendant le geste');
+    if (cv.style.cursor !== 'grabbing') issues.push('trousse : pas de curseur main fermée pendant le déplacement');
+    ev('pointermove', ...at(R.x + 1, R.y - 0.4)); ev('pointerup', ...at(R.x + 1, R.y - 0.4));
+    tool('pen'); if (G.DRAFT.tool !== null) issues.push('brouillon : le stylo ne se désactive pas en recliquant'); 
+    ev('pointermove', 0.9, 0.05); if (cv.style.cursor !== 'default') issues.push('brouillon : curseur d\'outil alors qu\'aucun outil n\'est actif');
+    tool('pen'); ev('pointermove', 0.9, 0.06); if (!cv.style.cursor.includes('svg')) issues.push('brouillon : pas de curseur stylo quand le stylo est actif');
     drag([R.x + 1, R.y - 0.4], [R.x + 2, R.y + 2.6]);   /* prise par le corps : la règle se déplace et son zéro s'aimante */
     if (G.TROUSSE.ruler.x !== R.x + 1 || G.TROUSSE.ruler.y !== R.y + 3) issues.push('trousse : la règle ne se déplace pas');
     kit('ruler'); if (G.TROUSSE.ruler.on) issues.push('trousse : la règle ne se range pas');
