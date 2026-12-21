@@ -21,6 +21,7 @@ import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
+import { bindShop, SHOP } from './shop.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
@@ -63,7 +64,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || SHOP.open || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -138,7 +139,7 @@ export function bindEvents() {
   $('btnLabels').addEventListener('click', () => { S.showLabels = !S.showLabels; syncToggles(); SFX.click(); });
   $('btnGps').addEventListener('click', () => { S.gps = !S.gps; syncToggles(); SFX.click(); });
   $('btnRuler').addEventListener('click', () => { closePopups(); S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
-  bindDraft();
+  bindDraft(); bindShop();
   bindCalc(CFG.calculatrice);
   bindDebug();
   $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });

@@ -4,7 +4,7 @@
    Les objets à ramasser sont solides (emprise dans C.col) et portent leur nombre en étiquette. */
 import { CITY_ORDER } from '../cities/index.js';
 import { M4 } from '../core/math3d.js';
-import { mulberry32 } from '../core/util.js';
+import { euros, mulberry32 } from '../core/util.js';
 import { CHAPTERS, TABLES } from './adventure-chapters.js';
 import { SFX } from './audio.js';
 import { LOOKS, THIEF } from './characters.js';
@@ -21,6 +21,7 @@ import { emote, W } from './world.js';
 import { pushBox, pushPerson, pushPet, pushShadow } from '../render/actors.js';
 import { openDlg } from '../ui/dialog.js';
 import { renderProgress, updateCard } from '../ui/hud.js';
+import { openShop, SHOP_COINS } from '../ui/shop.js';
 import { toast } from '../ui/toast.js';
 import { colCirc, colDist } from '../world/kit.js';
 
@@ -125,6 +126,7 @@ export function onAdvCity() {
   }
   else if (ch.type === 'table') ADV.st = { errors: 0, round: 0, ...ch.make(rnd) };
   else if (ch.type === 'code') ADV.st = { errors: 0, ...ch.make(rnd) };
+  else if (ch.type === 'shop') ADV.st = { errors: 0, k: 0, extra: 0, ...ch.make(rnd) };
   else if (ch.type === 'suspects') ADV.st = makeSuspects(C, rnd);
   else if (ch.type === 'chase') ADV.st = { ...makeChase(C, rnd), t0: W.time };
   /* à deux (duo) : pas de point tiré au hasard, c'est le premier joueur qui cache le trésor */
@@ -192,6 +194,7 @@ export function advAction() {
   if (ch.type === 'soko') { const t = sokoTarget(); return t ? { kind: 'adv', push: t, label: t.free ? `📦 Pousser la caisse${SOKO.def.goal === 'any' ? '' : ' ' + t.k.v}` : '📦 Caisse bloquée de ce côté' } : null; }
   if (ch.type === 'table') { const c = tableCell(); return c ? { kind: 'adv', cell: c, label: '🔍 Vérifier cette case' } : null; }
   if (ch.type === 'code') { const t = toWorld(ch.at); return Math.hypot(P.x - t[0], P.y - t[1]) < 0.7 ? { kind: 'adv', code: true, label: '🔢 Taper le code' } : null; }
+  if (ch.type === 'shop') { const t = toWorld(ch.at); return Math.hypot(P.x - t[0], P.y - t[1]) < 0.9 ? { kind: 'adv', shop: true, label: '🥖 Entrer dans la boulangerie' } : null; }
   if (ch.type === 'suspects') { const s = st.people.find(q => Math.hypot(q.x - P.x, q.y - P.y) < 0.75); return s ? { kind: 'adv', sus: s, label: `💬 Interroger ${s.name}` } : null; }
   if (ch.type === 'chase') {
     const m = toMath(P.x, P.y).map(Math.round), w = toWorld(m);
@@ -211,6 +214,7 @@ export function doAdvAction(a) {
     updateCard(); return;
   }
   if (a.exit) { completeChapter(st.errors); return; }
+  if (a.shop) { openShop(shopView()); return; }
   if (a.hide) {   /* à deux : le trésor est caché, le détective revient au départ pour ne rien trahir, et on passe l'appareil */
     st.pt = a.hide; const C = W.C; Object.assign(W.player, { x: C.spawn.x, y: C.spawn.y, z: C.zAt(C.spawn.x, C.spawn.y), path: null }); SFX.ok();
     openDlg([{ who: '🙈 Trésor caché !', text: "Le détective est revenu à son point de départ. Passe l'appareil au deuxième joueur : à lui de retrouver le trésor en posant des questions." }]);
@@ -287,6 +291,23 @@ export function tickAdv() {
 }
 
 /* ---------- fin d'un chapitre ---------- */
+/* La caisse de la boulangerie : les règles du chapitre « monnaie », données à l'écran ui/shop.js.
+   Une monnaie fausse compte une erreur ; une monnaie juste mais avec plus de pièces que nécessaire est acceptée, et signalée au bilan. */
+const fewestCoins = v => SHOP_COINS.reduce((n, c) => { const k = Math.floor(v / c); v -= k * c; return n + k; }, 0);   /* avec les pièces en euros, prendre toujours la plus grosse possible donne le minimum */
+const shopView = () => ({
+  client: () => { const st = ADV.st; return { ...st.clients[st.k], n: st.k + 1, total: st.clients.length }; },
+  give(tray) {
+    const st = ADV.st, c = st.clients[st.k], due = c.pay - c.price, sum = tray.reduce((a, b) => a + b, 0);
+    if (sum !== due) { st.errors++; SFX.warn(); updateCard(); return { ok: false, msg: `Tu rends ${euros(sum)}. Ajouté au prix, cela fait ${euros(c.price + sum)} : ce n'est pas la somme que le client a donnée.` }; }
+    if (tray.length > fewestCoins(due)) st.extra++;
+    st.k++; SFX.ok(); updateCard();
+    return st.k < st.clients.length ? { ok: true, msg: `✔ ${euros(c.price)} + ${euros(due)} = ${euros(c.pay)}. Au client suivant !` } : { ok: true, done: true };
+  },
+  leave() {
+    const st = ADV.st; if (st.done || st.k < st.clients.length) return;
+    completeChapter(st.errors, st.extra ? `Monnaie juste pour tout le monde. ${st.extra} fois, tu aurais pu la rendre avec moins de pièces.` : 'Monnaie juste pour tout le monde, et toujours avec le moins de pièces possible !');
+  } });
+
 function completeChapter(errors, note) {
   const ch = chapter(), s = advSave(), stars = starsFor(errors), gain = Math.max(0, stars - (s.done[ch.id] || 0)) * 10, last = ADV.i >= CHAPTERS.length - 1;
   if (ADV.st) ADV.st.done = true;
@@ -309,6 +330,7 @@ export function advCard() {
   if (ch.type === 'soko') return { ...base, soko: true, clue: ch.intro, meta: `${SOKO.moves} coup${SOKO.moves > 1 ? 's' : ''}` };
   if (ch.type === 'table') return { ...base, clue: `Trouve une case de la table qui vaut ${st.rounds[st.round].v}, place-toi dessus et vérifie.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'code') return { ...base, clue: ch.intro, meta: 'Le code a trois chiffres' };
+  if (ch.type === 'shop') return { ...base, clue: ch.intro, meta: `Client ${Math.min(st.k + 1, st.clients.length)}/${st.clients.length}${err}` };
   if (ch.type === 'mystery' && !st.pt) return { ...base, clue: 'Premier joueur : pendant que l\'autre ne regarde pas, va te placer sur un point du quadrillage et cache le trésor avec le bouton d\'action.', meta: 'À deux joueurs' };
   if (ch.type === 'mystery') return { ...base, clue: ch.intro, meta: `Abscisse entre ${st.X[0]} et ${st.X[1]} • ordonnée entre ${st.Y[0]} et ${st.Y[1]} • ${st.asked} question${st.asked > 1 ? 's' : ''}${err}` };
   if (ch.type === 'suspects') return { ...base, clue: ch.intro, meta: `${st.people.length} suspects${err}` };
@@ -342,6 +364,7 @@ export function advLabels() {
   /* manche où le détective « porte » un nombre (compléments) : il s'affiche au-dessus de lui, en gros */
   const r = ADV.st.rounds && !ADV.st.done ? curRound() : null, P = W.player;
   if (r && r.carry !== undefined) out.push({ x: P.x, y: P.y, z: (P.z || 0) + 1.05, text: String(r.carry), o: { bg: '#f59e0b', fg: '#17202a', font: '800 17px sans-serif', h: 28, noStroke: true } });
+  if (chapter().type === 'shop' && !ADV.st.done) { const t = toWorld(chapter().at); out.push({ x: t[0], y: t[1], z: 0.5, text: '🥖 Boulangerie', o }); }
   if (chapter().type === 'code' && !ADV.st.done) { const t = toWorld(chapter().at); out.push({ x: t[0], y: t[1], z: 0.5, text: '🔢 Digicode', o }); }
   return out;
 }
@@ -351,6 +374,7 @@ export const advChapters = () => CHAPTERS.map((c, i) => [i, `${i + 1}. ${c.icon}
 export const advAnswer = () => {
   const st = ADV.st, ch = chapter(); if (EXPRESS.mode !== 'aventure' || !st || st.done) return '';
   if (ch.type === 'code') return `code ${st.answer}`;
+  if (ch.type === 'shop') { const c = st.clients[st.k]; return c ? `rendre ${euros(c.pay - c.price)}` : ''; }
   if (ch.type === 'table') return `une case qui vaut ${st.rounds[st.round].v}`;
   if (ch.type === 'mystery') return st.pt ? `le point ${pt(st.pt[0], st.pt[1])}` : 'trésor pas encore caché';
   if (ch.type === 'suspects') return `le menteur : ${st.people.find(p => p.liar).name}`;

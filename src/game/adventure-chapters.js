@@ -13,7 +13,6 @@ export const TABLES = [2, 3, 5, 6, 9, 10];
 const fr = v => String(v).replace('.', ',').replace('-', '−');   /* écriture française : virgule, vrai signe moins */
 const pick = (a, rnd) => a[Math.floor(rnd() * a.length)];
 const shuffle = (a, rnd) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const euros = c => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 const soko = (level, icon, title, intro, hint) => ({ id: level, icon, title, type: 'soko', city: 'entrepot', level, intro, hint });
 
 export const CHAPTERS = [
@@ -71,15 +70,14 @@ export const CHAPTERS = [
   soko('dur3', '🏗️', "L'Entrepôt : trois caisses", 'Trois caisses, trois dalles, et peu de place pour tourner.', 'Remplis d\'abord la dalle du fond, sinon une caisse te barrera le chemin.'),
   soko('prod4', '🧮', 'Les caisses : produit 48, somme 14', 'Pose sur les dalles les deux caisses dont le produit est 48 et dont la somme est 14. Les murs compliquent les trajets.', 'Les paires de produit 48 : 4 et 12, 6 et 8, 3 et 16… Laquelle a pour somme 14 ?'),
 
-  { id: 'monnaie', icon: '🪙', title: 'Rendre la monnaie', type: 'collect', city: 'grid',
-    intro: "À la boulangerie, chaque client paie avec un billet de 10 €. Ramasse la bourse qui contient exactement la monnaie à rendre.",
-    hint: 'La monnaie à rendre, c\'est 10 € moins le prix. Complète d\'abord jusqu\'à l\'euro suivant, puis jusqu\'à 10 €.',
+  { id: 'monnaie', icon: '🥖', title: 'À la caisse de la boulangerie', type: 'shop', city: 'grid', at: [3, 6],
+    intro: "La boulangère a besoin d'aide à la caisse ! Va à la Boulangerie, au carrefour (3 ; 6), et entre. Quatre clients à servir : rends à chacun sa monnaie, avec les pièces et les billets du tiroir.",
+    hint: 'La monnaie à rendre, c\'est ce que le client a donné moins le prix. Complète d\'abord jusqu\'à l\'euro suivant, puis jusqu\'à la somme donnée.',
     make(rnd) {
-      const prices = shuffle([640, 375, 820, 150, 590], rnd).slice(0, 4), vals = new Set(prices.map(p => 1000 - p));
-      for (const p of prices) vals.add(1100 - p);   /* piège : un euro de trop (la retenue oubliée) */
-      return { items: shuffle([...vals], rnd).map(v => ({ label: euros(v), v })),
-        rounds: prices.map(p => ({ text: `Le client achète pour ${euros(p)} et paie avec un billet de 10 €. Ramasse la monnaie à lui rendre.`, ok: it => it.v === 1000 - p,
-          why: it => `${euros(p)} + ${euros(it.v)} = ${euros(p + it.v)} : cela ne fait pas 10 €.` })) };
+      const baskets = [['une baguette et un croissant', 230], ['deux pains au chocolat et un pain complet', 375], ['un pain de campagne et une tarte aux pommes', 640],
+        ['un gâteau d\'anniversaire', 820], ['six chouquettes et une brioche', 590], ['trois croissants', 345]];
+      /* un petit achat se paie parfois avec un billet de 5 €, le dernier client n'a qu'un billet de 20 € */
+      return { clients: shuffle(baskets, rnd).slice(0, 4).map(([txt, price], i) => ({ txt, price, pay: i === 3 ? 2000 : price < 500 && rnd() < 0.5 ? 500 : 1000 })) };
     } },
 
   { id: 'digicode', icon: '🔢', title: 'Le digicode du Manoir', type: 'code', city: 'manoir', at: [2, 2],

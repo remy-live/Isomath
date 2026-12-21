@@ -62,6 +62,23 @@
         if (!cell) { issues.push(`aucune case ne vaut ${v}`); break; }
         const t = G.toWorld(cell); place(t[0], t[1]); if (!act()) { issues.push('case impossible à vérifier'); break; }
       }
+    } else if (ch.type === 'shop') {
+      const t = G.toWorld(ch.at); place(t[0], t[1]);
+      if (!act() || !G.SHOP.open) issues.push('boulangerie : impossible d\'entrer');
+      else {
+        const till = v => document.querySelector(`#shopTill [data-v="${v}"]`).click(), give = () => document.getElementById('btnShopGive').click();
+        till(5); give();   /* 5 centimes ne sont jamais la bonne monnaie : une erreur, et le même client reste */
+        if (st.errors !== 1 || st.k !== 0) issues.push('boulangerie : une monnaie fausse devrait compter une erreur');
+        document.getElementById('btnShopEmpty').click();
+        for (let n = 0; n < 6 && !st.done && G.SHOP.open; n++) {
+          const c = st.clients[st.k]; let due = c.pay - c.price;
+          for (const v of [1000, 500, 200, 100, 50, 20, 10, 5]) while (due >= v) { till(v); due -= v; }
+          if (due) issues.push('boulangerie : monnaie impossible à composer avec le tiroir'); give();
+        }
+        if (G.SHOP.open) issues.push('boulangerie : la boutique ne se ferme pas après le dernier client');
+        if (st.extra) issues.push('boulangerie : le minimum de pièces n\'est pas reconnu');
+        for (let k = 0; k < 4 && G.S.dlg && !st.done; k++) document.querySelector('#dlgFoot .pbtn')?.click();
+      }
     } else if (ch.type === 'code') {
       const t = G.toWorld(ch.at); place(t[0], t[1]);
       if (!act()) issues.push('digicode introuvable');

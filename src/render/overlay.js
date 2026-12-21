@@ -78,8 +78,8 @@ export function drawOverlay(cam, vis, dt) {
   /* fumées */
   for (const s of W.smoke) { const p = pr(s.x, s.y, s.z); c.globalAlpha = clamp(s.a, 0, 1); c.fillStyle = '#e2e8f0'; c.beginPath(); c.arc(p.x, p.y, s.r * cam.scale, 0, TAU); c.fill(); }
   c.globalAlpha = 1;
-  /* graduations des axes */
-  if (S.showAxes) {
+  /* graduations des axes (pas en vue de derrière : vues du sol, elles flottent sur les façades et ne se lisent pas ; la mini-carte les remplace) */
+  if (S.showAxes && !cam.persp) {
     const { ox, oy } = C.math, step = S.zoom >= 1.5 ? 1 : 3;
     c.font = '800 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const [A0, A1] = C.land;

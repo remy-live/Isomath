@@ -1,6 +1,8 @@
 /* Constantes de la carte et petites fonctions (nombres, couleurs, aléatoire). */
 export const GRID = 18, WATER_Z = -0.52, BED_Z = -0.82, BASE_SCALE = 36;
 
+/* une somme en centimes, écrite en euros : 375 → « 3,75 € » */
+export const euros = c => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 export const TAU = Math.PI * 2;
 
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
