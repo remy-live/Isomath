@@ -3,8 +3,9 @@
 import { adjustHex, BED_Z, clamp, GRID, lerp, mulberry32, WATER_Z } from '../core/util.js';
 import { currentFete } from '../game/fetes.js';
 import { posterAt } from '../game/posters.js';
+import { makeEgg, makeGift, makePumpkin, makeSnowman, makeStreetGarland, makeXmasTree } from '../geom/fetes.js';
 import { finalizePart, makeBoxPart, makeDomePart, makePyramid, makeRodPart, makeRotZBox } from '../geom/primitives.js';
-import { addLook, colRect, G, newCity, PAL, placeHouse, placeShop, PROP } from './kit.js';
+import { addLook, colCirc, colDist, colRect, G, newCity, PAL, placeHouse, placeShop, PROP } from './kit.js';
 import { LM, placeLM } from './landmarks.js';
 import { makePath } from './paths.js';
 
@@ -97,6 +98,25 @@ export const INSET = { road: 0.27, edge: 0.3, canal: 0.25 };
 /* Nombre pseudo-aléatoire stable tiré d'une position (n'utilise pas le hasard de la ville : le reste du plan ne bouge pas) */
 const hash = (x, y, k = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
 
+/* Herbe moins plate : taches plus claires et plus sombres, et quelques fleurs */
+function grassDetail(C, x0, y0, x1, y1, col) {
+  const w = x1 - x0, h = y1 - y0, n = Math.round(w * h * 5);
+  for (let k = 0; k < n; k++) {
+    const u = hash(x0 + k, y0, 21), v = hash(x0, y0 + k, 22), s = 0.1 + hash(k, x0 + y0, 23) * 0.22, x = x0 + 0.04 + u * Math.max(0, w - s - 0.08), y = y0 + 0.04 + v * Math.max(0, h - s - 0.08);
+    if (w < s + 0.1 || h < s + 0.1) break;
+    if (k % 4 === 3) G.rect(C, x, y, x + 0.035, y + 0.035, 0.0068, ['#f9a8d4', '#fde047', '#ffffff', '#c4b5fd'][(k >> 2) & 3]);
+    else G.rect(C, x, y, x + s, y + s * (0.5 + v * 0.6), 0.0064, adjustHex(col, k % 2 ? 0.94 : 1.05));
+  }
+}
+
+/* Un objet de fête dans une bande de terrain : petit sapin, bonhomme de neige, cadeau ; citrouilles ; œufs */
+function feteItem(C, id, x, y, u) {
+  const k = Math.floor(u * 100) % 3;
+  if (id === 'noel') { if (k === 0) { C.parts.push(makeXmasTree(x, y, 0.6)); colCirc(C, x, y, 0.17); } else if (k === 1) { C.parts.push(makeSnowman(x, y)); colCirc(C, x, y, 0.15); } else { C.parts.push(makeGift(x, y, 0.17, '#dc2626', '#fde047')); colCirc(C, x, y, 0.11); } }
+  else if (id === 'halloween') { C.parts.push(makePumpkin(x, y, 0.1 + k * 0.03, k !== 1)); colCirc(C, x, y, 0.14); }
+  else { C.parts.push(makeEgg(x, y, 0.09 + k * 0.025, ['#fde047', '#93c5fd', '#86efac'][k], ['#f472b6', '#fef08a', '#c084fc'][k])); colCirc(C, x, y, 0.12); }
+}
+
 /* Un objet de rue dans une bande de terrain (à la place d'un arbre) : vélos, bac à fleurs, panneau d'affiche, boîte aux lettres.
    ang : orientation (l'affiche regarde vers −y local, à l'opposé du bâtiment) ; len : place disponible le long de la bande */
 function stripDecor(C, x, y, ang, len, u) {
@@ -180,7 +200,7 @@ export function fillLot(C, B, I, spec, rnd, pal) {
     grass = true;
     const big = Math.min(Iw, Ih) > 1.2;
     /* pendant une fête, le premier square de la ville laisse sa place centrale à la zone de fête (world/fetes-decor.js) */
-    const party = !C.feteLot && tk[1] !== 'kiosk' && currentFete();
+    const party = B.fete;
     if (party) C.feteLot = [mx, my];
     else if (tk[1] === 'fountain') PROP.fountain(C, mx, my, 0.4);
     else if (tk[1] === 'statue') PROP.statue(C, mx, my);
@@ -224,18 +244,20 @@ export function fillLot(C, B, I, spec, rnd, pal) {
     const nx = Math.max(1, Math.floor(Iw / 0.75)), ny = Math.max(1, Math.floor(Ih / 0.75));
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if (rnd() < 0.7) PROP.tree(C, I.x0 + (i + 0.5) * Iw / nx + (rnd() - 0.5) * 0.15, I.y0 + (j + 0.5) * Ih / ny + (rnd() - 0.5) * 0.15, rnd() < 0.35 ? 'pine' : 'round');
   }
-  if (grass) G.rect(C, I.x0 - 0.02, I.y0 - 0.02, I.x1 + 0.02, I.y1 + 0.02, 0.006, pal.grass);
+  if (grass) { G.rect(C, I.x0 - 0.02, I.y0 - 0.02, I.x1 + 0.02, I.y1 + 0.02, 0.006, pal.grass); grassDetail(C, I.x0, I.y0, I.x1, I.y1, pal.grass); }
   if (F) {   // chutes de terrain → arbres (jamais sur un trottoir)
     const strips = [[I.x0, I.y0, F.x0, I.y1], [F.x1, I.y0, I.x1, I.y1], [F.x0, I.y0, F.x1, F.y0], [F.x0, F.y1, F.x1, I.y1]];
     for (const [x0, y0, x1, y1] of strips) {
       const w = x1 - x0, h = y1 - y0; if (Math.min(w, h) < 0.5) continue;
-      G.rect(C, x0, y0, x1, y1, 0.006, pal.grass);
+      G.rect(C, x0, y0, x1, y1, 0.006, pal.grass); grassDetail(C, x0, y0, x1, y1, pal.grass);
       const n = Math.min(3, Math.max(1, Math.floor(Math.max(w, h) / 0.75)));
       for (let k = 0; k < n; k++) {
         const t = (k + 0.5) / n, x = w > h ? x0 + t * w : (x0 + x1) / 2, y = w > h ? (y0 + y1) / 2 : y0 + t * h;
         const tree = rnd() < 0.85, pine = rnd() < 0.3, alt = hash(x, y, 11);
         const fcx = (F.x0 + F.x1) / 2, fcy = (F.y0 + F.y1) / 2;   /* l'objet tourne le dos au bâtiment */
-        if (alt < 0.4) stripDecor(C, x, y, w > h ? (y < fcy ? 0 : Math.PI) : (x < fcx ? -Math.PI / 2 : Math.PI / 2), Math.max(w, h) / n, alt);
+        const fete = currentFete();
+        if (fete && alt >= 0.4 && alt < 0.75) feteItem(C, fete.id, x, y, alt);
+        else if (alt < 0.4) stripDecor(C, x, y, w > h ? (y < fcy ? 0 : Math.PI) : (x < fcx ? -Math.PI / 2 : Math.PI / 2), Math.max(w, h) / n, alt);
         else if (tree) PROP.tree(C, x, y, pine ? 'pine' : 'round');
       }
     }
@@ -243,7 +265,7 @@ export function fillLot(C, B, I, spec, rnd, pal) {
 }
 
 export function gridCity(cfg) {
-  const C = newCity(cfg.id); C.bridges = [];
+  const C = newCity(cfg.id); C.bridges = []; C.spawn = cfg.spawn;
   const pal = { ...PAL, ...(cfg.pal || {}) }, RXs = cfg.rx, RYs = cfg.ry, canal = cfg.canal || null;
   const pedX = (cfg.ped && cfg.ped.x) || [], pedY = (cfg.ped && cfg.ped.y) || [];
   const rnd = mulberry32(cfg.seed || 7);
@@ -264,6 +286,8 @@ export function gridCity(cfg) {
       G.rect(C, 0, canal.a, GRID, canal.b, BED_Z, pal.bed); G.rect(C, 0, canal.a, GRID, canal.b, WATER_Z, pal.water, { alpha: 0.86 });
       G.quad(C, [0, canal.a, 0], [GRID, canal.a, 0], [GRID, canal.a, BED_Z], [0, canal.a, BED_Z], pal.quay); G.quad(C, [0, canal.b, 0], [GRID, canal.b, 0], [GRID, canal.b, BED_Z], [0, canal.b, BED_Z], pal.quay);
       G.rect(C, 0, canal.a - 0.12, GRID, canal.a, 0.012, '#cfc7b8'); G.rect(C, 0, canal.b, GRID, canal.b + 0.12, 0.012, '#cfc7b8');
+      /* berge : un filet d'écume claire au pied des quais */
+      G.rect(C, 0, canal.a, GRID, canal.a + 0.08, WATER_Z + 0.003, '#dbeafe', { alpha: 0.5 }); G.rect(C, 0, canal.b - 0.08, GRID, canal.b, WATER_Z + 0.003, '#dbeafe', { alpha: 0.5 });
     } else { side(0, 0, 0, GRID, pal.skirtB); side(GRID, 0, GRID, GRID, pal.skirtB); G.rect(C, 0, 0, GRID, GRID, 0, pal.base); }
   }
   /* --- chaussées --- */
@@ -280,16 +304,27 @@ export function gridCity(cfg) {
     if (!pd && !(canal && canal.bridges[r] && canal.bridges[r].style === 'passerelle'))
       G.dash(C, r, 0, r, GRID, 0.008, pal.mark, 0.035, 0.26, 0.26, (x, y) => !nearRoad(y, RYs) && !(canal && Math.abs(y - canal.mid) < BR_HS + 0.1));
   }
+  /* --- bordures de trottoir : un liseré plus sombre le long de chaque chaussée, interrompu aux carrefours --- */
+  const kerb = adjustHex(pal.road, 0.86);
+  for (const r of RYs) if (!pedY.includes(r)) for (const s of [-0.5, 0.5]) G.dash(C, 0, r + s, GRID, r + s, 0.0046, kerb, 0.035, 0.25, 0, x => !RXs.some(q => Math.abs(x - q) < 0.52));
+  for (const r of RXs) if (!pedX.includes(r)) for (const s of [-0.5, 0.5]) G.dash(C, r + s, 0, r + s, GRID, 0.0046, kerb, 0.035, 0.25, 0, (x, y) => !RYs.some(q => Math.abs(y - q) < 0.52) && !(canal && Math.abs(y - canal.mid) < BR_HS + 0.05));
   /* --- îlots --- */
   const bxs = axisBlocks(RXs, null), bys = axisBlocks(RYs, canal ? [canal.a, canal.b] : null);
   C.blocks = [];
+  const specOf = (i, j) => (cfg.lots[bys.length - 1 - j] || [])[i] || 'trees';
+  if (currentFete()) {   /* la zone de fête s'installe dans le square le plus proche du départ du détective (world/fetes-decor.js) */
+    let bd = 1e9;
+    bys.forEach((sy, j) => bxs.forEach((sx, i) => {
+      const tk = specOf(i, j).split('|')[0].trim().split(/\s+/); if (tk[0] !== 'park' || tk[1] === 'kiosk') return;
+      const d = Math.hypot((sx.a + sx.b) / 2 - cfg.spawn.x, (sy.a + sy.b) / 2 - cfg.spawn.y); if (d < bd) { bd = d; C.feteAt = [i, j]; }
+    }));
+  }
   bys.forEach((sy, j) => bxs.forEach((sx, i) => {
-    const B = { x: sx, y: sy, i, j };
+    const B = { x: sx, y: sy, i, j, fete: !!C.feteAt && C.feteAt[0] === i && C.feteAt[1] === j };
     G.rect(C, sx.a, sy.a, sx.b, sy.b, 0.004, pal.pave);
     const I = { x0: sx.a + INSET[sx.ta], x1: sx.b - INSET[sx.tb], y0: sy.a + INSET[sy.ta], y1: sy.b - INSET[sy.tb] };
     G.rect(C, I.x0 - 0.03, I.y0 - 0.03, I.x1 + 0.03, I.y1 + 0.03, 0.005, pal.lot);
-    const row = cfg.lots[bys.length - 1 - j] || [], spec = row[i] || 'trees';
-    fillLot(C, B, I, spec, rnd, pal);
+    fillLot(C, B, I, specOf(i, j), rnd, pal);
     C.blocks.push({ B, I });
   }));
   /* --- passages piétons à chaque carrefour --- */
@@ -324,6 +359,14 @@ export function gridCity(cfg) {
     if (!road) return 0;
     return inZebra(x, y) ? 2 : 1;
   };
+  /* --- fête : guirlandes en travers des rues, entre deux mâts plantés au bord des terrains (jamais sur le trottoir) --- */
+  const fete = currentFete();
+  if (fete) bxs.forEach((sx, i) => carY.forEach((r, j) => {
+    if ((i + j) % 2 || sx.b - sx.a < 1.2) return;
+    const x = (sx.a + sx.b) / 2 + 0.31, a = [x, r - 0.83], b = [x, r + 0.83];
+    if ([a, b].some(p => p[1] < 0.3 || p[1] > GRID - 0.3 || C.blocked(p[0], p[1]) || C.col.some(k => colDist(k, p[0], p[1]) < 0.1))) return;
+    C.parts.push(makeStreetGarland(fete.id, a, b)); colCirc(C, a[0], a[1], 0.03); colCirc(C, b[0], b[1], 0.03);
+  }));
   if (cfg.after) cfg.after(C, pal, rnd);
   return C;
 }

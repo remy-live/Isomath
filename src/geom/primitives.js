@@ -365,7 +365,18 @@ export function makeLocalBuilder(ox, oy, oz, ang = 0) {
     }
     frontWin(cx, yWall, zFl + 0.048, Math.min(len * 0.58, 0.34), 0.36, sCol, true);
   };
-  return { parts, pushPoly, box, cyl, cone, dome, gable, awningStriped, frontWin, frontBalcony, T };
+  /* fenêtre sur un mur latéral (x = xWall, side = ±1 vers l'extérieur) ou sur le mur arrière (y = yWall) */
+  const sideWin = (xWall, side, cy, zBot, ww, wh) => {
+    box(side > 0 ? xWall + 0.004 : xWall - 0.022, cy - ww * 0.5, zBot, 0.018, ww, wh, '#93c5fd', '#bae6fd', { includeBottom: true });
+    box(side > 0 ? xWall + 0.014 : xWall - 0.026, cy - 0.01, zBot, 0.012, 0.02, wh, '#f8fafc');
+    box(side > 0 ? xWall + 0.002 : xWall - 0.038, cy - ww * 0.5 - 0.018, zBot - 0.022, 0.036, ww + 0.036, 0.022, '#e7e5e4', '#f5f5f4', { includeBottom: true });
+  };
+  const backWin = (cx, yWall, zBot, ww, wh) => {
+    box(cx - ww * 0.5, yWall - 0.022, zBot, ww, 0.018, wh, '#93c5fd', '#bae6fd', { includeBottom: true });
+    box(cx - 0.01, yWall - 0.026, zBot, 0.02, 0.012, wh, '#f8fafc');
+    box(cx - ww * 0.5 - 0.018, yWall - 0.038, zBot - 0.022, ww + 0.036, 0.036, 0.022, '#e7e5e4', '#f5f5f4', { includeBottom: true });
+  };
+  return { parts, pushPoly, box, cyl, cone, dome, gable, awningStriped, frontWin, frontBalcony, sideWin, backWin, T };
 }
 
 export function makePyramid(cx, cy, z0, hw, hd, h, col, opts = {}) {

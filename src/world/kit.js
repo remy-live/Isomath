@@ -1,8 +1,10 @@
 /* Boîte à outils pour construire une ville : sols, obstacles, mobilier, objets à regarder. */
 import { adjustHex, GRID, TAU, WATER_Z } from '../core/util.js';
+import { currentFete } from '../game/fetes.js';
 import { makeClassicHouse, makeShopBuilding } from '../geom/buildings.js';
+import { makeEgg, makeFacadeDecor, makePumpkin, makeXmasTree } from '../geom/fetes.js';
 import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart } from '../geom/primitives.js';
-import { makeBeachSetup, makeBenchProp, makeBikeRack, makeBillboard, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMailbox, makeMarketStall, makeMorrisColumn, makeNewsstandProp, makePalmTree, makePhoneBoothProp, makePlanter, makeTrashTrioProp, makeTreeStd, makeWallPoster } from '../geom/props.js';
+import { makeBareTree, makeBeachSetup, makeBenchProp, makeBikeRack, makeBillboard, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMailbox, makeMarketStall, makeMorrisColumn, makeNewsstandProp, makePalmTree, makePhoneBoothProp, makePlanter, makeTrashTrioProp, makeTreeStd, makeWallPoster } from '../geom/props.js';
 
 export const PAL = {
   base: '#e4ece0', road: '#d5dce3', pave: '#efeadf', lot: '#e6e1d4', grass: '#d3e6c6', water: '#60a5fa', bed: '#475569',
@@ -84,6 +86,9 @@ export function colPush(k, x, y, r) {
 /* --- mobilier (pièces + obstacle) --- */
 export const TREE_COLS = ['#7ab370', '#5b9a68', '#68a66e', '#8bbf6a'];
 
+/* arbres en fleurs (Pâques) */
+export const BLOSSOM = ['#f9a8d4', '#fbcfe8', '#fdf2f8', '#f0abfc'];
+
 /* Ce que le détective voit en regardant un objet (texte choisi selon la position) */
 export const LOOK_TXT = {
   fountain: ['Une fontaine ronde : chaque point du bord est à la même distance du centre. C\'est exactement la définition d\'un cercle.', 'Le jet d\'eau retombe en dessinant une courbe : une parabole.', 'Quelqu\'un a jeté 7 pièces de 20 centimes dans le bassin : 1,40 € de vœux !'],
@@ -122,7 +127,16 @@ export function addPoster(C, P, x, y, r = 0.75) {
 }
 
 export const PROP = {
-  tree(C, x, y, kind = 'round', col, z = 0) { C.parts.push(makeTreeStd(x, y, z, kind, col || (kind === 'pine' ? '#3d7351' : TREE_COLS[Math.floor((x * 7 + y * 13) % 4)]))); colCirc(C, x, y, 0.07); },
+  /* arbre de saison : à Halloween, un feuillu sur trois a perdu ses feuilles ; à Pâques, deux sur trois sont en fleurs */
+  tree(C, x, y, kind = 'round', col, z = 0) {
+    const f = currentFete(), u = Math.abs(Math.sin(x * 5.1 + y * 3.3));
+    if (f && f.id === 'halloween' && kind !== 'pine' && u < 0.34) C.parts.push(makeBareTree(x, y, z));
+    else {
+      const bloom = f && f.id === 'paques' && kind !== 'pine' && u < 0.66 ? BLOSSOM[Math.floor(u * 30) % BLOSSOM.length] : null;
+      C.parts.push(makeTreeStd(x, y, z, kind, bloom || col || (kind === 'pine' ? '#3d7351' : TREE_COLS[Math.floor((x * 7 + y * 13) % 4)])));
+    }
+    colCirc(C, x, y, 0.07);
+  },
   palm(C, x, y, z = 0) { C.parts.push(makePalmTree(x, y, z)); colCirc(C, x + 0.05, y, 0.08); },
   lamp(C, x, y, z = 0) { C.parts.push(makeLamp(x, y, z)); colCirc(C, x, y, 0.04); C.lamps.push({ x, y, z: z + 0.71 }); },
   bench(C, x, y, ang = 0) { C.parts.push(makeBenchProp(x, y, 0, ang)); colRect(C, x, y, 0.62, 0.2, ang); addLook(C, 'bench', x, y, 0.5); },
@@ -161,11 +175,23 @@ export const PROP = {
   }
 };
 
+/* Pendant une fête, chaque façade est décorée (guirlande, couronne, lanterne, fanions) : voir geom/fetes.js makeFacadeDecor.
+   yf : distance du centre à la façade ; zStr : hauteur de la guirlande ; doorX : position de la porte le long de la façade (ou null) */
+function dressFacade(C, cx, cy, ang, w, yf, zStr, doorX, z0 = 0) {
+  const f = currentFete(); if (!f) return;
+  C.parts.push(makeFacadeDecor(f.id, cx, cy, z0, ang, w, yf, zStr, doorX));
+  if (doorX === null) {   /* boutique : un objet de fête au coin de la devanture, sur sa dalle (déjà dans l'emprise de la boutique) */
+    const lx = -w * 0.4, ly = yf + 0.13, x = cx + lx * Math.cos(ang) - ly * Math.sin(ang), y = cy + lx * Math.sin(ang) + ly * Math.cos(ang);
+    C.parts.push(f.id === 'noel' ? makeXmasTree(x, y, 0.42) : f.id === 'halloween' ? makePumpkin(x, y, 0.09, true) : makeEgg(x, y, 0.08, '#fde047', '#f472b6'));
+  }
+}
+
 /* Ajoute un bâtiment et ses cheminées (qui fument) */
 export function addBuilding(C, g) { C.parts.push(g); if (g.chimneys) C.chimneys.push(...g.chimneys); }
 
 export function placeShop(C, cx, cy, w, d, ang, theme, o = {}) {
   addBuilding(C, makeShopBuilding(cx, cy, o.z || 0, w, d, ang, theme, { roofKind: o.roof || 'gable', floors: o.floors ?? 2 }));
+  dressFacade(C, cx, cy, ang, w, d / 2, (o.floors ?? 2) === 1 ? 0.76 : 1.26, null, o.z || 0);
   colRect(C, cx - Math.sin(ang) * 0.12, cy + Math.cos(ang) * 0.12, w, d + 0.24, ang);
 }
 
@@ -177,5 +203,6 @@ export const HOUSE_STYLES = [
 export function placeHouse(C, cx, cy, w, d, ang, style = 0) {
   const s = HOUSE_STYLES[style % HOUSE_STYLES.length];
   addBuilding(C, makeClassicHouse(cx, cy, w, d, s[4], s[0], s[1], s[2], s[3], ang));
+  dressFacade(C, cx, cy, ang, w, d / 2, 0.6, w * 0.23);
   colRect(C, cx, cy, w + 0.06, d + 0.06, ang);
 }

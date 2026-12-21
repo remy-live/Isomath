@@ -71,7 +71,7 @@ export const GLR = (() => {
     void main(){ vec4 w = uM * vec4(aPos, 1.0); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind; gl_Position = uVP * w; }`;
   const FS_F = `precision mediump float;
     uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
-    uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia;
+    uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK;
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
@@ -93,7 +93,12 @@ export const GLR = (() => {
         float lum = dot(b, vec3(0.3, 0.59, 0.11));
         if (uAutumn > 0.0) {
           float veg = clamp((b.g - max(b.r, b.b)) * 7.0, 0.0, 1.0);
-          b = mix(b, vec3(lum * 1.8, lum * 1.0, lum * 0.32), veg * uAutumn);
+          /* les feuillages roussissent ; les pelouses (faces à plat) jaunissent seulement un peu */
+          b = mix(b, vec3(lum * 1.8, lum * 1.0, lum * 0.32), veg * uAutumn * (abs(n.z) > 0.95 ? 0.3 : 1.0));
+        }
+        if (uSpring > 0.0) {   /* printemps : l'herbe et les feuillages sont plus vifs */
+          float veg = clamp((b.g - max(b.r, b.b)) * 7.0, 0.0, 1.0);
+          b = mix(b, vec3(b.r * 0.86, b.g * 1.1, b.b * 0.8), veg * uSpring);
         }
         if (uSnow > 0.0) {
           float up = smoothstep(0.55, 0.92, abs(n.z));
@@ -135,6 +140,8 @@ export const GLR = (() => {
       vec3 c = mix(uWA, uWB, clamp(0.5 + 0.32 * w, 0.0, 1.0));
       float g = sin(vW.x * 9.0 + uT * 2.2 + sin(vW.y * 5.0 + uT)) * sin(vW.y * 11.0 - uT * 1.7 + sin(vW.x * 4.0));
       c += uGl * smoothstep(0.86, 0.99, g) * 0.55 * uGlint;
+      /* larges bandes claires qui glissent lentement : le reflet du ciel */
+      c = mix(c, uWB * 1.1, 0.16 * smoothstep(0.25, 0.95, sin(vW.y * 1.4 + uT * 0.22 + sin(vW.x * 0.6 + uT * 0.1) * 1.3)));
       float rip = sin((vW.x + vW.y * 0.35) * 14.0 + w * 3.0 - uT * 2.6);
       c += uGl * 0.06 * smoothstep(0.9, 1.0, rip) * uGlint;
       if (uMode == 2) {
@@ -171,7 +178,7 @@ export const GLR = (() => {
     pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
     pw = prog(VS_W, FS_W, ['aPos', 'aA']);
     ps = prog(VS_S, FS_S, ['aPos']);
-    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring']);
     uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip']);
     uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip']);
     uni(ps, US, ['uVP', 'uCol', 'uClip']);
@@ -250,7 +257,7 @@ export const GLR = (() => {
     gl.useProgram(pf); attribs(4);
     setM(U.uVP, cam.vp); gl.uniform3fv(U.uL, T.light); gl.uniform1i(U.uMode, o.mode);
     gl.uniform3fv(U.uTint, T.tint); gl.uniform1f(U.uSat, T.sat ?? 1); gl.uniform1f(U.uSnow, T.snow || 0);
-    gl.uniform1f(U.uAutumn, T.autumn || 0); gl.uniform1f(U.uNight, T.night || 0); gl.uniform1f(U.uSepia, T.sepia || 0);
+    gl.uniform1f(U.uAutumn, T.autumn || 0); gl.uniform1f(U.uNight, T.night || T.glow || 0); gl.uniform1f(U.uSepia, T.sepia || 0); gl.uniform1f(U.uSpring, T.spring || 0);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     gl.disable(gl.BLEND); gl.depthMask(true);
     setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);

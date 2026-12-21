@@ -2,7 +2,7 @@
 import { CITY_DEFS, QUESTS } from '../cities/index.js';
 import { GRID } from '../core/util.js';
 import { LOOKS, OUTFITS } from './characters.js';
-import { toWorld } from './coords.js';
+import { fmtPt, toWorld } from './coords.js';
 import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
@@ -18,7 +18,7 @@ import { GLR } from '../render/gl.js';
 import { buildShadows } from '../render/shadows.js';
 import { dressPlayer } from '../ui/design.js';
 import { openDlg } from '../ui/dialog.js';
-import { clearDraft } from '../ui/draft.js';
+import { clearDraft, resetPlan } from '../ui/draft.js';
 import { renderProgress, syncToggles, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 import { decorate } from '../world/decor.js';
@@ -43,6 +43,18 @@ export function buildHelpers(C) {
   return { grid: GLR.mesh([{ faces: gl }]), axes: GLR.mesh([{ faces: ax }]) };
 }
 
+/* Ombre de contact : un liseré sombre au sol autour de chaque bâtiment, pour qu'il ait l'air posé et non collé sur le plan */
+function contactShadows(C) {
+  for (const k of C.col) {
+    if (k.r !== undefined ? k.r < 0.3 : Math.min(k.hw, k.hd) < 0.28) continue;
+    if (C.zAt(k.cx ?? k.x, k.cy ?? k.y) < -0.05) continue;
+    const pts = [];
+    if (k.r !== undefined) for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; pts.push([k.x + Math.cos(a) * (k.r + 0.07), k.y + Math.sin(a) * (k.r + 0.07)]); }
+    else for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const lx = sx * (k.hw + 0.07), ly = sy * (k.hd + 0.07); pts.push([k.cx + lx * k.c - ly * k.s, k.cy + lx * k.s + ly * k.c]); }
+    C.ground.push({ verts: pts.map(p => [p[0], p[1], 0.0076]), color: '#1e293b', n: [0, 0, 1], noEdge: true, alpha: 0.14, kind: 1 });
+  }
+}
+
 export function loadCity(id, opts = {}) {
   if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); GLR.free(W.axesMesh); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
   const def = CITY_DEFS[id], C = def.build();
@@ -51,6 +63,7 @@ export function loadCity(id, opts = {}) {
   const keep = q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(pt => toWorld(pt));
   decorate(C, keep);
   festive(C, currentFete(), keep);
+  contactShadows(C);
   NAV.build(C);
   q.steps.forEach((st, i) => {
     if (!st.who) return;
@@ -73,7 +86,7 @@ export function loadCity(id, opts = {}) {
   dressPlayer();
   if (POV.on) enterPov();   /* la vue derrière le détective repart dans le dos du personnage */
   S.tYaw = def.yaw; S.tPitch = def.pitch; S.is2D = false; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = 3.0;
-  clearDraft();
+  clearDraft(); resetPlan();
   S.cx = S.tCx = sx; S.cy = S.tCy = sy; S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
   if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
   syncToggles(); renderProgress(); updateCard();
@@ -82,6 +95,6 @@ export function loadCity(id, opts = {}) {
   spawnSideQuests(C, caseContext());
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
-    else toast(def.label);
+    else toast(C.fete && C.fete.zone ? `${currentFete().label} à ${def.label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);
   }
 }

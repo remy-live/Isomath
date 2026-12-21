@@ -9,7 +9,6 @@ import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { followDelivery, syncDelivery } from './game/delivery.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
-import { currentFete } from './game/fetes.js';
 import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
@@ -27,7 +26,7 @@ import { GLR } from './render/gl.js';
 import { drawOverlay, resizeOverlay } from './render/overlay.js';
 import { evaluate } from './ui/calc.js';
 import { updateDebug } from './ui/debug.js';
-import { applyDesign, buildDesignPanel, dressPlayer } from './ui/design.js';
+import { applyDesign, applyFete, buildDesignPanel, dressPlayer } from './ui/design.js';
 import { closeDlg } from './ui/dialog.js';
 import { clearDraft, closeDraft, DRAFT, openDraft, questionFigure, updateMiniMap } from './ui/draft.js';
 import { cityUnlocked, openHome, playMode, storyCity, syncPas } from './ui/hud.js';
@@ -84,9 +83,11 @@ export function boot() {
   S.outfit = clamp(Number((SAVE.design || {}).outfit) || 0, 0, OUTFITS.length - 1);
   S.lite = !!(SAVE.design || {}).lite || CFG.leger;
   S.fete = (SAVE.design || {}).fete || 'auto';
-  S.weather = CFG.meteo || (SAVE.design || {}).weather || (currentFete() || {}).weather || 'beau';   /* sans choix de l'élève : la météo de la fête */
+  S.weather = CFG.meteo || (SAVE.design || {}).weather || 'beau';
+  S.feteApplied = (SAVE.design || {}).feteApplied || 'aucune';
   S.tableShow = !!CFG.valeurs;   /* valeurs des cases de Pythagoria : seulement si l'enseignant les impose */
   if (CFG.theme) { const k = THEMES.findIndex(t => t.id === CFG.theme); if (k >= 0) S.theme = k; }
+  applyFete();   /* la fête du jour apporte son ambiance et sa météo */
   for (const k of ['ville', 'mode', 'design']) document.body.classList.toggle('lock-' + k, CFG.lock.has(k));
   document.body.classList.toggle('lock-vue', viewLocked()); document.body.classList.toggle('lock-2d', viewLocked() && CFG.vue === '2d');
   GLR.resize(); initMeshes(); buildDesignPanel(); bindEvents();

@@ -36,10 +36,12 @@ export function festive(C, fete, keep = []) {
   const ringPts = (x, y) => { const o = []; for (const [n, rr] of [[1, 0], [6, 0.45], [8, 0.8], [10, 1.15], [12, 1.5]]) for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + rr; o.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } return o; };
   let zone = C.feteLot || null, best = 5;   /* ville quadrillée : le square réservé par world/grid-city.js */
   for (let t = 0; t < 400 && !C.feteLot; t++) {
-    const x = 1.5 + rnd() * (GRID - 3), y = 1.5 + rnd() * (GRID - 3), n = ringPts(x, y).filter(p => ok(p[0], p[1], 0.2)).length;
+    const x = 1.5 + rnd() * (GRID - 3), y = 1.5 + rnd() * (GRID - 3);
+    /* autant de place que possible, mais pas trop loin du départ du détective */
+    const n = ringPts(x, y).filter(p => ok(p[0], p[1], 0.2)).length - 0.5 * Math.hypot(x - C.spawn.x, y - C.spawn.y);
     if (n > best) { best = n; zone = [x, y]; }
   }
-  C.fete = { id: fete.id, item: fete.item, zone };
+  C.fete = { id: fete.id, item: fete.item, zone, name: TEXT[fete.id][0] };
   const put = (part, x, y, r) => { C.parts.push(part); colCirc(C, x, y, r); };
   if (zone) {
     /* chaque objet de la zone prend la première place libre, du centre vers l'extérieur */
@@ -66,9 +68,9 @@ export function festive(C, fete, keep = []) {
   }
   /* --- objets disséminés dans le reste de la ville --- */
   const placed = [];
-  for (let t = 0, n = 0; t < 2500 && n < 12; t++) {
+  for (let t = 0, n = 0; t < 4000 && n < 22; t++) {
     const x = 0.7 + rnd() * (GRID - 1.4), y = 0.7 + rnd() * (GRID - 1.4);
-    if ((zone && Math.hypot(zone[0] - x, zone[1] - y) < 2.2) || placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 1.8) || !ok(x, y, 0.2)) continue;
+    if ((zone && Math.hypot(zone[0] - x, zone[1] - y) < 2.2) || placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 1.2) || !ok(x, y, 0.2)) continue;
     if (fete.id === 'noel') { if (n % 3 === 0) put(makeXmasTree(x, y, 0.55), x, y, 0.16); else if (n % 3 === 1) put(makeSnowman(x, y), x, y, 0.15); else { const c = GIFT_COLS[n % 4]; put(makeGift(x, y, 0.16, c[0], c[1]), x, y, 0.11); } }
     else if (fete.id === 'halloween') put(makePumpkin(x, y, 0.1 + (n % 3) * 0.03, n % 2 === 0), x, y, 0.13);
     else { const c = EGG_COLS[n % 4]; put(makeEgg(x, y, 0.09 + (n % 2) * 0.03, c[0], c[1]), x, y, 0.12); }

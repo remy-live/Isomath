@@ -106,6 +106,13 @@ export function makeShopBuilding(cx, cy, z0, w, d, ang, themeKey, opts = {}) {
     }
   }
 
+  /* côtés et arrière : des fenêtres à l'étage, une petite au rez-de-chaussée */
+  for (const s of [-1, 1]) {
+    if (floors >= 2) b.sideWin(s * w * 0.5, s, d * 0.08, 0.84, 0.2, 0.26);
+    b.sideWin(s * w * 0.5, s, -d * 0.2, 0.24, 0.18, 0.2);
+  }
+  if (floors >= 2) { b.backWin(-w * 0.24, y0, 0.84, 0.2, 0.26); b.backWin(w * 0.24, y0, 0.84, 0.2, 0.26); }
+
   let chZ = wallH + 0.28;
   if (roofKind === 'mansard') {
     const ins = 0.14, z1 = wallH + 0.36;
@@ -152,6 +159,12 @@ export function makeClassicHouse(cx, cy, w, d, wallH, roofKind, roofCol, wallCol
   b.frontBalcony(0, y0 + d, 0.725, Math.min(w * 0.62, 0.88), 0.20, shutterCol);
   b.frontWin(-w * 0.26, y0 + d, 0.26, 0.22, 0.26, shutterCol, true);
   b.box(w * 0.12, y0 + d + 0.008, 0.14, 0.22, 0.02, 0.42, '#78350f', '#92400e');
+  /* encadrement de la porte, poignée, marche ; fenêtres sur les côtés et à l'arrière */
+  b.box(w * 0.12 - 0.02, y0 + d + 0.004, 0.14, 0.26, 0.016, 0.45, '#e7e5e4', '#f5f5f4');
+  b.box(w * 0.12 + 0.17, y0 + d + 0.028, 0.33, 0.022, 0.014, 0.022, '#d4af37', '#d4af37', { includeBottom: true });
+  b.box(w * 0.12 - 0.03, y0 + d + 0.03, 0, 0.28, 0.05, 0.07, '#d6d3d1', '#e7e5e4');
+  for (const s of [-1, 1]) { b.sideWin(s * w * 0.5, s, 0, 0.26, 0.2, 0.26); if (wallH > 1.1) b.sideWin(s * w * 0.5, s, 0, 0.8, 0.2, Math.min(0.24, wallH - 0.88)); }
+  b.backWin(0, y0, 0.26, 0.24, 0.26); if (wallH > 1.1) b.backWin(0, y0, 0.8, 0.24, Math.min(0.24, wallH - 0.88));
   if (roofKind === 'gable') {
     const rt = b.gable(x0, y0, wallH, w, d, 0.44, 0.08, 0.05, roofCol, wallCol);
     const rz = rt(-d * 0.22);

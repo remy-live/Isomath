@@ -1,5 +1,5 @@
 /* Objets des fêtes (Noël, Halloween, Pâques). Chaque fonction renvoie une pièce posée en (x, y). */
-import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeThickGableRoof } from './primitives.js';
+import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makeRodPart, makeThickGableRoof } from './primitives.js';
 
 const BALLS = ['#ef4444', '#facc15', '#3b82f6', '#f8fafc', '#f472b6'];
 
@@ -74,3 +74,43 @@ export const ghostParts = () => [makeDomePart(0, 0, 0.12, 0.11, 0.11, 0.13, 10, 
 export const bunnyParts = () => [makeBoxPart(-0.08, -0.05, 0.02, 0.16, 0.1, 0.09, '#f8fafc', '#ffffff', { includeBottom: true }), makeBoxPart(0.05, -0.04, 0.08, 0.08, 0.08, 0.08, '#ffffff', '#ffffff', { includeBottom: true }),
   makeBoxPart(0.07, -0.035, 0.16, 0.025, 0.02, 0.09, '#f8fafc', '#fbcfe8'), makeBoxPart(0.07, 0.015, 0.16, 0.025, 0.02, 0.09, '#f8fafc', '#fbcfe8'), makeBoxPart(-0.1, -0.02, 0.06, 0.04, 0.04, 0.04, '#ffffff', '#ffffff', { includeBottom: true }),
   makeBoxPart(0.125, -0.012, 0.1, 0.012, 0.024, 0.016, '#f472b6', '#f472b6')];
+
+/* --- décor accroché aux façades (aucune emprise au sol : tout tient à moins de 4 cm du mur) --- */
+const STRING = { noel: ['#ef4444', '#fef08a', '#22c55e', '#fef08a', '#3b82f6', '#fef08a'], halloween: ['#f97316', '#7c3aed', '#f97316', '#1c1917'], paques: ['#f9a8d4', '#fde047', '#93c5fd', '#86efac', '#fdba74'] };
+
+/* fete : 'noel' | 'halloween' | 'paques' ; repère local du bâtiment : la façade est à y = yf, la porte à x = doorX (null : pas de porte à décorer) */
+export function makeFacadeDecor(fete, cx, cy, z0, ang, w, yf, zStr, doorX) {
+  const b = makeLocalBuilder(cx, cy, z0, ang), cols = STRING[fete], y = yf + 0.03, n = Math.max(4, Math.round(w / 0.12));
+  b.box(-w * 0.46, y, zStr + 0.03, w * 0.92, 0.008, 0.008, '#334155', '#334155');
+  for (let i = 0; i < n; i++) {
+    const x = -w * 0.44 + (i + 0.5) * (w * 0.88 / n), c = cols[i % cols.length], sag = 0.02 * Math.sin(i / (n - 1) * Math.PI);
+    if (fete === 'noel') b.box(x - 0.018, y - 0.004, zStr - sag, 0.036, 0.022, 0.036, c, c, { includeBottom: true });          /* ampoules (les jaunes s'allument) */
+    else b.box(x - 0.028, y, zStr - 0.035 - sag, 0.056, 0.01, 0.06 - (i % 2) * 0.015, c, c, { includeBottom: true });            /* fanions */
+  }
+  if (fete === 'halloween') {   /* toile d'araignée dans un coin et lanterne-citrouille */
+    const wx = -w * 0.42, wz = zStr - 0.14;
+    for (const [dx, dz] of [[0.14, 0], [0, -0.14], [0.11, -0.11]]) b.box(Math.min(wx, wx + dx), y, Math.min(wz, wz + dz), Math.abs(dx) || 0.008, 0.006, Math.abs(dz) || 0.008, '#e5e7eb', '#e5e7eb');
+    b.box(wx + 0.03, y, wz - 0.07, 0.07, 0.006, 0.008, '#e5e7eb', '#e5e7eb'); b.box(wx + 0.06, y, wz - 0.1, 0.008, 0.006, 0.07, '#e5e7eb', '#e5e7eb');
+    b.box(w * 0.36, y, zStr - 0.2, 0.08, 0.03, 0.08, '#f97316', '#fb923c', { includeBottom: true }); b.box(w * 0.375, y - 0.004, zStr - 0.17, 0.05, 0.036, 0.022, '#fef08a', '#fef08a', { includeBottom: true });
+  }
+  if (doorX !== null) {   /* sur la porte : couronne de houx, chauve-souris ou couronne de fleurs */
+    const dz = 0.42;
+    if (fete === 'noel') { b.box(doorX - 0.055, y - 0.012, dz - 0.055, 0.11, 0.014, 0.11, '#15803d', '#166534', { includeBottom: true }); b.box(doorX - 0.025, y - 0.008, dz - 0.025, 0.05, 0.014, 0.05, '#78350f', '#78350f'); b.box(doorX - 0.02, y - 0.004, dz - 0.065, 0.04, 0.014, 0.03, '#dc2626', '#ef4444', { includeBottom: true }); }
+    else if (fete === 'halloween') { b.box(doorX - 0.02, y - 0.012, dz - 0.02, 0.04, 0.014, 0.04, '#1c1917', '#1c1917', { includeBottom: true }); b.box(doorX - 0.08, y - 0.012, dz, 0.16, 0.012, 0.025, '#1c1917', '#1c1917', { includeBottom: true }); }
+    else { b.box(doorX - 0.055, y - 0.012, dz - 0.055, 0.11, 0.014, 0.11, '#86efac', '#4ade80', { includeBottom: true }); b.box(doorX - 0.025, y - 0.008, dz - 0.025, 0.05, 0.014, 0.05, '#78350f', '#78350f'); for (const [dx, ddz, c] of [[-0.05, 0.03, '#f9a8d4'], [0.02, 0.035, '#fde047'], [-0.01, -0.06, '#c084fc']]) b.box(doorX + dx, y - 0.004, dz + ddz, 0.03, 0.014, 0.03, c, c, { includeBottom: true }); }
+  }
+  return makeGroupPart(b.parts);
+}
+
+/* Guirlande tendue en travers d'une rue, entre deux mâts (a et b : pieds des mâts) */
+export function makeStreetGarland(fete, a, b2, h = 0.98) {
+  const cols = STRING[fete], parts = [makeCylPart(a[0], a[1], 0, 0.022, h, 6, '#475569', '#334155'), makeCylPart(b2[0], b2[1], 0, 0.022, h, 6, '#475569', '#334155')], n = 11;
+  let prev = [a[0], a[1], h - 0.02];
+  for (let i = 1; i <= n; i++) {
+    const t = i / n, p = [a[0] + (b2[0] - a[0]) * t, a[1] + (b2[1] - a[1]) * t, h - 0.02 - 0.16 * Math.sin(t * Math.PI)];
+    parts.push(makeRodPart(prev, p, 0.006, '#334155'));
+    if (i < n) { const c = cols[i % cols.length]; parts.push(fete === 'noel' ? makeBoxPart(p[0] - 0.025, p[1] - 0.025, p[2] - 0.055, 0.05, 0.05, 0.05, c, c, { includeBottom: true }) : makeBoxPart(p[0] - 0.035, p[1] - 0.006, p[2] - 0.08, 0.07, 0.012, 0.075, c, c, { includeBottom: true })); }
+    prev = p;
+  }
+  return makeGroupPart(parts);
+}

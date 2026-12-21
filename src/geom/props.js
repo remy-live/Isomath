@@ -1,6 +1,6 @@
 /* Mobilier urbain et végétation. */
 import { adjustHex, TAU } from '../core/util.js';
-import { finalizePart, makeBoxPart, makeConePart, makeCylPart, makeGroupPart, makeLocalBuilder, makePyramid } from './primitives.js';
+import { finalizePart, makeBoxPart, makeConePart, makeCylPart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart } from './primitives.js';
 
 export function makeMarketStall(cx, cy, z0, ang, colA = '#d13448', colB = '#fefce8', goods = 'fruits') {
   const b = makeLocalBuilder(cx, cy, z0, ang);
@@ -108,8 +108,26 @@ export function makePalmTree(tx, ty, z0) {
   return makeGroupPart(b.parts);
 }
 
+/* Silhouettes des feuillus : anneaux [hauteur, rayon] en fractions de la hauteur H et du rayon r de la couronne */
+const CROWNS = [
+  { r: 0.24, H: 0.44, trunk: 0.3, rings: [[0, 0.5], [0.28, 0.97], [0.62, 1], [0.9, 0.66], [1, 0.28]] },      /* rond */
+  { r: 0.15, H: 0.78, trunk: 0.24, rings: [[0, 0.55], [0.2, 1], [0.6, 0.95], [0.88, 0.55], [1, 0.18]] },     /* peuplier, haut et étroit */
+  { r: 0.31, H: 0.34, trunk: 0.34, rings: [[0, 0.6], [0.3, 1], [0.7, 0.92], [1, 0.4]] },                     /* large et bas */
+  { r: 0.22, H: 0.56, trunk: 0.22, rings: [[0, 0.7], [0.18, 1], [0.5, 0.8], [0.8, 0.45], [1, 0.14]] }        /* en goutte */
+];
+
+/* Arbre sans feuilles (Halloween) : un tronc et des branches en fourche */
+export function makeBareTree(tx, ty, z0) {
+  const h = Math.abs(Math.sin(tx * 12.9898 + ty * 78.233)), parts = [makeCylPart(tx, ty, z0, 0.045, 0.34, 6, '#57463a', '#3f332b')];
+  for (let i = 0; i < 5; i++) {
+    const a = h * TAU + i * 1.3, l = 0.2 + (i % 3) * 0.06, ex = tx + Math.cos(a) * l, ey = ty + Math.sin(a) * l, ez = z0 + 0.5 + (i % 2) * 0.12;
+    parts.push(makeRodPart([tx, ty, z0 + 0.3], [ex, ey, ez], 0.018, '#57463a'), makeRodPart([ex, ey, ez], [ex + Math.cos(a + 0.7) * 0.1, ey + Math.sin(a + 0.7) * 0.1, ez + 0.1], 0.011, '#6b5a4c'));
+  }
+  return makeGroupPart(parts);
+}
+
 export function makeTreeStd(tx, ty, z0, kind, col) {
-  const h = Math.abs(Math.sin(tx * 12.9898 + ty * 78.233)) , s2 = 0.9 + h * 0.25;
+  const h = Math.abs(Math.sin(tx * 12.9898 + ty * 78.233)) , s2 = 0.82 + h * 0.42;
   if (kind === 'pine') {
     return makeGroupPart([
       makeCylPart(tx, ty, z0, 0.05, 0.2, 7, '#7c5338', '#5c3c27'),
@@ -119,10 +137,10 @@ export function makeTreeStd(tx, ty, z0, kind, col) {
     ]);
   }
   /* feuillu : une seule couronne à facettes (anneaux concentriques, faces planes), sans volumes qui se chevauchent */
-  const a = h * TAU, r = 0.24 * s2, H = 0.44 * s2;
+  const a = h * TAU, K = CROWNS[Math.floor(Math.abs(Math.sin(tx * 39.3 + ty * 11.7)) * 997) % CROWNS.length], r = K.r * s2, H = K.H * s2, zc = z0 + K.trunk - 0.08;
   return makeGroupPart([
-    makeCylPart(tx, ty, z0, 0.045, 0.3, 7, '#7c5338', '#5c3c27'),
-    makeCrownPart(tx, ty, [[z0 + 0.22, r * 0.5], [z0 + 0.22 + H * 0.28, r * 0.97], [z0 + 0.22 + H * 0.62, r], [z0 + 0.22 + H * 0.9, r * 0.66], [z0 + 0.22 + H, r * 0.28]], 8, a, col)
+    makeCylPart(tx, ty, z0, 0.045, K.trunk, 7, '#7c5338', '#5c3c27'),
+    makeCrownPart(tx, ty, K.rings.map(([u, v]) => [zc + H * u, r * v]), 8, a, col)
   ]);
 }
 

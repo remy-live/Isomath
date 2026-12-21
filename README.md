@@ -20,9 +20,10 @@ Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui
 - **Passants** variés (coiffures, lunettes, barbes, écharpes, jupes, personnes âgées avec canne, touristes, joggeurs, enfants) et animés : vrai cycle de marche (bassin, genoux, chevilles, épaules), course, respiration, pauses (téléphone, montre, étirement), conversations à deux. Les véhicules piquent du nez au freinage.
 - **Animaux** : chiens de plusieurs races, pigeons qui s'envolent quand on approche, canes et canetons en file sur l'eau, mouettes au bord de la mer, chats qui font la sieste.
 - **Décor** posé automatiquement dans les espaces libres (`world/decor.js`) : colonnes d'affiches, panneaux, vélos garés, bacs à fleurs, boîtes aux lettres. Les maisons des villes quadrillées sont de tailles variées, un peu tournées, plus ou moins en retrait, avec haies et affiches ; le lot `vieux` pose de petites maisons de travers autour d'une ruelle en biais.
+- **Rendu** : fenêtres sur les quatre faces des bâtiments (allumées le soir, à Noël et à Halloween), encadrements de porte, bordures de trottoir, herbe nuancée et fleurie, ombre de contact au pied des bâtiments, reflets du ciel sur l'eau et écume le long des quais, arbres de quatre silhouettes et de tailles variées.
 - **Affiches** (`game/posters.js`) : 16 affiches à lire (cirque, chat perdu, concert…), chacune avec un petit calcul exact. Une affiche peut porter un message griffonné qui sert d'indice (étape `poster` d'une enquête, affaire express « affiche »).
 - **Services des passants** (`game/sidequests.js`) : dans chaque ville, des habitants marqués « ! » demandent un service facile : retrouver un chien à des coordonnées et le ramener, aller lire une affiche pour répondre à une question, donner les coordonnées d'un lieu. Récompense : des pièces.
-- **Fêtes** (`game/fetes.js`, Menu → Ambiance → Fête) : **Noël, Halloween, Pâques**. « Selon la date » choisit tout seul (Noël du 1er décembre au 6 janvier, Halloween du 15 octobre au 2 novembre, Pâques autour du dimanche de Pâques). Chaque fête installe une zone à thème (grand sapin et cadeaux, coin des citrouilles avec épouvantail et fantômes, jardin de Pâques avec œuf géant et lapin), dissémine des objets en ville, costume un passant sur trois, colore les lampadaires, choisit une météo par défaut et ajoute l'affaire express « chasse » (trois cadeaux, citrouilles ou œufs à retrouver).
+- **Fêtes** (`game/fetes.js`, Menu → Ambiance → Fête) : **Noël, Halloween, Pâques**. « Selon la date » choisit tout seul (Noël du 1er décembre au 6 janvier, Halloween du 15 octobre au 2 novembre, Pâques autour du dimanche de Pâques). Une fête change toute la ville : son **ambiance** (soir de Noël enneigé, nuit d'Halloween orange et violette, matin de Pâques ; fenêtres allumées), sa **météo** (neige, feuilles au vent, pétales), ses **arbres** (sapins enneigés, arbres nus et roux, arbres en fleurs), toutes les **façades décorées** (guirlandes, fanions, couronnes, toiles d'araignée), des guirlandes en travers des rues, des objets dans les terrains et devant les boutiques, un passant sur trois costumé, et une **zone de fête** dans le square ou la place la plus proche du départ (indiquée par un message à l'arrivée et une icône sur la mini-carte). L'ambiance et la météo de la fête sont mises une fois, quand la fête commence ; l'élève peut ensuite en changer. S'y ajoute l'affaire express « chasse » (trois cadeaux, citrouilles ou œufs à retrouver).
 
 Pour apprendre et rester motivé :
 - **Mini-carte et brouillon** : le plan vu de dessus dans un coin (quadrillage, axes, bâtiments, détective, repères de l'énigme). Un clic (ou la touche C) l'agrandit en brouillon : stylo, trait droit, couleurs, épaisseur, gomme. Le dessin reste visible sur la miniature et s'efface à chaque nouvel objectif. Il ne coûte aucune étoile.
@@ -72,11 +73,11 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
 | `ville` | `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
-| `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien` |
+| `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
 | `intro` | `0` : pas d'écran d'accueil « Comment veux-tu jouer ? » |
 | `fete` | `noel`, `halloween`, `paques`, `aucune` : impose la fête (sinon : selon la date, ou le choix de l'élève) |
-| `meteo` | `beau`, `pluie`, `neige`, `brouillard`, `orage`, `vent` |
+| `meteo` | `beau`, `pluie`, `neige`, `brouillard`, `orage`, `vent`, `petales` |
 | `valeurs` | `1` : valeurs des cases de Pythagoria affichées (sinon, seulement le calcul sous le détective) |
 | `calculatrice` | `0` : pas de calculatrice |
 | `debug` | `1` : ouvre la barre de debug |

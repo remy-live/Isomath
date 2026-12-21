@@ -12,6 +12,7 @@ export default {
   label: 'Île Zéro', icon: '✛', meta: 'Origine O au centre • abscisses et ordonnées relatives', yaw: 0.55, pitch: 0.82, showGrid: true, showAxes: true,
   build() {
     const C = gridCity({
+      spawn: { x: 9, y: 8.3, yaw: 1.57 },
       id: 'zero', seed: 23, rx: [3, 6, 9, 12, 15], ry: [3, 6, 9, 12, 15], ped: { x: [9], y: [9] }, island: true,
       pal: { base: '#f3e6b8', prom: '#e9dcc0' },
       lots: [
@@ -45,7 +46,6 @@ export default {
       { x: 9.7, y: 15.2, z: 0.2, icon: '📏', title: 'Axe des ordonnées', desc: 'Sur cette promenade, l’abscisse vaut toujours 0.' }
     ];
     C.seagulls = 4;
-    C.spawn = { x: 9, y: 8.3, yaw: 1.57 };
     return C;
   },
   quest: {

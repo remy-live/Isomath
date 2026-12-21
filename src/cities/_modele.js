@@ -27,6 +27,7 @@ export default {
          'vieux'                                 vieux quartier : petites maisons de travers autour d'une ruelle en biais
        Ajouter ' | Nom @x,y' pour afficher le nom du lieu et son adresse (un carrefour). */
     const C = gridCity({
+      spawn: { x: 3.63, y: 2.37, yaw: 1.2 },   // départ du détective (sur un trottoir)
       id: 'modele', seed: 3,
       rx: [3, 9, 15], ry: [3, 9, 15],
       lots: [
@@ -45,7 +46,6 @@ export default {
     C.boats = [];
     /* Curiosités : icônes à toucher, sans enjeu, pour le plaisir d'explorer */
     C.spots = [{ x: 9.6, y: 14.4, z: 0.2, icon: '🐦', title: 'Pigeon', desc: 'Il tourne autour de la fontaine… en décrivant un cercle.' }];
-    C.spawn = { x: 3.63, y: 2.37, yaw: 1.2 };   // départ du détective (sur un trottoir)
     return C;
   },
 

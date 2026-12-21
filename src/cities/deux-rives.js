@@ -10,6 +10,7 @@ export default {
   label: 'Les Deux-Rives', icon: '⇄', meta: '1 carreau = 100 m • Fleuve : x = 9', yaw: 0.8, pitch: 0.82, showGrid: true, showAxes: true,
   build() {
     const C = gridCity({
+      spawn: { x: 2.37, y: 3.63, yaw: 0.3 },
       id: 'rives', seed: 41, rx: [3, 6, 9, 12, 15], ry: [3, 6, 12, 15], pal: { water: '#5eb3f0', lot: '#e3e4de' },
       canal: { a: 7.6, b: 10.4, mid: 9, bridges: {
         3: { name: 'Pont des Translations', style: 'haubans', hw: 0.72, zPeak: 0.54, zSpring: 0.08, zCrownIn: 0.36 },
@@ -38,7 +39,6 @@ export default {
       { x: 5.2, y: 11.0, z: 0.1, icon: '🧮', title: 'Boulier géant', desc: '3² + 4² = 5² : le triplet préféré des détectives.' },
       { x: 12.6, y: 7.2, z: 0.1, icon: '🚤', title: 'Batelier', desc: 'Sa péniche suit une droite parallèle aux quais.' }
     ];
-    C.spawn = { x: 2.37, y: 3.63, yaw: 0.3 };
     transposeCity(C);
     return C;
   },

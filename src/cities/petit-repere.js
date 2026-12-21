@@ -11,6 +11,7 @@ export default {
   label: 'Petit-Repère', icon: '🏡', meta: '1 carreau = 100 m • Rues : 4, 9 et 14', yaw: 0.7, pitch: 0.82, showGrid: true, showAxes: true,
   build() {
     const C = gridCity({
+      spawn: { x: 4.63, y: 3.37, yaw: 1.2 },
       id: 'village', seed: 23, rx: [4, 9, 14], ry: [4, 9, 14],
       lots: [
         ['house 1 S', 'vieux', 'house 3 S', 'trees'],
@@ -30,7 +31,6 @@ export default {
       { x: 6.5, y: 6.5, z: 0.5, icon: '⛲', title: 'La fontaine du village', desc: 'Elle est au centre du square, entre les rues 4 et 9.' },
       { x: 11.5, y: 16.2, z: 0.1, icon: '🐔', title: 'Poule en vadrouille', desc: 'Elle traverse le vieux quartier… en zigzag, jamais en ligne droite.' }
     ];
-    C.spawn = { x: 4.63, y: 3.37, yaw: 1.2 };
     return C;
   },
   quest: {

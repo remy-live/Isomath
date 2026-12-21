@@ -17,6 +17,9 @@ export const DRAFT_TOOLS = [['pen', '✏️ Stylo'], ['line', '📏 Trait droit'
 
 export function clearDraft() { DRAFT.strokes = []; DRAFT.cur = null; }
 
+/* La ville a été reconstruite : le fond du plan est à redessiner */
+export function resetPlan() { DRAFT.base = null; DRAFT.baseCity = null; }
+
 /* fond du plan, dessiné une fois par ville dans un canevas hors écran (1024 px) : sol, eau, rues, parcs, bâtiments, arbres, axes */
 function baseLayer() {
   if (DRAFT.baseCity === W.id && DRAFT.base) return DRAFT.base;
@@ -58,6 +61,7 @@ function baseLayer() {
 function drawPlan(cv) {
   const N = cv.width, k = N / GRID, c = cv.getContext('2d'), X = x => x * k, Y = y => N - y * k;
   c.drawImage(baseLayer(), 0, 0, N, N);
+  if (W.C.fete && W.C.fete.zone) { c.font = `${N * 0.075}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(W.C.fete.item.icon, X(W.C.fete.zone[0]), Y(W.C.fete.zone[1])); }   /* la zone de fête */
   if (S.proof && S.proof.prims) {   /* points et segments de l'énigme (repère maths) */
     c.strokeStyle = '#f59e0b'; c.fillStyle = '#f59e0b'; c.lineWidth = Math.max(1.5, N / 220);
     for (const p of S.proof.prims) {

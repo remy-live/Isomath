@@ -1,5 +1,7 @@
 /* ★ Fêtes : Noël, Halloween, Pâques. Une fête décore toutes les villes (world/fetes-decor.js) : une zone à thème sur une place,
-   des objets disséminés, des passants costumés, une météo par défaut et une affaire express « chasse ».
+   des objets disséminés, des façades décorées, des arbres de saison, des passants costumés et une affaire express « chasse ».
+   Elle a aussi son ambiance (game/themes.js, même identifiant) et sa météo, appliquées quand la fête commence (ui/design.js applyFete) ;
+   l'élève peut ensuite en changer.
    Réglage : Menu → Ambiance → Fête. « Selon la date » choisit tout seul ; l'enseignant peut imposer `fete=noel` dans l'adresse. */
 import { CFG } from './config.js';
 import { S } from './state.js';
@@ -8,8 +10,8 @@ export const FETES = [
   { id: 'auto', label: '📅 Selon la date' },
   { id: 'aucune', label: 'Aucune' },
   { id: 'noel', label: '🎄 Noël', weather: 'neige', hat: 'santa', item: { many: 'cadeaux', the: 'les cadeaux', icon: '🎁' } },
-  { id: 'halloween', label: '🎃 Halloween', weather: 'brouillard', hat: 'witch', item: { many: 'citrouilles', the: 'les citrouilles', icon: '🎃' } },
-  { id: 'paques', label: '🐣 Pâques', weather: 'beau', hat: 'ears', item: { many: 'œufs', the: 'les œufs', icon: '🥚' } }
+  { id: 'halloween', label: '🎃 Halloween', weather: 'vent', hat: 'witch', item: { many: 'citrouilles', the: 'les citrouilles', icon: '🎃' } },
+  { id: 'paques', label: '🐣 Pâques', weather: 'petales', hat: 'ears', item: { many: 'œufs', the: 'les œufs', icon: '🥚' } }
 ];
 
 /* Dimanche de Pâques (calendrier grégorien, algorithme de Meeus) */

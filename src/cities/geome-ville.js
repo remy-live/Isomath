@@ -9,6 +9,7 @@ export default {
   label: 'Géomé-Ville', icon: '▦', meta: '1 carreau = 100 m • Canal : y = 9', yaw: 0.70, pitch: 0.82, showGrid: true, showAxes: true,
   build() {
     const C = gridCity({
+      spawn: { x: 3.63, y: 2.37, yaw: 1.2 },
       id: 'grid', seed: 11, rx: [3, 6, 9, 12, 15], ry: [3, 6, 12, 15],
       canal: { a: 7.6, b: 10.4, mid: 9, bridges: {
         3: { name: 'Pont de Pierre', style: 'stone', hw: 0.72, zPeak: 0.62, zSpring: -0.02, zCrownIn: 0.42 },
@@ -44,7 +45,6 @@ export default {
       { x: 16.4, y: 2.3, z: 0.1, icon: '🔭', title: 'Astronome tête en l’air', desc: 'Il cherche l’origine O (0 ; 0) au télescope… en plein jour.' },
       { x: 10.9, y: 7.2, z: 0.1, icon: '📦', title: 'Livreur essoufflé', desc: 'Son GPS affiche « Arrivé au milieu »… mais au milieu de quoi ?' }
     ];
-    C.spawn = { x: 3.63, y: 2.37, yaw: 1.2 };
     return C;
   },
   quest: {
