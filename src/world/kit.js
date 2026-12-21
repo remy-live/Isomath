@@ -249,6 +249,9 @@ export function placeShop(C, cx, cy, w, d, ang, theme, o = {}) {
   addBuilding(C, makeShopBuilding(cx, cy, o.z || 0, w, d, ang, theme, { roofKind: o.roof || 'gable', floors: o.floors ?? 2 }));
   dressFacade(C, cx, cy, ang, w, d / 2, (o.floors ?? 2) === 1 ? 0.76 : 1.26, null, o.z || 0);
   colRect(C, cx - Math.sin(ang) * 0.12, cy + Math.cos(ang) * 0.12, w, d + 0.24, ang);
+  /* devant la porte (à droite de la devanture), sur le trottoir : là où l'on se tient pour entrer */
+  const lx = w * 0.28, ly = d / 2 + 0.5;
+  return { door: [cx + lx * Math.cos(ang) - ly * Math.sin(ang), cy + lx * Math.sin(ang) + ly * Math.cos(ang)] };
 }
 
 export const HOUSE_STYLES = [

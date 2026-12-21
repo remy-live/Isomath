@@ -19,6 +19,8 @@ export function renderDlg() {
     b.addEventListener('click', () => { $('dlgFig').innerHTML = questionFigure(pg.text, true); if (pg.onHint) pg.onHint(); SFX.click(); });
     $('dlgFig').appendChild(b);
   }
+  if (pg.table) { $('dlgFig').style.display = ''; for (const t of [].concat(pg.table)) $('dlgFig').appendChild(tableFigure(t)); }   /* fiches horaires, tarifs : un ou plusieurs tableaux à lire */
+  $('dlg').classList.toggle('wide', !!pg.table);
   const opts = $('dlgOpts'), why = $('dlgWhy'), foot = $('dlgFoot'); opts.innerHTML = ''; foot.innerHTML = ''; why.className = 'dlg-why'; why.textContent = '';
   const addNext = () => {
     foot.innerHTML = '';
@@ -53,6 +55,16 @@ export function renderDlg() {
   $('dlg').classList.add('show');
 }
 
+/* Un tableau à lire dans un dialogue : { caption, head: [...], rows: [[...]] } ; la première colonne nomme les lignes */
+function tableFigure(t) {
+  const el = document.createElement('table'); el.className = 'dlg-table';
+  if (t.caption) el.createCaption().textContent = t.caption;
+  const cells = (tr, list, tag) => list.forEach((v, i) => { const c = document.createElement(i ? tag : 'th'); c.textContent = v; if (!i) c.scope = tag === 'th' ? 'col' : 'row'; tr.appendChild(c); });
+  cells(el.createTHead().insertRow(), t.head, 'th');
+  const body = el.createTBody(); for (const r of t.rows) cells(body.insertRow(), r, 'td');
+  return el;
+}
+
 /* Réponse au pavé numérique : on tape (clavier ou touches), on valide. Une erreur dit seulement « trop petit » ou « trop grand »,
    puis donne un coup de pouce : la réponse n'est jamais affichée. num : { answer, hint, onGood(nbErreurs) → XP gagnés } */
 function numPad(num, d, opts, why, foot, addNext) {
@@ -65,7 +77,7 @@ function numPad(num, d, opts, why, foot, addNext) {
     if (inp.value.trim() === '' || !Number.isFinite(v)) { why.className = 'dlg-why show warn'; why.textContent = 'Écris un nombre, puis valide.'; return; }
     if (Math.abs(v - num.answer) < 1e-9) {
       d.solved = true; inp.disabled = true; pad.querySelectorAll('button').forEach(b => { b.disabled = true; }); pad.classList.add('done'); SFX.ok();
-      why.className = 'dlg-why show'; why.textContent = `✔ Exact ! +${num.onGood(tries)} XP`; addNext(); return;
+      const xp = num.onGood(tries); why.className = 'dlg-why show'; why.textContent = xp ? `✔ Exact ! +${xp} XP` : '✔ Exact !'; addNext(); return;
     }
     tries++; SFX.warn(); why.className = 'dlg-why show warn';
     why.textContent = (v < num.answer ? 'Trop petit.' : 'Trop grand.') + (tries >= 2 && num.hint ? ' Un coup de pouce : ' + num.hint : ' Essaie encore.');

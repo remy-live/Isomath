@@ -289,3 +289,9 @@ body:not(.started) #btnCloseHome { display: none; }
 .tt-cell.seen { background: #dcfce7; border-color: #86efac; color: #166534; } .tt-cell.seen::after { content: ' ✔'; }
 .tt-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 6px; } .tt-chips > b { width: 76px; font-size: 11px; text-transform: uppercase; color: #475569; }
 
+/* tableaux à lire dans un dialogue (fiches horaires) */
+.dlg.wide { width: min(720px, calc(100vw - 20px)); } .dlg.wide .dlg-body { max-height: 62vh; }
+.dlg-table { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 2px auto; }
+.dlg-table caption { caption-side: top; font-weight: 800; font-size: 12px; padding: 2px 0 5px; text-align: left; }
+.dlg-table th, .dlg-table td { border: 1px solid var(--border-strong); padding: 5px 9px; text-align: center; }
+.dlg-table thead th { background: #0f172a; color: #fff; } .dlg-table tbody th { background: #f1f5f9; text-align: left; } .dlg-table tbody tr:nth-child(even) td { background: #f8fafc; }

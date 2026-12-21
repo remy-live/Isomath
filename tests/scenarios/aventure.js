@@ -4,7 +4,16 @@
   const G = window.IsoMacro, out = [];
   localStorage.clear();
   const place = (x, y) => { const P = G.W.player; P.x = x; P.y = y; P.path = null; };
-  const act = () => { const a = G.findInteract(); if (a && a.kind === 'adv') G.doAction(); return a; };
+  const act = () => { const a = G.findInteract(); if (a && a.kind === 'adv') G.doAction(); return a && a.kind === 'adv' ? a : null; };
+  /* répond juste à toutes les pages du dialogue ouvert : bonne option d'un quiz, bonne valeur au pavé, bouton marqué « good » */
+  const solveDlg = () => {
+    for (let n = 0; n < 16 && G.S.dlg; n++) {
+      const d = G.S.dlg, pg = d.pages[d.i];
+      if (pg.quiz && !d.solved) document.querySelectorAll('#dlgOpts .dlg-opt')[pg.quiz.ok].click();
+      else if (pg.num && !d.solved) { document.querySelector('.num-in').value = String(pg.num.answer).replace('.', ','); document.querySelector('.num-ok').click(); }
+      else { const bs = [...document.querySelectorAll('#dlgFoot .pbtn')], k = (pg.buttons || []).findIndex(b => b.good); (k >= 0 ? bs[k] : bs[bs.length - 1]).click(); }
+    }
+  };
   for (let i = 0; i < G.CHAPTERS.length; i++) {
     const ch = G.CHAPTERS[i], issues = [];
     if (ch.type === 'tuto') { out.push({ city: ch.id, issues }); continue; }   /* le tutoriel a son propre scénario */
@@ -63,29 +72,67 @@
         const t = G.toWorld(cell); place(t[0], t[1]); if (!act()) { issues.push('case impossible à vérifier'); break; }
       }
     } else if (ch.type === 'shop') {
-      const t = G.toWorld(ch.at); place(t[0], t[1]);
-      if (!act() || G.W.id !== 'boulangerie' || !G.ADV.st.inside) issues.push('boulangerie : impossible d\'entrer');
+      const door = st.door, path = door && G.NAV.path(C.spawn.x, C.spawn.y, door[0], door[1]), end = path && path[path.length - 1];
+      if (!end || Math.hypot(end[0] - door[0], end[1] - door[1]) > 0.5) issues.push(`porte de « ${ch.poi} » inaccessible`);
+      if (door) place(door[0], door[1]);
+      if (!door || !act() || G.W.id !== 'boutique' || !G.ADV.st.inside) issues.push('boutique : impossible d\'entrer par la porte');
       else {
         G.closeDlgForTest();
-        const s2 = G.ADV.st, B = G.BAKERY, at = x => place(x, B.standY), take = v => { at(B.slotX(G.SHOP_COINS.indexOf(v))); return act(); };
-        if (s2.people.length !== s2.clients.length) issues.push('boulangerie : la file des clients est incomplète');
-        if (G.NAV.free && !G.NAV.free(B.slotX(0), B.standY)) issues.push('boulangerie : on ne peut pas se tenir derrière le comptoir');
-        at(B.giveX); { const a0 = act(); if (a0 && a0.kind === 'adv') issues.push('boulangerie : on peut rendre un plateau vide'); }
-        take(5); at(B.giveX); act();   /* 5 centimes ne sont jamais la bonne monnaie : une erreur, le même client reste */
-        if (s2.errors !== 1 || s2.k !== 0) issues.push('boulangerie : une monnaie fausse devrait compter une erreur');
-        at(B.binX); act(); if (s2.tray.length) issues.push('boulangerie : la corbeille ne vide pas le plateau');
-        /* le clic : toucher une pièce renvoie l'endroit où se placer pour la prendre */
-        { const cam = G.curCam ? G.curCam() : null; if (cam) { const q = cam.proj(B.slotX(2), B.rowY, B.top + 0.05), tp = G.advTap(q.x, q.y, cam); if (!tp || Math.abs(tp.x - B.slotX(2)) > 1e-6) issues.push('boulangerie : le clic sur une pièce ne mène pas à elle'); } }
-        for (let n = 0; n < 6 && !s2.done; n++) {
-          const c = s2.clients[s2.k]; let due = c.pay - c.price;
-          for (const v of G.SHOP_COINS) while (due >= v) { if (!take(v)) { issues.push('boulangerie : pièce impossible à prendre'); break; } due -= v; }
-          if (due) issues.push('boulangerie : monnaie impossible à composer avec le tiroir');
-          at(B.giveX); act();
+        const B = G.SHOP_ROOM, at = x => place(x, B.standY);
+        if (G.ADV.st.people.length !== G.ADV.st.clients.length) issues.push('boutique : la file des clients est incomplète');
+        if (!G.NAV.path(B.door[0], B.door[1] + 0.4, B.slotX(0), B.standY)) issues.push('boutique : on ne peut pas passer derrière le comptoir');
+        /* sortir puis rentrer : le chapitre continue où il en était */
+        place(B.door[0], B.door[1]); act(); if (G.W.id !== ch.city || G.ADV.st.inside) issues.push('boutique : la porte ne fait pas sortir');
+        if (G.S.dlg) issues.push('boutique : la consigne est redonnée en sortant');
+        act(); G.closeDlgForTest(); if (G.W.id !== 'boutique') issues.push('boutique : impossible de rentrer');
+        const s2 = G.ADV.st;
+        if (ch.shop === 'bakery') {
+          const take = v => { at(B.slotX(G.SHOP_COINS.indexOf(v))); return act(); };
+          at(B.giveX); { const a0 = act(); if (a0) issues.push('boulangerie : on peut rendre un plateau vide'); }
+          take(5); at(B.giveX); act();   /* 5 centimes ne sont jamais la bonne monnaie : une erreur, le même client reste */
+          if (s2.errors !== 1 || s2.k !== 0) issues.push('boulangerie : une monnaie fausse devrait compter une erreur');
+          at(B.binX); act(); if (s2.tray.length) issues.push('boulangerie : la corbeille ne vide pas le plateau');
+          { const cam = G.curCam(), q = cam.proj(B.slotX(2), B.rowY, B.top + 0.05), tp = G.advTap(q.x, q.y, cam); if (!tp || Math.abs(tp.x - B.slotX(2)) > 1e-6) issues.push('boulangerie : le clic sur une pièce ne mène pas à elle'); }
+          for (let n = 0; n < 6 && !s2.done; n++) {
+            const c = s2.clients[s2.k]; let due = c.pay - c.price;
+            for (const v of G.SHOP_COINS) while (due >= v) { if (!take(v)) { issues.push('boulangerie : pièce impossible à prendre'); break; } due -= v; }
+            if (due) issues.push('boulangerie : monnaie impossible à composer avec le tiroir');
+            at(B.giveX); act();
+          }
+          if (s2.extra) issues.push('boulangerie : le minimum de pièces n\'est pas reconnu');
+        } else {
+          for (let n = 0; n < 6 && !s2.done; n++) {
+            const c = s2.clients[s2.k]; if (Math.abs(Math.round(c.answer * 100) - c.answer * 100) > 1e-6) issues.push(`boutique : prix ${c.answer} avec plus de deux décimales`);
+            at(B.tillX); if (!act()) { issues.push('boutique : caisse inutilisable'); break; }
+            solveDlg();
+          }
         }
-        if (!s2.done) issues.push('boulangerie : le chapitre ne se termine pas après le dernier client');
-        if (s2.extra) issues.push('boulangerie : le minimum de pièces n\'est pas reconnu');
+        if (!s2.done) issues.push('boutique : le chapitre ne se termine pas après le dernier client');
         for (let k = 0; k < 4 && G.S.dlg; k++) document.querySelector('#dlgFoot .pbtn')?.click();
       }
+    } else if (ch.type === 'tasks') {
+      if (st.clock !== undefined && !Number.isInteger(st.clock)) issues.push('heure de départ non entière');
+      for (let n = 0; n < 6 && !st.done; n++) {
+        const t = st.steps[st.i], pages = t.pages(st);
+        for (const pg of pages) {
+          if (pg.quiz && (new Set(pg.quiz.opts).size !== pg.quiz.opts.length || pg.quiz.opts.length < 3 || pg.quiz.ok < 0)) issues.push(`quiz mal formé : ${pg.text.slice(0, 40)}`);
+          if (pg.num && !(Number.isInteger(pg.num.answer) && pg.num.answer > 0)) issues.push(`réponse ${pg.num.answer} : un entier positif est attendu`);
+          if (pg.buttons && pg.buttons.filter(b => b.good).length !== 1) issues.push('choix : il faut exactement une bonne réponse');
+        }
+        place(t.x, t.y); if (!act()) { issues.push('étape impossible à lancer'); break; }
+        solveDlg();
+      }
+      if (!st.done) issues.push('chapitre à étapes non terminé');
+      for (let k = 0; k < 4 && G.S.dlg; k++) document.querySelector('#dlgFoot .pbtn')?.click();
+    } else if (ch.type === 'speed') {
+      { const r = st.rounds[0], w = G.toWorld([r.target[0] === 3 ? 6 : 3, r.target[1]]); place(w[0], w[1]); act(); if (st.errors !== 1 || st.round !== 0) issues.push('vitesse : se poster au mauvais carrefour doit compter une erreur'); }
+      for (let n = 0; n < 4 && !st.done; n++) {
+        const r = st.rounds[st.round], w = G.toWorld(r.target), path = G.NAV.path(C.spawn.x, C.spawn.y, w[0], w[1]), end = path && path[path.length - 1];
+        if (!end || Math.hypot(end[0] - w[0], end[1] - w[1]) > 0.4) issues.push(`carrefour (${r.target}) inaccessible`);
+        place(w[0], w[1]); if (!act()) { issues.push('impossible de se poster'); break; }
+      }
+      if (!st.done) issues.push('poursuite non terminée');
+      for (let k = 0; k < 4 && G.S.dlg; k++) document.querySelector('#dlgFoot .pbtn')?.click();
     } else if (ch.type === 'code') {
       const t = G.toWorld(ch.at); place(t[0], t[1]);
       if (!act()) issues.push('digicode introuvable');

@@ -6,8 +6,15 @@
                une manche : { text, ok(objet, restants) → bon objet ?, why(objet) → explication d'une erreur } ;
                elle se termine quand plus aucun objet restant n'est bon ;
      code    : un digicode à taper au pavé numérique, à un point de la ville — make(rnd) → { text, answer, hint } ;
-     soko    : un niveau de l'Entrepôt (game/sokoban-core.js).
+     soko    : un niveau de l'Entrepôt (game/sokoban-core.js) ;
+     shop    : tenir la caisse d'un commerce où l'on entre (game/shop-core.js) — shop : son genre, poi : son nom dans la ville ;
+               make(rnd) → { clients } : à la boulangerie { price, pay, tag, say } (monnaie à composer), ailleurs { tag, say, q, answer, hint, done } (prix à taper) ;
+     tasks, speed : heures, durées et vitesses (game/adventure-time.js).
    Pour ajouter un chapitre : une entrée ici. Tout est tiré au hasard à partir de rnd : vérifier que chaque réponse est unique. */
+import { euros } from '../core/util.js';
+import { TIME_CHAPTERS } from './adventure-time.js';
+import { coinLabel } from './shop-core.js';
+
 export const TABLES = [2, 3, 5, 6, 9, 10];
 
 const fr = v => String(v).replace('.', ',').replace('-', '−');   /* écriture française : virgule, vrai signe moins */
@@ -70,15 +77,15 @@ export const CHAPTERS = [
   soko('dur3', '🏗️', "L'Entrepôt : trois caisses", 'Trois caisses, trois dalles, et peu de place pour tourner.', 'Remplis d\'abord la dalle du fond, sinon une caisse te barrera le chemin.'),
   soko('prod4', '🧮', 'Les caisses : produit 48, somme 14', 'Pose sur les dalles les deux caisses dont le produit est 48 et dont la somme est 14. Les murs compliquent les trajets.', 'Les paires de produit 48 : 4 et 12, 6 et 8, 3 et 16… Laquelle a pour somme 14 ?'),
 
-  { id: 'monnaie', icon: '🥖', title: 'À la caisse de la boulangerie', type: 'shop', city: 'grid', at: [3, 6],
-    intro: "La boulangère a besoin d'aide à la caisse ! Va à la Boulangerie, au carrefour (3 ; 6), et entre.",
-    inside: "Te voilà derrière le comptoir. Chaque client annonce le prix et ce qu'il donne. Prends sa monnaie dans le tiroir étalé sur le comptoir : place-toi devant une pièce et appuie sur Espace, ou clique dessus. Puis va au plateau noir et rends-la au client. Pour les trois étoiles : la monnaie juste, avec le moins de pièces et de billets possible.",
+  { id: 'monnaie', icon: '🥖', title: 'À la caisse de la boulangerie', type: 'shop', shop: 'bakery', city: 'grid', poi: 'Boulangerie',
+    intro: "La boulangère a besoin d'aide à la caisse ! Va jusqu'à la porte de la Boulangerie, près du carrefour (3 ; 6), et entre.",
+    inside: "Te voilà dans la boutique. Passe derrière le comptoir : chaque client annonce le prix et ce qu'il donne. Prends sa monnaie dans le tiroir étalé sur le comptoir (place-toi devant une pièce et appuie sur Espace, ou clique dessus), puis va au plateau noir et rends-la. Pour les trois étoiles : la monnaie juste, avec le moins de pièces et de billets possible.",
     hint: 'La monnaie à rendre, c\'est ce que le client a donné moins le prix. Complète d\'abord jusqu\'à l\'euro suivant, puis jusqu\'à la somme donnée.',
     make(rnd) {
       const baskets = [['une baguette et un croissant', 230], ['deux pains au chocolat et un pain complet', 375], ['un pain de campagne et une tarte aux pommes', 640],
         ['un gâteau d\'anniversaire', 820], ['six chouquettes et une brioche', 590], ['trois croissants', 345]];
       /* un petit achat se paie parfois avec un billet de 5 €, le dernier client n'a qu'un billet de 20 € */
-      return { clients: shuffle(baskets, rnd).slice(0, 4).map(([txt, price], i) => ({ txt, price, pay: i === 3 ? 2000 : price < 500 && rnd() < 0.5 ? 500 : 1000 })) };
+      return { clients: shuffle(baskets, rnd).slice(0, 4).map(([txt, price], i) => { const pay = i === 3 ? 2000 : price < 500 && rnd() < 0.5 ? 500 : 1000; return { price, pay, tag: `${euros(price)} • donne ${coinLabel(pay)}`, say: `« Bonjour ! Je prends ${txt}. Cela fait ${euros(price)}. Voici ${coinLabel(pay)}. »` }; }) };
     } },
 
   { id: 'digicode', icon: '🔢', title: 'Le digicode du Manoir', type: 'code', city: 'manoir', at: [2, 2],
@@ -204,5 +211,34 @@ export const CHAPTERS = [
 
   { id: 'poursuite', icon: '🏃', title: 'La poursuite finale', type: 'chase', city: 'grid',
     intro: "Le voleur s'enfuit dans Géomé-Ville ! Avant chaque course, il crie son déplacement. Calcule le point où il va arriver, va t'y poster et attends-le. Au quatrième coup, tu l'attrapes. Fais vite : au-delà de 2 min 30, tu perds une étoile.",
-    hint: 'Ajoute le premier nombre à son abscisse et le second à son ordonnée. « −2 » veut dire qu\'on enlève 2.' }
+    hint: 'Ajoute le premier nombre à son abscisse et le second à son ordonnée. « −2 » veut dire qu\'on enlève 2.' },
+
+  /* ---------- autres boutiques : on entre, on passe derrière le comptoir, on tape à la caisse le prix à encaisser ---------- */
+  { id: 'epicerie', icon: '🍎', title: "Au kilo, à l'épicerie", type: 'shop', shop: 'grocery', city: 'grid', poi: 'Épicerie',
+    intro: "L'épicier est parti livrer : tiens sa caisse ! Va jusqu'à la porte de l'Épicerie, près du carrefour (12 ; 3), et entre.",
+    inside: "Te voilà dans l'épicerie. Passe derrière le comptoir : chaque client demande une quantité de fruits ou de légumes vendus au kilo. Va à la caisse (Espace ou clic) et tape le prix à payer.",
+    hint: 'Le prix est proportionnel à la masse : prix d\'un kilo × nombre de kilos. Pour 0,5 kg, c\'est la moitié du prix d\'un kilo.',
+    make(rnd) {
+      const goods = [['de pommes', 240], ['de tomates', 320], ['de clémentines', 280], ['de carottes', 160], ['de raisin', 360]], masses = [0.5, 1.5, 2, 2.5, 0.25, 3];
+      return { clients: shuffle(goods, rnd).slice(0, 4).map(([what, cents], i) => {
+        const m = shuffle(masses, rnd)[0], ans = Math.round(cents * m) / 100, M = fr(m);
+        return { tag: `${M} kg • ${euros(cents)} le kg`, say: `« Bonjour ! Je voudrais ${M} kg ${what}, à ${euros(cents)} le kilo. »`, q: 'Combien doit-il payer, en euros ?', answer: ans,
+          hint: `1 kg coûte ${euros(cents)}. Pour ${M} kg : ${fr(cents / 100)} × ${M}.`, done: `${M} kg à ${euros(cents)} le kilo : ${euros(Math.round(cents * m))}.`, n: i };
+      }) };
+    } },
+
+  { id: 'librairie', icon: '📚', title: 'Les soldes de la librairie', type: 'shop', shop: 'bookshop', city: 'grid', poi: 'Librairie',
+    intro: "C'est la semaine des soldes à la Librairie et la libraire est débordée. Va jusqu'à la porte de la Librairie, près du carrefour (6 ; 3), et entre.",
+    inside: "Te voilà dans la librairie. Passe derrière le comptoir : chaque client apporte un livre soldé. Va à la caisse (Espace ou clic) et tape le prix à payer, remise déduite.",
+    hint: 'Calcule d\'abord la remise : 10 %, c\'est un dixième du prix ; 25 %, un quart ; 50 %, la moitié. Puis retire-la du prix.',
+    make(rnd) {
+      const books = [['un atlas', 30], ['un roman policier', 12], ['une bande dessinée', 15], ['un livre de recettes', 20], ['un dictionnaire', 40], ['un album', 8]], pcts = [10, 20, 25, 50];
+      return { clients: shuffle(books, rnd).slice(0, 4).map(([what, price], i) => {
+        const p = pcts[(i + Math.floor(rnd() * 4)) % 4], off = price * p / 100, ans = price - off;
+        return { tag: `${price} € • −${p} %`, say: `« Bonjour ! Je prends ${what} à ${price} €. L'étiquette dit : −${p} %. »`, q: 'Quel prix dois-tu encaisser, en euros ?', answer: ans,
+          hint: `La remise vaut ${p} % de ${price} € : ${price} × ${p} ÷ 100. Retire-la ensuite de ${price} €.`, done: `${p} % de ${price} € = ${fr(off)} € de remise : il reste ${fr(ans)} €.` };
+      }) };
+    } },
+
+  ...TIME_CHAPTERS
 ];

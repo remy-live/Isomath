@@ -4,10 +4,9 @@
    Les objets à ramasser sont solides (emprise dans C.col) et portent leur nombre en étiquette. */
 import { CITY_ORDER } from '../cities/index.js';
 import { M4 } from '../core/math3d.js';
-import { clamp, euros, mulberry32 } from '../core/util.js';
+import { clamp, euros, hm, mulberry32 } from '../core/util.js';
 import { CHAPTERS, TABLES } from './adventure-chapters.js';
 import { SFX } from './audio.js';
-import { BAKERY, coinLabel, fewestCoins, SHOP_COINS } from './bakery-core.js';
 import { LOOKS, THIEF } from './characters.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
@@ -16,6 +15,7 @@ import { burstConfetti, fireworks, tableCell } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { SAVE, saveGame } from './save.js';
+import { coinLabel, fewestCoins, SHOP_COINS, SHOP_PLACE, SHOP_ROOM } from './shop-core.js';
 import { initSoko, pushSoko, setSokoLevel, SOKO, sokoAtExit, sokoDeadEnd, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
@@ -64,7 +64,7 @@ export function leaveAdventure() {
 }
 
 function clearChapter() {
-  const st = ADV.st, C = W.C; ADV.st = null; stopSoko();
+  const st = ADV.st, C = W.C; ADV.st = null; stopSoko(); if (st && st.marks) S.proof = null;
   if (!st || !C) return;
   const cols = [...(st.items || []).filter(it => !it.taken), ...(st.people || [])].map(o => o.col).filter(Boolean);
   for (const c of cols) C.col.splice(C.col.indexOf(c), 1);
@@ -117,7 +117,7 @@ function makeChase(C, rnd) {
 
 /* ---------- mise en place d'un chapitre, une fois sa ville chargée ---------- */
 export function onAdvCity() {
-  const ch = chapter(), rnd = mulberry32(ADV.seed), C = W.C;
+  const ch = chapter(), rnd = mulberry32(ADV.seed), C = W.C; let briefed = false;   /* briefed : la consigne de cet endroit a déjà été donnée */
   if (ch.type === 'soko') {
     initSoko(); ADV.st = { errors: 0 };
     /* tout l'entrepôt à l'écran : la caméra se pose au centre du niveau, à un zoom qui dépend de sa taille */
@@ -126,11 +126,25 @@ export function onAdvCity() {
   }
   else if (ch.type === 'table') ADV.st = { errors: 0, round: 0, ...ch.make(rnd) };
   else if (ch.type === 'code') ADV.st = { errors: 0, ...ch.make(rnd) };
-  else if (ch.type === 'shop' && W.id === 'boulangerie' && ADV.keep) {   /* on vient d'entrer : le chapitre continue à l'intérieur, toute la salle à l'écran */
-    ADV.st = { ...ADV.keep, inside: true, tray: [] }; ADV.keep = null; seatClients();
-    S.tCx = S.cx = BAKERY.W / 2; S.tCy = S.cy = BAKERY.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((BAKERY.W + BAKERY.H) * 27), 1, 3.4);
+  else if (ch.type === 'shop') {
+    /* On entre dans la boutique et on en sort en changeant de lieu : le chapitre continue (ADV.keep garde où il en est).
+       Dehors, on attend le détective devant la porte du commerce ; dedans, toute la salle est à l'écran. */
+    const kept = ADV.keep, base = kept || { errors: 0, k: 0, extra: 0, ...ch.make(rnd) }; ADV.keep = null;
+    if (W.id === 'boutique') {
+      ADV.st = { ...base, inside: true, tray: [] }; seatClients(); briefed = base.briefed; ADV.st.briefed = true;
+      S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 27), 1, 3.4);
+    } else {
+      const door = C.pois.find(q => q.name === ch.poi).door;
+      ADV.st = { ...base, inside: false, tray: [], people: [], door }; briefed = !!kept;
+      if (kept) Object.assign(W.player, { x: door[0], y: door[1], z: C.zAt(door[0], door[1]), path: null });   /* on ressort devant la porte */
+    }
   }
-  else if (ch.type === 'shop') ADV.st = { errors: 0, k: 0, extra: 0, inside: false, ...ch.make(rnd) };
+  else if (ch.type === 'tasks') {
+    const d = ch.make(rnd, TASK_API);
+    ADV.st = { errors: 0, i: 0, f0: S.quizFails, ...d, steps: d.steps.map(t => { const w = toWorld(t.at); return { ...t, x: w[0], y: w[1] }; }) };
+    if (d.marks) S.proof = { prims: d.marks, t: 0 };   /* une figure tracée dans la ville et sur le plan (le terrain à mesurer) */
+  }
+  else if (ch.type === 'speed') ADV.st = { errors: 0, round: 0, ...ch.make(rnd) };
   else if (ch.type === 'suspects') ADV.st = makeSuspects(C, rnd);
   else if (ch.type === 'chase') ADV.st = { ...makeChase(C, rnd), t0: W.time };
   /* à deux (duo) : pas de point tiré au hasard, c'est le premier joueur qui cache le trésor */
@@ -141,8 +155,8 @@ export function onAdvCity() {
     ADV.st = { errors: 0, round: 0, rounds: d.rounds, items, wanted: d.items.length };
     skipEmptyRounds();
   }
-  if (!ADV.silent) {
-    const page = { who: `${ch.icon} ${ch.title}`, text: ADV.st.inside ? ch.inside : ch.intro };
+  if (!ADV.silent && !briefed) {
+    const page = { who: `${ch.icon} ${ch.title}`, text: ADV.st && ADV.st.inside ? ch.inside : ch.intro };
     /* choix de la table (sauf si elle est imposée par le réglage « table ») : le chapitre est remis en place avec la table choisie */
     if (ch.tables && !TABLES.includes(CFG.table)) page.buttons = TABLES.map(t => ({ label: `Table de ${t}`, cls: t === advTable() ? 'green' : '', fn: () => { if (t !== advTable()) { advSave().table = t; saveGame(); clearChapter(); enterChapter(true); } } }));
     openDlg([page]);
@@ -198,8 +212,16 @@ export function advAction() {
   if (ch.type === 'soko') { const t = sokoTarget(); return t ? { kind: 'adv', push: t, label: t.free ? `📦 Pousser la caisse${SOKO.def.goal === 'any' ? '' : ' ' + t.k.v}` : '📦 Caisse bloquée de ce côté' } : null; }
   if (ch.type === 'table') { const c = tableCell(); return c ? { kind: 'adv', cell: c, label: '🔍 Vérifier cette case' } : null; }
   if (ch.type === 'code') { const t = toWorld(ch.at); return Math.hypot(P.x - t[0], P.y - t[1]) < 0.7 ? { kind: 'adv', code: true, label: '🔢 Taper le code' } : null; }
-  if (ch.type === 'shop' && !st.inside) { const t = toWorld(ch.at); return Math.hypot(P.x - t[0], P.y - t[1]) < 0.9 ? { kind: 'adv', shop: true, label: '🥖 Entrer dans la boulangerie' } : null; }
-  if (ch.type === 'shop') { const s = P.y > BAKERY.counter[3] && shopSpots(st).find(([x]) => Math.abs(P.x - x) < 0.33); return s ? { kind: 'adv', ...s[1] } : null; }
+  if (ch.type === 'shop' && !st.inside) return Math.hypot(P.x - st.door[0], P.y - st.door[1]) < 0.75 ? { kind: 'adv', shop: true, label: `🚪 Entrer : ${ch.poi}` } : null;
+  if (ch.type === 'shop') {
+    if (Math.hypot(P.x - SHOP_ROOM.door[0], P.y - SHOP_ROOM.door[1]) < 0.6) return { kind: 'adv', leave: true, label: '🚪 Sortir de la boutique' };
+    const s = P.y > SHOP_ROOM.counter[3] && shopSpots(st).find(([x]) => Math.abs(P.x - x) < 0.33); return s ? { kind: 'adv', ...s[1] } : null;
+  }
+  if (ch.type === 'tasks') { const t = st.steps[st.i]; return Math.hypot(P.x - t.x, P.y - t.y) < 0.8 ? { kind: 'adv', task: true, label: t.act } : null; }
+  if (ch.type === 'speed') {
+    const m = toMath(P.x, P.y).map(Math.round), w = toWorld(m);
+    return Math.hypot(P.x - w[0], P.y - w[1]) < 0.4 ? { kind: 'adv', wait: m, label: `✋ Attendre le voleur ici : ${pt(m[0], m[1])}` } : null;
+  }
   if (ch.type === 'suspects') { const s = st.people.find(q => Math.hypot(q.x - P.x, q.y - P.y) < 0.75); return s ? { kind: 'adv', sus: s, label: `💬 Interroger ${s.name}` } : null; }
   if (ch.type === 'chase') {
     const m = toMath(P.x, P.y).map(Math.round), w = toWorld(m);
@@ -219,7 +241,20 @@ export function doAdvAction(a) {
     updateCard(); return;
   }
   if (a.exit) { completeChapter(st.errors); return; }
-  if (a.shop) { ADV.keep = st; loadCity('boulangerie', { quiet: true }); return; }
+  if (a.shop) { SHOP_PLACE.kind = ch.shop; ADV.keep = st; loadCity('boutique', { quiet: true }); return; }
+  if (a.leave) { ADV.keep = st; loadCity(ch.city, { quiet: true }); return; }
+  if (a.till) {   /* la caisse enregistreuse : le prix à taper, l'énigme à côté du pavé */
+    const c = st.clients[st.k];
+    openDlg([{ who: `🧾 ${ch.title}`, text: `${c.say}\n${c.q}`, num: { answer: c.answer, hint: c.hint, onGood: tries => { st.errors += tries; c.paid = true; return 0; } } }], () => { if (c.paid) nextClient(`✔ ${c.done}`); });
+    return;
+  }
+  if (a.task) { const t = st.steps[st.i]; openDlg(t.pages(st), nextTask); return; }
+  if (a.wait) {
+    const r = curRound();
+    if (a.wait[0] !== r.target[0] || a.wait[1] !== r.target[1]) { oops(`Le voleur n'arrive pas ici. ${r.hint}`); return; }
+    st.round++; SFX.ok(); if (st.round >= st.rounds.length) completeChapter(st.errors); else { toast('✔ Il arrive bien là… et repart aussitôt !', 'ok'); updateCard(); }
+    return;
+  }
   if (a.coin) { if (st.tray.length < 12) { st.tray.push(a.coin); SFX.click(); } else toast('Le plateau est plein.', 'warn'); return; }
   if (a.back) { st.tray = []; SFX.click(); return; }
   if (a.give) { giveChange(); return; }
@@ -299,33 +334,51 @@ export function tickAdv() {
 }
 
 /* ---------- fin d'un chapitre ---------- */
-/* ---------- la Boulangerie (chapitre « monnaie ») : voir bakery-core.js pour la disposition ---------- */
+/* ---------- les boutiques (chapitres « shop ») : voir shop-core.js pour la disposition de la salle ---------- */
 const SHOP_LOOKS = ['fleuriste', 'pecheur', 'serveur', 'biblio'];
-/* le client servi devant le plateau, les suivants en file ; l'étiquette du premier rappelle le prix et ce qu'il a donné */
+/* le client servi devant le comptoir, les suivants en file ; l'étiquette du premier rappelle sa commande en deux mots */
 function seatClients() {
-  const st = ADV.st, C = W.C, spots = [BAKERY.client, ...BAKERY.queue];
-  st.people = st.clients.slice(st.k).map((c, i) => ({ ...person(C, { x: spots[i][0], y: spots[i][1] }, LOOKS[SHOP_LOOKS[(st.k + i) % SHOP_LOOKS.length]], i ? '' : `${euros(c.price)} • donne ${coinLabel(c.pay)}`, 0.3 + (st.k + i) * 0.41), yaw: Math.PI / 2 }));
+  const st = ADV.st, C = W.C, spots = [SHOP_ROOM.client, ...SHOP_ROOM.queue];
+  st.people = st.clients.slice(st.k).map((c, i) => ({ ...person(C, { x: spots[i][0], y: spots[i][1] }, LOOKS[SHOP_LOOKS[(st.k + i) % SHOP_LOOKS.length]], i ? '' : c.tag, 0.3 + (st.k + i) * 0.41), yaw: Math.PI / 2 }));
 }
-/* Une monnaie fausse compte une erreur (on dit ce qui a été rendu, pas ce qu'il fallait) ; une monnaie juste avec plus de pièces que nécessaire
-   est acceptée, mais coûte une étoile au bilan. */
+/* client servi : le suivant avance, ou le chapitre se termine */
+function nextClient(msg) {
+  const st = ADV.st; st.k++; st.tray = []; SFX.ok(); seatClients();
+  if (st.k < st.clients.length) { toast(`${msg} Au client suivant !`, 'ok'); updateCard(); return; }
+  /* à la boulangerie l'objectif est double : la monnaie juste, et avec le moins de pièces possible (sinon, une étoile de moins) */
+  if (chapter().shop !== 'bakery') completeChapter(st.errors, st.errors ? '' : 'Tous les prix justes du premier coup !');
+  else completeChapter(st.errors + (st.extra ? 1 : 0), st.extra ? `Monnaie juste pour tout le monde. ${st.extra} fois, tu aurais pu la rendre avec moins de pièces et de billets : une étoile de moins.` : 'Monnaie juste pour tout le monde, et toujours avec le moins de pièces possible !');
+}
+/* Boulangerie : une monnaie fausse compte une erreur (on dit ce qui a été rendu, pas ce qu'il fallait) ; une monnaie juste
+   avec plus de pièces que nécessaire est acceptée, mais coûte une étoile au bilan. */
 function giveChange() {
   const st = ADV.st, c = st.clients[st.k], due = c.pay - c.price, sum = st.tray.reduce((a, b) => a + b, 0);
   if (sum !== due) { st.errors++; SFX.warn(); emote(W.player, 'think'); toast(`Tu rends ${euros(sum)}. Ajouté au prix, cela fait ${euros(c.price + sum)} : ce n'est pas ce que le client a donné.`, 'warn'); updateCard(); return; }
   if (st.tray.length > fewestCoins(due)) st.extra++;
-  st.k++; st.tray = []; SFX.ok(); seatClients();
-  if (st.k < st.clients.length) { toast(`✔ ${euros(c.price)} + ${euros(due)} = ${euros(c.pay)}. Au client suivant !`, 'ok'); updateCard(); return; }
-  /* l'objectif est double : la monnaie juste, et avec le moins de pièces possible (sinon, une étoile de moins) */
-  completeChapter(st.errors + (st.extra ? 1 : 0), st.extra ? `Monnaie juste pour tout le monde. ${st.extra} fois, tu aurais pu la rendre avec moins de pièces et de billets : une étoile de moins.` : 'Monnaie juste pour tout le monde, et toujours avec le moins de pièces possible !');
+  nextClient(`✔ ${euros(c.price)} + ${euros(due)} = ${euros(c.pay)}.`);
 }
 /* ce qu'on peut utiliser sur le comptoir : [x, action] ; le détective s'en sert en se tenant derrière, à la même abscisse */
-const shopSpots = st => [...(st.tray.length ? [[BAKERY.giveX, { give: true, label: '🤝 Rendre cette monnaie au client' }], [BAKERY.binX, { back: true, label: '↩ Tout remettre dans le tiroir' }]] : []),
-  ...SHOP_COINS.map((v, i) => [BAKERY.slotX(i), { coin: v, label: `🪙 Prendre ${v >= 500 ? 'un billet de' : 'une pièce de'} ${coinLabel(v)}` }])];
+const shopSpots = st => (chapter().shop !== 'bakery' ? [[SHOP_ROOM.tillX, { till: true, label: '🧾 Encaisser à la caisse' }]]
+  : [...(st.tray.length ? [[SHOP_ROOM.giveX, { give: true, label: '🤝 Rendre cette monnaie au client' }], [SHOP_ROOM.binX, { back: true, label: '↩ Tout remettre dans le tiroir' }]] : []),
+    ...SHOP_COINS.map((v, i) => [SHOP_ROOM.slotX(i), { coin: v, label: `🪙 Prendre ${v >= 500 ? 'un billet de' : 'une pièce de'} ${coinLabel(v)}` }])]);
 /* un clic sur l'un d'eux : où aller se placer pour s'en servir (ui/input.js y mène le détective puis déclenche l'action) */
 export function advTap(sx, sy, cam) {
   const st = ADV.st; if (EXPRESS.mode !== 'aventure' || !st || !st.inside || st.done) return null;
-  for (const [x] of shopSpots(st)) { const q = cam.proj(x, BAKERY.rowY, BAKERY.top + 0.05); if (Math.hypot(sx - q.x, sy - q.y) < 26) return { x, y: BAKERY.standY }; }
+  for (const [x] of shopSpots(st)) { const q = cam.proj(x, SHOP_ROOM.rowY, SHOP_ROOM.top + 0.05); if (Math.hypot(sx - q.x, sy - q.y) < 26) return { x, y: SHOP_ROOM.standY }; }
   return null;
 }
+
+/* ---------- chapitres « tasks » (adventure-time.js) : ce que leurs dialogues peuvent faire ---------- */
+function nextTask() {
+  const st = ADV.st; st.i++;
+  if (st.i >= st.steps.length) completeChapter(st.errors + S.quizFails - st.f0, st.note || ''); else updateCard();   /* les mauvais choix d'un quiz sont comptés par le dialogue (S.quizFails) */
+}
+const TASK_API = {
+  tries: n => { ADV.st.errors += n; return 0; },
+  oops: msg => { ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast(msg, 'warn'); updateCard(); },
+  ride(at, clock, note) { const w = toWorld(at), C = W.C; Object.assign(W.player, { x: w[0], y: w[1], z: C.zAt(w[0], w[1]), path: null }); ADV.st.clock = clock; ADV.st.note = note; SFX.ok(); toast(`🚌 Terminus de ta course : il est ${hm(clock)}.`, 'ok'); },
+  next: nextTask
+};
 
 function completeChapter(errors, note) {
   const ch = chapter(), s = advSave(), stars = starsFor(errors), gain = Math.max(0, stars - (s.done[ch.id] || 0)) * 10, last = ADV.i >= CHAPTERS.length - 1;
@@ -349,8 +402,10 @@ export function advCard() {
   if (ch.type === 'soko') return { ...base, soko: true, clue: ch.intro, meta: `${SOKO.moves} coup${SOKO.moves > 1 ? 's' : ''}` };
   if (ch.type === 'table') return { ...base, clue: `Trouve une case de la table qui vaut ${st.rounds[st.round].v}, place-toi dessus et vérifie.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'code') return { ...base, clue: ch.intro, meta: 'Le code a trois chiffres' };
-  if (ch.type === 'shop' && !st.inside) return { ...base, clue: ch.intro, meta: `${st.clients.length} clients à servir` };
-  if (ch.type === 'shop') { const c = st.clients[st.k]; return { ...base, clue: `« Bonjour ! Je prends ${c.txt}. Cela fait ${euros(c.price)}. Voici ${coinLabel(c.pay)}. »\nPrends sa monnaie sur le comptoir (Espace ou clic), puis rends-la au plateau noir.`, meta: `Client ${st.k + 1}/${st.clients.length} • objectif : le moins de pièces possible${err}` }; }
+  if (ch.type === 'shop' && !st.inside) return { ...base, clue: ch.intro, meta: `${st.clients.length - st.k} client${st.clients.length - st.k > 1 ? 's' : ''} à servir${err}` };
+  if (ch.type === 'shop') { const c = st.clients[st.k], bak = ch.shop === 'bakery'; return { ...base, clue: `${c.say}\n${bak ? 'Prends sa monnaie sur le comptoir (Espace ou clic), puis rends-la au plateau noir.' : 'Va à la caisse (Espace ou clic) et tape le prix à payer.'}`, meta: `Client ${st.k + 1}/${st.clients.length}${bak ? ' • objectif : le moins de pièces possible' : ''}${err}` }; }
+  if (ch.type === 'tasks') return { ...base, clue: st.steps[st.i].card, meta: `${st.clock !== undefined ? `🕑 Il est ${hm(st.clock)}` : `Étape ${st.i + 1}/${st.steps.length}`}${err}` };
+  if (ch.type === 'speed') return { ...base, clue: curRound().text, meta: `Course ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'mystery' && !st.pt) return { ...base, clue: 'Premier joueur : pendant que l\'autre ne regarde pas, va te placer sur un point du quadrillage et cache le trésor avec le bouton d\'action.', meta: 'À deux joueurs' };
   if (ch.type === 'mystery') return { ...base, clue: ch.intro, meta: `Abscisse entre ${st.X[0]} et ${st.X[1]} • ordonnée entre ${st.Y[0]} et ${st.Y[1]} • ${st.asked} question${st.asked > 1 ? 's' : ''}${err}` };
   if (ch.type === 'suspects') return { ...base, clue: ch.intro, meta: `${st.people.length} suspects${err}` };
@@ -370,7 +425,7 @@ export function pushAdv(I, t) {
   if (SOKO.on) pushSoko(I, t);
   for (const p of ADV.st.people || []) { if (p.cat) pushPet(I, p, t); else pushPerson(I, p, t); }
   (ADV.st.tray || []).forEach((v, j) => {   /* la monnaie posée sur le plateau : billets en rectangles, pièces en disques, rangés par quatre */
-    const x = BAKERY.giveX - 0.24 + (j % 4) * 0.16, y = BAKERY.rowY + 0.12 - Math.floor(j / 4) * 0.12, z = BAKERY.top + 0.03 + j * 0.001;
+    const x = SHOP_ROOM.giveX - 0.24 + (j % 4) * 0.16, y = SHOP_ROOM.rowY + 0.12 - Math.floor(j / 4) * 0.12, z = SHOP_ROOM.top + 0.03 + j * 0.001;
     if (v >= 500) pushBox(I, M4.T(x, y, z), 0.15, 0.09, 0.008, v === 1000 ? '#e08f86' : '#a9b9af', 0, 0, 0, true);
     else pushDisc(I, x, y, z, 0.055, 0.055, 0, v >= 100 ? [0.86, 0.84, 0.8, 1] : v === 5 ? [0.81, 0.53, 0.32, 1] : [0.9, 0.73, 0.25, 1]);
   });
@@ -389,10 +444,16 @@ export function advLabels() {
   /* manche où le détective « porte » un nombre (compléments) : il s'affiche au-dessus de lui, en gros */
   const r = ADV.st.rounds && !ADV.st.done ? curRound() : null, P = W.player;
   if (r && r.carry !== undefined) out.push({ x: P.x, y: P.y, z: (P.z || 0) + 1.05, text: String(r.carry), o: { bg: '#f59e0b', fg: '#17202a', font: '800 17px sans-serif', h: 28, noStroke: true } });
-  if (chapter().type === 'shop' && !ADV.st.done && !ADV.st.inside) { const t = toWorld(chapter().at); out.push({ x: t[0], y: t[1], z: 0.5, text: '🥖 Boulangerie', o }); }
-  if (ADV.st.inside && !ADV.st.done) {   /* la valeur de chaque casier, et ce qu'il y a sur le plateau (sans le total : compter, c'est l'exercice) */
-    SHOP_COINS.forEach((v, i) => out.push({ x: BAKERY.slotX(i), y: BAKERY.rowY, z: BAKERY.top + 0.32, text: coinLabel(v), o }));
-    out.push({ x: BAKERY.giveX, y: BAKERY.rowY, z: BAKERY.top + 0.32, text: ADV.st.tray.length ? ADV.st.tray.map(coinLabel).join(' + ') : 'Plateau vide', o: { ...o, bg: '#fff', fg: '#17202a' } });
+  const ch = chapter(), st = ADV.st;
+  if (ch.type === 'tasks' && !st.done) { const t = st.steps[st.i]; out.push({ x: t.x, y: t.y, z: 0.5, text: t.label, o }); }
+  if (ch.type === 'shop' && !st.done && !st.inside) out.push({ x: st.door[0], y: st.door[1], z: 0.55, text: `🚪 ${ch.poi}`, o });
+  if (st.inside && !st.done) {
+    out.push({ x: SHOP_ROOM.door[0], y: SHOP_ROOM.door[1] - 0.3, z: 0.3, text: '🚪 Sortie', o });
+    if (ch.shop !== 'bakery') out.push({ x: SHOP_ROOM.tillX, y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.6, text: '🧾 Caisse', o });
+    else {   /* la valeur de chaque casier, et ce qu'il y a sur le plateau (sans le total : compter, c'est l'exercice) */
+      SHOP_COINS.forEach((v, i) => out.push({ x: SHOP_ROOM.slotX(i), y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.32, text: coinLabel(v), o }));
+      out.push({ x: SHOP_ROOM.giveX, y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.32, text: st.tray.length ? st.tray.map(coinLabel).join(' + ') : 'Plateau vide', o: { ...o, bg: '#fff', fg: '#17202a' } });
+    }
   }
   if (chapter().type === 'code' && !ADV.st.done) { const t = toWorld(chapter().at); out.push({ x: t[0], y: t[1], z: 0.5, text: '🔢 Digicode', o }); }
   return out;
@@ -403,7 +464,9 @@ export const advChapters = () => CHAPTERS.map((c, i) => [i, `${i + 1}. ${c.icon}
 export const advAnswer = () => {
   const st = ADV.st, ch = chapter(); if (EXPRESS.mode !== 'aventure' || !st || st.done) return '';
   if (ch.type === 'code') return `code ${st.answer}`;
-  if (ch.type === 'shop') { const c = st.clients[st.k]; return !st.inside ? `entrer à la Boulangerie ${pt(...ch.at)}` : c ? `rendre ${euros(c.pay - c.price)}` : ''; }
+  if (ch.type === 'shop') { const c = st.clients[st.k]; return !st.inside ? `entrer : ${ch.poi}` : !c ? '' : ch.shop === 'bakery' ? `rendre ${euros(c.pay - c.price)}` : `taper ${String(c.answer).replace('.', ',')}`; }
+  if (ch.type === 'tasks') return `aller à ${pt(...st.steps[st.i].at)} et répondre`;
+  if (ch.type === 'speed') return `se poster en ${pt(...curRound().target)}`;
   if (ch.type === 'table') return `une case qui vaut ${st.rounds[st.round].v}`;
   if (ch.type === 'mystery') return st.pt ? `le point ${pt(st.pt[0], st.pt[1])}` : 'trésor pas encore caché';
   if (ch.type === 'suspects') return `le menteur : ${st.people.find(p => p.liar).name}`;
