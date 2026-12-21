@@ -76,7 +76,7 @@ function build() {
       btn('◀', () => advGoto(Math.max(0, ADV.i - 1))), btn('▶', () => advGoto(Math.min(advChapters().length - 1, ADV.i + 1))), btn('Valider le chapitre', advSkip)),
     row('Partout', el('label', {}, el('input', { type: 'checkbox', checked: !!S.noclip, onchange: e => { S.noclip = e.target.checked; } }), ' traverser les murs'),
       el('label', {}, el('input', { type: 'checkbox', checked: !!S.tapTeleport, onchange: e => { S.tapTeleport = e.target.checked; } }), ' clic = téléportation'),
-      select([['', 'Aller à un lieu…'], ...W.C.pois.map((p, i) => [i, p.name])], '', v => { const p = W.C.pois[Number(v)]; if (v !== '' && p) { const t = p.ax !== undefined && p.ax !== null ? toWorld([p.ax, p.ay]) : [p.x, p.y]; W.player.x = t[0]; W.player.y = t[1]; W.player.z = W.C.zAt(t[0], t[1]); W.player.path = null; } })),
+      select([['', 'Aller à un lieu…'], ...(W.C ? W.C.pois : []).map((p, i) => [i, p.name])], '',   /* avec ?debug=1, la barre s'ouvre avant le chargement de la ville */ v => { const p = W.C.pois[Number(v)]; if (v !== '' && p) { const t = p.ax !== undefined && p.ax !== null ? toWorld([p.ax, p.ay]) : [p.x, p.y]; W.player.x = t[0]; W.player.y = t[1]; W.player.z = W.C.zAt(t[0], t[1]); W.player.path = null; } })),
     row('Tester', btn('📋 Tableau de test', openTestTable), el('span', { className: 'dbg-msg', textContent: ' tout le jeu en un tableau cliquable (Ctrl+Maj+E)', style: 'color:#cbd5e1' })),
     row('Divers', btn('+50 🪙', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }), el('span', { id: 'dbgMsg', className: 'dbg-msg' }))
   );
