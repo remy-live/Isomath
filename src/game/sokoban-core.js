@@ -1,0 +1,93 @@
+/* Entrepôt (façon Sokoban) : niveaux et règles pures, sans affichage — utilisables aussi par les tests.
+   Un niveau : map (lignes de haut en bas ; # mur, espace sol, @ départ, minuscule = caisse, majuscule = dalle),
+   crates { lettre: nombre écrit sur la caisse }, puis le but :
+     goal 'any'     : une caisse sur chaque dalle ;
+     goal 'sumprod' : les caisses posées sur les dalles ont pour somme « sum » et pour produit « prod » ;
+     goal 'equal'   : pads { lettre: { label: '8 + ? = 15', v: 7 } } — chaque dalle attend la caisse qui complète son égalité.
+   On ne peut que pousser une caisse, d'une case, si la case suivante est libre. */
+export const SOKO_LEVELS = [
+  { id: 'soko1', title: 'Première caisse', goal: 'any', crates: { a: 1 },
+    map: ['########', '#      #', '# @a  A#', '#      #', '########'] },
+  { id: 'soko2', title: 'Deux caisses', goal: 'any', crates: { a: 1, b: 2 },
+    map: ['########', '#   A  #', '# a    #', '#  b   #', '#@   B #', '#      #', '########'] },
+  { id: 'soko3', title: 'Le passage étroit', goal: 'any', crates: { a: 1, b: 2 },
+    map: ['#########', '#   #   #', '# a   A #', '#   #   #', '#@b #  B#', '#       #', '#########'] },
+  { id: 'prod1', title: 'Produit 24, somme 10', goal: 'sumprod', prod: 24, sum: 10, crates: { a: 8, b: 6, c: 3, d: 4 },
+    map: ['##########', '#        #', '# a b    #', '#      A #', '# c d  B #', '#@       #', '##########'] },
+  { id: 'prod2', title: 'Produit 36, somme 13', goal: 'sumprod', prod: 36, sum: 13, crates: { a: 9, b: 12, c: 6, d: 4, e: 3 },
+    map: ['###########', '#         #', '# a b c   #', '#       A #', '#       B #', '# d e     #', '#@        #', '###########'] },
+  { id: 'prod3', title: 'Produit 40, somme 13', goal: 'sumprod', prod: 40, sum: 13, crates: { a: 10, b: 5, c: 4, d: 8, e: 20 },
+    map: ['###########', '#    #    #', '# a     A #', '# b  #    #', '# c     B #', '# d  #    #', '#@e       #', '###########'] },
+  { id: 'egal1', title: 'Les égalités à trous', goal: 'equal', crates: { a: 6, b: 7, c: 9, d: 8 },
+    pads: { A: { label: '8 + ? = 15', v: 7 }, B: { label: '3 × ? = 27', v: 9 } },
+    map: ['##########', '#        #', '# a b    #', '#      A #', '# c d  B #', '#@       #', '##########'] },
+  { id: 'egal2', title: 'Compléments à 100', goal: 'equal', crates: { a: 45, b: 35, c: 18, d: 42 },
+    pads: { A: { label: '65 + ? = 100', v: 35 }, B: { label: '? − 12 = 30', v: 42 } },
+    map: ['###########', '#    #    #', '# a     A #', '# b  #    #', '# c     B #', '# d  #    #', '#@        #', '###########'] }
+];
+
+/* Lecture d'un niveau : cases (c ; r) comptées depuis le coin bas-gauche */
+export function parseLevel(L) {
+  const H = L.map.length, Wd = Math.max(...L.map.map(r => r.length)), walls = new Set(), crates = [], pads = []; let start = [1, 1];
+  L.map.forEach((row, t) => {
+    const r = H - 1 - t;
+    for (let c = 0; c < Wd; c++) {
+      const ch = row[c] || '#';
+      if (ch === '#') walls.add(c + ',' + r);
+      else if (ch === '@') start = [c, r];
+      else if (ch >= 'a' && ch <= 'z') crates.push({ k: ch, v: L.crates[ch], c, r });
+      else if (ch >= 'A' && ch <= 'Z') pads.push({ k: ch, c, r, ...((L.pads || {})[ch] || {}) });
+    }
+  });
+  return { W: Wd, H, walls, crates, pads, start };
+}
+
+/* Le but est-il atteint ? crates : [{ v, c, r }], pads : [{ c, r, v? }] */
+export function sokoWon(L, crates, pads) {
+  const on = pads.map(p => crates.find(k => k.c === p.c && k.r === p.r));
+  if (on.some(k => !k)) return false;
+  if (L.goal === 'sumprod') return on.reduce((a, k) => a + k.v, 0) === L.sum && on.reduce((a, k) => a * k.v, 1) === L.prod;
+  if (L.goal === 'equal') return on.every((k, i) => k.v === pads[i].v);
+  return true;
+}
+
+/* Cherche une solution : recherche guidée (A* pondéré) sur les poussées ; l'estimation est la distance qui sépare les caisses utiles
+   de leurs dalles, pour la meilleure façon de les attribuer. Renvoie la liste des poussées [{ i: caisse, dc, dr }], ou null. */
+export function solveSoko(L, maxStates = 200000) {
+  const P = parseLevel(L), Wd = P.W, id = (c, r) => c + r * Wd, wall = (c, r) => c < 0 || r < 0 || c >= Wd || r >= P.H || P.walls.has(c + ',' + r);
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]], n = P.crates.length;
+  /* toutes les attributions « une caisse par dalle » qui satisfont le but */
+  const plans = [];
+  (function pick(k, used) {
+    if (k === P.pads.length) { if (sokoWon(L, used.map((i, j) => ({ v: P.crates[i].v, c: P.pads[j].c, r: P.pads[j].r })), P.pads)) plans.push(used.slice()); return; }
+    for (let i = 0; i < n; i++) if (!used.includes(i)) { used.push(i); pick(k + 1, used); used.pop(); }
+  })(0, []);
+  if (!plans.length) return null;
+  const heur = pos => Math.min(...plans.map(pl => pl.reduce((a, i, j) => a + Math.abs(pos[i] % Wd - P.pads[j].c) + Math.abs((pos[i] - pos[i] % Wd) / Wd - P.pads[j].r), 0)));
+  const reach = (pos, from) => {   /* cases que le détective atteint sans pousser */
+    const occ = new Set(pos), seen = new Set([from]), todo = [from];
+    while (todo.length) { const p = todo.pop(), c = p % Wd, r = (p - c) / Wd; for (const [dc, dr] of DIRS) { const q = id(c + dc, r + dr); if (!wall(c + dc, r + dr) && !occ.has(q) && !seen.has(q)) { seen.add(q); todo.push(q); } } }
+    return seen;
+  };
+  const key = (pos, region) => pos.join(',') + '|' + Math.min(...region);
+  const start = { pos: P.crates.map(k => id(k.c, k.r)), pl: id(...P.start), prev: null, mv: null, g: 0 };
+  const seen = new Set([key(start.pos, reach(start.pos, start.pl))]), buckets = [];
+  const put = s => { const f = s.g + 3 * heur(s.pos); (buckets[f] || (buckets[f] = [])).push(s); };
+  put(start);
+  while (seen.size < maxStates) {
+    const b = buckets.find(q => q && q.length); if (!b) return null;
+    const s = b.pop();
+    if (heur(s.pos) === 0) { const out = []; for (let m = s; m.mv; m = m.prev) out.unshift(m.mv); return out; }
+    const region = reach(s.pos, s.pl);
+    s.pos.forEach((p, i) => {
+      const c = p % Wd, r = (p - c) / Wd;
+      for (const [dc, dr] of DIRS) {
+        if (wall(c + dc, r + dr) || s.pos.includes(id(c + dc, r + dr)) || !region.has(id(c - dc, r - dr))) continue;
+        const pos = s.pos.slice(); pos[i] = id(c + dc, r + dr);
+        const k = key(pos, reach(pos, p)); if (seen.has(k)) continue;
+        seen.add(k); put({ pos, pl: p, prev: s, mv: { i, dc, dr }, g: s.g + 1 });
+      }
+    });
+  }
+  return null;
+}

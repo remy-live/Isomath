@@ -5,6 +5,7 @@ import { updateFauna } from './fauna.js';
 import { FETES } from './fetes.js';
 import { NAV } from './nav.js';
 import { SIDE, updateSide } from './sidequests.js';
+import { S } from './state.js';
 import { boatSpec, vehicleSpec } from '../render/actors.js';
 import { colDist, colPush } from '../world/kit.js';
 import { pathAt } from '../world/paths.js';
@@ -13,6 +14,7 @@ export const W = { C: null, id: '', mesh: null, player: null, walkers: [], npcs:
 
 export function tryMove(p, nx, ny, r) {
   const C = W.C;
+  if (S.noclip && p === W.player) { p.x = nx; p.y = ny; return true; }   /* debug « traverser les murs » : le détective passe partout */
   for (let it = 0; it < 3; it++) for (const k of C.col) { const d = colPush(k, nx, ny, r); if (d) { nx += d[0]; ny += d[1]; } }
   for (const v of W.vehicles) { const d = colPush(vehicleBox(v), nx, ny, r); if (d) { nx += d[0]; ny += d[1]; } }
   for (const o of W.walkers) { const dx = nx - o.x, dy = ny - o.y, d = Math.hypot(dx, dy), m = 0.075 + r; if (d < m && d > 1e-4) { nx += dx / d * (m - d); ny += dy / d * (m - d); } }

@@ -2,6 +2,7 @@
 import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp, GRID } from '../core/util.js';
+import { advReset, advUndo } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
@@ -92,6 +93,7 @@ export function onTap(sx, sy) {
   const w = cam.unproj(sx, sy, 0);
   if (S.ruler) { const pt = snapPt(w); if (!S.rulerA || S.rulerB) { S.rulerA = pt; S.rulerB = null; SFX.click(); } else { S.rulerB = pt; SFX.talk(); } return; }
   if (S.dlg) return;
+  if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
   for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
   walkTo(w.x, w.y);
 }
@@ -158,6 +160,7 @@ export function bindEvents() {
   $('btnFoldCase').addEventListener('click', () => { const cc = $('caseCard'); cc.classList.toggle('collapsed'); $('btnFoldCase').textContent = cc.classList.contains('collapsed') ? '+' : '−'; });
   const hint = () => {
     if (EXPRESS.mode === 'tuto') return;
+    if (EXPRESS.mode === 'aventure') { $('caseHint').classList.toggle('show'); SFX.click(); return; }
     if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
     if (!curStep()) { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; saveGame(); loadCity(W.id); return; }
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); SFX.click();
@@ -166,6 +169,7 @@ export function bindEvents() {
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); renderHome(); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
   $('btnReveal').addEventListener('click', () => { SFX.click(); expressReveal(); });
+  $('btnAdvUndo').addEventListener('click', advUndo); $('btnAdvReset').addEventListener('click', () => { SFX.click(); advReset(); });
   $('btnNextCase').addEventListener('click', () => { SFX.click(); if (EXPRESS.mode === 'tuto') tutoSkip(); else newCase(); });
   $('btnClasse').addEventListener('click', () => { SFX.click(); S.classe = !S.classe; document.body.classList.toggle('classe', S.classe); syncToggles(); updateCard(); });
   $('btnAudio').addEventListener('click', () => { S.muted = !S.muted; syncToggles(); });

@@ -61,6 +61,8 @@
         <button class="pbtn blue" id="btnAnswer">✍️ Répondre</button>
         <button class="pbtn classe-only" id="btnReveal" title="Montrer la solution à toute la classe">👁 Révéler</button>
         <button class="pbtn green" id="btnNextCase">Affaire suivante →</button>
+        <button class="pbtn" id="btnAdvUndo" title="Annuler le dernier coup (Ctrl+Z)">↶ Annuler le coup</button>
+        <button class="pbtn" id="btnAdvReset">⟲ Recommencer</button>
       </div>
       <div class="case-meta">
         <span id="caseMeta"></span>
@@ -155,6 +157,7 @@
       <div class="mode-cards">
         <div class="mode-card" data-mode="tuto"><span class="mode-tag green">Pour commencer</span><b>Apprendre</b><p>Un parcours guidé : se repérer avec l'abscisse et l'ordonnée, utiliser le plan, parler aux passants.</p><span class="mode-meta">5 minutes</span><button class="pbtn" id="btnTuto">Commencer</button></div>
         <div class="mode-card main" data-mode="story"><span class="mode-tag teal">L'aventure</span><b>La grande enquête</b><p>Suis la piste du Compas d'Or de ville en ville : témoins, énigmes, livraisons.</p><span class="mode-meta" id="storyMeta"></span><button class="pbtn green" id="btnStart">Continuer</button></div>
+        <div class="mode-card" data-mode="aventure"><span class="mode-tag violet">Calcul</span><b>L'aventure des nombres</b><p>Un scénario en chapitres : tables, multiples, compléments, monnaie… et des caisses à pousser dans l'Entrepôt.</p><span class="mode-meta" id="advMeta"></span></div>
         <div class="mode-card" data-mode="express"><span class="mode-tag orange">Vite fait</span><b>Affaire express</b><p>Une affaire courte et chronométrée, à ton niveau. 3 étoiles à gagner.</p>
           <span class="seg-group lvl-seg" id="expLvls" aria-label="Niveau"><button class="seg-btn" data-tier="auto" title="Le niveau s'adapte à tes réussites">Auto</button><button class="seg-btn" data-tier="1">6e</button><button class="seg-btn" data-tier="2">5e</button><button class="seg-btn" data-tier="3">4e</button></span>
           <button class="pbtn" id="btnExpress">Jouer</button></div>

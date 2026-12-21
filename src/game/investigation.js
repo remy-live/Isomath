@@ -1,7 +1,8 @@
 /* Enquête : étapes, témoins, objets à regarder, passants, bouton d'action. */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { clamp, TAU } from '../core/util.js';
+import { clamp, fmtCoord, TAU } from '../core/util.js';
+import { advAction, doAdvAction } from './adventure.js';
 import { SFX } from './audio.js';
 import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
@@ -25,6 +26,7 @@ import { toast } from '../ui/toast.js';
 
 export const curStep = () => {
   if (EXPRESS.mode === 'tuto') return tutoStep();
+  if (EXPRESS.mode === 'aventure') return null;   /* l'aventure a ses propres objectifs (game/adventure.js) */
   if (EXPRESS.mode !== 'story') return expressStep();
   const q = QUESTS[W.id], p = prog(W.id); return p.step < q.steps.length ? q.steps[p.step] : null;
 };
@@ -56,6 +58,24 @@ export function solveStep() {
 }
 
 /* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) */
+/* Bilan de fin d'enquête : le chemin parcouru, étape par étape, avec les étoiles ; puis une question sur l'enquête elle-même
+   (à quel point s'est jouée telle étape ?). Les mauvaises réponses sont les points d'autres étapes, et le même point à l'envers. */
+function reviewPages(q, p) {
+  const P = st => `(${fmtCoord(st.at[0])} ; ${fmtCoord(st.at[1])})`, steps = q.steps.filter(st => st.at);
+  const lines = q.steps.map((st, i) => `${i + 1}. ${st.title} — ${st.at ? P(st) : ''} ${'★'.repeat(p.stars[i] || 0)}`);
+  const pages = [{ who: `📋 Bilan : ${q.title}`, text: `Ton enquête, étape par étape :\n${lines.join('\n')}` }];
+  if (steps.length < 2) return pages;
+  const st = steps[1 + Math.floor(Math.random() * (steps.length - 1))], good = P(st), opts = [good];
+  const add = t => { if (!opts.includes(t) && opts.length < 4) opts.push(t); };
+  if (st.at[0] !== st.at[1]) add(`(${fmtCoord(st.at[1])} ; ${fmtCoord(st.at[0])})`);
+  for (const o of steps) add(P(o));
+  add(`(${fmtCoord(st.at[0] + 1)} ; ${fmtCoord(st.at[1])})`); add(`(${fmtCoord(st.at[0])} ; ${fmtCoord(st.at[1] + 1)})`);
+  const mixed = opts.map((t, i) => [t, (i * 7 + st.at[0] * 3 + st.at[1]) % opts.length + i / 10]).sort((a, b) => a[1] - b[1]).map(o => o[0]);
+  pages.push({ who: '❓ La question du bilan', text: `Dans cette enquête, à quel point as-tu résolu l'étape « ${st.title} » ?`,
+    quiz: { q: `À quel point as-tu résolu l'étape « ${st.title} » ?`, opts: mixed, ok: mixed.indexOf(good), why: `C'était au point ${good} : l'abscisse d'abord, l'ordonnée ensuite.` } });
+  return pages;
+}
+
 export function chapterDone(pov) {
   const q = QUESTS[W.id], p = prog(W.id), got = p.stars.reduce((a, b) => a + (b || 0), 0), max = q.steps.length * 3;
   const next = CITY_ORDER.find(id => !isDone(id)), all = !next;
@@ -65,7 +85,7 @@ export function chapterDone(pov) {
   const buttons = [{ label: 'Rester ici', cls: '' }];
   if (next) buttons.push({ label: `Aller à ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
   const res = { who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text: pov ? `${text}\n${pov.text}` : text, buttons };
-  openDlg(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res]);
+  openDlg([...reviewPages(q, p), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);
 }
 
 /* Message caché sur une affiche pour l'objectif en cours (étape d'enquête, affaire express), ou null */
@@ -85,6 +105,7 @@ export function nearNpc(r = 0.8) {
 
 /* Ce que le bouton d'action fera ici (même ordre de priorité que doAction) */
 export function findInteract() {
+  const aa = advAction(); if (aa) return aa;   /* aventure : ramasser un objet, pousser une caisse, taper un code */
   const da = deliveryAction(); if (da) return da;   /* livraison : prendre, échanger, donner */
   const ca = catAction(); if (ca) return ca;   /* Pythagoria : poser ou reprendre un chat */
   const sa = sideAction(); if (sa) return sa;   /* quête d'un passant : prendre ou rendre le chien */
@@ -127,6 +148,7 @@ export function doAction(forceInspect) {
   if (S.dlg) { nextDlg(); return; }
   let it = forceInspect && forceInspect.kind ? forceInspect : findInteract(); const P = W.player, st = curStep();
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
+  if (it.kind === 'adv') { doAdvAction(it); return; }
   if (it.kind === 'solve') { solveStep(); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
   if (it.kind === 'take' || it.kind === 'give') {

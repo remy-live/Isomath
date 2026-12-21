@@ -94,7 +94,8 @@ export function loadCity(id, opts = {}) {
   S.cx = S.tCx = sx; S.cy = S.tCy = sy; S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
   if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
   syncToggles(); renderProgress(); updateCard();
-  SAVE.last = id; saveGame();
+  if (!def.place) SAVE.last = id;   /* on ne reprend pas une partie dans l'Entrepôt */
+  saveGame();
   onCityLoaded();
   const X = caseContext();
   spawnSideQuests(C, X); spawnHunt(C, keep);

@@ -1,0 +1,74 @@
+/* Exécuté DANS la page. Mode Aventure : chaque chapitre est mis en place puis joué jusqu'au bout avec les vrais gestes
+   (ramasser, vérifier une case, taper le code, pousser les caisses en suivant la solution du solveur). */
+(async () => {
+  const G = window.IsoMacro, out = [];
+  localStorage.clear();
+  const place = (x, y) => { const P = G.W.player; P.x = x; P.y = y; P.path = null; };
+  const act = () => { const a = G.findInteract(); if (a && a.kind === 'adv') G.doAction(); return a; };
+  for (let i = 0; i < G.CHAPTERS.length; i++) {
+    const ch = G.CHAPTERS[i], issues = [];
+    if (ch.type === 'tuto') { out.push({ city: ch.id, issues }); continue; }   /* le tutoriel a son propre scénario */
+    G.advGoto(i); G.closeDlgForTest();
+    const st = G.ADV.st, W = G.W, C = W.C;
+    if (!st) { out.push({ city: ch.id, issues: ['chapitre non mis en place'] }); continue; }
+    if (W.id !== ch.city) issues.push(`ville ${W.id} au lieu de ${ch.city}`);
+    if (ch.type === 'collect') {
+      if (st.items.length < st.wanted) issues.push(`seulement ${st.items.length} objet(s) posés sur ${st.wanted}`);
+      if (new Set(st.items.map(it => it.label)).size !== st.items.length) issues.push('deux objets portent la même étiquette');
+      for (const it of st.items) {
+        const path = G.NAV.path(C.spawn.x, C.spawn.y, it.x, it.y), end = path && path[path.length - 1];
+        if (!end || Math.hypot(end[0] - it.x, end[1] - it.y) > 0.55) issues.push(`objet ${it.label} inaccessible`);
+        if (C.roadAt(it.x, it.y) > 0) issues.push(`objet ${it.label} sur une chaussée`);
+      }
+      /* une erreur volontaire : elle doit être comptée, et l'objet doit rester */
+      const rest0 = st.items.filter(it => !it.taken), wrong = rest0.find(it => !st.rounds[st.round].ok(it, rest0));
+      if (wrong) { place(wrong.x + 0.3, wrong.y); act(); if (st.errors !== 1 || wrong.taken) issues.push('mauvais objet accepté ou erreur non comptée'); }
+      for (let n = 0; n < 60 && !st.done; n++) {
+        const rest = st.items.filter(it => !it.taken), good = rest.find(it => st.rounds[st.round].ok(it, rest));
+        if (!good) { issues.push('manche sans bon objet'); break; }
+        place(good.x + 0.3, good.y); const a = act();
+        if (!a || a.item !== good) { issues.push(`objet ${good.label} impossible à ramasser`); break; }
+      }
+    } else if (ch.type === 'table') {
+      for (let n = 0; n < 10 && !st.done; n++) {
+        const v = st.rounds[st.round].v, T = C.table; let cell = null;
+        for (let a = 2; a <= T.n && !cell; a++) if (v % a === 0 && v / a <= T.n && v / a >= 1) cell = [a, v / a];
+        if (!cell) { issues.push(`aucune case ne vaut ${v}`); break; }
+        const t = G.toWorld(cell); place(t[0], t[1]); if (!act()) { issues.push('case impossible à vérifier'); break; }
+      }
+    } else if (ch.type === 'code') {
+      const t = G.toWorld(ch.at); place(t[0], t[1]);
+      if (!act()) issues.push('digicode introuvable');
+      else {
+        const inp = document.querySelector('.num-in'), ok = document.querySelector('.num-ok');
+        if (!inp) issues.push('pas de pavé numérique');
+        else { inp.value = String(st.answer + 1); ok.click(); if (document.getElementById('dlgWhy').textContent.includes(String(st.answer))) issues.push('la correction donne le code'); inp.value = String(st.answer); ok.click(); }
+        for (let k = 0; k < 4 && G.S.dlg && !st.done; k++) document.querySelector('#dlgFoot .pbtn')?.click();
+      }
+    } else if (ch.type === 'soko') {
+      const L = G.SOKO.def, sol = G.solveSoko(L);
+      if (L.id !== ch.level) issues.push('mauvais niveau chargé');
+      if (!sol) issues.push('niveau sans solution');
+      else for (const mv of sol) {
+        const k = G.SOKO.crates[mv.i]; place(k.c + 0.5 - mv.dc * 0.75, k.r + 0.5 - mv.dr * 0.75);
+        const a = act();
+        if (!a || !a.push || a.push.k !== k || a.push.dc !== mv.dc || a.push.dr !== mv.dr || !a.push.free) { issues.push('poussée impossible'); break; }
+      }
+      if (sol && sol.length > 1 && i === G.CHAPTERS.findIndex(c => c.type === 'soko')) { /* annuler un coup, sur le premier niveau rejoué */
+        G.advGoto(i); G.closeDlgForTest(); const k = G.SOKO.crates[sol[0].i], c0 = k.c, r0 = k.r;
+        place(k.c + 0.5 - sol[0].dc * 0.75, k.r + 0.5 - sol[0].dr * 0.75); act(); G.advUndo();
+        const k2 = G.SOKO.crates[sol[0].i]; if (k2.c !== c0 || k2.r !== r0 || G.SOKO.moves !== 0) issues.push('Annuler le coup ne remet pas la caisse');
+      }
+    }
+    if (!(G.advSave().done[ch.id] >= 1)) issues.push('chapitre non validé');
+    G.closeDlgForTest();
+    out.push({ city: ch.id, issues });
+  }
+  /* quitter l'aventure depuis l'Entrepôt ramène dans une ville de la grande enquête */
+  const issues = [];
+  G.advGoto(G.CHAPTERS.findIndex(c => c.type === 'soko')); G.closeDlgForTest(); G.setMode('story');
+  if (!G.CITY_ORDER.includes(G.W.id)) issues.push(`resté dans ${G.W.id} après avoir quitté l'aventure`);
+  if (G.findInteract().kind === 'adv') issues.push("action d'aventure encore proposée en grande enquête");
+  out.push({ city: 'sortie', issues });
+  return out;
+})()

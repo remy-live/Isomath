@@ -2,6 +2,7 @@
    parler à un passant, mesurer, changer de vue, ouvrir le carnet). Chaque étape se valide toute seule. */
 import { CITY_ORDER } from '../cities/index.js';
 import { $ } from '../core/dom.js';
+import { endTutoChapter } from './adventure.js';
 import { SFX } from './audio.js';
 import { CFG, viewLocked } from './config.js';
 import { toMath, toWorld } from './coords.js';
@@ -93,6 +94,7 @@ export function tickTuto(dt) {
 function finish() {
   S.proof = null; updateCard();
   burstConfetti(W.player.x, W.player.y);
+  if (endTutoChapter()) return;   /* tutoriel joué comme premier chapitre de l'aventure : elle reprend la main */
   openDlg([{ who: '🎓 Tutoriel terminé', text: 'Bravo, détective, tu connais tous les outils ! Choisis maintenant ton aventure : la grande enquête du Compas d\'Or, ou des affaires express d\'une à deux minutes.',
     buttons: [{ label: '📁 Grande enquête', cls: '', fn: () => setMode('story') }, { label: '⚡ Affaires express →', cls: 'green', fn: () => setMode('express') }] }]);
 }

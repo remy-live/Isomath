@@ -1,6 +1,7 @@
 /* Interface : fiche d'enquête, boutons de villes, carnet. */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
+import { advCard, advChapters, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
@@ -70,6 +71,7 @@ export function renderHome() {
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
   document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('imposed', c.dataset.mode === CFG.mode));
+  { const a = advSave(), n = advChapters().length, k = Object.keys(a.done).length; $('advMeta').textContent = k ? `${k}/${n} chapitres • ${Object.values(a.done).reduce((x, y) => x + y, 0)} ★` : `${n} chapitres`; }
   const row = $('cityRow'); row.innerHTML = '';
   CITY_ORDER.forEach(id => {
     const b = document.createElement('button'), open = cityUnlocked(id), done = isDone(id), cp = prog(id), n = QUESTS[id].steps.length;
@@ -125,7 +127,19 @@ function updateExpressCard() {
   $('caseMeta').textContent = live ? `Objectif : ${fmtT(EXPRESS.par)} pour 3 ★` : (e.auto ? `Niveau automatique : ${TIER_LVL[e.tier]}` : `Niveau choisi : ${TIER_LVL[e.tier]}`);
 }
 
+function updateAdvCard() {
+  const v = advCard(), dots = $('caseDots');
+  dots.style.display = ''; dots.innerHTML = '';
+  for (let i = 0; i < v.n; i++) { const d = document.createElement('span'); d.className = 'dot' + (i === v.i ? ' cur' : i < v.i ? ' done' : ''); dots.appendChild(d); }
+  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = v.clue;
+  $('caseHint').textContent = '💡 ' + v.hint; $('btnCaseHint').style.display = v.hint ? '' : 'none'; $('btnCaseHint').textContent = '💡 Indice';
+  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false); showBtn('btnAdvUndo', v.soko); showBtn('btnAdvReset', true);
+  $('caseMeta').textContent = v.meta;
+}
+
 export function updateCard() {
+  showBtn('btnAdvUndo', false); showBtn('btnAdvReset', false);
+  if (EXPRESS.mode === 'aventure') { updateAdvCard(); return; }
   if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
   $('caseDots').style.display = '';

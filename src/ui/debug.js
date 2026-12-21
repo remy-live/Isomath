@@ -3,6 +3,7 @@
    zones bloquées. Le scénario complet est dans SCENARIO.md (npm run scenario). */
 import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
+import { ADV, advAnswer, advChapters, advGoto, advSave, advSkip } from '../game/adventure.js';
 import { CFG } from '../game/config.js';
 import { fmtPt, toWorld } from '../game/coords.js';
 import { DELIV } from '../game/delivery.js';
@@ -40,6 +41,7 @@ function answerPoint() {
 }
 
 function answerText() {
+  if (EXPRESS.mode === 'aventure') return advAnswer();
   if (EXPRESS.mode === 'story') {
     const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step];
     if (!st) return 'Enquête terminée.';
@@ -61,7 +63,7 @@ function build() {
       select(WEATHERS.map(w => [w.id, w.label]), S.weather || 'beau', v => { S.weather = v; applyDesign(); }),
       el('label', {}, el('input', { type: 'checkbox', checked: !!S.tableShow, onchange: e => { S.tableShow = e.target.checked; } }), ' valeurs Pythagoria'),
       el('label', {}, el('input', { type: 'checkbox', checked: !!S.debugCol, onchange: e => { S.debugCol = e.target.checked; } }), ' zones bloquées')),
-    row('Ville', select(CITY_ORDER.map(id => [id, CITY_DEFS[id].label]), W.id, v => { loadCity(v); setTimeout(build, 0); })),
+    row('Ville', select(CITY_ORDER.map(id => [id, CITY_DEFS[id].label]), W.id, v => { if (EXPRESS.mode === 'aventure') setMode('story'); loadCity(v); })),
     row('Réponse', el('span', { id: 'dbgAnswer', className: 'dbg-answer' })),
     row('Enquête', btn('Aller à la réponse', () => { const a = answerPoint(); if (a) { const t = toWorld(a); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; } }),
       btn('Valider l\'étape', () => { if (EXPRESS.mode === 'story' && curStep()) solveStep(); }),
@@ -69,9 +71,14 @@ function build() {
       btn('Étape ▶', () => { const p = prog(W.id), n = QUESTS[W.id].steps.length; p.step = Math.min(n, p.step + 1); saveGame(); updateCard(); renderProgress(); }),
       btn('Tout effacer', () => { resetSave(); loadCity(W.id); setMode('story'); })),
     row('Express', ...expressPicker()),
+    row('Aventure', select(advChapters(), EXPRESS.mode === 'aventure' ? ADV.i : advSave().cur, v => { $('homeModal').classList.remove('show'); document.body.classList.add('started'); advGoto(Number(v)); }),
+      btn('◀', () => advGoto(Math.max(0, ADV.i - 1))), btn('▶', () => advGoto(Math.min(advChapters().length - 1, ADV.i + 1))), btn('Valider le chapitre', advSkip)),
+    row('Partout', el('label', {}, el('input', { type: 'checkbox', checked: !!S.noclip, onchange: e => { S.noclip = e.target.checked; } }), ' traverser les murs'),
+      el('label', {}, el('input', { type: 'checkbox', checked: !!S.tapTeleport, onchange: e => { S.tapTeleport = e.target.checked; } }), ' clic = téléportation'),
+      select([['', 'Aller à un lieu…'], ...W.C.pois.map((p, i) => [i, p.name])], '', v => { const p = W.C.pois[Number(v)]; if (v !== '' && p) { const t = p.ax !== undefined && p.ax !== null ? toWorld([p.ax, p.ay]) : [p.x, p.y]; W.player.x = t[0]; W.player.y = t[1]; W.player.z = W.C.zAt(t[0], t[1]); W.player.path = null; } })),
     row('Divers', btn('+50 🪙', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }), el('span', { id: 'dbgMsg', className: 'dbg-msg' }))
   );
-  DBG.built = true;
+  DBG.built = true; DBG.city = W.id; DBG.mode = EXPRESS.mode; DBG.adv = ADV.i;
 }
 
 function expressPicker() {
@@ -98,6 +105,7 @@ export function toggleDebug(force) {
 /* appelé à chaque image quand la barre est ouverte */
 export function updateDebug() {
   if (!DBG.on) return;
+  if (DBG.city !== W.id || DBG.mode !== EXPRESS.mode || DBG.adv !== ADV.i) build();   /* les listes (ville, lieux, chapitre) suivent ce qui est chargé */
   const a = answerText(); if ($('dbgAnswer').textContent !== a) $('dbgAnswer').textContent = a;
   $('dbgFps').textContent = `${TELE.fps} img/s`;
 }

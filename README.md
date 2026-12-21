@@ -18,6 +18,14 @@ Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui
 
 **⛰ Mont-Gradin** est bâtie sur **trois terrasses** (altitudes 0 m, 12 m et 24 m) reliées par cinq **escaliers** ; pas de voitures. Le quadrillage suit chaque niveau. Quatre bâtiments y ont une **porte 🚪** : on « entre » avec le bouton d'action pour une **épreuve** de trois questions tirées au hasard sur le thème du lieu (Bibliothèque : décimaux et fractions ; Horlogerie : heures et angles ; Atelier du géomètre : périmètre, aire, angles ; Salle du Trésor : priorités, relatifs, facteur manquant). Une étoile par bonne réponse, le meilleur score est gardé, chaque nouvelle étoile rapporte une pièce. C'est un écran d'épreuve : on ne se promène pas à l'intérieur. Pour en ajouter : `C.doors` dans une ville et une entrée dans `game/trials.js`.
 
+**🧮 L'aventure des nombres** (mode `aventure`, à côté de la grande enquête) : un scénario de calcul en 19 chapitres (`game/adventure-chapters.js`).
+1. le tutoriel ; 2. retrouver des cases de la table de Pythagoria ; 3. **cadeaux multiples** (table 2, 3, 5, 6, 9 ou 10, choisie au début du chapitre ou imposée par le réglage `table`) ; 4-5. **compléments à 10 puis à 100** ;
+6-8. **l'Entrepôt**, un lieu fermé façon Sokoban : on pousse les caisses sur les dalles (bouton d'action, « Annuler le coup », « Recommencer ») ; 9-11. **caisses somme et produit** (poser les deux caisses de produit 24 et de somme 10 : 6 et 4, pas 8 et 3) ; 12-13. **égalités à trous** ;
+14. rendre la monnaie ; 15. le digicode du Manoir (pavé numérique) ; 16. les arrêts communs à deux lignes de bus ; 17. ranger des cotes décimales dans l'ordre croissant ; 18. la recette (proportionnalité) ; 19. l'ascenseur de la Butte (nombres relatifs).
+Les objets à ramasser portent leur nombre et sont solides ; une erreur est expliquée sans donner la réponse. Étoiles : 3 sans erreur, 2 jusqu'à deux erreurs, 1 au-delà ; chaque étoile gagnée rapporte 10 XP. La progression est dans `SAVE.adv`. Les niveaux de l'Entrepôt sont décrits par un plan en texte (`game/sokoban-core.js`) et un solveur vérifie dans les tests que chacun a une solution.
+
+**Bilan de fin d'enquête** : à la fin de chaque ville, une page récapitule les étapes (point et étoiles), puis une question porte sur l'enquête elle-même (à quel point s'est jouée telle étape ?).
+
 **Mini-villes** : la grande enquête commence par deux tout petits îlots, **🌱 Le Hameau** (6 carreaux de côté, deux chemins, 3 étapes) et **🍀 Les Quatre-Chemins** (9 carreaux, quatre chemins, 4 étapes), avant Petit-Repère. Une mini-ville se déclare avec `mini: true` et `land: [a, b]` dans `gridCity` (avec `island: true`) : la terre n'occupe que ce carré, les axes s'y arrêtent et la mini-carte se cadre dessus (`C.land`, `C.view`). Ni services des passants, ni chasse de fête, ni étape de livraison : trop peu de place.
 
 **🏠 Le Manoir** : on se repère dans une maison. Un jardin, puis six pièces vues sans toit (Entrée, Salon, Cuisine, Chambre, Bureau, Salle de bain), 1 carreau = 2 m. Les cloisons passent entre deux graduations, donc aucun point entier n'est dans un mur ; les portes font un carreau. Les meubles sont de vrais obstacles et plusieurs posent une question (aire du lit, livres de la bibliothèque, écart de température du réfrigérateur…). `C.indoor` coupe la neige et la météo à l'intérieur.
@@ -96,12 +104,13 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `valeurs` | `1` : valeurs des cases de Pythagoria affichées (sinon, seulement le calcul sous le détective) |
 | `calculatrice` | `0` : pas de calculatrice |
 | `debug` | `1` : ouvre la barre de debug |
+| `table` | `2`, `3`, `5`, `6`, `9` ou `10` : table imposée pour les cadeaux multiples (mode Aventure) |
 
 Tout est lu dans `src/game/config.js`.
 
 ## Débogage
 
-- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Tant qu'elle est ouverte, toutes les villes sont débloquées et la vue « Dans ses pas » est libre. Vues (iso, 2D, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces, +2 minutes de vue « Dans ses pas ».
+- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Lignes « Aventure » (aller à n'importe quel chapitre, précédent, suivant, valider) et « Partout » (traverser les murs, clic = téléportation, aller à un lieu de la ville) ; la ligne « Enquête » change d'étape, la ligne « Ville » de ville. Tant qu'elle est ouverte, toutes les villes sont débloquées et la vue « Dans ses pas » est libre. Vues (iso, 2D, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces, +2 minutes de vue « Dans ses pas ».
 - **Scénario** : `SCENARIO.md` donne toutes les étapes de toutes les villes avec leurs réponses, la liste des modèles d'affaires express et les compétences. Il est généré depuis le code par `npm run scenario` (et à chaque `npm test`). Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
 
 ## Organisation du code

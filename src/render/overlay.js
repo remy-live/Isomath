@@ -1,6 +1,7 @@
 /* Calque 2D : noms des lieux, graduations, règle, tracés de preuve, lumières de nuit, confettis. */
 import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, fmtFr, TAU } from '../core/util.js';
+import { advLabels } from '../game/adventure.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { NAV } from '../game/nav.js';
@@ -187,6 +188,7 @@ export function drawOverlay(cam, vis, dt) {
       const q = pr(lb.x, lb.y, lb.z + 0.2); pill(c, lb.name, q.x, q.y, { bg: lb.axis ? 'rgba(15,118,110,0.92)' : 'rgba(255,255,255,0.78)', fg: lb.axis ? '#fff' : '#334155', font: '700 10px sans-serif', h: 16, noStroke: true });
     }
   }
+  for (const lb of advLabels()) { const q = pr(lb.x, lb.y, lb.z); pill(c, lb.text, q.x, q.y, lb.o); }   /* mode Aventure : nombres des objets et des caisses, toujours visibles */
   /* curiosités */
   const got = prog(W.id).spots;
   C.spots.forEach((ms, i) => {

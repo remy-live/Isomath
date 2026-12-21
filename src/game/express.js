@@ -3,6 +3,7 @@
 import { CITY_ORDER } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, fmtCoord, mulberry32 } from '../core/util.js';
+import { advGoto, leaveAdventure, onAdvCity } from './adventure.js';
 import { SFX } from './audio.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
@@ -138,6 +139,8 @@ export function newCase() {
 export function newCaseFrom(c) { EXPRESS.mode = 'express'; EXPRESS.daily = null; begin(c); }
 
 export function setMode(m) {
+  if (m === 'aventure') { removeCats(); removeSuspect(); S.proof = null; advGoto(); return; }
+  leaveAdventure();
   if (m === 'story') { removeCats(); EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }
   if (m === 'daily') { startDaily(); return; }
   if (m === 'tuto') { removeSuspect(); startTuto(); return; }
@@ -154,6 +157,7 @@ export function setTier(t) {
 /* Après chaque ville chargée */
 export function onCityLoaded() {
   if (EXPRESS.mode === 'tuto') onTutoCity();
+  else if (EXPRESS.mode === 'aventure') onAdvCity();
   else if (EXPRESS.mode === 'express') newCase();
   else if (EXPRESS.mode === 'daily' && (!EXPRESS.daily || EXPRESS.daily.city !== W.id)) { toast('Défi du jour abandonné : place aux affaires express.', 'warn'); newCase(); }
 }

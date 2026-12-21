@@ -30,7 +30,7 @@ function readConfig() {
   return {
     vue: ['2d', 'iso', 'derriere'].includes(vue) ? vue : null,
     lock,
-    mode: { enquete: 'story', story: 'story', express: 'express', defi: 'daily', daily: 'daily', tuto: 'tuto' }[mode] || null,
+    mode: { enquete: 'story', story: 'story', express: 'express', defi: 'daily', daily: 'daily', tuto: 'tuto', aventure: 'aventure' }[mode] || null,
     ville: low(get('ville')) || null,
     niveau: { '6e': 1, '5e': 2, '4e': 3, auto: 'auto' }[niveau] || null,
     theme: low(get('theme')) || null,
@@ -39,6 +39,7 @@ function readConfig() {
     intro: low(get('intro')) !== '0',
     calculatrice: low(get('calculatrice')) !== '0',
     debug: yes(get('debug')),
+    table: Number(get('table')) || null,   /* mode Aventure : table imposée pour les multiples (2, 3, 5, 6, 9 ou 10) */
     fete: ['noel', 'halloween', 'paques', 'aucune'].includes(low(get('fete'))) ? low(get('fete')) : null,
     meteo: ['beau', 'pluie', 'neige', 'brouillard', 'orage', 'vent', 'petales'].includes(low(get('meteo'))) ? low(get('meteo')) : null,
     valeurs: get('valeurs') === null || get('valeurs') === undefined ? null : yes(get('valeurs'))

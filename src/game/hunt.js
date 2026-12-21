@@ -6,6 +6,7 @@
 import { $ } from '../core/dom.js';
 import { GRID, mulberry32 } from '../core/util.js';
 import { SFX } from './audio.js';
+import { EXPRESS } from './express.js';
 import { NAV } from './nav.js';
 import { prog, saveGame } from './save.js';
 import { W } from './world.js';
@@ -29,7 +30,8 @@ const state = () => { const p = prog(W.id); if (!p.hunt || p.hunt.fete !== HUNT.
 export function spawnHunt(C, keep) {
   if (HUNT.mesh) { GLR.free(HUNT.mesh); HUNT.mesh = null; }
   HUNT.items = []; HUNT.fete = C.fete || null;
-  if (!HUNT.fete || C.mini) { HUNT.fete = null; updateHuntLine(); return; }
+  /* pas de chasse dans une mini-ville, ni pendant l'aventure (ses objets numérotés suffisent) */
+  if (!HUNT.fete || C.mini || EXPRESS.mode === 'aventure') { HUNT.fete = null; updateHuntLine(); return; }
   const rnd = mulberry32(C.id.length * 313 + HUNT.fete.id.length * 29 + 1), { ox, oy } = C.math;
   /* cachettes : atteignables à pied, jamais sur une chaussée, à l'écart des points entiers (où se jouent les énigmes) */
   const seen = NAV.reachable(C.spawn.x, C.spawn.y), offRoad = (x, y) => [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].every(([dx, dy]) => C.roadAt(x + dx, y + dy) === 0);
