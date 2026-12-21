@@ -48,13 +48,19 @@ export function buildShadows(C, dir) {
 /* Découpe l'ombre (polygone convexe) en petits triangles qui épousent le relief : rampes, berges, collines */
 function drape(C, poly, out) {
   const z = (x, y) => C.zAt(x, y) + 0.012, c = poly[0];
+  /* un triangle à cheval sur un mur de terrasse traverserait le décor : l'ombre ne grimpe pas les ressauts.
+     On le reconnaît à ses arêtes : sur une pente, l'altitude y varie régulièrement ; sur un ressaut, elle saute.
+     Sur un escalier (C.stepped), pas d'ombre du tout : découpée marche par marche, elle ferait des taches. */
+  const jump = (a, b) => [0.25, 0.5, 0.75].some(t => Math.abs(z(lerp(a[0], b[0], t), lerp(a[1], b[1], t)) - lerp(a[2], b[2], t)) > 0.02);
+  const onSteps = p => C.stepped && C.stepped(p[0], p[1]);
+  const add = (p, q, r) => { if (!onSteps(p) && !onSteps(q) && !onSteps(r) && !jump(p, q) && !jump(q, r) && !jump(r, p)) out.push([p, q, r]); };
   for (let i = 1; i < poly.length - 1; i++) {
     const A = c, B = poly[i], D = poly[i + 1], L = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(D[0] - A[0], D[1] - A[1]), Math.hypot(D[0] - B[0], D[1] - B[1]));
     const n = Math.max(1, Math.min(12, Math.ceil(L / 0.3)));
     const P = (u, v) => { const x = A[0] + (B[0] - A[0]) * u / n + (D[0] - A[0]) * v / n, y = A[1] + (B[1] - A[1]) * u / n + (D[1] - A[1]) * v / n; return [x, y, z(x, y)]; };
     for (let u = 0; u < n; u++) for (let v = 0; v < n - u; v++) {
-      out.push([P(u, v), P(u + 1, v), P(u, v + 1)]);
-      if (u + v < n - 1) out.push([P(u + 1, v), P(u + 1, v + 1), P(u, v + 1)]);
+      add(P(u, v), P(u + 1, v), P(u, v + 1));
+      if (u + v < n - 1) add(P(u + 1, v), P(u + 1, v + 1), P(u, v + 1));
     }
   }
 }

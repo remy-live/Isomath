@@ -29,6 +29,7 @@ export function buildHelpers(C) {
   const gl = [], ax = [], { ox, oy } = C.math;
   const seg = (x0, y0, x1, y1, w) => {
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; if (!C.inside(mx, my)) return;
+    if (C.stepped && C.stepped(mx, my)) return;   /* pas de trait sur un escalier : posé à plat, il flotterait au-dessus des marches */
     const zz = C.zAt(mx, my); if (zz < -0.2) return;
     const z = (C.terraced ? zz : Math.min(zz, 0)) + 0.011, h = w / 2, vert = x0 === x1;   /* ville en terrasses : le quadrillage suit chaque niveau */
     gl.push({ verts: vert ? [[x0 - h, y0, z], [x0 + h, y0, z], [x0 + h, y1, z], [x0 - h, y1, z]] : [[x0, y0 - h, z], [x1, y0 - h, z], [x1, y0 + h, z], [x0, y0 + h, z]], color: '#0f172a', alpha: 0.15, noEdge: true, n: [0, 0, 1] });

@@ -17,6 +17,7 @@ export function stairZ(s, x, y, H) {
 
 /* les marches, les deux rampes (solides) et l'étiquette de chaque escalier */
 export function buildStairs(C, stairs, H) {
+  C.stepped = (x, y) => stairs.some(s => stairZ(s, x, y, H) !== null);   /* pas d'ombre portée sur les marches (render/shadows.js) */
   for (const s of stairs) {
     const z0 = s.L * H, alongX = s.up[0] !== 0, rising = s.up[0] + s.up[1] > 0;
     for (let i = 0; i < STEPS; i++) {

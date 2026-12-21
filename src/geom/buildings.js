@@ -35,7 +35,8 @@ export function makeShopBuilding(cx, cy, z0, w, d, ang, themeKey, opts = {}) {
   }
 
   const fw = w * 0.88, fx0 = -fw * 0.5;
-  b.box(fx0 - 0.025, yf + 0.005, 0.06, fw + 0.05, 0.048, 0.56, th.wood, th.wood, { includeBottom: true });
+  /* devanture et porte posées sur la dalle du trottoir (dessus à 0,045) */
+  b.box(fx0 - 0.025, yf + 0.005, 0.045, fw + 0.05, 0.048, 0.575, th.wood, th.wood, { includeBottom: true });
   const winW = fw * 0.62, doorW = fw * 0.28;
   const winX = fx0 + 0.02, doorX = fx0 + fw - doorW - 0.02;
   b.box(winX, yf + 0.034, 0.16, winW, 0.022, 0.31, th.interior, th.interior, { includeBottom: true });
@@ -50,7 +51,7 @@ export function makeShopBuilding(cx, cy, z0, w, d, ang, themeKey, opts = {}) {
   }
   b.box(winX - 0.006, yf + 0.058, 0.16, winW + 0.012, 0.012, 0.32, '#bae6fd', '#e0f2fe', { alpha: 0.55, includeBottom: true });
   b.box(winX - 0.01, yf + 0.042, 0.07, winW + 0.02, 0.032, 0.09, adjustHex(th.wood, 1.15), th.wood, { includeBottom: true });
-  b.box(doorX, yf + 0.038, 0.06, doorW, 0.030, 0.43, th.wood, th.wood, { includeBottom: true });
+  b.box(doorX, yf + 0.038, 0.045, doorW, 0.030, 0.445, th.wood, th.wood, { includeBottom: true });
   b.box(doorX + 0.03, yf + 0.062, 0.21, doorW - 0.06, 0.012, 0.22, '#fef08a', '#bae6fd', { alpha: 0.72, includeBottom: true });
   b.box(doorX + 0.025, yf + 0.072, 0.22, 0.024, 0.02, 0.05, '#d4af37', '#fef08a', { includeBottom: true });
   b.box(fx0 - 0.04, yf + 0.040, 0.52, fw + 0.08, 0.048, 0.125, th.sign, adjustHex(th.sign, 0.85), { includeBottom: true });
@@ -159,10 +160,11 @@ export function makeClassicHouse(cx, cy, w, d, wallH, roofKind, roofCol, wallCol
   b.frontBalcony(0, y0 + d, 0.725, Math.min(w * 0.62, 0.88), 0.20, shutterCol);
   b.frontWin(-w * 0.26, y0 + d, 0.26, 0.22, 0.26, shutterCol, true);
   b.box(w * 0.12, y0 + d + 0.008, 0.14, 0.22, 0.02, 0.42, '#78350f', '#92400e');
-  /* encadrement de la porte, poignée, marche ; fenêtres sur les côtés et à l'arrière */
+  /* encadrement de la porte, poignée, perron de deux marches (la plus haute au niveau du seuil) ; fenêtres sur les côtés et à l'arrière */
   b.box(w * 0.12 - 0.02, y0 + d + 0.004, 0.14, 0.26, 0.016, 0.45, '#e7e5e4', '#f5f5f4');
   b.box(w * 0.12 + 0.17, y0 + d + 0.028, 0.33, 0.022, 0.014, 0.022, '#d4af37', '#d4af37', { includeBottom: true });
-  b.box(w * 0.12 - 0.03, y0 + d + 0.03, 0, 0.28, 0.05, 0.07, '#d6d3d1', '#e7e5e4');
+  b.box(w * 0.12 - 0.03, y0 + d + 0.03, 0, 0.28, 0.08, 0.14, '#d6d3d1', '#e7e5e4');
+  b.box(w * 0.12 - 0.03, y0 + d + 0.11, 0, 0.28, 0.07, 0.07, '#cbd5e1', '#e2e8f0');
   for (const s of [-1, 1]) { b.sideWin(s * w * 0.5, s, 0, 0.26, 0.2, 0.26); if (wallH > 1.1) b.sideWin(s * w * 0.5, s, 0, 0.8, 0.2, Math.min(0.24, wallH - 0.88)); }
   b.backWin(0, y0, 0.26, 0.24, 0.26); if (wallH > 1.1) b.backWin(0, y0, 0.8, 0.24, Math.min(0.24, wallH - 0.88));
   if (roofKind === 'gable') {
