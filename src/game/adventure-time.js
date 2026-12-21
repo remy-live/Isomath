@@ -42,7 +42,7 @@ export const TIME_CHAPTERS = [
         { who, table, text: `Ce bus part de la Mairie à ${hm(next)}. Lis sur la fiche son heure d'arrivée à la Gare : combien de minutes dure le trajet ?`, num: { answer: GARE - MAIRIE, hint: 'Reste dans la même colonne, descends à la ligne « Gare », puis calcule la différence.', onGood: api.tries } }] }] };
     } },
 
-  { id: 'bus', icon: '🚌', title: 'Rendez-vous à la Gare', type: 'tasks', city: 'grid',
+  { id: 'busgare', icon: '🚌', title: 'Rendez-vous à la Gare', type: 'tasks', city: 'grid',
     intro: "La commissaire te donne rendez-vous à la Gare. Trop loin pour y aller à pied à temps : va à l'arrêt de la Mairie, au carrefour (9 ; 3), et prends le bon bus.",
     hint: 'Deux conditions : le bus ne doit pas être déjà passé à la Mairie, et il doit arriver à la Gare avant l\'heure du rendez-vous.',
     make(rnd, api) {

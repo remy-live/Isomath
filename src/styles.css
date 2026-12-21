@@ -262,7 +262,7 @@ body:not(.started) #btnCloseHome { display: none; }
 .num-in:focus { outline: 2px solid #93c5fd; outline-offset: 1px; }
 .num-key { height: clamp(28px, 5.2vh, 42px); border-radius: 10px; border: 1px solid var(--border); border-bottom-width: 2px; background: #fff; font-family: inherit; font-size: 17px; font-weight: 800; color: var(--ink); cursor: pointer; }
 .num-key:hover:not(:disabled) { background: #eff6ff; } .num-key:active:not(:disabled) { transform: translateY(1px); border-bottom-width: 1px; }
-.num-key:last-of-type { color: #b91c1c; }
+.num-key[aria-label^="Effacer"] { color: #b91c1c; } .num-sign { grid-column: 1 / -1; height: 32px; font-size: 14px; }
 .num-ok { grid-column: 1 / -1; height: 42px; font-size: 15px; }
 .num-pad.done .num-key, .num-pad.done .num-ok { opacity: 0.45; }
 @media (max-width: 520px) { .dlg-body.num { grid-template-columns: minmax(0, 1fr); } .dlg-body.num > .dlg-opts { grid-column: 1; grid-row: auto; } }   /* téléphone : le pavé repasse sous l'énigme, en version basse */
@@ -271,6 +271,7 @@ body:not(.started) #btnCloseHome { display: none; }
   .num-key { height: 34px; font-size: 15px; }
   .num-in { grid-column: 4; grid-row: 1 / span 2; height: auto; text-align: center; }
   .num-ok { grid-column: 4; grid-row: 3 / span 2; height: auto; }
+  .num-sign { grid-column: 1 / 4; height: 28px; }
 }
 
 /* --- tableau de test (debug) --- */
@@ -295,3 +296,5 @@ body:not(.started) #btnCloseHome { display: none; }
 .dlg-table caption { caption-side: top; font-weight: 800; font-size: 12px; padding: 2px 0 5px; text-align: left; }
 .dlg-table th, .dlg-table td { border: 1px solid var(--border-strong); padding: 5px 9px; text-align: center; }
 .dlg-table thead th { background: #0f172a; color: #fff; } .dlg-table tbody th { background: #f1f5f9; text-align: left; } .dlg-table tbody tr:nth-child(even) td { background: #f8fafc; }
+.tbtn.clock { cursor: default; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .tbtn.clock { display: none; } }

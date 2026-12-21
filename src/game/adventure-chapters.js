@@ -9,6 +9,7 @@
      soko    : un niveau de l'Entrepôt (game/sokoban-core.js) ;
      shop    : tenir la caisse d'un commerce où l'on entre (game/shop-core.js) — shop : son genre, poi : son nom dans la ville ;
                make(rnd) → { clients } : à la boulangerie { price, pay, tag, say } (monnaie à composer), ailleurs { tag, say, q, answer, hint, done } (prix à taper) ;
+     lift    : l'ascenseur de la Tour (game/lift-core.js) — make(rnd) → { rounds: [{ text, target (étage), hint }] } ;
      tasks, speed : heures, durées et vitesses (game/adventure-time.js).
    Pour ajouter un chapitre : une entrée ici. Tout est tiré au hasard à partir de rnd : vérifier que chaque réponse est unique. */
 import { euros } from '../core/util.js';
@@ -238,6 +239,87 @@ export const CHAPTERS = [
         return { tag: `${price} € • −${p} %`, say: `« Bonjour ! Je prends ${what} à ${price} €. L'étiquette dit : −${p} %. »`, q: 'Quel prix dois-tu encaisser, en euros ?', answer: ans,
           hint: `La remise vaut ${p} % de ${price} € : ${price} × ${p} ÷ 100. Retire-la ensuite de ${price} €.`, done: `${p} % de ${price} € = ${fr(off)} € de remise : il reste ${fr(ans)} €.` };
       }) };
+    } },
+
+  { id: 'poste', icon: '📮', title: 'Les tarifs de la Poste', type: 'shop', shop: 'post', city: 'grid', poi: 'La Poste',
+    intro: "La postière a besoin d'un remplaçant au guichet. Va jusqu'à la porte de La Poste, près du carrefour (6 ; 6), et entre.",
+    inside: "Te voilà au guichet. Chaque client apporte une ou plusieurs lettres : pèse-les, lis le tarif dans le tableau, puis va à la caisse (Espace ou clic) taper le prix à payer.",
+    hint: 'Le tarif ne dépend que de la tranche de masse : 85 g, c\'est « jusqu\'à 100 g ». Lis une ligne par lettre, puis additionne.',
+    make(rnd) {
+      const bands = [[20, 140], [100, 280], [250, 450], [500, 660]], grams = [[12, 18, 20], [35, 60, 85, 100], [120, 180, 240], [300, 420, 500]];
+      const table = { caption: 'Tarifs des lettres', head: ['Masse', 'Prix'], rows: bands.map(([g, c]) => [`jusqu'à ${g} g`, euros(c)]) }, pickIn = k => pick(grams[k], rnd);
+      const orders = [[0], [1, 1], [0, 2], [3, 1]].map(ks => ks.map(k => [pickIn(k), bands[k][1]]));
+      return { clients: orders.map(o => {
+        const total = o.reduce((a, [, c]) => a + c, 0), list = o.map(([g]) => `${g} g`).join(' et de ');
+        return { table, tag: o.map(([g]) => `${g} g`).join(' + '), say: `« Bonjour ! J'envoie ${o.length > 1 ? 'deux lettres, de' : 'une lettre de'} ${list}. »`, q: 'Combien doit-il payer, en euros ?', answer: total / 100,
+          hint: `Cherche la tranche de chaque lettre : ${o.map(([g, c]) => `${g} g → ${euros(c)}`).join(', ')}.`, done: `${o.map(([, c]) => euros(c)).join(' + ')}${o.length > 1 ? ` = ${euros(total)}` : ''}.` };
+      }) };
+    } },
+
+  { id: 'pharmacie', icon: '💊', title: 'Les mesures de la pharmacie', type: 'shop', shop: 'pharmacy', city: 'grid', poi: 'Pharmacie',
+    intro: "La pharmacienne prépare des commandes et te confie le comptoir. Va jusqu'à la porte de la Pharmacie, près du carrefour (12 ; 6), et entre.",
+    inside: "Te voilà au comptoir. Chaque client a une question de quantité : des millilitres, des litres, des grammes. Va à la caisse (Espace ou clic) et tape la réponse.",
+    hint: '1 L = 1 000 mL et 1 g = 1 000 mg. Pour une quantité prise plusieurs fois par jour pendant plusieurs jours, multiplie pas à pas.',
+    make(rnd) {
+      const n = pick([2, 3], rnd), d = pick([4, 5, 6], rnd), ml = pick([5, 10], rnd), L = pick([0.25, 0.15, 0.5, 0.75], rnd), g = pick([1.5, 2, 2.5], rnd), per = pick([250, 500], rnd), box = pick([12, 16, 20], rnd), take = pick([2, 3], rnd), days = pick([5, 7], rnd);
+      return { clients: [
+        { tag: `${ml} mL × ${n} × ${d} jours`, say: `« Le sirop : une cuillère de ${ml} mL, ${n} fois par jour, pendant ${d} jours. »`, q: 'Combien de millilitres de sirop faut-il en tout ?', answer: ml * n * d,
+          hint: `En un jour : ${n} × ${ml} mL. Puis multiplie par ${d} jours.`, done: `${n} × ${ml} mL = ${n * ml} mL par jour, et ${n * ml} × ${d} = ${ml * n * d} mL.` },
+        { tag: `${fr(L)} L en mL`, say: `« Ce flacon d'eau de rose contient ${fr(L)} L. »`, q: 'Combien cela fait-il de millilitres ?', answer: L * 1000,
+          hint: '1 L = 1 000 mL : multiplie par 1 000.', done: `${fr(L)} L × 1 000 = ${L * 1000} mL.` },
+        { tag: `${fr(g)} g en sachets de ${per} mg`, say: `« Il me faut ${fr(g)} g de vitamine C, en sachets de ${per} mg. »`, q: 'Combien de sachets lui donnes-tu ?', answer: g * 1000 / per,
+          hint: `Convertis d'abord : ${fr(g)} g = ${g * 1000} mg. Puis cherche combien de fois ${per} mg.`, done: `${fr(g)} g = ${g * 1000} mg, et ${g * 1000} ÷ ${per} = ${g * 1000 / per} sachets.` },
+        { tag: `${take} par jour × ${days} jours`, say: `« Des pastilles pour la gorge : ${take} par jour pendant ${days} jours. Les boîtes en contiennent ${box}. »`, q: 'Combien de boîtes faut-il au minimum ?', answer: Math.ceil(take * days / box),
+          hint: `Il faut ${take} × ${days} pastilles. Une boîte entamée compte pour une boîte.`, done: `${take} × ${days} = ${take * days} pastilles : ${Math.ceil(take * days / box)} boîte${Math.ceil(take * days / box) > 1 ? 's' : ''} de ${box}.` }] };
+    } },
+
+  { id: 'fleuriste', icon: '💐', title: 'Les bouquets du fleuriste', type: 'shop', shop: 'florist', city: 'grid', poi: 'Fleuriste',
+    intro: "Le fleuriste est en livraison et sa boutique ne désemplit pas. Va jusqu'à la porte du Fleuriste, près du carrefour (9 ; 6), et entre.",
+    inside: "Te voilà au comptoir. Chaque client compose un bouquet avec deux sortes de fleurs. Va à la caisse (Espace ou clic) et tape le prix du bouquet.",
+    hint: 'Calcule d\'abord le prix de chaque sorte de fleurs (nombre × prix d\'une fleur), puis additionne : les multiplications passent avant l\'addition.',
+    make(rnd) {
+      const flowers = shuffle([['roses', 250], ['tulipes', 150], ['iris', 180], ['pivoines', 320], ['marguerites', 90], ['lys', 400]], rnd);
+      return { clients: [0, 1, 2, 3].map(i => {
+        const [a, pa] = flowers[i], [b, pb] = flowers[(i + 1) % 6], na = pick([3, 4, 5, 6], rnd), nb = pick([2, 3, 5, 7], rnd), total = na * pa + nb * pb;
+        return { tag: `${na} × ${euros(pa)} + ${nb} × ${euros(pb)}`, say: `« Bonjour ! ${na} ${a} à ${euros(pa)} pièce et ${nb} ${b} à ${euros(pb)} pièce, s'il vous plaît. »`, q: 'Quel est le prix du bouquet, en euros ?', answer: total / 100,
+          hint: `${na} × ${fr(pa / 100)} pour les ${a}, ${nb} × ${fr(pb / 100)} pour les ${b}, puis additionne.`, done: `${euros(na * pa)} + ${euros(nb * pb)} = ${euros(total)}.` };
+      }) };
+    } },
+
+  { id: 'banque', icon: '🏦', title: 'Au guichet de la banque', type: 'shop', shop: 'bank', city: 'grid', poi: 'Banque',
+    intro: "La banque manque de guichetiers ce matin. Va jusqu'à la porte de la Banque, près du carrefour (9 ; 12), et entre.",
+    inside: "Te voilà au guichet. Chaque client vient pour une opération : un solde après un paiement, des intérêts, des billets à compter, des euros à changer. Va à la caisse (Espace ou clic) et tape la réponse. Un compte peut être à découvert : son solde est alors négatif (touche + / −).",
+    hint: 'Un retrait ou un paiement se soustrait du solde, un dépôt s\'ajoute. Si on retire plus que ce qu\'il y a, le solde passe sous zéro.',
+    make(rnd) {
+      const bal = pick([35, 48, 60, 72], rnd), pay = bal + pick([15, 25, 40], rnd), dep = pick([20, 30, 50], rnd), cap = pick([200, 300, 450, 600], rnd), rate = pick([2, 3, 4], rnd);
+      const notes = pick([20, 50], rnd), amount = notes * pick([6, 7, 9, 12], rnd), eur = pick([50, 80, 120, 150], rnd), fx = pick([110, 120, 125], rnd);
+      return { clients: [
+        { signed: true, tag: `${bal} € − ${pay} €`, say: `« J'ai ${bal} € sur mon compte et je viens de payer ${pay} € par carte. »`, q: 'Quel est son nouveau solde, en euros ? (Il peut être négatif.)', answer: bal - pay,
+          hint: `${bal} − ${pay} : on retire plus que ce qu'il y a, le solde passe sous zéro.`, done: `${bal} − ${pay} = −${pay - bal} : le compte est à découvert de ${pay - bal} €.` },
+        { signed: true, tag: `−${pay - bal} € + ${dep} €`, say: `« Mon compte est à −${pay - bal} €. Je dépose ${dep} €. »`, q: 'Quel est son nouveau solde, en euros ? (Il peut être négatif.)', answer: bal - pay + dep,
+          hint: `Pars de −${pay - bal} et avance de ${dep} : passes-tu au-dessus de zéro ?`, done: `−${pay - bal} + ${dep} = ${fr(bal - pay + dep)}.` },
+        { tag: `${rate} % de ${cap} €`, say: `« J'ai placé ${cap} € sur un livret qui rapporte ${rate} % par an. »`, q: 'Combien d\'euros d\'intérêts gagne-t-elle en un an ?', answer: cap * rate / 100,
+          hint: `1 % de ${cap} €, c'est ${fr(cap / 100)} €. Multiplie par ${rate}.`, done: `${rate} % de ${cap} € = ${fr(cap * rate / 100)} €.` },
+        (rnd() < 0.5
+          ? { tag: `${amount} € en billets de ${notes} €`, say: `« Je voudrais retirer ${amount} €, en billets de ${notes} €. »`, q: 'Combien de billets lui donnes-tu ?', answer: amount / notes,
+            hint: `Combien de fois ${notes} dans ${amount} ?`, done: `${amount} ÷ ${notes} = ${amount / notes} billets.` }
+          : { tag: `${eur} € en dollars`, say: `« Je pars en voyage : je change ${eur} € en dollars. Aujourd'hui, 1 € vaut ${fr(fx / 100)} dollar. »`, q: 'Combien de dollars lui donnes-tu ?', answer: eur * fx / 100,
+            hint: `1 € vaut ${fr(fx / 100)} dollar : multiplie ${eur} par ${fr(fx / 100)}.`, done: `${eur} × ${fr(fx / 100)} = ${fr(eur * fx / 100)} dollars.` })] };
+    } },
+
+  /* ---------- la Tour : l'ascenseur, pour les nombres relatifs ---------- */
+  { id: 'tour', icon: '🛗', title: "L'ascenseur de la Tour", type: 'lift', city: 'grid', at: [9, 15],
+    intro: "Le gardien de la Tour de l'Horloge est débordé : livreurs, locataires, plombier… tout le monde veut l'ascenseur. Va à la Tour, au carrefour (9 ; 15), et entre.",
+    inside: "Te voilà dans le hall, au rez-de-chaussée : c'est l'étage 0. Au-dessus, les étages 1 à 6 ; en dessous, les parkings −1, −2 et −3. Entre dans la cabine, ouvre le panneau (Espace) et tape l'étage où aller : la cabine t'y emmène.",
+    hint: 'Monter, c\'est ajouter ; descendre, c\'est soustraire. En descendant sous le rez-de-chaussée (étage 0), on arrive aux étages négatifs.',
+    make(rnd) {
+      const F = n => fr(n), up = pick([2, 3, 4], rnd), A = up, down = A + pick([1, 2, 3], rnd), B = A - down, C = pick([1, 2, 3], rnd), back = C - B, D = -C, more = pick([2, 3], rnd);
+      return { rounds: [
+        { target: A, text: `La cabine est à l'étage 0. Une livreuse monte de ${up} étages. À quel étage arrive-t-elle ?`, hint: `0 + ${up}.` },
+        { target: B, text: `La cabine est à l'étage ${F(A)}. Un locataire descend de ${down} étages pour rejoindre sa voiture. À quel étage arrive-t-il ?`, hint: `${A} − ${down} : on passe sous l'étage 0, le résultat est négatif.` },
+        { target: C, text: `La cabine est à l'étage ${F(B)}. La factrice monte de ${back} étages. À quel étage arrive-t-elle ?`, hint: `${F(B)} + ${back} : remonte d'abord jusqu'à 0, puis continue.` },
+        { target: D, text: `La cabine est à l'étage ${F(C)}. Le gardien range son vélo à l'étage opposé. À quel étage va-t-il ?`, hint: `L'opposé de ${C} est le nombre à la même distance de 0, de l'autre côté.` },
+        { target: more - 1, text: `La cabine est à l'étage ${F(D)}. Le plombier est attendu ${more} étages plus haut que l'étage −1. À quel étage va-t-il ?`, hint: `−1 + ${more} : pars de −1 et monte de ${more}.` }] };
     } },
 
   ...TIME_CHAPTERS

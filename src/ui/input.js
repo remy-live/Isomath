@@ -43,7 +43,7 @@ export function inputVec() {
 
 export const curCam = () => {
   const { W: w, H: h } = GLR.size;
-  return POV.on ? povCamera(w, h) : makeCamera(S.yaw, S.pitch, S.cx, S.cy, 0, BASE_SCALE * S.zoom, w / 2, h * 0.52, w, h);
+  return POV.on ? povCamera(w, h) : makeCamera(S.yaw, S.pitch, S.cx, S.cy, S.cz || 0, BASE_SCALE * S.zoom, w / 2, h * 0.52, w, h);
 };
 
 /* Bascule entre la vue du dessus et la vue derrière le détective */

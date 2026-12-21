@@ -48,6 +48,15 @@ export function spawnFauna(C) {
     F.ducks.push(mom);
     for (let k = 0; k < 3; k++) F.ducks.push({ x: x - 0.15 * (k + 1), y, yaw: mom.yaw, seed: rnd() * 10, lead: F.ducks[F.ducks.length - 1] });
   }
+  /* La vie au-dessus des toits et dans les jardins (vraies villes seulement) : un vol d'oiseaux en V qui traverse le ciel,
+     une montgolfière qui dérive, des papillons autour des lieux de promenade. Rien de tout cela ne gêne le jeu : c'est du décor. */
+  F.sky = [];
+  if (!C.indoor && !C.noDecor && !C.mini) {
+    const a = rnd() * TAU;
+    F.sky.push({ kind: 'flock', x: rnd() * GRID, y: rnd() * GRID, z: 3.4 + rnd(), yaw: a, v: 1.1 + rnd() * 0.5, seed: rnd() * 10, n: 5 + Math.floor(rnd() * 3) });
+    F.sky.push({ kind: 'balloon', x: rnd() * GRID, y: rnd() * GRID, z: 4.6 + rnd(), yaw: a + 1.3, v: 0.16 + rnd() * 0.08, seed: rnd() * 10, cols: [['#dc2626', '#fde68a'], ['#2563eb', '#f8fafc'], ['#16a34a', '#fde047'], ['#7c3aed', '#f9a8d4']][Math.floor(rnd() * 4)] });
+    for (const w of C.wander.filter(q => NAV.free(q.x, q.y)).sort(() => rnd() - 0.5).slice(0, 7)) F.sky.push({ kind: 'butterfly', ax: w.x, ay: w.y, x: w.x, y: w.y, z: 0.3, yaw: 0, seed: rnd() * 10, col: ['#f59e0b', '#f472b6', '#60a5fa', '#fde047', '#a78bfa'][Math.floor(rnd() * 5)] });
+  }
   const catSpots = C.wander.filter(w => NAV.free(w.x, w.y)).sort(() => rnd() - 0.5).slice(0, C.napCats ?? 2);
   for (const w of catSpots) {
     const a = rnd() * TAU, x = w.x + Math.cos(a) * 0.25, y = w.y + Math.sin(a) * 0.25;
@@ -84,6 +93,18 @@ export function updateFauna(dt) {
       const nx = b.x + Math.cos(b.yaw) * dt * 0.18, ny = b.y + Math.sin(b.yaw) * dt * 0.18;
       if (NAV.free(nx, ny)) { b.x = nx; b.y = ny; } else b.yaw += 2;
       if (b.t > 0.8) { b.st = 'peck'; b.t = 0; }
+    }
+  }
+  for (const o of F.sky) {
+    if (o.kind === 'butterfly') {   /* une boucle en huit autour de son coin, en montant et descendant */
+      const t = W.time * 0.7 + o.seed, nx = o.ax + Math.sin(t) * 0.55, ny = o.ay + Math.sin(t * 2.1) * 0.3;
+      o.yaw = Math.atan2(ny - o.y, nx - o.x); o.x = nx; o.y = ny; o.z = C.zAt(o.ax, o.ay) + 0.28 + 0.12 * Math.sin(t * 3.3);
+      continue;
+    }
+    o.x += Math.cos(o.yaw) * o.v * dt; o.y += Math.sin(o.yaw) * o.v * dt;
+    if (o.x < -4 || o.y < -4 || o.x > GRID + 4 || o.y > GRID + 4) {   /* sorti de la ville : il revient par le bord opposé, sur une autre route */
+      o.yaw += (Math.random() - 0.5) * 0.8; const r = GRID * 0.75 + 3, c = GRID / 2, off = (Math.random() - 0.5) * GRID * 0.7;
+      o.x = c - Math.cos(o.yaw) * r - Math.sin(o.yaw) * off; o.y = c - Math.sin(o.yaw) * r + Math.cos(o.yaw) * off;
     }
   }
   for (const d of F.ducks) {

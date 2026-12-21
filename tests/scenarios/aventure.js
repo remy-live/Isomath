@@ -14,6 +14,7 @@
       else { const bs = [...document.querySelectorAll('#dlgFoot .pbtn')], k = (pg.buttons || []).findIndex(b => b.good); (k >= 0 ? bs[k] : bs[bs.length - 1]).click(); }
     }
   };
+  { const ids = G.CHAPTERS.map(c => c.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); if (dup.length) out.push({ city: 'chapitres', issues: [`identifiants en double (clés de sauvegarde) : ${dup.join(', ')}`] }); }
   for (let i = 0; i < G.CHAPTERS.length; i++) {
     const ch = G.CHAPTERS[i], issues = [];
     if (ch.type === 'tuto') { out.push({ city: ch.id, issues }); continue; }   /* le tutoriel a son propre scénario */
@@ -108,6 +109,26 @@
           }
         }
         if (!s2.done) issues.push('boutique : le chapitre ne se termine pas après le dernier client');
+        for (let k = 0; k < 4 && G.S.dlg; k++) document.querySelector('#dlgFoot .pbtn')?.click();
+      }
+    } else if (ch.type === 'lift') {
+      place(st.door[0], st.door[1]);
+      if (!act() || G.W.id !== 'tour' || !G.ADV.st.inside) issues.push('tour : impossible d\'entrer');
+      else {
+        G.closeDlgForTest();
+        const L = G.LIFT, s2 = G.ADV.st, cab = [(L.cab[0] + L.cab[2]) / 2, (L.cab[1] + L.cab[3]) / 2], zOf = n => (n - L.min) * L.H;
+        if (!G.NAV.path(G.W.C.spawn.x, G.W.C.spawn.y, cab[0], cab[1])) issues.push('tour : la cabine est inaccessible depuis le hall');
+        for (const r of s2.rounds) if (!Number.isInteger(r.target) || r.target < L.min || r.target > L.max) issues.push(`tour : l'étage ${r.target} n'existe pas`);
+        if (s2.rounds.some((r, i) => r.target === (i ? s2.rounds[i - 1].target : 0))) issues.push('tour : un trajet ne change pas d\'étage');
+        if (!s2.rounds.some(r => r.target < 0)) issues.push('tour : aucun étage négatif');
+        place(cab[0], cab[1]);
+        for (let n = 0; n < 8 && !s2.done; n++) {
+          L.z = zOf(L.floor);   /* la cabine est arrivée */
+          if (!act()) { issues.push('tour : panneau inutilisable'); break; }
+          if (!document.querySelector('.num-sign')) issues.push('tour : pas de touche + / − sur le pavé');
+          const want = s2.rounds[s2.round].target; solveDlg(); if (!s2.done && L.floor !== want) issues.push('tour : la cabine ne part pas vers le bon étage');
+        }
+        if (!s2.done) issues.push('tour : chapitre non terminé');
         for (let k = 0; k < 4 && G.S.dlg; k++) document.querySelector('#dlgFoot .pbtn')?.click();
       }
     } else if (ch.type === 'tasks') {

@@ -9,7 +9,7 @@ export const coinLabel = v => (v >= 100 ? `${v / 100} €` : `${v} c`);
 /* avec les pièces en euros, prendre toujours la plus grosse possible donne le plus petit nombre de pièces */
 export const fewestCoins = v => SHOP_COINS.reduce((n, c) => { const k = Math.floor(v / c); v -= k * c; return n + k; }, 0);
 
-export const SHOP_KINDS = { bakery: 'La Boulangerie', grocery: "L'Épicerie", bookshop: 'La Librairie' };
+export const SHOP_KINDS = { bakery: 'La Boulangerie', grocery: "L'Épicerie", bookshop: 'La Librairie', post: 'La Poste', pharmacy: 'La Pharmacie', florist: 'Le Fleuriste', bank: 'La Banque' };
 export const SHOP_PLACE = { kind: 'bakery' };   /* le commerce que la salle représente : fixé juste avant de la charger */
 
 export const SHOP_ROOM = {

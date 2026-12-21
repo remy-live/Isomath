@@ -1,7 +1,8 @@
 /* Interface : fiche d'enquête, boutons de villes, carnet. */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { advCard, advChapters, advSave } from '../game/adventure.js';
+import { hm } from '../core/util.js';
+import { advCard, advChapters, advClock, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
@@ -157,6 +158,11 @@ export function updateCard() {
     $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '↺ Rejouer';
   }
 }
+
+/* L'horloge de la ville, dans la barre du haut : une minute de jeu toutes les deux secondes et demie, de 8 h à 20 h, puis la journée recommence.
+   Quand un chapitre impose son heure (fiches horaires), c'est elle qui s'affiche. */
+export const cityClock = () => advClock() ?? 8 * 60 + Math.floor(W.time / 2.5) % 720;
+export function tickClock() { const el = $('hudClock'), txt = `🕑 ${hm(cityClock())}`; if (el.textContent !== txt) el.textContent = txt; }
 
 /* ce que la fiche affiche en ce moment, pour le rappeler ailleurs (panneau du brouillon) */
 export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); return { title: $('caseTitle').textContent, clue: $('caseClue').textContent, hint: h.textContent, shown: h.classList.contains('show'), can: b.style.display !== 'none' && b.textContent.includes('Indice') }; };

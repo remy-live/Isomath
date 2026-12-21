@@ -296,6 +296,30 @@ export function pushBird(I, b, time) {
   } else for (const s of [1, -1]) pushBox(I, R, 0.008, 0.008, 0.03, '#f97316', 0, s * 0.015, 0.012, true);
 }
 
+/* décor vivant du ciel et des jardins (game/fauna.js) : vol d'oiseaux en V, montgolfière, papillon */
+export function pushSky(I, o, time) {
+  if (o.kind === 'flock') {
+    for (let i = 0; i < o.n; i++) {
+      const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1, bx = -k * 0.34, by = s * k * 0.26, ca = Math.cos(o.yaw), sa = Math.sin(o.yaw);
+      pushBird(I, { x: o.x + bx * ca - by * sa, y: o.y + bx * sa + by * ca, z: o.z + 0.06 * Math.sin(time * 2 + i), yaw: o.yaw, gull: true, st: 'glide', seed: o.seed + i * 1.7, col: '#475569' }, time * 2.4);
+    }
+    return;
+  }
+  if (o.kind === 'butterfly') {
+    const R = M4.mul(M4.T(o.x, o.y, o.z), M4.RZ(o.yaw)), flap = 0.9 * Math.sin(time * 14 + o.seed);
+    pushBox(I, R, 0.05, 0.012, 0.012, '#1f2937', 0, 0, 0, true);
+    for (const s of [1, -1]) pushBox(I, M4.mul(R, M4.RX(s * flap)), 0.045, 0.05, 0.004, o.col, 0, s * 0.028, 0, true);
+    return;
+  }
+  /* montgolfière : l'enveloppe en trois étages rayés, la jupe, la nacelle ; elle se balance doucement et son ombre court sur la ville */
+  const z = o.z + 0.12 * Math.sin(time * 0.6 + o.seed), M = M4.mul(M4.T(o.x, o.y, z), M4.RZ(time * 0.08 + o.seed)), [a, b] = o.cols;
+  pushShadow(I, o.x, o.y, W.C.zAt(o.x, o.y), 0.42, 0.42, 0);
+  pushBox(I, M, 0.5, 0.5, 0.2, a, 0, 0, 0.62); pushBox(I, M, 0.72, 0.72, 0.3, b, 0, 0, 0.82); pushBox(I, M, 0.78, 0.78, 0.3, a, 0, 0, 1.12); pushBox(I, M, 0.6, 0.6, 0.22, b, 0, 0, 1.42); pushBox(I, M, 0.34, 0.34, 0.12, a, 0, 0, 1.64);
+  pushBox(I, M, 0.3, 0.3, 0.14, b, 0, 0, 0.48);
+  for (const [dx, dy] of [[0.09, 0.09], [-0.09, 0.09], [0.09, -0.09], [-0.09, -0.09]]) pushBox(I, M, 0.012, 0.012, 0.3, '#44403c', dx, dy, 0.18, true);
+  pushBox(I, M, 0.22, 0.22, 0.16, '#92400e', 0, 0, 0.04);
+}
+
 /* cane (brune) ou caneton (jaune), qui flotte en se balançant */
 export function pushDuck(I, d, time) {
   const z = (W.C.waterZ ?? WATER_Z) + Math.sin(time * 2 + d.seed) * 0.006, k = d.mom ? 1 : 0.55;
@@ -353,6 +377,7 @@ export function collectInstances(I, cam, vis) {
   if (W.fauna) {
     for (const b of W.fauna.birds) if (on(b.x, b.y)) pushBird(I, b, t);
     for (const d of W.fauna.ducks) if (on(d.x, d.y)) pushDuck(I, d, t);
+    for (const o of W.fauna.sky || []) if (on(o.x, o.y)) pushSky(I, o, t);
     for (const c of W.fauna.cats) if (on(c.x, c.y)) pushPet(I, c, t);
   }
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);

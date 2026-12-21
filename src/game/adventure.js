@@ -12,6 +12,7 @@ import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { EXPRESS, setMode } from './express.js';
 import { burstConfetti, fireworks, tableCell } from './investigation.js';
+import { inCab, LIFT, liftZ } from './lift-core.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { SAVE, saveGame } from './save.js';
@@ -132,11 +133,23 @@ export function onAdvCity() {
     const kept = ADV.keep, base = kept || { errors: 0, k: 0, extra: 0, ...ch.make(rnd) }; ADV.keep = null;
     if (W.id === 'boutique') {
       ADV.st = { ...base, inside: true, tray: [] }; seatClients(); briefed = base.briefed; ADV.st.briefed = true;
-      S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 27), 1, 3.4);
+      S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);   /* toute la salle à l'écran, clients compris */
     } else {
       const door = C.pois.find(q => q.name === ch.poi).door;
       ADV.st = { ...base, inside: false, tray: [], people: [], door }; briefed = !!kept;
       if (kept) Object.assign(W.player, { x: door[0], y: door[1], z: C.zAt(door[0], door[1]), path: null });   /* on ressort devant la porte */
+    }
+  }
+  else if (ch.type === 'lift') {   /* comme une boutique : on entre dans la Tour, on en sort, le chapitre continue */
+    const kept = ADV.keep, base = kept || { errors: 0, round: 0, ...ch.make(rnd) }; ADV.keep = null;
+    if (W.id === 'tour') {
+      LIFT.floor = base.round ? base.rounds[base.round - 1].target : 0; LIFT.z = liftZ(LIFT.floor);
+      ADV.st = { ...base, inside: true }; briefed = base.briefed; ADV.st.briefed = true;
+      S.tCx = S.cx = 2.4; S.tCy = S.cy = 3.4; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.2) / 380, 1, 3.2);   /* la cage au milieu de l'écran, loin de la fiche */
+    } else {
+      const door = toWorld(ch.at);
+      ADV.st = { ...base, inside: false, door }; briefed = !!kept;
+      if (kept) Object.assign(W.player, { x: door[0], y: door[1], z: C.zAt(door[0], door[1]), path: null });
     }
   }
   else if (ch.type === 'tasks') {
@@ -217,6 +230,11 @@ export function advAction() {
     if (Math.hypot(P.x - SHOP_ROOM.door[0], P.y - SHOP_ROOM.door[1]) < 0.6) return { kind: 'adv', leave: true, label: '🚪 Sortir de la boutique' };
     const s = P.y > SHOP_ROOM.counter[3] && shopSpots(st).find(([x]) => Math.abs(P.x - x) < 0.33); return s ? { kind: 'adv', ...s[1] } : null;
   }
+  if (ch.type === 'lift' && !st.inside) return Math.hypot(P.x - st.door[0], P.y - st.door[1]) < 0.8 ? { kind: 'adv', tower: true, label: '🚪 Entrer dans la Tour' } : null;
+  if (ch.type === 'lift') {
+    if (Math.hypot(P.x - LIFT.exit[0], P.y - LIFT.exit[1]) < 0.6) return { kind: 'adv', leave: true, label: '🚪 Sortir de la Tour' };
+    return inCab(P.x, P.y) && Math.abs(LIFT.z - liftZ(LIFT.floor)) < 0.02 ? { kind: 'adv', panel: true, label: "🛗 Ouvrir le panneau de l'ascenseur" } : null;
+  }
   if (ch.type === 'tasks') { const t = st.steps[st.i]; return Math.hypot(P.x - t.x, P.y - t.y) < 0.8 ? { kind: 'adv', task: true, label: t.act } : null; }
   if (ch.type === 'speed') {
     const m = toMath(P.x, P.y).map(Math.round), w = toWorld(m);
@@ -243,9 +261,19 @@ export function doAdvAction(a) {
   if (a.exit) { completeChapter(st.errors); return; }
   if (a.shop) { SHOP_PLACE.kind = ch.shop; ADV.keep = st; loadCity('boutique', { quiet: true }); return; }
   if (a.leave) { ADV.keep = st; loadCity(ch.city, { quiet: true }); return; }
+  if (a.tower) { ADV.keep = st; loadCity('tour', { quiet: true }); return; }
+  if (a.panel) {   /* l'étage à taper (touche + / −) : la cabine y va, puis on passe au trajet suivant */
+    const r = curRound();
+    openDlg([{ who: "🛗 Le panneau de l'ascenseur", text: `${r.text}\nTape le numéro de cet étage.`, num: { answer: r.target, hint: r.hint, signed: true, onGood: tries => { st.errors += tries; r.ok = true; return 0; } } }], () => {
+      if (!r.ok) return;
+      LIFT.floor = r.target; st.round++; SFX.ok();
+      if (st.round >= st.rounds.length) completeChapter(st.errors, st.errors ? '' : 'Tous les étages trouvés du premier coup !'); else { toast('🛗 En route ! Lis la demande suivante pendant le trajet.', 'ok'); updateCard(); }
+    });
+    return;
+  }
   if (a.till) {   /* la caisse enregistreuse : le prix à taper, l'énigme à côté du pavé */
     const c = st.clients[st.k];
-    openDlg([{ who: `🧾 ${ch.title}`, text: `${c.say}\n${c.q}`, num: { answer: c.answer, hint: c.hint, onGood: tries => { st.errors += tries; c.paid = true; return 0; } } }], () => { if (c.paid) nextClient(`✔ ${c.done}`); });
+    openDlg([{ who: `🧾 ${ch.title}`, text: `${c.say}\n${c.q}`, table: c.table, num: { answer: c.answer, hint: c.hint, signed: c.signed, onGood: tries => { st.errors += tries; c.paid = true; return 0; } } }], () => { if (c.paid) nextClient(`✔ ${c.done}`); });
     return;
   }
   if (a.task) { const t = st.steps[st.i]; openDlg(t.pages(st), nextTask); return; }
@@ -329,7 +357,14 @@ export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inTuto) { ADV
 
 /* À chaque image : dans le labyrinthe, entrer dans une impasse compte une erreur (une seule fois par impasse) */
 export function tickAdv() {
-  if (EXPRESS.mode !== 'aventure' || !ADV.st || ADV.st.done || !SOKO.on || !sokoDeadEnd()) return;
+  if (EXPRESS.mode !== 'aventure' || !ADV.st) return;
+  if (W.id === 'tour') {   /* la cabine rejoint son étage, le détective et la caméra montent ou descendent avec elle */
+    const dt = clamp(W.time - (ADV.tLift ?? W.time), 0, 0.1), d = liftZ(LIFT.floor) - LIFT.z, P = W.player; ADV.tLift = W.time;
+    LIFT.z += Math.sign(d) * Math.min(Math.abs(d), dt * 1.4);
+    if (inCab(P.x, P.y)) P.z = LIFT.z;
+    S.cz = LIFT.z;
+  }
+  if (ADV.st.done || !SOKO.on || !sokoDeadEnd()) return;
   ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast("Impasse ! Ce n'était pas le bon résultat : reviens au carrefour.", 'warn'); updateCard();
 }
 
@@ -403,7 +438,9 @@ export function advCard() {
   if (ch.type === 'table') return { ...base, clue: `Trouve une case de la table qui vaut ${st.rounds[st.round].v}, place-toi dessus et vérifie.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'code') return { ...base, clue: ch.intro, meta: 'Le code a trois chiffres' };
   if (ch.type === 'shop' && !st.inside) return { ...base, clue: ch.intro, meta: `${st.clients.length - st.k} client${st.clients.length - st.k > 1 ? 's' : ''} à servir${err}` };
-  if (ch.type === 'shop') { const c = st.clients[st.k], bak = ch.shop === 'bakery'; return { ...base, clue: `${c.say}\n${bak ? 'Prends sa monnaie sur le comptoir (Espace ou clic), puis rends-la au plateau noir.' : 'Va à la caisse (Espace ou clic) et tape le prix à payer.'}`, meta: `Client ${st.k + 1}/${st.clients.length}${bak ? ' • objectif : le moins de pièces possible' : ''}${err}` }; }
+  if (ch.type === 'shop') { const c = st.clients[st.k], bak = ch.shop === 'bakery'; return { ...base, clue: `${c.say}\n${bak ? 'Prends sa monnaie sur le comptoir (Espace ou clic), puis rends-la au plateau noir.' : 'Va à la caisse (Espace ou clic) et tape ta réponse.'}`, meta: `Client ${st.k + 1}/${st.clients.length}${bak ? ' • objectif : le moins de pièces possible' : ''}${err}` }; }
+  if (ch.type === 'lift' && !st.inside) return { ...base, clue: ch.intro, meta: `${st.rounds.length - st.round} trajet${st.rounds.length - st.round > 1 ? 's' : ''} à faire${err}` };
+  if (ch.type === 'lift') return { ...base, clue: `${curRound().text}\nEntre dans la cabine et ouvre le panneau (Espace).`, meta: `Trajet ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'tasks') return { ...base, clue: st.steps[st.i].card, meta: `${st.clock !== undefined ? `🕑 Il est ${hm(st.clock)}` : `Étape ${st.i + 1}/${st.steps.length}`}${err}` };
   if (ch.type === 'speed') return { ...base, clue: curRound().text, meta: `Course ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'mystery' && !st.pt) return { ...base, clue: 'Premier joueur : pendant que l\'autre ne regarde pas, va te placer sur un point du quadrillage et cache le trésor avec le bouton d\'action.', meta: 'À deux joueurs' };
@@ -445,9 +482,14 @@ export function advLabels() {
   const r = ADV.st.rounds && !ADV.st.done ? curRound() : null, P = W.player;
   if (r && r.carry !== undefined) out.push({ x: P.x, y: P.y, z: (P.z || 0) + 1.05, text: String(r.carry), o: { bg: '#f59e0b', fg: '#17202a', font: '800 17px sans-serif', h: 28, noStroke: true } });
   const ch = chapter(), st = ADV.st;
+  if (ch.type === 'lift' && !st.done && !st.inside) out.push({ x: st.door[0], y: st.door[1], z: 0.55, text: "🚪 Tour de l'Horloge", o });
+  if (ch.type === 'lift' && st.inside) {   /* le numéro de chaque palier, et la sortie */
+    for (let n = LIFT.min; n <= LIFT.max; n++) out.push({ x: LIFT.ledge[0] + 0.7, y: LIFT.ledge[3] - 0.5, z: liftZ(n) + 0.3, text: n === 0 ? 'Étage 0' : `Étage ${String(n).replace('-', '−')}`, o: n === LIFT.floor ? { ...o, bg: '#f59e0b', fg: '#17202a' } : o });
+    out.push({ x: LIFT.exit[0], y: LIFT.exit[1], z: liftZ(0) + 0.5, text: '🚪 Sortie', o });
+  }
   if (ch.type === 'tasks' && !st.done) { const t = st.steps[st.i]; out.push({ x: t.x, y: t.y, z: 0.5, text: t.label, o }); }
   if (ch.type === 'shop' && !st.done && !st.inside) out.push({ x: st.door[0], y: st.door[1], z: 0.55, text: `🚪 ${ch.poi}`, o });
-  if (st.inside && !st.done) {
+  if (ch.type === 'shop' && st.inside && !st.done) {
     out.push({ x: SHOP_ROOM.door[0], y: SHOP_ROOM.door[1] - 0.3, z: 0.3, text: '🚪 Sortie', o });
     if (ch.shop !== 'bakery') out.push({ x: SHOP_ROOM.tillX, y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.6, text: '🧾 Caisse', o });
     else {   /* la valeur de chaque casier, et ce qu'il y a sur le plateau (sans le total : compter, c'est l'exercice) */
@@ -459,6 +501,9 @@ export function advLabels() {
   return out;
 }
 
+/* l'heure du scénario, quand le chapitre en a une (fiches horaires) : l'horloge de la barre du haut l'affiche */
+export const advClock = () => (EXPRESS.mode === 'aventure' && ADV.st && !ADV.st.done && ADV.st.clock !== undefined ? ADV.st.clock : null);
+
 /* pour la barre de debug et les tests */
 export const advChapters = () => CHAPTERS.map((c, i) => [i, `${i + 1}. ${c.icon} ${c.title}`]);
 export const advAnswer = () => {
@@ -466,6 +511,7 @@ export const advAnswer = () => {
   if (ch.type === 'code') return `code ${st.answer}`;
   if (ch.type === 'shop') { const c = st.clients[st.k]; return !st.inside ? `entrer : ${ch.poi}` : !c ? '' : ch.shop === 'bakery' ? `rendre ${euros(c.pay - c.price)}` : `taper ${String(c.answer).replace('.', ',')}`; }
   if (ch.type === 'tasks') return `aller à ${pt(...st.steps[st.i].at)} et répondre`;
+  if (ch.type === 'lift') return !st.inside ? 'entrer dans la Tour' : `étage ${curRound().target}`;
   if (ch.type === 'speed') return `se poster en ${pt(...curRound().target)}`;
   if (ch.type === 'table') return `une case qui vaut ${st.rounds[st.round].v}`;
   if (ch.type === 'mystery') return st.pt ? `le point ${pt(st.pt[0], st.pt[1])}` : 'trésor pas encore caché';

@@ -60,7 +60,7 @@ function contactShadows(C) {
 
 export function loadCity(id, opts = {}) {
   if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); GLR.free(W.axesMesh); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
-  const def = CITY_DEFS[id], C = def.build();
+  const def = CITY_DEFS[id], C = def.build(); S.cz = 0;   /* la caméra revient au niveau du sol (la Tour la fait monter avec l'ascenseur) */
   C.mini = !!def.mini;   /* mini-ville : une prise en main, sans services des passants ni chasse de fête (trop peu de place) */
   W.C = C; W.id = id; W.smoke = [];
   const q = QUESTS[id], p = prog(id);

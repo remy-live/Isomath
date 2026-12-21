@@ -66,7 +66,7 @@ function tableFigure(t) {
 }
 
 /* Réponse au pavé numérique : on tape (clavier ou touches), on valide. Une erreur dit seulement « trop petit » ou « trop grand »,
-   puis donne un coup de pouce : la réponse n'est jamais affichée. num : { answer, hint, onGood(nbErreurs) → XP gagnés } */
+   puis donne un coup de pouce : la réponse n'est jamais affichée. num : { answer, hint, signed (touche + / −), onGood(nbErreurs) → XP gagnés } */
 function numPad(num, d, opts, why, foot, addNext) {
   let tries = 0;
   const inp = document.createElement('input'); inp.className = 'num-in'; inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Ta réponse');
@@ -89,6 +89,10 @@ function numPad(num, d, opts, why, foot, addNext) {
     if (k === '⌫') b.setAttribute('aria-label', 'Effacer le dernier chiffre');
     b.addEventListener('click', () => { SFX.click(); inp.value = k === '⌫' ? inp.value.slice(0, -1) : inp.value + k; });
     keys.push(b);
+  }
+  if (num.signed) {   /* réponse qui peut être négative (étage, solde) : une touche pour changer de signe */
+    const sg = document.createElement('button'); sg.className = 'num-key num-sign'; sg.textContent = '+ / −'; sg.type = 'button'; sg.setAttribute('aria-label', 'Changer le signe');
+    sg.addEventListener('click', () => { SFX.click(); inp.value = /^[-−]/.test(inp.value) ? inp.value.slice(1) : '−' + inp.value; }); keys.push(sg);
   }
   const ok = document.createElement('button'); ok.className = 'pbtn green num-ok'; ok.textContent = 'Valider'; ok.type = 'button'; ok.addEventListener('click', check);
   inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); check(); } });

@@ -11,7 +11,11 @@ const BILL = { 1000: '#e08f86', 500: '#a9b9af' };
 const LOOK = {
   bakery: { floor: ['#ead9bd', '#dcc7a3'], wall: '#f3e3c8', wood: '#a8703d', topc: '#d9a066' },
   grocery: { floor: ['#e3ecd9', '#cfdcc0'], wall: '#eef3e2', wood: '#7a8f55', topc: '#a3b97a' },
-  bookshop: { floor: ['#e2dccf', '#cfc6b3'], wall: '#e9e1d2', wood: '#6b4a34', topc: '#9a7455' } };
+  bookshop: { floor: ['#e2dccf', '#cfc6b3'], wall: '#e9e1d2', wood: '#6b4a34', topc: '#9a7455' },
+  post: { floor: ['#f3ead0', '#e6d9b3'], wall: '#fdf3c7', wood: '#ca8a04', topc: '#eab308' },
+  pharmacy: { floor: ['#e8f3ee', '#d3e7dd'], wall: '#f1f8f4', wood: '#15803d', topc: '#86efac' },
+  florist: { floor: ['#f3e6ec', '#e8d3de'], wall: '#fbf0f5', wood: '#9d5c7a', topc: '#d8a3bd' },
+  bank: { floor: ['#dfe5ee', '#c9d2e0'], wall: '#e8edf5', wood: '#334155', topc: '#64748b' } };
 
 export default {
   id: 'boutique', place: true,
@@ -35,6 +39,16 @@ export default {
     for (const x of [3.8, 5.1]) box(x, 0, x + 0.1, 0.1, 0, 1.05, '#6b4a34');
     box(3.8, 0, 5.2, 0.1, 1.05, 0.1, '#6b4a34'); box(3.72, -0.72, 3.8, 0.02, 0, 1.0, '#8a5a33', '#a8703d');
     G.rect(C, 3.9, 0.12, 5.1, 0.78, 0.004, '#7c2d12'); G.rect(C, 4.0, 0.2, 5.0, 0.7, 0.005, '#b45309');
+    /* la marchandise du commerce : un article posé en (x, y, z), k fait varier les couleurs */
+    const goods = (x, y, z, k) => {
+      if (kind === 'bakery') cyl(x, y, z, 0.15 + (k % 2) * 0.03, 0.1, ['#c98a3c', '#b8742a', '#d9a04e'][k % 3], '#e7b672');
+      else if (kind === 'grocery') { box(x - 0.19, y - 0.17, x + 0.19, y + 0.17, z, 0.07, '#92400e', '#78350f'); for (const [dx, dy] of [[-0.09, -0.07], [0.09, -0.07], [0, 0.07]]) cyl(x + dx, y + dy, z + 0.07, 0.07, 0.09, ['#dc2626', '#f59e0b', '#16a34a', '#f97316'][k % 4]); }
+      else if (kind === 'bookshop') for (let b = 0; b < 5; b++) box(x - 0.2 + b * 0.08, y - 0.14, x - 0.14 + b * 0.08, y + 0.14, z, 0.2 + ((b + k) % 3) * 0.03, ['#1d4ed8', '#b91c1c', '#15803d', '#b45309', '#7c3aed'][(b + k) % 5], '#f8fafc');
+      else if (kind === 'post') { box(x - 0.18, y - 0.15, x + 0.18, y + 0.15, z, 0.16 + (k % 3) * 0.05, '#b98a57', '#d6b98c'); box(x - 0.03, y - 0.15, x + 0.03, y + 0.15, z + 0.16 + (k % 3) * 0.05, 0.004, '#fde68a', '#fde68a'); }   /* colis */
+      else if (kind === 'pharmacy') for (let b = 0; b < 3; b++) { if ((b + k) % 2) cyl(x - 0.13 + b * 0.13, y, z, 0.05, 0.16, ['#92400e', '#1d4ed8'][b % 2], '#f8fafc'); else box(x - 0.18 + b * 0.13, y - 0.1, x - 0.08 + b * 0.13, y + 0.1, z, 0.14, '#f8fafc', ['#16a34a', '#dc2626', '#2563eb'][(b + k) % 3]); }   /* flacons et boîtes */
+      else if (kind === 'florist') { cyl(x, y, z, 0.12, 0.12, '#b45309', '#78350f'); cyl(x, y, z + 0.12, 0.16, 0.1, '#15803d', '#16a34a'); for (const [dx, dy] of [[-0.07, 0], [0.07, 0.03], [0, -0.07]]) cyl(x + dx, y + dy, z + 0.22, 0.05, 0.05, ['#e11d48', '#f59e0b', '#a855f7', '#f472b6'][k % 4]); }   /* pots de fleurs */
+      else { box(x - 0.2, y - 0.16, x + 0.2, y + 0.16, z, 0.24, '#475569', '#64748b'); cyl(x, y - 0.17, z + 0.08, 0.05, 0.03, '#eab308'); }   /* coffres */
+    };
     /* le comptoir et son plateau */
     box(cx0, cy0, cx1, cy1, 0, top - 0.04, L.wood, L.wood, true); box(cx0 - 0.05, cy0 - 0.05, cx1 + 0.05, cy1 + 0.05, top - 0.04, 0.04, L.topc, L.topc);
     if (kind === 'bakery') {   /* le plateau du client, la corbeille, puis le tiroir étalé : un casier par valeur */
@@ -51,14 +65,11 @@ export default {
       box(x - 0.3, rowY - 0.22, x + 0.3, rowY + 0.22, top, 0.16, '#334155', '#475569'); box(x - 0.22, rowY + 0.02, x + 0.22, rowY + 0.2, top + 0.16, 0.2, '#1f2937', '#0f172a');
       box(x - 0.18, rowY + 0.0, x + 0.18, rowY + 0.03, top + 0.2, 0.13, '#86efac', '#bbf7d0'); box(x - 0.26, rowY - 0.36, x + 0.26, rowY - 0.2, top + 0.02, 0.06, '#64748b', '#94a3b8');
       if (kind === 'grocery') { const s = x + 1.3; box(s - 0.24, rowY - 0.2, s + 0.24, rowY + 0.2, top, 0.1, '#e2e8f0', '#f8fafc'); cyl(s, rowY, top + 0.1, 0.2, 0.03, '#94a3b8', '#cbd5e1'); for (const [dx, dy] of [[-0.06, 0], [0.07, 0.04], [0, -0.07]]) cyl(s + dx, rowY + dy, top + 0.13, 0.065, 0.1, '#dc2626', '#ef4444'); }   /* la balance et ses pommes */
-      else for (let k = 0; k < 4; k++) box(x + 1.0 + k * 0.03, rowY - 0.16, x + 1.5 + k * 0.03, rowY + 0.16, top + k * 0.05, 0.05, ['#1d4ed8', '#b91c1c', '#15803d', '#7c3aed'][k], '#f8fafc');   /* une pile de livres */
+      else if (kind === 'bookshop') for (let k = 0; k < 4; k++) box(x + 1.0 + k * 0.03, rowY - 0.16, x + 1.5 + k * 0.03, rowY + 0.16, top + k * 0.05, 0.05, ['#1d4ed8', '#b91c1c', '#15803d', '#7c3aed'][k], '#f8fafc');   /* une pile de livres */
+      else if (kind === 'post') { const s = x + 1.3; box(s - 0.26, rowY - 0.2, s + 0.26, rowY + 0.2, top, 0.08, '#e2e8f0', '#f8fafc'); box(s - 0.16, rowY - 0.12, s + 0.16, rowY + 0.12, top + 0.08, 0.14, '#b98a57', '#d6b98c'); }   /* le pèse-lettre et son colis */
+      else goods(x + 1.3, rowY, top, 1);
     }
-    /* au fond : trois meubles à deux tablettes, garnis selon le commerce */
-    const goods = (x, y, z, k) => {
-      if (kind === 'bakery') cyl(x, y, z, 0.15 + (k % 2) * 0.03, 0.1, ['#c98a3c', '#b8742a', '#d9a04e'][k % 3], '#e7b672');
-      else if (kind === 'grocery') { box(x - 0.19, y - 0.17, x + 0.19, y + 0.17, z, 0.07, '#92400e', '#78350f'); for (const [dx, dy] of [[-0.09, -0.07], [0.09, -0.07], [0, 0.07]]) cyl(x + dx, y + dy, z + 0.07, 0.07, 0.09, ['#dc2626', '#f59e0b', '#16a34a', '#f97316'][k % 4]); }
-      else for (let b = 0; b < 5; b++) box(x - 0.2 + b * 0.08, y - 0.14, x - 0.14 + b * 0.08, y + 0.14, z, 0.2 + ((b + k) % 3) * 0.03, ['#1d4ed8', '#b91c1c', '#15803d', '#b45309', '#7c3aed'][(b + k) % 5], '#f8fafc');
-    };
+    /* au fond : trois meubles à deux tablettes */
     for (const sx of [0.6, 2.9, 5.2]) {
       box(sx, H - 0.6, sx + 2, H - 0.14, 0, 0.5, '#8a5a33', '#a8703d', true);
       for (let l = 0; l < 2; l++) { box(sx, H - 0.56, sx + 2, H - 0.16, 0.8 + l * 0.36, 0.04, '#8a5a33', '#a8703d'); for (let k = 0; k < 4; k++) goods(sx + 0.3 + k * 0.46, H - 0.36, 0.84 + l * 0.36, k + l); }

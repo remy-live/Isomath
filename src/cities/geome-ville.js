@@ -19,10 +19,10 @@ export default {
         15: { name: 'Passerelle', style: 'passerelle', hw: 0.46, zPeak: 0.50, zSpring: 0.06, zCrownIn: 0.36 } } },
       lots: [
         ['house 1 S', 'lm marche S | Marché Couvert @6,15', "lm tour S | Tour de l'Horloge @9,15", 'shop bookshop S mansard', 'house 3 S', 'house 4 S'],
-        ['lm serres S | Serres Botaniques @3,12', 'shop icecream S flat', 'shop cafe S mansard', 'park fountain', 'lm kiosque S | Kiosque à Musique @12,12', 'house 2 S'],
+        ['lm serres S | Serres Botaniques @3,12', 'shop icecream S flat', 'shop cafe S mansard | Banque @9,12', 'park fountain', 'lm kiosque S | Kiosque à Musique @12,12', 'house 2 S'],
         ['quay fountain bench', 'quay tree lamp tree', 'quay bench lamp', 'quay tree stall2', 'quay tree trash lamp', 'quay tree lamp tree'],
         ['quay tree lamp tree', 'quay tree booth lamp', 'quay bus', 'quay tree lamp pine', 'quay stall lamp', 'quay tree lamp tree'],
-        ['shop bakery N gable | Boulangerie @3,6', 'shop cafe S mansard', 'shop florist N gable', 'shop boutique S mansard', 'house 2 N', "lm gare N | Gare d'Euclide @15,6"],
+        ['shop bakery N gable | Boulangerie @3,6', 'shop cafe S mansard | La Poste @6,6', 'shop florist N gable | Fleuriste @9,6', 'shop boutique S mansard | Pharmacie @12,6', 'house 2 N', "lm gare N | Gare d'Euclide @15,6"],
         ['lm museum N | Musée des Sciences @3,3', 'shop bookshop N mansard | Librairie @6,3', 'lm mairie N | Mairie @9,3', 'shop grocery N gable | Épicerie @12,3', 'house 0 N', 'lm observatoire N | Observatoire @15,3']
       ]
     });
