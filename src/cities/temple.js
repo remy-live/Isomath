@@ -22,7 +22,7 @@ export default {
   id: 'temple',
   label: 'Le temple perdu', icon: '🛕', meta: '1 carreau = 2 m • dalles aux points entiers', yaw: 0.7, pitch: 0.88, showGrid: true, showAxes: true,
   build() {
-    const { C, L } = makeLieu('temple', { half: 6, origin: 'coin', salle: true, bg: '#191c16', seed: 331, walkers: 3 });
+    const { C, L } = makeLieu('temple', { crowd: ['archeologue', 'exploratrice', 'tourist', 'guide'], half: 6, origin: 'coin', salle: true, bg: '#191c16', seed: 331, walkers: 3 });
     const X = L.X, Y = L.Y;
     /* ---------- le sol de pierre, l'allée centrale, le dallage numéroté ---------- */
     L.rect(0, 0, 12, 12, PIERRE); L.rect(5.3, 0, 6.7, 1.5, '#a8977a'); L.rect(0, 8, 12, 12, '#c9b57f'); L.rect(0, 3, 2, 7, '#9fb3a0'); L.rect(10, 3, 12, 7, '#9fb3a0');
@@ -115,6 +115,7 @@ export default {
     L.cast(7.6, 1.2, 'Le guide du temple', 'guide', "« Le dallage a 5 rangées de 5 dalles : 25 dalles, chacune avec son nombre. Lis la stèle avant de marcher dessus ! »");
     L.cast(3.2, 7.2, 'Une étudiante', 'exploratrice', "« Je recopie les nombres des dalles. Le plus grand est 50, le plus petit est 9. L'écart entre les deux : 41. »");
     L.passage(6, 0.4, 'La jungle', 'jungle');
+    L.passage(11.3, 8.7, 'Le passage secret', 'totem', "Derrière une tenture de lianes, un passage descend dans le noir… Une dalle le ferme encore : retrouve d'abord la molette, l'archéologue saura l'ouvrir.");
     L.spot(6, 4, 0.5, '🎯', 'Le centre du dallage', 'La dalle 50 est au centre du dallage, au point (6 ; 4) : deux rangées de chaque côté, deux rangées devant et derrière.');
     L.spawn(6, 0.9);
     return C;

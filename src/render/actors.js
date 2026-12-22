@@ -3,6 +3,7 @@ import { M4 } from '../core/math3d.js';
 import { adjustHex, angDiff, clamp, lerp, TAU, tintOf, WATER_Z } from '../core/util.js';
 import { pushAdv } from '../game/adventure.js';
 import { PERSON_K } from '../game/characters.js';
+import { COURSE } from '../game/course.js';
 import { pushDoor } from '../game/door.js';
 import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
@@ -137,6 +138,14 @@ export function boatSpec(type) {
 }
 
 /* ---------- Dessin d'un personnage articulé ---------- */
+/* Course d'orientation : un fanion orange et blanc sur chaque balise trouvée */
+function pushCourseFlags(I, t) {
+  for (const l of COURSE.legs) if (l.found) {
+    const M = M4.T(l.x, l.y, W.C.zAt(l.x, l.y));
+    pushBox(I, M, 0.02, 0.02, 0.5, '#e5e7eb', 0, 0, 0.25); pushBox(I, M4.mul(M, M4.RZ(0.3 * Math.sin(t * 3 + l.x))), 0.2, 0.012, 0.14, '#f97316', 0.11, 0, 0.42); pushBox(I, M4.mul(M, M4.RZ(0.3 * Math.sin(t * 3 + l.x))), 0.1, 0.014, 0.07, '#f8fafc', 0.16, 0, 0.385, true);
+  }
+}
+
 export function pushBox(I, M, sx, sy, sz, hex, tx = 0, ty = 0, tz = 0, noLine = false) {
   I.push({ mesh: MESH.cube, M: M4.mul2(M, [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, tx, ty, tz, 1]), tint: tintOf(hex), noLine });
 }
@@ -186,7 +195,8 @@ function pushFace(I, Hj, L, time, seed, o) {
     pushBox(I, Hj, 0.02, 0.008, 0.022, L.skin, -0.002, s * 0.047, 0.052, true);                              /* oreille */
     if (o.kid) pushBox(I, Hj, 0.004, 0.012, 0.008, '#fda4af', 0.0445, s * 0.03, 0.04, true);
   }
-  pushBox(I, Hj, 0.012, 0.012, 0.014, shade, 0.048, 0, 0.045, true);                                          /* nez */
+  if (L.nose) pushBox(I, Hj, 0.026, 0.026, 0.026, L.nose, 0.054, 0, 0.045, true);   /* nez de clown */
+  else pushBox(I, Hj, 0.012, 0.012, 0.014, shade, 0.048, 0, 0.045, true);                                     /* nez */
   if (L.glasses) { pushBox(I, Hj, 0.006, 0.072, 0.006, '#1e293b', 0.05, 0, 0.066, true); for (const s of [1, -1]) { pushBox(I, Hj, 0.004, 0.028, 0.004, '#334155', 0.051, s * 0.021, 0.07, true); pushBox(I, Hj, 0.004, 0.028, 0.004, '#334155', 0.051, s * 0.021, 0.046, true); } }
   if (L.beard === 'mustache') pushBox(I, Hj, 0.008, 0.04, 0.01, L.hair, 0.047, 0, 0.035, true);
   else if (L.beard) { pushBox(I, Hj, 0.02, 0.08, 0.04, L.beard, 0.038, 0, 0.02, true); return; }
@@ -261,6 +271,8 @@ export function pushPerson(I, p, time) {
   else if (L.hat === 'toque') { pushBox(I, Hj, 0.092, 0.092, 0.022, '#f8fafc', 0, 0, 0.105); pushBox(I, Hj, 0.078, 0.078, 0.07, '#ffffff', 0, 0, 0.15); }
   else if (L.hat === 'straw') { pushBox(I, Hj, 0.17, 0.17, 0.012, '#eab308', 0, 0, 0.104); pushBox(I, Hj, 0.09, 0.09, 0.034, '#facc15', 0, 0, 0.126); }
   else if (L.hat === 'helmet') pushBox(I, Hj, 0.1, 0.1, 0.045, L.hatCol, 0, 0, 0.115);
+  else if (L.hat === 'top') { pushBox(I, Hj, 0.15, 0.15, 0.012, L.hatCol, 0, 0, 0.104); pushBox(I, Hj, 0.09, 0.09, 0.1, L.hatCol, 0, 0, 0.16); pushBox(I, Hj, 0.093, 0.093, 0.016, '#dc2626', 0, 0, 0.122, true); }
+  else if (L.hat === 'crown') { pushBox(I, Hj, 0.1, 0.1, 0.026, L.hatCol, 0, 0, 0.11); for (const [cx, cy] of [[0.04, 0.04], [0.04, -0.04], [-0.04, 0.04], [-0.04, -0.04]]) pushBox(I, Hj, 0.02, 0.02, 0.03, L.hatCol, cx, cy, 0.136, true); pushBox(I, Hj, 0.014, 0.014, 0.014, '#dc2626', 0.05, 0, 0.11, true); }
   else if (L.hat === 'santa') { pushBox(I, Hj, 0.1, 0.1, 0.022, '#ffffff', 0, 0, 0.104); pushBox(I, Hj, 0.085, 0.085, 0.05, '#dc2626', 0, 0, 0.14); pushBox(I, Hj, 0.05, 0.05, 0.04, '#dc2626', -0.03, 0, 0.175, true); pushBox(I, Hj, 0.03, 0.03, 0.03, '#ffffff', -0.06, 0, 0.19 + 0.006 * Math.sin(time * 6 + seed), true); }
   else if (L.hat === 'witch') { pushBox(I, Hj, 0.17, 0.17, 0.012, '#1c1917', 0, 0, 0.104); I.push({ mesh: MESH.cone, M: M4.mul(Hj, M4.T(0, 0, 0.11), M4.S(0.055, 0.055, 0.16)), tint: tintOf('#1c1917') }); pushBox(I, Hj, 0.1, 0.1, 0.014, '#7c3aed', 0, 0, 0.117, true); }
   else if (L.hat === 'ears') for (const e of [1, -1]) { const Ej = M4.mul(Hj, M4.T(0, e * 0.025, 0.1), M4.RX(e * (0.12 + 0.08 * Math.sin(time * 3 + seed)))); pushBox(I, Ej, 0.016, 0.03, 0.09, '#f8fafc', 0, 0, 0.045, true); pushBox(I, Ej, 0.006, 0.016, 0.06, '#f9a8d4', 0.01, 0, 0.045, true); }
@@ -270,6 +282,8 @@ export function pushPerson(I, p, time) {
     const ap = ph + (s > 0 ? 0 : Math.PI), fw = Math.max(0, -Math.sin(ap));   /* le bras avance quand la jambe du même côté recule */
     let ua = -A * 0.9 * Math.sin(ap) + 0.04 * breath, el = 0.2 + mv * (p.run ? 1.25 : 0.25 + 0.4 * fw), spread = 0.03 * idle;
     if (a === 'cheer') { ua = 2.85; el = 0.2 + 0.25 * Math.sin(time * 11 + s); spread = -0.28; }   /* les deux bras en l'air */
+    else if (a === 'hang') { ua = 3.05; el = 0.05; spread = -0.05; }   /* suspendu par les bras (trapèze, tyrolienne, liane) */
+    else if (a === 'fly') { ua = 1.57 + 1.45; el = 0; spread = -0.1; }   /* les bras en avant, comme un boulet */
     else if (s === -1) {
       if (a === 'think') { ua = 2.25; el = 2.05 + 0.1 * Math.sin(time * 5); }   /* la main sur la tête */
       else if (a === 'wave') { ua = 2.7; el = 0.35 + 0.45 * Math.sin(time * 9); spread = -0.25; }
@@ -278,7 +292,7 @@ export function pushPerson(I, p, time) {
       else if (a === 'phone') { ua = 0.55; el = 1.65; }
       else if (a === 'stretch') { ua = 2.9; el = 0.1; spread = -0.2 * Math.sin(time * 2); }
       else if (L.acc === 'magnifier') { ua = 0.45 + ua * 0.3; el = 1.25; }
-      else if (L.acc === 'umbrella') { ua = 0.35; el = 1.7; }
+      else if (L.acc === 'umbrella' || L.acc === 'torch') { ua = 0.35; el = 1.7; }
     } else {
       if (a === 'talk') { ua = 0.3; el = 0.9; }
       else if (a === 'chat') { ua = 0.5 + 0.3 * Math.max(0, -speak); el = 1.0; spread = 0.15; }
@@ -304,6 +318,10 @@ export function pushPerson(I, p, time) {
     const cz = 0.09 + 0.02 * mv * Math.max(0, Math.sin(ph));
     const Cj = M4.mul(R, M4.T(0.1 + 0.03 * mv * Math.sin(ph), 0.1 * bw, cz), M4.RY(0.12));
     pushBox(I, Cj, 0.014, 0.014, 0.19, '#78350f', 0, 0, -0.005, true); pushBox(I, Cj, 0.04, 0.014, 0.014, '#78350f', 0.015, 0, 0.09, true);
+  }
+  if (L.acc === 'torch') {   /* la torche : un manche, une flamme qui danse */
+    pushBox(I, B, 0.016, 0.016, 0.16, '#78350f', 0.06, -0.09, 0.2, true);
+    for (const [k, col] of [[1, '#f97316'], [0.6, '#fde047']]) I.push({ mesh: MESH.cone, M: M4.mul(B, M4.T(0.06, -0.09, 0.28), M4.S(0.03 * k, 0.03 * k, (0.09 + 0.02 * Math.sin(time * 11 + seed)) * k)), tint: tintOf(col), noLine: true });
   }
   if (L.acc === 'umbrella') {
     pushBox(I, B, 0.012, 0.012, 0.3, '#334155', 0.06, -0.09, 0.22, true);
@@ -452,5 +470,6 @@ export function collectInstances(I, cam, vis) {
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
   if (!W.player.riding) pushPerson(I, W.player, t);   /* à bord du bus (aventure), on ne voit que le bus */
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
+  pushCourseFlags(I, t);
   pushBeacons(I, t);   /* en dernier : la lumière passe par-dessus les ombres et les plaques */
 }

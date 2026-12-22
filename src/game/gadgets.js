@@ -7,6 +7,7 @@ import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { clamp } from '../core/util.js';
 import { SFX } from './audio.js';
+import { souvenirOf } from './cosmetics.js';
 import { passDoor } from './door.js';
 import { EXPRESS } from './express.js';
 import { loadCity } from './loader.js';
@@ -15,7 +16,7 @@ import { prog, SAVE, saveGame } from './save.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
-import { cityUnlocked } from '../ui/hud.js';
+import { cityUnlocked, renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 const ALL_COINS = 3;   /* pièces offertes quand tout a été essayé dans un lieu */
@@ -52,8 +53,12 @@ function note(g) {
   const list = tried(), id = g.group || g.id;
   if (list.includes(id)) return;
   list.push(id);
+  if (g.bonus) { prog(W.id).coins += g.bonus; renderProgress(); toast(`${g.icon} ${g.name} : +${g.bonus} 🪙`, 'ok'); }
   const all = todo().every(q => list.includes(q.group || q.id));
-  if (all) { prog(W.id).coins += ALL_COINS; toast(`🖐 Tu as tout essayé ici : +${ALL_COINS} 🪙`, 'ok'); }
+  if (all) {   /* tout essayé : des pièces, et le souvenir du lieu à porter (garde-robe du menu Design) */
+    const gift = souvenirOf(W.id); prog(W.id).coins += ALL_COINS; prog(W.id).gadAll = true;
+    toast(`🖐 Tu as tout essayé ici : +${ALL_COINS} 🪙${gift ? ` • souvenir gagné : ${gift.label} (dans ta garde-robe)` : ''}`, 'ok');
+  }
   saveGame(); updateGadgetLine();
 }
 
@@ -98,6 +103,11 @@ export function doGadget(g) {
   if (g.item) { take(g); return; }
   if (g.plate) { press(g); return; }
   if (g.t >= 0 && !g.toggle) return;   /* déjà en train de jouer */
+  if (g.choose) {   /* un réglage à choisir à chaque fois (la vitesse du canon) : un bouton par réglage, et l'on part avec celui qu'on a choisi */
+    g.choose.setup();
+    openDlg([...(known ? [] : [{ who, text: g.text }]), { who: '🎚️ ' + g.name, text: g.choose.text(), buttons: g.choose.opts().map(o => ({ label: o.label, fn: () => fireGadget(g, o.value) })) }]);
+    return;
+  }
   if (known) { trigger(g); if (g.again) toast(`${g.icon} ${g.again}`); return; }
   if (g.ask) {   /* il faut répondre juste pour l'actionner : XP comme pour un objet à question (5, 3 ou 1) */
     let ok = false;
@@ -106,21 +116,28 @@ export function doGadget(g) {
   } else openDlg([{ who, text: g.text }], () => trigger(g));
 }
 
+/* Déclenche une manipulation à réglage avec la valeur choisie */
+export function fireGadget(g, value) { g.choose.pick(value); trigger(g); }
+
 /* À chaque image : les horloges des gadgets, et le détective emmené par une tyrolienne, un canon, une pirogue… */
 export function tickGadgets(dt) {
   const C = W.C, P = W.player;
+  /* la caméra accompagne en hauteur le détective emmené dans les airs, puis redescend */
+  if (GAD.ride) { GAD.lift = true; S.cz += (Math.max(0, P.z - C.zAt(P.x, P.y)) * 0.7 - S.cz) * Math.min(1, dt * 4); }
+  else if (GAD.lift) { S.cz *= Math.max(0, 1 - dt * 4); if (S.cz < 0.01) { S.cz = 0; GAD.lift = false; } }
   for (const g of C.gadgets) {
     if (g.t < 0) continue;
     g.t += dt;
     if (g === GAD.ride) {
       const q = ridePos(g); P.x = q[0]; P.y = q[1]; P.z = q[2]; P.yaw = q[3];
-      P.mv = g.ride.walk ? g.ride.walk(g.t / g.ride.dur) : 0; P.phase += dt * 9 * P.mv;   /* walk(u) : il marche pendant ce bout du trajet (le fil du funambule) */
+      P.mv = g.ride.walk ? g.ride.walk(g.t / g.ride.dur) : 0; P.phase += dt * 9 * P.mv; P.anim = g.ride.pose || ''; P.animT = 0.1;   /* pose : la posture du trajet (« hang » : suspendu par les bras) */   /* walk(u) : il marche pendant ce bout du trajet (le fil du funambule) */
       if (g.t >= g.ride.dur) {   /* arrivée : pied à terre, sur une case libre */
         GAD.ride = null; P.aloft = false; W.frozen = !!S.dlg;
         let [x, y] = q;
         if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) [x, y] = NAV.pos(c); }
         P.x = x; P.y = y; P.z = C.zAt(x, y); emote(P, 'cheer', 1.4);
-        if (g.landed) toast(`${g.icon} ${g.landed}`, 'ok');
+        const msg = typeof g.landed === 'function' ? g.landed() : g.landed; if (msg) toast(`${g.icon} ${msg}`, 'ok');
+        if (g.ride.after) g.ride.after();
       }
     }
     if (g.t >= (g.ride ? g.ride.dur : g.dur) && g !== GAD.ride) g.t = -1;
@@ -128,14 +145,25 @@ export function tickGadgets(dt) {
 }
 
 /* Changement de lieu : aucun trajet ne reste en cours */
-export function resetGadgets() { GAD.ride = null; updateGadgetLine(); }
+export function resetGadgets() {
+  GAD.ride = null; GAD.lift = false;
+  if (W.C.gadgets.length && todo().every(g => tried().includes(g.group || g.id))) prog(W.id).gadAll = true;   /* une sauvegarde d'avant les souvenirs */
+  updateGadgetLine();
+}
+
+/* Le carnet du lieu (ui/hud.js) : ce qu'on a déjà essayé porte son nom, le reste n'est qu'un « ??? » à découvrir */
+export function gadgetBook() {
+  if (!W.C || !W.C.gadgets.length) return null;
+  const got = tried();
+  return { items: todo().map(g => ({ icon: g.icon, name: g.name, done: got.includes(g.group || g.id) })), traps: W.C.hazards.length ? prog(W.id).traps || 0 : null };
+}
 
 /* Ligne sous l'objectif : combien de manipulations il reste à essayer dans ce lieu */
 export function updateGadgetLine() {
   const el = $('gadLine'); let t = '';
   if (W.C && W.C.gadgets.length && EXPRESS.mode === 'story') {
     const all = todo(), n = all.filter(g => tried().includes(g.group || g.id)).length;
-    t = n < all.length ? `🖐 À essayer ici : ${n}/${all.length}. Explore : une pastille orange apparaît près de ce qui s'actionne.` : `🖐 Tu as tout essayé ici : ${all.length}/${all.length}`;
+    t = n < all.length ? `🖐 À essayer ici : ${n}/${all.length}. Explore : une pastille orange apparaît près de ce qui s'actionne. Touche cette ligne pour ouvrir le carnet du lieu.` : `🖐 Tu as tout essayé ici : ${all.length}/${all.length}`;
     const Z = curPuzzle(); if (Z) t += ` • 🗿 Dalles : ${Z.rule}`;
   }
   if (t !== GAD.text) { GAD.text = t; el.textContent = t; el.classList.toggle('show', !!t); }

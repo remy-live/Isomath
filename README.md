@@ -381,3 +381,28 @@ Une colonne de lumière s'élève alors à cet endroit dans la ville, visible de
 - La balise se pose pile sur le point entier tout proche ; ses coordonnées s'affichent dans la colonne de droite du brouillon, sous « Mes points ».
 - C'est un point du brouillon comme un autre (`{ pt, beacon }` dans `DRAFT.strokes`) : elle ne coûte aucune étoile, reste sur la mini-carte, et s'efface à l'énigme suivante.
 - Dessin : `pushBeacons` (`render/actors.js`), une colonne carrée translucide, un cœur plus vif, un anneau qui bat au sol.
+
+## La quête du Totem, les pièges et les épreuves des lieux (v28)
+
+**Le sanctuaire du Totem** (`cities/totem.js`, après le temple perdu, par un passage au fond du temple) : une quête façon Indiana Jones, cinq épreuves en spirale.
+Le sol piégé (seules tiennent les dalles multiples de 3), le couloir des flèches (quatre rangées qui tirent en cadence), la boule de pierre (il faut courir),
+la balance des idoles (3 idoles + 2 kg = 17 kg), le socle du Totem (3,6 kg en sacs de 400 g). C'est un lieu « mini » : ni passants, ni services, ni livraison.
+
+- **Pièges** (`game/hazards.js`, outils de `world/lieu.js`) : `L.trapFloor({ cells, ok, msg })`, `L.arrows(x0, y, x1, { period, phase })`, `L.boulder({ from, to, r, speed, zone, safe, perch })`,
+  `L.guard(x0, y0, x1, y1, off, msg)` (zone mortelle tant que `off()` est faux), `L.checkpoint(x, y, r)`. Un piège ne ferme rien dans la grille de déplacement :
+  il dit seulement s'il touche le détective (`hit`). Touché, le détective tombe et repart du dernier point de reprise ; `prog(id).traps` compte les chutes.
+- **Réglage à choisir** (`choose` d'une manipulation) : le canon du cirque se règle. La poudre du jour fixe la durée du vol, l'élève choisit la vitesse qui fait 30 m ;
+  trop lent ou trop fort, il manque le filet (et le calcul s'affiche). `ride.pose` donne la posture du trajet (`hang` : suspendu au trapèze, à la tyrolienne, à la liane ; `fly` : en boulet de canon),
+  et la caméra accompagne en hauteur le détective emmené dans les airs.
+- **Course d'orientation** (`game/course.js`, `L.course(x, y, nom)`) : le moniteur donne trois balises, chacune par deux calculs (abscisse, ordonnée ; avec des relatifs si le repère est centré).
+  L'élève calcule, pose s'il veut ses balises lumineuses, court ; chrono, étoiles, record (`prog(id).course`), 2 🪙 la première fois. Les points changent à chaque course.
+- **Poursuite** (`game/chase.js`, `L.chase(x, y, nom, { count, boast })`) : un chat chapardeur annonce son trajet (« j'ajoute 3 à mon abscisse, puis je retire 5 à mon ordonnée… »).
+  On l'attend avec une balise lumineuse au point d'arrivée : s'il arrive dessus, il est pris (3 🪙 la première fois) ; sinon il repart avec un nouveau trajet.
+- **Gens du lieu** (`crowd` de `makeLieu`, `crowdLook` dans `game/characters.js`) : les promeneurs portent des tenues du lieu (forains, clowns, exploratrices, clients…) au lieu des passants de ville.
+- **Ergonomie** : dans un lieu, les noms n'apparaissent qu'à moins de 4,5 carreaux (`LABEL_R`) ; une balise hors de l'écran est signalée par une flèche au bord, avec sa distance en carreaux ;
+  le carnet s'ouvre sur le **carnet du lieu** (ce qu'on a essayé porte son nom, le reste est « ??? » ; un clic sur la ligne « À essayer ici » l'ouvre).
+- **Souvenirs** (`game/cosmetics.js`, objets `lieu`) : tout essayer dans un lieu offre un objet à porter (nez de clown, haut-de-forme, chapeau d'exploratrice, torche, sac des Galeries, couronne du Totem).
+- **Ambiance** (`game/ambiance.js`) : sciure soulevée par les pas (`dust`), éclaboussures dans un gué, feuilles qui tombent (`leaves`), lueur des flammes (`L.glow`, posée par `fxFlames`),
+  faisceaux des projecteurs sous le chapiteau (cônes penchés, `M4.lean`).
+- **Tests** (`tests/scenarios/lieux.js`) : chemin de bonnes dalles, chute et reprise, flèches (touché sur la ligne, pas à côté), boule (rattrape qui marche, pas qui court), passages gardés,
+  réglages du canon (un seul bon, tous ramènent sur une case libre), course (points libres et calculs exacts), poursuite (trajet libre, prise avec balise, fuite sans).

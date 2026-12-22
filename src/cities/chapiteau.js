@@ -7,7 +7,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { gadgetU } from '../game/gadgets.js';
-import { makeBallPart, makeBoxPart, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
+import { makeBallPart, makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
 import { fxFlames, fxItem, fxMove, fxRise, fxShow, fxSpray } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 
@@ -18,7 +18,7 @@ export default {
   id: 'chapiteau',
   label: 'Sous le chapiteau', icon: '🤹', meta: '1 carreau = 2 m • origine au centre de la piste', yaw: 0.7, pitch: 0.86, showGrid: true, showAxes: true,
   build() {
-    const { C, L } = makeLieu('chapiteau', { half: 7, salle: true, bg: '#1a1420', seed: 311, walkers: 6, shape: (x, y) => x * x + y * y < R_SALLE * R_SALLE });
+    const { C, L } = makeLieu('chapiteau', { dust: '#e8d5a6', crowd: ['kid', 'plain', 'acrobate', 'kid', 'elder', 'musicien'], half: 7, salle: true, bg: '#1a1420', seed: 311, walkers: 6, shape: (x, y) => x * x + y * y < R_SALLE * R_SALLE });
     const X = L.X, Y = L.Y;
     /* ---------- le sol : tapis rouge, allée de sciure autour de la piste, la piste et sa banquette rouge et blanche ---------- */
     L.disc(0, 0, R_SALLE, '#7a1f2b', 56); L.disc(0, 0, 4.45, '#c9a36a', 48); L.disc(0, 0, R_PISTE, '#ecd9a6', 48); L.path([[0, -5.4], [0, -4.3]], 1.9, '#c9a36a');
@@ -69,7 +69,7 @@ export default {
     const trampo = L.gadget({ id: 'trampoline', x: 0, y: -0.9, at: [0, 0, 0.9], r: 0.6, name: 'Le trampoline', verb: 'Sauter', icon: '🦘', dur: 7,
       text: 'Le trampoline des acrobates, au centre exact de la piste. À chaque rebond, on monte 2 fois plus haut qu\'au rebond précédent. Le premier rebond monte à 25 cm.',
       ask: { q: 'À quelle hauteur monte le 4e rebond, en centimètres ?', answer: 200, hint: 'Double à chaque rebond : 25, puis 50, puis…' },
-      ride: { dur: 7, at: u => { const q = trampoAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: '25 cm, 50 cm, 1 m, 2 m : quatre rebonds, chacun le double du précédent.' });
+      ride: { dur: 7, pose: 'cheer', at: u => { const q = trampoAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: '25 cm, 50 cm, 1 m, 2 m : quatre rebonds, chacun le double du précédent.' });
     fxMove(L, trampo, [makeCylPart(0, 0, 0, 0.42, 0.012, 16, '#334155', '#475569', { closeBottom: true })], 0, 0, 0.122, u => { const s = u > 0.1 && u < 0.9 ? (u - 0.1) / 0.8 * 4 % 1 : 0.5; return M4.S(1, 1, s < 0.08 || s > 0.92 ? 0.2 : 1); });
     /* ---------- deux chevaux au trot sur la piste, et le cerceau de feu qu'ils traversent ---------- */
     const HA = deg(20);   /* l'angle où est planté le cerceau, sur le cercle que suivent les chevaux : ils sautent à travers */
@@ -96,6 +96,15 @@ export default {
       if (gadgetU(spots) <= 0) return M4.S(0);
       const a = t * TAU / 12 + i * TAU / 3; return M4.T(X(Math.cos(a) * 1.9), Y(Math.sin(a) * 1.9), 0.068);
     }));
+    /* les faisceaux : du haut d'un mât jusqu'au rond de lumière (un cône penché, à base plate) */
+    const FAISCEAU = 2.6;   /* hauteur des projecteurs, accrochés en haut de trois mâts */
+    [[-MAT, -MAT], [MAT, -MAT], [-MAT, MAT]].forEach(([mx, my], i) => {
+      const col = ['#f87171', '#4ade80', '#60a5fa'][i];
+      L.anim([makeConePart(0, 0, 0, 0.6, 1, 16, col, { alpha: 0.13, closeBottom: false, smooth: true })], t => {
+        if (gadgetU(spots) <= 0) return M4.S(0);
+        const a = t * TAU / 12 + i * TAU / 3, bx = Math.cos(a) * 1.9, by = Math.sin(a) * 1.9; return M4.mul(M4.T(X(bx), Y(by), 0.075), M4.lean(mx - bx, my - by, FAISCEAU - 0.075));
+      });
+    });
     /* ---------- l'orchestre : une estrade près de l'entrée, la grosse caisse ; le micro de Monsieur Loyal ---------- */
     L.box(-1.6, -5.25, 1.1, 0.7, 0.1, '#7c2d12', { top: '#92400e' });
     const caisse = L.gadget({ id: 'grossecaisse', x: -1.6, y: -4.55, at: [-1.6, -5.25, 0.85], r: 0.55, name: 'La grosse caisse', verb: 'Frapper', icon: '🥁', dur: 1.6,

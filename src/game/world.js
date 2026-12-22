@@ -1,6 +1,6 @@
 /* État du monde et simulation : détective, passants, véhicules, bateaux, fumées. */
 import { angDiff, mulberry32, TAU } from '../core/util.js';
-import { PERSON_K, randomLook } from './characters.js';
+import { crowdLook, PERSON_K, randomLook } from './characters.js';
 import { updateFauna } from './fauna.js';
 import { FETES } from './fetes.js';
 import { NAV } from './nav.js';
@@ -10,6 +10,7 @@ import { boatSpec, vehicleSpec } from '../render/actors.js';
 import { colDist, colPush } from '../world/kit.js';
 import { pathAt } from '../world/paths.js';
 
+export const SPEED = { walk: 1.6, run: 2.8 };   /* le détective, en carreaux par seconde */
 export const W = { C: null, id: '', mesh: null, player: null, walkers: [], npcs: [], vehicles: [], boats: [], anim: [], smoke: [], time: 0, pets: [] };
 
 /* une réaction passagère du personnage : 'cheer' (bras en l'air) ou 'think' (main sur la tête) */
@@ -121,7 +122,7 @@ export function spawnActors(C) {
   W.walkers = []; W.vehicles = []; W.boats = []; W.npcs = []; W.pets = [];
   const nW = C.nWalkers ?? 12;
   for (let i = 0; i < nW && C.wander.length; i++) {
-    const sp = C.wander[Math.floor(rnd() * C.wander.length)], k = randomLook(i, rnd);
+    const sp = C.wander[Math.floor(rnd() * C.wander.length)], k = C.crowd ? crowdLook(C.crowd, i, rnd) : randomLook(i, rnd);
     const w = { kind: 'walker', idx: i, x: sp.x, y: sp.y, z: C.zAt(sp.x, sp.y), yaw: rnd() * TAU, look: k.look, sc: k.sc * 1.15, role: k.role, seed: i * 1.7, phase: rnd() * 6, mv: 0, wait: rnd() * 2,
       speed: (WALK_SPEED[k.role] ?? 0.4) + rnd() * 0.1, run: k.role === 'jogger', path: null, pi: 0 };
     if (i % 3 === 1) w.quiz = true;
@@ -149,9 +150,9 @@ export function updateSim(dt, input) {
   /* --- détective --- */
   let moved = 0;
   if (!W.frozen) {
-    if (input.mag > 0.05) { P.path = null; P.run = input.run; moved = stepPerson(P, dt, input.dx, input.dy, (input.run ? 2.8 : 1.6) * Math.min(1, input.mag), input.keepYaw ?? null); }
+    if (input.mag > 0.05) { P.path = null; P.run = input.run; moved = stepPerson(P, dt, input.dx, input.dy, (input.run ? SPEED.run : SPEED.walk) * Math.min(1, input.mag), input.keepYaw ?? null); }
     else if (P.path) { let rem = 0; for (let i = P.pi; i < P.path.length; i++) { const a = i === P.pi ? [P.x, P.y] : P.path[i - 1]; rem += Math.hypot(P.path[i][0] - a[0], P.path[i][1] - a[1]); }
-      P.run = rem > 3.2; moved = followPath(P, dt, P.run ? 2.8 : 1.6); if (!P.path && P.onArrive) { const f = P.onArrive; P.onArrive = null; f(); } }
+      P.run = rem > 3.2; moved = followPath(P, dt, P.run ? SPEED.run : SPEED.walk); if (!P.path && P.onArrive) { const f = P.onArrive; P.onArrive = null; f(); } }
   }
   P.mv += ((moved > 1e-4 ? 1 : 0) - P.mv) * Math.min(1, dt * 12);
   if (!P.aloft) P.z += (C.zAt(P.x, P.y) - P.z) * Math.min(1, dt * 18);   /* aloft : une manipulation l'emmène en l'air (game/gadgets.js) */
@@ -222,6 +223,7 @@ export function updateSim(dt, input) {
   }
   /* --- témoins : se tournent vers le détective --- */
   for (const n of W.npcs) {
+    if (n.moving) continue;   /* il court (game/chase.js) */
     const d = Math.hypot(P.x - n.x, P.y - n.y);
     const want = d < 1.6 ? Math.atan2(P.y - n.y, P.x - n.x) : n.yaw0;
     n.yaw += angDiff(want, n.yaw) * Math.min(1, dt * 5);
@@ -273,7 +275,7 @@ export function updateSim(dt, input) {
   for (const w of W.walkers) pushOutOfVehicles(w, 0.07, walkable);
   for (const b of W.boats) { b.s += b.v * dt; if (b.s > b.path.len) b.s -= b.path.len; }
   updateFauna(dt); updateSide(dt);
-  /* fumées */
+  /* fumées des cheminées, et toute autre particule (game/ambiance.js) : { x, y, z, r, a } et, au besoin, vz, vx, grow, fade, col */
   if (C.chimneys.length && Math.random() < dt * 3.5) { const ch = C.chimneys[Math.floor(Math.random() * C.chimneys.length)]; W.smoke.push({ x: ch.x, y: ch.y, z: ch.z, r: 0.05, a: 0.5 }); }
-  for (let i = W.smoke.length - 1; i >= 0; i--) { const s = W.smoke[i]; s.z += dt * 0.34; s.x += dt * 0.14; s.r += dt * 0.09; s.a -= dt * 0.22; if (s.a <= 0.01) W.smoke.splice(i, 1); }
+  for (let i = W.smoke.length - 1; i >= 0; i--) { const s = W.smoke[i]; s.z += dt * (s.vz ?? 0.34); s.x += dt * (s.vx ?? 0.14); s.r += dt * (s.grow ?? 0.09); s.a -= dt * (s.fade ?? 0.22); if (s.a <= 0.01) W.smoke.splice(i, 1); }
 }

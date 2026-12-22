@@ -1,0 +1,57 @@
+# Chantier en cours : les lieux d'IsoMacro
+
+Fichier de suivi (à tenir à jour à chaque lot). Demande de Rémy (22/12/2026) : refaire en **vrais lieux** les 42 lieux choisis sur les maquettes
+(site sans rues, ou intérieur fermé), avec **beaucoup de choses à actionner**, une **quête façon Indiana Jones** (le Totem des nombres : épreuves de maths
+et de réflexes, sol piégé, flèches), des **gens du lieu**, toute l'ergonomie et tout le graphisme proposés.
+
+## Comment travailler
+
+- Un lieu = un fichier `src/cities/<id>.js` bâti avec `makeLieu` (`src/world/lieu.js`) ; l'ajouter à `src/cities/index.js` ; modèles : `cirque.js` (site), `galeries.js` (intérieur), `totem.js` (pièges).
+- Après un ajout : `npm run imports`, `npm run build`, puis les tests ciblés (script `/tmp/one-test.mjs <scénario>.js <id,id>` s'il existe encore, sinon `npm test`).
+- Avant de livrer un lot : `CHROME_PATH=/usr/bin/google-chrome npm test` (≈ 15 à 20 min ; ne pas reconstruire `dist/` pendant qu'il tourne), commit, `git -c push.negotiate=true push -q origin main`,
+  puis mise à jour de l'artefact du jeu (slug `575f5713-6ded-4870-9a1c-e251e70be6a0`, fichier `dist/isomacro.html` copié en `/home/claude/game/pub/index.html`).
+- Chaque lieu : 8 à 11 manipulations (au moins 2 trajets, 1 groupe d'objets à ramasser), 5 à 7 figurants (`L.cast`), une enquête de 5 ou 6 étapes dont une livraison, maths exactes, pas de points cardinaux.
+- Identifiants déjà en jeu à garder (clés de sauvegarde) : zoo, parc, foire, plage, montagne, chateau, college, metro, usine. Vérifier les chapitres d'aventure qui citent ces villes (`grep "city: '" src/game/adventure*.js`).
+
+## État des lieux (42 choisis)
+
+Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `galeries`. Fait (v28) : `totem` (le sanctuaire du Totem, hors sélection : la quête à pièges).
+
+| à faire — sites en plein air | id | à faire — intérieurs | id |
+|---|---|---|---|
+| Le zoo | zoo (existe en quadrillé) | Le métro | metro (existe) |
+| Le parc d'attractions | parc (existe) | Le musée | musee |
+| La fête foraine | foire (existe) | La bibliothèque | biblio |
+| La plage | plage (existe) | Le supermarché | supermarche |
+| La station de ski | montagne (existe) | Le collège | college (existe) |
+| Le château fort | chateau (existe) | L'hôpital | hopital |
+| Le camping | camping | L'usine | usine (existe) |
+| Le stade | stade | La piscine | piscine |
+| L'aéroport | aeroport | Le gymnase | gymnase |
+| La gare | gare | Le théâtre | theatre |
+| La base lunaire | lune | Le restaurant | restaurant |
+| L'île au trésor | tresor | Le bateau pirate | pirate |
+| Le marché | marche | Le sous-marin | sousmarin |
+| Le désert et l'oasis | desert | L'aquarium | aquarium |
+| Les ruines romaines | ruines | Le laboratoire | labo |
+| Le jardin à la française | jardin | | |
+| Le chantier | chantier | | |
+| Le vignoble | vignoble | | |
+| Le volcan | volcan | | |
+| Le Far West | farwest | | |
+| Le minigolf | minigolf | | |
+| Le dépôt de bus | depot | | |
+
+## Journal
+
+- v24 : moteur des lieux (`world/lieu.js`), manipulations (`game/gadgets.js`), 5 lieux.
+- v25, v26 : nombres des axes peints au sol, plus de faces coplanaires (`npm run coplanar`), ombres adoucies, ombres des animaux, pastilles visibles de près.
+- v27 : balises lumineuses posées sur le plan du brouillon.
+- v28 : la quête du Totem (`cities/totem.js`, pièges de `game/hazards.js`), canon réglable, postures et caméra des trajets, course d'orientation (`game/course.js`),
+  poursuite (`game/chase.js`), gens du lieu (`crowd`), noms de près, flèche vers la balise hors champ, carnet du lieu, souvenirs de lieu, ambiance (sciure, gué, feuilles, lueurs, faisceaux).
+  Chaque nouveau lieu peut maintenant recevoir : `crowd`, `dust` ou `leaves`, `L.course` (sites), `L.chase`, un souvenir dans `game/cosmetics.js`, et des pièges s'il s'y prête.
+
+## Reste à faire
+
+- Les 37 lieux du tableau, par lots de 3 ou 4 (les neuf qui existent en quadrillé d'abord : mêmes identifiants, chapitres d'aventure à vérifier).
+- Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.

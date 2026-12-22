@@ -155,6 +155,7 @@ export function bindEvents() {
   /* tourner de 45° : dans la vue « Ville » seulement (dans la vue « Dans ses pas », la caméra suit le détective) */
   for (const [id, dir] of [['btnRotL', 1], ['btnRotR', -1]]) $(id).addEventListener('click', () => { SFX.click(); if (POV.on || (viewLocked() && CFG.vue === '2d')) return; S.tYaw += dir * Math.PI / 4; S.is2D = false; });
   $('btnGrade').addEventListener('click', () => { $('btnBook').click(); });
+  $('gadLine').addEventListener('click', () => { $('btnBook').click(); });
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
   $('btnExport').addEventListener('click', () => { closePopups(); $('btnBook').click(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });

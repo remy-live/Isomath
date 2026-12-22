@@ -1,13 +1,17 @@
 /* Chargement d'une ville : géométrie, ombres, témoins, acteurs, caméra. */
 import { CITY_DEFS, QUESTS } from '../cities/index.js';
 import { GRID } from '../core/util.js';
+import { resetAmbiance } from './ambiance.js';
 import { LOOKS, OUTFITS } from './characters.js';
+import { resetChase } from './chase.js';
 import { fmtPt, toWorld } from './coords.js';
+import { resetCourse } from './course.js';
 import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
 import { resetGadgets } from './gadgets.js';
+import { resetHazards } from './hazards.js';
 import { spawnHunt } from './hunt.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
@@ -110,7 +114,7 @@ export function loadCity(id, opts = {}) {
   saveGame();
   onCityLoaded();
   const X = caseContext();
-  spawnSideQuests(C, X); spawnHunt(C, keep); resetGadgets();
+  spawnSideQuests(C, X); spawnHunt(C, keep); resetGadgets(); resetHazards(); resetAmbiance(); resetCourse(); resetChase();
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
     else toast(C.fete && C.fete.zone ? `${currentFete().label} à ${def.label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);

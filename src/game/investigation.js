@@ -196,6 +196,7 @@ export function doAction(forceInspect) {
   }
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
+    if (n.act) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); n.act(n); return; }   /* un figurant qui propose une épreuve : moniteur d'orientation, chapardeur à poursuivre */
     if (n.extra) { n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: n.text || EXTRA_LINES[n.line] }], () => { n.talking = false; }); return; }
     if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }

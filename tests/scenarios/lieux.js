@@ -47,18 +47,100 @@
         G.GAD.ride = null; W.frozen = false;
       } else { for (let k = 0; k < (g.dur + 0.5) * 30; k++) G.step(1 / 30); if (!g.toggle && g.t >= 0) issues.push(`${what} : l'animation ne s'arrête pas`); }
       if (G.S.dlg) solveDlg();
+      /* un réglage à choisir (le canon) : à chaque donnée, un seul bon réglage, et tous les réglages ramènent le détective sur une case libre */
+      for (let turn = 0; g.choose && turn < 6; turn++) {
+        g.choose.setup(); const opts = g.choose.opts();
+        if (opts.filter(o => o.good).length !== 1) issues.push(`${what} : ${opts.filter(o => o.good).length} bons réglages (${g.choose.text()})`);
+        for (const o of opts) {
+          go(g.x, g.y); G.fireGadget(g, o.value); for (let k = 0; k < (g.ride.dur + 1) * 30 && G.GAD.ride; k++) G.step(1 / 30);
+          if (G.GAD.ride || !G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z) > 0.01) issues.push(`${what} : réglage ${o.label}, arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)})`);
+        }
+      }
     }
     const n = C.gadgets.filter(g => !(g.item || g.plate) || g.first).length;
     if (C.gadgets.length && (G.prog(id).gad || []).length !== n) issues.push(`${(G.prog(id).gad || []).length} manipulations notées sur ${n}`);
-    if (C.gadgets.length && G.prog(id).coins !== coins0 + 3) issues.push(`tout essayé : ${G.prog(id).coins - coins0} pièce(s) au lieu de 3`);
+    const due = 3 + C.gadgets.reduce((s, g) => s + (g.bonus || 0), 0);
+    if (C.gadgets.length && G.prog(id).coins !== coins0 + due) issues.push(`tout essayé : ${G.prog(id).coins - coins0} pièce(s) au lieu de ${due}`);
+    /* 2 bis. les pièges. Tout est essayé : plus aucun passage gardé ne mord. */
+    const traps = () => G.prog(id).traps || 0, fresh = () => { G.loadCity(id, { quiet: true, snap: true }); return G.W.player; };
+    const stay = (Q, x, y, sec) => { for (let k = 0; k < sec * 30; k++) { if (!G.HAZ.fall) { Q.x = x; Q.y = y; } G.step(1 / 30); } };
+    const guards = C.hazards.filter(h => h.kind === 'guard'), mid = z => [(z[0] + z[2]) / 2, (z[1] + z[3]) / 2];
+    for (const h of guards) { const n0 = traps(); stay(P, ...mid(h.zone), 0.3); if (traps() !== n0) issues.push('passage gardé : il mord encore, tout essayé'); }
+    for (let i = 0; i < guards.length; i++) { const Q = fresh(), n0 = traps(); stay(Q, ...mid(G.W.C.hazards.filter(h => h.kind === 'guard')[i].zone), 0.3); if (traps() !== n0 + 1) issues.push('passage gardé : il laisse passer sans rien demander'); }
+    /* les flèches : sur la ligne, on est touché avant la fin d'une période ; à un demi-carreau de la ligne, jamais */
+    for (const h of C.hazards.filter(q => q.kind === 'arrows')) {
+      const [x0, y, x1] = h.line; let Q = fresh(), n0 = traps(); stay(Q, (x0 + x1) / 2, y, h.period); if (traps() === n0) issues.push('flèches : la ligne ne touche pas');
+      Q = fresh(); n0 = traps(); stay(Q, (x0 + x1) / 2, y + 0.5, h.period); if (traps() !== n0) issues.push('flèches : touché à côté de la ligne');
+    }
+    /* la boule : qui s'arrête dans le couloir est rattrapé, qui marche aussi ; qui court jusqu'au renfoncement est sauf */
+    const along = (Q, path, v, sec) => { let i = 0; for (let k = 0; k < sec * 30 && !G.HAZ.fall; k++) { let d = v / 30; while (i < path.length && d > 0) { const dx = path[i][0] - Q.x, dy = path[i][1] - Q.y, l = Math.hypot(dx, dy); if (l <= d) { Q.x = path[i][0]; Q.y = path[i][1]; d -= l; i++; } else { Q.x += dx / l * d; Q.y += dy / l * d; d = 0; } } G.step(1 / 30); } };
+    for (let i = 0; i < C.hazards.length; i++) if (C.hazards[i].kind === 'boulder') {
+      const h = C.hazards[i], z = h.zone, sx = Math.min(z[2] - 0.05, Math.max(z[0] + 0.05, h.from[0])), sy = Math.min(z[3] - 0.05, Math.max(z[1] + 0.05, h.from[1]));
+      let Q = fresh(), n0 = traps(); stay(Q, sx, sy, h.time + 1); if (traps() === n0) issues.push('boule : elle ne rattrape pas qui reste sur place');
+      for (const [v, caught] of [[G.SPEED.walk, 1], [G.SPEED.run, 0]]) {
+        Q = fresh(); n0 = traps(); Q.x = sx; Q.y = sy; const path = G.NAV.path(sx, sy, h.safe[0], h.safe[1]);
+        if (!path) { issues.push('boule : renfoncement hors d\'atteinte'); break; }
+        along(Q, path, v, h.time + 3); if (traps() - n0 !== caught) issues.push(caught ? 'boule : on lui échappe en marchant' : 'boule : on ne lui échappe pas en courant');
+      }
+    }
+    /* le sol piégé : un sol piégé se traverse par un chemin de bonnes dalles voisines, une mauvaise dalle fait tomber et l'on repart du point de reprise */
+    for (const F of C.trapFloors || []) {
+      const good = F.cells.filter(c => F.ok(c[2])), x0 = Math.min(...F.cells.map(c => c[0])), x1 = Math.max(...F.cells.map(c => c[0])), seen = new Set(), todo = good.filter(c => c[0] === x0);
+      while (todo.length) { const c = todo.pop(), k = c[0] + ',' + c[1]; if (seen.has(k)) continue; seen.add(k); for (const d of good) if (Math.abs(d[0] - c[0]) + Math.abs(d[1] - c[1]) === 1) todo.push(d); }
+      if (!good.some(c => c[0] === x1 && seen.has(c[0] + ',' + c[1]))) issues.push('sol piégé : aucun chemin de bonnes dalles ne le traverse');
+      const bad = F.cells.find(c => !F.ok(c[2])), t0 = G.prog(id).traps || 0, P3 = G.W.player;
+      G.loadCity(id, { quiet: true, snap: true }); const P4 = G.W.player; P4.x = bad[0]; P4.y = bad[1]; for (let k = 0; k < 60; k++) G.step(1 / 30);
+      if ((G.prog(id).traps || 0) !== t0 + 1) issues.push('sol piégé : une mauvaise dalle ne fait pas tomber');
+      if (Math.hypot(P4.x - G.W.C.spawn.x, P4.y - G.W.C.spawn.y) > 0.5 || P4.aloft || G.W.frozen) issues.push('sol piégé : on ne repart pas du point de reprise');
+      G.loadCity(id, { quiet: true, snap: true }); const P5 = G.W.player; for (const c of good) { P5.x = c[0]; P5.y = c[1]; G.step(1 / 30); }
+      if ((G.prog(id).traps || 0) !== t0 + 1) issues.push('sol piégé : une bonne dalle fait tomber');
+    }
     /* 3. les passages */
-    for (const d of C.passages) {
-      if (!G.CITY_ORDER.includes(d.to)) { issues.push(`passage « ${d.name} » : lieu inconnu ${d.to}`); continue; }
-      reach({ ...d, r: 0.7 }, `passage « ${d.name} »`);
+    /* 2 ter. la course d'orientation : trois points entiers, libres, que l'on peut atteindre ; chaque calcul donne bien la coordonnée ; les trouver finit la course */
+    const calc = s => Function('return ' + s.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/'))();
+    if (C.course) {
+      reach({ x: C.course.x, y: C.course.y, r: 1 }, 'moniteur de la course');
+      fresh();
+      for (let round = 0; round < 5; round++) {
+        const Q = G.W.player, c0 = G.prog(id).coins;
+        if (!G.startCourse()) { issues.push(`course ${round} : pas trois balises possibles`); break; }
+        for (const l of G.COURSE.legs) {
+          if (!Number.isInteger(l.x) || !Number.isInteger(l.y) || !G.NAV.free(l.x, l.y)) issues.push(`course ${round} : balise mal placée (${l.x} ; ${l.y})`);
+          if (calc(l.cx) !== l.mx || calc(l.cy) !== l.my) issues.push(`course ${round} : calcul faux (${l.cx} ou ${l.cy} pour (${l.mx} ; ${l.my}))`);
+          const p = G.NAV.path(G.W.C.spawn.x, G.W.C.spawn.y, l.x, l.y); if (!p) issues.push(`course ${round} : balise hors d'atteinte`);
+          Q.x = l.x; Q.y = l.y; G.step(1 / 30);
+        }
+        if (G.COURSE.on) issues.push(`course ${round} : elle ne finit pas`);
+        if (G.S.dlg) solveDlg();
+        if (G.prog(id).coins !== c0 + (round ? 0 : 2)) issues.push(`course ${round} : ${G.prog(id).coins - c0} pièce(s)`);
+      }
+    }
+    /* la poursuite : le trajet annoncé passe par des allées libres ; sans balise à l'arrivée le chapardeur s'échappe, avec une balise il est pris */
+    for (const n0 of G.W.npcs.filter(q => q.home)) {
+      fresh(); const n = G.W.npcs.find(q => q.id === n0.id), Q = G.W.player, c0 = G.prog(id).coins; reach({ x: n.x, y: n.y, r: 1 }, `chapardeur ${n.name}`);
+      const run = () => { solveDlg(); for (let k = 0; k < 900 && G.CHASE.run; k++) G.step(1 / 30); };
+      for (let round = 0; round < 4; round++) {
+        G.chaseTalk(n); if (!n.moves) { issues.push(`poursuite ${round} : pas de trajet`); break; }
+        const end = n.moves.reduce((p, m) => [p[0] + m[0], p[1] + m[1]], n.home);
+        if (!G.NAV.free(end[0], end[1]) || n.moves.length !== n.count) issues.push(`poursuite ${round} : trajet invalide`);
+        run(); if (G.CHASE.run) { issues.push(`poursuite ${round} : la course ne finit pas`); break; }
+        if (Math.hypot(n.x - end[0], n.y - end[1]) > 0.01 || n.caught) issues.push(`poursuite ${round} : arrivée inattendue`);
+        solveDlg(); if (n.x !== n.home[0] || n.y !== n.home[1] || n.moves) issues.push(`poursuite ${round} : il ne retourne pas au départ`);
+      }
+      G.chaseTalk(n); const end = n.moves.reduce((p, m) => [p[0] + m[0], p[1] + m[1]], n.home);
+      G.placeBeacon(end); run(); if (!n.caught || G.prog(id).coins !== c0 + 3) issues.push('poursuite : une balise à l\'arrivée ne l\'attrape pas');
+      solveDlg(); G.placeBeacon(end); if (G.W.frozen) issues.push('poursuite : le détective reste figé');
+    }
+    G.loadCity(id, { quiet: true, snap: true });   /* une ville neuve (les essais de pièges ont changé la précédente), toutes grilles ouvertes : leurs énigmes sont vérifiées plus haut */
+    for (const g of G.W.C.gates) g.open = true;
+    G.NAV.build(G.W.C);
+    for (const d of C.passages) if (G.CITY_ORDER.includes(d.to)) reach({ ...d, r: 0.7 }, `passage « ${d.name} »`); else issues.push(`passage « ${d.name} » : lieu inconnu ${d.to}`);
+    for (const d of C.passages.filter(q => G.CITY_ORDER.includes(q.to))) {
       G.loadCity(id, { quiet: true, snap: true }); const P2 = G.W.player; P2.x = d.x; P2.y = d.y; G.step(1 / 30);
       const a = G.passageAction(); if (!a || a.o.to !== d.to) { issues.push(`passage « ${d.name} » : pas d'action`); continue; }
       G.S.debug = true; G.doAction(a); G.S.debug = false;   /* barre de debug ouverte : tous les lieux sont débloqués */
       if (G.W.id !== d.to) issues.push(`passage « ${d.name} » : on n'arrive pas à ${d.to}`);
+      if (G.S.dlg) G.closeDlgForTest();   /* l'introduction du lieu d'arrivée */
     }
     out.push({ city: id, gadgets: n, passages: C.passages.length, issues });
   }

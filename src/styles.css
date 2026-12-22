@@ -309,3 +309,6 @@ body:not(.started) #btnCloseHome { display: none; }
 @media (max-width: 640px) { .tbtn.clock { display: none; } }
 /* passage d'une porte (aventure) : un rond noir qui se referme sur le détective, puis se rouvre de l'autre côté */
 #iris { position: fixed; inset: 0; z-index: 60; pointer-events: none; display: none; }
+
+#gadLine { cursor: pointer; }
+.side-line.course { background: #dcfce7; color: #14532d; white-space: pre-line; }

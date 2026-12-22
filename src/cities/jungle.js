@@ -27,7 +27,7 @@ export default {
   id: 'jungle',
   label: 'La jungle', icon: '🌴', meta: '1 carreau = 50 m • origine au cœur de la forêt', yaw: 0.7, pitch: 0.82, showGrid: true, showAxes: true,
   build() {
-    const { C, L } = makeLieu('jungle', { half: 8, ground: FORET, seed: 283, walkers: 7 });
+    const { C, L } = makeLieu('jungle', { leaves: 14, crowd: ['exploratrice', 'guide', 'tourist', 'botaniste', 'archeologue', 'pecheur', 'tourist'], half: 8, ground: FORET, seed: 283, walkers: 7 });
     const X = L.X, Y = L.Y;
     /* ---------- la rivière, le ruisseau de la cascade, les sentiers ---------- */
     for (const s of SENTIERS) L.path(s, 0.6, TERRE);
@@ -83,7 +83,7 @@ export default {
     const tyro = L.gadget({ id: 'tyrolienne', x: 6.1, y: -4.3, at: [5.6, -5.2, 2.4], name: 'La tyrolienne', verb: "S'élancer", icon: '🧗', dur: 8,
       text: "La tyrolienne part de la cabane et file au-dessus de la rivière jusqu'à l'autre rive. Le câble mesure 400 m ; on y glisse à 8 mètres par seconde.",
       ask: { q: 'Combien de secondes dure la descente ?', answer: 50, hint: 'Chaque seconde, on avance de 8 m. Combien de fois 8 m dans 400 m ?' },
-      ride: { dur: 8, at: u => { const q = tyroAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: 'Te voilà sur l\'autre rive : 400 m de câble, et la rivière est derrière toi.' });
+      ride: { dur: 8, pose: 'hang', at: u => { const q = tyroAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: 'Te voilà sur l\'autre rive : 400 m de câble, et la rivière est derrière toi.' });
     L.anim([makeBoxPart(-0.04, -0.05, -0.02, 0.08, 0.1, 0.06, '#475569', '#94a3b8', { includeBottom: true }), makeRodPart([0, 0, -0.02], [0, 0, -0.1], 0.006, '#1f2937')], () => {
       const q = GAD.ride === tyro ? tyroAt(Math.min(0.9, Math.max(0.2, tyro.t / 8))) : tyroAt(0.2); return M4.T(X(5.6), Y(q[1]), q[2] + 0.44);
     });
@@ -106,7 +106,7 @@ export default {
     const liane = L.gadget({ id: 'liane', x: 5.9, y: -0.75, at: [6.5, 0.3, 1.5], r: 0.55, name: 'La liane', verb: 'Se balancer', icon: '🌿', dur: 4.5,
       text: "Une longue liane pend d'une grosse branche, juste au-dessus de la rivière et des crocodiles. D'un élan, on passe d'une rive à l'autre : 120 m en 6 secondes.",
       ask: { q: 'Quelle distance parcourt-on en 1 seconde, en mètres ?', answer: 20, hint: 'Partage 120 m en 6 parts égales.' },
-      ride: { dur: 4.5, at: u => { const q = lianeAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: 'Les crocodiles n\'ont eu que le vent de ton passage. Pour revenir : le gué ou le pont de lianes.' });
+      ride: { dur: 4.5, pose: 'hang', at: u => { const q = lianeAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: 'Les crocodiles n\'ont eu que le vent de ton passage. Pour revenir : le gué ou le pont de lianes.' });
     L.anim([makeRodPart([0, 0, 0], [0, 0, -LR], 0.014, '#4d7c0f')], t => {
       const u = GAD.ride === liane ? liane.t / 4.5 : -1, th = u >= 0.15 && u < 0.85 ? -TH * Math.cos((u - 0.15) / 0.7 * Math.PI) : u >= 0.85 ? TH * (1 - (u - 0.85) / 0.15) : -TH + 0.06 * Math.sin(t * 1.3);
       return M4.mul(M4.T(X(PIV[0]), Y(PIV[1]), PIV[2]), M4.RZ(Math.atan2(DIR[1], DIR[0])), M4.RY(-th));
@@ -155,6 +155,9 @@ export default {
     L.cast(-4.2, 5.7, 'Le pêcheur de la cascade', 'pecheur', "« La cascade débite 3 litres par seconde. En une minute, cela fait 180 litres ! »");
     L.spot(3, 6, 2.5, '🛕', 'Au sommet du temple', 'Cinq degrés de 3 marches chacun : 15 marches à gravir.');
     L.spot(-3, 1.8, 0.7, '🌿', 'Le pont de lianes', 'Sur la carte, le pont mesure un peu plus de 2 carreaux : environ 120 m, puisque 1 carreau = 50 m.');
+    /* ---------- la course d'orientation de la jungle, et Ouistiti, le chat chapardeur du campement ---------- */
+    L.course(-6, -5, 'La monitrice d\'orientation', 'exploratrice');
+    L.chase(0, 4, 'Ouistiti le chapardeur', { col: '#a16207', col2: '#422006', count: 4, boast: 'J\'ai piqué la boussole de l\'expédition.' });
     L.spawn(-6, -7.3);
     return C;
   },

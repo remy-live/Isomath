@@ -4,9 +4,10 @@
    Onze manipulations (game/gadgets.js) : canon, trapèze, cloche, ballons, haltère, billet, chamboule-tout, orgue, lampions, éléphant, quilles à ramasser.
    Thèmes de l'enquête (5e) : repérage avec des relatifs, symétrie axiale et centrale, déplacement, milieu, opposé. */
 import { M4 } from '../core/math3d.js';
-import { fmtCoord, TAU } from '../core/util.js';
+import { fmtCoord, fmtFr, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD, gadgetU } from '../game/gadgets.js';
+import { emote, W } from '../game/world.js';
 import { makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
 import { balloonParts, fxItem, fxMove, fxRise, fxShow, fxSpray } from '../world/lieu-fx.js';
 import { arcPts, makeLieu } from '../world/lieu.js';
@@ -17,7 +18,7 @@ export default {
   id: 'cirque',
   label: 'Le campement du cirque', icon: '🎪', meta: '1 carreau = 10 m • origine devant le chapiteau', yaw: 0.7, pitch: 0.82, showGrid: true, showAxes: true,
   build() {
-    const { C, L } = makeLieu('cirque', { half: 7, ground: PRE, seed: 269, walkers: 10 });
+    const { C, L } = makeLieu('cirque', { dust: '#e8d5a6', crowd: ['kid', 'tourist', 'forain', 'kid', 'plain', 'clown', 'shopper', 'jongleur', 'elder', 'palefrenier'], half: 7, ground: PRE, seed: 269, walkers: 10 });
     const X = L.X, Y = L.Y;
     /* ---------- le pré, les allées de sciure ---------- */
     L.disc(0, 2.5, 3.0, SCIURE); L.path([[0, -7], [0, 0.4]], 0.95, SCIURE); L.path([[-5.2, -3], [4.2, -3]], 0.7, SCIURE);
@@ -79,7 +80,7 @@ export default {
     const trap = L.gadget({ id: 'trapeze', x: -3.3, y: -1.05, at: [-3.3, -1.9, 2.0], name: 'Le trapèze', verb: 'Monter', icon: '🤸', dur: 9,
       text: "Le trapèze volant ! On grimpe au mât, on attrape la barre et on se balance au-dessus du filet. Ici, un aller-retour du trapèze dure 4 secondes.",
       ask: { q: "Combien d'allers-retours le trapèze fait-il en 1 minute ?", answer: 15, hint: 'Une minute, c\'est 60 secondes : combien de fois 4 secondes ?' },
-      ride: { dur: 9, at: u => { const q = trapAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: 'Quel numéro ! Tu peux remonter quand tu veux.' });
+      ride: { dur: 9, pose: 'hang', at: u => { const q = trapAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: 'Quel numéro ! Tu peux remonter quand tu veux.' });
     L.anim([makeRodPart([0, -0.16, -ROPE], [0, 0.16, -ROPE], 0.012, '#f8fafc'), makeRodPart([0, -0.16, 0], [0, -0.16, -ROPE], 0.006, '#cbd5e1'), makeRodPart([0, 0.16, 0], [0, 0.16, -ROPE], 0.006, '#cbd5e1')], t => {
       const u = GAD.ride === trap ? trap.t / 9 : -1, th = u >= 0.3 && u < 0.8 ? swing(Math.max(0, (u - 0.34) / 0.46)) : 0.28 * Math.sin(t * 1.5);
       return M4.mul(M4.T(X(PV[0]), Y(PV[1]), PV[2]), M4.RY(-th));
@@ -94,11 +95,25 @@ export default {
     /* ---------- le canon et son filet : on est tiré d'un bout à l'autre ---------- */
     L.put([makeCylHorizY(0.18, -0.17, 0.14, 0.14, 0.06, 10, '#7c2d12', '#facc15'), makeCylHorizY(0.18, 0.17, 0.14, 0.14, 0.06, 10, '#7c2d12', '#facc15'), makeBoxPart(-0.1, -0.12, 0, 0.5, 0.24, 0.1, '#7c2d12', '#92400e')], 5.6, -5.5);
     L.solidRect(5.6, -5.5, 0.9, 0.5); L.poi('Le canon', 5.6, -5.5, 0.9, "Le canon de l'homme-canon, pointé vers son filet : 3 carreaux plus loin, sur la même ordonnée.");
+    /* Le canon se règle : la poudre du jour fixe la durée du vol, à l'élève de choisir la vitesse qui fait 30 m. Trop lent, on tombe avant le filet ; trop fort, on le dépasse. */
+    const BOUCHE = 5.3, FILET = 3, tir = { k: -1, vol: 2, v: 15 };   /* abscisse de la bouche, distance du filet en carreaux, réglage du tir en cours */
+    const POUDRES = [[2, [10, 15, 20]], [1.5, [10, 20, 25]], [2.5, [8, 12, 16]], [3, [5, 8, 10]]];   /* [durée du vol en s, vitesses proposées en m/s] : une seule fait 30 m */
+    const portee = () => tir.v * tir.vol, way = pts => pts.map(p => [X(p[0]), Y(p[1]), p[2]]);
     const canon = L.gadget({ id: 'canon', x: 5.6, y: -4.8, at: [5.6, -5.5, 0.95], name: 'Le canon', verb: 'Entrer dans le canon', icon: '💥', dur: 3.4,
-      text: "Le canon de l'homme-canon ! Le filet est à 3 carreaux de la bouche du canon, soit 30 m. Le canon t'envoie à 15 mètres par seconde.",
-      ask: { q: 'Combien de secondes dure le vol jusqu\'au filet ?', answer: 2, hint: 'Chaque seconde, tu avances de 15 m. Combien de fois 15 m dans 30 m ?' },
-      ride: { dur: 3.4, ease: false, pts: [[5.6, -4.8, 0], [5.85, -5.5, 0.26], [5.4, -5.5, 0.5], ...arcPts([5.3, -5.5, 0.55], [2.3, -5.5, 0.36], 1.5, 14), ...arcPts([2.3, -5.5, 0.36], [1.3, -5.5, 0], 0.5, 6)] },
-      sfx: [[90, 0.5, 'sawtooth', 0.09, 0.25], [60, 0.7, 'sine', 0.09, 0.25]], landed: 'Atterrissage dans le filet : 30 m en 2 secondes !' });
+      text: "Le canon de l'homme-canon ! Le filet est à 3 carreaux de la bouche du canon, soit 30 m. Selon la poudre du jour, le vol dure plus ou moins longtemps : à toi de régler la vitesse pour tomber pile dans le filet.",
+      choose: {
+        setup() { tir.k = (tir.k + 1) % POUDRES.length; tir.vol = POUDRES[tir.k][0]; },
+        text: () => `Poudre du jour : le vol durera ${fmtFr(tir.vol, tir.vol % 1 ? 1 : 0)} seconde${tir.vol >= 2 ? 's' : ''}. Le filet est à 30 m. À quelle vitesse régler le canon ?`,
+        opts: () => POUDRES[tir.k][1].map(v => ({ label: `${v} m/s`, value: v, good: v * tir.vol === FILET * 10 })),
+        pick(v) {
+          tir.v = v; const x = BOUCHE - portee() / 10, hit = portee() === FILET * 10, depart = [[5.6, -4.8, 0], [5.85, -5.5, 0.26], [5.4, -5.5, 0.5]];
+          canon.ride.pts = way(hit ? [...depart, ...arcPts([BOUCHE, -5.5, 0.55], [x, -5.5, 0.36], 1.5, 14), ...arcPts([x, -5.5, 0.36], [x - 1, -5.5, 0], 0.5, 6)] : [...depart, ...arcPts([BOUCHE, -5.5, 0.55], [x, -5.5, 0], 1.5, 16)]);
+        }
+      },
+      ride: { dur: 3.4, ease: false, pose: 'fly', pts: [[5.6, -4.8, 0], [BOUCHE, -5.5, 0.55]], after: () => { if (portee() !== FILET * 10) emote(W.player, 'think', 2.2); } },
+      sfx: [[90, 0.5, 'sawtooth', 0.09, 0.25], [60, 0.7, 'sine', 0.09, 0.25]],
+      landed: () => { const d = portee(), t = fmtFr(tir.vol, tir.vol % 1 ? 1 : 0), calc = `${tir.v} × ${t} = ${fmtFr(d, d % 1 ? 1 : 0)} m`;
+        return d === 30 ? `Pile dans le filet : ${calc} !` : d < 30 ? `Patatras, dans la sciure ! ${calc} : il manquait ${fmtFr(30 - d, (30 - d) % 1 ? 1 : 0)} m pour atteindre le filet.` : `Trop fort ! ${calc} : tu as dépassé le filet de ${fmtFr(d - 30, (d - 30) % 1 ? 1 : 0)} m. Aïe.`; } });
     fxMove(L, canon, [makeRodPart([0.28, 0, 0.22], [-0.34, 0, 0.56], 0.1, '#1f2937'), makeRodPart([-0.3, 0, 0.54], [-0.36, 0, 0.57], 0.115, '#facc15')], 5.6, -5.5, 0, u => M4.T(u > 0.12 && u < 0.3 ? 0.08 : 0, 0, 0));
     fxSpray(L, canon, 5.25, -5.5, 0.58, 10, ['#e5e7eb', '#9ca3af', '#fde047'], 0.7, 0.3, { dir: Math.PI, fan: 1.2, rate: 1.6 });
     for (const [dx, dy] of [[-0.6, -0.45], [0.6, -0.45], [-0.6, 0.45], [0.6, 0.45]]) { L.cyl(2.3 + dx, -5.5 + dy, 0.03, 0.36, '#475569'); }
@@ -173,6 +188,9 @@ export default {
     L.prop('barrels', 6.15, 4.9, 0.4); L.prop('bench', -1.5, -2.2, 0); L.prop('signpost', 0.75, -2.3, 0);
     L.spot(0, 2.5, 3.6, '🚩', 'Le fanion', 'Le mât du chapiteau porte un fanion bleu. Le chapiteau est rond : vu de dessus, c\'est un disque.');
     L.spot(-4.9, -5.4, 1.1, '🐘', 'Dix-Tonnes', "L'éléphant s'appelle Dix-Tonnes, mais il n'en pèse que 5 : 5 000 kg tout de même.");
+    /* ---------- la course d'orientation du cirque, et Chipie, la chatte chapardeuse des roulottes ---------- */
+    L.course(-2, -6, 'Le moniteur d\'orientation');
+    L.chase(-6, 3, 'Chipie la chapardeuse', { col: '#f59e0b', col2: '#78350f', boast: 'C\'est moi qui ai chipé les pompons des clowns.' });
     L.spawn(0, -6.2);
     return C;
   },

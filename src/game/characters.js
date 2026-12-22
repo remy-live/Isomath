@@ -17,8 +17,11 @@ export const HAIR_STYLES = ['short', 'long', 'bun', 'pony', 'curly', 'spiky'];
 /* Rôles des passants : ce qu'ils portent et comment ils bougent (render/actors.js, game/world.js) */
 const ROLES = ['shopper', 'dogwalker', 'plain', 'kid', 'umbrella', 'elder', 'phone', 'tourist', 'plain', 'jogger', 'kid', 'shopper'];
 
-export function randomLook(i, rnd) {
-  const role = ROLES[i % ROLES.length], pick = a => a[Math.floor(rnd() * a.length)];
+export function randomLook(i, rnd) { return roleLook(ROLES[i % ROLES.length], i, rnd); }
+
+/* Un passant d'un rôle donné : tenue tirée au hasard, accessoire et allure du rôle */
+function roleLook(role, i, rnd) {
+  const pick = a => a[Math.floor(rnd() * a.length)];
   const L = { coat: pick(COATS), pant: pick(PANTS), skin: pick(SKINS), hair: pick(HAIRS), collar: rnd() < 0.5 ? '#f8fafc' : '#fde68a', shoe: pick(['#1e293b', '#451a03', '#f8fafc', '#7c2d12']),
     hairStyle: pick(HAIR_STYLES), body: 0.9 + rnd() * 0.25 };
   L.long = L.hairStyle === 'long';
@@ -75,7 +78,7 @@ export const LOOKS = {
   /* la Fête foraine */
   billettiste: { coat: '#7c3aed', pant: '#1e293b', skin: '#f3d2c1', hair: '#111827', collar: '#fde047', hat: 'cap', hatCol: '#7c3aed', long: true },
   forain: { coat: '#b91c1c', pant: '#1f2937', skin: '#c68642', hair: '#111827', collar: '#fde047', hat: 'straw' },
-  clown: { coat: '#facc15', pant: '#2563eb', skin: '#fdf2e9', hair: '#ea580c', collar: '#dc2626', hat: 'beret', hatCol: '#16a34a' },
+  clown: { fixed: true, coat: '#facc15', pant: '#2563eb', skin: '#fdf2e9', hair: '#ea580c', collar: '#dc2626', hat: 'beret', hatCol: '#16a34a' },
   musicien: { coat: '#1e293b', pant: '#1e293b', skin: '#8d5524', hair: '#111827', collar: '#f8fafc', hat: 'beret', hatCol: '#1e293b' },
   confiseuse: { coat: '#f9a8d4', pant: '#831843', skin: '#f6d5b0', hair: '#7c2d12', collar: '#fff', hat: 'toque', apron: true, long: true, dress: true },
   /* les clients et les gens des boutiques */
@@ -130,3 +133,12 @@ export const LOOKS = {
 };
 
 export const THIEF = (name, col, col2, mask = true) => ({ name, cat: true, kind: 'cat', col, col2, mask, sc: 1.25, sit: true });
+
+/* Les gens d'un lieu (C.crowd) : chaque entrée est une tenue de LOOKS (« clown », « exploratrice »…) ou un rôle de passant (« kid », « tourist »…).
+   Une tenue de métier garde ses couleurs ; la peau, les cheveux et la carrure changent d'une personne à l'autre (sauf tenue « fixed » : le clown garde son maquillage). */
+export function crowdLook(crowd, i, rnd) {
+  const key = crowd[i % crowd.length], base = LOOKS[key]; if (!base) return roleLook(key, i, rnd);
+  const pick = a => a[Math.floor(rnd() * a.length)], L = base.fixed ? { ...base } : { ...base, skin: pick(SKINS), hair: pick(HAIRS), hairStyle: pick(HAIR_STYLES), body: 0.9 + rnd() * 0.25 };
+  L.long = L.hairStyle === 'long'; if (L.hat && (L.hairStyle === 'curly' || L.hairStyle === 'spiky')) L.hairStyle = 'short';
+  return { look: L, role: 'plain', sc: 0.94 + rnd() * 0.1, pet: null };
+}

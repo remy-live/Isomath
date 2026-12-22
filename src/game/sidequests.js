@@ -5,7 +5,7 @@
    - chemin : il cherche un lieu ; on lui donne ses coordonnées.
    Récompense : des pièces 🪙. Une quête réussie ne se refait pas (sauvegardée par ville dans prog(id).side). */
 import { fmtCoord, mulberry32 } from '../core/util.js';
-import { randomLook } from './characters.js';
+import { crowdLook, randomLook } from './characters.js';
 import { toMath, toWorld } from './coords.js';
 import { NAV } from './nav.js';
 import { posterQuiz } from './posters.js';
@@ -35,7 +35,7 @@ export function spawnSideQuests(C, X) {
   const spot = () => { for (let t = 0; t < 60; t++) { const w = C.wander[Math.floor(rnd() * C.wander.length)]; if (w && taken.every(q => Math.hypot(q[0] - w.x, q[1] - w.y) > 3) && Math.hypot(C.spawn.x - w.x, C.spawn.y - w.y) > 1 && [...C.npcs, ...(C.doors || [])].every(n => Math.hypot(n.x - w.x, n.y - w.y) > 1.3))   /* ni à portée de voix d'un témoin de l'enquête, ni devant une porte */ { taken.push([w.x, w.y]); return [w.x, w.y]; } } return null; };
   const add = (kind, extra) => {
     const at = spot(); if (!at) return;
-    const k = randomLook(SIDE.givers.length * 3 + 5, rnd);
+    const k = C.crowd ? crowdLook(C.crowd, SIDE.givers.length * 3 + 5, rnd) : randomLook(SIDE.givers.length * 3 + 5, rnd);
     SIDE.givers.push({ kind: 'side', quest: kind, id: kind, name: NAMES[Math.floor(rnd() * NAMES.length)], x: at[0], y: at[1], z: C.zAt(at[0], at[1]), yaw: rnd() * 6.28, yaw0: 0,
       look: k.look, sc: k.sc * 1.15, role: k.role === 'kid' ? 'plain' : k.role, seed: rnd() * 10, phase: 0, mv: 0, done: done.includes(kind), ...extra });
   };

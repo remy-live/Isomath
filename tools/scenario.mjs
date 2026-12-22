@@ -31,7 +31,11 @@ for (const c of CITIES) {
   const C = c.build();
   if (C.gadgets.length) {
     L.push('### Manipulations', '');
-    for (const g of C.gadgets.filter(q => !q.plate && (!q.item || q.first))) L.push(`- ${g.icon} **${g.name}** (${g.verb.toLowerCase()})${g.item ? ` : ${C.gadgets.filter(q => q.group === g.group).length} objets à ramasser. ${g.done}` : g.ask ? ` : ${g.ask.q} → **${g.ask.answer}** (${g.ask.hint})` : ''}`);
+    for (const g of C.gadgets.filter(q => !q.plate && (!q.item || q.first))) L.push(`- ${g.icon} **${g.name}** (${g.verb.toLowerCase()})${g.item ? ` : ${C.gadgets.filter(q => q.group === g.group).length} objets à ramasser. ${g.done}` : g.ask ? ` : ${g.ask.q} → **${g.ask.answer}** (${g.ask.hint})` : g.choose ? ` : un réglage à choisir, différent à chaque essai. ${[0, 1, 2, 3].map(() => { g.choose.setup(); return `${g.choose.text()} → **${g.choose.opts().find(o => o.good).label}**`; }).join(' ')}` : ''}`);
+    for (const F of C.trapFloors || []) L.push(`- 🕳️ **Sol piégé** : les dalles qui tiennent portent ${F.cells.filter(q => F.ok(q[2])).map(q => q[2]).sort((x, y) => x - y).join(', ')}`);
+    if (C.hazards.length) L.push(`- ⚠️ **Pièges** : ${C.hazards.length} (sol piégé, flèches, boule, passages gardés) ; ${C.checkpoints.length} points de reprise`);
+    if (C.course) L.push(`- 🏃 **Course d'orientation** (${C.course.name}) : trois balises données par des calculs, tirées au hasard à chaque course`);
+    for (const n of C.npcs.filter(q => q.home)) L.push(`- 🐾 **Poursuite** (${n.name}) : ${n.count} déplacements annoncés, une balise à poser au point d'arrivée`);
     for (const Z of C.puzzles || []) L.push(`- 🗿 **Dalles** : ${Z.rule} → dalle **${C.gadgets.filter(q => q.plate && Z.ok(q.value)).map(q => q.value).join(', ')}**`);
     L.push('');
   }

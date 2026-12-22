@@ -8,6 +8,7 @@ import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
+import { gadgetBook } from '../game/gadgets.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { POV } from '../game/pov.js';
@@ -179,7 +180,14 @@ export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); r
 export function foldCardOnSmall() { if (window.innerWidth < 700 && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }
 
 export function renderBook() {
-  const body = $('bookBody'); let html = '<div class="pieces">';
+  const body = $('bookBody'), here = gadgetBook(); let html = '';
+  if (here) {
+    const n = here.items.filter(g => g.done).length;
+    html += `<div class="book-city"><span>🖐 Carnet du lieu — ${CITY_DEFS[W.id].label}</span><span>${n}/${here.items.length} essayé${n > 1 ? 's' : ''}${here.traps === null ? '' : ` • pièges déclenchés : ${here.traps}`}</span></div><div class="pieces">`;
+    for (const g of here.items) html += g.done ? `<span class="piece got">${g.icon} ${g.name}</span>` : '<span class="piece">❔ ???</span>';
+    html += `</div><p style="font-size:12px;color:var(--muted)">${n < here.items.length ? 'Chaque « ??? » est quelque chose à actionner, à regarder ou à ramasser dans ce lieu. Tout essayer rapporte 3 🪙.' : 'Tu as tout essayé dans ce lieu !'}</p>`;
+  }
+  html += '<div class="pieces">';
   CITY_ORDER.forEach(id => { html += `<span class="piece ${isDone(id) ? 'got' : ''}">${isDone(id) ? '✔' : '○'} ${QUESTS[id].piece}</span>`; });
   html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 🪙 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p>`;
   CITY_ORDER.forEach(id => {

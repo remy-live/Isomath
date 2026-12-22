@@ -2,6 +2,7 @@
 import { $ } from '../core/dom.js';
 import { clamp, fmtFr, TAU } from '../core/util.js';
 import { advLabels } from '../game/adventure.js';
+import { AMB } from '../game/ambiance.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { gadgetMarks } from '../game/gadgets.js';
@@ -34,6 +35,17 @@ function drawPie(c, x, y, n, d) {
   c.restore();
 }
 
+const LABEL_R = 4.5;   /* dans un lieu, distance (en carreaux) en deçà de laquelle un nom s'affiche */
+
+/* Une flèche au bord de l'écran vers un point hors champ : (dx, dy) est sa direction à l'écran, vue du détective */
+function edgeArrow(c, vis, dx, dy, text, o) {
+  const n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, cx = vis.W / 2, cy = vis.H / 2 + 10, k = Math.min((vis.W / 2 - 30) / Math.abs(ux || 1e-6), (vis.H / 2 - 84) / Math.abs(uy || 1e-6)), x = cx + ux * k, y = cy + uy * k;
+  c.save(); c.translate(x, y); c.rotate(Math.atan2(uy, ux)); c.fillStyle = o.bg; c.strokeStyle = '#fff'; c.lineWidth = 2; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(15, 0); c.lineTo(-7, -10); c.lineTo(-2, 0); c.lineTo(-7, 10); c.closePath(); c.fill(); c.stroke(); c.restore();
+  c.font = o.font; const half = c.measureText(text).width / 2 + 8;
+  pill(c, text, Math.max(half + 6, Math.min(vis.W - half - 6, x - ux * 30)), y - uy * 30 + 24, o);
+}
+
 function pill(c, text, x, y, o = {}) {
   if (x < -1e4) return;   /* point derrière la caméra */
   c.font = o.font || '700 10.8px ' + 'sans-serif';
@@ -59,9 +71,9 @@ export function drawOverlay(cam, vis, dt) {
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
   /* lumières de la nuit */
   const T = S.T || THEMES[S.theme];   /* l'ambiance du moment (elle change avec l'heure en « Journée qui passe ») */
+  const glow = (x, y, rad, a, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); };
   if (T.lamps) {
     c.globalCompositeOperation = 'lighter';
-    const glow = (x, y, rad, a, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); };
     for (const l of C.lamps) {
       const top = pr(l.x, l.y, l.z), gr = pr(l.x, l.y, 0.01);
       if (top.x < -80 || top.y < -80 || top.x > vis.W + 80 || top.y > vis.H + 80) continue;
@@ -77,8 +89,26 @@ export function drawOverlay(cam, vis, dt) {
     c.globalCompositeOperation = 'source-over';
   }
   c.globalAlpha = 1;
-  /* fumées */
-  for (const s of W.smoke) { const p = pr(s.x, s.y, s.z); c.globalAlpha = clamp(s.a, 0, 1); c.fillStyle = '#e2e8f0'; c.beginPath(); c.arc(p.x, p.y, s.r * cam.scale, 0, TAU); c.fill(); }
+  /* les lueurs d'un lieu (torches, feu de camp, projecteurs) : de jour comme de nuit, tant que leur flamme brûle */
+  if (C.glows.length) {
+    c.globalCompositeOperation = 'lighter';
+    for (const l of C.glows) {
+      const u = l.on ? l.on() : 1; if (u <= 0) continue;
+      const q = pr(l.x, l.y, l.z); if (q.behind || q.x < -120 || q.y < -120 || q.x > vis.W + 120 || q.y > vis.H + 120) continue;
+      const sc = cam.scaleAt(l.x, l.y, l.z), k = cam.persp ? Math.min(sc, vis.H * 0.2) : sc;
+      glow(q.x, q.y, k * l.r, u * (0.3 + 0.05 * Math.sin(t * 9 + l.x * 7)), l.col);
+    }
+    c.globalCompositeOperation = 'source-over';
+  }
+  /* les feuilles qui tombent (game/ambiance.js) */
+  for (const f of AMB.leaves) {
+    const q = pr(f.x, f.y, f.z); if (q.behind) continue;
+    const k = (cam.persp ? Math.min(cam.scaleAt(f.x, f.y, f.z), vis.H * 0.3) : cam.scale) * 0.045;
+    c.save(); c.translate(q.x, q.y); c.rotate(t * 1.4 + f.ph); c.fillStyle = f.col; c.globalAlpha = Math.min(1, f.z * 3); c.beginPath(); c.ellipse(0, 0, k, k * 0.5, 0, 0, TAU); c.fill(); c.restore();
+  }
+  c.globalAlpha = 1;
+  /* fumées et autres particules */
+  for (const s of W.smoke) { const p = pr(s.x, s.y, s.z); c.globalAlpha = clamp(s.a, 0, 1); c.fillStyle = s.col || '#e2e8f0'; c.beginPath(); c.arc(p.x, p.y, s.r * cam.scale, 0, TAU); c.fill(); }
   c.globalAlpha = 1;
   /* le nom des deux axes, au bout des flèches (pas en vue de derrière) */
   if (S.showAxes && !cam.persp) {
@@ -184,7 +214,7 @@ export function drawOverlay(cam, vis, dt) {
   /* noms des lieux */
   if (S.showLabels) {
     for (const lm of C.pois) {
-      if (tooFar(lm)) continue;
+      if (tooFar(lm) || (C.lieu && !S.debug && Math.hypot(lm.x - P.x, lm.y - P.y) > LABEL_R)) continue;   /* dans un lieu, les noms n'apparaissent qu'en s'approchant */
       const q = pr(lm.x, lm.y, lm.z + 0.3); if (q.x < -60 || q.y < -20 || q.x > vis.W + 60 || q.y > vis.H + 20) continue;
       pill(c, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y);
     }
@@ -203,8 +233,15 @@ export function drawOverlay(cam, vis, dt) {
     c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke();
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ms.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
   });
-  /* balises lumineuses : leur numéro au pied de la colonne, pour faire le lien avec le plan */
-  for (const s of beacons()) { const q = pr(s.pt[0], s.pt[1], Math.max(0, C.zAt(s.pt[0], s.pt[1])) + 0.75); pill(c, `Balise ${s.beacon}`, q.x, q.y, { bg: s.col, fg: '#fff', noStroke: true, font: '800 10.4px sans-serif', h: 17 }); }
+  /* balises lumineuses : leur numéro au pied de la colonne, pour faire le lien avec le plan ; hors champ, une flèche au bord de l'écran dit où elle est, et à combien de carreaux */
+  for (const s of beacons()) {
+    const [bx, by] = s.pt, q = pr(bx, by, Math.max(0, C.zAt(bx, by)) + 0.75), o = { bg: s.col, fg: '#fff', noStroke: true, font: '800 10.4px sans-serif', h: 17 };
+    if (!q.behind && q.x > 12 && q.x < vis.W - 12 && q.y > 64 && q.y < vis.H - 44) { pill(c, `Balise ${s.beacon}`, q.x, q.y, o); continue; }
+    const d = Math.round(Math.hypot(bx - P.x, by - P.y)), label = `Balise ${s.beacon} • ${d} carreau${d > 1 ? 'x' : ''}`;
+    if (cam.persp) { const fx = P.x - cam.eye[0], fy = P.y - cam.eye[1], n = Math.hypot(fx, fy), ux = n > 0.01 ? fx / n : Math.cos(P.yaw), uy = n > 0.01 ? fy / n : Math.sin(P.yaw);   /* vue « Dans ses pas » : devant = du regard vers le détective */
+      edgeArrow(c, vis, (bx - P.x) * uy - (by - P.y) * ux, -((bx - P.x) * ux + (by - P.y) * uy), label, o); }
+    else { const p0 = pr(P.x, P.y, P.z); edgeArrow(c, vis, q.x - p0.x, q.y - p0.y, label, o); }
+  }
   /* manipulations du lieu : une pastille orange tant qu'on ne l'a pas essayée, grise ensuite */
   for (const { g, done } of gadgetMarks()) {
     const m = g.mark, q = pr(m[0], m[1], m[2] + Math.sin(t * 3 + g.x) * 0.04);

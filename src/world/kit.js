@@ -13,7 +13,7 @@ export const PAL = {
 
 export function newCity(id) {
   return { id, ground: [], parts: [], col: [], looks: [], lamps: [], pois: [], npcs: [], spots: [], anim: [], traffic: [], boats: [], crosswalks: [], chimneys: [],
-    wander: [], shops: [], labels: [], gadgets: [], passages: [], math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true,
+    wander: [], shops: [], labels: [], gadgets: [], passages: [], gates: [], hazards: [], checkpoints: [], glows: [], fords: [], dust: null, leaves: 0, math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true,
     /* land : les axes et leurs graduations vont de land[0] à land[1] ; view : [x0, y0, côté] du carré montré par la mini-carte (mini-villes, maison) */
     land: [0, GRID], view: [0, 0, GRID] };
 }

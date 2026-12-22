@@ -14,6 +14,7 @@ export const M4 = {
   },
   mul(...ms) { let o = ms[0]; for (let i = 1; i < ms.length; i++) o = M4.mul2(o, ms[i]); return o; },
   T: (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1],
+  lean: (dx, dy, dz) => [1, 0, 0, 0, 0, 1, 0, 0, dx, dy, dz, 0, 0, 0, 0, 1],   /* cisaillement : l'axe z part vers (dx, dy, dz), la base reste à plat (un faisceau de projecteur) */
   S: (x, y = x, z = x) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1],
   RZ(a) { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; },
   RY(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },

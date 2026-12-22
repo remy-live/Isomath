@@ -43,6 +43,7 @@ export function fxRise(L, g, x, y, z, n, cols, hgt, o = {}) {
 
 /* des flammes qui dansent tant que c'est allumé (feu de camp, cerceau de feu, torche) : n cônes autour de (x ; y ; z) */
 export function fxFlames(L, g, x, y, z, n, r, hgt) {
+  L.glow(x, y, z + hgt * 0.5, hgt * 2.8, '255,170,70', () => gadgetU(g));
   for (let i = 0; i < n; i++) {
     const a = i / n * TAU, col = ['#f97316', '#facc15', '#ef4444'][i % 3];
     L.anim([makeConePart(0, 0, 0, hgt * 0.32, hgt, 6, col, { closeBottom: true })], t => {

@@ -18,7 +18,7 @@ export default {
   id: 'galeries',
   label: 'La galerie marchande', icon: '🛍️', meta: "1 carreau = 5 m • origine à la fontaine de l'atrium", yaw: 0.7, pitch: 0.86, showGrid: true, showAxes: true,
   build() {
-    const { C, L } = makeLieu('galeries', { half: 7, salle: true, bg: '#20242c', seed: 347, walkers: 9 });
+    const { C, L } = makeLieu('galeries', { crowd: ['shopper', 'kid', 'shopper', 'phone', 'elder', 'vendeur', 'shopper', 'plain', 'kid'], half: 7, salle: true, bg: '#20242c', seed: 347, walkers: 9 });
     const X = L.X, Y = L.Y;
     /* ---------- les sols : carrelage en damier des deux allées, un sol par boutique ---------- */
     L.rect(-7, -7, 7, 7, '#e9e6df');
@@ -144,6 +144,8 @@ export default {
     L.cast(2.4, -5.6, 'Une cliente sportive', 'surfeuse', "« Tout le magasin de sport est soldé à −25 % : on enlève le quart du prix. »");
     L.cast(1.0, -5.6, "L'agent de sécurité", 'gardien', "« La galerie ouvre à 9 h 30 et ferme à 20 h : dix heures et demie d'ouverture, tous les jours. »");
     L.spot(0, 0, 1.0, '⛲', "L'atrium", "La fontaine est au croisement des deux allées : son centre est l'origine du repère, le point (0 ; 0).");
+    /* ---------- Caddie, le chat chapardeur des Galeries ---------- */
+    L.chase(-5, 2, 'Caddie le chapardeur', { col: '#e5e7eb', col2: '#475569', boast: 'J\'ai emprunté un bonbon ou deux à la confiserie.' });
     L.spawn(0, -6.3);
     return C;
   },

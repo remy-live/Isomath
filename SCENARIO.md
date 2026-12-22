@@ -1113,6 +1113,7 @@ Identifiant : `galeries` • pièce à retrouver : le crayon
 - 🍬 **La machine à bonbons** (tourner la poignée) : Combien de bonbons rouges contient-elle ? → **12** (Un cinquième de 60 : partage 60 en 5 parts égales.)
 - 🏀 **Le panier de basket** (tirer) : Combien de points rapportent 7 tirs réussis ? → **21** (7 fois 3 points.)
 - 🧺 **Les paniers oubliés** (ranger) : 5 objets à ramasser. Les cinq paniers sont rangés ! Chacun contenait 4 articles oubliés : 20 articles retournent en rayon.
+- 🐾 **Poursuite** (Caddie le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🦁 Le Zoo de Géomé — « Évasion au Zoo de Géomé »
 
@@ -1228,13 +1229,15 @@ Identifiant : `cirque` • pièce à retrouver : la vis de réglage
 - 🐘 **L'éléphant** (nourrir) : Combien de bottes de foin mange-t-il par jour ? → **6** (Combien de fois 25 kg dans 150 kg ?)
 - 🤸 **Le trapèze** (monter) : Combien d'allers-retours le trapèze fait-il en 1 minute ? → **15** (Une minute, c'est 60 secondes : combien de fois 4 secondes ?)
 - 🏋 **L'haltère de l'hercule** (soulever) : Combien pèse l'haltère en tout, en kilogrammes ? → **90** (Quatre disques de 20 kg, plus la barre de 10 kg.)
-- 💥 **Le canon** (entrer dans le canon) : Combien de secondes dure le vol jusqu'au filet ? → **2** (Chaque seconde, tu avances de 15 m. Combien de fois 15 m dans 30 m ?)
+- 💥 **Le canon** (entrer dans le canon) : un réglage à choisir, différent à chaque essai. Poudre du jour : le vol durera 2 secondes. Le filet est à 30 m. À quelle vitesse régler le canon ? → **15 m/s** Poudre du jour : le vol durera 1,5 seconde. Le filet est à 30 m. À quelle vitesse régler le canon ? → **20 m/s** Poudre du jour : le vol durera 2,5 secondes. Le filet est à 30 m. À quelle vitesse régler le canon ? → **12 m/s** Poudre du jour : le vol durera 3 secondes. Le filet est à 30 m. À quelle vitesse régler le canon ? → **10 m/s**
 - 🎯 **Le chamboule-tout** (lancer la balle) : Combien de boîtes y a-t-il en tout ? → **10** (Ajoute les quatre étages : 4 + 3 + 2 + 1.)
 - 🎶 **L'orgue de barbarie** (tourner la manivelle)
 - 🔔 **La cloche de la parade** (sonner) : Combien de coups de cloche en tout pendant le spectacle ? → **24** (8 numéros, 3 coups chacun.)
 - 🎈 **Les ballons** (lâcher) : Combien de ballons sont rouges ? → **4** (Le tiers de 12 : partage 12 en 3 parts égales.)
 - 💡 **Le groupe électrogène** (basculer le levier) : Combien de lampions s'allument quand on bascule le levier ? → **36** (4 guirlandes de 9 lampions.)
 - 🎳 **Les quilles du jongleur** (ramasser) : 5 objets à ramasser. Tu as retrouvé les 5 quilles ! Le jongleur reprend son numéro : il fait 2 lancers par seconde. En 30 secondes, cela fait 60 lancers.
+- 🏃 **Course d'orientation** (Le moniteur d'orientation) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Chipie la chapardeuse) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🤹 Sous le chapiteau — « La grande première »
 
@@ -1469,6 +1472,8 @@ Identifiant : `jungle` • pièce à retrouver : le niveau à bulle
 - 🛶 **La pirogue** (embarquer) : À cette allure, quelle distance remonte-t-on en 1 heure, en mètres ? → **3600** (Une heure, c'est 12 fois 5 minutes : 12 fois 300 m.)
 - 🌈 **La cascade** (regarder à travers les gouttes) : Quelle est la hauteur d'un palier, en mètres ? → **8** (Partage 24 m en 3 parts égales.)
 - 🍌 **Les régimes de bananes** (cueillir) : 4 objets à ramasser. Quatre régimes de 12 bananes : 48 bananes pour les 3 singes de la clairière. Cela fait 16 bananes chacun, sans dispute !
+- 🏃 **Course d'orientation** (La monitrice d'orientation) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Ouistiti le chapardeur) : 4 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🛕 Le temple perdu — « Les dalles du temple perdu »
 
@@ -1526,6 +1531,68 @@ Identifiant : `temple` • pièce à retrouver : la molette
 - 🗿 **Dalles** : marche sur le seul multiple de 7 → dalle **28**
 - 🗿 **Dalles** : marche sur le nombre qui continue la suite 3, 6, 12, 24, … → dalle **48**
 - 🗿 **Dalles** : marche sur le plus petit nombre qui est à la fois multiple de 4 et multiple de 6 → dalle **12**
+
+## 🗿 Le sanctuaire du Totem — « Le Totem des nombres »
+
+Identifiant : `totem` • pièce à retrouver : la charnière dorée
+
+> Derrière la statue du jaguar, un passage secret : le sanctuaire du Totem des nombres ! Cinq épreuves le gardent, parfois de calcul, parfois de réflexes. Un piège qui te prend ne t'arrête pas : tu repars du dernier point de reprise. Ici, 1 carreau = 2 m et l'origine du repère est dans le coin du sanctuaire.
+
+### Étape 1 — Le seuil du sanctuaire (6e)
+
+- **Énoncé** : Le vieux gardien du sanctuaire t'attend au point (2 ; 3).
+- **Réponse** : aller en **(2 ; 3)** et inspecter (témoin : Le vieux gardien).
+- **Indice** : Abscisse 2, ordonnée 3 : tout près de l'entrée.
+- **Ce qu'on apprend** : « Cinq épreuves gardent le Totem. La première est devant toi : un dallage au-dessus d'une fosse. Ne pose le pied que sur les multiples de 3 ! Si un piège te prend, tu repartiras du dernier point de reprise. »
+
+### Étape 2 — Le sol piégé (6e)
+
+- **Énoncé** : Traverse le dallage au-dessus de la fosse : seules les dalles dont le nombre est un multiple de 3 tiennent. Rejoins le point (12 ; 3), de l'autre côté.
+- **Réponse** : aller en **(12 ; 3)** et inspecter.
+- **Indice** : Un nombre est multiple de 3 quand la somme de ses chiffres est un multiple de 3 : 27 → 2 + 7 = 9, oui ; 25 → 2 + 5 = 7, non. Avance d'une dalle à la fois, sans couper les coins.
+- **Ce qu'on apprend** : Traversé ! Onze dalles, onze multiples de 3, de 27 jusqu'à 54. Devant toi, un couloir dont les murs sont percés de trous…
+- **Question** : Lequel de ces nombres est un multiple de 3 ? → **51** (5 + 1 = 6, un multiple de 3 : 51 = 3 × 17.)
+
+### Étape 3 — Le couloir des flèches (6e)
+
+- **Énoncé** : Quatre rangées de flèches barrent le couloir. Chacune tire toutes les 2,6 secondes : le trou rougeoie, puis la salve part. Passe juste après une salve, rangée après rangée, et rejoins le point (14 ; 14).
+- **Réponse** : aller en **(14 ; 14)** et inspecter.
+- **Indice** : Entre deux rangées, tu es à l'abri : arrête-toi, regarde la rangée suivante faire un cycle complet, et passe dès que la salve est finie.
+- **Ce qu'on apprend** : Pas une égratignure ! Quatre rangées, quatre fois le bon moment. Le grand couloir s'ouvre devant toi, et là-haut, sur sa corniche, une boule de pierre.
+- **Question** : Une rangée tire une salve toutes les 2,6 secondes. Combien de salves tire-t-elle en 26 secondes ? → **10** (26 ÷ 2,6 = 10 : dix salves.)
+
+### Étape 4 — La boule de pierre (5e)
+
+- **Énoncé** : Dans le grand couloir, la boule tombe derrière toi et roule à 2,3 carreaux par seconde. En marchant, tu n'en fais que 1,6 : il faut courir (touche Maj, ou un clic loin devant) et te jeter dans le renfoncement, tout au bout. Rejoins ensuite le point (4 ; 11).
+- **Réponse** : aller en **(4 ; 11)** et inspecter.
+- **Indice** : En courant, tu fais 2,8 carreaux par seconde : plus que la boule. Ne t'arrête pas avant le bout du couloir ; le renfoncement s'ouvre du côté des ordonnées plus petites.
+- **Ce qu'on apprend** : La boule s'écrase contre le mur, juste derrière toi. 2,8 carreaux par seconde contre 2,3 : tu gagnais un demi-carreau à chaque seconde !
+- **Question** : La boule roule à 2,3 carreaux par seconde. Quelle distance parcourt-elle en 3 secondes ? → **6,9 carreaux** (3 × 2,3 = 6,9 carreaux.)
+
+### Étape 5 — La balance des idoles (5e)
+
+- **Énoncé** : Des flammes barrent la porte de la salle du Totem. Elles s'éteignent quand on dit à la balance le poids d'une idole : actionne la balance, puis franchis la porte jusqu'au point (7 ; 9).
+- **Réponse** : aller en **(7 ; 9)** et inspecter.
+- **Indice** : Sur la balance : 3 idoles et 2 kg d'un côté, 17 kg de l'autre. Retire 2 kg de chaque côté, puis partage en 3.
+- **Ce qu'on apprend** : Les flammes sont éteintes : 3 idoles + 2 kg = 17 kg, donc 3 idoles = 15 kg, et une idole pèse 5 kg. Le Totem est là, sur son socle !
+
+### Étape 6 — Le Totem des nombres (6e)
+
+- **Énoncé** : Prends le Totem des nombres : il faut poser à sa place le bon nombre de sacs de sable. Puis sors par la porte secrète, au point (11 ; 7). Elle ne laisse passer que celui qui porte le Totem.
+- **Réponse** : aller en **(11 ; 7)** et inspecter (témoin : Le Chat des Ruines).
+- **Indice** : Le Totem pèse 3,6 kg, soit 3 600 g, et chaque sac de sable pèse 400 g.
+- **Ce qu'on apprend** : Le Totem des nombres est à toi ! Le Chat des Ruines, qui te suivait depuis le temple, en lâche de dépit la charnière dorée du Compas d'Or. La porte secrète s'ouvre sur le temple perdu.
+
+### Manipulations
+
+- ⚖️ **La balance des idoles** (peser) : Combien pèse une idole, en kilogrammes ? → **5** (Retire 2 kg de chaque côté : les 3 idoles pèsent 15 kg ensemble.)
+- 🗿 **Le Totem des nombres** (prendre) : Combien de sacs de sable faut-il poser sur le socle ? → **9** (3,6 kg = 3 600 g. Combien de fois 400 g dans 3 600 g ?)
+- 📜 **La stèle du sanctuaire** (lire)
+- 🔥 **Les torches** (allumer) : Au bout de combien de minutes fera-t-il noir ? → **40** (Elles brûlent toutes en même temps : pas plus longtemps qu'une seule.)
+- 💰 **Le coffre des explorateurs** (ouvrir) : Combien de pièces d'or y a-t-il dans le coffre ? → **50** (3 × 12, puis ajoute les 14 pièces en vrac.)
+- 🏺 **Les idoles d'or** (ramasser) : 5 objets à ramasser. Les cinq idoles d'or ! Chacune pèse 5 kg : tu portes 25 kg de trésor… et tu cours quand même.
+- 🕳️ **Sol piégé** : les dalles qui tiennent portent 6, 9, 12, 15, 21, 27, 33, 39, 45, 48, 54
+- ⚠️ **Pièges** : 8 (sol piégé, flèches, boule, passages gardés) ; 5 points de reprise
 
 ## 🏭 L'Usine à Maths — « Sabotage à l'Usine à Maths »
 
