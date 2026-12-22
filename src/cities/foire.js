@@ -14,7 +14,7 @@ import { makeLieu } from '../world/lieu.js';
 import { animCarousel, animWheel } from '../world/rides.js';
 
 const HERBE = '#cfe3b4', ALLEE = '#ead9b5', FANIONS = ['#ef4444', '#facc15', '#22c55e', '#3b82f6', '#f472b6'];
-const ROUE = [6.0, 10.6], MANEGE = [9.0, 13.2], ARENE = [0.6, 4.5, 2.5, 7.5], CHUTE = [15.6, 14.9];
+const ROUE = [6.0, 10.6], MANEGE = [9.0, 13.2], ARENE = [0.5, 4.5, 2.5, 7.5], CHUTE = [15.6, 14.9];
 const monte = u => (u < 0.6 ? Math.max(0, (u - 0.08) / 0.52) : u < 0.68 ? 1 : Math.max(0, 1 - ((u - 0.68) / 0.12) ** 2));   /* la nacelle de la tour : lente montée, pause, chute */
 const tampon = (t, i) => [ARENE[0] + 0.35 + (ARENE[2] - ARENE[0] - 0.7) * (0.5 + 0.5 * Math.sin(t * (0.9 + i * 0.23) + i * 2.1)), ARENE[1] + 0.35 + (ARENE[3] - ARENE[1] - 0.7) * (0.5 + 0.5 * Math.sin(t * (0.7 + i * 0.31) + i * 1.3))];
 
@@ -59,12 +59,12 @@ export default {
       sfx: [[523, 0.3, 'triangle', 0.04, 1], [659, 0.3, 'triangle', 0.04, 1.5], [784, 0.3, 'triangle', 0.04, 2], [659, 0.3, 'triangle', 0.04, 2.5]], landed: 'Deux tours de manège sur un cheval blanc. Hue !' });
     /* ---------- les autos tamponneuses ---------- */
     L.rect(ARENE[0], ARENE[1], ARENE[2], ARENE[3], '#64748b'); L.fence([[ARENE[2], ARENE[1] + 1.0], [ARENE[2], ARENE[3]], [ARENE[0], ARENE[3]], [ARENE[0], ARENE[1]], [ARENE[2], ARENE[1]], [ARENE[2], ARENE[1] + 0.4]], { h: 0.2, col: '#facc15' });
-    L.poi("L'Arène des Autos", 1.55, 6.0, 0.7, "L'Arène des Autos : une piste de 30 m sur 6 m, et des pare-chocs partout.", [3, 6]);
+    L.poi("L'Arène des Autos", 1.55, 6.0, 0.7, "L'Arène des Autos : une piste de 30 m sur 20 m, et des pare-chocs partout.", [3, 6]);
     for (let i = 1; i < 4; i++) L.anim([makeBoxPart(-0.16, -0.12, 0.02, 0.32, 0.24, 0.12, ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'][i], '#f8fafc', { includeBottom: true }), makeRodPart([-0.1, 0, 0.14], [-0.1, 0, 0.5], 0.008, '#1f2937')], t => { const p = tampon(t, i); return M4.T(X(p[0]), Y(p[1]), 0); });
     let t0 = 0;
     const autos = L.gadget({ id: 'autos', x: 3.0, y: 5.2, at: [1.55, 6.0, 0.9], r: 0.6, name: 'Les autos tamponneuses', verb: 'Conduire', icon: '🚗', dur: 9,
-      text: "La piste des autos tamponneuses est un rectangle de 30 m de long sur 6 m de large.",
-      ask: { q: 'Quelle longueur de bordure en caoutchouc l\'entoure, en mètres ?', answer: 72, hint: 'Le périmètre du rectangle : 2 × (30 + 6).' },
+      text: "La piste des autos tamponneuses est un rectangle de 30 m de long sur 20 m de large. Quatre autos y roulent en même temps.",
+      ask: { q: 'Si elles se partagent la piste, combien de mètres carrés cela fait-il pour chacune ?', answer: 150, hint: 'L\'aire de la piste : 30 × 20 = 600 m². Partage-la en 4.' },
       ride: { dur: 9, ease: false, at: u => { const on = Math.min(1, u / 0.1, (1 - u) / 0.1), p = tampon(t0 + u * 9, 0); return [X(3.0 + (p[0] - 3.0) * on), Y(5.2 + (p[1] - 5.2) * on), 0.1 * on, u * 9]; } },
       sfx: [[150, 0.1, 'square', 0.05, 2], [150, 0.1, 'square', 0.05, 4.4], [150, 0.1, 'square', 0.05, 6.5]], landed: 'Bing, bang, boum ! Trois chocs et un tête-à-queue.' });
     L.anim([makeBoxPart(-0.16, -0.12, 0.02, 0.32, 0.24, 0.12, '#f59e0b', '#f8fafc', { includeBottom: true }), makeRodPart([-0.1, 0, 0.14], [-0.1, 0, 0.5], 0.008, '#1f2937')], t => { if (GAD.ride !== autos) t0 = t; const p = tampon(GAD.ride === autos ? t0 + autos.t : t, 0); return M4.T(X(p[0]), Y(p[1]), 0); });
@@ -141,10 +141,10 @@ export default {
         quiz: { q: 'Prendre 25 % d\'un nombre, c\'est le diviser par…', opts: ['2', '4', '25', '100'], ok: 1, why: '25 % = 25/100 = 1/4 : on prend le quart, donc on divise par 4.' },
         proof: [['pt', [15, 6], '(15 ; 6)']] },
       { lvl: '5e', title: 'La piste des autos', at: [3, 6], who: { id: 'clown', name: 'Le clown', look: 'clown', off: [0.63, 0.63] },
-        clue: "La marchande : « La piste des autos tamponneuses est un rectangle de 6 m de large et de 180 m² d'aire. Sa longueur, en dizaines de mètres, est l'abscisse de l'Arène ; sa largeur, en mètres, est son ordonnée. »",
-        hint: "Aire d'un rectangle = longueur × largeur. Ici : longueur × 6 = 180.",
-        found: "« Hou hou ! Il vient de sortir de la piste ! » 180 ÷ 6 = 30 m, soit 3 dizaines de mètres : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »",
-        proof: [['pt', [3, 6], '180 ÷ 6 = 30 m']] },
+        clue: "La marchande : « La piste des autos tamponneuses est un rectangle de 20 m de large, et sa bordure mesure 100 m de tour. Sa longueur, en dizaines de mètres, est l'abscisse de l'Arène ; son aire, en centaines de m², est son ordonnée. »",
+        hint: "Le tour, c'est deux longueurs et deux largeurs. Enlève les deux largeurs de 100 m, puis partage en deux. Ensuite, aire = longueur × largeur.",
+        found: "« Hou hou ! Il vient de sortir de la piste ! » (100 − 40) ÷ 2 = 30 m, soit 3 dizaines de mètres, et 30 × 20 = 600 m², soit 6 centaines : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »",
+        proof: [['pt', [3, 6], '30 m × 20 m']] },
       { lvl: '6e', title: 'Le chien de la gaufrière', at: [9, 6], who: { id: 'gaufriere', name: "La gaufrière", look: 'grandmere', off: [0.63, -0.63] },
         deliver: { item: { name: "le chien de la gaufrière", kind: 'dog', col: '#f8fafc', col2: '#e5e7eb' }, spots: [[6, 12], [12, 6], [6, 6]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au point dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. »` },

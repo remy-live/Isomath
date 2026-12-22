@@ -61,7 +61,7 @@ export default {
     L.gadget({ id: 'trappe', x: -2, y: 2.75, at: [-2, 3.5, 0.6], r: 0.5, name: 'La trappe de la scène', verb: 'Descendre par', icon: '🕳️', dur: 6,
       text: "Une trappe dans le plancher de la scène : les magiciens y disparaissent pour reparaître de l'autre côté. Sous la scène, le tunnel passe par le centre : la seconde trappe est le symétrique de la première par rapport à l'axe des ordonnées.",
       ask: { q: 'La première trappe est au point (−2 ; 3,5). Quelle est l\'abscisse de la seconde ?', answer: 2, hint: 'Par rapport à l\'axe des ordonnées, l\'abscisse devient son opposé et l\'ordonnée ne change pas.' },
-      ride: { dur: 6, ease: false, at: u => { const k = Math.min(1, Math.max(0, (u - 0.25) / 0.5)), z = -0.9 * Math.min(1, u / 0.2, (1 - u) / 0.2, 1); return [X(-2 + 4 * k), Y(u < 0.12 ? 2.75 + 0.75 * u / 0.12 : u > 0.88 ? 3.5 - 0.75 * (u - 0.88) / 0.12 : 3.5), u < 0.12 || u > 0.88 ? 0 : z, 0]; } },
+      ride: { dur: 6, ease: false, at: u => { const k = Math.min(1, Math.max(0, (u - 0.25) / 0.5)), z = -0.9 * Math.max(0, Math.min(1, (u - 0.12) / 0.13, (0.88 - u) / 0.13)); return [X(-2 + 4 * k), Y(u < 0.12 ? 2.75 + 0.75 * u / 0.12 : u > 0.88 ? 3.5 - 0.75 * (u - 0.88) / 0.12 : 3.5), z, 0]; } },
       sfx: [[300, 0.3, 'sine', 0.05, 0.8], [600, 0.3, 'sine', 0.05, 4.6]], landed: 'Abracadabra ! Disparu d\'un côté, reparu de l\'autre.' });
     /* ---------- le chapeau des rôles ---------- */
     L.box(3.6, 4.3, 0.5, 0.4, 0.4, '#7c2d12', { top: '#92400e' }); L.cyl(3.6, 4.3, 0.16, 0.02, '#111827', { z: 0.4, ghost: true, n: 12 }); L.cyl(3.6, 4.3, 0.1, 0.16, '#111827', { z: 0.42, ghost: true, n: 10 });

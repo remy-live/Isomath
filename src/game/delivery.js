@@ -14,7 +14,8 @@ export const DELIV = { obj: null, items: [], carried: null, npc: null };
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
-function clear() { W.pets = W.pets.filter(d => !d.deliv); W.npcs = W.npcs.filter(n => !n.deliv); DELIV.items = []; DELIV.carried = null; DELIV.obj = null; DELIV.npc = null; }
+/* aussi appelé au chargement d'une ville : ses personnages et ses animaux sont neufs, la livraison en cours y est recréée à l'image suivante */
+export function resetDelivery() { W.pets = W.pets.filter(d => !d.deliv); W.npcs = W.npcs.filter(n => !n.deliv); DELIV.items = []; DELIV.carried = null; DELIV.obj = null; DELIV.npc = null; }
 
 /* destinataire : le témoin de l'étape (grande enquête), ou un personnage créé pour l'affaire express */
 const receiverOf = d => d.deliver.to || { name: d.who.name, at: d.at };
@@ -23,7 +24,7 @@ const receiverOf = d => d.deliver.to || { name: d.who.name, at: d.at };
 export function syncDelivery(goal) {
   const d = goal && goal.deliver ? goal : null;
   if (d === DELIV.obj) return;
-  clear(); if (!d) return;
+  resetDelivery(); if (!d) return;
   DELIV.obj = d;
   if (d.who) DELIV.npc = W.npcs.find(n => n.id === d.who.id) || null;
   else {

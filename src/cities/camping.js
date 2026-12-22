@@ -65,8 +65,8 @@ export default {
     const parcoursAt = u => {
       const [a, b] = ARBRES;
       if (u < 0.2) return [a[0] + 0.3, a[1] - 0.45, PERCHE * u / 0.2, 1.57];
-      if (u < 0.65) { const k = (u - 0.2) / 0.45; return [a[0] + 0.3 + (b[0] - 0.3 - a[0] - 0.3) * k, a[1] - 0.2 + (b[1] - a[1] + 0.2) * k, PERCHE - 0.06 * Math.sin(k * Math.PI), 0.38]; }
-      const k = (u - 0.65) / 0.35; return [b[0] + (FIN[0] - 0.3 - b[0]) * k, b[1] + (FIN[1] - 0.3 - b[1]) * k, PERCHE * (1 - k) ** 1.3, 0.6];
+      if (u < 0.65) { const k = (u - 0.2) / 0.45; return [a[0] + 0.3 + (b[0] - 0.3 - a[0] - 0.3) * k, a[1] - 0.45 + (b[1] - a[1] + 0.45) * k, PERCHE - 0.06 * Math.sin(k * Math.PI), 0.38]; }
+      const k = (u - 0.65) / 0.35; return [b[0] - 0.3 + (FIN[0] - b[0]) * k, b[1] + (FIN[1] - 0.3 - b[1]) * k, PERCHE * (1 - k) ** 1.3, 0.6];
     };
     L.gadget({ id: 'arbres', x: ARBRES[0][0] + 0.3, y: ARBRES[0][1] - 0.75, at: [ARBRES[0][0], ARBRES[0][1], 2.2], r: 0.5, name: 'Le parcours dans les arbres', verb: 'Grimper au', icon: '🌲', dur: 9,
       text: "Le parcours dans les arbres : une échelle, un pont de singe de 32 m entre deux plates-formes, puis une tyrolienne. Sur le pont, on avance de 40 cm à chaque pas.",

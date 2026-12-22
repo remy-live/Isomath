@@ -749,10 +749,10 @@ Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m 
 
 ### Étape 5 — La piste des autos (5e)
 
-- **Énoncé** : La marchande : « La piste des autos tamponneuses est un rectangle de 6 m de large et de 180 m² d'aire. Sa longueur, en dizaines de mètres, est l'abscisse de l'Arène ; sa largeur, en mètres, est son ordonnée. »
+- **Énoncé** : La marchande : « La piste des autos tamponneuses est un rectangle de 20 m de large, et sa bordure mesure 100 m de tour. Sa longueur, en dizaines de mètres, est l'abscisse de l'Arène ; son aire, en centaines de m², est son ordonnée. »
 - **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : Le clown).
-- **Indice** : Aire d'un rectangle = longueur × largeur. Ici : longueur × 6 = 180.
-- **Ce qu'on apprend** : « Hou hou ! Il vient de sortir de la piste ! » 180 ÷ 6 = 30 m, soit 3 dizaines de mètres : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »
+- **Indice** : Le tour, c'est deux longueurs et deux largeurs. Enlève les deux largeurs de 100 m, puis partage en deux. Ensuite, aire = longueur × largeur.
+- **Ce qu'on apprend** : « Hou hou ! Il vient de sortir de la piste ! » (100 − 40) ÷ 2 = 30 m, soit 3 dizaines de mètres, et 30 × 20 = 600 m², soit 6 centaines : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »
 
 ### Étape 6 — Le chien de la gaufrière (6e)
 
@@ -774,7 +774,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m 
 - 🍭 **La barbe à papa** (faire tourner) : Combien de barbes à papa peut-elle faire avec ce sac ? → **50** (1,5 kg = 1 500 g, et 1 500 ÷ 30 = 50.)
 - 🎡 **La Grande Roue** (monter dans) : Combien de tours fait-elle en un quart d'heure ? → **10** (Un quart d'heure, c'est 15 minutes, soit 900 secondes. 900 ÷ 90.)
 - 🎠 **Le Manège** (monter sur) : Combien d'enfants peut-il faire tourner, au plus, en une heure ? → **240** (En une heure : 60 ÷ 3 = 20 tours de 12 enfants.)
-- 🚗 **Les autos tamponneuses** (conduire) : Quelle longueur de bordure en caoutchouc l'entoure, en mètres ? → **72** (Le périmètre du rectangle : 2 × (30 + 6).)
+- 🚗 **Les autos tamponneuses** (conduire) : Si elles se partagent la piste, combien de mètres carrés cela fait-il pour chacune ? → **150** (L'aire de la piste : 30 × 20 = 600 m². Partage-la en 4.)
 - 🎢 **La Tour de Chute** (s'attacher à) : Quelle est la vitesse moyenne de la nacelle pendant la chute, en mètres par seconde ? → **15** (45 m en 3 s : 45 ÷ 3.)
 - 🦆 **La pêche aux canards** (pêcher à) : Quel pourcentage des canards fait gagner le gros lot ? → **25** (5 sur 20, c'est 1 sur 4 : un quart.)
 - 🥫 **Le chamboule-tout** (lancer la balle au) : Combien de boîtes sont tombées ? → **7** (10 % de 10 boîtes, c'est 1 boîte. 70 %, c'est 7 boîtes.)
@@ -3340,7 +3340,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 6 — Le chien-robot (6e)
 
-- **Énoncé** : Avant de compter les modules, aide la scientifique : son chien-robot s'est échappé du Laboratoire. Trois chiens-robots roulent dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, en (12 ; 3).
+- **Énoncé** : Aide la scientifique : son chien-robot s'est échappé. Il y en a trois dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, en (12 ; 3).
 - **Livraison** : le chien-robot du laboratoire. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (15 ; 15).
 - **Destinataire** : La scientifique, en (12 ; 3).
 - **Indice** : Multiplier par 10 décale la virgule d'un rang : 1,5 × 10 = 15. Diviser 120 par 10 : on enlève le zéro.

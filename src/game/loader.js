@@ -6,6 +6,7 @@ import { LOOKS, OUTFITS } from './characters.js';
 import { resetChase } from './chase.js';
 import { fmtPt, toWorld } from './coords.js';
 import { resetCourse } from './course.js';
+import { resetDelivery } from './delivery.js';
 import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
@@ -99,7 +100,7 @@ export function loadCity(id, opts = {}) {
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: p.text || poiText(p.name) }));
   const h = buildHelpers(C); W.gridMesh = h.grid; W.axesMesh = h.axes;
   W.anim = C.anim.map(a => ({ mesh: GLR.mesh(a.parts), fn: a.fn }));
-  spawnActors(C); spawnFauna(C);
+  spawnActors(C); spawnFauna(C); resetDelivery();
   let sx = C.spawn.x, sy = C.spawn.y;
   if (!NAV.free(sx, sy)) { const c = NAV.nearest(NAV.cell(sx, sy)); if (c >= 0) [sx, sy] = NAV.pos(c); }
   W.player = { kind: 'player', x: sx, y: sy, z: C.zAt(sx, sy), yaw: C.spawn.yaw || 0, look: OUTFITS[S.outfit].look, sc: 1.12, seed: 1, phase: 0, mv: 0, path: null, pi: 0 };
@@ -117,6 +118,6 @@ export function loadCity(id, opts = {}) {
   spawnSideQuests(C, X); spawnHunt(C, keep); resetGadgets(); resetHazards(); resetAmbiance(); resetCourse(); resetChase();
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
-    else toast(C.fete && C.fete.zone ? `${currentFete().label} à ${def.label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);
+    else toast(C.fete && C.fete.zone ? `${def.label} : ${currentFete().label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);
   }
 }

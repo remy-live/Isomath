@@ -49,6 +49,11 @@
       if (g.gate && !g.gate.open) issues.push(`${what} : la grille reste fermée`);
       if (g.ride) {
         if (G.GAD.ride !== g) { issues.push(`${what} : le trajet ne démarre pas`); continue; }
+        if (g.ride.at) {   /* d'une image à l'autre, le détective ne saute pas d'un endroit à un autre */
+          const n = Math.round(g.ride.dur * 60); let jump = 0;
+          for (let k = 1, p = g.ride.at(0); k <= n; k++) { const q = g.ride.at(k / n); jump = Math.max(jump, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])); p = q; }
+          if (!(jump < 0.2)) issues.push(`${what} : saut de ${jump.toFixed(2)} carreau pendant le trajet`);
+        }
         let zMax = 0; for (let k = 0; k < (g.ride.dur + 1) * 30 && G.GAD.ride; k++) { G.step(1 / 30); zMax = Math.max(zMax, P.z); }
         if (G.GAD.ride) issues.push(`${what} : le trajet ne finit pas`);
         else if (!G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z) > 0.01) issues.push(`${what} : arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)} ; z ${P.z.toFixed(2)})`);

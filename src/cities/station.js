@@ -64,7 +64,7 @@ export default {
       { lvl: '6e', title: 'Le chien-robot', at: [12, 3], who: { id: 'scientifique', name: 'La scientifique', look: 'ingenieure', off: [-0.63, 0.63] },
         deliver: { item: { name: 'le chien-robot du laboratoire', kind: 'dog', col: '#cbd5e1', col2: '#22d3ee' }, spots: [[15, 12], [12, 15], [15, 15]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. »` },
-        clue: "Avant de compter les modules, aide la scientifique : son chien-robot s'est échappé du Laboratoire. Trois chiens-robots roulent dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, en (12 ; 3).",
+        clue: "Aide la scientifique : son chien-robot s'est échappé. Il y en a trois dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, en (12 ; 3).",
         hint: 'Multiplier par 10 décale la virgule d\'un rang : 1,5 × 10 = 15. Diviser 120 par 10 : on enlève le zéro.',
         found: "« Bip ! Retour à la base, Pixel. » 1,5 × 10 = 15 et 120 ÷ 10 = 12 : il était en (15 ; 12). « Merci ! Et le clandestin ? Comptez les modules de la coursive. »",
         proof: [['pt', [15, 12], '(15 ; 12)']] },

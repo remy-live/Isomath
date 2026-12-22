@@ -46,6 +46,13 @@
     }
     out.push({ city: id, cases: n, models: seen.size, solved, issues: issues.slice(0, 5), nIssues: issues.length });
   }
+  /* une ville rechargée au milieu d'une livraison : les animaux de la ville sont là, ceux de la précédente ont disparu */
+  { const id = G.CITY_ORDER.find(c => G.QUESTS[c].steps.some(s => s.deliver)), st = G.QUESTS[id].steps, k = st.findIndex(s => s.deliver), pets = () => G.W.pets.filter(p => p.deliv).length, issues = [];
+    G.setMode('story'); G.loadCity(id, { quiet: true, snap: true }); G.prog(id).step = k; G.step(1 / 30); G.loadCity(id, { quiet: true, snap: true }); G.step(1 / 30);
+    if (pets() !== st[k].deliver.spots.length) issues.push(`${id} rechargée : ${pets()} animaux au lieu de ${st[k].deliver.spots.length}`);
+    const [x, y] = G.toWorld(st[k].deliver.spots[0]); G.loadCity('restaurant', { quiet: true, snap: true }); G.W.player.x = x; G.W.player.y = y;
+    if (G.findInteract().kind === 'take') issues.push('animal d\'une autre ville encore à prendre');
+    G.prog(id).step = 0; out.push({ city: 'livraison', cases: 1, models: 5, solved: 3, issues, nIssues: issues.length }); }
   /* défi du jour reproductible */
   G.setMode('story');
   const key = '2026-12-19', city = G.dailyCity(key); G.loadCity(city, { quiet: true, snap: true });
