@@ -27,6 +27,7 @@ export default {
       ]
     });
     C.traffic = [
+      { type: 'firetruck', path: laneX(15, 1), s: 5, v: 0.95, col: '#dc2626' }, { type: 'truck', path: laneY(15, -1), s: 9, v: 0.85, col: '#0ea5e9' },
       { type: 'car', path: laneX(3, 1), s: 3.2, v: 1.35, col: '#d13448' }, { type: 'icecream', path: laneX(3, -1), s: 4, v: 0.92, col: '#f472b6' },
       { type: 'taxi', path: laneX(6, -1), s: 5, v: 1.25, col: '#facc15' }, { type: 'van', path: laneX(12, 1), s: 7, v: 1.05, col: '#f8fafc' },
       { type: 'sport', path: laneX(15, -1), s: 9, v: 1.6, col: '#2563eb' }, { type: 'bus', path: laneY(9, 1), s: 3, v: 0.95, col: '#1f6feb' },

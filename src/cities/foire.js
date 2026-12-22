@@ -1,10 +1,9 @@
 /* La Fête foraine — une ville de fête : Grande Roue qui tourne, manège, chapiteau rayé, stands et confiseries.
    Thèmes : des calculs en situation (prix, durées, pourcentages, aire, heures), dont le résultat donne chaque fois les coordonnées du lieu suivant. */
-import { M4 } from '../core/math3d.js';
-import { fmtCoord, TAU } from '../core/util.js';
+import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
-import { makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { gridCity, laneX, laneY } from '../world/grid-city.js';
+import { animCarousel, animWheel } from '../world/rides.js';
 
 export default {
   id: 'foire',
@@ -22,19 +21,8 @@ export default {
         ['lm gare N | Petit Train @3,3', 'house 0 N', 'lm mairie N | Entrée de la Foire @9,3', 'shop bookshop N mansard | Billetterie @12,3', 'house 1 N', 'lm phare N | Phare de la Foire @15,3']
       ]
     });
-    /* ce qui tourne : la Grande Roue (autour de son axe horizontal) et le plateau du Manège */
-    const roue = C.pois.find(p => p.name === 'Grande Roue'), man = C.pois.find(p => p.name === 'Manège'), wheel = [], horses = [], R = 0.98;
-    for (let i = 0; i < 12; i++) {
-      const a = i / 12 * TAU, b = (i + 1) / 12 * TAU, p = [Math.cos(a) * R, 0, Math.sin(a) * R], q = [Math.cos(b) * R, 0, Math.sin(b) * R];
-      for (const y of [-0.09, 0.09]) wheel.push(makeRodPart([p[0], y, p[2]], [q[0], y, q[2]], 0.022, '#f8fafc'), makeRodPart([0, y, 0], [p[0], y, p[2]], 0.014, '#cbd5e1'));
-      const col = ['#dc2626', '#2563eb', '#16a34a', '#f59e0b'][i % 4]; wheel.push(makeBoxPart(p[0] - 0.07, -0.08, p[2] - 0.07, 0.14, 0.16, 0.14, col, col, { includeBottom: true }));   /* les nacelles */
-    }
-    C.anim.push({ parts: wheel, fn: t => M4.mul(M4.T(roue.x, roue.y, 1.15), M4.RY(t * 0.35)) });
-    for (let i = 0; i < 6; i++) {
-      const a = i / 6 * TAU, x = Math.cos(a) * 0.5, y = Math.sin(a) * 0.5, col = ['#f8fafc', '#fde047', '#93c5fd'][i % 3];
-      horses.push(makeCylPart(x, y, 0, 0.012, 0.6, 6, '#facc15', '#facc15'), makeBoxPart(x - 0.09, y - 0.04, 0.18 + (i % 2) * 0.08, 0.18, 0.08, 0.1, col, col), makeBoxPart(x + 0.06, y - 0.03, 0.26 + (i % 2) * 0.08, 0.07, 0.06, 0.09, col, col));
-    }
-    C.anim.push({ parts: horses, fn: t => M4.mul(M4.T(man.x, man.y, 0.09), M4.RZ(t * 0.7)) });
+    /* ce qui tourne (world/rides.js) : la Grande Roue autour de son axe, le plateau du Manège */
+    animWheel(C, C.pois.find(p => p.name === 'Grande Roue')); animCarousel(C, C.pois.find(p => p.name === 'Manège'));
     C.traffic = [
       { type: 'icecream', path: laneX(3, 1), s: 3, v: 0.85, col: '#f472b6' }, { type: 'bike', path: laneX(6, -1), s: 6, v: 0.9, col: '#16a34a' },
       { type: 'van', path: laneX(15, 1), s: 9, v: 0.95, col: '#fde047' }, { type: 'scooter', path: laneY(3, 1), s: 4, v: 1.3, col: '#7c3aed' },

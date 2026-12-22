@@ -5,6 +5,7 @@ import { clamp, fmtCoord, fmtFr } from './core/util.js';
 import { CHAPTERS } from './game/adventure-chapters.js';
 import { ADV, advAction, advGoto, advSave, advSkip, advTap, advUndo, tickAdv } from './game/adventure.js';
 import { OUTFITS } from './game/characters.js';
+import { CHRONO, tickChrono } from './game/chrono.js';
 import { CFG, viewLocked } from './game/config.js';
 import { toMath, toWorld } from './game/coords.js';
 import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
@@ -14,7 +15,7 @@ import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
 import { trackSteps } from './game/footprints.js';
 import { HUNT, huntAction, updateHuntLine } from './game/hunt.js';
-import { curStep, doAction, findInteract, walkTo } from './game/investigation.js';
+import { curStep, doAction, findInteract, tickMeet, walkTo } from './game/investigation.js';
 import { LIFT } from './game/lift-core.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
@@ -52,7 +53,7 @@ export function step(dt) {
   const raw = inputRaw();
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
   if (POV.on) updatePov(dt);
-  trackSteps(); tickAdv(); tickDoor();
+  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono();
   tickExpress(dt); tickTuto(dt); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.mode === 'tuto' ? null : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
@@ -69,7 +70,8 @@ export function render(dt) {
   const statics = [{ mesh: W.mesh }]; if (S.showGrid) statics.push({ mesh: W.gridMesh }); if (S.showAxes) statics.push({ mesh: W.axesMesh });
   /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
   const T0 = THEMES[S.theme], T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
-  GLR.frame(cam, { T: W.C.indoor ? { ...T, snow: 0, autumn: 0, spring: 0 } : T, mode: S.mode, clip: W.C.clip, time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
+  /* W.C.bg : un lieu impose la couleur de ce qui l'entoure (le noir de l'espace, l'ombre d'une galerie souterraine) */
+  GLR.frame(cam, { T: W.C.indoor ? { ...T, snow: 0, autumn: 0, spring: 0, ...(W.C.bg ? { bg: W.C.bg, sky: [W.C.bg, W.C.bg] } : {}) } : T, mode: S.mode, clip: W.C.clip, time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
   drawOverlay(cam, vis, dt);
   updateMiniMap(performance.now()); updateDebug(); tickClock();
   TELE.inst = inst.length;
@@ -115,7 +117,7 @@ export function boot() {
   $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en morceaux, cachés de ville en ville (${NB_TXT} villes à explorer). Incarne le détective : chaque indice est un petit problème de géométrie.`;
   if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

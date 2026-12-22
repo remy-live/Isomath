@@ -5,6 +5,7 @@ import { currentFete } from '../game/fetes.js';
 import { posterAt } from '../game/posters.js';
 import { makeStreetGarland } from '../geom/fetes.js';
 import { finalizePart, makeBoxPart, makeDomePart, makePyramid, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { makeTreeStd } from '../geom/props.js';
 import { addLook, colCirc, colDist, colRect, G, newCity, PAL, placeHouse, placeShop, PROP, putFete } from './kit.js';
 import { LM, placeLM } from './landmarks.js';
 import { makePath } from './paths.js';
@@ -150,6 +151,31 @@ function looseHouse(C, A, total, style, pal) {
   }
 }
 
+const HILL_H = 1.1, TUNNEL_Z = 0.82;   /* hauteur d'une colline ; hauteur libre sous un tunnel (un bus mesure 0,6) */
+/* Tunnels : entre deux collines voisines de même sens, la crête continue par-dessus la rue. Rien ne touche le sol : la chaussée et les trottoirs
+   restent libres dessous. Chaque bouche est soulignée d'un bandeau de pierre ; le mobilier de rue se tient à l'écart (C.keepClear). */
+function linkHills(C, pal) {
+  const kindOf = b => { const t = b.spec.split('|')[0].trim().split(/\s+/); return t[0] === 'hill' ? (t[1] === 'V' ? 'V' : 'H') : ''; };
+  const hw = 0.58, top = pal.hillTop || pal.grass, wall = pal.hill || '#8fae7a', stone = pal.tunnel || '#78716c';
+  C.tunnels = [];
+  for (const a of C.blocks) for (const b of C.blocks) {
+    const k = kindOf(a); if (!k || kindOf(b) !== k) continue;
+    if (k === 'H' && b.B.i === a.B.i + 1 && b.B.j === a.B.j) {
+      const x0 = a.I.x1, x1 = b.I.x0, my = (a.I.y0 + a.I.y1) / 2;
+      C.parts.push(makeBoxPart(x0, my - hw, TUNNEL_Z, x1 - x0, 2 * hw, HILL_H - TUNNEL_Z, wall, top, { includeBottom: true }));
+      for (const y of [my - hw - 0.03, my + hw]) C.parts.push(makeBoxPart(x0, y, TUNNEL_Z - 0.04, x1 - x0, 0.03, HILL_H - TUNNEL_Z + 0.1, stone, stone, { includeBottom: true }));
+      C.tunnels.push([x0, my - hw, x1, my + hw]);
+    }
+    if (k === 'V' && b.B.j === a.B.j + 1 && b.B.i === a.B.i) {
+      const y0 = a.I.y1, y1 = b.I.y0, mx = (a.I.x0 + a.I.x1) / 2;
+      C.parts.push(makeBoxPart(mx - hw, y0, TUNNEL_Z, 2 * hw, y1 - y0, HILL_H - TUNNEL_Z, wall, top, { includeBottom: true }));
+      for (const x of [mx - hw - 0.03, mx + hw]) C.parts.push(makeBoxPart(x, y0, TUNNEL_Z - 0.04, 0.03, y1 - y0, HILL_H - TUNNEL_Z + 0.1, stone, stone, { includeBottom: true }));
+      C.tunnels.push([mx - hw, y0, mx + hw, y1]);
+    }
+  }
+  C.keepClear = [...(C.keepClear || []), ...C.tunnels.flatMap(([x0, y0, x1, y1]) => { const out = []; for (let x = x0; x <= x1 + 0.01; x += 0.3) for (let y = y0; y <= y1 + 0.01; y += 0.3) out.push([x, y]); return out; })];
+}
+
 export function fillLot(C, B, I, spec, rnd, pal) {
   const [main, rawName] = spec.split('|').map(s => s.trim()), tk = main.split(/\s+/), kind = tk[0];
   const am = rawName && rawName.match(/^(.*?)\s*@(-?[\d.]+),(-?[\d.]+)$/), name = am ? am[1] : rawName;
@@ -247,13 +273,27 @@ export function fillLot(C, B, I, spec, rnd, pal) {
       placeHouse(C, x, y, w, d, Math.atan2(y - my, x - mx) + Math.PI / 2 + (rnd() - 0.5) * 0.9, Math.floor(rnd() * 6)); hs.push([x, y, r]);
     }
     if (name) C.pois.push({ name, x: mx, y: my, z: 1.5, ...address({ cx: mx, cy: my, fx: 0, fy: 0 }) });
+  } else if (kind === 'palms') {
+    /* palmeraie : des palmiers en quinconce (la jungle) */
+    grass = true;
+    const nx = Math.max(1, Math.floor(Iw / 0.8)), ny = Math.max(1, Math.floor(Ih / 0.8));
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if (rnd() < 0.75) { const x = I.x0 + (i + 0.5) * Iw / nx + (rnd() - 0.5) * 0.2, y = I.y0 + (j + 0.5) * Ih / ny + (rnd() - 0.5) * 0.2; if (rnd() < 0.7) PROP.palm(C, x, y); else PROP.tree(C, x, y, 'round'); }
+  } else if (kind === 'hill') {
+    /* colline : une crête qui traverse l'îlot de part en part (H : le long des abscisses, V : le long des ordonnées).
+       Deux collines voisines de même sens se rejoignent par-dessus la rue : un tunnel (voir linkHills). */
+    const H = tk[1] !== 'V', hw = 0.58, x0 = H ? I.x0 : mx - hw, x1 = H ? I.x1 : mx + hw, y0 = H ? my - hw : I.y0, y1 = H ? my + hw : I.y1;
+    C.parts.push(makeBoxPart(x0, y0, 0, x1 - x0, y1 - y0, HILL_H, pal.hill || '#8fae7a', pal.hillTop || pal.grass));
+    colRect(C, (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, 0);
+    if (!pal.bare) for (let k = 0; k < 3; k++) { const u = (k + 0.5) / 3; C.parts.push(makeTreeStd(H ? x0 + u * (x1 - x0) : mx + (k - 1) * 0.2, H ? my + (k - 1) * 0.2 : y0 + u * (y1 - y0), HILL_H, k % 2 ? 'pine' : 'round')); }
+    grass = !pal.bare;
+    if (name) C.pois.push({ name, x: mx, y: my, z: HILL_H + 0.6, ...address({ cx: mx, cy: my, fx: 0, fy: 0 }) });
   } else if (kind === 'trees') {
     grass = true;
     const nx = Math.max(1, Math.floor(Iw / 0.75)), ny = Math.max(1, Math.floor(Ih / 0.75));
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) if (rnd() < 0.7) PROP.tree(C, I.x0 + (i + 0.5) * Iw / nx + (rnd() - 0.5) * 0.15, I.y0 + (j + 0.5) * Ih / ny + (rnd() - 0.5) * 0.15, rnd() < 0.35 ? 'pine' : 'round');
   }
   if (grass) { G.rect(C, I.x0 - 0.02, I.y0 - 0.02, I.x1 + 0.02, I.y1 + 0.02, 0.006, pal.grass); grassDetail(C, I.x0, I.y0, I.x1, I.y1, pal.grass); }
-  if (F) {   // chutes de terrain → arbres (jamais sur un trottoir)
+  if (F && !pal.bare) {   // chutes de terrain → arbres (jamais sur un trottoir) ; pal.bare : pas de verdure (le Métro)
     const strips = [[I.x0, I.y0, F.x0, I.y1], [F.x1, I.y0, I.x1, I.y1], [F.x0, I.y0, F.x1, F.y0], [F.x0, F.y1, F.x1, I.y1]];
     for (const [x0, y0, x1, y1] of strips) {
       const w = x1 - x0, h = y1 - y0; if (Math.min(w, h) < 0.5) continue;
@@ -336,8 +376,9 @@ export function gridCity(cfg) {
     const I = { x0: sx.a + INSET[sx.ta], x1: sx.b - INSET[sx.tb], y0: sy.a + INSET[sy.ta], y1: sy.b - INSET[sy.tb] };
     G.rect(C, I.x0 - 0.03, I.y0 - 0.03, I.x1 + 0.03, I.y1 + 0.03, 0.005, pal.lot);
     fillLot(C, B, I, specOf(i, j), rnd, pal);
-    C.blocks.push({ B, I });
+    C.blocks.push({ B, I, spec: specOf(i, j) });
   }));
+  linkHills(C, pal);
   /* --- passages piétons à chaque carrefour --- */
   const okY = y => y > LA + 0.3 && y < LB - 0.3 && !(canal && Math.abs(y - canal.mid) < BR_HS);
   for (const rx of RXs) for (const ry of RYs) {

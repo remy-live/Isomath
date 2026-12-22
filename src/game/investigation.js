@@ -7,6 +7,7 @@ import { SFX } from './audio.js';
 import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
 import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
+import { EXTRA_LINES } from './extras.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
@@ -41,6 +42,27 @@ export function fireworks() {
 export function burstConfetti(wx, wy) {
   const cols = ['#1f6feb', '#d13448', '#15803d', '#f59e0b', '#6d28d9', '#ec4899'];
   for (let i = 0; i < 46; i++) { const a = Math.random() * TAU, spd = 90 + Math.random() * 210; S.confetti.push({ wx, wy, x: null, y: 0, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 120, s: 5 + Math.random() * 4, col: cols[i % cols.length], a: 1 }); }
+}
+
+/* Le témoin d'une étape attend sur le trottoir, au coin du carrefour : on ne lui parle pas depuis l'autre côté de la rue.
+   Si le détective est trop loin de lui, il le rejoint d'abord, puis la conversation commence. */
+const MEET = { cur: null };   /* { n, then, t } : le détective est en train de rejoindre le témoin n */
+function reachWitness(then) {
+  const st = EXPRESS.mode === 'story' ? curStep() : null, P = W.player, n = st && st.who && W.npcs.find(k => k.id === st.who.id && !k.hidden);
+  if (!n || Math.hypot(n.x - P.x, n.y - P.y) < 0.8) { then(); return; }
+  const a = Math.atan2(P.y - n.y, P.x - n.x), path = NAV.path(P.x, P.y, n.x + Math.cos(a) * 0.62, n.y + Math.sin(a) * 0.62);   /* à un pas de lui : deux personnages ne se chevauchent pas */
+  if (!path) { then(); return; }
+  P.path = path; P.pi = 0; P.onArrive = null; S.follow = true; S.dest = path[path.length - 1]; MEET.cur = { n, then, t: 0 };
+}
+/* À chaque image : la conversation commence dès que le détective est à côté du témoin. S'il est retenu en chemin (un passant, une voiture)
+   plus de quelques secondes, elle commence quand même ; si le joueur reprend la main pour aller ailleurs, on n'insiste pas. */
+export function tickMeet(dt) {
+  /* le témoin de l'étape en cours fait signe au détective quand il approche (n.alert, voir game/world.js) */
+  const st = EXPRESS.mode === 'story' ? curStep() : null; for (const n of W.npcs) n.alert = !!st && !!st.who && n.id === st.who.id;
+  const m = MEET.cur; if (!m) return;
+  const P = W.player, d = Math.hypot(m.n.x - P.x, m.n.y - P.y); m.t += dt;
+  if (S.dlg || EXPRESS.mode !== 'story') { MEET.cur = null; return; }
+  if (d < 0.8 || m.t > 5 || !P.path) { MEET.cur = null; if (d < 1.1 || P.path) { P.path = null; m.then(); } }
 }
 
 export function solveStep() {
@@ -160,7 +182,7 @@ export function doAction(forceInspect) {
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
   if (it.kind === 'adv') { doAdvAction(it); return; }
   if (it.kind === 'visit') { doVisitAction(it); return; }
-  if (it.kind === 'solve') { solveStep(); return; }
+  if (it.kind === 'solve') { reachWitness(solveStep); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
   if (it.kind === 'take' || it.kind === 'give') {
     if (EXPRESS.mode === 'story') doDeliveryAction(it, solveStep, () => { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); });
@@ -169,6 +191,7 @@ export function doAction(forceInspect) {
   }
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
+    if (n.extra) { n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: EXTRA_LINES[n.line] }], () => { n.talking = false; }); return; }
     if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }
     n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);

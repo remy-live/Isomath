@@ -135,6 +135,16 @@
     } else if (ch.type === 'tasks') {
       if (st.clock !== undefined && !Number.isInteger(st.clock)) issues.push('heure de départ non entière');
       for (let n = 0; n < 6 && !st.done; n++) {
+        if (st.steps[st.i].chrono) {   /* épreuve chronométrée : on répond juste jusqu'à l'objectif, puis le temps s'écoule */
+          const t = st.steps[st.i], c = t.chrono; place(t.x, t.y); if (!act() || !G.CHRONO.cur) { issues.push('chrono impossible à lancer'); break; }
+          for (let k = 0; k < c.goal && G.S.dlg; k++) {
+            const pg = G.S.dlg.pages[0]; if (!(pg.num && Number.isFinite(pg.num.answer))) { issues.push('chrono : question sans réponse'); break; }
+            document.querySelector('.num-in').value = String(pg.num.answer).replace('.', ','); document.querySelector('.num-ok').click();
+            const bs = [...document.querySelectorAll('#dlgFoot .pbtn')]; bs[bs.length - 1].click();
+          }
+          if (!G.CHRONO.cur || G.CHRONO.cur.good !== c.goal) issues.push('chrono : bonnes réponses non comptées');
+          if (G.CHRONO.cur) G.CHRONO.cur.end = 0; G.step(1 / 30); solveDlg(); continue;
+        }
         const t = st.steps[st.i], pages = t.pages(st);
         for (const pg of pages) {
           if (pg.quiz && (new Set(pg.quiz.opts).size !== pg.quiz.opts.length || pg.quiz.opts.length < 3 || pg.quiz.ok < 0)) issues.push(`quiz mal formé : ${pg.text.slice(0, 40)}`);

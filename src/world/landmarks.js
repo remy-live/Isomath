@@ -1,6 +1,6 @@
 /* --- monuments : centrés à l'origine, façade vers +Y --- */
 import { TAU } from '../core/util.js';
-import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart, makeRotZBox, makeThickGableRoof, makeVaultPart } from '../geom/primitives.js';
+import { makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart, makeRotZBox, makeThickGableRoof, makeVaultPart } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
 import { colCirc, colRect } from './kit.js';
 
@@ -304,6 +304,209 @@ export const LM = {
     b.box(-0.3, 0.6, 0, 0.6, 0.02, 0.44, '#93c5fd', '#bae6fd'); b.box(-0.01, 0.605, 0, 0.02, 0.02, 0.44, '#f8fafc', '#f8fafc');
     [-0.58, 0.58].forEach(x => b.frontWin(x, 0.6, 0.18, 0.3, 0.3, null, false)); b.box(-0.36, 0.6, 0.5, 0.72, 0.03, 0.14, '#facc15', '#facc15');
     return { w: 1.6, d: 1.2, h: 1.1, parts: [...b.parts, makeVaultPart(0, 0, 0.72, 1.3, 0.4, 0.34, 12, '#bae6fd', { alpha: 0.6, endCol: '#7dd3fc', endAlpha: 0.5 })] };
+  },
+  enclos() {   /* un enclos de zoo : sol de terre, clôture basse tout autour, un rocher et un abreuvoir dans les coins (le milieu reste libre pour les animaux) */
+    const P = [makeBoxPart(-0.75, -0.6, 0, 1.5, 1.2, 0.02, '#d9c79a', '#e4d4a8'), makeBoxPart(0.42, 0.3, 0.02, 0.24, 0.2, 0.16, '#78716c', '#a8a29e'), makeBoxPart(-0.66, -0.52, 0.02, 0.26, 0.14, 0.06, '#57534e', '#38bdf8')];
+    for (let i = 0; i <= 6; i++) for (const y of [-0.6, 0.6]) P.push(makeBoxPart(-0.75 + i * 0.245, y - 0.015, 0.02, 0.03, 0.03, 0.2, '#92400e', '#78350f'));
+    for (let i = 1; i < 5; i++) for (const x of [-0.75, 0.72]) P.push(makeBoxPart(x, -0.6 + i * 0.24 - 0.015, 0.02, 0.03, 0.03, 0.2, '#92400e', '#78350f'));
+    for (const z of [0.1, 0.18]) { for (const y of [-0.605, 0.595]) P.push(makeBoxPart(-0.75, y, z, 1.5, 0.012, 0.02, '#b45309', '#b45309', { includeBottom: true })); for (const x of [-0.745, 0.735]) P.push(makeBoxPart(x, -0.6, z, 0.012, 1.2, 0.02, '#b45309', '#b45309', { includeBottom: true })); }
+    return { w: 1.5, d: 1.2, h: 0.6, parts: P };
+  },
+  voliere() {   /* la volière : un grand dôme grillagé sur un muret, un arbre mort au milieu pour les oiseaux */
+    return { w: 1.4, d: 1.4, round: 0.7, h: 1.3, parts: [makeCylPart(0, 0, 0, 0.7, 0.14, 16, '#a8a29e', '#86efac'), makeCylPart(0, 0, 0.14, 0.035, 0.6, 6, '#78350f', '#78350f'),
+      makeRodPart([0, 0, 0.55], [0.3, 0.1, 0.8], 0.014, '#78350f'), makeRodPart([0, 0, 0.45], [-0.26, -0.14, 0.7], 0.014, '#78350f'),
+      makeBoxPart(0.26, 0.07, 0.8, 0.08, 0.05, 0.06, '#dc2626', '#facc15'), makeBoxPart(-0.3, -0.17, 0.7, 0.08, 0.05, 0.06, '#2563eb', '#facc15'),
+      makeDomePart(0, 0, 0.14, 0.68, 0.68, 1.1, 14, 6, '#cbd5e1', { alpha: 0.32 })] };
+  },
+  bassin() {   /* la banquise : un bassin d'eau froide, des blocs de glace et un plongeoir de neige */
+    const P = [makeBoxPart(-0.75, -0.55, 0, 1.5, 1.1, 0.1, '#e2e8f0', '#f8fafc'), makeBoxPart(-0.62, -0.42, 0.1, 1.24, 0.84, 0.004, '#38bdf8', '#7dd3fc'),
+      makeBoxPart(0.3, 0.12, 0.1, 0.3, 0.26, 0.2, '#eff6ff', '#ffffff'), makeBoxPart(-0.58, -0.36, 0.1, 0.22, 0.2, 0.1, '#eff6ff', '#ffffff'), makeBoxPart(0.36, 0.16, 0.3, 0.16, 0.14, 0.14, '#eff6ff', '#ffffff')];
+    return { w: 1.5, d: 1.1, h: 0.5, parts: P };
+  },
+  roulotte() {   /* une roulotte de cirque : caisse colorée, toit bombé, quatre roues, un petit escalier */
+    const P = [makeBoxPart(-0.5, -0.24, 0.14, 1.0, 0.48, 0.4, '#b91c1c', '#b91c1c', { includeBottom: true }), makeVaultPart(0, 0, 0.54, 1.06, 0.27, 0.14, 8, '#facc15', { endCol: '#facc15' }),
+      makeBoxPart(-0.3, 0.24, 0.3, 0.2, 0.012, 0.16, '#bae6fd', '#bae6fd'), makeBoxPart(0.12, 0.24, 0.14, 0.18, 0.012, 0.34, '#1e3a8a', '#1e3a8a'), makeBoxPart(0.12, 0.25, 0, 0.18, 0.12, 0.07, '#92400e', '#92400e'),
+      makeBoxPart(-0.5, -0.25, 0.44, 1.0, 0.5, 0.03, '#facc15', '#facc15', { includeBottom: true })];
+    for (const x of [-0.32, 0.32]) for (const y of [-0.27, 0.23]) P.push(makeCylHorizY(x, y, 0.1, 0.1, 0.04, 10, '#1f2937', '#facc15'));
+    return { w: 1.1, d: 0.6, h: 0.72, parts: P };
+  },
+  piste() {   /* la piste : un anneau rouge et blanc autour du sable (les chevaux y tournent) */
+    const P = [makeCylPart(0, 0, 0, 0.72, 0.02, 20, '#e7c98a', '#f0d9a4')];
+    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; P.push(makeRotZBox(Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0.02, 0.28, 0.07, 0.1, a + Math.PI / 2, i % 2 ? '#dc2626' : '#f8fafc', i % 2 ? '#dc2626' : '#f8fafc')); }
+    P.push(makeCylPart(0, 0, 0.02, 0.1, 0.08, 10, '#1e3a8a', '#facc15'));
+    return { w: 1.5, d: 1.5, round: 0.74, h: 0.5, parts: P };
+  },
+  trapeze() {   /* le portique du trapèze : deux mâts haubanés, la barre du haut et le filet (le trapèze lui-même se balance) */
+    const P = [makeBoxPart(-0.7, -0.3, 0.24, 1.4, 0.6, 0.012, '#f8fafc', '#f8fafc', { includeBottom: true, alpha: 0.55 }), makeRodPart([-0.7, 0, 1.3], [0.7, 0, 1.3], 0.018, '#475569')];
+    for (const x of [-0.7, 0.7]) { P.push(makeRodPart([x, 0, 0], [x, 0, 1.36], 0.028, '#dc2626'), makeConePart(x, 0, 1.36, 0.05, 0.1, 6, '#facc15')); for (const y of [-0.3, 0.3]) P.push(makeRodPart([x, y, 0], [x, y, 0.25], 0.012, '#475569')); }
+    return { w: 1.5, d: 0.7, h: 1.5, parts: P };
+  },
+  canon() {   /* le canon de l'homme-canon, pointé vers une cible */
+    const P = [makeCylHorizY(-0.2, -0.16, 0.14, 0.14, 0.06, 10, '#7c2d12', '#facc15'), makeCylHorizY(-0.2, 0.1, 0.14, 0.14, 0.06, 10, '#7c2d12', '#facc15'), makeRodPart([-0.3, 0, 0.2], [0.26, 0, 0.5], 0.09, '#1f2937'),
+      makeRodPart([0.6, 0, 0], [0.6, 0, 0.5], 0.016, '#475569'), makeCylHorizX(0.59, 0, 0.5, 0.2, 0.03, 12, '#f8fafc', '#dc2626')];
+    return { w: 1.4, d: 0.6, h: 0.7, parts: P };
+  },
+  cage() {   /* la ménagerie : une roulotte-cage à barreaux dorés, un fauve endormi dedans */
+    const P = [makeBoxPart(-0.5, -0.25, 0.14, 1.0, 0.5, 0.05, '#1e3a8a', '#1e3a8a', { includeBottom: true }), makeBoxPart(-0.52, -0.27, 0.6, 1.04, 0.54, 0.07, '#b91c1c', '#facc15', { includeBottom: true }), makeBoxPart(-0.2, -0.1, 0.19, 0.36, 0.2, 0.13, '#d97706', '#d97706'), makeBoxPart(0.12, -0.07, 0.2, 0.12, 0.14, 0.14, '#92400e', '#92400e')];
+    for (let i = 0; i <= 8; i++) for (const y of [-0.24, 0.24]) P.push(makeRodPart([-0.48 + i * 0.12, y, 0.19], [-0.48 + i * 0.12, y, 0.6], 0.008, '#facc15'));
+    for (const x of [-0.32, 0.32]) for (const y of [-0.28, 0.24]) P.push(makeCylHorizY(x, y, 0.1, 0.1, 0.04, 10, '#1f2937', '#facc15'));
+    return { w: 1.1, d: 0.62, h: 0.7, parts: P };
+  },
+  montagnesrusses() {   /* le Grand Huit : une voie ovale sur ses pylônes, haute d'un côté (le train roule dessus) */
+    const P = [makeBoxPart(-0.8, -0.55, 0, 1.6, 1.1, 0.02, '#cbd5e1', '#e2e8f0')], pos = s => [Math.cos(s) * 0.66, Math.sin(s) * 0.42, 0.4 + 0.34 * Math.cos(s)];
+    for (let i = 0; i < 24; i++) { const a = pos(i / 24 * TAU), b = pos((i + 1) / 24 * TAU); P.push(makeRodPart(a, b, 0.016, '#dc2626')); if (i % 3 === 0) P.push(makeRodPart([a[0], a[1], 0.02], a, 0.012, '#f8fafc')); }
+    return { w: 1.6, d: 1.1, h: 0.95, parts: P };
+  },
+  bateaupirate() {   /* le portique du bateau pirate : deux grands A (la coque se balance entre eux) */
+    const P = [makeBoxPart(-0.7, -0.4, 0, 1.4, 0.8, 0.02, '#cbd5e1', '#e2e8f0')];
+    for (const y of [-0.3, 0.3]) P.push(makeRodPart([-0.5, y, 0.02], [0, y, 1.08], 0.03, '#1e3a8a'), makeRodPart([0.5, y, 0.02], [0, y, 1.08], 0.03, '#1e3a8a'));
+    P.push(makeRodPart([0, -0.32, 1.06], [0, 0.32, 1.06], 0.03, '#facc15'));
+    return { w: 1.4, d: 0.8, h: 1.15, parts: P };
+  },
+  tourchute() {   /* la tour de chute : un socle, un mât très haut, une couronne au sommet (la nacelle monte et tombe) */
+    return { w: 0.9, d: 0.9, round: 0.42, h: 2.4, parts: [makeCylPart(0, 0, 0, 0.42, 0.12, 12, '#475569', '#64748b'), makeCylPart(0, 0, 0.12, 0.09, 2.1, 8, '#f8fafc', '#f8fafc'),
+      makeCylPart(0, 0, 2.2, 0.2, 0.1, 10, '#dc2626', '#facc15', { closeBottom: true }), makeConePart(0, 0, 2.3, 0.14, 0.18, 8, '#facc15')] };
+  },
+  tasses() {   /* le manège des tasses : le plateau et sa théière centrale (les tasses tournent dessus) */
+    return { w: 1.4, d: 1.4, round: 0.7, h: 0.6, parts: [makeCylPart(0, 0, 0, 0.7, 0.1, 18, '#7c3aed', '#ede9fe'), makeCylPart(0, 0, 0.1, 0.14, 0.24, 10, '#f8fafc', '#f472b6'), makeConePart(0, 0, 0.34, 0.12, 0.12, 10, '#f472b6')] };
+  },
+  stationmetro() {   /* une station : le quai carrelé, le mur de faïence, la voûte, le grand « M », un banc */
+    const P = [makeBoxPart(-0.8, -0.5, 0, 1.6, 1.0, 0.08, '#e2e8f0', '#f1f5f9'), makeBoxPart(-0.8, -0.5, 0.08, 1.6, 0.1, 0.62, '#f8fafc', '#cbd5e1'), makeBoxPart(-0.8, -0.4, 0.3, 1.6, 0.012, 0.08, '#2563eb', '#2563eb'),
+      makeBoxPart(-0.8, 0.44, 0.08, 1.6, 0.06, 0.012, '#facc15', '#facc15'), makeBoxPart(-0.3, 0.1, 0.08, 0.6, 0.16, 0.12, '#475569', '#64748b'),
+      makeRodPart([0.6, 0.3, 0.08], [0.6, 0.3, 0.86], 0.018, '#1f2937'), makeCylHorizY(0.6, 0.29, 0.92, 0.13, 0.04, 12, '#facc15', '#1d4ed8'),
+      makeVaultPart(0, -0.2, 0.7, 1.6, 0.34, 0.2, 8, '#94a3b8', { endCol: '#cbd5e1' })];
+    return { w: 1.6, d: 1.0, h: 1.1, parts: P };
+  },
+  guichet() {   /* le guichet : une cabine vitrée et ses deux portillons */
+    const P = [makeBoxPart(-0.3, -0.3, 0, 0.6, 0.5, 0.5, '#1e3a8a', '#1e40af'), makeBoxPart(-0.26, 0.2, 0.5, 0.52, 0.012, 0.3, '#bae6fd', '#bae6fd'), makeBoxPart(-0.32, -0.32, 0.8, 0.64, 0.54, 0.06, '#facc15', '#facc15', { includeBottom: true })];
+    for (const x of [-0.26, 0.26]) P.push(makeRodPart([x, 0.2, 0.5], [x, 0.2, 0.8], 0.016, '#1e3a8a'), makeRodPart([x, -0.28, 0.5], [x, -0.28, 0.8], 0.016, '#1e3a8a'));
+    for (const x of [0.5, 0.68]) P.push(makeBoxPart(x, -0.1, 0, 0.06, 0.4, 0.34, '#94a3b8', '#dc2626'));
+    return { w: 1.5, d: 0.7, h: 0.9, parts: P };
+  },
+  planmetro() {   /* le plan du réseau : un grand panneau sur deux pieds, quatre lignes de couleur */
+    const P = [makeBoxPart(-0.5, -0.03, 0.3, 1.0, 0.06, 0.62, '#f8fafc', '#1f2937')];
+    for (const x of [-0.42, 0.42]) P.push(makeRodPart([x, 0, 0], [x, 0, 0.3], 0.02, '#1f2937'));
+    [['#dc2626', 0.78], ['#2563eb', 0.66], ['#16a34a', 0.54], ['#facc15', 0.42]].forEach(([col, z], i) => P.push(makeBoxPart(-0.42, 0.03, z, 0.84 - i * 0.12, 0.008, 0.035, col, col), makeBoxPart(-0.2 + i * 0.14, 0.034, z - 0.012, 0.05, 0.008, 0.06, '#1f2937', '#1f2937')));
+    return { w: 1.0, d: 0.3, h: 0.95, parts: P };
+  },
+  escaliermetro() {   /* la bouche du métro : un escalier qui monte vers la lumière du jour, sous un auvent */
+    const P = [makeBoxPart(-0.5, -0.5, 0, 1.0, 1.0, 0.02, '#94a3b8', '#a8b3c2')];
+    for (let k = 0; k < 6; k++) P.push(makeBoxPart(-0.3, 0.3 - k * 0.13, 0, 0.6, 0.13, 0.08 + k * 0.1, '#cbd5e1', '#e2e8f0'));
+    P.push(makeBoxPart(-0.34, -0.5, 0, 0.68, 0.12, 1.0, '#fef9c3', '#fde047'), makeBoxPart(-0.4, -0.5, 1.0, 0.8, 0.9, 0.06, '#16a34a', '#15803d', { includeBottom: true }));
+    for (const x of [-0.36, 0.36]) P.push(makeRodPart([x, 0.36, 0.02], [x, 0.36, 1.0], 0.016, '#15803d'), makeBoxPart(x - 0.02, -0.4, 0, 0.04, 0.76, 0.5, '#15803d', '#15803d'));
+    return { w: 1.0, d: 1.0, h: 1.1, parts: P };
+  },
+  piliers() {   /* une salle des pas perdus : quatre piliers carrelés, un luminaire au plafond de chacun, un banc au milieu */
+    const P = [makeBoxPart(-0.7, -0.5, 0, 1.4, 1.0, 0.015, '#64748b', '#737f90'), makeBoxPart(-0.3, -0.08, 0.015, 0.6, 0.16, 0.12, '#475569', '#94a3b8')];
+    for (const [x, y] of [[-0.55, -0.36], [0.55, -0.36], [-0.55, 0.36], [0.55, 0.36]]) P.push(makeBoxPart(x - 0.07, y - 0.07, 0.015, 0.14, 0.14, 0.7, '#e2e8f0', '#f8fafc'), makeBoxPart(x - 0.07, y - 0.07, 0.2, 0.142, 0.142, 0.05, '#2563eb', '#2563eb'), makeBoxPart(x - 0.1, y - 0.1, 0.715, 0.2, 0.2, 0.05, '#fef08a', '#fde047'));
+    return { w: 1.4, d: 1.0, h: 0.8, parts: P };
+  },
+  depot() {   /* le dépôt : un hangar ouvert, une rame à l'arrêt sur sa voie */
+    const P = [makeBoxPart(-0.8, -0.5, 0, 1.6, 1.0, 0.02, '#475569', '#525d6c'), makeBoxPart(-0.8, -0.5, 0.02, 1.6, 0.08, 0.7, '#64748b', '#475569'), makeBoxPart(-0.8, -0.5, 0.72, 1.6, 0.9, 0.06, '#334155', '#1f2937', { includeBottom: true }),
+      makeBoxPart(-0.6, -0.2, 0.08, 1.2, 0.36, 0.34, '#16a34a', '#f8fafc', { includeBottom: true }), makeBoxPart(-0.56, 0.16, 0.24, 1.12, 0.012, 0.12, '#bae6fd', '#bae6fd')];
+    for (const x of [-0.76, 0.76]) P.push(makeRodPart([x, 0.36, 0.02], [x, 0.36, 0.72], 0.02, '#334155'));
+    for (const y of [-0.12, 0.08]) P.push(makeBoxPart(-0.8, y, 0.02, 1.6, 0.02, 0.02, '#94a3b8', '#cbd5e1'));
+    return { w: 1.6, d: 1.0, h: 0.8, parts: P };
+  },
+  temple() {   /* le temple perdu : une pyramide à cinq degrés, un escalier sur la façade, un sanctuaire au sommet */
+    const P = [];
+    for (let k = 0; k < 5; k++) { const h = 0.78 - k * 0.13; P.push(makeBoxPart(-h, -h, k * 0.2, 2 * h, 2 * h, 0.2, k % 2 ? '#a8a29e' : '#b8b2ad', '#c4beb8')); }
+    for (let k = 0; k < 10; k++) P.push(makeBoxPart(-0.13, 0.78 - k * 0.065, k * 0.1, 0.26, 0.07, 0.1, '#e7e5e4', '#f5f5f4'));
+    P.push(makeBoxPart(-0.16, -0.16, 1.0, 0.32, 0.32, 0.22, '#78716c', '#facc15'), makeBoxPart(-0.06, 0.16, 1.0, 0.12, 0.012, 0.16, '#1c1917', '#1c1917'));
+    return { w: 1.6, d: 1.6, h: 1.3, parts: P };
+  },
+  cabanearbre() {   /* la cabane dans l'arbre : un gros tronc, une plate-forme, la cabane et son échelle */
+    const P = [makeCylPart(0, 0, 0, 0.14, 0.9, 8, '#78350f', '#78350f'), makeCylPart(0, 0, 0.6, 0.5, 0.05, 10, '#92400e', '#b45309', { closeBottom: true }), makeBoxPart(-0.26, -0.26, 0.65, 0.52, 0.46, 0.34, '#b45309', '#92400e'),
+      makeConePart(0, -0.03, 0.99, 0.46, 0.3, 8, '#4d7c0f'), makeBoxPart(-0.06, 0.2, 0.65, 0.12, 0.012, 0.22, '#1c1917', '#1c1917'), makeDomePart(0, 0, 1.2, 0.6, 0.6, 0.4, 8, 4, '#3f9142')];
+    for (const x of [0.36, 0.46]) P.push(makeRodPart([x, 0.3, 0], [x, 0.3, 0.62], 0.01, '#92400e'));
+    for (let k = 1; k < 6; k++) P.push(makeRodPart([0.36, 0.3, k * 0.1], [0.46, 0.3, k * 0.1], 0.008, '#92400e'));
+    return { w: 1.1, d: 1.1, round: 0.52, h: 1.6, parts: P };
+  },
+  cascade() {   /* la cascade : une falaise, l'eau qui tombe, le bassin à ses pieds */
+    const P = [makeBoxPart(-0.7, -0.5, 0, 1.4, 0.5, 1.0, '#78716c', '#4d7c0f'), makeBoxPart(-0.5, -0.56, 0, 0.5, 0.2, 0.6, '#8a817c', '#4d7c0f'), makeBoxPart(-0.16, 0, 0, 0.32, 0.03, 1.0, '#7dd3fc', '#bae6fd'),
+      makeBoxPart(-0.16, -0.2, 1.0, 0.32, 0.23, 0.01, '#7dd3fc', '#bae6fd'), makeBoxPart(-0.6, 0, 0, 1.2, 0.5, 0.03, '#38bdf8', '#7dd3fc'), makeBoxPart(-0.26, 0.02, 0.03, 0.52, 0.12, 0.06, '#e0f2fe', '#ffffff'),
+      makeBoxPart(0.42, 0.2, 0, 0.2, 0.18, 0.14, '#a8a29e', '#a8a29e'), makeBoxPart(-0.64, 0.26, 0, 0.16, 0.16, 0.1, '#a8a29e', '#a8a29e')];
+    return { w: 1.4, d: 1.0, h: 1.1, parts: P };
+  },
+  totem() {   /* un totem : quatre visages peints empilés, deux ailes en haut */
+    const P = [makeCylPart(0, 0, 0, 0.3, 0.06, 10, '#a8a29e', '#a8a29e')];
+    ['#dc2626', '#facc15', '#16a34a', '#2563eb'].forEach((col, k) => P.push(makeBoxPart(-0.14, -0.14, 0.06 + k * 0.3, 0.28, 0.28, 0.3, col, '#78350f'), makeBoxPart(-0.09, 0.14, 0.2 + k * 0.3, 0.06, 0.012, 0.06, '#f8fafc', '#f8fafc'), makeBoxPart(0.03, 0.14, 0.2 + k * 0.3, 0.06, 0.012, 0.06, '#f8fafc', '#f8fafc'), makeBoxPart(-0.07, 0.14, 0.1 + k * 0.3, 0.14, 0.012, 0.04, '#1c1917', '#1c1917')));
+    P.push(makeBoxPart(-0.4, -0.03, 1.06, 0.8, 0.06, 0.14, '#b45309', '#92400e', { includeBottom: true }));
+    return { w: 0.7, d: 0.7, round: 0.32, h: 1.4, parts: P };
+  },
+  campement() {   /* le campement des explorateurs : une grande tente, des caisses, un feu de camp */
+    const P = [...makeThickGableRoof(-0.6, -0.4, 0, 0.9, 0.7, 0.5, 0, 0.03, '#a3b18a', '#8a9a72').parts, makeBoxPart(0.44, -0.3, 0, 0.2, 0.2, 0.18, '#b98a57', '#d6b98c'), makeBoxPart(0.5, -0.06, 0, 0.16, 0.16, 0.14, '#b98a57', '#d6b98c'),
+      makeCylPart(0.44, 0.3, 0, 0.12, 0.03, 8, '#57534e', '#1c1917'), makeConePart(0.44, 0.3, 0.03, 0.07, 0.16, 6, '#f97316'), makeConePart(0.44, 0.3, 0.03, 0.04, 0.22, 5, '#facc15')];
+    return { w: 1.4, d: 0.9, h: 0.6, parts: P };
+  },
+  hutte() {   /* une hutte ronde : murs de terre, grand toit de palmes */
+    return { w: 1.0, d: 1.0, round: 0.48, h: 1.0, parts: [makeCylPart(0, 0, 0, 0.4, 0.4, 12, '#d6b98c', '#d6b98c'), makeConePart(0, 0, 0.4, 0.58, 0.56, 12, '#a16207'), makeBoxPart(-0.08, 0.38, 0, 0.16, 0.03, 0.3, '#451a03', '#451a03')] };
+  },
+  clairiere() {   /* une clairière : de l'herbe rase, deux rochers et une souche (les bêtes y tournent) */
+    return { w: 1.5, d: 1.2, h: 0.4, parts: [makeBoxPart(-0.75, -0.6, 0, 1.5, 1.2, 0.015, '#a3c97a', '#b5d68c'), makeBoxPart(0.5, 0.36, 0.015, 0.2, 0.18, 0.14, '#78716c', '#a8a29e'), makeBoxPart(-0.7, -0.54, 0.015, 0.16, 0.14, 0.1, '#78716c', '#a8a29e'), makeCylPart(-0.6, 0.44, 0.015, 0.08, 0.1, 8, '#78350f', '#d6b98c')] };
+  },
+  usinebat() {   /* l'usine : un grand atelier au toit en dents de scie, deux cheminées */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.8, -0.5, 0, 1.6, 1.0, 0.6, '#b45309', '#92400e'); [-0.5, 0, 0.5].forEach(x => b.frontWin(x, 0.5, 0.2, 0.28, 0.22, null, false)); b.box(-0.78, 0.5, 0, 0.2, 0.02, 0.4, '#334155', '#334155');
+    const P = [...b.parts];
+    for (let k = 0; k < 4; k++) P.push(...makeThickGableRoof(-0.8 + k * 0.4, -0.5, 0.6, 0.4, 1.0, 0.2, 0, 0.03, '#64748b', '#bae6fd').parts);
+    for (const x of [-0.6, -0.3]) P.push(makeCylPart(x, -0.3, 0.6, 0.08, 0.9, 8, '#7c2d12', '#1c1917'), makeCylPart(x, -0.3, 1.36, 0.085, 0.08, 8, '#f8fafc', '#f8fafc'));
+    return { w: 1.6, d: 1.0, h: 1.5, parts: P };
+  },
+  convoyeur() {   /* le tapis roulant : un long bâti sur pieds, le tapis noir, deux rouleaux (les caisses avancent dessus) */
+    const P = [makeBoxPart(-0.8, -0.5, 0, 1.6, 1.0, 0.015, '#9ca3af', '#aab2bc'), makeBoxPart(-0.7, -0.14, 0.2, 1.4, 0.28, 0.06, '#475569', '#111827', { includeBottom: true }), makeBoxPart(-0.7, -0.16, 0.26, 1.4, 0.02, 0.05, '#facc15', '#facc15'), makeBoxPart(-0.7, 0.14, 0.26, 1.4, 0.02, 0.05, '#facc15', '#facc15')];
+    for (const x of [-0.6, -0.2, 0.2, 0.6]) for (const y of [-0.12, 0.12]) P.push(makeRodPart([x, y, 0.015], [x, y, 0.2], 0.02, '#475569'));
+    P.push(makeBoxPart(0.72, -0.3, 0.015, 0.06, 0.6, 0.5, '#f97316', '#f97316'), makeBoxPart(-0.78, -0.3, 0.015, 0.06, 0.6, 0.5, '#f97316', '#f97316'));
+    return { w: 1.6, d: 1.0, h: 0.6, parts: P };
+  },
+  cuve() {   /* deux grandes cuves reliées par un tuyau, une échelle */
+    const P = [makeBoxPart(-0.7, -0.45, 0, 1.4, 0.9, 0.04, '#9ca3af', '#aab2bc')];
+    for (const x of [-0.34, 0.34]) P.push(makeCylPart(x, 0, 0.04, 0.3, 0.8, 14, '#e2e8f0', '#cbd5e1', { smooth: true }), makeCylPart(x, 0, 0.3, 0.305, 0.06, 14, '#2563eb', '#2563eb'), makeDomePart(x, 0, 0.84, 0.3, 0.3, 0.12, 12, 3, '#cbd5e1'));
+    P.push(makeRodPart([-0.34, 0, 0.96], [0.34, 0, 0.96], 0.03, '#dc2626'), makeRodPart([0.66, 0, 0.04], [0.66, 0, 0.84], 0.012, '#475569'));
+    return { w: 1.4, d: 0.9, h: 1.0, parts: P };
+  },
+  grue() {   /* la grue : un socle et un mât en treillis (la flèche tourne tout en haut) */
+    const P = [makeBoxPart(-0.3, -0.3, 0, 0.6, 0.6, 0.1, '#475569', '#64748b'), makeBoxPart(-0.06, -0.06, 0.1, 0.12, 0.12, 1.4, '#facc15', '#eab308')];
+    for (let k = 0; k < 6; k++) P.push(makeBoxPart(-0.065, -0.065, 0.2 + k * 0.22, 0.13, 0.13, 0.02, '#1f2937', '#1f2937'));
+    return { w: 0.7, d: 0.7, h: 1.6, parts: P };
+  },
+  silo() {   /* trois silos à grain et leur passerelle */
+    const P = [];
+    for (const x of [-0.4, 0, 0.4]) P.push(makeCylPart(x, 0, 0, 0.19, 0.9, 12, '#d6d3d1', '#a8a29e', { smooth: true }), makeConePart(x, 0, 0.9, 0.2, 0.16, 12, '#78716c'));
+    P.push(makeBoxPart(-0.6, 0.17, 0.6, 1.2, 0.08, 0.02, '#475569', '#475569', { includeBottom: true }));
+    return { w: 1.3, d: 0.5, h: 1.1, parts: P };
+  },
+  robot() {   /* le poste du robot : un socle rayé jaune et noir, la colonne (le bras pivote dessus), une caisse à remplir */
+    return { w: 1.2, d: 1.0, h: 0.7, parts: [makeBoxPart(-0.6, -0.5, 0, 1.2, 1.0, 0.02, '#1f2937', '#facc15'), makeCylPart(0, 0, 0.02, 0.16, 0.1, 10, '#475569', '#64748b'), makeCylPart(0, 0, 0.12, 0.07, 0.24, 8, '#f97316', '#f97316'),
+      makeBoxPart(0.34, 0.2, 0.02, 0.2, 0.2, 0.16, '#b98a57', '#d6b98c'), makeBoxPart(-0.5, -0.4, 0.02, 0.2, 0.2, 0.16, '#b98a57', '#d6b98c')] };
+  },
+  module() {   /* un module d'habitation : un gros cylindre couché, hublots, deux sas aux bouts */
+    const P = [makeBoxPart(-0.7, -0.3, 0, 1.4, 0.6, 0.08, '#475569', '#64748b'), makeCylHorizX(0, 0, 0.4, 0.34, 1.3, 14, '#e2e8f0', '#94a3b8', { smooth: true }), makeCylHorizX(0, 0, 0.4, 0.36, 0.1, 14, '#f97316', '#f97316')];
+    for (const x of [-0.42, 0.42]) P.push(makeBoxPart(x - 0.07, 0.3, 0.34, 0.14, 0.05, 0.14, '#1e293b', '#38bdf8'));
+    return { w: 1.4, d: 0.7, h: 0.8, parts: P };
+  },
+  coupole() {   /* la coupole d'observation : un dôme de verre, un télescope pointé vers le ciel */
+    return { w: 1.2, d: 1.2, round: 0.6, h: 0.9, parts: [makeCylPart(0, 0, 0, 0.6, 0.16, 16, '#64748b', '#94a3b8'), makeRodPart([0, 0, 0.16], [0.2, 0.1, 0.56], 0.05, '#f8fafc'), makeCylPart(0, 0, 0.16, 0.08, 0.14, 8, '#475569', '#475569'),
+      makeDomePart(0, 0, 0.16, 0.56, 0.56, 0.6, 14, 6, '#bae6fd', { alpha: 0.38 })] };
+  },
+  panneaux() {   /* un champ de panneaux solaires inclinés sur leurs pieds */
+    const P = [makeBoxPart(-0.7, -0.5, 0, 1.4, 1.0, 0.02, '#334155', '#3f4a5e')];
+    for (const y of [-0.3, 0.02, 0.34]) { P.push(makeRotZBox(0, y, 0.2, 1.24, 0.24, 0.025, 0, '#1d4ed8', '#3b82f6'), makeBoxPart(-0.62, y - 0.01, 0.225, 1.24, 0.02, 0.004, '#bfdbfe', '#bfdbfe')); for (const x of [-0.5, 0.5]) P.push(makeRodPart([x, y, 0.02], [x, y, 0.2], 0.014, '#94a3b8')); }
+    return { w: 1.4, d: 1.0, h: 0.4, parts: P };
+  },
+  fusee() {   /* la fusée sur son pas de tir : le corps blanc, la coiffe rouge, trois ailerons, la tour de service */
+    const P = [makeCylPart(0, 0, 0, 0.5, 0.08, 14, '#475569', '#64748b'), makeCylPart(0, 0, 0.2, 0.17, 1.2, 12, '#f8fafc', '#f8fafc', { smooth: true }), makeConePart(0, 0, 1.4, 0.17, 0.36, 12, '#dc2626'), makeCylPart(0, 0, 0.08, 0.12, 0.12, 10, '#1f2937', '#f97316'),
+      makeCylPart(0, 0, 0.9, 0.175, 0.08, 12, '#dc2626', '#dc2626'), makeBoxPart(-0.42, -0.06, 0.08, 0.1, 0.12, 1.3, '#f97316', '#f97316'), makeBoxPart(-0.32, -0.03, 1.0, 0.16, 0.06, 0.04, '#f97316', '#f97316', { includeBottom: true })];
+    for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5; P.push(makeRotZBox(Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0.2, 0.16, 0.03, 0.3, a, '#dc2626', '#dc2626')); }
+    return { w: 1.1, d: 1.1, round: 0.52, h: 1.8, parts: P };
+  },
+  sas() {   /* le sas d'entrée : un portail rond bordé d'orange, sa porte blindée, deux gyrophares */
+    const P = [makeBoxPart(-0.6, -0.3, 0, 1.2, 0.6, 0.9, '#cbd5e1', '#94a3b8'), makeCylHorizY(0, 0.3, 0.42, 0.34, 0.04, 16, '#f97316', '#f97316'), makeCylHorizY(0, 0.31, 0.42, 0.28, 0.04, 16, '#475569', '#334155'), makeBoxPart(-0.02, 0.33, 0.16, 0.04, 0.012, 0.52, '#94a3b8', '#94a3b8')];
+    for (const x of [-0.5, 0.5]) P.push(makeCylPart(x, 0.2, 0.9, 0.05, 0.07, 8, '#dc2626', '#fca5a5'));
+    return { w: 1.2, d: 0.7, h: 1.0, parts: P };
+  },
+  antenne() {   /* l'antenne : un socle et un mât (la parabole tourne au sommet) */
+    return { w: 0.9, d: 0.9, round: 0.4, h: 1.3, parts: [makeCylPart(0, 0, 0, 0.4, 0.1, 12, '#475569', '#64748b'), makeCylPart(0, 0, 0.1, 0.06, 0.9, 8, '#e2e8f0', '#e2e8f0'), makeCylPart(0, 0, 0.5, 0.09, 0.06, 8, '#f97316', '#f97316')] };
   },
   chaumiere() {
     const b = makeLocalBuilder(0, 0, 0, 0);

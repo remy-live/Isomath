@@ -8,6 +8,7 @@ import { clamp, euros, hm, mulberry32 } from '../core/util.js';
 import { CHAPTERS, TABLES } from './adventure-chapters.js';
 import { SFX } from './audio.js';
 import { LOOKS, THIEF } from './characters.js';
+import { runChrono } from './chrono.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { PASS, passDoor } from './door.js';
@@ -277,7 +278,17 @@ export function doAdvAction(a) {
     openDlg([{ who: `🧾 ${ch.title}`, text: `${c.say}\n${c.q}`, table: c.table, num: { answer: c.answer, hint: c.hint, signed: c.signed, onGood: tries => { st.errors += tries; c.paid = true; return 0; } } }], () => { if (c.paid) nextClient(`✔ ${c.done}`); });
     return;
   }
-  if (a.task) { const t = st.steps[st.i]; openDlg(t.pages(st), nextTask); return; }
+  if (a.task) {
+    const t = st.steps[st.i];
+    if (!t.chrono) { openDlg(t.pages(st), nextTask); return; }
+    /* épreuve chronométrée (game/chrono.js) : l'objectif atteint vaut trois étoiles ; en dessous de 3 réponses sur 10 visées, on recommence */
+    runChrono({ title: ch.title, ...t.chrono }, good => {
+      const g = t.chrono.goal;
+      if (good < Math.ceil(g * 0.3)) { SFX.warn(); toast(`${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} : il en faut au moins ${Math.ceil(g * 0.3)}. Relance le chrono !`, 'warn'); return; }
+      st.errors += good >= g ? 0 : good >= Math.ceil(g * 0.6) ? 1 : 3; st.note = `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} en ${t.chrono.seconds} secondes (objectif : ${g}).`; nextTask();
+    });
+    return;
+  }
   if (a.wait) {
     const r = curRound();
     if (a.wait[0] !== r.target[0] || a.wait[1] !== r.target[1]) { oops(`Le voleur n'arrive pas ici. ${r.hint}`); return; }

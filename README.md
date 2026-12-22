@@ -117,7 +117,7 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
-| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne`, `chateau`, `garage`, `galeries` |
+| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne`, `chateau`, `garage`, `galeries`, `zoo`, `cirque`, `parc`, `metro`, `jungle`, `usine`, `station` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
@@ -240,6 +240,13 @@ Dans la console du navigateur, `IsoMacro` donne accès à l'état (`IsoMacro.W`,
 | `chateau` | Château-Fort | donjon, tours rondes, remparts, écuries, forge, lice | fractions, masses, côté d'un carré, durées |
 | `garage` | Le Grand Garage | ateliers, station-service, lavage, casse | consommation, réductions, tours de roue, vitesse |
 | `galeries` | Les Galeries Fibonacci | Grande Galerie sous verrière, douze magasins | fractions d'une somme, monnaie, soldes, lots |
+| `zoo` | Le Zoo de Géomé | enclos où les animaux tournent, volière, banquise | rations, tailles, durées, fractions, périmètre |
+| `cirque` | Le Cirque Pythagore | chapiteau, piste aux chevaux, trapèze, canon, roulottes | division, cadence, partage de 360°, prix unitaire |
+| `parc` | Géoland | Grand Huit, tour de chute, bateau pirate, tasses, Grande Roue | conversions, vitesse, files d'attente, pourcentages |
+| `metro` | Le Métro (sous terre) | stations, guichets, piliers, rames, tunnels | fréquences, durées, tickets, nombres relatifs, vitesse |
+| `jungle` | La Jungle des Nombres | temple, cascades, totems, palmeraies, bêtes, tunnel | échelle, débit, division, priorités |
+| `usine` | L'Usine à Maths | ateliers, tapis roulants, grues, robot, cuves, silos | cadence, lots, pourcentages, engrenages |
+| `station` | La Station Kepler (ciel noir) | modules, coupoles, panneaux, antennes, fusée, satellites | orbites, division, compte à rebours, fractions |
 
 Chaque enquête a sept étapes, dont une livraison. Les repères sont dans `world/landmarks.js`, les personnages dans `LOOKS` (`game/characters.js`).
 Trois chapitres d'aventure se jouent à la Fête foraine (`game/adventure-foire.js`) : `tickets`, `crepes`, `chapiteau`.
@@ -258,3 +265,35 @@ Le type vient de l'enseigne (`BY_NAME`) ou, à défaut, du thème de la devantur
 (prix à payer, puis monnaie rendue ; du change à la banque). Le premier achat réussi de chaque magasin rapporte une pièce (`prog(ville).shops`).
 On ressort devant la porte ; changer de mode fait d'abord ressortir (`leaveVisit`). Les personnes à qui parler et l'objectif de l'enquête passent avant la porte.
 Test : `tests/scenarios/magasins.js`.
+
+## Ce qui bouge (`world/rides.js`)
+
+Manèges, attractions, machines et animaux sont des pièces animées (`C.anim`) posées sur un repère fixe : `animWheel`, `animCarousel`, `animPirateShip`,
+`animDropTower`, `animCups`, `animCoaster`, `animTrapeze`, `animConveyor`, `animCrane`, `animRobot`, `animDish`, `animOrbit`,
+et `animAnimals(C, poi, espèce, n, options)` (lion, tigre, éléphant, girafe, singe, manchot, cheval, crocodile, perroquet).
+
+## Collines, tunnels, palmeraies (`world/grid-city.js`)
+
+Terrains `hill H` / `hill V` : une crête traverse l'îlot. Deux crêtes voisines de même sens se rejoignent par-dessus la rue (`linkHills`) : c'est un tunnel,
+sans rien au sol (chaussée et trottoirs libres, mobilier écarté par `C.keepClear`). Couleurs : `pal.hill`, `pal.hillTop`, `pal.tunnel` ; `pal.bare` = sans verdure.
+Terrain `palms` : palmeraie. `C.bg` (lieu `indoor`) impose la couleur du fond (espace, souterrain).
+
+## Témoins et figurants
+
+- Le témoin d'une étape attend au coin de son carrefour ; s'il s'agit du coin caché par un immeuble sous l'angle de départ, il passe au coin d'en face (`game/loader.js`).
+- Le détective le rejoint avant de lui parler (`reachWitness` / `tickMeet`, `game/investigation.js`) ; le témoin de l'étape en cours lui fait signe.
+- `game/extras.js` : des figurants aux carrefours (un par carrefour à témoin, quelques autres ailleurs), dans les villes d'au moins 12 carrefours. Ils ne révèlent rien de l'enquête.
+
+## Épreuves chronométrées (`game/chrono.js`)
+
+Une étape de chapitre « tasks » peut porter `chrono: { seconds, goal, make(k) → { text, answer, hint } }` : compte à rebours sur l'horloge réelle,
+les questions s'enchaînent toutes seules. Objectif atteint : trois étoiles. Chapitres : `cadence` (Usine), `lianes` (Jungle), `decollage` (Station).
+
+## Véhicules (`vehicleSpec`, `render/actors.js`)
+
+Types : `car`, `taxi`, `police`, `sport`, `van`, `icecream`, `ambulance`, `bus`, `truck`, `firetruck`, `metro`, `bike`, `scooter`.
+
+## Fenêtre de debug (`ui/debug.js`)
+
+Déplaçable par son bandeau, réductible (▁), redimensionnable par le coin ; position, taille et onglet gardés (`localStorage`, clé `isomacro.debugwin`).
+Une ligne « où suis-je » avec « Aller tout de suite à… » (villes, lieux et magasins de la ville, intérieurs par type, lieux de l'aventure), la réponse en cours, puis cinq onglets.

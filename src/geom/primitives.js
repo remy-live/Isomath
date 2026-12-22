@@ -129,6 +129,20 @@ export function makeCylHorizX(cx, cy, cz, r, len, sides, wallCol, capCol, opts =
   return finalizePart(faces, { center: [cx, cy, cz], ...opts });
 }
 
+/* le même, couché le long de l'axe des y (roues de roulotte, enseignes rondes) */
+export function makeCylHorizY(cx, cy, cz, r, len, sides, wallCol, capCol, opts = {}) {
+  const hl = len * 0.5, faces = [], cL = [], cR = [];
+  for (let i = 0; i < sides; i++) {
+    const a0 = (i / sides) * Math.PI * 2, a1 = ((i + 1) / sides) * Math.PI * 2;
+    const p0 = [cx + Math.cos(a0) * r, cy - hl, cz + Math.sin(a0) * r], p1 = [cx + Math.cos(a1) * r, cy - hl, cz + Math.sin(a1) * r];
+    const q1 = [cx + Math.cos(a1) * r, cy + hl, cz + Math.sin(a1) * r], q0 = [cx + Math.cos(a0) * r, cy + hl, cz + Math.sin(a0) * r];
+    faces.push({ verts: [q0, q1, p1, p0], color: wallCol, smooth: !!opts.smooth });
+    cL.push(p0); cR.push(q0);
+  }
+  faces.push({ verts: cL, color: capCol ?? wallCol }, { verts: cR.reverse(), color: capCol ?? wallCol });
+  return finalizePart(faces, { center: [cx, cy, cz], ...opts });
+}
+
 export function makeConePart(cx, cy, z0, r, h, sides, col, opts = {}) {
   const faces = [], apex = [cx, cy, z0 + h], botPts = [];
   for (let i = 0; i < sides; i++) {

@@ -22,8 +22,8 @@ export default {
       ]
     });
     C.traffic = [
-      { type: 'van', path: laneX(3, 1), s: 2, v: 0.95, col: '#dc2626' }, { type: 'bus', path: laneX(9, -1), s: 6, v: 0.85, col: '#2563eb' }, { type: 'scooter', path: laneX(15, 1), s: 10, v: 1.3, col: '#facc15' },
-      { type: 'van', path: laneY(6, 1), s: 4, v: 0.95, col: '#f8fafc' }, { type: 'scooter', path: laneY(12, -1), s: 9, v: 1.3, col: '#16a34a' }, { type: 'bike', path: laneY(15, 1), s: 13, v: 0.9, col: '#f97316' }
+      { type: 'truck', path: laneX(3, 1), s: 2, v: 0.85, col: '#2563eb' }, { type: 'bus', path: laneX(9, -1), s: 6, v: 0.85, col: '#2563eb' }, { type: 'scooter', path: laneX(15, 1), s: 10, v: 1.3, col: '#facc15' },
+      { type: 'truck', path: laneY(6, 1), s: 4, v: 0.85, col: '#16a34a' }, { type: 'police', path: laneY(9, -1), s: 7, v: 1.0, col: '#1e3a8a' }, { type: 'scooter', path: laneY(12, -1), s: 9, v: 1.3, col: '#16a34a' }, { type: 'bike', path: laneY(15, 1), s: 13, v: 0.9, col: '#f97316' }
     ];
     C.boats = []; C.nWalkers = 18;
     C.spots = [

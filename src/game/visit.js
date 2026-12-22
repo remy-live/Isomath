@@ -5,10 +5,10 @@
 import { clamp, euros } from '../core/util.js';
 import { LOOKS } from './characters.js';
 import { PASS, passDoor } from './door.js';
-import { EXPRESS } from './express.js';
+import { EXPRESS, setMode } from './express.js';
 import { loadCity } from './loader.js';
 import { prog, saveGame } from './save.js';
-import { SHOP_PLACE, SHOP_ROOM } from './shop-core.js';
+import { SHOP_KINDS, SHOP_PLACE, SHOP_ROOM } from './shop-core.js';
 import { SIDE } from './sidequests.js';
 import { S } from './state.js';
 import { W } from './world.js';
@@ -63,15 +63,26 @@ export function doVisitAction(a) {
   if (a.leave) { passDoor(backToStreet); return; }
   if (SIDE.active) { toast('Termine d\'abord le service en cours : tu entreras ensuite.', 'warn'); return; }
   const from = { city: W.id, door: a.poi.door, name: a.poi.name, kind: kindOf(a.poi) };
-  passDoor(() => {
-    VISIT.from = from; SHOP_PLACE.kind = from.kind; SHOP_PLACE.name = from.name; loadCity('boutique', { quiet: true }); SHOP_PLACE.name = '';
-    const x = SHOP_ROOM.tillX + 1.6, y = SHOP_ROOM.standY;
-    VISIT.vendor = { x, y, z: 0, yaw: -Math.PI / 2, name: '', look: LOOKS[LOOK_OF[from.kind]], sc: 1, seed: 0.37, anim: '', mv: 0, phase: 0 };
-    /* toute la salle à l'écran, comme dans l'aventure */
-    S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);
-    updateCard();
-  }, { door: a.poi.door, face: a.poi.face });
+  passDoor(() => enterShop(from), { door: a.poi.door, face: a.poi.face });
 }
+
+/* charge la salle du magasin. from = { city, door, name, kind } : la ville et la porte où l'on ressortira */
+function enterShop(from) {
+  VISIT.from = from; SHOP_PLACE.kind = from.kind; SHOP_PLACE.name = from.name; loadCity('boutique', { quiet: true }); SHOP_PLACE.name = '';
+  const x = SHOP_ROOM.tillX + 1.6, y = SHOP_ROOM.standY;
+  VISIT.vendor = { x, y, z: 0, yaw: -Math.PI / 2, name: '', look: LOOKS[LOOK_OF[from.kind]], sc: 1, seed: 0.37, anim: '', mv: 0, phase: 0 };
+  /* toute la salle à l'écran, comme dans l'aventure */
+  S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);
+  updateCard();
+}
+
+/* debug : entrer tout de suite, sans porte. Dans un magasin de la ville (poi), ou dans une salle d'un type donné (on ressortira où l'on était). */
+export function debugVisit(poi, kind) {
+  leaveVisit(); if (EXPRESS.mode !== 'story') setMode('story');
+  const P = W.player;
+  enterShop(poi ? { city: W.id, door: poi.door, name: poi.name, kind: kindOf(poi) } : { city: W.id, door: [P.x, P.y], name: SHOP_KINDS[kind], kind });
+}
+export const visitKinds = () => Object.keys(LOOK_OF).map(k => [k, SHOP_KINDS[k]]);
 
 /* retour devant la porte du magasin */
 function backToStreet() {

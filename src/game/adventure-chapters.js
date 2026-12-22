@@ -13,6 +13,7 @@
      tasks, speed : heures, durées et vitesses (game/adventure-time.js).
    Pour ajouter un chapitre : une entrée ici. Tout est tiré au hasard à partir de rnd : vérifier que chaque réponse est unique. */
 import { euros } from '../core/util.js';
+import { CHRONO_CHAPTERS } from './adventure-chrono.js';
 import { FOIRE_CHAPTERS } from './adventure-foire.js';
 import { TIME_CHAPTERS } from './adventure-time.js';
 import { coinLabel } from './shop-core.js';
@@ -324,5 +325,6 @@ export const CHAPTERS = [
     } },
 
   ...TIME_CHAPTERS,
-  ...FOIRE_CHAPTERS
+  ...FOIRE_CHAPTERS,
+  ...CHRONO_CHAPTERS
 ];

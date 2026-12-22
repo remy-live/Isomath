@@ -4,6 +4,7 @@ import { GRID } from '../core/util.js';
 import { LOOKS, OUTFITS } from './characters.js';
 import { fmtPt, toWorld } from './coords.js';
 import { caseContext, EXPRESS, onCityLoaded } from './express.js';
+import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
 import { spawnHunt } from './hunt.js';
@@ -69,15 +70,19 @@ export function loadCity(id, opts = {}) {
   festive(C, currentFete(), keep);
   contactShadows(C);
   NAV.build(C);
+  /* Un témoin attend au coin de son carrefour. Vu sous l'angle de départ de la ville, le coin tourné vers la caméra est caché par l'immeuble
+     qui le borde : un témoin placé là passe au coin d'en face, où on le voit en arrivant. */
+  const eye = [-Math.sin(def.yaw), -Math.cos(def.yaw)], hidden = o => Math.abs(o[0]) > 0.4 && Math.abs(o[1]) > 0.4 && Math.abs(eye[0]) > 0.3 && Math.abs(eye[1]) > 0.3 && o[0] * eye[0] > 0 && o[1] * eye[1] > 0;
   q.steps.forEach((st, i) => {
     if (!st.who) return;
-    const t = toWorld(st.at); let x = t[0] + st.who.off[0], y = t[1] + st.who.off[1];
+    const t = toWorld(st.at), off = hidden(st.who.off) ? [-st.who.off[0], -st.who.off[1]] : st.who.off; let x = t[0] + off[0], y = t[1] + off[1];
     if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) [x, y] = NAV.pos(c); }
     const who = st.who;
     C.npcs.push({ id: who.id, name: who.name, look: who.look ? LOOKS[who.look] : null, cat: !!who.cat, kind: who.kind, col: who.col, col2: who.col2, mask: who.mask, sit: who.sit,
       sc: who.sc || 1, x, y, yaw: Math.atan2(t[1] - y, t[0] - x), step: i, hidden: !!who.cat && p.step <= i });
   });
   C.wander = C.wander.filter(w => NAV.free(w.x, w.y));
+  spawnExtras(C, q.steps, st => toWorld(st.at));
   W.mesh = GLR.mesh([{ faces: C.ground }, ...C.parts]);
   W.shadow = GLR.shadowMesh(buildShadows(C, THEMES[S.theme].sun)); W.shadowSun = THEMES[S.theme].sun;
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: poiText(p.name) }));

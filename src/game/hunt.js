@@ -9,6 +9,7 @@ import { SFX } from './audio.js';
 import { EXPRESS } from './express.js';
 import { NAV } from './nav.js';
 import { prog, saveGame } from './save.js';
+import { SIDE } from './sidequests.js';
 import { W } from './world.js';
 import { makeEgg, makeGift, makePumpkin } from '../geom/fetes.js';
 import { GLR } from '../render/gl.js';
@@ -38,12 +39,16 @@ export function spawnHunt(C, keep) {
   for (let t = 0; t < 30000 && HUNT.items.length < HUNT_N; t++) {
     const x = 0.6 + rnd() * (GRID - 1.2), y = 0.6 + rnd() * (GRID - 1.2), m = [x - ox, y - oy];
     if (!NAV.free(x, y) || !seen[NAV.cell(x, y)] || !offRoad(x, y) || Math.hypot(m[0] - Math.round(m[0]), m[1] - Math.round(m[1])) < 0.45) continue;
-    if (HUNT.items.some(q => Math.hypot(q.x - x, q.y - y) < 1.8) || keep.some(p => Math.hypot(p[0] - x, p[1] - y) < 2.6) || C.npcs.some(n => Math.hypot(n.x - x, n.y - y) < 1.4) || Math.hypot(C.spawn.x - x, C.spawn.y - y) < 2) continue;
+    if (HUNT.items.some(q => Math.hypot(q.x - x, q.y - y) < 1.8) || keep.some(p => Math.hypot(p[0] - x, p[1] - y) < 2.6) || [...C.npcs, ...SIDE.givers].some(n => Math.hypot(n.x - x, n.y - y) < 1.4) || Math.hypot(C.spawn.x - x, C.spawn.y - y) < 2) continue;
     if (C.col.some(k => colDist(k, x, y) < 0.3)) continue;
     if (C.wander.some(w => Math.hypot(w.x - x, w.y - y) < 0.7) || W.walkers.some(w => Math.hypot(w.x - x, w.y - y) < 0.7)) continue;   /* pas sur les pas des passants */
     /* de la place pour l'approcher : au moins cinq points libres et atteignables sur huit, à 0,4 autour */
     if ([0, 1, 2, 3, 4, 5, 6, 7].filter(k => { const px = x + Math.cos(k * Math.PI / 4) * 0.4, py = y + Math.sin(k * Math.PI / 4) * 0.4; return NAV.free(px, py) && seen[NAV.cell(px, py)]; }).length < 5) continue;
-    HUNT.items.push({ i: HUNT.items.length, x, y, z: C.zAt(x, y), seed: rnd() * 6, col: { x, y, r: 0.13 } });
+    /* dernière vérification, objet posé : on doit encore pouvoir arriver juste à côté (il ne ferme pas lui-même le seul passage) */
+    const it = { i: HUNT.items.length, x, y, z: C.zAt(x, y), seed: rnd() * 6, col: { x, y, r: 0.13 } };
+    solid(it, true); const path = NAV.path(C.spawn.x, C.spawn.y, x, y), end = path && path[path.length - 1]; solid(it, false);
+    if (!end || Math.hypot(end[0] - x, end[1] - y) > 0.5) continue;
+    HUNT.items.push(it);
   }
   HUNT.mesh = GLR.mesh([GOLD[HUNT.fete.id]()]);
   const found = state().found; for (const it of HUNT.items) { it.found = found.includes(it.i); if (!it.found) solid(it, true); }

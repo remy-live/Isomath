@@ -32,7 +32,7 @@ export function spawnSideQuests(C, X) {
   if (C.mini) return;
   const rnd = mulberry32(C.id.length * 71 + 3), done = prog(W.id).side || [], taken = [];
   const pickK = minFrom => { for (let t = 0; t < 60; t++) { const k = X.K[Math.floor(rnd() * X.K.length)]; if (minFrom.every(m => Math.hypot(m[0] - k[0], m[1] - k[1]) > 4)) return k; } return null; };
-  const spot = () => { for (let t = 0; t < 60; t++) { const w = C.wander[Math.floor(rnd() * C.wander.length)]; if (w && taken.every(q => Math.hypot(q[0] - w.x, q[1] - w.y) > 3) && Math.hypot(C.spawn.x - w.x, C.spawn.y - w.y) > 1) { taken.push([w.x, w.y]); return [w.x, w.y]; } } return null; };
+  const spot = () => { for (let t = 0; t < 60; t++) { const w = C.wander[Math.floor(rnd() * C.wander.length)]; if (w && taken.every(q => Math.hypot(q[0] - w.x, q[1] - w.y) > 3) && Math.hypot(C.spawn.x - w.x, C.spawn.y - w.y) > 1 && [...C.npcs, ...(C.doors || [])].every(n => Math.hypot(n.x - w.x, n.y - w.y) > 1.3))   /* ni à portée de voix d'un témoin de l'enquête, ni devant une porte */ { taken.push([w.x, w.y]); return [w.x, w.y]; } } return null; };
   const add = (kind, extra) => {
     const at = spot(); if (!at) return;
     const k = randomLook(SIDE.givers.length * 3 + 5, rnd);

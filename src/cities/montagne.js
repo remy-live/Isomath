@@ -12,13 +12,13 @@ export default {
   build() {
     const C = gridCity({
       id: 'montagne', seed: 173, rx: [3, 6, 9, 12, 15], ry: [3, 6, 9, 12, 15],
-      pal: { base: '#eef3f8', lot: '#e9eff5', grass: '#f4f8fb', pave: '#e7ecf1' },
+      pal: { base: '#eef3f8', lot: '#e9eff5', grass: '#f4f8fb', pave: '#e7ecf1', hill: '#8a817c' },
       spawn: { x: 3.63, y: 2.37, yaw: 1.2 },
       lots: [
-        ['lm telepherique S | Station d\'Altitude @3,15', 'lm sommet S', 'trees', 'lm chalet S | Refuge @12,15', 'trees', 'lm sommet S | Pic du Compas @15,15'],
-        ['trees', 'shop grocery S gable | Fromagerie @6,12', 'lm patinoire S | Patinoire @9,12', 'lm chalet S', 'park fountain', 'trees'],
+        ['lm telepherique S | Station d\'Altitude @3,15', 'lm sommet S', 'trees', 'lm chalet S | Refuge @12,15', 'hill V', 'lm sommet S | Pic du Compas @15,15'],
+        ['trees', 'shop grocery S gable | Fromagerie @6,12', 'lm patinoire S | Patinoire @9,12', 'lm chalet S', 'hill V', 'trees'],
         ['trees', 'lm chalet S', 'park statue', 'shop tavern S gable | Auberge @12,9', 'lm chalet S', 'lm sommet S'],
-        ['trees', 'lm chalet N', 'lm chalet N', 'park fountain', 'house 2 N', 'trees'],
+        ['hill H', 'hill H', 'lm chalet N', 'park fountain', 'house 2 N', 'trees'],   /* deux crêtes voisines : la rue d'abscisse 3 passe dessous, en tunnel */
         ['trees', 'house 4 N', 'shop boutique N gable | École de Ski @9,6', 'lm chalet N', 'parking | Parking des Skieurs @12,6', 'lm chapelle N | Chapelle @15,6'],
         ['lm telepherique N | Gare du Téléphérique @3,3', 'lm chalet N', 'trees', 'house 0 N', 'lm chalet N', 'trees']
       ]

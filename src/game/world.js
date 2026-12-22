@@ -225,7 +225,7 @@ export function updateSim(dt, input) {
     const d = Math.hypot(P.x - n.x, P.y - n.y);
     const want = d < 1.6 ? Math.atan2(P.y - n.y, P.x - n.x) : n.yaw0;
     n.yaw += angDiff(want, n.yaw) * Math.min(1, dt * 5);
-    n.anim = n.talking ? 'talk' : (n.alert && d < 3 && d > 0.9 ? 'wave' : '');
+    n.anim = n.talking ? 'talk' : (n.alert && d < 4.5 && d > 0.9 ? 'wave' : '');
   }
   /* --- véhicules : priorité aux piétons, distance de sécurité, pas de blocage --- */
   const peds = [P, ...W.walkers];

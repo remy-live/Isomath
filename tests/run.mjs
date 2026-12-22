@@ -79,7 +79,7 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   const started = await page.waitForFunction(() => window.IsoMacro && window.IsoMacro.W.C, null, { timeout: 8000 }).then(() => true, () => false);
   const bad = started ? [] : ['le jeu ne démarre pas avec ?debug=1'];
   if (started) {
-    const n = await page.evaluate(() => { document.getElementById('btnStart')?.click(); [...document.querySelectorAll('#debugBar .pbtn')].find(b => b.textContent.includes('Tableau de test')).click(); return document.querySelectorAll('#testBody .tt-cell').length; });
+    const n = await page.evaluate(() => { document.getElementById('btnStart')?.click(); const pb = t => [...document.querySelectorAll('#debugBar .pbtn')].find(b => b.textContent.includes(t)); pb('Divers').click(); pb('Tableau de test').click(); return document.querySelectorAll('#testBody .tt-cell').length; });
     if (n < 100) bad.push(`tableau de test : ${n} case(s) seulement`);
   }
   for (const e of errors) bad.push('erreur JavaScript : ' + e);

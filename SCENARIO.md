@@ -1114,6 +1114,404 @@ Identifiant : `galeries` • pièce à retrouver : le crayon
 - **Indice** : 5 × 3 pour l'ordonnée. Le cinquième : on divise par 5.
 - **Ce qu'on apprend** : Le Chat Étiquette, une glace à la patte, devant le Glacier ! 5 × 3 = 15 € et 15 ÷ 5 = 3 : (3 ; 15). « Miaou… j'ai tout payé, sauf le crayon. Le voilà ! »
 
+## 🦁 Le Zoo de Géomé — « Évasion au Zoo de Géomé »
+
+Identifiant : `zoo` • pièce à retrouver : la rondelle
+
+> Au Zoo de Géomé, le Chat Rayure s'est glissé entre les enclos avec la rondelle du Compas d'Or ! Rations de foin, tailles des girafes, repas des manchots : chaque calcul te donne les coordonnées de l'enclos suivant.
+
+### Étape 1 — La soigneuse (6e)
+
+- **Énoncé** : Commence par l'Entrée du Zoo : la soigneuse t'attend au carrefour (9 ; 3).
+- **Réponse** : aller en **(9 ; 3)** et inspecter (témoin : La soigneuse).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un chat rayé ? Il a sauté dans mon chariot de foin ! L'éléphant mange 150 kg de foin par jour. Le nombre de jours qu'il met à manger 900 kg est l'abscisse de son enclos ; le double est son ordonnée. »
+
+### Étape 2 — Le foin de l'éléphant (6e)
+
+- **Énoncé** : L'éléphant mange 150 kg de foin par jour. Le nombre de jours qu'il met à manger 900 kg est l'abscisse de son enclos ; le double est son ordonnée.
+- **Réponse** : aller en **(6 ; 12)** et inspecter (témoin : Le soigneur des éléphants).
+- **Indice** : Combien de fois 150 dans 900 ? Essaie : 150 × 2, × 4, × 6…
+- **Ce qu'on apprend** : « Il a filé entre les pattes de Bertha ! » 900 ÷ 150 = 6 jours, et 2 × 6 = 12 : les Éléphants sont en (6 ; 12). « Il regardait les girafes. La mère mesure 4,50 m et son girafon 1,50 m. Combien de fois la mère est-elle plus grande ? C'est l'abscisse de leur enclos. La somme des deux tailles, en mètres, est son ordonnée. »
+
+### Étape 3 — La girafe et son girafon (6e)
+
+- **Énoncé** : La girafe mesure 4,50 m et son girafon 1,50 m. Le nombre de fois où la mère est plus grande que son petit est l'abscisse de leur enclos ; la somme des deux tailles, en mètres, est son ordonnée.
+- **Réponse** : aller en **(3 ; 6)** et inspecter.
+- **Indice** : 1,50 + 1,50 + 1,50 = 4,50 : combien de fois ? Puis 4,50 + 1,50.
+- **Ce qu'on apprend** : Une touffe de poils rayés sur la clôture des Girafes ! 4,50 ÷ 1,50 = 3 et 4,50 + 1,50 = 6 : (3 ; 6). Un panneau annonce : « Repas des manchots dans un quart d'heure. Il dure 9 minutes. » Et, griffonné : « Les minutes d'attente : mon abscisse. La durée du repas : mon ordonnée. »
+- **Question** : Le girafon mesure 1,50 m. Quelle fraction de la taille de sa mère (4,50 m) cela représente-t-il ? → **Un tiers** (3 × 1,50 = 4,50 : il faut trois girafons pour faire la hauteur de la mère. Le girafon mesure donc un tiers de sa taille.)
+
+### Étape 4 — Le repas des manchots (6e)
+
+- **Énoncé** : Le repas des manchots commence dans un quart d'heure et dure 9 minutes. Le nombre de minutes d'attente est l'abscisse du lieu ; la durée du repas est son ordonnée.
+- **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : La vétérinaire).
+- **Indice** : Un quart d'heure : 60 minutes partagées en 4.
+- **Ce qu'on apprend** : « Il a volé un poisson ! » 60 ÷ 4 = 15 minutes : la Banquise est en (15 ; 9). « J'ai 36 manchots. Un tiers nage dans le bassin : ce nombre est l'abscisse de l'endroit où il est parti. Les autres se partagent en deux groupes égaux sur la glace : la taille d'un groupe est son ordonnée. »
+
+### Étape 5 — Trente-six manchots (6e)
+
+- **Énoncé** : Sur 36 manchots, un tiers nage : ce nombre est l'abscisse du lieu. Les autres se partagent en deux groupes égaux : la taille d'un groupe est son ordonnée.
+- **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : Le photographe).
+- **Indice** : 36 ÷ 3 nagent. Il en reste 36 − 12, à partager en 2.
+- **Ce qu'on apprend** : « Je l'ai en photo, sous la Volière ! » 36 ÷ 3 = 12 nagent ; il en reste 24, soit deux groupes de 12 : (12 ; 12). « Il a lu le panneau des lions : un enclos rectangulaire de 50 m sur 25 m. » Mais la fermière t'appelle : elle a besoin de toi !
+
+### Étape 6 — Le chien de la fermière (6e)
+
+- **Énoncé** : Avant d'aller voir les lions, aide la fermière : son chien de berger s'est sauvé de la Ferme des Enfants. Trois chiens blancs courent dans le zoo ; le sien est au carrefour dont l'abscisse est les trois quarts de 16 et l'ordonnée le cinquième de 15. Va le chercher (Espace) et ramène-le devant la Ferme, en (9 ; 9).
+- **Livraison** : le chien de la fermière. Bon animal en **(12 ; 3)** ; leurres en (3 ; 12), (12 ; 9).
+- **Destinataire** : La fermière, en (9 ; 9).
+- **Indice** : Un quart de 16, c'est 4 : il en faut trois. Le cinquième de 15 : 15 ÷ 5.
+- **Ce qu'on apprend** : « Réglisse ! Viens garder tes brebis ! » Les trois quarts de 16 font 12, le cinquième de 15 fait 3 : il était en (12 ; 3). « Merci ! Les lions ? Calcule le tour de leur enclos. »
+
+### Étape 7 — Le tour de l'enclos (6e)
+
+- **Énoncé** : L'enclos des lions est un rectangle de 50 m sur 25 m. Son périmètre, en dizaines de mètres, est l'abscisse de la cachette, et aussi son ordonnée.
+- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Rayure).
+- **Indice** : Périmètre : 2 × (50 + 25). Puis 1 dizaine de mètres = 10 m.
+- **Ce qu'on apprend** : Le Chat Rayure, tout petit devant ses cousins les lions ! 2 × (50 + 25) = 150 m, soit 15 dizaines de mètres : (15 ; 15). « Miaou… ils rugissent trop fort. Reprenez votre rondelle ! »
+
+## 🎪 Le Cirque Pythagore — « Le numéro disparu du Cirque Pythagore »
+
+Identifiant : `cirque` • pièce à retrouver : la vis de réglage
+
+> Ce soir, grande première au Cirque Pythagore… mais le Chat Funambule a filé avec la vis de réglage du Compas d'Or, cachée dans le coffre du magicien ! Gradins, jonglage, tours de piste : chaque calcul te donne les coordonnées du lieu suivant.
+
+### Étape 1 — Monsieur Loyal (6e)
+
+- **Énoncé** : Commence par la Caisse du Cirque : Monsieur Loyal t'attend au carrefour (6 ; 3).
+- **Réponse** : aller en **(6 ; 3)** et inspecter (témoin : Monsieur Loyal).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Mesdames et messieurs… un voleur ! Il s'est caché sous les gradins. Il y a 81 places, rangées en 9 rangées égales. Le nombre de places par rangée est l'abscisse du lieu, et aussi son ordonnée. »
+
+### Étape 2 — Sous les gradins (6e)
+
+- **Énoncé** : Les gradins comptent 81 places, réparties en 9 rangées égales. Le nombre de places par rangée est l'abscisse du lieu, et aussi son ordonnée.
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : Le jongleur).
+- **Indice** : Quel nombre, multiplié par 9, donne 81 ?
+- **Ce qu'on apprend** : « Hop, hop, hop ! Il m'a fait rater ma figure ! » 81 ÷ 9 = 9 : le Grand Chapiteau est en (9 ; 9). « Je lance 3 balles par seconde. Le nombre de lancers que je fais en 4 secondes est l'abscisse de l'endroit où il a couru. Son ordonnée ne change pas. »
+
+### Étape 3 — Trois balles par seconde (6e)
+
+- **Énoncé** : Le jongleur lance 3 balles par seconde. Le nombre de lancers en 4 secondes est l'abscisse du lieu suivant ; son ordonnée ne change pas.
+- **Réponse** : aller en **(12 ; 9)** et inspecter.
+- **Indice** : 3 lancers chaque seconde, pendant 4 secondes.
+- **Ce qu'on apprend** : Des traces de pattes dans le sable de la Piste aux Chevaux ! 3 × 4 = 12 : (12 ; 9). Sur la barrière, un mot : « Pour le grand final, 24 chevaux se placent régulièrement autour de la piste. L'angle entre deux chevaux voisins, en degrés, est mon abscisse. Et 360 ÷ 30, mon ordonnée. »
+
+### Étape 4 — Vingt-quatre chevaux (5e)
+
+- **Énoncé** : 24 chevaux se placent régulièrement autour de la piste ronde. L'angle entre deux chevaux voisins, en degrés, est l'abscisse du lieu ; son ordonnée est 360 ÷ 30.
+- **Réponse** : aller en **(15 ; 12)** et inspecter (témoin : Le serveur de la Buvette).
+- **Indice** : Un tour complet mesure 360° : on le partage en 24 angles égaux.
+- **Ce qu'on apprend** : « Il a commandé pour toute la troupe ! » 360 ÷ 24 = 15° et 360 ÷ 30 = 12 : la Buvette est en (15 ; 12). « Enfin… 3 barbes à papa, pour 18 € en tout. Le nombre de barbes à papa est l'abscisse de l'endroit où il est parti ; le prix d'une seule, en euros, est son ordonnée. »
+- **Question** : Et si 4 chevaux seulement se placent régulièrement autour de la piste ? → **90° entre deux chevaux** (360 ÷ 4 = 90 : les quatre chevaux sont aux quatre « coins » de la piste, à angle droit les uns des autres.)
+
+### Étape 5 — Trois barbes à papa (6e)
+
+- **Énoncé** : Le voleur a acheté 3 barbes à papa pour 18 € en tout. Le nombre de barbes à papa est l'abscisse du lieu ; le prix d'une seule, en euros, est son ordonnée.
+- **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : L'homme-canon).
+- **Indice** : Le prix d'une barbe à papa : 18 ÷ 3.
+- **Ce qu'on apprend** : « Il voulait essayer mon canon ! » 18 ÷ 3 = 6 € : le Canon est en (3 ; 6). « Je vole 3 secondes à 4 mètres par seconde : cette distance, en mètres, est l'abscisse de sa cachette. Le grand mât mesure 30 m : la moitié est son ordonnée. » Mais la trapéziste t'appelle : elle a besoin de toi !
+
+### Étape 6 — Le chien savant (6e)
+
+- **Énoncé** : Avant de calculer ce vol, aide la trapéziste : son chien savant a quitté l'École de Trapèze. Trois caniches blancs trottent dans le cirque ; le sien est au carrefour d'abscisse 5 × 3 et d'ordonnée 2 × 3. Va le chercher (Espace) et ramène-le devant l'École de Trapèze, en (6 ; 12).
+- **Livraison** : le chien savant. Bon animal en **(15 ; 6)** ; leurres en (6 ; 15), (15 ; 9).
+- **Destinataire** : La trapéziste, en (6 ; 12).
+- **Indice** : 5 × 3 pour l'abscisse, 2 × 3 pour l'ordonnée. Attention à l'ordre : l'abscisse d'abord.
+- **Ce qu'on apprend** : « Virgule ! Il sait compter jusqu'à dix, vous savez. » 5 × 3 = 15 et 2 × 3 = 6 : il était en (15 ; 6). « Merci ! Et votre voleur ? Refaites le calcul de l'homme-canon. »
+
+### Étape 7 — Le vol de l'homme-canon (6e)
+
+- **Énoncé** : L'homme-canon vole 3 secondes à 4 mètres par seconde : la distance, en mètres, est l'abscisse de la cachette. Le grand mât mesure 30 m : la moitié de sa hauteur est son ordonnée.
+- **Réponse** : aller en **(12 ; 15)** et inspecter (témoin : Le Chat Funambule).
+- **Indice** : 3 × 4 pour la distance. 30 ÷ 2 pour la moitié du mât.
+- **Ce qu'on apprend** : Le Chat Funambule, en équilibre sur la roulotte de la Ménagerie ! 3 × 4 = 12 m et 30 ÷ 2 = 15 m : (12 ; 15). « Miaou… quel numéro, n'est-ce pas ? Tenez, votre vis. Et applaudissez ! »
+
+## 🎢 Géoland — « Panne générale à Géoland »
+
+Identifiant : `parc` • pièce à retrouver : le curseur
+
+> À Géoland, toutes les attractions s'arrêtent d'un coup : le Chat Looping a volé le curseur du Compas d'Or, qui servait de clé générale ! Tailles, vitesses, files d'attente : chaque calcul te donne les coordonnées de l'attraction suivante.
+
+### Étape 1 — La mascotte (6e)
+
+- **Énoncé** : Commence par l'Entrée de Géoland : Géo la mascotte t'attend au carrefour (9 ; 3).
+- **Réponse** : aller en **(9 ; 3)** et inspecter (témoin : Géo la mascotte).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un chat a couru vers l'attraction interdite aux moins de 1,20 m ! Il mesure 135 cm. Le nombre de centimètres dont il dépasse la toise est l'ordonnée de cette attraction ; son abscisse est 9. »
+
+### Étape 2 — La toise (6e)
+
+- **Énoncé** : Il faut mesurer au moins 1,20 m. Le voleur mesure 135 cm : le nombre de centimètres dont il dépasse la toise est l'ordonnée de l'attraction ; son abscisse est 9.
+- **Réponse** : aller en **(9 ; 15)** et inspecter (témoin : L'opérateur du Grand Huit).
+- **Indice** : 1,20 m = 120 cm. Puis 135 − 120.
+- **Ce qu'on apprend** : « Il est monté dans le dernier wagon ! » 135 − 120 = 15 cm : le Grand Huit est en (9 ; 15). « Mon train parcourt les 600 m de rails en 50 secondes. Sa vitesse, en mètres par seconde, est l'abscisse de l'attraction où il est allé ensuite, et aussi son ordonnée. »
+
+### Étape 3 — La vitesse du train (5e)
+
+- **Énoncé** : Le train du Grand Huit parcourt 600 m en 50 secondes. Sa vitesse, en mètres par seconde, est l'abscisse du lieu suivant, et aussi son ordonnée.
+- **Réponse** : aller en **(12 ; 12)** et inspecter.
+- **Indice** : Vitesse = distance ÷ durée : 600 ÷ 50.
+- **Ce qu'on apprend** : Une tasse tourne toute seule aux Tasses Folles… avec des poils de chat dedans ! 600 ÷ 50 = 12 m/s : (12 ; 12). Sur le siège, son ticket de file : « 45 personnes devant vous. Le bateau en emmène 15 par tour, et chaque tour dure 3 minutes. » Au dos : « Nombre de tours à attendre : mon abscisse. Minutes d'attente : mon ordonnée. »
+- **Question** : À 12 m/s, quelle distance le train parcourt-il en 10 secondes ? → **120 m** (12 mètres chaque seconde, pendant 10 secondes : 12 × 10 = 120 m.)
+
+### Étape 4 — La file d'attente (6e)
+
+- **Énoncé** : 45 personnes attendent. Le bateau en emmène 15 par tour, et chaque tour dure 3 minutes. Le nombre de tours à attendre est l'abscisse du lieu ; le nombre de minutes d'attente est son ordonnée.
+- **Réponse** : aller en **(3 ; 9)** et inspecter (témoin : Le capitaine du Bateau Pirate).
+- **Indice** : 45 ÷ 15 tours. Puis 3 minutes par tour.
+- **Ce qu'on apprend** : « À l'abordage ! Il a fait trois tours, le bougre. » 45 ÷ 15 = 3 tours et 3 × 3 = 9 minutes : le Bateau Pirate est en (3 ; 9). « Il avait faim : un menu à 8 € et une boisson à 4 €. Ce prix est l'abscisse de l'endroit où il s'est caché ensuite. Avec ses 50 % de réduction, il a payé son ordonnée. »
+
+### Étape 5 — Moitié prix (5e)
+
+- **Énoncé** : Un menu à 8 € et une boisson à 4 € : le prix total, en euros, est l'abscisse du lieu. Avec 50 % de réduction, le prix payé est son ordonnée.
+- **Réponse** : aller en **(12 ; 6)** et inspecter (témoin : Le gardien de la Maison Hantée).
+- **Indice** : 8 + 4 pour le total. 50 % de réduction : on paie la moitié.
+- **Ce qu'on apprend** : « Hou… il a eu si peur qu'il est ressorti en courant ! » 8 + 4 = 12 € et 12 ÷ 2 = 6 € : la Maison Hantée est en (12 ; 6). « Il parlait d'une tour de 45 m, dont la nacelle monte de 3 m par seconde. » Mais le magicien te fait signe : il a besoin de toi !
+
+### Étape 6 — Le chat du magicien (5e)
+
+- **Énoncé** : Avant de monter dans la tour, aide le magicien : son chat noir a disparu… pour de vrai. Trois chats noirs rôdent dans le parc ; le sien est au carrefour dont l'abscisse est 30 % de 20 et l'ordonnée le triple de 2. Va le chercher (Espace) et ramène-le devant le Théâtre de Magie, en (15 ; 9).
+- **Livraison** : le chat du magicien. Bon animal en **(6 ; 6)** ; leurres en (6 ; 9), (9 ; 6).
+- **Destinataire** : Le magicien, en (15 ; 9).
+- **Indice** : 10 % de 20, c'est 2 : 30 %, c'est trois fois plus. Le triple de 2 : 3 × 2.
+- **Ce qu'on apprend** : « Abracadabra ! Te revoilà, Hasard. » 30 % de 20 = 6 et 3 × 2 = 6 : il était en (6 ; 6). « Merci, détective. Votre voleur ? Pensez à la tour de 45 m. »
+
+### Étape 7 — La montée de la tour (6e)
+
+- **Énoncé** : La tour mesure 45 m et sa nacelle monte de 3 m par seconde. La durée de la montée, en secondes, est l'ordonnée de la cachette ; son abscisse en est le cinquième.
+- **Réponse** : aller en **(3 ; 15)** et inspecter (témoin : Le Chat Looping).
+- **Indice** : 45 ÷ 3 pour la durée. Puis divise par 5.
+- **Ce qu'on apprend** : Le Chat Looping, agrippé au pied de la Tour Infernale ! 45 ÷ 3 = 15 secondes et 15 ÷ 5 = 3 : (3 ; 15). « Miaou… j'ai le vertige. Reprenez votre curseur, et rallumez tout ! »
+
+## 🚇 Le Métro — « Le fantôme du Métro »
+
+Identifiant : `metro` • pièce à retrouver : la goupille
+
+> Dans les galeries du Métro, on parle d'un fantôme… C'est le Chat Tunnel, qui file de station en station avec la goupille du Compas d'Or ! Rames, tickets, niveaux sous la surface : chaque calcul te donne les coordonnées de la station suivante.
+
+### Étape 1 — Le contrôleur (6e)
+
+- **Énoncé** : Commence par l'Entrée Mairie : le contrôleur t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le contrôleur).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Il a sauté par-dessus le portillon ! Une rame passe toutes les 4 minutes, et il en a laissé passer pendant 24 minutes avant de monter. Le nombre de rames qu'il a vues passer est l'abscisse de sa station, et aussi son ordonnée. »
+
+### Étape 2 — Une rame toutes les 4 minutes (6e)
+
+- **Énoncé** : Une rame passe toutes les 4 minutes. Le nombre de rames qui passent en 24 minutes est l'abscisse de la station, et aussi son ordonnée.
+- **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : La conductrice).
+- **Indice** : Combien de fois 4 minutes dans 24 minutes ?
+- **Ce qu'on apprend** : « Il est monté dans ma rame ! » 24 ÷ 4 = 6 : la Station Centrale est en (6 ; 6). « Il est resté 10 stations. Entre deux stations, je mets 90 secondes. La durée de son voyage, en minutes, est l'abscisse de la station où il est descendu. Son ordonnée ne change pas. »
+
+### Étape 3 — Dix stations (5e)
+
+- **Énoncé** : Le voleur voyage pendant 10 stations ; entre deux stations, la rame met 90 secondes. La durée du voyage, en minutes, est l'abscisse de la station ; son ordonnée ne change pas.
+- **Réponse** : aller en **(15 ; 6)** et inspecter.
+- **Indice** : 10 × 90 secondes = 900 secondes. Puis 60 secondes font une minute.
+- **Ce qu'on apprend** : Un ticket froissé sur le quai de la Station Ordonnée ! 900 ÷ 60 = 15 minutes : (15 ; 6). Au dos du ticket : « Un ticket coûte 2 €. Avec 6 €, j'en achète un nombre égal à mon abscisse. Avec 18 €, un nombre égal à mon ordonnée. »
+- **Question** : 90 secondes, c'est aussi… → **1 min 30 s** (90 = 60 + 30 : une minute (60 s) et encore 30 secondes.)
+
+### Étape 4 — Des tickets à 2 € (6e)
+
+- **Énoncé** : Un ticket coûte 2 €. Le nombre de tickets qu'on achète avec 6 € est l'abscisse de la station ; le nombre de tickets qu'on achète avec 18 € est son ordonnée.
+- **Réponse** : aller en **(3 ; 9)** et inspecter (témoin : Le musicien du métro).
+- **Indice** : 6 ÷ 2, puis 18 ÷ 2.
+- **Ce qu'on apprend** : « Il m'a jeté une pièce… en chocolat ! » 6 ÷ 2 = 3 et 18 ÷ 2 = 9 : la Station Abscisse est en (3 ; 9). « Il a pris l'ascenseur. Nous sommes au niveau −3 et il est monté de 15 niveaux. Le numéro du niveau où il est arrivé est l'abscisse de l'endroit où il allait, et aussi son ordonnée. »
+
+### Étape 5 — Du niveau −3 (5e)
+
+- **Énoncé** : L'ascenseur part du niveau −3 et monte de 15 niveaux. Le numéro du niveau d'arrivée est l'abscisse du lieu, et aussi son ordonnée.
+- **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : La guichetière).
+- **Indice** : De −3 à 0, on monte de 3 niveaux. Il en reste 15 − 3 à monter.
+- **Ce qu'on apprend** : « Il a demandé un plan ! » −3 + 15 = 12 : le Guichet est en (12 ; 12). « Il voulait la ligne rapide : la rame y roule à 36 km/h. » Mais l'employé des Objets Trouvés t'appelle au haut-parleur : il a besoin de toi !
+
+### Étape 6 — Le chat des Objets Trouvés (5e)
+
+- **Énoncé** : Avant de prendre la ligne rapide, aide l'employé des Objets Trouvés : son chat roux s'est perdu dans les galeries. Trois chats roux s'y promènent ; le sien est au carrefour d'abscisse −6 + 12 et d'ordonnée 4 − (−5). Va le chercher (Espace) et ramène-le devant les Objets Trouvés, en (12 ; 3).
+- **Livraison** : le chat des Objets Trouvés. Bon animal en **(6 ; 9)** ; leurres en (9 ; 6), (6 ; 12).
+- **Destinataire** : L'employé des Objets Trouvés, en (12 ; 3).
+- **Indice** : −6 + 12 : on part de −6 et on avance de 12. Soustraire −5, c'est ajouter 5.
+- **Ce qu'on apprend** : « Ticket ! Enfin retrouvé… c'est le comble, ici. » −6 + 12 = 6 et 4 − (−5) = 9 : il était en (6 ; 9). « Merci ! Votre fantôme ? Il a pris la ligne rapide, à 36 km/h. »
+
+### Étape 7 — La ligne rapide (5e)
+
+- **Énoncé** : La rame roule à 36 km/h, à vitesse constante, pendant un quart d'heure. La distance parcourue, en kilomètres, est l'abscisse de la cachette ; la durée du trajet, en minutes, est son ordonnée.
+- **Réponse** : aller en **(9 ; 15)** et inspecter (témoin : Le Chat Tunnel).
+- **Indice** : Un quart d'heure, c'est 60 ÷ 4 minutes. En un quart d'heure, la rame parcourt le quart de 36 km.
+- **Ce qu'on apprend** : Le Chat Tunnel, au bout du quai de la Station Sommet ! 36 ÷ 4 = 9 km et 60 ÷ 4 = 15 minutes : (9 ; 15). « Miaou… terminus, tout le monde descend. Voilà votre goupille. »
+
+## 🌴 La Jungle des Nombres — « Le trésor de la Jungle des Nombres »
+
+Identifiant : `jungle` • pièce à retrouver : le niveau à bulle
+
+> Au cœur de la Jungle des Nombres, le Chat Liane saute d'arbre en arbre avec le niveau à bulle du Compas d'Or ! Carte au trésor, cascade, totem, temple perdu : chaque calcul te donne les coordonnées du lieu suivant.
+
+### Étape 1 — L'exploratrice (6e)
+
+- **Énoncé** : Commence par le Campement : l'exploratrice t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : L'exploratrice).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un chat dans les lianes ? Il m'a volé ma carte ! Sur cette carte, 1 cm représente 2 km, et la cascade est à 6 cm du campement. La distance réelle, en kilomètres, est l'abscisse de la cascade ; la moitié de cette distance est son ordonnée. »
+
+### Étape 2 — L'échelle de la carte (6e)
+
+- **Énoncé** : Sur la carte, 1 cm représente 2 km. La cascade est à 6 cm du campement : la distance réelle, en kilomètres, est son abscisse ; la moitié de cette distance est son ordonnée.
+- **Réponse** : aller en **(12 ; 6)** et inspecter (témoin : Le pêcheur de la cascade).
+- **Indice** : 6 cm sur la carte : 6 fois 2 km. Puis prends la moitié.
+- **Ce qu'on apprend** : « Il a bu à la cascade ! » 6 × 2 = 12 km et 12 ÷ 2 = 6 : la Cascade est en (12 ; 6). « L'eau tombe à raison de 3 litres par seconde. Le nombre de litres tombés en 5 secondes est l'abscisse de l'endroit où il est allé ; son ordonnée est 9. »
+
+### Étape 3 — Trois litres par seconde (6e)
+
+- **Énoncé** : La cascade verse 3 litres par seconde. Le nombre de litres tombés en 5 secondes est l'abscisse du lieu suivant ; son ordonnée est 9.
+- **Réponse** : aller en **(15 ; 9)** et inspecter.
+- **Indice** : 3 litres chaque seconde, pendant 5 secondes.
+- **Ce qu'on apprend** : Des griffures toutes fraîches sur le Totem ! 3 × 5 = 15 litres : (15 ; 9). Quelqu'un a gravé : « Ce totem empile 4 visages de 1,50 m. Sa hauteur, en mètres, est mon abscisse. Le double est mon ordonnée. »
+
+### Étape 4 — Quatre visages (6e)
+
+- **Énoncé** : Le totem empile 4 visages de 1,50 m chacun. Sa hauteur, en mètres, est l'abscisse du lieu suivant ; le double de cette hauteur est son ordonnée.
+- **Réponse** : aller en **(6 ; 12)** et inspecter (témoin : Le garde de la réserve).
+- **Indice** : 4 × 1,50 m : quatre fois 1 m, et quatre fois 50 cm.
+- **Ce qu'on apprend** : « Il est monté dans ma cabane ! » 4 × 1,50 = 6 m et 2 × 6 = 12 : la Cabane dans l'Arbre est en (6 ; 12). « Mon échelle a 36 barreaux et il en grimpe 4 par seconde. Le nombre de secondes qu'il lui a fallu est l'abscisse de l'endroit où il est reparti, et aussi son ordonnée. »
+- **Question** : Quelle fraction de la hauteur du totem un seul visage représente-t-il ? → **Un quart** (Le totem est fait de 4 visages de même hauteur : chacun en représente un quart, 1,50 m sur 6 m.)
+
+### Étape 5 — L'échelle de la cabane (6e)
+
+- **Énoncé** : L'échelle a 36 barreaux et le voleur en grimpe 4 par seconde. Le nombre de secondes nécessaires est l'abscisse du lieu suivant, et aussi son ordonnée.
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : L'archéologue).
+- **Indice** : Combien de fois 4 dans 36 ?
+- **Ce qu'on apprend** : « Chut… il vient d'entrer dans le temple. » 36 ÷ 4 = 9 secondes : le Temple Perdu est en (9 ; 9). « Cette pyramide a 5 degrés de 3 marches chacun. Le nombre total de marches est l'abscisse de sa cachette, et aussi son ordonnée. » Mais le chaman t'appelle au tambour : il a besoin de toi !
+
+### Étape 6 — Le chat du chaman (5e)
+
+- **Énoncé** : Avant de compter les marches, aide le chaman : son chat doré a filé dans les fougères. Trois chats dorés rôdent dans la jungle ; le sien est au carrefour d'abscisse (2 + 1) × 3 et d'ordonnée 20 − 5. Va le chercher (Espace) et ramène-le devant la Hutte du Chaman, en (3 ; 9).
+- **Livraison** : le chat du chaman. Bon animal en **(9 ; 15)** ; leurres en (15 ; 12), (9 ; 12).
+- **Destinataire** : Le chaman, en (3 ; 9).
+- **Indice** : (2 + 1) × 3 : les parenthèses d'abord. 20 − 5 pour l'ordonnée.
+- **Ce qu'on apprend** : « Jaguar ! Petit, mais fier. » (2 + 1) × 3 = 9 et 20 − 5 = 15 : il était en (9 ; 15). « Les esprits te remercient. Le voleur ? Compte les marches du temple. »
+
+### Étape 7 — Les marches du temple (6e)
+
+- **Énoncé** : La pyramide a 5 degrés de 3 marches chacun. Le nombre total de marches est l'abscisse de la cachette, et aussi son ordonnée.
+- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Liane).
+- **Indice** : 5 degrés, 3 marches à chaque degré.
+- **Ce qu'on apprend** : Le Chat Liane, caché derrière une hutte du Village ! 5 × 3 = 15 marches : (15 ; 15). « Miaou… on ne peut plus voler tranquille dans cette jungle. Tenez, votre niveau à bulle. »
+
+## 🏭 L'Usine à Maths — « Sabotage à l'Usine à Maths »
+
+Identifiant : `usine` • pièce à retrouver : le boulon
+
+> À l'Usine à Maths, une machine vient de s'arrêter : le Chat Rouage a dévissé le boulon du Compas d'Or, qui tenait tout l'engrenage ! Cadences, boîtes, engrenages : chaque calcul te donne les coordonnées de l'atelier suivant.
+
+### Étape 1 — La cheffe d'atelier (6e)
+
+- **Énoncé** : Commence par le Portail de l'Usine : la cheffe d'atelier t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La cheffe d'atelier).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un chat sur ma chaîne ! Elle produit 3 pièces par minute, et il est resté dessus 5 minutes. Le nombre de pièces fabriquées pendant ce temps est l'abscisse du tapis où il est descendu ; son ordonnée est 3. »
+
+### Étape 2 — Trois pièces par minute (6e)
+
+- **Énoncé** : La chaîne produit 3 pièces par minute. Le nombre de pièces fabriquées en 5 minutes est l'abscisse du lieu ; son ordonnée est 3.
+- **Réponse** : aller en **(15 ; 3)** et inspecter (témoin : L'ouvrier du convoyeur).
+- **Indice** : 3 pièces chaque minute, pendant 5 minutes.
+- **Ce qu'on apprend** : « Il a sauté dans une caisse ! » 3 × 5 = 15 pièces : le Convoyeur est en (15 ; 3). « Ici, on range les pièces par boîtes de 12. Avec 108 pièces, le nombre de boîtes pleines est l'abscisse de l'endroit où la caisse est partie, et aussi son ordonnée. »
+
+### Étape 3 — Par boîtes de 12 (6e)
+
+- **Énoncé** : On range 108 pièces par boîtes de 12. Le nombre de boîtes pleines est l'abscisse du lieu suivant, et aussi son ordonnée.
+- **Réponse** : aller en **(9 ; 9)** et inspecter.
+- **Indice** : 12 × 10 = 120, c'est trop. Essaie 12 × 9.
+- **Ce qu'on apprend** : Une caisse ouverte dans l'Entrepôt, pleine de poils ! 108 ÷ 12 = 9 boîtes : (9 ; 9). Un bon de contrôle traîne : « Sur 200 pièces, 3 % ont un défaut. » Au dos : « Le nombre de pièces à défaut est mon abscisse. Le double est mon ordonnée. »
+
+### Étape 4 — Trois pour cent (5e)
+
+- **Énoncé** : Sur 200 pièces, 3 % ont un défaut. Le nombre de pièces à défaut est l'abscisse du lieu suivant ; le double est son ordonnée.
+- **Réponse** : aller en **(6 ; 12)** et inspecter (témoin : L'ingénieure du laboratoire).
+- **Indice** : 3 % de 100, c'est 3. 200, c'est deux fois 100.
+- **Ce qu'on apprend** : « Il a renversé mes éprouvettes ! » 3 % de 200 = 6 pièces, et 2 × 6 = 12 : le Laboratoire est en (6 ; 12). « Regardez cet engrenage : la grande roue a 60 dents, la petite 20. Quand la grande fait 1 tour, le nombre de tours de la petite est l'abscisse de la salle où il est allé. Quand la grande en fait 5, c'est son ordonnée. »
+- **Question** : Sur 200 pièces, combien n'ont aucun défaut ? → **194** (6 pièces ont un défaut : 200 − 6 = 194. Cela fait 97 % des pièces.)
+
+### Étape 5 — L'engrenage (5e)
+
+- **Énoncé** : La grande roue a 60 dents, la petite 20. Quand la grande fait 1 tour, le nombre de tours de la petite est l'abscisse du lieu ; quand la grande fait 5 tours, c'est son ordonnée.
+- **Réponse** : aller en **(3 ; 15)** et inspecter (témoin : Le mécanicien).
+- **Indice** : À chaque tour, la grande roue fait défiler 60 dents : combien de fois les 20 dents de la petite ?
+- **Ce qu'on apprend** : « Il a dévissé le boulon de cette machine ! » 60 ÷ 20 = 3 tours, et 5 × 3 = 15 : la Salle des Machines est en (3 ; 15). « Une cuve de 1 200 litres se vide dans des bidons de 100 litres ; l'usine tourne de 6 h à 21 h. » Mais le cuisinier de la Cantine t'appelle : il a besoin de toi !
+
+### Étape 6 — Le chien de la cantine (6e)
+
+- **Énoncé** : Avant de vider cette cuve, aide le cuisinier : son chien a suivi un camion. Trois chiens bruns traînent dans l'usine ; le sien est au carrefour d'abscisse 150 ÷ 10 et dont l'ordonnée est la moitié de 18. Va le chercher (Espace) et ramène-le devant la Cantine, en (12 ; 6).
+- **Livraison** : le chien du cuisinier. Bon animal en **(15 ; 9)** ; leurres en (9 ; 15), (15 ; 12).
+- **Destinataire** : Le cuisinier de la Cantine, en (12 ; 6).
+- **Indice** : 150 ÷ 10 pour l'abscisse, 18 ÷ 2 pour l'ordonnée.
+- **Ce qu'on apprend** : « Écrou ! À la niche ! » 150 ÷ 10 = 15 et 18 ÷ 2 = 9 : il était en (15 ; 9). « Merci ! Et ton saboteur ? Pense à la cuve et aux horaires de l'usine. »
+
+### Étape 7 — La cuve et les horaires (6e)
+
+- **Énoncé** : Une cuve de 1 200 litres remplit des bidons de 100 litres : le nombre de bidons est l'abscisse de la cachette. L'usine tourne de 6 h à 21 h : le nombre d'heures de marche est son ordonnée.
+- **Réponse** : aller en **(12 ; 15)** et inspecter (témoin : Le Chat Rouage).
+- **Indice** : Combien de fois 100 dans 1 200 ? Puis 21 − 6.
+- **Ce qu'on apprend** : Le Chat Rouage, coincé entre deux Cuves ! 1 200 ÷ 100 = 12 bidons et 21 − 6 = 15 heures : (12 ; 15). « Miaou… quelle mécanique ! Tenez, votre boulon. Resserrez-le bien. »
+
+## 🛰️ La Station Kepler — « Alerte sur la Station Kepler »
+
+Identifiant : `station` • pièce à retrouver : la lentille
+
+> Alerte rouge sur la Station Kepler : le Chat Comète flotte de module en module avec la lentille du Compas d'Or ! Orbites, pesanteur, compte à rebours : chaque calcul te donne les coordonnées du module suivant.
+
+### Étape 1 — La commandante (6e)
+
+- **Énoncé** : Commence par le Sas d'Entrée : la commandante t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La commandante).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un passager clandestin ! Il est à bord depuis 9 heures. La station fait le tour de la Terre en 90 minutes : le nombre de tours qu'il a faits est l'abscisse du module où il se cache, et aussi son ordonnée. »
+
+### Étape 2 — Neuf heures en orbite (5e)
+
+- **Énoncé** : La station fait un tour de la Terre en 90 minutes. Le nombre de tours faits en 9 heures est l'abscisse du module, et aussi son ordonnée.
+- **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : Le cosmonaute).
+- **Indice** : 9 heures = 9 × 60 = 540 minutes. Combien de fois 90 minutes ?
+- **Ce qu'on apprend** : « Il a mangé ma purée en tube ! » 540 ÷ 90 = 6 tours : le Module de Vie est en (6 ; 6). « Il a pris un scaphandre de 90 kg. Sur la Lune, tout pèse 6 fois moins : ce que pèserait le scaphandre là-bas, en kilogrammes, est l'abscisse de l'endroit où il est parti. Son ordonnée ne change pas. »
+
+### Étape 3 — Six fois moins lourd (6e)
+
+- **Énoncé** : Sur la Lune, tout pèse 6 fois moins. Un scaphandre de 90 kg y pèserait un nombre de kilogrammes égal à l'abscisse du lieu suivant ; son ordonnée ne change pas.
+- **Réponse** : aller en **(15 ; 6)** et inspecter.
+- **Indice** : 6 fois moins : on divise par 6.
+- **Ce qu'on apprend** : Des traces de pattes sur le pas de tir du Hangar des Fusées ! 90 ÷ 6 = 15 kg : (15 ; 6). L'écran affiche : « Décollage à 14 h 57. Il est 14 h 45. » Et un mot : « Les minutes qui restent : mon abscisse et mon ordonnée. »
+
+### Étape 4 — Compte à rebours (6e)
+
+- **Énoncé** : Le décollage est à 14 h 57 et il est 14 h 45. Le nombre de minutes qui restent est l'abscisse du lieu suivant, et aussi son ordonnée.
+- **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : L'astronome).
+- **Indice** : De 14 h 45 à 14 h 57 : 57 − 45.
+- **Ce qu'on apprend** : « Il a mis des poils sur mon télescope ! » 57 − 45 = 12 minutes : la Coupole est en (12 ; 12). « Il parlait de salades. La serre compte 12 plants : un quart sont des salades, c'est l'abscisse de la serre. Tout le reste, ce sont des tomates : c'est son ordonnée. »
+
+### Étape 5 — Les plants de la serre (6e)
+
+- **Énoncé** : La serre compte 12 plants. Un quart sont des salades : ce nombre est l'abscisse de la serre. Le reste, ce sont des tomates : leur nombre est son ordonnée.
+- **Réponse** : aller en **(3 ; 9)** et inspecter (témoin : La botaniste).
+- **Indice** : Un quart de 12 : 12 ÷ 4. Le reste : 12 moins ce nombre.
+- **Ce qu'on apprend** : « Il a croqué une tomate de l'espace ! » 12 ÷ 4 = 3 salades et 12 − 3 = 9 tomates : la Serre est en (3 ; 9). « La station mesure 135 m, faite de modules de 15 m mis bout à bout. » Mais le Laboratoire t'appelle à l'interphone : on a besoin de toi !
+
+### Étape 6 — Le chien-robot (6e)
+
+- **Énoncé** : Avant de compter les modules, aide la scientifique : son chien-robot s'est échappé du Laboratoire. Trois chiens-robots roulent dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, en (12 ; 3).
+- **Livraison** : le chien-robot du laboratoire. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (15 ; 15).
+- **Destinataire** : La scientifique, en (12 ; 3).
+- **Indice** : Multiplier par 10 décale la virgule d'un rang : 1,5 × 10 = 15. Diviser 120 par 10 : on enlève le zéro.
+- **Ce qu'on apprend** : « Bip ! Retour à la base, Pixel. » 1,5 × 10 = 15 et 120 ÷ 10 = 12 : il était en (15 ; 12). « Merci ! Et le clandestin ? Comptez les modules de la station. »
+
+### Étape 7 — Les modules bout à bout (6e)
+
+- **Énoncé** : La station mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse de la cachette ; la longueur d'un module, en mètres, est son ordonnée.
+- **Réponse** : aller en **(9 ; 15)** et inspecter (témoin : Le Chat Comète).
+- **Indice** : Combien de fois 15 dans 135 ? Essaie 15 × 9.
+- **Ce qu'on apprend** : Le Chat Comète, accroché à la Grande Antenne ! 135 ÷ 15 = 9 modules de 15 m : (9 ; 15). « Miaou… Houston, j'ai un problème. Tenez, votre lentille. »
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.
