@@ -13,7 +13,10 @@ import gradin from './mont-gradin.js';
 import butte from './butte-carree.js';
 import hameau from './hameau.js';
 import chemins from './quatre-chemins.js';
+import jardin from './jardin.js';
 import lune from './lune.js';
+import marche from './marche.js';
+import ruines from './ruines.js';
 import manoir from './manoir.js';
 import tortue from './ile-tortue.js';
 import mega from './megapole.js';
@@ -45,7 +48,7 @@ import entrepot from './entrepot.js';
 import boutique from './boutique.js';
 import tour from './tour.js';
 
-export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, metro, musee, jungle, temple, totem, usine, station];
+export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, metro, musee, jungle, temple, totem, usine, station];
 export const CITY_ORDER = CITIES.map(c => c.id);
 /* lieux fermés du mode Aventure : chargés comme une ville, mais hors de la grande enquête (absents de CITY_ORDER) */
 export const PLACES = [entrepot, boutique, tour];
