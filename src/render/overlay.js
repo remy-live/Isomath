@@ -13,6 +13,7 @@ import { THEMES } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
 import { drawWeather } from './weather.js';
+import { beacons } from '../ui/draft.js';
 
 /* Calque 2D (canvas #ov) posé sur la scène WebGL : noms, repères, règle, tracés de preuve, effets */
 const ovc = $('ov'), octx = ovc.getContext('2d');
@@ -202,6 +203,8 @@ export function drawOverlay(cam, vis, dt) {
     c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke();
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ms.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
   });
+  /* balises lumineuses : leur numéro au pied de la colonne, pour faire le lien avec le plan */
+  for (const s of beacons()) { const q = pr(s.pt[0], s.pt[1], Math.max(0, C.zAt(s.pt[0], s.pt[1])) + 0.75); pill(c, `Balise ${s.beacon}`, q.x, q.y, { bg: s.col, fg: '#fff', noStroke: true, font: '800 10.4px sans-serif', h: 17 }); }
   /* manipulations du lieu : une pastille orange tant qu'on ne l'a pas essayée, grise ensuite */
   for (const { g, done } of gadgetMarks()) {
     const m = g.mark, q = pr(m[0], m[1], m[2] + Math.sin(t * 3 + g.x) * 0.04);

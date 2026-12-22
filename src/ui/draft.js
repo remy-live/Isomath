@@ -17,6 +17,7 @@ import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { cardView } from './hud.js';
 import { compassTip, drawTrousse, protMark, TROUSSE, TROUSSE_KINDS, TROUSSE_REF, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
+import { toast } from './toast.js';
 
 export const DRAFT = { strokes: [], past: [], future: [], tool: 'pen', color: '#1f2937', width: 3, open: false, cur: null, drag: null, base: null, baseCity: null, lastMini: 0, raf: 0, view: null, touch: new Map(), pinch: null, pan: null };
 
@@ -24,6 +25,7 @@ export const DRAFT_COLORS = ['#1f2937', '#d13448', '#1f6feb', '#15803d', '#b4530
 const svg = d => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 export const DRAFT_TOOLS = [
   ['point', 'Point', svg('<path d="m6 6 12 12M18 6 6 18"/>')],
+  ['beacon', 'Balise', svg('<path d="M12 21V11M12 11l5-4-5-4v8zM7 21h10"/>')],
   ['pen', 'Stylo', svg('<path d="M4 20l4-1L19 8l-3-3L5 16l-1 4z"/>')],
   ['erase', 'Gomme', svg('<path d="M7 21h10M5 13l6-9 8 6-6 9H8l-3-6z"/>')]];
 const TROUSSE_TOOLS = [
@@ -32,6 +34,20 @@ const TROUSSE_TOOLS = [
   ['compass', 'Compas', svg('<circle cx="12" cy="4.5" r="2"/><path d="M11 6.5 6 21M13 6.5 18 21"/>')],
   ['prot', 'Rapporteur', svg('<path d="M3 17a9 9 0 0 1 18 0H3z"/><path d="M12 17v-3M7 12l1.5 1.5M17 12l-1.5 1.5"/>')]];
 const MAGNET_ICON = svg('<path d="M6 3v8a6 6 0 0 0 12 0V3M6 7h4M14 7h4"/>');
+
+/* Balises lumineuses : après avoir travaillé au brouillon, on marque jusqu'à trois points du plan ; une colonne de lumière s'élève alors à cet endroit
+   dans la ville (render/actors.js, pushBeacons), pour s'y repérer et s'y rendre. Une balise est un point du brouillon comme un autre ({ pt, beacon: n° }) :
+   elle s'annule, se gomme, et s'efface à l'énigme suivante. Toucher une balise posée, avec l'outil Balise, la reprend. */
+export const BEACON_MAX = 3, BEACON_COLS = ['#f59e0b', '#06b6d4', '#d946ef'];
+export const beacons = () => DRAFT.strokes.filter(s => s.beacon);
+export function placeBeacon(p) {
+  const n = [Math.round(p[0]), Math.round(p[1])], q = Math.hypot(n[0] - p[0], n[1] - p[1]) < tol() ? n : snap(p);   /* un point entier tout proche : la balise s'y pose pile */
+  const hit = beacons().find(s => Math.hypot(s.pt[0] - p[0], s.pt[1] - p[1]) < tol() || (s.pt[0] === q[0] && s.pt[1] === q[1]));
+  if (hit) { setStrokes(DRAFT.strokes.filter(s => s !== hit)); SFX.click(); return; }
+  if (beacons().length >= BEACON_MAX) { SFX.warn(); toast(`Tu as déjà posé tes ${BEACON_MAX} balises. Touche l'une d'elles pour la reprendre.`, 'warn'); return; }
+  const slot = [1, 2, 3].find(k => !beacons().some(s => s.beacon === k));
+  setStrokes([...DRAFT.strokes, { col: BEACON_COLS[slot - 1], pt: q, beacon: slot }]); SFX.ok();
+}
 
 export function clearDraft() { DRAFT.strokes = []; DRAFT.past = []; DRAFT.future = []; DRAFT.cur = null; DRAFT.drag = null; syncHistory(); }
 
@@ -160,7 +176,12 @@ function drawPlan(cv) {
   let nth = 0; const labels = [];
   for (const s of [...DRAFT.strokes, ...(DRAFT.cur ? [DRAFT.cur] : [])]) {
     c.strokeStyle = s.col;
-    if (s.pt) {
+    if (s.beacon) {   /* une balise : un halo, une pastille de sa couleur, son numéro ; ses coordonnées dans la liste de droite */
+      const x = X(s.pt[0]), y = Y(s.pt[1]), r = Math.max(4.5, 15 * u), halo = c.createRadialGradient(x, y, 0, x, y, r * 2.6);
+      halo.addColorStop(0, s.col + 'cc'); halo.addColorStop(1, s.col + '00'); c.fillStyle = halo; c.beginPath(); c.arc(x, y, r * 2.6, 0, TAU); c.fill();
+      c.fillStyle = s.col; c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.5, 3 * u); c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
+      if (big) { c.fillStyle = '#fff'; c.font = `800 ${18 * u}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(s.beacon), x, y + u); }
+    } else if (s.pt) {
       const x = X(s.pt[0]), y = Y(s.pt[1]), r = Math.max(3, 9 * u);
       if (!s.mark) project(c, N, g, s.pt, s.col, big);
       c.strokeStyle = s.col; c.lineWidth = Math.max(1.5, 3.6 * u); c.beginPath(); c.moveTo(x - r, y - r); c.lineTo(x + r, y + r); c.moveTo(x + r, y - r); c.lineTo(x - r, y + r); c.stroke();
@@ -294,7 +315,7 @@ const CURSORS = {
   pen: cursorOf('<path d="M3 21l4.5-1L20 7.5 16.5 4 4 16.5 3 21z" fill="#fff" stroke="#17202a" stroke-width="1.8"/><path d="M14 6.5l3.5 3.5" stroke="#17202a" stroke-width="1.8"/><path d="M3 21l1.6-.4-1.2-1.2z" fill="#17202a" stroke="#17202a"/>', 3, 25, 'crosshair'),
   erase: cursorOf('<path d="M5 13l6-9 8 6-6 9H8l-3-6z" fill="#fff" stroke="#17202a" stroke-width="1.8"/><path d="M7 21h10" stroke="#17202a" stroke-width="1.8"/>', 9, 21, 'cell'),
   rotate: cursorOf('<circle cx="12" cy="12" r="10" fill="#e0c3fc" stroke="#000" stroke-width="1.2"/><path d="M17 12a5 5 0 1 1-5-5M10 4.5l2.5 2.5L10 9.5" stroke="#000" stroke-width="1.8"/>', 14, 14, 'alias'),
-  point: 'crosshair' };
+  point: 'crosshair', beacon: 'crosshair' };
 const ZONE_CURSOR = { move: 'grab', rotate: CURSORS.rotate, turn: CURSORS.rotate, resize: 'ew-resize', trace: CURSORS.pen, mark: 'crosshair', flip: 'pointer', lock: 'pointer', swap: 'pointer', dbl: 'pointer' };
 /* Sans outil actif, la main prend l'instrument par où on le touche. Avec un outil (stylo, point, gomme), le corps d'un instrument ne se prend plus
    près d'un bord gradué : là, on trace contre le bord ou on pose un point sur une graduation. Ailleurs sur l'instrument, la main revient. */
@@ -339,12 +360,20 @@ function syncSide() {
   $('draftGoalTitle').textContent = v.title; $('draftGoalClue').textContent = v.clue;
   hint.textContent = v.hint; hint.classList.toggle('show', v.shown);
   btn.style.display = v.can ? '' : 'none'; btn.textContent = v.shown ? 'Masquer l\'indice' : '💡 Indice';
-  const pts = DRAFT.strokes.filter(s => s.pt && !s.mark), list = $('draftPts'); list.textContent = '';
+  const pts = DRAFT.strokes.filter(s => s.pt && !s.mark && !s.beacon), list = $('draftPts'); list.textContent = '';
   if (!pts.length) { const e = document.createElement('p'); e.className = 'draft-empty'; e.textContent = 'Outil Point : touche le plan pour poser A, B, C…'; list.appendChild(e); }
   pts.forEach((s, i) => {
     const row = document.createElement('div'), n = document.createElement('span'), t = document.createElement('b');
     row.className = 'draft-pt'; n.textContent = LETTERS[i % 26]; n.style.background = s.col; t.textContent = mathPt(s.pt); row.append(n, t); list.appendChild(row);
   });
+  /* les balises lumineuses : combien il en reste, et où sont celles qui sont posées */
+  const bs = beacons().slice().sort((a, b) => a.beacon - b.beacon), head = document.createElement('p');
+  head.className = 'draft-empty draft-beacons'; head.textContent = bs.length ? `Balises lumineuses : ${bs.length} sur ${BEACON_MAX}` : `Outil Balise : marque jusqu'à ${BEACON_MAX} points ; une colonne de lumière s'allume là, dans la ville.`;
+  list.appendChild(head);
+  for (const s of bs) {
+    const row = document.createElement('div'), n = document.createElement('span'), t = document.createElement('b');
+    row.className = 'draft-pt'; n.textContent = s.beacon; n.style.background = s.col; t.textContent = mathPt(s.pt); row.append(n, t); list.appendChild(row);
+  }
 }
 
 export function bindDraft() {
@@ -391,6 +420,7 @@ export function bindDraft() {
     if (!DRAFT.tool) { if (zoomed()) { DRAFT.pan = p; setCursor(p); } return; }   /* la main sur le plan zoomé : on le fait glisser */
     if (DRAFT.tool === 'erase') { DRAFT.erasing = 'first'; eraseAt(p); return; }
     if (DRAFT.tool === 'point') { setStrokes([...DRAFT.strokes, { col: DRAFT.color, pt: snap(p) }]); SFX.click(); return; }
+    if (DRAFT.tool === 'beacon') { placeBeacon(p); return; }
     const guide = guideAt(p), q = guide ? onGuide(guide, p) : p;
     DRAFT.cur = { col: DRAFT.color, w: DRAFT.width, pts: [q, q], guide };
   });

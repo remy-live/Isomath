@@ -372,3 +372,12 @@ vu sans plafond, dessiné comme le vrai lieu. Cinq lieux sont refaits ainsi :
 - **Plaques des axes** (suite) : liseré, fond et chiffres sont dans un seul plan et dessinés avec les faces translucides, dans l'ordre (sans écriture de profondeur) :
   plus de clignotement en vue rapprochée. La plaque se pose juste après la graduation, à côté de l'axe, jamais dessus (son écart suit le quart de tour qu'elle a pris).
 - **Pastilles orange** : elles n'apparaissent qu'à moins de 2,6 carreaux de l'objet (`MARK_R`, `game/gadgets.js`) ; toutes visibles quand la barre de debug est ouverte.
+
+## Balises lumineuses (v27)
+
+Comme les repères de la carte dans « Breath of the Wild » : une fois son calcul fait au brouillon, l'élève choisit l'outil **Balise** et touche un point du plan.
+Une colonne de lumière s'élève alors à cet endroit dans la ville, visible de loin et en vue « Dans ses pas », avec son numéro au pied. Il n'a plus qu'à s'y rendre.
+- **Trois balises au plus** (`BEACON_MAX`, `ui/draft.js`), une couleur chacune (ambre, cyan, magenta). Toucher une balise posée la reprend ; la gomme et Annuler marchent aussi.
+- La balise se pose pile sur le point entier tout proche ; ses coordonnées s'affichent dans la colonne de droite du brouillon, sous « Mes points ».
+- C'est un point du brouillon comme un autre (`{ pt, beacon }` dans `DRAFT.strokes`) : elle ne coûte aucune étoile, reste sur la mini-carte, et s'efface à l'énigme suivante.
+- Dessin : `pushBeacons` (`render/actors.js`), une colonne carrée translucide, un cœur plus vif, un anneau qui bat au sol.

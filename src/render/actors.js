@@ -15,6 +15,7 @@ import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/p
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
 import { GLR, placeParts } from './gl.js';
 import { pushPlates } from './plates.js';
+import { beacons } from '../ui/draft.js';
 import { pathAt } from '../world/paths.js';
 
 export const MESH = {};
@@ -143,6 +144,20 @@ export function pushBox(I, M, sx, sy, sz, hex, tx = 0, ty = 0, tz = 0, noLine = 
 /* un disque plat et translucide posé au sol (flaque) ; une boîte translucide (toit qui s'efface) — rgba de 0 à 1 */
 export function pushDisc(I, x, y, z, rx, ry, yaw, rgba) { I.push({ mesh: MESH.disc, M: M4.mul(M4.T(x, y, z), M4.RZ(yaw), M4.S(rx, ry, 1)), tint: rgba, alpha: true, flat: true, noLine: true }); }
 export function pushPane(I, x, y, z, sx, sy, sz, rgba) { I.push({ mesh: MESH.cube, M: M4.mul(M4.T(x, y, z), M4.S(sx, sy, sz)), tint: rgba, alpha: true, noLine: true }); }
+
+/* Les balises lumineuses posées sur le plan (ui/draft.js) : une colonne de lumière de la couleur de la balise, un cœur plus vif, un anneau qui bat au sol.
+   Carrée, comme tout le reste du décor ; dessinée sans éclairage ni contour, avec les faces translucides. */
+export function pushBeacons(I, t) {
+  const C = W.C, H = 7;
+  for (const s of beacons()) {
+    const [x, y] = s.pt, z = Math.max(0, C.zAt(x, y)), [r, g, b] = tintOf(s.col), k = 0.5 + 0.5 * Math.sin(t * 3 + s.beacon * 2), u = (t * 0.6 + s.beacon * 0.3) % 1;
+    const add = (mesh, M, a) => I.push({ mesh, M, tint: [r, g, b, a], alpha: true, flat: true, noLine: true });
+    add(MESH.cube, M4.mul(M4.T(x, y, z + H / 2), M4.S(0.2, 0.2, H)), 0.2 + 0.08 * k);
+    add(MESH.cube, M4.mul(M4.T(x, y, z + H / 2), M4.S(0.07, 0.07, H)), 0.75);
+    add(MESH.ring, M4.mul(M4.T(x, y, z + 0.04), M4.S(0.2 + 0.5 * u, 0.2 + 0.5 * u, 1)), 0.8 * (1 - u));
+    add(MESH.disc, M4.mul(M4.T(x, y, z + 0.038), M4.S(0.2, 0.2, 1)), 0.5);
+  }
+}
 
 export function pushShadow(I, x, y, z, rx, ry = rx, yaw = 0) {
   I.push({ mesh: MESH.disc, M: M4.mul(M4.T(x, y, z + 0.013), M4.RZ(yaw), M4.S(rx, ry, 1)), tint: [0.06, 0.09, 0.16, 0.2], alpha: true, flat: true, noLine: true });
@@ -437,4 +452,5 @@ export function collectInstances(I, cam, vis) {
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
   if (!W.player.riding) pushPerson(I, W.player, t);   /* à bord du bus (aventure), on ne voit que le bus */
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
+  pushBeacons(I, t);   /* en dernier : la lumière passe par-dessus les ombres et les plaques */
 }

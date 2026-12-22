@@ -5,6 +5,18 @@
   /* brouillon : un tracé reste jusqu'à l'énigme suivante ; schéma des questions */
   G.DRAFT.strokes.push({ col: '#000', w: 3, pts: [[1, 1], [5, 5]] }); G.openDraft(); G.closeDraft();
   if (G.DRAFT.strokes.length !== 1) issues.push('brouillon : tracé perdu à la fermeture');
+  { /* balises lumineuses : trois au plus, posées sur le point entier tout proche ; toucher une balise la reprend ; elles restent à la fermeture du brouillon */
+    const n0 = G.DRAFT.strokes.length;
+    G.placeBeacon([3.1, 5.9]); G.placeBeacon([9, 9]); G.placeBeacon([12, 3]); G.placeBeacon([15, 15]);
+    if (G.beacons().length !== 3) issues.push(`balises : ${G.beacons().length} posées au lieu de 3 au plus`);
+    if (G.beacons()[0].pt[0] !== 3 || G.beacons()[0].pt[1] !== 6) issues.push('balise : pas posée sur le point entier voisin');
+    if (new Set(G.beacons().map(b => b.beacon)).size !== 3) issues.push('balises : numéros en double');
+    G.openDraft(); G.closeDraft(); if (G.beacons().length !== 3) issues.push('balises : perdues à la fermeture du brouillon');
+    G.placeBeacon([9, 9]); if (G.beacons().length !== 2) issues.push('balise : la toucher ne la reprend pas');
+    G.placeBeacon([15, 15]); if (G.beacons().length !== 3 || G.beacons().find(b => b.pt[0] === 15).beacon !== 2) issues.push('balise : le numéro libéré n\'est pas repris');
+    for (const b of G.beacons()) G.placeBeacon(b.pt);
+    if (G.beacons().length || G.DRAFT.strokes.length !== n0) issues.push('balises : il en reste après les avoir toutes reprises');
+  }
   { /* annuler / rétablir : un trait tracé à la souris sur le brouillon, puis Annuler, Rétablir, Tout effacer, Annuler */
     G.openDraft();
     const cv = document.getElementById('draftCv'), r = cv.getBoundingClientRect(), n0 = G.DRAFT.strokes.length;
