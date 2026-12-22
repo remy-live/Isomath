@@ -1,0 +1,193 @@
+/* Un lieu : un site en plein air sans rues (campement, jungle…) ou un intérieur fermé (chapiteau, temple, galerie…).
+   Rien de quadrillé : on pose chaque chose à la main, comme elle est dans le vrai lieu. Tout se donne dans le repère de l'énigme
+   (les coordonnées que lit l'élève) : origine au centre du lieu (nombres relatifs) ou dans son coin (origin: 'coin').
+   makeLieu rend la ville C et sa trousse L : sols, eau, murs, clôtures, objets, figurants, manipulations (game/gadgets.js), passages. */
+import { mulberry32, TAU, tintOf } from '../core/util.js';
+import { LOOKS } from '../game/characters.js';
+import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { placeParts } from '../render/gl.js';
+import { addLook, colCirc, colRect, G, newCity, PAL, PROP } from './kit.js';
+import { placeLM } from './landmarks.js';
+import { animAnimals } from './rides.js';
+
+const SKIRT = -0.88, WALL_H = 0.42, WALL_T = 0.14;
+
+/* distance du point (x, y) à la ligne brisée pts */
+function distToLine(pts, x, y) {
+  let best = 1e9;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t));
+  }
+  return best;
+}
+
+/* points régulièrement espacés le long d'une ligne brisée (pour les poteaux, les lampions…) */
+function alongLine(pts, step) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], l = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(l / step));
+    for (let k = 0; k < n; k++) out.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]);
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/* Le point d'une ligne brisée à la fraction k de sa longueur (0 : le début, 1 : la fin) : [x, y, cap] (une pirogue qui suit la rivière) */
+export function polyAt(pts, k) {
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])); let d = Math.max(0, Math.min(1, k)) * seg.reduce((a, b) => a + b, 0), i = 0;
+  while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+  const a = pts[i], b = pts[i + 1], t = seg[i] ? d / seg[i] : 0;
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[1] - a[1], b[0] - a[0])];
+}
+
+/* Trajet en l'air d'un point à un autre : n + 1 points sur une cloche de hauteur h (le saut du canon, un plongeon) */
+export function arcPts(a, b, h, n = 16) {
+  return Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * u + 4 * h * u * (1 - u)]; });
+}
+
+/* o : half (demi-côté du lieu, en carreaux), origin ('centre' ou 'coin'), salle (true : intérieur fermé), ground (couleur du sol),
+   bg (couleur du vide autour d'une salle), shape((x, y) → dans le lieu ?, repère de l'énigme : salle ronde, en L…), seed, walkers. */
+export function makeLieu(id, o) {
+  const C = newCity(id), h = o.half, a = 9 - h, b = 9 + h, ox = o.origin === 'coin' ? a : 9, oy = ox, rnd = mulberry32(o.seed || 7);
+  const waters = [], dry = [], gates = [], trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
+  let zc = 0;   /* chaque décor peint au sol passe un cheveu au-dessus du précédent, sous le quadrillage (0,011) */
+  const zNext = () => 0.001 + Math.min(zc++, 23) * 0.0004;
+  const inRect = (r, x, y) => { const dx = x - r.cx, dy = y - r.cy, lx = dx * r.c + dy * r.s, ly = -dx * r.s + dy * r.c; return Math.abs(lx) <= r.hw && Math.abs(ly) <= r.hd; };
+  const shape = o.shape ? (x, y) => o.shape(x - ox, y - oy) : () => true;
+  C.math = { ox, oy }; C.land = [a, b]; C.view = [a - 0.5, a - 0.5, 2 * h + 1]; C.clip = [a - 0.6, a - 0.6, b + 0.6, b + 0.6];
+  C.lieu = o.salle ? 'salle' : 'site'; C.noDecor = true; C.noExtras = true; C.nWalkers = o.walkers ?? (o.salle ? 5 : 9); C.pigeonGroups = o.salle ? 0 : 1;
+  if (o.salle) { C.indoor = true; C.bg = tintOf(o.bg || '#1f2430').slice(0, 3); }
+  C.inside = (x, y) => x >= a && x <= b && y >= a && y <= b && shape(x, y);
+  C.zAt = () => 0; C.roadAt = () => 0;
+  C.blocked = (x, y) => x < a + 0.06 || y < a + 0.06 || x > b - 0.06 || y > b - 0.06 || !shape(x, y) || gates.some(g => !g.open && inRect(g, x, y)) || (waters.some(w => w(x, y)) && !dry.some(r => inRect(r, x, y)));
+  /* ce que montre le plan (ui/draft.js) en un point : l'eau, les ponts et les gués, les allées, ce qui est hors du lieu */
+  C.planAt = (x, y) => (!C.inside(x, y) ? '#d9d5ca' : dry.some(r => inRect(r, x, y)) ? '#d8c3a0' : waters.some(w => w(x, y)) ? '#9fd3f0' : trails.some(t => distToLine(t.P, x, y) < t.w / 2) ? '#eadfc4' : null);
+  if (!o.salle) {   /* le terrain : un carré de sol posé sur son socle */
+    G.rect(C, a, a, b, b, 0, o.ground || PAL.grass);
+    const side = (ax, ay, bx, by, col) => G.quad(C, [ax, ay, 0], [bx, by, 0], [bx, by, SKIRT], [ax, ay, SKIRT], col);
+    side(a, a, b, a, PAL.skirtA); side(b, b, a, b, PAL.skirtA); side(a, b, a, a, PAL.skirtB); side(b, a, b, b, PAL.skirtB);
+  }
+  const X = x => x + ox, Y = y => y + oy, pt = p => [p[0] + ox, p[1] + oy];
+  const put = (parts, x, y, ang = 0, s = 1, z = 0) => C.parts.push(makeGroupPart(placeParts(parts, X(x), Y(y), ang, s, z)));
+  const L = {
+    ox, oy, half: h, rnd, X, Y, pt,
+    /* ---------- sols peints (on marche dessus) ---------- */
+    rect(x0, y0, x1, y1, col, opt) { G.rect(C, X(x0), Y(y0), X(x1), Y(y1), zNext(), col, opt); },
+    poly(pts, col, opt) { G.poly(C, pts.map(pt), zNext(), col, opt); },
+    disc(x, y, r, col, n = 40) { G.poly(C, Array.from({ length: n }, (_, i) => [X(x) + Math.cos(i / n * TAU) * r, Y(y) + Math.sin(i / n * TAU) * r]), zNext(), col); },
+    ring(x, y, r0, r1, col, n = 48) { G.ring(C, X(x), Y(y), r0, r1, zNext(), col, n); },
+    /* un ruban le long d'une ligne brisée (allée de sciure, sentier, ruisseau), arrondi aux coudes */
+    path(pts, w, col, opt) {
+      const z = zNext(), P = pts.map(pt);
+      if (!opt || !opt.water) trails.push({ P, w });
+      for (let i = 0; i < P.length - 1; i++) {
+        const [ax, ay] = P[i], [bx, by] = P[i + 1], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * w / 2, ny = (bx - ax) / l * w / 2;
+        G.poly(C, [[ax + nx, ay + ny], [bx + nx, by + ny], [bx - nx, by - ny], [ax - nx, ay - ny]], z, col, opt);
+      }
+      for (const [x, y] of P) G.poly(C, Array.from({ length: 14 }, (_, i) => [x + Math.cos(i / 14 * TAU) * w / 2, y + Math.sin(i / 14 * TAU) * w / 2]), z, col, opt);
+    },
+    line(ax, ay, bx, by, col, w = 0.05) { G.line(C, X(ax), Y(ay), X(bx), Y(by), zNext(), col, w); },
+    /* ---------- eau : on ne la traverse que sur un pont ou un gué ---------- */
+    pond(x, y, rx, ry = rx, col = PAL.water) {
+      G.poly(C, Array.from({ length: 36 }, (_, i) => [X(x) + Math.cos(i / 36 * TAU) * rx, Y(y) + Math.sin(i / 36 * TAU) * ry]), zNext(), col, { water: true });
+      waters.push((px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1);
+    },
+    river(pts, w, col = PAL.water) { L.path(pts, w, col, { water: true }); const P = pts.map(pt); waters.push((px, py) => distToLine(P, px, py) < w / 2); },
+    /* un pont de planches (ou de lianes) posé en travers de l'eau : len le long de la traversée, wid en largeur */
+    bridge(x, y, len, wid, ang, col = '#b08968') {
+      const c = Math.cos(ang), s = Math.sin(ang), n = Math.round(len / 0.16), P = [];
+      dry.push({ cx: X(x), cy: Y(y), hw: len / 2, hd: wid / 2, c, s });
+      for (let k = 0; k < n; k++) P.push(makeBoxPart(-len / 2 + k * len / n + 0.012, -wid / 2, 0.02, len / n - 0.024, wid, 0.03, k % 2 ? col : '#9c7653', k % 2 ? col : '#9c7653', { includeBottom: true }));
+      for (const sd of [-1, 1]) {
+        P.push(makeRodPart([-len / 2, sd * wid / 2, 0.24], [len / 2, sd * wid / 2, 0.24], 0.014, '#6b4a34'));
+        for (let k = 0; k <= 4; k++) P.push(makeRodPart([-len / 2 + k * len / 4, sd * wid / 2, 0.02], [-len / 2 + k * len / 4, sd * wid / 2, 0.25], 0.012, '#6b4a34'));
+      }
+      put(P, x, y, ang);
+    },
+    ford(x, y, len, wid, ang) { dry.push({ cx: X(x), cy: Y(y), hw: len / 2, hd: wid / 2, c: Math.cos(ang), s: Math.sin(ang) }); },
+    /* ---------- volumes ---------- */
+    put,
+    solidRect(x, y, w, d, ang = 0) { colRect(C, X(x), Y(y), w, d, ang); },
+    solidCirc(x, y, r) { colCirc(C, X(x), Y(y), r); },
+    /* une boîte centrée en (x ; y) ; o : z, ang, top (couleur du dessus), ghost (true : on passe au travers) */
+    box(x, y, w, d, hgt, col, o2 = {}) {
+      const top = o2.top || col, z = o2.z || 0;
+      C.parts.push(o2.ang ? makeRotZBox(X(x), Y(y), z, w, d, hgt, o2.ang, col, top, { includeBottom: z > 0 }) : makeBoxPart(X(x) - w / 2, Y(y) - d / 2, z, w, d, hgt, col, top, { includeBottom: z > 0, alpha: o2.alpha }));
+      if (!o2.ghost && z < 0.3) colRect(C, X(x), Y(y), w, d, o2.ang || 0);
+    },
+    cyl(x, y, r, hgt, col, o2 = {}) { C.parts.push(makeCylPart(X(x), Y(y), o2.z || 0, r, hgt, o2.n || 12, col, o2.top || col, { smooth: true, closeBottom: (o2.z || 0) > 0 })); if (!o2.ghost && (o2.z || 0) < 0.3) colCirc(C, X(x), Y(y), r); },
+    cone(x, y, r, hgt, col, o2 = {}) { C.parts.push(makeConePart(X(x), Y(y), o2.z || 0, r, hgt, o2.n || 12, col, { closeBottom: true })); if (!o2.ghost && (o2.z || 0) < 0.3) colCirc(C, X(x), Y(y), r); },
+    dome(x, y, r, hgt, col, o2 = {}) { C.parts.push(makeDomePart(X(x), Y(y), o2.z || 0, r, r, hgt, 12, 5, col, { closeBottom: true })); if (!o2.ghost && (o2.z || 0) < 0.3) colCirc(C, X(x), Y(y), r); },
+    rod(p, q, r, col) { C.parts.push(makeRodPart([X(p[0]), Y(p[1]), p[2]], [X(q[0]), Y(q[1]), q[2]], r, col)); },
+    /* un monument de world/landmarks.js, posé où l'on veut, tourné et mis à l'échelle (o.s) */
+    lm(key, x, y, ang = 0, name, o2 = {}) {
+      const def = placeLM(C, key, X(x), Y(y), ang, name, { ...o2, ax: X(o2.at ? o2.at[0] : Math.round(x)), ay: Y(o2.at ? o2.at[1] : Math.round(y)) });
+      if (name && o2.text) C.pois[C.pois.length - 1].text = o2.text;
+      return def;
+    },
+    /* mobilier de world/kit.js (PROP) : tree, palm, lamp, bench, fountain, stall, barrels, well, signpost, clock… */
+    prop(k, x, y, ...rest) { PROP[k](C, X(x), Y(y), ...rest); },
+    /* un semis d'arbres (ou d'autre chose) : sur une trame de pas `step`, on plante en chaque point que ok(x, y) accepte ; plant(x, y, i) pose l'objet */
+    scatter(step, ok, plant) {
+      let i = 0;
+      for (let x = -h + 0.5; x < h - 0.3; x += step) for (let y = -h + 0.5; y < h - 0.3; y += step) {
+        const px = x + (rnd() - 0.5) * step * 0.7, py = y + (rnd() - 0.5) * step * 0.7;
+        if (Math.abs(px) < h - 0.35 && Math.abs(py) < h - 0.35 && !C.blocked(X(px), Y(py)) && ok(px, py)) plant(px, py, i++);
+      }
+    },
+    /* distance (repère de l'énigme) d'un point à une ligne brisée : pour tenir un semis à l'écart d'un sentier */
+    far(pts, x, y) { return distToLine(pts, x, y); },
+    /* ---------- murs et clôtures ---------- */
+    /* un mur coupé à mi-hauteur (comme au Manoir : on voit dedans), d'un point à l'autre */
+    wall(x0, y0, x1, y1, o2 = {}) {
+      const len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0), t = o2.t || WALL_T, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      C.parts.push(makeRotZBox(X(cx), Y(cy), 0, len + t, t, o2.h || WALL_H, ang, o2.col || '#f5efe2', o2.top || '#b9ad98'));
+      colRect(C, X(cx), Y(cy), len + t, t, ang); C.col[C.col.length - 1].wall = true;   /* dessiné sur le plan (ui/draft.js) */
+    },
+    /* un mur en arc de cercle, de l'angle a0 à l'angle a1 (salle ronde) ; une porte = un trou entre deux arcs */
+    arcWall(cx, cy, r, a0, a1, o2 = {}) {
+      const n = Math.max(2, Math.round(Math.abs(a1 - a0) * r / 0.7));
+      for (let i = 0; i < n; i++) { const u = a0 + (a1 - a0) * i / n, v = a0 + (a1 - a0) * (i + 1) / n; L.wall(cx + Math.cos(u) * r, cy + Math.sin(u) * r, cx + Math.cos(v) * r, cy + Math.sin(v) * r, o2); }
+    },
+    /* une clôture basse le long d'une ligne brisée (un trou = deux clôtures) */
+    fence(pts, o2 = {}) {
+      const hgt = o2.h || 0.2, col = o2.col || '#8d6e4f';
+      for (const [x, y] of alongLine(pts, o2.step || 0.5)) C.parts.push(makeBoxPart(X(x) - 0.025, Y(y) - 0.025, 0, 0.05, 0.05, hgt + 0.04, col, col));
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
+        for (const z of [hgt * 0.5, hgt]) L.rod([ax, ay, z], [bx, by, z], 0.012, col);
+        colRect(C, X((ax + bx) / 2), Y((ay + by) / 2), Math.hypot(bx - ax, by - ay), 0.07, Math.atan2(by - ay, bx - ax));
+      }
+    },
+    /* une grille qui barre le passage tant qu'elle est fermée (rectangle len × wid) : rend { open } , à ouvrir par une manipulation */
+    gate(x, y, len, wid, ang = 0) { const g = { cx: X(x), cy: Y(y), hw: len / 2, hd: wid / 2, c: Math.cos(ang), s: Math.sin(ang), open: false }; gates.push(g); return g; },
+    /* ---------- ce qu'on regarde, ceux à qui l'on parle ---------- */
+    look(x, y, r, name, text, ask) { addLook(C, 'lieu' + C.looks.length, X(x), Y(y), r, { name, text, ask }); },
+    poi(name, x, y, z, text) { C.pois.push({ name, x: X(x), y: Y(y), z, ax: X(Math.round(x)), ay: Y(Math.round(y)), text }); },
+    spot(x, y, z, icon, title, desc) { C.spots.push({ x: X(x), y: Y(y), z, icon, title, desc }); },
+    /* un figurant du lieu : il a un nom, une tenue (clé de LOOKS) et une phrase à lui, souvent un petit calcul */
+    cast(x, y, name, look, text, face) {
+      C.npcs.push({ id: 'cast' + C.npcs.length, name, look: LOOKS[look], x: X(x), y: Y(y), yaw: face ?? Math.atan2(-y, -x), step: -1, extra: true, text });
+    },
+    /* ---------- ce qui bouge ---------- */
+    anim(parts, fn) { C.anim.push({ parts, fn }); },
+    animals(kind, x, y, n, o2) { animAnimals(C, { x: X(x), y: Y(y) }, kind, n, o2); },
+    /* Une manipulation (game/gadgets.js) : un objet du lieu que l'on actionne avec le bouton d'action.
+       g : id, x, y (le point où l'on se tient pour l'actionner, libre), at ([x, y, z] de l'objet : sa pastille), r (portée), name, verb, icon, text (lu la première fois), ask ({ q, answer, hint } : il faut répondre pour l'actionner),
+       dur (durée de l'animation) ou toggle (marche / arrêt), ride ({ pts: [[x, y, z]…] ou at(u) → [x, y, z, cap] en coordonnées du monde, dur } : emmène le détective), item (objet à ramasser, group),
+       gate (grille qu'elle ouvre), fire (fonction appelée quand elle se déclenche). Le gadget rendu porte son horloge : g.t (−1 au repos), g.on. */
+    gadget(g) {
+      const q = { r: 0.75, icon: '🖐', verb: 'Utiliser', dur: 2.5, ...g, x: X(g.x), y: Y(g.y), t: -1, on: false };
+      q.mark = g.at ? [X(g.at[0]), Y(g.at[1]), g.at[2] ?? 0.8] : [q.x, q.y, 0.8];   /* où flotte sa pastille : au-dessus de l'objet (at), sinon au-dessus du point où l'on se tient */
+      if (g.ride) q.ride = { dur: 4, ...g.ride, pts: g.ride.pts && g.ride.pts.map(p => [X(p[0]), Y(p[1]), p[2] || 0]) };
+      C.gadgets.push(q); return q;
+    },
+    /* un passage vers un autre lieu : name (affiché), to (identifiant du lieu), face (orientation de la porte, pour le battant) */
+    passage(x, y, name, to, text) { C.passages.push({ x: X(x), y: Y(y), name, to, text }); },
+    spawn(x, y, yaw = 1.57) { C.spawn = { x: X(x), y: Y(y), yaw }; }
+  };
+  /* où flânent les promeneurs : partout où l'on peut marcher (le chargement retire les points pris par un objet) */
+  for (let i = -h; i < h; i++) for (let j = -h; j < h; j++) { const x = 9 + i + 0.5 + (rnd() - 0.5) * 0.4, y = 9 + j + 0.5 + (rnd() - 0.5) * 0.4; if (C.inside(x, y)) C.wander.push({ x, y }); }
+  return { C, L };
+}

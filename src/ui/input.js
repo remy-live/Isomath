@@ -7,6 +7,7 @@ import { SFX } from '../game/audio.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
 import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setTier } from '../game/express.js';
+import { doGadget, gadgetAction, gadgetMarks } from '../game/gadgets.js';
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
@@ -95,6 +96,10 @@ export function onTap(sx, sy) {
   if (S.dlg) return;
   if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
   { const t = advTap(sx, sy, cam); if (t) { walkTo(t.x, t.y, doAction); return; } }   /* aventure : un clic sur un objet à utiliser (les pièces de la boulangerie) y mène et s'en sert */
+  for (const { g } of gadgetMarks()) {   /* un clic sur la pastille d'une manipulation : on y va et on l'actionne */
+    const q = cam.proj(g.mark[0], g.mark[1], g.mark[2]);
+    if (Math.hypot(sx - q.x, sy - q.y) < 18) { walkTo(g.x, g.y, () => { const a = gadgetAction(); if (a && a.o === g) doGadget(g); }); return; }
+  }
   for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
   walkTo(w.x, w.y);
 }

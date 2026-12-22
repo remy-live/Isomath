@@ -4,6 +4,7 @@ import { clamp, fmtCoord, fmtFr, TAU } from '../core/util.js';
 import { advLabels } from '../game/adventure.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
+import { gadgetMarks } from '../game/gadgets.js';
 import { NAV } from '../game/nav.js';
 import { prog } from '../game/save.js';
 import { SIDE } from '../game/sidequests.js';
@@ -12,6 +13,7 @@ import { THEMES } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
 import { drawWeather } from './weather.js';
+import { colDist } from '../world/kit.js';
 
 /* Calque 2D (canvas #ov) posé sur la scène WebGL : noms, repères, règle, tracés de preuve, effets */
 const ovc = $('ov'), octx = ovc.getContext('2d');
@@ -86,7 +88,9 @@ export function drawOverlay(cam, vis, dt) {
     const O = pr(0, 0, z), X1 = pr(1, 0, z), Y1 = pr(0, 1, z), ex = [X1.x - O.x, X1.y - O.y], ey = [Y1.x - O.x, Y1.y - O.y];
     const dirs = [[ex, ey], [ey, [-ex[0], -ex[1]]], [[-ex[0], -ex[1]], [-ey[0], -ey[1]]], [[-ey[0], -ey[1]], ex]];
     let [u, v] = dirs.reduce((b, d) => (d[0][0] > b[0][0] ? d : b)); if (v[1] > 0) v = [-v[0], -v[1]];   /* u : sens de lecture ; v : le haut des chiffres */
+    const under = (x, y) => C.col.some(k => colDist(k, x, y) < -0.12);   /* sous un chapiteau, un bâtiment : pas de nombre peint par-dessus */
     const plate = (wx, wy, txt, col) => {
+      if (under(wx, wy)) return;
       const q = pr(wx, wy, z);
       c.save(); c.transform(u[0], u[1], -v[0], -v[1], q.x, q.y);   /* repère local : 1 unité = 1 carreau, x dans le sens de lecture, y vers le bas des chiffres */
       const w = 0.24 + 0.13 * txt.length, h = 0.34, r = 0.08;   /* la plaque s'élargit pour « 12 » ou « −3 » */
@@ -98,12 +102,13 @@ export function drawOverlay(cam, vis, dt) {
     for (let i = A0; i <= A1; i++) {
       if ((i - ox) % step !== 0) continue;
       const a = pr(i, oy, 0.03), b = pr(ox, i, 0.03);
-      c.fillStyle = '#d13448'; c.beginPath(); c.arc(a.x, a.y, 2.6, 0, TAU); c.fill();
-      c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(b.x, b.y, 2.6, 0, TAU); c.fill();
+      if (!under(i, oy)) { c.fillStyle = '#d13448'; c.beginPath(); c.arc(a.x, a.y, 2.6, 0, TAU); c.fill(); }
+      if (!under(ox, i)) { c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(b.x, b.y, 2.6, 0, TAU); c.fill(); }
       if (i !== ox) plate(i, oy + 0.26, fmtCoord(i - ox), '#c81e3a');
       if (i !== oy) plate(ox + 0.26, i, fmtCoord(i - oy), '#1558d6');
     }
     plate(ox + 0.26, oy + 0.26, 'O', '#0f172a');
+    for (const ft of C.floorText || []) plate(ft.x, ft.y, ft.txt, ft.col);   /* nombres peints sur des dalles (le temple) */
     c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, A1 + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
@@ -224,6 +229,13 @@ export function drawOverlay(cam, vis, dt) {
     c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke();
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ms.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
   });
+  /* manipulations du lieu : une pastille orange tant qu'on ne l'a pas essayée, grise ensuite */
+  for (const { g, done } of gadgetMarks()) {
+    const m = g.mark, q = pr(m[0], m[1], m[2] + Math.sin(t * 3 + g.x) * 0.04);
+    c.globalAlpha = done ? 0.5 : 1; c.fillStyle = done ? 'rgba(255,255,255,0.9)' : '#fb923c'; c.strokeStyle = done ? '#94a3b8' : '#9a3412'; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke();
+    c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(g.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
+  }
   /* témoins proches */
   for (const n of W.npcs) {
     if (n.hidden) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d > 2.6) continue;

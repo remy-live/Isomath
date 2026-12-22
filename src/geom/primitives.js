@@ -176,6 +176,20 @@ export function makeDomePart(cx, cy, zBase, rx, ry, rz, slices, stacks, col, opt
   return finalizePart(faces, { center: [cx, cy, zBase + rz * 0.22], isDome: true, ...opts });
 }
 
+/* Une boule entière (ballon, boule d'équilibre, planète) centrée en (cx, cy, cz) ; o.band : couleur d'une bande à l'équateur */
+export function makeBallPart(cx, cy, cz, r, slices, stacks, col, opts = {}) {
+  const faces = [], P = (th, ph) => [cx + r * Math.cos(ph) * Math.cos(th), cy + r * Math.cos(ph) * Math.sin(th), cz + r * Math.sin(ph)];
+  for (let st = 0; st < stacks; st++) {
+    const p0 = -Math.PI / 2 + st / stacks * Math.PI, p1 = -Math.PI / 2 + (st + 1) / stacks * Math.PI, c = opts.band && (st === Math.floor(stacks / 2) || st === Math.floor(stacks / 2) - 1) ? opts.band : col;
+    for (let sl = 0; sl < slices; sl++) {
+      const t0 = sl / slices * Math.PI * 2, t1 = (sl + 1) / slices * Math.PI * 2;
+      const verts = st === 0 ? [P(t0, p0), P(t1, p1), P(t0, p1)] : st === stacks - 1 ? [P(t0, p0), P(t1, p0), P(t0, p1)] : [P(t0, p0), P(t1, p0), P(t1, p1), P(t0, p1)];
+      faces.push({ verts, color: c, smooth: true });
+    }
+  }
+  return finalizePart(faces, { center: [cx, cy, cz], isDome: true, ...opts });
+}
+
 export function makeVaultPart(cx, cy, zBase, lenX, radY, radZ, segs, col, opts = {}) {
   const faces = [], endL = [], endR = [], x0 = cx - lenX * 0.5, x1 = cx + lenX * 0.5;
   for (let i = 0; i < segs; i++) {

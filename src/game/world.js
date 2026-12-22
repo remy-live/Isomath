@@ -154,7 +154,7 @@ export function updateSim(dt, input) {
       P.run = rem > 3.2; moved = followPath(P, dt, P.run ? 2.8 : 1.6); if (!P.path && P.onArrive) { const f = P.onArrive; P.onArrive = null; f(); } }
   }
   P.mv += ((moved > 1e-4 ? 1 : 0) - P.mv) * Math.min(1, dt * 12);
-  P.z += (C.zAt(P.x, P.y) - P.z) * Math.min(1, dt * 18);
+  if (!P.aloft) P.z += (C.zAt(P.x, P.y) - P.z) * Math.min(1, dt * 18);   /* aloft : une manipulation l'emmène en l'air (game/gadgets.js) */
   P.onRoad = C.roadAt(P.x, P.y) > 0;
   /* --- passants --- */
   for (const w of W.walkers) {

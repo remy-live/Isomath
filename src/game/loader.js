@@ -7,6 +7,7 @@ import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
+import { resetGadgets } from './gadgets.js';
 import { spawnHunt } from './hunt.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
@@ -82,10 +83,11 @@ export function loadCity(id, opts = {}) {
       sc: who.sc || 1, x, y, yaw: Math.atan2(t[1] - y, t[0] - x), step: i, hidden: !!who.cat && p.step <= i });
   });
   C.wander = C.wander.filter(w => NAV.free(w.x, w.y));
+  if (C.lieu) { const seen = NAV.reachable(C.spawn.x, C.spawn.y); C.wander = C.wander.filter(w => seen[NAV.cell(w.x, w.y)]); }   /* un lieu sème ses points de promenade partout : on retire ceux d'un enclos ou d'une salle fermée par une grille */
   spawnExtras(C, q.steps, st => toWorld(st.at));
   W.mesh = GLR.mesh([{ faces: C.ground }, ...C.parts]);
   W.shadow = GLR.shadowMesh(buildShadows(C, THEMES[S.theme].sun)); W.shadowSun = THEMES[S.theme].sun;
-  C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: poiText(p.name) }));
+  C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: p.text || poiText(p.name) }));
   const h = buildHelpers(C); W.gridMesh = h.grid; W.axesMesh = h.axes;
   W.anim = C.anim.map(a => ({ mesh: GLR.mesh(a.parts), fn: a.fn }));
   spawnActors(C); spawnFauna(C);
@@ -103,7 +105,7 @@ export function loadCity(id, opts = {}) {
   saveGame();
   onCityLoaded();
   const X = caseContext();
-  spawnSideQuests(C, X); spawnHunt(C, keep);
+  spawnSideQuests(C, X); spawnHunt(C, keep); resetGadgets();
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
     else toast(C.fete && C.fete.zone ? `${currentFete().label} à ${def.label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);

@@ -27,6 +27,14 @@ for (const c of CITIES) {
     if (st.quiz) L.push(`- **Question** : ${st.quiz.q} → **${st.quiz.opts[st.quiz.ok]}** (${st.quiz.why})`);
     L.push('');
   });
+  /* les manipulations d'un lieu (game/gadgets.js) : ce qu'on actionne, la question posée et sa réponse ; les dalles à énigmes */
+  const C = c.build();
+  if (C.gadgets.length) {
+    L.push('### Manipulations', '');
+    for (const g of C.gadgets.filter(q => !q.plate && (!q.item || q.first))) L.push(`- ${g.icon} **${g.name}** (${g.verb.toLowerCase()})${g.item ? ` : ${C.gadgets.filter(q => q.group === g.group).length} objets à ramasser. ${g.done}` : g.ask ? ` : ${g.ask.q} → **${g.ask.answer}** (${g.ask.hint})` : ''}`);
+    for (const Z of C.puzzles || []) L.push(`- 🗿 **Dalles** : ${Z.rule} → dalle **${C.gadgets.filter(q => q.plate && Z.ok(q.value)).map(q => q.value).join(', ')}**`);
+    L.push('');
+  }
 }
 L.push('## ⚡ Affaires express : modèles', '', 'Chaque affaire est générée au hasard à partir d\'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.', '');
 L.push('| Modèle | Niveaux | Ville | Compétence |', '|---|---|---|---|');

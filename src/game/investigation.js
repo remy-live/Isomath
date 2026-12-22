@@ -8,6 +8,7 @@ import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
 import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { EXTRA_LINES } from './extras.js';
+import { doGadget, doPassage, gadgetAction, passageAction } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
@@ -149,6 +150,8 @@ export function findInteract() {
   let bg = null, bgd = 0.8;
   for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
   if (bg) return { kind: 'giver', o: bg, label: bg.done || SIDE.active === bg ? `💬 Parler : ${bg.name}` : `🤝 ${bg.name} a besoin d'aide` };
+  const pa = passageAction(); if (pa) return pa;   /* la porte d'un autre lieu (du campement au chapiteau) */
+  const ga = gadgetAction(); if (ga) return ga;   /* une manipulation du lieu : canon, levier, tyrolienne… */
   const va = visitAction(); if (va) return va;   /* visite libre : entrer dans un magasin, y acheter, en sortir (après les personnes à qui parler) */
   let bw = null, bd = 0.7;
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
@@ -182,6 +185,8 @@ export function doAction(forceInspect) {
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
   if (it.kind === 'adv') { doAdvAction(it); return; }
   if (it.kind === 'visit') { doVisitAction(it); return; }
+  if (it.kind === 'gadget') { doGadget(it.o); return; }
+  if (it.kind === 'passage') { doPassage(it.o); return; }
   if (it.kind === 'solve') { reachWitness(solveStep); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
   if (it.kind === 'take' || it.kind === 'give') {
@@ -191,7 +196,7 @@ export function doAction(forceInspect) {
   }
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
-    if (n.extra) { n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: EXTRA_LINES[n.line] }], () => { n.talking = false; }); return; }
+    if (n.extra) { n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: n.text || EXTRA_LINES[n.line] }], () => { n.talking = false; }); return; }
     if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }
     n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);

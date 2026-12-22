@@ -69,7 +69,7 @@ function baseLayer() {
   c.fillStyle = '#f3f1ea'; c.fillRect(0, 0, N, N);
   for (let y = y0; y < y0 + size; y += st) for (let x = x0; x < x0 + size; x += st) {   /* eau, rues et trottoirs, case par case */
     const cx = x + st / 2, cy = y + st / 2, z = C.zAt(cx, cy), r = C.roadAt(cx, cy);
-    const col = z < -0.3 ? '#9fd3f0' : r === 1 ? '#d5dae2' : r === 2 ? '#e8e4da' : null;
+    const col = C.planAt ? C.planAt(cx, cy) : z < -0.3 ? '#9fd3f0' : r === 1 ? '#d5dae2' : r === 2 ? '#e8e4da' : null;   /* planAt : un lieu dit lui-même ce qu'il y a là (eau, sentier, hors les murs) */
     if (col) { c.fillStyle = col; c.fillRect(X(x), Y(y + st), k * st + 0.6, k * st + 0.6); }
   }
   /* bâtiments et gros objets, avec une petite ombre portée */

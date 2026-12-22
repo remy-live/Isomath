@@ -25,16 +25,18 @@ import garage from './garage.js';
 import galeries from './galeries.js';
 import zoo from './zoo.js';
 import cirque from './cirque.js';
+import chapiteau from './chapiteau.js';
 import parc from './parc.js';
 import metro from './metro.js';
 import jungle from './jungle.js';
+import temple from './temple.js';
 import usine from './usine.js';
 import station from './station.js';
 import entrepot from './entrepot.js';
 import boutique from './boutique.js';
 import tour from './tour.js';
 
-export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, parc, metro, jungle, usine, station];
+export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, metro, jungle, temple, usine, station];
 export const CITY_ORDER = CITIES.map(c => c.id);
 /* lieux fermés du mode Aventure : chargés comme une ville, mais hors de la grande enquête (absents de CITY_ORDER) */
 export const PLACES = [entrepot, boutique, tour];

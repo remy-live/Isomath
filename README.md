@@ -117,7 +117,7 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
-| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne`, `chateau`, `garage`, `galeries`, `zoo`, `cirque`, `parc`, `metro`, `jungle`, `usine`, `station` |
+| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne`, `chateau`, `garage`, `galeries`, `zoo`, `cirque`, `parc`, `metro`, `jungle`, `usine`, `station`, et les lieux `chapiteau`, `temple` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
@@ -174,6 +174,8 @@ src/
     kit.js            sols, obstacles, mobilier (PROP), objets à regarder
     grid-city.js      générateur de ville quadrillée (îlots, trottoirs, canal, ponts)
     landmarks.js      monuments (musée, gare, mairie, phare…)
+    lieu.js           ★ un LIEU (site sans rues ou intérieur fermé), posé à la main : makeLieu et sa trousse L
+    lieu-fx.js        petites animations des manipulations (jaillissement, flammes, objets à ramasser…)
     paths.js transpose.js
   geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
   render/             WebGL (gl.js), ombres, personnages et véhicules, calque 2D
@@ -319,3 +321,34 @@ Une ligne « où suis-je » avec « Aller tout de suite à… » (villes, lieux 
 - **Véhicules** : vélo redessiné (cadre, guidon, cycliste casqué), `trottinette`, scooter à part. Le bandeau du camion ne partage plus de face avec la caisse (scintillement).
 - **Ombres** (`render/gl.js`) : marge plus grande sur les faces rasantes, faces tournées à l'opposé du soleil d'un seul ton (plus de zébrures sur les feuillages ronds).
 - **Oiseaux** : ce qui vole est testé à l'écran à sa hauteur réelle (`onAir`), plus par son ombre au sol.
+
+## Les lieux (v24) : des sites sans rues et des intérieurs, pleins de choses à actionner
+
+Un **lieu** n'est pas une ville : ni rues, ni voitures, ni îlots. C'est un **site en plein air** (allées, clôtures, rivière, sentiers) ou un **intérieur fermé**
+vu sans plafond, dessiné comme le vrai lieu. Cinq lieux sont refaits ainsi :
+
+| lieu | identifiant | forme | repère |
+|---|---|---|---|
+| 🎪 Le campement du cirque | `cirque` | site : chapiteau au milieu du pré, 7 roulottes en demi-cercle, ménagerie, canon, caisse | origine devant le chapiteau, 1 carreau = 10 m, de −7 à 7 |
+| 🤹 Sous le chapiteau | `chapiteau` | salle ronde : piste, gradins, mâts, fil, coulisses | origine au centre de la piste, 1 carreau = 2 m |
+| 🌴 La jungle | `jungle` | site : rivière, pont de lianes, gué, sentiers, temple, cabane | origine au cœur de la forêt, 1 carreau = 50 m, de −8 à 8 |
+| 🛕 Le temple perdu | `temple` | salle : dallage de 25 dalles numérotées, alcôves, sanctuaire | origine dans le coin, 1 carreau = 2 m, de 0 à 12 |
+| 🛍️ La galerie marchande | `galeries` | intérieur : deux allées en croix, fontaine, 4 boutiques ouvertes, escalators | origine à la fontaine, 1 carreau = 5 m, de −7 à 7 |
+
+- **Construire un lieu** (`world/lieu.js`) : `const { C, L } = makeLieu(id, { half, origin: 'centre' | 'coin', salle, ground, bg, shape, walkers })`.
+  Tout se donne **dans le repère de l'énigme** (les coordonnées que lit l'élève), avec la trousse `L` : sols peints (`rect`, `disc`, `ring`, `path`),
+  eau (`pond`, `river`, traversée par `bridge` ou `ford`), volumes (`box`, `cyl`, `cone`, `dome`, `rod`, `put`), monuments (`lm`), mobilier (`prop`),
+  murs coupés à mi-hauteur (`wall`, `arcWall`), clôtures (`fence`), grilles (`gate`), semis d'arbres (`scatter`), objets à regarder (`look`),
+  repères (`poi`), figurants qui ont leur phrase (`cast`), animaux (`animals`), pièces animées (`anim`), passages (`passage`).
+  L'origine au centre donne des **nombres relatifs** ; les plaques peintes au sol suivent, et ne s'écrivent pas sur un bâtiment qui couvre l'axe.
+  Le plan (mini-carte, brouillon) montre l'eau, les ponts, les allées et le contour du lieu (`C.planAt`).
+- **Manipulations** (`game/gadgets.js`, `L.gadget`) : tout objet à pastille orange s'actionne avec le bouton d'action (ou d'un clic sur la pastille).
+  La première fois, on lit ce que c'est ; s'il pose une question (`ask`), il faut y répondre au pavé numérique pour qu'il se déclenche (XP : 5, 3 ou 1).
+  Sortes : animation (`dur`), interrupteur (`toggle`), **trajet** (`ride` : le détective est emmené — canon, trapèze, tyrolienne, pirogue, escalator, trampoline…),
+  objets à ramasser (`item`, `group`), **grille** qu'elle ouvre (`gate`), **dalles à énigmes** (`plate`, `C.puzzles` : on marche sur la dalle qui répond à la règle).
+  Ligne « 🖐 À essayer ici : n/N » sous l'objectif ; tout essayé : 3 pièces. L'état est dans `prog(ville).gad`. Les animations sont dans `world/lieu-fx.js`.
+- **Passages** (`L.passage`) : une porte mène d'un lieu à un autre (du campement au chapiteau, de la jungle au temple), avec la transition des portes ;
+  elle s'ouvre quand le lieu d'arrivée est débloqué (enquête précédente finie).
+- **Debug** : le sélecteur « Aller tout de suite à… » liste aussi les manipulations du lieu. `SCENARIO.md` donne chaque manipulation avec sa question et sa réponse.
+- **Tests** : `tests/scenarios/lieux.js` actionne chaque manipulation (atteinte à pied, question, trajet qui finit sur une case libre, objets, dalles, pièces, passages).
+- Les autres mondes déjà en jeu (zoo, parc, foire, plage, montagne, château, métro, usine, collège…) sont encore des villes quadrillées : ils restent à refaire sur ce modèle.
