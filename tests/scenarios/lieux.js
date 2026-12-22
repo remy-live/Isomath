@@ -37,7 +37,9 @@
       const a = G.gadgetAction(); if (!a || a.o !== g) { issues.push(`${what} : pas d'action à son point (${a ? a.o.id : 'rien'})`); continue; }
       for (const q of [].concat(g.ask || [])) if (!(Number.isFinite(q.answer) && q.q && q.hint)) issues.push(`${what} : question incomplète`);
       if (g.lock && g.lock()) {   /* verrouillée tant qu'un piège est en cours (la boule) : on attend à l'abri qu'il soit passé */
-        const h = C.hazards.find(q => q.kind === 'boulder'); for (let k = 0; k < 900 && g.lock(); k++) { P.x = h.safe[0]; P.y = h.safe[1]; G.step(1 / 30); }
+        const h = C.hazards.find(q => q.kind === 'boulder');
+        if (!h) { if (!g.later) { g.later = true; order.push(g); } else issues.push(`${what} : reste verrouillée`); continue; }   /* verrouillée par une autre manipulation : on y revient à la fin */
+        for (let k = 0; k < 900 && g.lock(); k++) { P.x = h.safe[0]; P.y = h.safe[1]; G.step(1 / 30); }
         if (g.lock()) { issues.push(`${what} : reste verrouillée`); continue; }
         go(g.x, g.y);
       }

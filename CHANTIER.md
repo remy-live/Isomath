@@ -29,10 +29,10 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 | ~~Le stade~~ fait | stade | La piscine | piscine |
 | ~~L'aéroport~~ fait | aeroport | Le gymnase | gymnase |
 | ~~La gare~~ fait | gare | Le théâtre | theatre |
-| La base lunaire | lune | Le restaurant | restaurant |
-| L'île au trésor | tresor | Le bateau pirate | pirate |
+| ~~La base lunaire~~ fait | lune | Le restaurant | restaurant |
+| ~~L'île au trésor~~ fait | tresor | Le bateau pirate | pirate |
 | Le marché | marche | Le sous-marin | sousmarin |
-| Le désert et l'oasis | desert | L'aquarium | aquarium |
+| ~~Le désert et l'oasis~~ fait | desert | L'aquarium | aquarium |
 | Les ruines romaines | ruines | Le laboratoire | labo |
 | Le jardin à la française | jardin | | |
 | Le chantier | chantier | | |
@@ -60,8 +60,10 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
   `L.cast` refuse une tenue inconnue ; `gearParts` (roues dentées) est dans `world/lieu-fx.js`. Souvenirs (game/cosmetics.js) pas encore faits pour ces six lieux.
 - v32 (en cours) : stade (tour de piste, sprint, saut en longueur, podium), aéroport (avion qui décolle et se repose, hélicoptère, tour de contrôle), gare (train d'un quai à l'autre, draisine, locomotive).
   `trajetAt` (world/lieu.js) : un point le long d'un trajet en 3D. Les tests fêtes, livraisons et enquêtes ouvrent les grilles (`C.gates`) avant de vérifier.
+- v32 (lot 2) : île au trésor (radeau, boussole à cadran d'angles qui déverrouille le coffre), désert (dromadaire, planche de sable sur la dune, tour de guet, outres), base lunaire (rover, saut, fusée, antenne à cadran).
+  Attention : au plus 4 niveaux de sol peint (`zOf`) : sur un site, pas de disque de fond sous un cadran (anneau + graduations seulement).
 
 ## Reste à faire
 
-- Les 25 lieux restants du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
+- Les 22 lieux restants du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
 - Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.
