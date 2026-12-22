@@ -719,7 +719,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort
 
 ### Étape 1 — La billettiste (6e)
 
-- **Énoncé** : Commence par la Billetterie : la billettiste t'attend au carrefour (12 ; 3).
+- **Énoncé** : Commence par la Billetterie : la billettiste t'attend au point (12 ; 3).
 - **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : La billettiste).
 - **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
 - **Ce qu'on apprend** : « Un chat masqué ? Oui ! Il a pris 3 tickets à 2 € et 1 ticket à 6 €. Il est parti vers l'attraction dont l'abscisse est le prix total, en euros, et dont l'ordonnée est 9. »
@@ -756,7 +756,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort
 
 ### Étape 6 — Le chien de la gaufrière (6e)
 
-- **Énoncé** : Avant de courir au Chapiteau, aide la gaufrière : son chien blanc s'est sauvé dans la foule. Trois chiens blancs traînent dans la fête ; le sien est au carrefour dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. Va le chercher (Espace) et ramène-le devant le Gaufrier, en (9 ; 6).
+- **Énoncé** : Avant de courir au Chapiteau, aide la gaufrière : son chien blanc s'est sauvé dans la foule. Trois chiens blancs traînent dans la fête ; le sien est au point dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. Va le chercher (Espace) et ramène-le devant le Gaufrier, en (9 ; 6).
 - **Livraison** : le chien de la gaufrière. Bon animal en **(6 ; 12)** ; leurres en (12 ; 6), (6 ; 6).
 - **Destinataire** : La gaufrière, en (9 ; 6).
 - **Indice** : La moitié de 12 : 12 ÷ 2. Le double de 6 : 2 × 6. Attention à l'ordre : l'abscisse d'abord.
@@ -768,6 +768,20 @@ Identifiant : `foire` • pièce à retrouver : le ressort
 - **Réponse** : aller en **(3 ; 12)** et inspecter (témoin : Le Chat Sigma).
 - **Indice** : 10 h 45 + 1 h = 11 h 45. Ajoute encore 18 minutes : 45 + 18 dépasse 60, cela fait une heure de plus.
 - **Ce qu'on apprend** : Le Chat Sigma, coincé à la sortie ! 10 h 45 + 1 h 18 = 12 h 03 : (3 ; 12). « Miaou… tenez, votre ressort. Mais le reste du compas est déjà loin ! »
+
+### Manipulations
+
+- 🍭 **La barbe à papa** (faire tourner) : Combien de barbes à papa peut-elle faire avec ce sac ? → **50** (1,5 kg = 1 500 g, et 1 500 ÷ 30 = 50.)
+- 🎡 **La Grande Roue** (monter dans) : Combien de tours fait-elle en un quart d'heure ? → **10** (Un quart d'heure, c'est 15 minutes, soit 900 secondes. 900 ÷ 90.)
+- 🎠 **Le Manège** (monter sur) : Combien d'enfants peut-il faire tourner, au plus, en une heure ? → **240** (En une heure : 60 ÷ 3 = 20 tours de 12 enfants.)
+- 🚗 **Les autos tamponneuses** (conduire) : Quelle longueur de bordure en caoutchouc l'entoure, en mètres ? → **72** (Le périmètre du rectangle : 2 × (30 + 6).)
+- 🎢 **La Tour de Chute** (s'attacher à) : Quelle est la vitesse moyenne de la nacelle pendant la chute, en mètres par seconde ? → **15** (45 m en 3 s : 45 ÷ 3.)
+- 🦆 **La pêche aux canards** (pêcher à) : Quel pourcentage des canards fait gagner le gros lot ? → **25** (5 sur 20, c'est 1 sur 4 : un quart.)
+- 🥫 **Le chamboule-tout** (lancer la balle au) : Combien de boîtes sont tombées ? → **7** (10 % de 10 boîtes, c'est 1 boîte. 70 %, c'est 7 boîtes.)
+- 🎶 **L'orgue de Barbarie** (tourner la manivelle de) : Pendant combien de minutes a-t-il joué ? → **15** (2 fois 2 min 30, c'est 5 minutes. Et 6 fois, c'est 3 fois plus.)
+- 🎈 **Les ballons envolés** (rattraper) : 5 objets à ramasser. Cinq ballons à 1,50 € rendus au marchand : 7,50 € de sauvés.
+- 🏃 **Course d'orientation** (Le garde champêtre) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Praline la chapardeuse) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🏫 Le Collège Thalès — « Le casier forcé du Collège Thalès »
 
@@ -2469,6 +2483,452 @@ Identifiant : `hopital` • pièce à retrouver : le pied à coulisse
 - 🩹 **Les pansements** (ramasser) : 5 objets à ramasser. Cinq boîtes de 24 pansements : 120 pansements rendus à la pharmacie.
 - 🐾 **Poursuite** (Sparadrap le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
+## 🏊 La piscine — « Le décamètre du bassin »
+
+Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban
+
+> Bienvenue à la piscine ! Un grand bassin de 25 m, un toboggan, un bain à bulles. L'origine du repère est dans le coin du bâtiment, et attention : 1 carreau = 2,5 m. Le décamètre à ruban du Compas d'Or, qui a servi à mesurer le bassin au centimètre près, a disparu. Interroge les nageurs, et essaie tout : la ligne d'eau, le toboggan, la chaise du maître-nageur !
+
+### Étape 1 — Le maître-nageur (6e)
+
+- **Énoncé** : Le maître-nageur t'attend à l'entrée, au point (7 ; 2).
+- **Réponse** : aller en **(7 ; 2)** et inspecter (témoin : Le maître-nageur).
+- **Indice** : Abscisse 7, ordonnée 2 : juste après la porte, avant le panneau du bassin.
+- **Ce qu'on apprend** : « Mon décamètre a disparu ! La monitrice d'aquagym a vu quelqu'un. Ici, 1 carreau vaut 2,5 m : elle est à 2,5 m de l'axe des ordonnées et à 20 m de l'axe des abscisses. »
+
+### Étape 2 — La monitrice d'aquagym (6e)
+
+- **Énoncé** : La monitrice d'aquagym est à 2,5 m de l'axe des ordonnées et à 20 m de l'axe des abscisses. Rappel : 1 carreau = 2,5 m.
+- **Réponse** : aller en **(1 ; 8)** et inspecter (témoin : La monitrice d'aquagym).
+- **Indice** : 2,5 m, c'est 1 carreau : abscisse 1. 20 m, c'est 20 ÷ 2,5 = 8 carreaux : ordonnée 8. Le point (1 ; 8).
+- **Ce qu'on apprend** : « Une bête à moustaches, qui nageait sur le dos ! Elle est sortie de l'autre côté. Le plongeur : son abscisse correspond à 30 m, son ordonnée à 10 m. »
+
+### Étape 3 — Le plongeur (6e)
+
+- **Énoncé** : Le plongeur. Son abscisse correspond à 30 m ; son ordonnée, à 10 m. Rappel : 1 carreau = 2,5 m.
+- **Réponse** : aller en **(12 ; 4)** et inspecter (témoin : Le plongeur).
+- **Indice** : 30 ÷ 2,5 = 12 (car 12 × 2,5 = 30) et 10 ÷ 2,5 = 4. Le point (12 ; 4).
+- **Ce qu'on apprend** : « Elle m'a éclaboussé, puis elle a filé vers le toboggan. Le chien de la sauveteuse s'est jeté à l'eau derrière elle ! La sauveteuse est au point (3 ; 12). »
+- **Question** : Combien de longueurs de 25 m faut-il nager pour parcourir 1 km ? → **40** (1 km = 1 000 m, et 1 000 ÷ 25 = 40 : quatre longueurs font 100 m, donc quarante font 1 000 m.)
+
+### Étape 4 — Le chien de la sauveteuse (6e)
+
+- **Énoncé** : La sauveteuse est au point (3 ; 12). Son chien est à 22,5 m de l'axe des ordonnées et à 27,5 m de l'axe des abscisses. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien de la sauveteuse. Bon animal en **(9 ; 11)** ; leurres en (9 ; 12), (11 ; 11).
+- **Destinataire** : La sauveteuse, en (3 ; 12).
+- **Indice** : 22,5 ÷ 2,5 = 9 (car 9 × 2,5 = 22,5) et 27,5 ÷ 2,5 = 11. Le point (9 ; 11).
+- **Ce qu'on apprend** : « Palme ! » Il était en (9 ; 11), tout trempé. « Il aboie vers le coin… Le voleur est à 32,5 m de chacun des deux axes. »
+
+### Étape 5 — Le voleur (6e)
+
+- **Énoncé** : Le voleur est à 32,5 m de l'axe des ordonnées et à 32,5 m de l'axe des abscisses. Rappel : 1 carreau = 2,5 m.
+- **Réponse** : aller en **(13 ; 13)** et inspecter (témoin : La Loutre Décimètre).
+- **Indice** : 32,5 ÷ 2,5 = 13 (car 13 × 2,5 = 32,5). Le point (13 ; 13).
+- **Ce qu'on apprend** : La Loutre Décimètre, enroulée dans le ruban ! « Je voulais mesurer ma plus longue glissade. Dix-huit mètres ! Tiens, ton décamètre… il est un peu mouillé. »
+
+### Manipulations
+
+- 🏊 **La ligne d'eau n° 1** (nager dans) : Quelle distance cela fait-il, en mètres ? → **200** (8 × 25 : 4 longueurs font 100 m.)
+- 🛝 **Le toboggan** (dévaler) : Combien de secondes dure la descente ? → **6** (18 ÷ 3.)
+- 🪑 **La chaise du maître-nageur** (grimper sur) : Quelle distance parcourt-on en faisant le tour du bassin, en mètres ? → **70** (Le périmètre du rectangle : 2 × (25 + 10).)
+- 🫧 **Le bain à bulles** (mettre en route) : Quel volume d'eau contient-il, en mètres cubes ? → **2** (2 × 2 × 0,5.) : Combien de litres cela fait-il ? → **2000** (1 m³, c'est 1 000 litres.)
+- 🚿 **Les douches** (ouvrir) : Combien de litres consomme une douche de 5 minutes ? → **60** (12 × 5.)
+- 🪧 **Le panneau du bassin** (lire) : Quel est son volume, en mètres cubes ? → **500** (25 × 10 = 250, et 250 × 2 = 500.) : Combien de litres d'eau contient-il ? → **500000** (1 m³ = 1 000 L : on multiplie par 1 000.)
+- ⏱️ **Le chronomètre mural** (regarder) : Combien de secondes a-t-elle mis en tout pour ses 200 m ? → **185** (1 min 12 s = 72 s et 1 min 53 s = 113 s.)
+- 🔑 **Les casiers** (chercher dans) : Dans quelle rangée se trouve ton casier ? → **4** (3 × 12 = 36 et 4 × 12 = 48 : la rangée 4 va du casier 37 au casier 48.)
+- ⭕ **Les anneaux lestés** (ramasser) : 5 objets à ramasser. Cinq anneaux de 250 g : 1,25 kg à remettre au fond du bassin pour le prochain cours.
+- 🐾 **Poursuite** (Bouchon le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🤸 Le gymnase — « Le chronomètre du gymnase »
+
+Identifiant : `gymnase` • pièce à retrouver : le sifflet du Compas
+
+> Bienvenue au gymnase ! Un terrain, un mur d'escalade, un trampoline, une poutre. L'origine du repère est au centre du rond central, 1 carreau = 3 m, et les coordonnées vont de −7 à 7. Le sifflet du Compas d'Or, qui donnait le départ de toutes les courses, a disparu du bureau des professeurs. Interroge les sportifs, et essaie tout : grimpe, saute, cours !
+
+### Étape 1 — Le professeur d'EPS (5e)
+
+- **Énoncé** : Le professeur d'EPS t'attend à l'entrée, au point (0 ; −5).
+- **Réponse** : aller en **(0 ; −5)** et inspecter (témoin : Le professeur d'EPS).
+- **Indice** : Abscisse 0, ordonnée −5 : sur l'axe des ordonnées, tout près de la porte.
+- **Ce qu'on apprend** : « Mon sifflet a disparu ! La gymnaste a vu quelqu'un bondir. Son abscisse vaut −3 + (−2) ; son ordonnée, 7 − 4. »
+
+### Étape 2 — La gymnaste (5e)
+
+- **Énoncé** : La gymnaste. Son abscisse : −3 + (−2). Son ordonnée : 7 − 4.
+- **Réponse** : aller en **(−5 ; 3)** et inspecter (témoin : La gymnaste).
+- **Indice** : Deux nombres négatifs : on ajoute leurs distances à zéro, et le résultat est négatif : −5. Et 7 − 4 = 3. Le point (−5 ; 3).
+- **Ce qu'on apprend** : « Une grande bête qui sautait à pieds joints, plus haut que le trampoline ! Elle est partie vers le mur d'escalade. Le grimpeur : son abscisse vaut les deux tiers de 9 ; son ordonnée, −1 − 1. »
+
+### Étape 3 — Le grimpeur (5e)
+
+- **Énoncé** : Le grimpeur. Son abscisse : les deux tiers de 9. Son ordonnée : −1 − 1.
+- **Réponse** : aller en **(6 ; −2)** et inspecter (témoin : Le grimpeur).
+- **Indice** : Un tiers de 9, c'est 3 ; deux tiers, c'est 6. Et −1 − 1 = −2. Le point (6 ; −2).
+- **Ce qu'on apprend** : « Elle a sauté par-dessus mon tapis ! Et le chat du gardien l'a suivie. Le gardien est au point (−6 ; −6). »
+- **Question** : Combien vaut −4 − 3 ? → **−7** (Soustraire 3, c'est ajouter son opposé : −4 + (−3) = −7. On descend encore de 3 sur la droite graduée.)
+
+### Étape 4 — Le chat du gardien (5e)
+
+- **Énoncé** : Le gardien est au point (−6 ; −6). L'abscisse de son chat est l'opposé de −6, diminué de 1. Son ordonnée vaut les trois quarts de 8. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat du gardien. Bon animal en **(5 ; 6)** ; leurres en (−5 ; 6), (5 ; −6).
+- **Destinataire** : Le gardien, en (−6 ; −6).
+- **Indice** : L'opposé de −6 est 6, et 6 − 1 = 5. Un quart de 8, c'est 2 ; trois quarts, c'est 6. Le point (5 ; 6).
+- **Ce qu'on apprend** : « Chrono ! » Il était en (5 ; 6), au pied de la poutre. « Il fixe le coin des espaliers… Le voleur : abscisse, (−2) − 4 ; ordonnée, 3 − (−3). »
+
+### Étape 5 — Le voleur (5e)
+
+- **Énoncé** : Le voleur. Son abscisse : (−2) − 4. Son ordonnée : 3 − (−3).
+- **Réponse** : aller en **(−6 ; 6)** et inspecter (témoin : Le Kangourou Relatif).
+- **Indice** : (−2) − 4 = −6. Soustraire −3, c'est ajouter 3 : 3 + 3 = 6. Le point (−6 ; 6).
+- **Ce qu'on apprend** : Le Kangourou Relatif, le sifflet dans la poche ! « Je voulais siffler le départ de mes sauts. Un bond en avant, +3 ; un bond en arrière, −3 : je n'avance pas. Tiens, ton sifflet. »
+
+### Manipulations
+
+- 🏀 **Le panier de basket** (tirer au) : Combien de paniers dois-tu marquer, au moins ? → **15** (Les trois quarts de 20 : un quart, c'est 5 ; trois quarts, c'est 15.)
+- 🔢 **Le tableau de score** (lire) : Combien de points ont les Bleus ? → **39** (12 × 2 = 24 et 5 × 3 = 15.) : De combien de points les Rouges mènent-ils ? → **6** (45 − 39.)
+- 🧗 **Le mur d'escalade** (grimper sur) : À quelle hauteur s'arrête la voie jaune, en mètres ? → **6** (Un tiers de 9 m, c'est 3 m. Deux tiers : 6 m.)
+- 🤸 **Le trampoline** (sauter sur) : À ce rythme, combien de sauts fait-il en 2 minutes ? → **60** (2 minutes, c'est 120 secondes : 4 fois 30 secondes.)
+- 🤸 **La poutre** (traverser) : Combien de pas faut-il pour la traverser ? → **20** (5 m = 500 cm, et 500 ÷ 25 = 20.)
+- 🪢 **La corde à grimper** (grimper à) : Combien de nœuds compte-t-elle ? → **8** (6 m = 600 cm, et 600 ÷ 75 = 8.)
+- 🏃 **La course navette** (courir) : Quelle distance court-on pendant le test, en mètres ? → **400** (10 × 40.)
+- 🏸 **Les volants perdus** (ramasser) : 5 objets à ramasser. Cinq volants de 5 g : 25 g de plumes, de quoi finir le match de badminton.
+- 🐾 **Poursuite** (Dribble le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🎭 Le théâtre — « Le compas de la décoratrice »
+
+Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches
+
+> Bienvenue au théâtre ! Un foyer, une salle aux fauteuils rouges, une scène et des coulisses pleines de secrets. L'origine du repère est au milieu de la salle, 1 carreau = 2 m, et les coordonnées vont de −7 à 7. Le compas à pointes sèches du Compas d'Or, qui servait à tracer les décors, a disparu de l'atelier. Interroge la troupe, et essaie tout : la trappe, le rideau, le monte-décor !
+
+### Étape 1 — L'ouvreuse (3e)
+
+- **Énoncé** : L'ouvreuse t'attend dans le foyer, au point (0 ; −5).
+- **Réponse** : aller en **(0 ; −5)** et inspecter (témoin : L'ouvreuse).
+- **Indice** : Abscisse 0, ordonnée −5 : tout droit en entrant.
+- **Ce qu'on apprend** : « Le compas de la décoratrice a disparu ! Le régisseur a vu une ombre. Prends la fonction f : x ↦ 3x − 9. Son abscisse est l'image de 1 par f ; son ordonnée, l'image de 4. »
+
+### Étape 2 — Le régisseur (3e)
+
+- **Énoncé** : Le régisseur. Avec la fonction f : x ↦ 3x − 9, son abscisse est f(1) et son ordonnée est f(4).
+- **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : Le régisseur).
+- **Indice** : f(1) = 3 × 1 − 9 = −6 et f(4) = 3 × 4 − 9 = 3. Le point (−6 ; 3), dans la coulisse.
+- **Ce qu'on apprend** : « Un oiseau qui répétait toutes mes consignes ! Il a traversé la scène. La costumière : avec g : x ↦ x² − 3, son abscisse est g(3) et son ordonnée g(−3). »
+
+### Étape 3 — La costumière (3e)
+
+- **Énoncé** : La costumière. Avec la fonction g : x ↦ x² − 3, son abscisse est g(3) et son ordonnée est g(−3).
+- **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : La costumière).
+- **Indice** : g(3) = 9 − 3 = 6. Et g(−3) = (−3)² − 3 = 9 − 3 = 6 aussi : deux nombres opposés ont le même carré. Le point (6 ; 6).
+- **Ce qu'on apprend** : « Il m'a pris une plume de chapeau, puis il s'est envolé. Le chien du metteur en scène a bondi derrière lui ! Le metteur en scène est dans l'allée, au point (0 ; −2). »
+- **Question** : Pour la fonction h : x ↦ 2x + 1, quel est l'antécédent de 7 ? → **3** (On cherche x tel que 2x + 1 = 7 : 2x = 6, donc x = 3. (15 est l'image de 7, pas son antécédent.))
+
+### Étape 4 — Le chien du metteur en scène (3e)
+
+- **Énoncé** : Le metteur en scène est au point (0 ; −2). Avec la fonction h : x ↦ −2x + 1, l'abscisse de son chien est h(3) et son ordonnée est h(−2). Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien du metteur en scène. Bon animal en **(−5 ; 5)** ; leurres en (5 ; 5), (−5 ; −3).
+- **Destinataire** : Le metteur en scène, en (0 ; −2).
+- **Indice** : h(3) = −2 × 3 + 1 = −5. Et h(−2) = −2 × (−2) + 1 = 4 + 1 = 5. Le point (−5 ; 5), dans la coulisse.
+- **Ce qu'on apprend** : « Cabot ! » Il était en (−5 ; 5). « Il grogne vers l'arrière-scène… Le voleur : avec k : x ↦ 2x + 1, son abscisse est l'antécédent de 1, et son ordonnée l'image de 2,5. »
+
+### Étape 5 — Le voleur (3e)
+
+- **Énoncé** : Le voleur. Avec la fonction k : x ↦ 2x + 1, son abscisse est l'antécédent de 1, et son ordonnée est l'image de 2,5.
+- **Réponse** : aller en **(0 ; 6)** et inspecter (témoin : Le Perroquet Image).
+- **Indice** : Antécédent de 1 : 2x + 1 = 1, donc x = 0. Image de 2,5 : 2 × 2,5 + 1 = 6. Le point (0 ; 6).
+- **Ce qu'on apprend** : Le Perroquet Image, perché sur une malle ! « Image, image ! Antécédent, antécédent ! Je répète tout, mais je mélange les deux. Coco voulait tracer des ronds. Tiens, ton compas. »
+
+### Manipulations
+
+- 💺 **Les fauteuils** (compter) : Combien de fauteuils compte la rangée 8 ? → **24** (De la rangée 1 à la rangée 8, on ajoute 7 fois 2 fauteuils : 10 + 14.) : Combien de fauteuils y a-t-il en tout dans les 8 premières rangées ? → **136** (Associe les rangées deux à deux : 10 + 24, 12 + 22… Cela fait 4 fois 34.)
+- 🎟️ **La billetterie** (demander à) : Quelle est l'image de 150 par f, c'est-à-dire la recette pour 150 places, en euros ? → **1800** (f(150) = 12 × 150.) : Quel est l'antécédent de 2 400 par f, c'est-à-dire le nombre de places à vendre pour une recette de 2 400 € ? → **200** (On cherche x tel que 12x = 2 400 : x = 2 400 ÷ 12.)
+- 🔦 **Le projecteur** (allumer) : Quel est le diamètre du disque de lumière sur la scène, en mètres ? → **6** (C'est une situation de Thalès : 12 m, c'est 4 fois 3 m, donc le diamètre est 4 fois plus grand.)
+- 🎹 **Le piano de la fosse** (jouer du) : Écris cette fraction sous forme irréductible : 9 sur combien ? → **22** (36 et 88 sont tous les deux divisibles par 4 : 36 ÷ 4 = 9 et 88 ÷ 4 = 22.)
+- 🎭 **Le rideau** (tirer la corde du) : Combien de minutes s'écoulent entre le lever et le baisser du rideau ? → **135** (3 × 35 = 105 et 2 × 15 = 30.)
+- 🕳️ **La trappe de la scène** (descendre par) : La première trappe est au point (−2 ; 3,5). Quelle est l'abscisse de la seconde ? → **2** (Par rapport à l'axe des ordonnées, l'abscisse devient son opposé et l'ordonnée ne change pas.)
+- 🎩 **Le chapeau des rôles** (tirer un papier dans) : Quelle est la probabilité de tirer « pirate », en pourcentage ? → **40** (2 chances sur 5 : 2/5 = 4/10 = 40/100.)
+- 🪢 **Le monte-décor** (monter sur) : Le décor du château pèse 120 kg. C'est comme si le machiniste en soulevait combien, en kilogrammes ? → **30** (120 ÷ 4.)
+- 🎭 **Les masques** (ramasser) : 5 objets à ramasser. Cinq masques retrouvés : deux qui rient, trois qui pleurent. Probabilité d'en tirer un qui rit : 2 sur 5.
+- 🐾 **Poursuite** (Tirade le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🍽️ Le restaurant — « Le verre doseur de la cheffe »
+
+Identifiant : `restaurant` • pièce à retrouver : le verre doseur
+
+> Bienvenue au restaurant ! Une salle aux nappes blanches, une cuisine qui fume, une chambre froide. L'origine du repère est dans le coin du bâtiment, et 1 carreau = 1,5 m. Le verre doseur du Compas d'Or, gradué au millilitre, a disparu de la cuisine. Interroge l'équipe, et essaie tout : le chariot de desserts, le four à pizza, les fourneaux !
+
+### Étape 1 — La cheffe (5e)
+
+- **Énoncé** : La cheffe t'attend à l'entrée de la salle, au point (7 ; 2).
+- **Réponse** : aller en **(7 ; 2)** et inspecter (témoin : La cheffe).
+- **Indice** : Abscisse 7, ordonnée 2 : juste après la porte.
+- **Ce qu'on apprend** : « Mon verre doseur a disparu ! Le serveur a vu passer quelqu'un. Son abscisse vaut 1/2 + 5/2 ; son ordonnée, les 7/4 de 4. »
+
+### Étape 2 — Le serveur (5e)
+
+- **Énoncé** : Le serveur. Son abscisse : 1/2 + 5/2. Son ordonnée : les 7/4 de 4.
+- **Réponse** : aller en **(3 ; 7)** et inspecter (témoin : Le serveur).
+- **Indice** : Même dénominateur : 1/2 + 5/2 = 6/2 = 3. Un quart de 4, c'est 1 ; sept quarts, c'est 7. Le point (3 ; 7).
+- **Ce qu'on apprend** : « Un animal masqué, qui lavait tout ce qu'il touchait ! Il a filé en cuisine. Le pâtissier : son abscisse vaut 7/3 + 17/3 ; son ordonnée, les 2/5 de 30. »
+
+### Étape 3 — Le pâtissier (5e)
+
+- **Énoncé** : Le pâtissier. Son abscisse : 7/3 + 17/3. Son ordonnée : les 2/5 de 30.
+- **Réponse** : aller en **(8 ; 12)** et inspecter (témoin : Le pâtissier).
+- **Indice** : 7/3 + 17/3 = 24/3 = 8. Un cinquième de 30, c'est 6 ; deux cinquièmes, c'est 12. Le point (8 ; 12).
+- **Ce qu'on apprend** : « Il a trempé mes macarons dans l'eau ! Puis il est reparti en salle, et le chat de la sommelière l'a suivi. Elle est au point (12 ; 4). »
+- **Question** : Combien vaut 1/4 + 1/2 ? → **3/4** (On met au même dénominateur : 1/2 = 2/4, donc 1/4 + 2/4 = 3/4. On n'additionne jamais les dénominateurs !)
+
+### Étape 4 — Le chat de la sommelière (5e)
+
+- **Énoncé** : La sommelière est au point (12 ; 4). L'abscisse de son chat vaut les 3/2 de 4 ; son ordonnée, 1/3 + 2/3 + 5. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat de la sommelière. Bon animal en **(6 ; 6)** ; leurres en (6 ; 5), (8 ; 6).
+- **Destinataire** : La sommelière, en (12 ; 4).
+- **Indice** : La moitié de 4, c'est 2 ; trois moitiés, c'est 6. Et 1/3 + 2/3 = 1, donc 1 + 5 = 6. Le point (6 ; 6).
+- **Ce qu'on apprend** : « Bouchon ! » Il était en (6 ; 6), sous une table. « Il frissonne en regardant la chambre froide… Le voleur : abscisse, 26/2 ; ordonnée, 39/3. »
+
+### Étape 5 — Le voleur (5e)
+
+- **Énoncé** : Le voleur se cache dans la chambre froide. Son abscisse : 26/2. Son ordonnée : 39/3.
+- **Réponse** : aller en **(13 ; 13)** et inspecter (témoin : Le Raton Fraction).
+- **Indice** : 26 ÷ 2 = 13 et 39 ÷ 3 = 13. Le point (13 ; 13).
+- **Ce qu'on apprend** : Le Raton Fraction, qui grelotte entre deux caisses ! « Je v-voulais doser l'eau de mon b-bain : trois quarts de chaude, un quart de f-froide. Tiens, ton v-verre. »
+
+### Manipulations
+
+- 🧾 **L'addition** (calculer) : Quel est le montant du pourboire, en centimes ? → **640** (10 %, c'est le dixième : 64 € ÷ 10 = 6,40 €.) : Combien la table paie-t-elle en tout, en centimes ? → **7040** (64 € + 6,40 € = 70,40 €.)
+- 🍰 **Le chariot de desserts** (pousser) : Combien de parts restera-t-il ? → **2** (Le quart de 12 parts, c'est 3 parts. 12 − 7 − 3.)
+- 🛎️ **Le passe-plat** (sonner au) : Quel est le prix des quatre menus, en euros ? → **58** (4 × 14 = 56, et 4 × 0,50 = 2.)
+- 🍳 **Les fourneaux** (allumer) : Combien de grammes de riz faut-il ? → **750** (Pour 2 personnes : 150 g. Pour 10 personnes : 5 fois plus.)
+- 🍕 **Le four à pizza** (enfourner dans) : Combien de parts faut-il lui servir ? → **6** (Un quart de 8 parts, c'est 2 parts. Trois quarts : 6 parts.)
+- 🫧 **La plonge** (faire la vaisselle à) : Combien de paniers faut-il passer ? → **8** (120 ÷ 15 : 15 × 8 = 120.)
+- ⏳ **Le sablier** (retourner) : À combien de minutes après 13 h l'œuf sera-t-il prêt ? → **3** (De 12 h 53 à 13 h : 7 minutes. Il en reste 3.)
+- 🌡️ **Le thermomètre de la chambre froide** (lire) : Quel est l'écart de température entre la cuisine et la chambre froide, en degrés ? → **39** (21 − (−18) = 21 + 18.)
+- 🥄 **Les petites cuillères** (ramasser) : 5 objets à ramasser. Cinq petites cuillères de 5 mL : de quoi doser 25 mL de vanille pour la crème.
+- 🐾 **Poursuite** (Mirliton le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🏴‍☠️ Le bateau pirate — « Le compas de marine »
+
+Identifiant : `pirate` • pièce à retrouver : le compas de marine
+
+> Bienvenue à bord du bateau pirate ! Un pont de bois, deux mâts, la mer tout autour : pas question de passer par-dessus bord, sauf par la planche. L'origine du repère est au milieu du pont, 1 carreau = 2 m. Le compas de marine du Compas d'Or, qui servait à tracer les routes sur la carte, a disparu de la cabine. Interroge l'équipage, et essaie tout : la vigie, le cabestan, le canon !
+
+### Étape 1 — Le capitaine (4e)
+
+- **Énoncé** : Le capitaine t'attend sur la dunette, au point (0 ; −5).
+- **Réponse** : aller en **(0 ; −5)** et inspecter (témoin : Le capitaine).
+- **Indice** : Abscisse 0, ordonnée −5 : à l'arrière du navire.
+- **Ce qu'on apprend** : « Mille sabords ! Mon compas a disparu ! Le maître canonnier a vu une ombre. Son abscisse : l'opposé de la racine carrée de 4. Son ordonnée : 2² − 5. »
+
+### Étape 2 — Le maître canonnier (4e)
+
+- **Énoncé** : Le maître canonnier. Son abscisse : l'opposé de √4. Son ordonnée : 2² − 5.
+- **Réponse** : aller en **(−2 ; −1)** et inspecter (témoin : Le maître canonnier).
+- **Indice** : √4 = 2, dont l'opposé est −2. Et 2² − 5 = 4 − 5 = −1. Le point (−2 ; −1).
+- **Ce qu'on apprend** : « Une bestiole qui marchait de travers, en claquant des pinces ! Elle a filé vers l'avant. La vigie est descendue de son mât : son abscisse est l'hypoténuse d'un triangle rectangle de côtés 6 et 8, divisée par 5 ; son ordonnée, √9. »
+
+### Étape 3 — La vigie (4e)
+
+- **Énoncé** : La vigie. Son abscisse : la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8, divisée par 5. Son ordonnée : √9.
+- **Réponse** : aller en **(2 ; 3)** et inspecter (témoin : La vigie).
+- **Indice** : 6² + 8² = 36 + 64 = 100 = 10² : l'hypoténuse mesure 10, et 10 ÷ 5 = 2. √9 = 3. Le point (2 ; 3).
+- **Ce qu'on apprend** : « Je l'ai vue d'en haut : elle a pincé la queue du chat du coq, qui a détalé ! Le coq — le cuisinier du bord — est au point (−2 ; −4). »
+- **Question** : Un triangle a des côtés de 5 cm, 12 cm et 13 cm. Est-il rectangle ? → **Oui, car 5² + 12² = 13²** (25 + 144 = 169, et 13² = 169 : d'après la réciproque du théorème de Pythagore, le triangle est rectangle.)
+
+### Étape 4 — Le chat du coq (4e)
+
+- **Énoncé** : Le coq est au point (−2 ; −4). L'abscisse de son chat vaut 10⁰ ; son ordonnée, 2³ − 3. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat du coq. Bon animal en **(1 ; 5)** ; leurres en (0 ; 5), (1 ; 3).
+- **Destinataire** : Le coq, en (−2 ; −4).
+- **Indice** : Tout nombre non nul à la puissance 0 vaut 1 : 10⁰ = 1. Et 2³ − 3 = 8 − 3 = 5. Le point (1 ; 5), à la proue.
+- **Ce qu'on apprend** : « Biscuit ! » Il était en (1 ; 5), près du mât de misaine. « Il crache vers la pointe du navire… Le voleur : abscisse, 5 − √25 ; ordonnée, √36. »
+
+### Étape 5 — Le voleur (4e)
+
+- **Énoncé** : Le voleur. Son abscisse : 5 − √25. Son ordonnée : √36.
+- **Réponse** : aller en **(0 ; 6)** et inspecter (témoin : Le Crabe Hypoténuse).
+- **Indice** : √25 = 5, donc 5 − 5 = 0. Et √36 = 6. Le point (0 ; 6), tout à l'avant.
+- **Ce qu'on apprend** : Le Crabe Hypoténuse, le compas entre les pinces ! « Clac, clac… Je marche toujours de côté : je voulais mesurer la diagonale, pour changer. Tiens, ton compas. »
+
+### Manipulations
+
+- 🔭 **La vigie** (grimper à) : Quelle est la longueur du hauban, en mètres ? → **13** (Le mât, le pont et le hauban forment un triangle rectangle : 12² + 5² = 144 + 25 = 169 = 13².)
+- ⚓ **Le cabestan** (pousser) : Combien de tours faut-il pour la remonter ? → **12** (18 ÷ 1,5 : c'est 180 ÷ 15.)
+- 🦈 **La planche** (s'avancer sur) : Combien de secondes mets-tu pour arriver au bout ? → **6** (3 ÷ 0,5 : il faut 2 secondes par mètre.)
+- 💥 **Le canon de tribord** (charger) : un réglage à choisir, différent à chaque essai. Aujourd'hui, la poudre est ordinaire : chaque mesure donne 40 m de portée. Le rocher est à 200 m. Combien de mesures ? → **5 mesures** Aujourd'hui, la poudre est bien sèche : chaque mesure donne 50 m de portée. Le rocher est à 200 m. Combien de mesures ? → **4 mesures** Aujourd'hui, la poudre est humide : chaque mesure donne 25 m de portée. Le rocher est à 200 m. Combien de mesures ? → **8 mesures** Aujourd'hui, la poudre est ordinaire : chaque mesure donne 40 m de portée. Le rocher est à 200 m. Combien de mesures ? → **5 mesures**
+- ☸️ **La barre** (tourner) : Tourne de 50° dans le sens direct, puis de 20° dans le sens indirect. Sur quelle graduation est l'aiguille ? → **30** (Sens direct : on ajoute. Sens indirect : on retire. 50 − 20.) : Puis encore un angle droit dans le sens direct : sur quelle graduation s'arrête-t-elle ? → **120** (30 + 90.)
+- 💰 **Le coffre du butin** (partager) : Combien de pièces chaque pirate reçoit-il ? → **28** (12 × 28 = 336, et 12 × 29 = 348 : trop.) : Combien de pièces reste-t-il pour le perroquet ? → **11** (347 − 336.)
+- 🗺️ **La carte au trésor** (étudier) : Combien de lieues le perroquet parcourt-il, à vol d'oiseau ? → **5** (Les deux trajets forment un angle droit : 3² + 4² = 9 + 16 = 25 = 5².) : Sur une autre carte : 8 lieues, puis 15 lieues à angle droit. Et à vol d'oiseau ? → **17** (8² + 15² = 64 + 225 = 289, et 289 = 17².)
+- 🔔 **La cloche du bord** (piquer) : Combien de coups pique-t-on à la fin du quart ? → **8** (4 heures, c'est 8 demi-heures.)
+- 🪙 **Les doublons** (ramasser) : 5 objets à ramasser. Cinq doublons de 27 g : 135 g d'or. Avec les 347 du coffre, le butin compte 352 pièces : 29 chacun, et 4 pour le perroquet.
+- 🐾 **Poursuite** (Mousse le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🤿 Le sous-marin — « Le profondimètre »
+
+Identifiant : `sousmarin` • pièce à retrouver : l'aiguille des profondeurs
+
+> Bienvenue à bord du sous-marin ! Un long tube d'acier : le sas à l'avant, le poste de commandement, le carré, les machines à l'arrière. L'origine du repère est au milieu du poste de commandement, 1 carreau = 3 m. Ici, on compte les profondeurs en nombres négatifs. L'aiguille des profondeurs du Compas d'Or a disparu du tableau de bord. Interroge l'équipage, et essaie tout : le périscope, le sas, la barre de plongée !
+
+### Étape 1 — La commandante (5e)
+
+- **Énoncé** : La commandante t'attend au poste de commandement, au point (1 ; −1).
+- **Réponse** : aller en **(1 ; −1)** et inspecter (témoin : La commandante).
+- **Indice** : Abscisse 1, ordonnée −1 : un pas vers les abscisses positives, un pas vers les ordonnées négatives.
+- **Ce qu'on apprend** : « L'aiguille des profondeurs a disparu : nous naviguons à l'aveugle ! Le sonariste a entendu un drôle de bruit. Son abscisse vaut (−3) + (−1) ; son ordonnée, 5 − 7. »
+
+### Étape 2 — Le sonariste (5e)
+
+- **Énoncé** : Le sonariste. Son abscisse : (−3) + (−1). Son ordonnée : 5 − 7.
+- **Réponse** : aller en **(−4 ; −2)** et inspecter (témoin : Le sonariste).
+- **Indice** : (−3) + (−1) = −4. Et 5 − 7 = −2 : on retire plus que ce qu'on a. Le point (−4 ; −2), à l'avant.
+- **Ce qu'on apprend** : « Flop, flop, flop : huit bras qui se déplaçaient le long de la coque ! Ça allait vers l'arrière. La mécanicienne : son abscisse vaut −2 − (−7) ; son ordonnée, −3 + 4. »
+
+### Étape 3 — La mécanicienne (5e)
+
+- **Énoncé** : La mécanicienne. Son abscisse : −2 − (−7). Son ordonnée : −3 + 4.
+- **Réponse** : aller en **(5 ; 1)** et inspecter (témoin : La mécanicienne).
+- **Indice** : Soustraire −7, c'est ajouter 7 : −2 + 7 = 5. Et −3 + 4 = 1. Le point (5 ; 1), dans la salle des machines.
+- **Ce qu'on apprend** : « Il a collé une ventouse sur mon tableau de bord ! Puis il est reparti vers l'avant, et le chat du cuisinier l'a suivi. Le cuisinier est au point (−2 ; 1). »
+- **Question** : Un plongeur est à −12 m. Il descend encore de 9 m. À quelle profondeur est-il ? → **−21 m** (Descendre de 9 m, c'est ajouter −9 : −12 + (−9) = −21. Il est à 21 m sous la surface.)
+
+### Étape 4 — Le chat du cuisinier (5e)
+
+- **Énoncé** : Le cuisinier est au point (−2 ; 1). L'abscisse de son chat est l'opposé de −2, augmenté de 1. Son ordonnée vaut 1 − 3. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat du cuisinier. Bon animal en **(3 ; −2)** ; leurres en (−3 ; −2), (3 ; 0).
+- **Destinataire** : Le cuisinier, en (−2 ; 1).
+- **Indice** : L'opposé de −2 est 2, et 2 + 1 = 3. Puis 1 − 3 = −2. Le point (3 ; −2), dans le carré.
+- **Ce qu'on apprend** : « Sardine ! » Il était en (3 ; −2), sous la table. « Il feule vers le sas… Le voleur : abscisse, −10 + 4 ; ordonnée, −5 − (−5). »
+
+### Étape 5 — Le voleur (5e)
+
+- **Énoncé** : Le voleur. Son abscisse : −10 + 4. Son ordonnée : −5 − (−5).
+- **Réponse** : aller en **(−6 ; 0)** et inspecter (témoin : Le Poulpe Négatif).
+- **Indice** : −10 + 4 = −6. Soustraire −5, c'est ajouter 5 : −5 + 5 = 0. Le point (−6 ; 0), tout à l'avant.
+- **Ce qu'on apprend** : Le Poulpe Négatif, une ventouse sur le hublot ! « Blub… Chez moi, tout est négatif : −200 m, −3 °C. Je voulais savoir si zéro existait vraiment. Tiens, ton aiguille. »
+
+### Manipulations
+
+- 🔭 **Le périscope** (hisser) : À combien de mètres sous la surface se trouve encore sa lentille ? → **3** (−14 + 11 = −3 : elle est encore 3 m sous l'eau. Il faut remonter un peu !)
+- 📡 **Le sonar** (écouter) : À quelle distance se trouve le rocher, en mètres ? → **3000** (En 4 s, le son parcourt 6 000 m… mais c'est un aller et un retour.)
+- 🎚️ **La barre de plongée** (manœuvrer) : un réglage à choisir, différent à chaque essai. Profondeur actuelle : −40 m. Ordre de la commandante : atteindre −100 m. Chaque cran fait descendre de 15 m. Combien de crans ? → **4 crans** Profondeur actuelle : −20 m. Ordre de la commandante : atteindre −110 m. Chaque cran fait descendre de 30 m. Combien de crans ? → **3 crans** Profondeur actuelle : −150 m. Ordre de la commandante : atteindre −60 m. Chaque cran fait remonter de 18 m. Combien de crans ? → **5 crans** Profondeur actuelle : −75 m. Ordre de la commandante : atteindre −15 m. Chaque cran fait remonter de 12 m. Combien de crans ? → **5 crans**
+- 🤿 **Le sas de plongée** (sortir par) : Quelle est la pression, en bars, à 60 m de profondeur ? → **7** (60 m, c'est 6 fois 10 m : 6 bars de plus que le bar de la surface.)
+- 🛏️ **Les couchettes** (s'allonger sur) : Combien de couchettes suffisent ? → **12** (La moitié de 24.)
+- ⚙️ **Le moteur** (lancer) : À quelle distance se trouve la base, en kilomètres ? → **70** (3 h : 60 km. Une demi-heure : 10 km.)
+- 🐟 **Le hublot** (regarder par) : Combien de sardines restent devant le hublot ? → **160** (Un tiers de 240, c'est 80. Il en reste les deux tiers.)
+- 🔦 **Les lampes frontales** (ramasser) : 5 objets à ramasser. Cinq lampes de 8 heures d'autonomie : 40 heures de lumière pour les plongeurs.
+- 🐾 **Poursuite** (Bulle le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🐠 L'aquarium — « La sonde des profondeurs »
+
+Identifiant : `aquarium` • pièce à retrouver : le fil de sonde
+
+> Bienvenue à l'aquarium ! Des requins dans un cylindre de verre, un tunnel sous le grand bassin, une banquise à manchots. L'origine du repère est au milieu du hall, 1 carreau = 3 m, et les coordonnées vont de −7 à 7. Le fil de sonde du Compas d'Or, qui servait à mesurer la profondeur des bassins, a disparu. Interroge les soigneurs, et essaie tout : le scaphandre, le toboggan de glace, le repas des requins !
+
+### Étape 1 — La soigneuse (3e)
+
+- **Énoncé** : La soigneuse t'attend dans le hall, au point (0 ; −5).
+- **Réponse** : aller en **(0 ; −5)** et inspecter (témoin : La soigneuse).
+- **Indice** : Abscisse 0, ordonnée −5 : tout droit en entrant.
+- **Ce qu'on apprend** : « Le fil de sonde a disparu ! Le plongeur a vu quelque chose derrière la vitre. Son abscisse est la solution de l'équation 2x + 10 = 0 ; son ordonnée, celle de 3x − 6 = 0. »
+
+### Étape 2 — Le plongeur (3e)
+
+- **Énoncé** : Le plongeur. Son abscisse : la solution de l'équation 2x + 10 = 0. Son ordonnée : la solution de 3x − 6 = 0.
+- **Réponse** : aller en **(−5 ; 2)** et inspecter (témoin : Le plongeur).
+- **Indice** : 2x + 10 = 0 donne 2x = −10, donc x = −5. 3x − 6 = 0 donne 3x = 6, donc x = 2. Le point (−5 ; 2).
+- **Ce qu'on apprend** : « Une bête ronde, toute gonflée, pleine de piquants ! Elle a filé vers les méduses. La biologiste : son abscisse est la solution de 4x − 3 = 2x + 9 ; son ordonnée, celle de x ÷ 2 = −1. »
+
+### Étape 3 — La biologiste (3e)
+
+- **Énoncé** : La biologiste. Son abscisse : la solution de l'équation 4x − 3 = 2x + 9. Son ordonnée : la solution de x ÷ 2 = −1.
+- **Réponse** : aller en **(6 ; −2)** et inspecter (témoin : La biologiste).
+- **Indice** : 4x − 3 = 2x + 9 : on retire 2x de chaque côté, 2x − 3 = 9, puis 2x = 12, x = 6. Et x ÷ 2 = −1 donne x = −2. Le point (6 ; −2).
+- **Ce qu'on apprend** : « Il s'est dégonflé d'un coup en me voyant ! Le chien du gardien a aboyé. Le gardien est au point (−6 ; −5). »
+- **Question** : Quelle est la solution de l'équation 5x + 2 = 3x − 8 ? → **x = −5** (On retire 3x de chaque côté : 2x + 2 = −8. On retire 2 : 2x = −10. Donc x = −5.)
+
+### Étape 4 — Le chien du gardien (3e)
+
+- **Énoncé** : Le gardien est au point (−6 ; −5). L'abscisse de son chien est la solution de l'équation 2x − 7 = 5. Son ordonnée est la solution de 2(x − 1) = 6. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien du gardien. Bon animal en **(6 ; 4)** ; leurres en (−6 ; 4), (6 ; −4).
+- **Destinataire** : Le gardien, en (−6 ; −5).
+- **Indice** : 2x − 7 = 5 donne 2x = 12, x = 6. Et 2(x − 1) = 6 donne x − 1 = 3, x = 4. Le point (6 ; 4), au bout du tunnel.
+- **Ce qu'on apprend** : « Mérou ! » Il était en (6 ; 4). « Il regarde dans le tunnel… Le voleur : abscisse, la solution de 7x = 0 ; ordonnée, la solution de 3x − 15 = 0. »
+
+### Étape 5 — Le voleur (3e)
+
+- **Énoncé** : Le voleur. Son abscisse : la solution de l'équation 7x = 0. Son ordonnée : la solution de 3x − 15 = 0.
+- **Réponse** : aller en **(0 ; 5)** et inspecter (témoin : Le Poisson-Globe Inconnu).
+- **Indice** : 7x = 0 n'a qu'une solution : x = 0. Et 3x − 15 = 0 donne 3x = 15, x = 5. Le point (0 ; 5), au milieu du tunnel de verre.
+- **Ce qu'on apprend** : Le Poisson-Globe Inconnu, coincé dans le tunnel ! « Pfff… Je cherchais x. On me demande toujours de le trouver, alors je l'ai cherché partout, jusqu'au fond du bassin. Tiens, ton fil. »
+
+### Manipulations
+
+- 🦈 **Le repas des requins** (donner) : Combien de kilogrammes de poisson lui faut-il aujourd'hui ? → **3** (1 % de 150 kg, c'est 1,5 kg. 2 %, c'est le double.)
+- 🤿 **Le scaphandre** (plonger avec) : Combien d'heures peut-il rester sous l'eau ? → **2** (2 400 ÷ 20 = 120 minutes.)
+- 🐧 **Le toboggan de glace** (glisser sur) : Quelle est cette vitesse, en mètres par seconde ? → **10** (36 km en 1 h, c'est 36 000 m en 3 600 s.)
+- 🪼 **Les méduses** (éclairer) : Combien de grammes de matière autre que l'eau contient-elle ? → **100** (Il reste 5 % : 5 % de 2 000 g.)
+- ⭐ **Le bassin tactile** (plonger la main dans) : Quelle est la probabilité de toucher une étoile de mer, en pourcentage ? → **60** (12 chances sur 20 : 12/20 = 6/10 = 60/100.)
+- 🐋 **La maquette de la baleine** (examiner) : Par combien faut-il multiplier l'aire de la peau de la maquette pour obtenir celle de la vraie baleine ? → **100** (Quand les longueurs sont multipliées par k, les aires le sont par k² : 10².) : Et par combien faut-il multiplier le volume de la maquette ? → **1000** (Les volumes sont multipliés par k³ : 10³.)
+- 🫧 **La pompe de filtration** (lancer) : Quel est le volume du grand bassin, en mètres cubes ? → **504** (30 × 8,4 = 252, et 252 × 2 = 504.) : En combien d'heures toute l'eau est-elle filtrée une fois ? → **4** (504 ÷ 126 : 126 × 4 = 504.)
+- 🌊 **La borne des abysses** (lire) : Combien de kilomètres cela fait-il ? → **11** (1,1 × 10⁴ = 11 000 m, et 1 km = 1 000 m.) : La lumière du soleil ne descend pas plus bas que 10³ m. Combien de kilomètres de nuit complète reste-t-il jusqu'au fond ? → **10** (10³ m = 1 km. Et 11 − 1 = 10.)
+- 🐚 **Les coquillages** (ramasser) : 5 objets à ramasser. Cinq coquillages pour le bassin tactile : avec eux, 25 choses à toucher, et la probabilité de tomber sur une étoile passe à 12 sur 25, soit 48 %.
+- 🐾 **Poursuite** (Bigorneau le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🔬 Le laboratoire — « La loupe du laboratoire »
+
+Identifiant : `labo` • pièce à retrouver : la loupe graduée
+
+> Bienvenue au laboratoire ! Des paillasses, une soufflerie, une salle blanche, une machine à éclairs. L'origine du repère est au milieu du laboratoire, 1 carreau = 2 m, et les coordonnées vont de −7 à 7. La loupe graduée du Compas d'Or, qui mesurait les plus petits détails, a disparu. Interroge les chercheurs, et essaie tout : la soufflerie, le microscope, la centrifugeuse !
+
+### Étape 1 — La directrice du laboratoire (4e)
+
+- **Énoncé** : La directrice du laboratoire t'attend à l'entrée, au point (0 ; −5).
+- **Réponse** : aller en **(0 ; −5)** et inspecter (témoin : La directrice du laboratoire).
+- **Indice** : Abscisse 0, ordonnée −5 : tout droit en entrant.
+- **Ce qu'on apprend** : « La loupe graduée a disparu ! Le chimiste a vu passer une petite forme blanche. Son abscisse vaut 10⁻¹ × (−40) ; son ordonnée, 10² × 0,03. »
+
+### Étape 2 — Le chimiste (4e)
+
+- **Énoncé** : Le chimiste. Son abscisse : 10⁻¹ × (−40). Son ordonnée : 10² × 0,03.
+- **Réponse** : aller en **(−4 ; 3)** et inspecter (témoin : Le chimiste).
+- **Indice** : 10⁻¹ = 0,1 : 0,1 × (−40) = −4. Et 10² = 100 : 100 × 0,03 = 3. Le point (−4 ; 3).
+- **Ce qu'on apprend** : « Une souris en blouse, je te jure ! Elle a trotté vers le banc laser. La physicienne : son abscisse vaut 5 × 10⁰ ; son ordonnée, −10³ ÷ 500. »
+
+### Étape 3 — La physicienne (4e)
+
+- **Énoncé** : La physicienne. Son abscisse : 5 × 10⁰. Son ordonnée : −10³ ÷ 500.
+- **Réponse** : aller en **(5 ; −2)** et inspecter (témoin : La physicienne).
+- **Indice** : 10⁰ = 1, donc 5 × 1 = 5. Et 10³ = 1 000 : −1 000 ÷ 500 = −2. Le point (5 ; −2).
+- **Ce qu'on apprend** : « Elle a grimpé sur mon laser, puis elle a détalé. Le chat de la laborantine l'a prise en chasse ! La laborantine est au point (−5 ; −3). »
+- **Question** : Quelle est l'écriture scientifique de 0,0042 ? → **4,2 × 10⁻³** (On déplace la virgule de 3 rangs vers la droite pour obtenir 4,2 (un seul chiffre non nul avant la virgule) : 0,0042 = 4,2 × 10⁻³.)
+
+### Étape 4 — Le chat de la laborantine (4e)
+
+- **Énoncé** : La laborantine est au point (−5 ; −3). L'abscisse de son chat vaut 2,5 × 10⁻¹ × 16 ; son ordonnée, 6 × 10⁻¹ × 10. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat de la laborantine. Bon animal en **(4 ; 6)** ; leurres en (−4 ; 6), (6 ; 4).
+- **Destinataire** : La laborantine, en (−5 ; −3).
+- **Indice** : 2,5 × 10⁻¹ = 0,25, le quart : le quart de 16 est 4. Et 6 × 10⁻¹ = 0,6 : 0,6 × 10 = 6. Le point (4 ; 6), dans la salle blanche.
+- **Ce qu'on apprend** : « Proton ! » Il était en (4 ; 6), dans la salle blanche. « Il fixe la soufflerie… Le voleur : abscisse, −6 × 10⁰ ; ordonnée, 6 × 10⁵ ÷ 10⁵. »
+
+### Étape 5 — Le voleur (4e)
+
+- **Énoncé** : Le voleur. Son abscisse : −6 × 10⁰. Son ordonnée : 6 × 10⁵ ÷ 10⁵.
+- **Réponse** : aller en **(−6 ; 6)** et inspecter (témoin : La Souris Puissance).
+- **Indice** : 10⁰ = 1 : −6 × 1 = −6. Et 10⁵ ÷ 10⁵ = 1 : il reste 6. Le point (−6 ; 6).
+- **Ce qu'on apprend** : La Souris Puissance, la loupe sur l'épaule ! « Couic… Vue à la loupe, je mesure 10 fois plus. Avec dix loupes, 10¹⁰ fois ? Non ? Dommage. Tiens, ta loupe. »
+
+### Manipulations
+
+- 🔬 **Le microscope** (regarder dans) : Quelle longueur semble-t-elle avoir dans l'oculaire, en millimètres ? → **8** (0,02 × 400 : c'est 2 × 4.)
+- 🧪 **Les éprouvettes** (doser avec) : casse-tête (obtenir 3 L avec des seaux de 5 L et 4 L)
+- 🌀 **La centrifugeuse** (lancer) : Combien de tours fait-elle chaque seconde ? → **100** (6 000 ÷ 60.)
+- 🧊 **Le congélateur à échantillons** (ouvrir) : De combien de degrés sa température baisse-t-elle ? → **100** (20 − (−80) = 20 + 80.)
+- 💻 **L'ordinateur** (lire) : Combien de bactéries y aura-t-il dans 20 minutes ? (Écris le nombre en entier.) → **640000** (3,2 × 10⁵ = 320 000, et le double de 320 000…) : En écriture scientifique, ce nombre s'écrit 6,4 × 10ⁿ. Combien vaut n ? → **5** (640 000 = 6,4 × 100 000.)
+- 🔴 **Le banc laser** (allumer) : Quel angle forment le rayon qui arrive et le rayon qui repart ? → **60** (30° d'un côté de la perpendiculaire, 30° de l'autre.) : Et quel angle le rayon qui arrive fait-il avec le miroir lui-même ? → **60** (La perpendiculaire fait 90° avec le miroir : 90 − 30.)
+- ⚡ **La machine à éclairs** (poser la main sur) : En écriture scientifique, 200 000 s'écrit 2 × 10ⁿ. Combien vaut n ? → **5** (200 000 = 2 × 100 000, et 100 000 = 10⁵.)
+- 🌬️ **La soufflerie** (entrer dans) : Quelle est cette vitesse, en mètres par seconde ? → **50** (180 km en 1 h, c'est 180 000 m en 3 600 s. Ou bien : 180 ÷ 3,6.)
+- 🥽 **Les lunettes de protection** (ramasser) : 5 objets à ramasser. Cinq paires de lunettes rangées : au laboratoire, on protège ses yeux avant toute expérience.
+- 🐾 **Poursuite** (Pipette le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
 ## 🚇 Le Métro — « Le fantôme du Métro »
 
 Identifiant : `metro` • pièce à retrouver : la goupille
@@ -2774,7 +3234,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon
 
 ### Étape 1 — La cheffe d'atelier (6e)
 
-- **Énoncé** : Commence par le Portail de l'Usine : la cheffe d'atelier t'attend au carrefour (3 ; 3).
+- **Énoncé** : Commence par le Portail de l'Usine : la cheffe d'atelier t'attend au point (3 ; 3).
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La cheffe d'atelier).
 - **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
 - **Ce qu'on apprend** : « Un chat sur ma chaîne ! Elle produit 3 pièces par minute, et il est resté dessus 5 minutes. Le nombre de pièces fabriquées pendant ce temps est l'abscisse du tapis où il est descendu ; son ordonnée est 3. »
@@ -2810,7 +3270,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon
 
 ### Étape 6 — Le chien de la cantine (6e)
 
-- **Énoncé** : Avant de vider cette cuve, aide le cuisinier : son chien a suivi un camion. Trois chiens bruns traînent dans l'usine ; le sien est au carrefour d'abscisse 150 ÷ 10 et dont l'ordonnée est la moitié de 18. Va le chercher (Espace) et ramène-le devant la Cantine, en (12 ; 6).
+- **Énoncé** : Avant de vider cette cuve, aide le cuisinier : son chien a suivi un camion. Trois chiens bruns traînent dans l'usine ; le sien est au point d'abscisse 150 ÷ 10 et dont l'ordonnée est la moitié de 18. Va le chercher (Espace) et ramène-le devant la Cantine, en (12 ; 6).
 - **Livraison** : le chien du cuisinier. Bon animal en **(15 ; 9)** ; leurres en (9 ; 15), (15 ; 12).
 - **Destinataire** : Le cuisinier de la Cantine, en (12 ; 6).
 - **Indice** : 150 ÷ 10 pour l'abscisse, 18 ÷ 2 pour l'ordonnée.
@@ -2822,6 +3282,20 @@ Identifiant : `usine` • pièce à retrouver : le boulon
 - **Réponse** : aller en **(12 ; 15)** et inspecter (témoin : Le Chat Rouage).
 - **Indice** : Combien de fois 100 dans 1 200 ? Puis 21 − 6.
 - **Ce qu'on apprend** : Le Chat Rouage, coincé entre deux Cuves ! 1 200 ÷ 100 = 12 bidons et 21 − 6 = 15 heures : (12 ; 15). « Miaou… quelle mécanique ! Tenez, votre boulon. Resserrez-le bien. »
+
+### Manipulations
+
+- 🕕 **La pointeuse** (pointer à) : Combien d'heures de travail lui sont comptées ? → **7** (De 6 h 45 à 14 h 15 : 7 h 30. On retire la demi-heure de pause.)
+- 📦 **Le grand tapis roulant** (monter sur) : Combien de secondes dure le voyage ? → **60** (30 ÷ 0,5 : il faut 2 secondes par mètre.)
+- 🤖 **Le robot soudeur** (lancer) : Combien de pièces soude-t-il en une heure ? → **300** (5 pièces par minute (60 ÷ 12), pendant 60 minutes.)
+- ⚙️ **Les engrenages** (tourner la manivelle de) : Quand la grande roue fait 1 tour, combien de tours fait la petite ? → **3** (Un tour de la grande fait défiler 45 dents : 45 ÷ 15.) : Et quand la grande fait 4 tours ? → **12** (4 tours de la grande : 4 × 3.)
+- 🔨 **La presse** (faire frapper) : Combien de pièces emboutit-elle en une heure ? → **2400** (40 × 60.) : Combien de ces pièces seront à refaire ? → **48** (1 % de 2 400, c'est 24. 2 %, c'est le double.)
+- 🚜 **Le chariot élévateur** (conduire) : Combien de palettes entières peut-il porter d'un coup ? → **2** (2 t = 2 000 kg. Deux palettes : 1 600 kg. Trois palettes : 2 400 kg, c'est trop.)
+- 🚰 **La vanne des Cuves** (ouvrir) : En combien de minutes la cuve est-elle vide ? → **15** (1 200 ÷ 80 : c'est 120 ÷ 8.)
+- 🪜 **L'échelle du silo** (grimper à) : Pendant combien de jours le silo suffit-il ? → **18** (45 ÷ 2,5 : c'est 450 ÷ 25.)
+- 🔩 **Les boulons perdus** (ramasser) : 5 objets à ramasser. Cinq boulons de 40 g : 200 g d'acier rendus à l'atelier.
+- 🏃 **Course d'orientation** (Le chef de la sécurité) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Rivet le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🛰️ La Station Kepler — « Alerte sur la Station Kepler »
 

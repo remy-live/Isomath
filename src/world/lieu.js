@@ -208,7 +208,8 @@ export function makeLieu(id, o) {
     /* une lueur (torche, feu, lampe) : col en « r,v,b », on() → 0 à 1 (éteinte à allumée) */
     glow(x, y, z, r, col, on) { C.glows.push({ x: X(x), y: Y(y), z, r, col, on }); },
     look(x, y, r, name, text, ask) { addLook(C, 'lieu' + C.looks.length, X(x), Y(y), r, { name, text, ask }); },
-    poi(name, x, y, z, text) { C.pois.push({ name, x: X(x), y: Y(y), z, text, ...(o.coords === false ? {} : { ax: X(Math.round(x)), ay: Y(Math.round(y)) }) }); },
+    /* un repère nommé ; at : le point entier qu'annonce son étiquette, s'il n'est pas le plus proche (l'adresse d'un stand, devant lui) */
+    poi(name, x, y, z, text, at) { C.pois.push({ name, x: X(x), y: Y(y), z, text, ...(o.coords === false ? {} : { ax: X(at ? at[0] : Math.round(x)), ay: Y(at ? at[1] : Math.round(y)) }) }); },
     spot(x, y, z, icon, title, desc) { C.spots.push({ x: X(x), y: Y(y), z, icon, title, desc }); },
     /* un figurant du lieu : il a un nom, une tenue (clé de LOOKS) et une phrase à lui, souvent un petit calcul */
     cast(x, y, name, look, text, face) {

@@ -4,10 +4,10 @@ const int = (rnd, a, b) => a + Math.floor(rnd() * (b - a + 1));
 
 export const CHRONO_CHAPTERS = [
   { id: 'cadence', icon: '⏱', title: 'Cadence à l\'Usine', type: 'tasks', city: 'usine',
-    intro: "À l'Usine, le tapis roulant ne s'arrête jamais : les caisses défilent et il faut compter les pièces aussi vite qu'elles passent. Va au Convoyeur, au carrefour (15 ; 3). Tu auras 60 secondes : vise 8 bonnes réponses.",
+    intro: "À l'Usine, le tapis roulant ne s'arrête jamais : les caisses défilent et il faut compter les pièces aussi vite qu'elles passent. Va au Convoyeur, au point (15 ; 3). Tu auras 60 secondes : vise 8 bonnes réponses.",
     hint: 'Ne cherche pas à aller trop vite : une table bien sue vaut mieux que trois réponses au hasard.',
     make(rnd) {
-      return { steps: [{ at: [15, 3], label: '⏱ Convoyeur', act: '⏱ Lancer le chrono', card: 'Va au Convoyeur, au carrefour (15 ; 3), et lance le chrono : 60 secondes, 8 bonnes réponses pour les trois étoiles.',
+      return { steps: [{ at: [15, 3], label: '⏱ Convoyeur', act: '⏱ Lancer le chrono', card: 'Va au Convoyeur, au point (15 ; 3), et lance le chrono : 60 secondes, 8 bonnes réponses pour les trois étoiles.',
         chrono: { seconds: 60, goal: 8, make: () => { const a = int(rnd, 3, 9), b = int(rnd, 3, 9); return { text: `${a} caisses de ${b} pièces passent sur le tapis. Combien de pièces ?`, answer: a * b, hint: `${a} × ${b} : pense à ta table de ${Math.max(a, b)}.` }; } } }] };
     } },
   { id: 'lianes', icon: '🌴', title: 'Le pont de lianes', type: 'tasks', city: 'jungle',

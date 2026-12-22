@@ -429,3 +429,24 @@ la balance des idoles (3 idoles + 2 kg = 17 kg), le socle du Totem (3,6 kg en sa
   Ouvrir le coffre fait sortir le Totem et ouvre la sortie secrète. Les grilles (`C.gates`) sont de vraies portes : les tests d'enquête les ouvrent d'abord.
 - **Casse-tête dans le dialogue** (`ui/minigames.js`, page `game`, option `game` d'une manipulation) : tours de Hanoï (`{ kind: 'hanoi', n }`, au temple : « Les disques du soleil »)
   et seaux à transvaser (`{ kind: 'jugs', a, b, goal }`, au zoo : 4 litres avec 5 L et 3 L). Chaque jeu sait se résoudre seul (`autoSolve`) pour les tests.
+
+## Tous les lieux de la sélection (v31, v32)
+
+Les quarante-deux lieux choisis sont maintenant de vrais lieux (`makeLieu`), sans rues ni voitures : sites (parc, station de ski, camping, stade, aéroport, gare, île au trésor, désert,
+base lunaire, marché, jardin à la française, ruines romaines, Far West, volcan, vignoble, minigolf, chantier, dépôt de bus, fête foraine, usine) et intérieurs (métro, collège, musée,
+bibliothèque, supermarché, hôpital, piscine, gymnase, théâtre, restaurant, bateau pirate, sous-marin, aquarium, laboratoire). La fête foraine et l'usine ont gardé leur identifiant, leur repère
+(de 0 à 18, `half: 9`) et leur enquête : les chapitres d'aventure qui s'y déroulent n'ont pas changé d'adresse.
+
+Recette d'un lieu (voir n'importe quel fichier récent de `cities/`, par exemple `marche.js` pour un site, `biblio.js` pour un intérieur) :
+
+- huit manipulations environ (`L.gadget`), dont deux ou trois où l'on est emmené (`ride`), un groupe d'objets à ramasser (`item`, `group`), et selon le thème un réglage à choisir (`choose`),
+  un cadran d'angles, des engrenages (`gearParts`), des tours de Hanoï ou un transvasement (`game`) ;
+- une enquête de cinq étapes dont une livraison, trois figurants (`L.cast`), une foule assortie (`crowd`), un chapardeur (`L.chase`) et, sur un site, une course d'orientation (`L.course`) ;
+- au moins trois repères nommés (`L.poi`, `L.lm`) : le service « chemin » des passants en a besoin ; `L.poi(…, at)` donne à un stand l'adresse du point où l'on se tient devant lui ;
+- un chapardeur a besoin de place le long des deux axes depuis son point de départ (au moins deux carreaux libres dans chaque direction) ;
+- les véhicules et machines que l'on enfourche déclarent leur emprise au repos (`L.solidCirc`, `L.solidRect`).
+
+Outils ajoutés à `world/lieu.js` : `L.lava(pts, w)` (une coulée que l'on ne franchit que par un pont, et qui garde ses couleurs), `L.pool(x0, y0, x1, y1)` (un bassin rectangulaire),
+`L.deck(x, y, len, wid, ang)` (un passage au sec que le lieu dessine lui-même : tunnel de verre, quai). L'eau se dessine par-dessus les sols peints : autour d'une coque (bateau, sous-marin),
+la mer est faite de deux nappes qui l'entourent, elle ne passe pas dessous ; une passerelle au-dessus de l'eau est un volume mince (`L.box`), pas un sol peint.
+Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trait (`L.line`) compte sa largeur.

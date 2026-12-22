@@ -75,8 +75,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v32 (lots 8 et 9) : restaurant (chariot de desserts, four à pizza, fractions), bateau pirate (vigie, planche, cabestan, canon à charge, barre à cadran, Pythagore), sous-marin (périscope, sas où l'on sort nager, barre de plongée, relatifs),
   aquarium (tunnel de verre, scaphandre, toboggan de glace des manchots, équations), laboratoire (soufflerie, machine à éclairs, puissances de 10). Moteur : `L.deck` (passage au sec que le lieu dessine lui-même).
   Une coque (bateau, sous-marin) : la mer l'entoure en deux nappes, elle ne passe pas dessous (l'eau se dessine par-dessus les sols peints).
+- v32 (lot 10) : fête foraine et usine refaites en lieux (repère de 0 à 18, mêmes identifiants, mêmes enquêtes, mêmes adresses pour les chapitres d'aventure) : Grande Roue, manège, autos tamponneuses, tour de chute ;
+  grand tapis roulant, chariot élévateur, échelle du silo, engrenages, presse. `L.poi(…, at)`. Toute la sélection est faite.
 
 ## Reste à faire
 
-- Foire et usine à refaire en lieux (ce sont les deux dernières villes quadrillées de la sélection).
-- Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.
+- Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
+- Idées non faites : animaux qui évitent le détective et les passants.
+- Vérifier à l'œil, en jouant, les trajets où l'on est emmené (seules des images fixes ont été regardées).
