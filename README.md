@@ -369,3 +369,6 @@ vu sans plafond, dessiné comme le vrai lieu. Cinq lieux sont refaits ainsi :
   Chaque animal a son ombre au sol (une tache sombre qui le suit, plus petite pendant un saut ; sous l'oiseau pour ceux qui volent).
 - **Ombres adoucies** (`render/gl.js`) : chaque point lit seize cases de la carte d'ombre (la moyenne d'un carré de trois cases qui glisse) :
   le bord d'une ombre est un dégradé, sans escalier ni pointillé sous un fil ou un objet fin.
+- **Plaques des axes** (suite) : liseré, fond et chiffres sont dans un seul plan et dessinés avec les faces translucides, dans l'ordre (sans écriture de profondeur) :
+  plus de clignotement en vue rapprochée. La plaque se pose juste après la graduation, à côté de l'axe, jamais dessus (son écart suit le quart de tour qu'elle a pris).
+- **Pastilles orange** : elles n'apparaissent qu'à moins de 2,6 carreaux de l'objet (`MARK_R`, `game/gadgets.js`) ; toutes visibles quand la barre de debug est ouverte.

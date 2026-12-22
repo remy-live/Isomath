@@ -1,6 +1,8 @@
 /* Les nombres des axes (et ceux des dalles d'un lieu) sont peints AU SOL, dans la scène 3D : une petite plaque de couleur et ses chiffres.
    Ce qui se tient dessus les cache (personnages, objets, bâtiments), les ombres tombent dessus, et ils restent lisibles en vue « Dans ses pas ».
-   Chaque texte a son maillage, construit une fois ; à chaque image, la plaque est tournée d'un quart de tour pour se lire de gauche à droite. */
+   Chaque texte a son maillage, construit une fois ; à chaque image, la plaque est tournée d'un quart de tour pour se lire de gauche à droite.
+   Le liseré, le fond et les chiffres sont dans UN SEUL plan : séparés d'un cheveu, ils clignotaient en vue rapprochée. La plaque est donc dessinée
+   avec les faces translucides (alpha : sans écrire la profondeur, dans l'ordre du maillage : liseré, fond, chiffres), et posée à côté de l'axe, jamais dessus. */
 import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { S } from '../game/state.js';
@@ -25,7 +27,8 @@ const GLYPH = {
   '−': [[[0.06, 0.5], [0.5, 0.5]]], ',': [[[0.3, 0.1], [0.22, -0.12]]]
 };
 const H = 0.19, ADV = 0.135, PEN = 0.02;   /* hauteur d'un chiffre, pas d'un chiffre au suivant, demi-épaisseur du trait (en carreaux) */
-const MESH = new Map();
+const MESH = new Map(), TALL = 0.41, MARGE = 0.07, TICK = 0.11;   /* hauteur d'une plaque et largeur de son liseré ; demi-longueur d'une graduation */
+const wide = txt => 0.24 + 0.13 * txt.length + MARGE;   /* largeur d'une plaque, liseré compris : elle s'élargit pour « 12 » ou « −3 » */
 
 const roundRect = (w, h, r, z, col) => {
   const pts = [];
@@ -34,10 +37,10 @@ const roundRect = (w, h, r, z, col) => {
   return { verts: pts, color: col, noEdge: true, n: [0, 0, 1] };
 };
 
-/* la plaque d'un texte, centrée à l'origine : un liseré blanc, le fond de couleur, les chiffres blancs (trois niveaux très proches, du bas vers le haut) */
+/* la plaque d'un texte, centrée à l'origine, à plat : un liseré blanc, le fond de couleur, les chiffres blancs, dans cet ordre et dans le même plan */
 function plateMesh(txt, col) {
   const key = txt + col; if (MESH.has(key)) return MESH.get(key);
-  const w = 0.24 + 0.13 * txt.length, faces = [roundRect(w + 0.07, 0.41, 0.11, 0, '#ffffff'), roundRect(w, 0.34, 0.08, 0.002, col)], z = 0.004;
+  const w = wide(txt), faces = [roundRect(w, TALL, 0.11, 0, '#ffffff'), roundRect(w - MARGE, TALL - MARGE, 0.08, 0, col)], z = 0;
   [...txt].forEach((ch, i) => {
     const x0 = (i - (txt.length - 1) / 2) * ADV - 0.28 * H, P = p => [x0 + p[0] * H, (p[1] - 0.5) * H];
     for (const line of GLYPH[ch] || []) {
@@ -54,18 +57,21 @@ function plateMesh(txt, col) {
 
 /* À chaque image : les plaques des deux axes (une graduation sur trois quand la ville est vue de loin), l'origine, les nombres des dalles */
 export function pushPlates(I, cam) {
-  const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, step = cam.persp || S.zoom >= 1.5 ? 1 : 3, z = 0.03;
+  const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, step = cam.persp || S.zoom >= 1.5 ? 1 : 3, z = 0.036;   /* au-dessus des axes (0,03) et de leurs graduations */
   /* le quart de tour qui fait lire le texte de gauche à droite à l'écran */
   const o = cam.proj(P.x, P.y, 0); let rot = 0, best = -Infinity;
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = cam.proj(P.x + Math.cos(a), P.y + Math.sin(a), 0), d = q.x - o.x; if (d > best) { best = d; rot = a; } }
-  const R = M4.RZ(rot), near = (x, y) => !cam.persp || Math.hypot(x - P.x, y - P.y) < 9;
+  const R = M4.RZ(rot), lying = Math.abs(Math.sin(rot)) > 0.5, near = (x, y) => !cam.persp || Math.hypot(x - P.x, y - P.y) < 9;
   const under = (x, y) => C.col.some(k => colDist(k, x, y) < -0.12);   /* sous un chapiteau, dans un bâtiment : rien à peindre */
-  const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z), R) }); };
+  const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z), R), alpha: true, noLine: true }); };
+  /* Une plaque se pose contre son axe, juste après la graduation, sans jamais le recouvrir : son écart dépend du côté qu'elle lui présente
+     (tournée d'un quart de tour, c'est sa longueur qui est en travers). spanX, spanY : ses demi-dimensions le long des abscisses et des ordonnées. */
+  const spanX = txt => (lying ? TALL : wide(txt)) / 2, spanY = txt => (lying ? wide(txt) : TALL) / 2, gap = TICK + 0.04;
   for (let i = A0; i <= A1; i++) {
     if ((i - ox) % step !== 0) continue;
-    if (i !== ox) put(i, oy + 0.26, fmtCoord(i - ox), '#c81e3a');
-    if (i !== oy) put(ox + 0.26, i, fmtCoord(i - oy), '#1558d6');
+    if (i !== ox) { const t = fmtCoord(i - ox); put(i, oy + gap + spanY(t), t, '#c81e3a'); }
+    if (i !== oy) { const t = fmtCoord(i - oy); put(ox + gap + spanX(t), i, t, '#1558d6'); }
   }
-  put(ox + 0.26, oy + 0.26, 'O', '#0f172a');
+  put(ox + gap + spanX('O'), oy + gap + spanY('O'), 'O', '#0f172a');
   for (const ft of C.floorText || []) put(ft.x, ft.y, ft.txt, ft.col);
 }

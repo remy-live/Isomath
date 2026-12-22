@@ -403,6 +403,7 @@ export function collectInstances(I, cam, vis) {
   const on = cam.persp
     ? (x, y) => { const d = cam.depth([x, y, 0.25]); if (d < -1) return false; if (d < 4) return true; const p = cam.proj(x, y, 0.25); return p.x > -vis.W * 0.25 && p.x < vis.W * 1.25 && p.y > -vis.H * 0.5 && p.y < vis.H * 1.5; }
     : (x, y) => { const p = cam.proj(x, y, 0); return p.x > -80 && p.y > -120 && p.x < vis.W + 80 && p.y < vis.H + 80; };
+  if (S.showAxes) pushPlates(I, cam);   /* les nombres des axes, peints au sol : en premier, pour que les ombres des personnages passent dessus */
   for (const v of W.vehicles) if (on(v.x, v.y)) pushVehicle(I, v, C);
   for (const b of W.boats) {
     const q = pathAt(b.path, b.s), z = (C.waterZ ?? WATER_Z) + Math.sin(t * 2.2 + b.seed) * 0.012 - 0.02;
@@ -436,5 +437,4 @@ export function collectInstances(I, cam, vis) {
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
   if (!W.player.riding) pushPerson(I, W.player, t);   /* à bord du bus (aventure), on ne voit que le bus */
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
-  if (S.showAxes) pushPlates(I, cam);   /* les nombres des axes, peints au sol */
 }

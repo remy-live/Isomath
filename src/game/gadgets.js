@@ -135,14 +135,16 @@ export function updateGadgetLine() {
   const el = $('gadLine'); let t = '';
   if (W.C && W.C.gadgets.length && EXPRESS.mode === 'story') {
     const all = todo(), n = all.filter(g => tried().includes(g.group || g.id)).length;
-    t = n < all.length ? `🖐 À essayer ici : ${n}/${all.length} (les pastilles orange)` : `🖐 Tu as tout essayé ici : ${all.length}/${all.length}`;
+    t = n < all.length ? `🖐 À essayer ici : ${n}/${all.length}. Explore : une pastille orange apparaît près de ce qui s'actionne.` : `🖐 Tu as tout essayé ici : ${all.length}/${all.length}`;
     const Z = curPuzzle(); if (Z) t += ` • 🗿 Dalles : ${Z.rule}`;
   }
   if (t !== GAD.text) { GAD.text = t; el.textContent = t; el.classList.toggle('show', !!t); }
 }
 
-/* Les gadgets pas encore essayés (leur pastille s'affiche au-dessus : render/overlay.js) */
-export const gadgetMarks = () => W.C.gadgets.filter(g => !g.plate && !(g.item && g.taken)).map(g => ({ g, done: tried().includes(g.group || g.id) }));
+/* Les pastilles des manipulations (render/overlay.js). Elles n'apparaissent que de près : à l'élève d'explorer le lieu pour trouver ce qui s'actionne.
+   Barre de debug ouverte, on les voit toutes. */
+const MARK_R = 2.6;
+export const gadgetMarks = () => W.C.gadgets.filter(g => !g.plate && !(g.item && g.taken) && (S.debug || Math.hypot(g.mark[0] - W.player.x, g.mark[1] - W.player.y) < MARK_R)).map(g => ({ g, done: tried().includes(g.group || g.id) }));
 
 /* ---------- passages d'un lieu à l'autre ---------- */
 export function passageAction() {
