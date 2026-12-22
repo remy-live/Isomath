@@ -35,12 +35,12 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 | ~~Le désert et l'oasis~~ fait | desert | L'aquarium | aquarium |
 | ~~Les ruines romaines~~ fait | ruines | Le laboratoire | labo |
 | ~~Le jardin à la française~~ fait | jardin | | |
-| Le chantier | chantier | | |
+| ~~Le chantier~~ fait | chantier | | |
 | ~~Le vignoble~~ fait | vignoble | | |
 | ~~Le volcan~~ fait | volcan | | |
 | ~~Le Far West~~ fait | farwest | | |
-| Le minigolf | minigolf | | |
-| Le dépôt de bus | depot | | |
+| ~~Le minigolf~~ fait | minigolf | | |
+| ~~Le dépôt de bus~~ fait | depot | | |
 
 ## Journal
 
@@ -66,8 +66,10 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
   ruines romaines (char, grue à roue, aqueduc, borne en chiffres romains, corde à treize nœuds, Pythagore). Suite complète verte sur les lots 1 et 2, poussés et mis en ligne.
 - v32 (lot 4) : Far West (diligence, wagonnet de la mine, taureau mécanique, coffre à cadran d'angles, pourcentages), volcan (funiculaire du cratère, luge de cendres, geyser, coulée de lave),
   vignoble (tracteur, pressoir, fouloir, mise en bouteilles, bonbonnes à transvaser, fractions). `L.lava(pts, w)` : une coulée infranchissable sauf par un pont, qui garde ses couleurs (l'eau, elle, prend celles du thème).
+- v32 (lot 5) : minigolf (force du coup à choisir, bande, moulin, viseur à cadran d'angles, nénuphars), chantier (nacelle de la grue, échafaudage, pelleteuse, toupie, Hanoï à 4 dalles, volumes),
+  dépôt de bus (bus n° 12, portique de lavage, pont élévateur, horaires, pneus = Hanoï, bidons à transvaser). Tous les sites de la sélection sont faits, sauf la foire.
 
 ## Reste à faire
 
-- Les 16 lieux restants du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
+- Les 13 lieux restants (11 intérieurs, puis foire et usine à refaire en lieux) du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
 - Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.
