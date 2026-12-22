@@ -65,7 +65,7 @@ export function trajetAt(pts, k) {
 
 export function makeLieu(id, o) {
   const C = newCity(id), h = o.half, a = 9 - h, b = 9 + h, ox = o.origin === 'coin' ? a : 9, oy = ox, rnd = mulberry32(o.seed || 7);
-  const waters = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
+  const waters = [], lavas = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
   /* Décors peints au sol : deux décors de couleurs différentes qui se recouvrent ne sont jamais à la même hauteur (ils clignoteraient).
      Chacun passe un niveau au-dessus de ceux qu'il recouvre ; quatre niveaux au plus, sous l'ombre de contact des bâtiments (0,0076) et le quadrillage (0,011). */
   const decals = [], STEP = 0.0016, floor0 = o.salle ? 0 : 1;   /* une salle n'a pas de terrain dessous : son premier sol est à la hauteur 0 */
@@ -83,9 +83,9 @@ export function makeLieu(id, o) {
   if (o.salle) { C.indoor = true; C.bg = tintOf(o.bg || '#1f2430').slice(0, 3); }
   C.inside = (x, y) => x >= a && x <= b && y >= a && y <= b && shape(x, y);
   C.zAt = () => 0; C.roadAt = () => 0;
-  C.blocked = (x, y) => x < a + 0.06 || y < a + 0.06 || x > b - 0.06 || y > b - 0.06 || !shape(x, y) || gates.some(g => !g.open && inRect(g, x, y)) || (waters.some(w => w(x, y)) && !dry.some(r => inRect(r, x, y)));
+  C.blocked = (x, y) => x < a + 0.06 || y < a + 0.06 || x > b - 0.06 || y > b - 0.06 || !shape(x, y) || gates.some(g => !g.open && inRect(g, x, y)) || ((waters.some(w => w(x, y)) || lavas.some(w => w(x, y))) && !dry.some(r => inRect(r, x, y)));
   /* ce que montre le plan (ui/draft.js) en un point : l'eau, les ponts et les gués, les allées, ce qui est hors du lieu */
-  C.planAt = (x, y) => (!C.inside(x, y) ? '#d9d5ca' : dry.some(r => inRect(r, x, y)) ? '#d8c3a0' : waters.some(w => w(x, y)) ? '#9fd3f0' : trails.some(t => distToLine(t.P, x, y) < t.w / 2) ? '#eadfc4' : null);
+  C.planAt = (x, y) => (!C.inside(x, y) ? '#d9d5ca' : dry.some(r => inRect(r, x, y)) ? '#d8c3a0' : lavas.some(w => w(x, y)) ? '#f6a45c' : waters.some(w => w(x, y)) ? '#9fd3f0' : trails.some(t => distToLine(t.P, x, y) < t.w / 2) ? '#eadfc4' : null);
   if (!o.salle) {   /* le terrain : un carré de sol posé sur son socle */
     G.rect(C, a, a, b, b, 0, o.ground || PAL.grass);
     const side = (ax, ay, bx, by, col) => G.quad(C, [ax, ay, 0], [bx, by, 0], [bx, by, SKIRT], [ax, ay, SKIRT], col);
@@ -117,6 +117,8 @@ export function makeLieu(id, o) {
       waters.push((px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1);
     },
     river(pts, w, col = PAL.water) { L.path(pts, w, col, { water: true }); const P = pts.map(pt); waters.push((px, py) => distToLine(P, px, py) < w / 2); },
+    /* une coulée de lave : comme une rivière, on ne la franchit que sur un pont, mais elle garde ses couleurs (bord sombre, cœur clair) */
+    lava(pts, w, col = '#f97316', core = '#fde047') { const n = trails.length; L.path(pts, w, col); L.path(pts, w * 0.4, core); trails.length = n; const P = pts.map(pt); lavas.push((px, py) => distToLine(P, px, py) < w / 2); },
     /* un pont de planches (ou de lianes) posé en travers de l'eau : len le long de la traversée, wid en largeur */
     bridge(x, y, len, wid, ang, col = '#b08968') {
       const c = Math.cos(ang), s = Math.sin(ang), n = Math.round(len / 0.16), P = [];

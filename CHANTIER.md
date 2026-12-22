@@ -36,9 +36,9 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 | ~~Les ruines romaines~~ fait | ruines | Le laboratoire | labo |
 | ~~Le jardin à la française~~ fait | jardin | | |
 | Le chantier | chantier | | |
-| Le vignoble | vignoble | | |
-| Le volcan | volcan | | |
-| Le Far West | farwest | | |
+| ~~Le vignoble~~ fait | vignoble | | |
+| ~~Le volcan~~ fait | volcan | | |
+| ~~Le Far West~~ fait | farwest | | |
 | Le minigolf | minigolf | | |
 | Le dépôt de bus | depot | | |
 
@@ -64,8 +64,10 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
   Attention : au plus 4 niveaux de sol peint (`zOf`) : sur un site, pas de disque de fond sous un cadran (anneau + graduations seulement).
 - v32 (lot 3) : marché (triporteur, balance, caisse, cageots = Hanoï, arrosoirs à transvaser), jardin à la française (barque, tondeuse, jet d'eau, horloge florale, labyrinthe de buis, symétries),
   ruines romaines (char, grue à roue, aqueduc, borne en chiffres romains, corde à treize nœuds, Pythagore). Suite complète verte sur les lots 1 et 2, poussés et mis en ligne.
+- v32 (lot 4) : Far West (diligence, wagonnet de la mine, taureau mécanique, coffre à cadran d'angles, pourcentages), volcan (funiculaire du cratère, luge de cendres, geyser, coulée de lave),
+  vignoble (tracteur, pressoir, fouloir, mise en bouteilles, bonbonnes à transvaser, fractions). `L.lava(pts, w)` : une coulée infranchissable sauf par un pont, qui garde ses couleurs (l'eau, elle, prend celles du thème).
 
 ## Reste à faire
 
-- Les 19 lieux restants du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
+- Les 16 lieux restants du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
 - Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.
