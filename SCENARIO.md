@@ -1451,6 +1451,343 @@ Identifiant : `camping` • pièce à retrouver : la bague de serrage
 - 🏃 **Course d'orientation** (L'animateur du camping) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Chamallow le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
+## 🏟️ Le stade des Records — « Faux départ au stade »
+
+Identifiant : `stade` • pièce à retrouver : la vis de blocage
+
+> Bienvenue au stade des Records ! Pas de rues : une piste de 400 m, un terrain, une tribune. L'origine du repère est dans le coin du stade, et 1 carreau = 10 m. Juste avant la finale, la vis de blocage du Compas d'Or, qui servait à tracer le rond central, a disparu. Interroge les sportifs, et essaie tout : tour de piste, saut en longueur, podium !
+
+### Étape 1 — L'entraîneuse (6e)
+
+- **Énoncé** : L'entraîneuse t'attend dans l'allée d'entrée, au point (7 ; 2).
+- **Réponse** : aller en **(7 ; 2)** et inspecter (témoin : L'entraîneuse).
+- **Indice** : Abscisse 7, ordonnée 2 : avance tout droit depuis l'entrée.
+- **Ce qu'on apprend** : « Sans la vis du compas, impossible de retracer le rond central ! Le lanceur de poids a vu quelqu'un filer. Son abscisse : 100 ÷ 50. Son ordonnée : le nombre de tours de 400 m qu'il faut pour courir 2 km. »
+
+### Étape 2 — Le lanceur de poids (6e)
+
+- **Énoncé** : Le lanceur de poids. Son abscisse : 100 ÷ 50. Son ordonnée : le nombre de tours de piste de 400 m dans 2 km.
+- **Réponse** : aller en **(2 ; 5)** et inspecter (témoin : Le lanceur de poids).
+- **Indice** : 100 ÷ 50 = 2. Et 2 km = 2 000 m : 2 000 ÷ 400 = 5 tours. Le point (2 ; 5).
+- **Ce qu'on apprend** : « Quelqu'un a traversé le terrain en courant, à quatre pattes ! L'arbitre était au rond central : c'est le milieu du segment qui joint les deux buts, (4,8 ; 7) et (9,2 ; 7). »
+- **Question** : Combien de tours de piste de 400 m faut-il courir pour faire 3 km ? → **7,5** (3 km = 3 000 m, et 3 000 ÷ 400 = 7,5 tours.)
+
+### Étape 3 — L'arbitre (6e)
+
+- **Énoncé** : L'arbitre est au rond central : le milieu du segment qui joint les deux buts, (4,8 ; 7) et (9,2 ; 7).
+- **Réponse** : aller en **(7 ; 7)** et inspecter (témoin : L'arbitre).
+- **Indice** : Même ordonnée, 7. Pour l'abscisse : à mi-chemin entre 4,8 et 9,2, c'est (4,8 + 9,2) ÷ 2 = 7.
+- **Ce qu'on apprend** : « (4,8 + 9,2) ÷ 2 = 7 : te voilà au centre. Le fuyard a filé vers le virage ! La soigneuse cherche son chien depuis : elle est au point (12 ; 9). »
+
+### Étape 4 — Le chien de la soigneuse (6e)
+
+- **Énoncé** : La soigneuse est au point (12 ; 9). Son chien a la même ordonnée qu'elle, et son abscisse est la sienne divisée par 6. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien de la soigneuse. Bon animal en **(2 ; 9)** ; leurres en (4 ; 9), (2 ; 3).
+- **Destinataire** : La soigneuse, en (12 ; 9).
+- **Indice** : 12 ÷ 6 = 2, même ordonnée 9 : le point (2 ; 9), de l'autre côté de la piste.
+- **Ce qu'on apprend** : « Chrono ! » Il était en (2 ; 9). « Il tire vers le podium… Le voleur y est sûrement. Son abscisse : la longueur de 3 tours de piste, en centaines de mètres. Son ordonnée : le nombre de marches d'un podium. »
+
+### Étape 5 — Le voleur (6e)
+
+- **Énoncé** : Le voleur. Son abscisse : la longueur de 3 tours de piste de 400 m, comptée en centaines de mètres. Son ordonnée : le nombre de marches d'un podium.
+- **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : Le Lièvre Chrono).
+- **Indice** : 3 × 400 m = 1 200 m, soit 12 centaines de mètres. Un podium a 3 marches. Le point (12 ; 3).
+- **Ce qu'on apprend** : Le Lièvre Chrono, caché derrière le podium ! « Zut… 12 et 3. Je voulais visser ma médaille au mur. Tiens, ta vis. »
+
+### Manipulations
+
+- 📟 **Le tableau d'affichage** (lire) : Quelle est la moyenne de ses trois sauts, en centimètres ? → **450** (Additionne : 420 + 450 + 480 = 1 350 cm. Divise par 3.)
+- 🏃 **Le tour de piste** (courir) : En 1 minute 20, quelle est ta vitesse, en mètres par seconde ? → **5** (1 min 20 s = 80 secondes. 400 ÷ 80.)
+- ⚡ **La ligne droite** (sprinter sur) : À cette vitesse, combien de secondes faudrait-il pour 100 m ? → **16** (100 m, c'est deux fois 50 m : deux fois plus de temps.)
+- 🦘 **Le sautoir en longueur** (sauter au) : Combien de centimètres te manque-t-il pour égaler le record ? → **25** (4,10 m = 410 cm et 3,85 m = 385 cm.)
+- 🥇 **Le podium** (monter sur) : Combien de points cela fait-il en tout ? → **27** (12 + 9 + 6.)
+- ⚽ **Le point de penalty** (tirer depuis) : Quel pourcentage de ses penalties a-t-il marqué ? → **75** (15 sur 20, c'est trois quarts. Trois quarts, c'est combien pour cent ?)
+- 🥤 **La buvette** (commander à) : Combien coûtent 2 gourdes et 5 barres, en euros ? → **7** (2 × 1,50 = 3 €, et 5 × 0,80 = 4 €.)
+- 🏅 **Les médailles perdues** (ramasser) : 5 objets à ramasser. Cinq médailles : deux d'or, deux d'argent, une de bronze. Deux cinquièmes sont en or.
+- 🏃 **Course d'orientation** (L'entraîneur) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Crampon le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🚉 La gare de Géomé — « Le train de 11 h 05 »
+
+Identifiant : `gare` • pièce à retrouver : la vis moletée
+
+> Bienvenue à la gare de Géomé ! Pas de rues : un parvis, trois quais, deux voies qu'on ne traverse que sur les passages de planches. L'origine du repère est dans le coin de la gare, et 1 carreau = 10 m. La vis moletée du Compas d'Or devait partir par le train de 11 h 05… et le colis est vide. Interroge les cheminots, et essaie tout : le train, la draisine, le sifflet !
+
+### Étape 1 — Le chef de gare (6e)
+
+- **Énoncé** : Le chef de gare t'attend sur le parvis, au point (8 ; 1).
+- **Réponse** : aller en **(8 ; 1)** et inspecter (témoin : Le chef de gare).
+- **Indice** : Abscisse 8, ordonnée 1 : juste devant toi.
+- **Ce qu'on apprend** : « Le colis du train de 11 h 05 a été ouvert sur le quai ! La contrôleuse du quai 2 a vu quelqu'un. Son abscisse : le nombre d'heures entre 9 h 30 et 13 h 30. Son ordonnée : le nombre de minutes entre 10 h 55 et 11 h 03. »
+
+### Étape 2 — La contrôleuse (6e)
+
+- **Énoncé** : La contrôleuse, sur le quai 2 (traverse par un passage de planches). Son abscisse : le nombre d'heures entre 9 h 30 et 13 h 30. Son ordonnée : le nombre de minutes entre 10 h 55 et 11 h 03.
+- **Réponse** : aller en **(4 ; 8)** et inspecter (témoin : La contrôleuse).
+- **Indice** : De 9 h 30 à 13 h 30 : 4 heures. De 10 h 55 à 11 h : 5 minutes, puis 3 : 8 minutes. Le point (4 ; 8).
+- **Ce qu'on apprend** : « Il a traversé la voie 2 en trois bonds, vers le dépôt ! Le mécanicien de la locomotive y est. Son abscisse : le nombre de quarts d'heure dans 3 heures. Son ordonnée : le nombre de minutes dans 660 secondes. »
+- **Question** : Un train part à 14 h 48 et arrive à 16 h 12. Combien de temps dure le trajet ? → **1 h 24 min** (De 14 h 48 à 15 h : 12 minutes. De 15 h à 16 h 12 : 1 h 12 min. En tout : 1 h 24 min.)
+
+### Étape 3 — Le mécanicien (6e)
+
+- **Énoncé** : Le mécanicien, sur le quai 3. Son abscisse : le nombre de quarts d'heure dans 3 heures. Son ordonnée : le nombre de minutes dans 660 secondes.
+- **Réponse** : aller en **(12 ; 11)** et inspecter (témoin : Le mécanicien).
+- **Indice** : 3 heures = 180 minutes, soit 12 quarts d'heure. 660 ÷ 60 = 11 minutes. Le point (12 ; 11).
+- **Ce qu'on apprend** : « Douze quarts d'heure, onze minutes : te voilà ! Il a fait peur au chien d'un voyageur, qui s'est sauvé. Le voyageur attend au point (13 ; 5). »
+
+### Étape 4 — Le chien du voyageur (6e)
+
+- **Énoncé** : Le voyageur est au point (13 ; 5), sur le quai 1. Son chien : la même abscisse moins 8, la même ordonnée plus 3. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien du voyageur. Bon animal en **(5 ; 8)** ; leurres en (5 ; 5), (13 ; 8).
+- **Destinataire** : Le voyageur, en (13 ; 5).
+- **Indice** : 13 − 8 = 5 et 5 + 3 = 8 : le point (5 ; 8), sur le quai 2.
+- **Ce qu'on apprend** : « Wagon ! » Il était en (5 ; 8). « Il regarde le bout du dépôt… Le voleur : abscisse, le nombre d'heures dans 120 minutes ; ordonnée, l'heure qu'il est 45 minutes après 12 h 15. »
+
+### Étape 5 — Le voleur (6e)
+
+- **Énoncé** : Le voleur. Son abscisse : le nombre d'heures dans 120 minutes. Son ordonnée : l'heure qu'il est 45 minutes après 12 h 15.
+- **Réponse** : aller en **(2 ; 13)** et inspecter (témoin : Le Chat Tender).
+- **Indice** : 120 minutes = 2 heures. 12 h 15 + 45 min = 13 h. Le point (2 ; 13), au bout du dépôt.
+- **Ce qu'on apprend** : Le Chat Tender, roulé en boule derrière les wagons ! « Miaou… 2 et 13. J'allais rater mon train. Tiens, ta vis moletée. »
+
+### Manipulations
+
+- 🕰️ **L'horloge de la gare** (lire) : Dans combien de minutes part-il ? → **18** (De 10 h 47 à 11 h : 13 minutes. Puis 5 minutes encore.)
+- 🚆 **Le tableau des départs** (lire) : Combien de minutes dure le trajet de l'express ? → **135** (De 11 h 05 à 13 h 05 : 2 heures, soit 120 minutes. Puis 15 minutes.) : L'omnibus arrive à 14 h combien ? (donne les minutes) → **10** (Son trajet dure 135 + 45 = 180 minutes, soit 3 heures : 11 h 10 + 3 h.)
+- 🎫 **Le composteur** (composter son billet au) : Combien coûte un aller-retour avec la carte jeune, en centimes ? → **1240** (Moitié prix : 6,20 € l'aller. Deux trajets : 12,40 €, soit 1 240 centimes.)
+- 🚃 **Le train de la voie 1** (monter dans) : Combien de minutes dure le trajet jusqu'à la prochaine gare ? → **20** (90 km en 60 minutes : 30 km, c'est le tiers, donc le tiers de 60 minutes.)
+- 🚂 **La locomotive à vapeur** (tirer le sifflet de) : Combien de kilomètres peut-elle parcourir avec une chaudière pleine ? → **60** (9 000 ÷ 150 : combien de fois 150 dans 900 ? Six. Donc 60.)
+- 🛤️ **La draisine** (pomper sur) : Combien de coups de levier faut-il pour parcourir 60 m ? → **40** (60 ÷ 1,5 : avec 2 coups on fait 3 m, donc 20 fois plus pour 60 m.)
+- 🔀 **Le levier d'aiguillage** (basculer) : Combien de trains par heure continuent tout droit ? → **9** (Un quart de 12, c'est 3 trains déviés. Les autres continuent.)
+- 💧 **Le château d'eau** (ouvrir la vanne du) : Combien de locomotives peut-il remplir entièrement avec une cuve pleine ? → **3** (3 × 9 000 = 27 000 litres. Pour une quatrième, il ne resterait que 3 000 litres.)
+- 🎟️ **Les billets perdus** (ramasser) : 5 objets à ramasser. Cinq billets à 12,40 € : 62 € de voyages retrouvés sur les quais !
+- 🏃 **Course d'orientation** (Le chef de gare) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Ballast le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## ✈️ L'aéroport de Géomé — « Embarquement immédiat »
+
+Identifiant : `aeroport` • pièce à retrouver : la branche brisée
+
+> Bienvenue à l'aéroport de Géomé ! Pas de rues : une aérogare, une tour de contrôle, un héliport, et la grande piste. L'origine du repère est dans le coin de l'aéroport, et 1 carreau = 50 m. Un morceau du Compas d'Or voyageait en soute… et il a disparu à l'arrivée. Interroge le personnel, et essaie tout : l'avion décolle vraiment !
+
+### Étape 1 — L'agent d'escale (5e)
+
+- **Énoncé** : L'agent d'escale t'attend sur le parvis de l'aérogare, au point (8 ; 1).
+- **Réponse** : aller en **(8 ; 1)** et inspecter (témoin : L'agent d'escale).
+- **Indice** : Abscisse 8, ordonnée 1 : à deux pas de l'entrée.
+- **Ce qu'on apprend** : « Une valise a été ouverte en soute : il y manque une branche de compas en or ! Le contrôleur de la tour a tout vu. Son abscisse : 10 % de 20. Son ordonnée : le quart de 20. »
+
+### Étape 2 — Le contrôleur de la tour (5e)
+
+- **Énoncé** : Le contrôleur, au pied de sa tour. Son abscisse : 10 % de 20. Son ordonnée : le quart de 20.
+- **Réponse** : aller en **(2 ; 5)** et inspecter (témoin : Le contrôleur de la tour).
+- **Indice** : 10 % de 20 : un dixième, soit 2. Le quart de 20 est 5. Le point (2 ; 5).
+- **Ce qu'on apprend** : « De là-haut, j'ai vu une ombre courir vers l'aire de stationnement. La mécanicienne y travaille. Son abscisse : la vitesse, en mètres par seconde, d'un chariot qui fait 90 m en 10 s. Son ordonnée : 2,25 × 4. »
+- **Question** : Combien valent 15 % de 60 ? → **9** (10 % de 60, c'est 6 ; 5 %, c'est 3 ; en tout 9.)
+
+### Étape 3 — La mécanicienne (5e)
+
+- **Énoncé** : La mécanicienne. Son abscisse : la vitesse, en mètres par seconde, d'un chariot qui parcourt 90 m en 10 s. Son ordonnée : 2,25 × 4.
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : La mécanicienne).
+- **Indice** : 90 ÷ 10 = 9 m/s. Et 2,25 × 4 = 9. Le point (9 ; 9), sur l'aire de stationnement.
+- **Ce qu'on apprend** : « Neuf et neuf ! Le fuyard a traversé le tarmac, et le chien du douanier lui a couru après. Le douanier est au point (13 ; 6). »
+
+### Étape 4 — Le chien du douanier (5e)
+
+- **Énoncé** : Le douanier est au point (13 ; 6). Son chien a poursuivi le voleur : son abscisse vaut 13 − 8, son ordonnée 6 − (−4). Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien du douanier. Bon animal en **(5 ; 10)** ; leurres en (10 ; 5), (5 ; 6).
+- **Destinataire** : Le douanier, en (13 ; 6).
+- **Indice** : 13 − 8 = 5. Soustraire −4, c'est ajouter 4 : 6 + 4 = 10. Le point (5 ; 10).
+- **Ce qu'on apprend** : « Radar ! » Il était en (5 ; 10), tout près de la piste. « Il aboie vers la manche à air… Le voleur : abscisse, 70 % de 20 ; ordonnée, la température, en degrés, s'il fait −3 °C et qu'elle monte de 14 degrés. »
+
+### Étape 5 — Le voleur (5e)
+
+- **Énoncé** : Le voleur. Son abscisse : 70 % de 20. Son ordonnée : la température, en degrés, s'il faisait −3 °C et qu'elle monte de 14 degrés.
+- **Réponse** : aller en **(14 ; 11)** et inspecter (témoin : La Pie Long-Courrier).
+- **Indice** : 10 % de 20, c'est 2 : 70 % font 14. Et −3 + 14 = 11. Le point (14 ; 11), au pied de la manche à air.
+- **Ce qu'on apprend** : La Pie Long-Courrier, perchée sous la manche à air ! « Crôa… 14 et 11. Tout ce qui brille finit dans mon nid. Tiens, ta branche. »
+
+### Manipulations
+
+- 🛫 **Le panneau des départs** (lire) : À l'heure d'ici, l'avion se pose à 17 h combien ? (donne les minutes) → **15** (14 h 35 + 2 h = 16 h 35, puis 40 minutes : 25 minutes pour arriver à 17 h, et il en reste 15.) : Et à l'heure de Lisbonne, il se pose à quelle heure ? (donne l'heure, sans les minutes) → **16** (Une heure de moins qu'ici : 17 h 15 devient 16 h 15.)
+- 🗼 **L'ascenseur de la tour** (prendre) : Combien de secondes dure la montée ? → **16** (40 ÷ 2,5 : en 2 secondes on monte de 5 m, donc 40 m en 16 secondes.)
+- 🛩️ **L'avion-école** (embarquer dans) : Combien de mètres de piste lui faut-il pour décoller ? → **500** (Un tiers de 750 m, c'est 250 m. Deux tiers, le double.)
+- 🚁 **L'hélicoptère** (monter dans) : Combien de tours fait le rotor pendant qu'il monte de 100 m ? → **150** (100 m à 4 m par seconde : 25 secondes. Et 25 × 6 tours.)
+- 🧳 **Le tapis à bagages** (mettre en route) : Combien de valises rouges y a-t-il ? → **6** (10 % de 120, c'est 12. Et 5 %, c'est la moitié.)
+- 🎏 **La manche à air** (observer) : Quelle est la vitesse du vent, en km/h environ ? → **30** (3 bandes × 5 nœuds = 15 nœuds, et chaque nœud vaut 2 km/h.)
+- ⛽ **Le camion-citerne** (brancher le tuyau du) : Combien de minutes dure le plein ? → **3** (Combien de fois 80 litres dans 240 litres ?)
+- 🧳 **Les valises égarées** (ramasser) : 5 objets à ramasser. Cinq valises de 18 kg chacune : 90 kg de bagages rendus à leurs propriétaires !
+- 🏃 **Course d'orientation** (Le chef d'escale) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Kérosène le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🏝️ L'île au trésor — « Le secret de l'île »
+
+Identifiant : `tresor` • pièce à retrouver : la pointe d'or
+
+> Te voilà sur l'île au trésor ! Du sable, des cocotiers, la mer tout autour. L'origine du repère est le grand rocher du milieu de l'île, 1 carreau = 20 m, et les coordonnées vont de −8 à 8. La pointe d'or du Compas d'Or a été cachée ici par des pirates… Interroge les naufragés, fais parler la boussole, et creuse au bon endroit !
+
+### Étape 1 — La naufragée (5e)
+
+- **Énoncé** : La naufragée t'attend au bout du ponton, au point (0 ; −4).
+- **Réponse** : aller en **(0 ; −4)** et inspecter (témoin : La naufragée).
+- **Indice** : Abscisse 0 : reste sur l'axe des ordonnées. Arrête-toi à la graduation −4.
+- **Ce qu'on apprend** : « Enfin quelqu'un ! Des pirates ont caché une pointe en or sur cette île. Le vieux pirate sait où. Son abscisse est l'opposé de 4, son ordonnée vaut −3 + 5. »
+
+### Étape 2 — Le vieux pirate (5e)
+
+- **Énoncé** : Le vieux pirate. Son abscisse : l'opposé de 4. Son ordonnée : −3 + 5.
+- **Réponse** : aller en **(−4 ; 2)** et inspecter (témoin : Le vieux pirate).
+- **Indice** : L'opposé de 4 est −4. Et −3 + 5 = 2 : le point (−4 ; 2).
+- **Ce qu'on apprend** : « Hé hé… La carte, c'est la cartographe qui l'a. Elle campe au symétrique de ma place, (−4 ; 2), par rapport à l'axe des ordonnées. »
+
+### Étape 3 — La cartographe (5e)
+
+- **Énoncé** : La cartographe est au symétrique du point (−4 ; 2) par rapport à l'axe des ordonnées.
+- **Réponse** : aller en **(4 ; 2)** et inspecter (témoin : La cartographe).
+- **Indice** : Par rapport à l'axe des ordonnées, l'ordonnée ne change pas et l'abscisse devient son opposé.
+- **Ce qu'on apprend** : « Ma carte s'est envolée, et le chien du mousse a couru après ! Le mousse est au point (−3 ; −3). »
+- **Question** : Quelle est la distance entre les points (−4 ; 2) et (4 ; 2), en carreaux ? → **8** (Ils ont la même ordonnée ; de −4 à 4, on compte 8 graduations.)
+
+### Étape 4 — Le chien du mousse (5e)
+
+- **Énoncé** : Le mousse est au point (−3 ; −3). Son chien est au symétrique du point (−3 ; −3) par rapport à l'origine O, le grand rocher. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien du mousse. Bon animal en **(3 ; 3)** ; leurres en (−3 ; 3), (3 ; −3).
+- **Destinataire** : Le mousse, en (−3 ; −3).
+- **Indice** : Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée. Le point (3 ; 3).
+- **Ce qu'on apprend** : « Biscuit ! » Il était en (3 ; 3), de l'autre côté du grand rocher, la carte dans la gueule. Dessus : « Le gardien du trésor : abscisse −5 + 7, ordonnée 2 − 5. »
+
+### Étape 5 — Le gardien du trésor (5e)
+
+- **Énoncé** : Le gardien du trésor. Son abscisse : −5 + 7. Son ordonnée : 2 − 5.
+- **Réponse** : aller en **(2 ; −3)** et inspecter (témoin : Le Chat Flibuste).
+- **Indice** : −5 + 7 = 2 et 2 − 5 = −3 : le point (2 ; −3).
+- **Ce qu'on apprend** : Le Chat Flibuste, un bandeau sur l'œil ! « Miaou, moussaillon… 2 et −3. La pointe d'or est à toi. Mais le coffre, lui, il faut encore le trouver : demande à la boussole ! »
+
+### Manipulations
+
+- 🛟 **Le radeau** (embarquer sur) : Combien de secondes dure le tour de l'île ? → **400** (800 ÷ 2 = 400 secondes, soit 6 minutes 40.)
+- 🧭 **La boussole des pirates** (tourner la flèche de) : Tourne la flèche de 90° dans le sens direct, puis de 30° dans le sens indirect. Sur quelle graduation est-elle ? → **60** (Sens direct : on ajoute. Sens indirect : on retire. 90 − 30.) : Puis encore 120° dans le sens direct : sur quelle graduation s'arrête-t-elle ? → **180** (60 + 120.)
+- ⛏️ **La croix rouge** (creuser sous) : Combien de doublons contient le coffre ? → **180** (3 × 40 = 120 et 5 × 12 = 60.)
+- 🥥 **Le cocotier** (secouer) : Combien de noix faut-il pour remplir une gourde de 2 litres ? → **8** (2 litres = 2 000 mL. Combien de fois 250 mL ?)
+- 🔭 **La longue-vue** (regarder dans) : Quelle est sa vitesse, en mètres par seconde ? → **5** (Une minute, c'est 60 secondes : 300 ÷ 60.)
+- 🔥 **Le feu de détresse** (allumer) : Pendant combien d'heures entières peut-il brûler ? → **7** (7 × 6 = 42 bûches. Pour une huitième heure, il n'en resterait que 3.)
+- 🍾 **La bouteille à la mer** (déboucher) : Quel jour d'avril la bouteille a-t-elle été jetée ? → **6** (Du 12 au 31 mars : 19 jours. Il en reste 6 à compter en avril.)
+- 🪙 **Les doublons égarés** (ramasser) : 5 objets à ramasser. Cinq doublons de 7 g d'or chacun : 35 g d'or dans ta poche !
+- 🏃 **Course d'orientation** (La capitaine) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Vendredi le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🏜️ Le désert et l'oasis — « La soif de l'or »
+
+Identifiant : `desert` • pièce à retrouver : la goupille d'argent
+
+> Bienvenue dans le désert ! Pas de rues : des pistes de sable, des dunes, une oasis. L'origine du repère est dans le coin de la carte, et 1 carreau = 100 m. Une caravane transportait la goupille d'argent du Compas d'Or… et elle est arrivée sans. Interroge les caravaniers, et essaie tout : dromadaire, tour de guet, planche de sable !
+
+### Étape 1 — Le chef de caravane (6e)
+
+- **Énoncé** : Le chef de caravane t'attend sur la piste, au point (8 ; 2).
+- **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : Le chef de caravane).
+- **Indice** : Abscisse 8, ordonnée 2 : avance tout droit sur la piste.
+- **Ce qu'on apprend** : « La goupille d'argent était dans mon coffret : envolée pendant la halte ! La puisatière a vu des traces. Son abscisse : le nombre de centaines dans 600. Son ordonnée : le nombre de dizaines dans 50. »
+
+### Étape 2 — La puisatière (6e)
+
+- **Énoncé** : La puisatière. Son abscisse : le nombre de centaines dans 600. Son ordonnée : le nombre de dizaines dans 50.
+- **Réponse** : aller en **(6 ; 5)** et inspecter (témoin : La puisatière).
+- **Indice** : 600 = 6 centaines. 50 = 5 dizaines. Le point (6 ; 5), près du puits.
+- **Ce qu'on apprend** : « De toutes petites traces, avec de grandes oreilles ! Elles filaient vers la tour de guet. Le guetteur : son abscisse est le quart de 48, son ordonnée la moitié de 18. »
+- **Question** : Combien y a-t-il de dizaines dans 1 250 ? → **125** (1 250 = 125 × 10 : il y a 125 dizaines (et le chiffre des dizaines est 5).)
+
+### Étape 3 — Le guetteur (6e)
+
+- **Énoncé** : Le guetteur. Son abscisse : le quart de 48. Son ordonnée : la moitié de 18.
+- **Réponse** : aller en **(12 ; 9)** et inspecter (témoin : Le guetteur).
+- **Indice** : 48 ÷ 4 = 12 et 18 ÷ 2 = 9 : le point (12 ; 9), au pied de la tour.
+- **Ce qu'on apprend** : « Du haut de ma tour, j'ai vu une boule de poils blonds traverser le campement. La nomade y cherche son chien : elle est au point (3 ; 12). »
+
+### Étape 4 — Le chien de la nomade (6e)
+
+- **Énoncé** : La nomade est au point (3 ; 12). Son chien a la même ordonnée qu'elle, et une abscisse triple de la sienne. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien de la nomade. Bon animal en **(9 ; 12)** ; leurres en (3 ; 4), (9 ; 4).
+- **Destinataire** : La nomade, en (3 ; 12).
+- **Indice** : Abscisse triple : 3 × 3 = 9. Même ordonnée : 12. Le point (9 ; 12).
+- **Ce qu'on apprend** : « Sloughi ! » Il était en (9 ; 12), derrière l'oasis. « Il gratte le sable vers la grande dune… Le voleur : abscisse, les trois quarts de 20 ; ordonnée, les deux tiers de 15. »
+
+### Étape 5 — Le voleur (6e)
+
+- **Énoncé** : Le voleur. Son abscisse : les trois quarts de 20. Son ordonnée : les deux tiers de 15.
+- **Réponse** : aller en **(15 ; 10)** et inspecter (témoin : Le Fennec Zéro).
+- **Indice** : Un quart de 20, c'est 5 : trois quarts font 15. Un tiers de 15, c'est 5 : deux tiers font 10. Le point (15 ; 10).
+- **Ce qu'on apprend** : Le Fennec Zéro, enfoui dans le sable jusqu'aux oreilles ! « Kaï… 15 et 10. Elle brillait trop pour rester dans un coffret. Tiens, ta goupille. »
+
+### Manipulations
+
+- 🐪 **Le dromadaire** (monter sur) : Combien de jours de marche faut-il pour l'atteindre ? → **7** (Combien de fois 30 km dans 210 km ?)
+- 🪣 **Le puits** (tirer l'eau du) : Combien de seaux faut-il au moins tirer pour lui donner ses 100 litres ? → **13** (12 seaux : 96 litres, pas assez. Il en faut un treizième.)
+- 💧 **Les outres** (remplir) : casse-tête (obtenir 4 L avec des seaux de 8 L et 5 L)
+- 🏯 **La tour de guet** (monter à) : Combien de marches faut-il monter ? → **68** (17 m = 1 700 cm. Quatre marches par mètre : 17 × 4.)
+- 🏄 **La planche de sable** (grimper avec) : Combien de secondes dure la montée ? → **260** (130 ÷ 0,5 : monter d'un demi-mètre par seconde, c'est 2 secondes par mètre.)
+- ☀️ **Le cadran solaire** (lire l'heure sur) : De combien de degrés l'ombre tourne-t-elle entre 9 h et 13 h ? → **60** (De 9 h à 13 h : 4 heures, à 15° par heure.)
+- 🌫️ **Le mirage** (regarder) : De combien de degrés la température baisse-t-elle entre midi et la nuit ? → **38** (45 − 7.)
+- 🌹 **Les roses des sables** (ramasser) : 5 objets à ramasser. Cinq roses des sables : des cristaux en forme de pétales, que le désert met des milliers d'années à faire.
+- 🏃 **Course d'orientation** (Le guide du désert) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Simoun le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🌙 La base lunaire — « Alerte sur la Lune »
+
+Identifiant : `lune` • pièce à retrouver : la vis sans fin
+
+> Bienvenue sur la base lunaire ! Pas de rues : de la poussière, des cratères, quelques modules. L'origine du repère est le sas de la base, 1 carreau = 100 m, et les coordonnées vont de −7 à 7. La vis sans fin du Compas d'Or, emportée pour une expérience, a disparu du laboratoire. Interroge l'équipage, et essaie tout : rover, fusée, grand saut !
+
+### Étape 1 — La commandante (5e)
+
+- **Énoncé** : La commandante t'attend devant le sas, au point (0 ; −2).
+- **Réponse** : aller en **(0 ; −2)** et inspecter (témoin : La commandante de bord).
+- **Indice** : Abscisse 0, ordonnée −2 : deux carreaux devant le sas, du côté des ordonnées négatives.
+- **Ce qu'on apprend** : « La vis sans fin a disparu du laboratoire ! Le pilote du rover a vu des traces de pattes dans la poussière. Son abscisse : −2 + 6. Son ordonnée : 1 − 3. »
+
+### Étape 2 — Le pilote du rover (5e)
+
+- **Énoncé** : Le pilote du rover. Son abscisse : −2 + 6. Son ordonnée : 1 − 3.
+- **Réponse** : aller en **(4 ; −2)** et inspecter (témoin : Le pilote du rover).
+- **Indice** : −2 + 6 = 4 et 1 − 3 = −2 : le point (4 ; −2).
+- **Ce qu'on apprend** : « Des traces de pattes, sur la Lune ! Elles allaient vers la serre. La botaniste se tient au symétrique de ma place, (4 ; −2), par rapport à l'axe des ordonnées. »
+- **Question** : Un objet pèse 90 kg sur Terre. Sur la Lune, où tout pèse six fois moins, la balance affiche… → **15 kg** (90 ÷ 6 = 15.)
+
+### Étape 3 — La botaniste (5e)
+
+- **Énoncé** : La botaniste est au symétrique du point (4 ; −2) par rapport à l'axe des ordonnées.
+- **Réponse** : aller en **(−4 ; −2)** et inspecter (témoin : La botaniste).
+- **Indice** : Par rapport à l'axe des ordonnées, l'ordonnée ne change pas et l'abscisse devient son opposé.
+- **Ce qu'on apprend** : « On a grignoté mes radis ! Et le chat de l'astronome a disparu en même temps… Elle est au point (2 ; 4). »
+
+### Étape 4 — Le chat de l'astronome (5e)
+
+- **Énoncé** : L'astronome est au point (2 ; 4). Son chat est au symétrique du point (2 ; 4) par rapport à l'origine O, le sas. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat de l'astronome. Bon animal en **(−2 ; −4)** ; leurres en (−2 ; 4), (2 ; −4).
+- **Destinataire** : L'astronome, en (2 ; 4).
+- **Indice** : Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée. Le point (−2 ; −4).
+- **Ce qu'on apprend** : « Spoutnik ! » Il était en (−2 ; −4), de l'autre côté du sas. « Il a de la poussière de Lune sur les moustaches. Le voleur : abscisse, la température, en degrés, s'il fait −9 °C et qu'elle monte de 3 degrés ; ordonnée : −2 + 5. »
+
+### Étape 5 — Le voleur (5e)
+
+- **Énoncé** : Le voleur. Son abscisse : la température, en degrés, s'il faisait −9 °C et qu'elle monte de 3 degrés. Son ordonnée : −2 + 5.
+- **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : La Souris Apollo).
+- **Indice** : −9 + 3 = −6 et −2 + 5 = 3 : le point (−6 ; 3), au bord du grand cratère.
+- **Ce qu'on apprend** : La Souris Apollo, dans un scaphandre trop grand ! « Couic… −6 et 3. La Lune est en fromage, il me fallait une vis pour l'ouvrir. Tiens. »
+
+### Manipulations
+
+- 🚙 **Le rover** (monter dans) : Combien de minutes dure le tour ? → **18** (12 km en 60 minutes : 1 km en 5 minutes. Pour 3,6 km : 3,6 × 5.)
+- 🌝 **Le sautoir lunaire** (sauter sur) : À quelle hauteur sautes-tu sur la Lune, en centimètres ? → **240** (Six fois plus haut : 6 × 40.)
+- 🚀 **La fusée** (essayer le moteur de) : De combien de mètres par seconde la vitesse à atteindre est-elle plus petite sur la Lune ? → **8800** (11,2 − 2,4 = 8,8 km par seconde, à convertir en mètres.)
+- 📡 **L'antenne** (orienter) : Tourne l'antenne de 150° dans le sens direct, puis de 60° dans le sens indirect. Vers quelle graduation pointe-t-elle ? → **90** (Sens direct : on ajoute. Sens indirect : on retire. 150 − 60.) : Encore 45° dans le sens direct : vers quelle graduation pointe-t-elle ? → **135** (90 + 45.)
+- ⚖️ **La balance lunaire** (monter sur) : Qu'affiche la balance sur la Lune, en kilogrammes ? → **25** (Six fois moins : 150 ÷ 6.)
+- 🥬 **La serre** (arroser) : Combien de salades peut-on cueillir ? → **24** (8 × 15 = 120 salades. 20 %, c'est un cinquième.)
+- 🚩 **Le drapeau** (déployer) : Combien d'heures dure un jour lunaire (sans la nuit) ? → **336** (14 jours de 24 heures : 14 × 24 = 280 + 56.)
+- 🪨 **Les échantillons de roche** (ramasser) : 5 objets à ramasser. Cinq échantillons de 600 g sur Terre : 3 kg de Lune à rapporter… qui ne pèsent ici que 500 g !
+- 🏃 **Course d'orientation** (La commandante) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Cratère le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
 ## 🚇 Le Métro — « Le fantôme du Métro »
 
 Identifiant : `metro` • pièce à retrouver : la goupille
