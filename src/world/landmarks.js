@@ -1,6 +1,6 @@
 /* --- monuments : centrés à l'origine, façade vers +Y --- */
 import { TAU } from '../core/util.js';
-import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart, makeThickGableRoof, makeVaultPart } from '../geom/primitives.js';
+import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart, makeRotZBox, makeThickGableRoof, makeVaultPart } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
 import { colCirc, colRect } from './kit.js';
 
@@ -156,6 +156,86 @@ export const LM = {
     b.frontBalcony(0, 0.6, 0.52, 0.9, 0.2, '#0284c7');
     b.frontWin(-0.5, 0.6, 0.14, 0.2, 0.24, '#0284c7', true); b.box(0.36, 0.6, 0, 0.22, 0.02, 0.4, '#78350f', '#92400e');
     return { w: 1.6, d: 1.2, h: 1.5, parts: b.parts };
+  },
+  /* --- la Fête foraine : ce qui tourne (roue, plateau du manège) est ajouté par la ville, en pièces animées (cities/foire.js) --- */
+  granderoue() {   /* le socle et les deux portiques ; l'axe de la roue est à 1,15 de haut */
+    const P = [makeBoxPart(-0.8, -0.4, 0, 1.6, 0.8, 0.06, '#94a3b8', '#cbd5e1'), makeBoxPart(-0.2, 0.28, 0.06, 0.4, 0.14, 0.2, '#b91c1c', '#fde047')];
+    for (const y of [-0.16, 0.16]) for (const x of [-0.55, 0.55]) P.push(makeRodPart([x, y, 0.06], [0, y, 1.15], 0.035, '#1e3a8a'));
+    P.push(makeRodPart([0, -0.2, 1.15], [0, 0.2, 1.15], 0.05, '#facc15'));
+    return { w: 1.6, d: 0.8, h: 2.25, parts: P };
+  },
+  chapiteau() {   /* toile rayée : un tambour, un grand cône, un mât et son fanion */
+    const P = [makeCylPart(0, 0, 0, 0.78, 0.36, 16, '#f8fafc', '#f8fafc')];
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; P.push(makeBoxPart(Math.cos(a) * 0.77 - 0.06, Math.sin(a) * 0.77 - 0.06, 0, 0.12, 0.12, 0.37, '#dc2626', '#dc2626')); }
+    P.push(makeConePart(0, 0, 0.36, 0.86, 0.62, 16, '#dc2626'), makeConePart(0, 0, 0.62, 0.5, 0.44, 16, '#fde047'), makeRodPart([0, 0, 1.0], [0, 0, 1.38], 0.02, '#334155'), makeBoxPart(0, -0.01, 1.26, 0.2, 0.02, 0.1, '#2563eb', '#2563eb'));
+    P.push(makeBoxPart(-0.14, 0.72, 0, 0.28, 0.1, 0.3, '#7c2d12', '#451a03'));   /* l'entrée, côté façade */
+    return { w: 1.72, d: 1.72, round: 0.86, h: 1.45, parts: P };
+  },
+  manege() {   /* l'estrade, le mât et le toit ; le plateau et ses chevaux tournent */
+    const P = [makeCylPart(0, 0, 0, 0.72, 0.08, 16, '#f8fafc', '#e2e8f0'), makeCylPart(0, 0, 0.08, 0.08, 0.72, 8, '#facc15', '#facc15'),
+      makeConePart(0, 0, 0.8, 0.8, 0.34, 16, '#ec4899'), makeCylPart(0, 0, 0.74, 0.8, 0.07, 16, '#fde047', '#fde047', { closeBottom: true }), makeCylPart(0, 0, 1.14, 0.05, 0.08, 8, '#facc15', '#facc15')];
+    return { w: 1.6, d: 1.6, round: 0.74, h: 1.25, parts: P };
+  },
+  college() {   /* un bâtiment long à deux étages, toit plat, horloge au-dessus de la porte, mât et drapeau dans la cour */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.8, -0.5, 0, 1.6, 1.0, 0.06, '#d6d3d1', '#e7e5e4');
+    b.box(-0.76, -0.46, 0.06, 1.52, 0.72, 1.0, '#f1e7d0', '#9aa5b1');
+    b.box(-0.78, -0.48, 1.06, 1.56, 0.76, 0.05, '#64748b', '#64748b');
+    for (const z of [0.2, 0.66]) [-0.58, -0.32, 0.32, 0.58].forEach(x => b.frontWin(x, 0.26, z, 0.18, 0.24, null, false));
+    b.box(-0.13, 0.26, 0.06, 0.26, 0.02, 0.42, '#1e3a8a', '#1d4ed8'); b.box(-0.09, 0.26, 0.74, 0.18, 0.02, 0.18, '#f8fafc', '#f8fafc');
+    return { w: 1.6, d: 1.0, h: 1.2, parts: [...b.parts, makeRodPart([0.62, 0.4, 0.06], [0.62, 0.4, 0.9], 0.014, '#475569'), makeBoxPart(0.62, 0.395, 0.74, 0.18, 0.01, 0.12, '#2563eb', '#2563eb')] };
+  },
+  gymnase() {   /* une grande halle sous une voûte bleue */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.75, -0.5, 0, 1.5, 1.0, 0.5, '#e2e8f0', '#94a3b8');
+    [-0.5, 0.5].forEach(x => b.frontWin(x, 0.5, 0.2, 0.26, 0.2, null, false)); b.box(-0.14, 0.5, 0, 0.28, 0.02, 0.36, '#b91c1c', '#dc2626');
+    return { w: 1.5, d: 1.0, h: 0.95, parts: [...b.parts, makeVaultPart(0, 0, 0.5, 1.5, 0.5, 0.42, 12, '#2563eb', { endCol: '#e2e8f0' })] };
+  },
+  terrainsport() {   /* un terrain de basket clos : sol orange, lignes blanches, deux paniers */
+    const P = [makeBoxPart(-0.8, -0.5, 0, 1.6, 1.0, 0.02, '#c2410c', '#ea580c'), makeBoxPart(-0.012, -0.44, 0.02, 0.024, 0.88, 0.004, '#f8fafc', '#f8fafc'), makeCylPart(0, 0, 0.02, 0.16, 0.004, 14, '#f8fafc', '#fb923c')];
+    for (const s of [-1, 1]) P.push(makeRodPart([s * 0.74, 0, 0.02], [s * 0.74, 0, 0.52], 0.02, '#334155'), makeBoxPart(s * 0.7 - 0.012, -0.11, 0.42, 0.024, 0.22, 0.16, '#f8fafc', '#f8fafc'), makeCylPart(s * 0.63, 0, 0.44, 0.05, 0.012, 10, '#dc2626', '#dc2626'));
+    return { w: 1.6, d: 1.0, h: 0.6, parts: P };
+  },
+  secours() {   /* le poste de secours : une cabine sur pilotis, toit rouge et fanion */
+    const P = [makeBoxPart(-0.3, -0.3, 0.5, 0.6, 0.6, 0.05, '#f8fafc', '#e2e8f0', { includeBottom: true }), makeBoxPart(-0.24, -0.24, 0.55, 0.48, 0.42, 0.36, '#f8fafc', '#f8fafc'),
+      makePyramid(0, -0.03, 0.91, 0.3, 0.27, 0.2, '#dc2626'), makeRodPart([0, -0.03, 1.1], [0, -0.03, 1.42], 0.012, '#475569'), makeBoxPart(0, -0.035, 1.3, 0.16, 0.01, 0.1, '#16a34a', '#16a34a'),
+      makeRotZBox(0, 0.42, 0.24, 0.16, 0.34, 0.04, 0, '#e2e8f0', '#e2e8f0')];
+    for (const [x, y] of [[-0.26, -0.26], [0.26, -0.26], [-0.26, 0.26], [0.26, 0.26]]) P.push(makeRodPart([x, y, 0], [x, y, 0.5], 0.022, '#92400e'));
+    return { w: 0.7, d: 0.7, h: 1.4, parts: P };
+  },
+  paillote() {   /* un bar de plage rond sous un toit de paille */
+    const P = [makeCylPart(0, 0, 0, 0.44, 0.34, 12, '#b45309', '#fde68a'), makeCylPart(0, 0, 0.34, 0.05, 0.4, 6, '#92400e', '#92400e'), makeConePart(0, 0, 0.66, 0.74, 0.42, 14, '#eab308')];
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; P.push(makeRodPart([Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0], [Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.72], 0.016, '#92400e')); }
+    return { w: 1.1, d: 1.1, round: 0.55, h: 1.1, parts: P };
+  },
+  parasols() {   /* un coin de plage : sable, trois parasols et leurs serviettes */
+    const P = [makeBoxPart(-0.75, -0.5, 0, 1.5, 1.0, 0.02, '#fde68a', '#fde68a')];
+    [[-0.45, -0.15, '#dc2626', '#38bdf8'], [0.05, 0.18, '#2563eb', '#fde047'], [0.5, -0.2, '#f97316', '#a7f3d0']].forEach(([x, y, col, towel]) => {
+      P.push(makeRodPart([x, y, 0.02], [x, y, 0.5], 0.012, '#f8fafc'), makeConePart(x, y, 0.42, 0.26, 0.13, 10, col), makeBoxPart(x + 0.06, y - 0.2, 0.02, 0.14, 0.3, 0.008, towel, towel));
+    });
+    return { w: 1.5, d: 1.0, h: 0.6, parts: P };
+  },
+  chalet() {   /* soubassement de pierre, étage de bois, grand toit enneigé */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.6, -0.45, 0, 1.2, 0.9, 0.3, '#a8a29e', '#a8a29e'); b.box(-0.6, -0.45, 0.3, 1.2, 0.9, 0.38, '#92400e', '#78350f');
+    b.gable(-0.6, -0.45, 0.68, 1.2, 0.9, 0.44, 0.13, 0.07, '#f8fafc', '#92400e');
+    [-0.36, 0.36].forEach(x => b.frontWin(x, 0.45, 0.36, 0.2, 0.2, '#b91c1c', true)); b.box(-0.1, 0.45, 0, 0.2, 0.02, 0.3, '#451a03', '#78350f');
+    b.box(0.3, -0.2, 0.9, 0.12, 0.12, 0.3, '#a8a29e', '#f8fafc');
+    return { w: 1.2, d: 0.9, h: 1.2, parts: b.parts };
+  },
+  sommet() {   /* un pic rocheux à deux pointes, coiffé de neige */
+    return { w: 1.72, d: 1.72, round: 0.86, h: 2.2, parts: [makeConePart(0, 0, 0, 0.85, 2.2, 7, '#78716c'), makeConePart(0, 0, 1.4, 0.33, 0.82, 7, '#f8fafc'),
+      makeConePart(0.36, 0.3, 0, 0.46, 1.2, 6, '#8a817c'), makeConePart(0.36, 0.3, 0.78, 0.18, 0.44, 6, '#f8fafc'), makeConePart(-0.4, 0.34, 0, 0.3, 0.5, 5, '#6b635f')] };
+  },
+  telepherique() {   /* une gare de téléphérique : le bâtiment et son pylône, d'où part le câble (tendu par la ville) */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.5, -0.4, 0, 1.0, 0.8, 0.6, '#e2e8f0', '#64748b'); b.frontWin(-0.26, 0.4, 0.24, 0.22, 0.2, null, false); b.box(0.1, 0.4, 0, 0.24, 0.02, 0.4, '#b91c1c', '#dc2626');
+    return { w: 1.0, d: 0.8, h: 1.95, parts: [...b.parts, makeBoxPart(-0.06, -0.06, 0.6, 0.12, 0.12, 1.3, '#475569', '#475569'), makeBoxPart(-0.2, -0.04, 1.86, 0.4, 0.08, 0.06, '#334155', '#334155')] };
+  },
+  patinoire() {   /* la glace et sa rambarde basse */
+    const P = [makeBoxPart(-0.75, -0.5, 0, 1.5, 1.0, 0.03, '#dbeafe', '#eff6ff')];
+    for (const [x, y, w, d] of [[-0.75, -0.5, 1.5, 0.03], [-0.75, 0.47, 1.5, 0.03], [-0.75, -0.5, 0.03, 1.0], [0.72, -0.5, 0.03, 1.0]]) P.push(makeBoxPart(x, y, 0.03, w, d, 0.1, '#f8fafc', '#dc2626'));
+    return { w: 1.5, d: 1.0, h: 0.5, parts: P };
   },
   chaumiere() {
     const b = makeLocalBuilder(0, 0, 0, 0);

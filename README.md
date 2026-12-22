@@ -117,7 +117,7 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
-| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega` |
+| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
@@ -228,3 +228,21 @@ Les fichiers marqués ★ sont ceux qu'on modifie le plus souvent : ce sont surt
 ## Débogage
 
 Dans la console du navigateur, `IsoMacro` donne accès à l'état (`IsoMacro.W`, `IsoMacro.S`), à `loadCity('radial')`, `walkTo(x, y)`, etc.
+
+## Nouvelles villes (v19)
+
+| id | Ville | Décors propres | Enquête |
+|---|---|---|---|
+| `foire` | La Fête foraine | Grande Roue et manège animés (`C.anim`), chapiteau | prix, durées, pourcentages, aire, heures |
+| `college` | Le Collège Thalès | collège, gymnase, terrain de sport | débit, moyenne, horaires, fractions, prix |
+| `plage` | Sable-d'Or (île de sable) | parasols, paillote, poste de secours | marée, monnaie, écart de températures, vitesse, volume |
+| `montagne` | Col-des-Cimes | chalets, pics enneigés, patinoire, téléphérique animé | vitesse, nombres relatifs, durées, fractions, périmètre |
+
+Chaque enquête a sept étapes, dont une livraison. Les repères sont dans `world/landmarks.js`, les personnages dans `LOOKS` (`game/characters.js`).
+Trois chapitres d'aventure se jouent à la Fête foraine (`game/adventure-foire.js`) : `tickets`, `crepes`, `chapiteau`.
+
+## Passer une porte (aventure)
+
+`passDoor(load, { door, face })` dans `game/adventure.js` : le battant pivote, le détective avance, un rond noir (`#iris`) se referme sur lui,
+le lieu est chargé, puis le rond se rouvre et la consigne s'affiche. `placeShop` renvoie `face` (orientation de la devanture), recopiée dans le POI.
+Sans animation si le système demande de réduire les animations, ou si `ADV.instant` est vrai (tests).

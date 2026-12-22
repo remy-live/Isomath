@@ -14,6 +14,7 @@
       else { const bs = [...document.querySelectorAll('#dlgFoot .pbtn')], k = (pg.buttons || []).findIndex(b => b.good); (k >= 0 ? bs[k] : bs[bs.length - 1]).click(); }
     }
   };
+  G.ADV.instant = true;   /* les portes se passent sans animation : le test n'attend pas les images */
   { const ids = G.CHAPTERS.map(c => c.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); if (dup.length) out.push({ city: 'chapitres', issues: [`identifiants en double (clés de sauvegarde) : ${dup.join(', ')}`] }); }
   for (let i = 0; i < G.CHAPTERS.length; i++) {
     const ch = G.CHAPTERS[i], issues = [];

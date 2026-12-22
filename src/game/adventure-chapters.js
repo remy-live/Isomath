@@ -13,6 +13,7 @@
      tasks, speed : heures, durées et vitesses (game/adventure-time.js).
    Pour ajouter un chapitre : une entrée ici. Tout est tiré au hasard à partir de rnd : vérifier que chaque réponse est unique. */
 import { euros } from '../core/util.js';
+import { FOIRE_CHAPTERS } from './adventure-foire.js';
 import { TIME_CHAPTERS } from './adventure-time.js';
 import { coinLabel } from './shop-core.js';
 
@@ -322,5 +323,6 @@ export const CHAPTERS = [
         { target: more - 1, text: `La cabine est à l'étage ${F(D)}. Le plombier est attendu ${more} étages plus haut que l'étage −1. À quel étage va-t-il ?`, hint: `−1 + ${more} : pars de −1 et monte de ${more}.` }] };
     } },
 
-  ...TIME_CHAPTERS
+  ...TIME_CHAPTERS,
+  ...FOIRE_CHAPTERS
 ];

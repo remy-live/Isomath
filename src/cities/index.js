@@ -16,11 +16,15 @@ import chemins from './quatre-chemins.js';
 import manoir from './manoir.js';
 import tortue from './ile-tortue.js';
 import mega from './megapole.js';
+import foire from './foire.js';
+import college from './college.js';
+import plage from './plage.js';
+import montagne from './montagne.js';
 import entrepot from './entrepot.js';
 import boutique from './boutique.js';
 import tour from './tour.js';
 
-export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega];
+export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne];
 export const CITY_ORDER = CITIES.map(c => c.id);
 /* lieux fermés du mode Aventure : chargés comme une ville, mais hors de la grande enquête (absents de CITY_ORDER) */
 export const PLACES = [entrepot, boutique, tour];

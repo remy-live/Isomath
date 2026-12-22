@@ -252,7 +252,7 @@ export function placeShop(C, cx, cy, w, d, ang, theme, o = {}) {
   colRect(C, cx - Math.sin(ang) * 0.18, cy + Math.cos(ang) * 0.18, w + 0.08, d + 0.36, ang);
   /* devant la porte (à droite de la devanture), sur le trottoir : là où l'on se tient pour entrer */
   const lx = w * 0.28, ly = d / 2 + 0.62;
-  return { door: [cx + lx * Math.cos(ang) - ly * Math.sin(ang), cy + lx * Math.sin(ang) + ly * Math.cos(ang)] };
+  return { door: [cx + lx * Math.cos(ang) - ly * Math.sin(ang), cy + lx * Math.sin(ang) + ly * Math.cos(ang)], face: ang };   /* face : l'orientation de la devanture */
 }
 
 export const HOUSE_STYLES = [

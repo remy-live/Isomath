@@ -71,7 +71,30 @@ export const LOOKS = {
   maitre: { coat: '#0f766e', pant: '#334155', skin: '#f3d2c1', hair: '#78350f', collar: '#fde68a' },
   arbitre: { coat: '#111827', pant: '#111827', skin: '#8d5524', hair: '#1e293b', collar: '#facc15', hat: 'cap', hatCol: '#facc15' },
   chef: { coat: '#b91c1c', pant: '#1e293b', skin: '#f6d5b0', hair: '#451a03', collar: '#fde68a', hat: 'helmet', hatCol: '#facc15' },
-  cheffe: { coat: '#0369a1', pant: '#1e293b', skin: '#c68642', hair: '#1e293b', collar: '#e0f2fe', hat: 'cap', hatCol: '#0369a1', long: true }
+  cheffe: { coat: '#0369a1', pant: '#1e293b', skin: '#c68642', hair: '#1e293b', collar: '#e0f2fe', hat: 'cap', hatCol: '#0369a1', long: true },
+  /* la Fête foraine */
+  billettiste: { coat: '#7c3aed', pant: '#1e293b', skin: '#f3d2c1', hair: '#111827', collar: '#fde047', hat: 'cap', hatCol: '#7c3aed', long: true },
+  forain: { coat: '#b91c1c', pant: '#1f2937', skin: '#c68642', hair: '#111827', collar: '#fde047', hat: 'straw' },
+  clown: { coat: '#facc15', pant: '#2563eb', skin: '#fdf2e9', hair: '#ea580c', collar: '#dc2626', hat: 'beret', hatCol: '#16a34a' },
+  musicien: { coat: '#1e293b', pant: '#1e293b', skin: '#8d5524', hair: '#111827', collar: '#f8fafc', hat: 'beret', hatCol: '#1e293b' },
+  confiseuse: { coat: '#f9a8d4', pant: '#831843', skin: '#f6d5b0', hair: '#7c2d12', collar: '#fff', hat: 'toque', apron: true, long: true, dress: true },
+  /* les clients et les gens des boutiques */
+  postiere: { coat: '#ca8a04', pant: '#1e3a8a', skin: '#e0ac69', hair: '#451a03', collar: '#1e3a8a', hat: 'cap', hatCol: '#1e3a8a', long: true },
+  pharmacienne: { coat: '#f8fafc', pant: '#166534', skin: '#8d5524', hair: '#111827', collar: '#86efac', long: true },
+  banquier: { coat: '#334155', pant: '#1e293b', skin: '#f3d2c1', hair: '#9ca3af', collar: '#f8fafc' },
+  cheminot: { coat: '#1e3a8a', pant: '#111827', skin: '#f6d5b0', hair: '#78350f', collar: '#dc2626', hat: 'cap', hatCol: '#dc2626' },
+  grandmere: { coat: '#a78bfa', pant: '#4c1d95', skin: '#f3d2c1', hair: '#e5e7eb', collar: '#fdf4ff', long: true, dress: true },
+  sportif: { coat: '#16a34a', pant: '#111827', skin: '#c68642', hair: '#111827', collar: '#f8fafc', hat: 'cap', hatCol: '#f8fafc' },
+  surveillant: { coat: '#1e3a8a', pant: '#334155', skin: '#8d5524', hair: '#111827', collar: '#f8fafc' },
+  cuisinier: { coat: '#f8fafc', pant: '#475569', skin: '#f3d2c1', hair: '#78350f', collar: '#f8fafc', hat: 'toque', hatCol: '#f8fafc', apron: true },
+  profmaths: { coat: '#0f766e', pant: '#1f2937', skin: '#f6d5b0', hair: '#9ca3af', collar: '#fde047', long: true },
+  nageur: { coat: '#dc2626', pant: '#fde047', skin: '#c68642', hair: '#111827', collar: '#f8fafc', hat: 'cap', hatCol: '#dc2626' },
+  surfeuse: { coat: '#06b6d4', pant: '#0e7490', skin: '#e0ac69', hair: '#fde047', collar: '#f472b6', long: true },
+  vacancier: { coat: '#f97316', pant: '#fef3c7', skin: '#f3d2c1', hair: '#78350f', collar: '#fde047', hat: 'straw' },
+  guide: { coat: '#b91c1c', pant: '#1f2937', skin: '#f6d5b0', hair: '#451a03', collar: '#f8fafc', hat: 'helmet', hatCol: '#f97316' },
+  skieuse: { coat: '#7c3aed', pant: '#111827', skin: '#f3d2c1', hair: '#b45309', collar: '#f8fafc', hat: 'toque', hatCol: '#ec4899', long: true },
+  berger: { coat: '#78350f', pant: '#44403c', skin: '#e0ac69', hair: '#e5e7eb', collar: '#a16207', hat: 'beret', hatCol: '#1f2937' },
+  peintre: { coat: '#f8fafc', pant: '#1d4ed8', skin: '#f6d5b0', hair: '#b45309', collar: '#f59e0b', hat: 'beret', hatCol: '#111827', apron: true }
 };
 
 export const THIEF = (name, col, col2, mask = true) => ({ name, cat: true, kind: 'cat', col, col2, mask, sc: 1.25, sit: true });

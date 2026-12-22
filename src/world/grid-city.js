@@ -182,7 +182,7 @@ export function fillLot(C, B, I, spec, rnd, pal) {
     const face = tk[2] || 'N', dAvail = (face === 'N' || face === 'S') ? Ih : Iw, d = Math.min(1.02, dAvail - 0.44);
     const A = anchor(face, 1.44, d + 0.44); F = A.F;
     const shop = placeShop(C, A.cx - A.fx * 0.22, A.cy - A.fy * 0.22, A.w, d, A.ang, tk[1], { roof: tk[3] || 'gable', floors: tk[4] === '1' ? 1 : 2 });
-    if (name) C.pois.push({ name, x: A.cx, y: A.cy, z: 1.9, door: shop.door, ...address(A) });
+    if (name) C.pois.push({ name, x: A.cx, y: A.cy, z: 1.9, door: shop.door, face: shop.face, ...address(A) });
   } else if (kind === 'house') {
     const face = tk[2] || 'N', A = anchor(face, 1.4, 1.42); F = A.F;
     looseHouse(C, A, 1.42, Number(tk[1]) || 0, pal);

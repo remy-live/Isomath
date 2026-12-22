@@ -711,6 +711,237 @@ Identifiant : `mega` • pièce à retrouver : l'écrou
 - **Indice** : Deux nombres égaux dont la somme est 24 : chacun vaut 24 ÷ 2.
 - **Ce qu'on apprend** : Le Chat Gratte-Ciel ! « Miaou… Vingt-cinq carrefours, et tu as trouvé le bon. 12 + 12 = 24. Voilà l'écrou du Compas. »
 
+## 🎡 La Fête foraine — « Panique à la Fête foraine »
+
+Identifiant : `foire` • pièce à retrouver : le ressort
+
+> La Fête foraine bat son plein… et le Chat Sigma en profite pour filer avec le ressort du Compas d'Or ! Ici, chaque indice est un calcul de tous les jours : des prix, des durées, des pourcentages. Le résultat te donne chaque fois les coordonnées du lieu suivant.
+
+### Étape 1 — La billettiste (6e)
+
+- **Énoncé** : Commence par la Billetterie : la billettiste t'attend au carrefour (12 ; 3).
+- **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : La billettiste).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un chat masqué ? Oui ! Il a pris 3 tickets à 2 € et 1 ticket à 6 €. Il est parti vers l'attraction dont l'abscisse est le prix total, en euros, et dont l'ordonnée est 9. »
+
+### Étape 2 — Le prix des tickets (6e)
+
+- **Énoncé** : Le voleur a acheté 3 tickets à 2 € et 1 ticket à 6 €. Le prix total, en euros, est l'abscisse du lieu où il est allé ; l'ordonnée est 9.
+- **Réponse** : aller en **(12 ; 9)** et inspecter.
+- **Indice** : 3 tickets à 2 € : 3 × 2. Ajoute ensuite le ticket à 6 €.
+- **Ce qu'on apprend** : Un ticket déchiré au pied du Kiosque à Musique ! 3 × 2 + 6 = 12 : il était bien en (12 ; 9).
+- **Question** : Dans le calcul 6 + 3 × 2, quelle opération fait-on en premier ? → **3 × 2** (La multiplication est prioritaire sur l'addition : 6 + 3 × 2 = 6 + 6 = 12 (et non 9 × 2 = 18).)
+
+### Étape 3 — Quatre tours de roue (5e)
+
+- **Énoncé** : Un musicien du Kiosque : « Il est monté sur une attraction qui fait un tour en 90 secondes, et il a fait 4 tours. La durée de son voyage, en minutes, est l'abscisse de cette attraction. L'ordonnée est toujours 9. »
+- **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : Le forain de la Grande Roue).
+- **Indice** : 4 tours de 90 secondes : 4 × 90 secondes. Puis convertis : 60 secondes font une minute.
+- **Ce qu'on apprend** : « Quatre tours, oui ! » 4 × 90 = 360 secondes, et 360 ÷ 60 = 6 minutes : la Grande Roue est en (6 ; 9). « En descendant, il a demandé où trouver de la barbe à papa. »
+
+### Étape 4 — Un quart, un dixième (5e)
+
+- **Énoncé** : Le forain : « Le stand de barbe à papa ? Son abscisse est 25 % de 60, et son ordonnée est le dixième de 60. »
+- **Réponse** : aller en **(15 ; 6)** et inspecter (témoin : La marchande de barbe à papa).
+- **Indice** : 25 %, c'est un quart : 60 ÷ 4. Le dixième de 60 : 60 ÷ 10.
+- **Ce qu'on apprend** : « Il m'a pris la plus grosse ! » 25 % de 60 = 15 et 60 ÷ 10 = 6 : le stand est en (15 ; 6). « Il voulait ensuite essayer les autos tamponneuses. »
+- **Question** : Prendre 25 % d'un nombre, c'est le diviser par… → **4** (25 % = 25/100 = 1/4 : on prend le quart, donc on divise par 4.)
+
+### Étape 5 — La piste des autos (5e)
+
+- **Énoncé** : La marchande : « La piste des autos tamponneuses est un rectangle de 6 m de large et de 180 m² d'aire. Sa longueur, en dizaines de mètres, est l'abscisse de l'Arène ; sa largeur, en mètres, est son ordonnée. »
+- **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : Le clown).
+- **Indice** : Aire d'un rectangle = longueur × largeur. Ici : longueur × 6 = 180.
+- **Ce qu'on apprend** : « Hou hou ! Il vient de sortir de la piste ! » 180 ÷ 6 = 30 m, soit 3 dizaines de mètres : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »
+
+### Étape 6 — Le chien de la gaufrière (6e)
+
+- **Énoncé** : Avant de courir au Chapiteau, aide la gaufrière : son chien blanc s'est sauvé dans la foule. Trois chiens blancs traînent dans la fête ; le sien est au carrefour dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. Va le chercher (Espace) et ramène-le devant le Gaufrier, en (9 ; 6).
+- **Livraison** : le chien de la gaufrière. Bon animal en **(6 ; 12)** ; leurres en (12 ; 6), (6 ; 6).
+- **Destinataire** : La gaufrière, en (9 ; 6).
+- **Indice** : La moitié de 12 : 12 ÷ 2. Le double de 6 : 2 × 6. Attention à l'ordre : l'abscisse d'abord.
+- **Ce qu'on apprend** : « Mon Caramel ! Merci, détective ! » La moitié de 12 est 6, le double de 6 est 12 : il était en (6 ; 12). « File vite au spectacle, il a déjà commencé ! »
+
+### Étape 7 — La fin du spectacle (6e)
+
+- **Énoncé** : Le clown : « Le spectacle a commencé à 10 h 45 et il dure 1 h 18. À l'heure où il finit, le nombre d'heures est l'ordonnée du Chapiteau et le nombre de minutes est son abscisse. »
+- **Réponse** : aller en **(3 ; 12)** et inspecter (témoin : Le Chat Sigma).
+- **Indice** : 10 h 45 + 1 h = 11 h 45. Ajoute encore 18 minutes : 45 + 18 dépasse 60, cela fait une heure de plus.
+- **Ce qu'on apprend** : Le Chat Sigma, coincé à la sortie ! 10 h 45 + 1 h 18 = 12 h 03 : (3 ; 12). « Miaou… tenez, votre ressort. Mais le reste du compas est déjà loin ! »
+
+## 🏫 Le Collège Thalès — « Le casier forcé du Collège Thalès »
+
+Identifiant : `college` • pièce à retrouver : la mine
+
+> Ce matin, au Collège Thalès, un casier a été forcé : la mine du Compas d'Or a disparu ! Le voleur a traversé tout le collège. Ici, chaque indice est un calcul de collégien : le résultat te donne les coordonnées du lieu suivant.
+
+### Étape 1 — Le surveillant (6e)
+
+- **Énoncé** : Commence par le Portail du Collège : le surveillant t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le surveillant).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un renard avec un sac ? Il avait faim ! Au self, on sert 4 élèves par minute. Le nombre d'élèves servis en 3 minutes est l'abscisse du lieu où il est allé ; la moitié de ce nombre est son ordonnée. »
+
+### Étape 2 — La file du self (6e)
+
+- **Énoncé** : Au self, on sert 4 élèves par minute. Le nombre d'élèves servis en 3 minutes est l'abscisse du lieu ; la moitié de ce nombre est son ordonnée.
+- **Réponse** : aller en **(12 ; 6)** et inspecter (témoin : Le chef de la cantine).
+- **Indice** : 4 élèves chaque minute, pendant 3 minutes : 4 × 3. Puis prends la moitié.
+- **Ce qu'on apprend** : « Il a avalé son dessert et il est reparti ! » 4 × 3 = 12 et 12 ÷ 2 = 6 : la Cantine est en (12 ; 6). « Il a oublié son bulletin : 7, 9 et 11 en maths. Sa moyenne est l'abscisse du bâtiment où il allait, et aussi son ordonnée. »
+
+### Étape 3 — La moyenne du voleur (5e)
+
+- **Énoncé** : Le voleur a eu 7, 9 et 11 en maths. Sa moyenne est l'abscisse du bâtiment où il est allé, et aussi son ordonnée.
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : La professeure de mathématiques).
+- **Indice** : La moyenne de trois notes : on les additionne, puis on divise par 3.
+- **Ce qu'on apprend** : « Il est entré dans ma salle ! » (7 + 9 + 11) ÷ 3 = 27 ÷ 3 = 9 : le Collège est en (9 ; 9). « Il est sorti pour le cours de sport, qui commence à 14 h 20 et dure 55 minutes. »
+- **Question** : Quelle est la moyenne de 7, 9 et 11 ? → **9** (7 + 9 + 11 = 27, et 27 ÷ 3 = 9. Ici, la moyenne est aussi la note du milieu, car 7 et 11 sont à la même distance de 9.)
+
+### Étape 4 — La fin du cours de sport (6e)
+
+- **Énoncé** : La professeure : « Le cours de sport commence à 14 h 20 et dure 55 minutes. À l'heure où il finit, le nombre d'heures est l'abscisse du lieu. Son ordonnée vaut 3 de moins. »
+- **Réponse** : aller en **(15 ; 12)** et inspecter (témoin : Le professeur d'EPS).
+- **Indice** : 14 h 20 + 40 min = 15 h. Il reste 15 minutes à ajouter.
+- **Ce qu'on apprend** : « Il a séché la fin du cours ! » 14 h 20 + 55 min = 15 h 15, et 15 − 3 = 12 : le Terrain de Sport est en (15 ; 12). « Ma classe compte 24 élèves ; un huitième est parti au gymnase, et lui avec. »
+
+### Étape 5 — Un huitième de la classe (6e)
+
+- **Énoncé** : Le professeur d'EPS : « Ma classe compte 24 élèves et un huitième est parti dans un autre bâtiment. Ce nombre d'élèves est l'abscisse du bâtiment ; l'ordonnée ne change pas. »
+- **Réponse** : aller en **(3 ; 12)** et inspecter.
+- **Indice** : Un huitième de 24 : on partage 24 en 8 parts égales.
+- **Ce qu'on apprend** : Des traces de pattes devant le Gymnase ! 24 ÷ 8 = 3 : il est en (3 ; 12). Par terre, un ticket de caisse : « 2 cahiers à 1,50 € ». Au dos : « Prix total en euros = ordonnée de ma cachette. Son abscisse est le double. » Au même moment, la CPE t'appelle : elle a besoin de toi !
+- **Question** : Quelle fraction de la classe est restée sur le terrain ? → **7/8** (La classe entière, c'est 8/8. Si 1/8 est parti, il reste 8/8 − 1/8 = 7/8, soit 21 élèves sur 24.)
+
+### Étape 6 — Le chat de la CPE (6e)
+
+- **Énoncé** : Avant de suivre le ticket, passe à la Vie Scolaire : le chat roux de la CPE s'est échappé. Trois chats roux se promènent dans le quartier ; le sien est au carrefour d'abscisse 3 × 4 et d'ordonnée 30 ÷ 2. Va le chercher (Espace) et ramène-le devant la Vie Scolaire, en (15 ; 6).
+- **Livraison** : le chat de la CPE. Bon animal en **(12 ; 15)** ; leurres en (15 ; 12), (12 ; 12).
+- **Destinataire** : La CPE, en (15 ; 6).
+- **Indice** : 3 × 4 pour l'abscisse, 30 ÷ 2 pour l'ordonnée. Attention à l'ordre : l'abscisse d'abord.
+- **Ce qu'on apprend** : « Pythagore ! Te revoilà ! » 3 × 4 = 12 et 30 ÷ 2 = 15 : il était en (12 ; 15). « Merci, détective. Maintenant, retrouve ce voleur : relis bien son ticket de caisse. »
+
+### Étape 7 — Deux cahiers (6e)
+
+- **Énoncé** : Le ticket : 2 cahiers à 1,50 €. Le prix total, en euros, est l'ordonnée de la cachette ; son abscisse est le double de ce prix.
+- **Réponse** : aller en **(6 ; 3)** et inspecter (témoin : Le Renard Epsilon).
+- **Indice** : 2 × 1,50 € : deux fois 1 €, et deux fois 50 centimes.
+- **Ce qu'on apprend** : Le Renard Epsilon, caché entre deux rayons du CDI ! 2 × 1,50 = 3 € et 2 × 3 = 6 : (6 ; 3). « Chut… on ne crie pas au CDI. Voilà votre mine. »
+
+## 🏖️ Sable-d'Or — « Marée haute à Sable-d'Or »
+
+Identifiant : `plage` • pièce à retrouver : la vis
+
+> À Sable-d'Or, tout le monde est à la plage… sauf le Crabe Delta, qui file avec la vis du Compas d'Or ! Marée, monnaie, températures, vitesse : chaque calcul te donne les coordonnées du lieu suivant.
+
+### Étape 1 — Le maître-nageur (6e)
+
+- **Énoncé** : Commence par le Poste de Secours : le maître-nageur t'attend au carrefour (9 ; 3).
+- **Réponse** : aller en **(9 ; 3)** et inspecter (témoin : Le maître-nageur).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un crabe pressé ? Il a attendu la marée ! La mer monte de 50 cm par heure, et il est parti quand elle avait monté de 1,50 m. Le nombre d'heures qu'il a attendu est l'abscisse du lieu où il est allé ; le double est son ordonnée. »
+
+### Étape 2 — La marée monte (6e)
+
+- **Énoncé** : La mer monte de 50 cm par heure. Le voleur a attendu qu'elle monte de 1,50 m : le nombre d'heures est l'abscisse du lieu, le double est son ordonnée.
+- **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : Le patron de la Paillote).
+- **Indice** : 1,50 m = 150 cm. Combien de fois 50 cm dans 150 cm ?
+- **Ce qu'on apprend** : « Il sort d'ici ! » 150 ÷ 50 = 3 heures, et 2 × 3 = 6 : la Paillote est en (3 ; 6). « Il a pris 3 beignets à 2 € et m'a tendu 15 €. Le prix des beignets est l'abscisse de l'endroit où il allait ; la monnaie que je lui ai rendue est son ordonnée. »
+
+### Étape 3 — Trois beignets (6e)
+
+- **Énoncé** : Le voleur a pris 3 beignets à 2 € et a payé avec 15 €. Le prix des beignets, en euros, est l'abscisse du lieu ; la monnaie rendue est son ordonnée.
+- **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : La marchande de glaces).
+- **Indice** : Le prix : 3 × 2. La monnaie : 15 moins ce prix.
+- **Ce qu'on apprend** : « Une glace à la vanille, et il a filé ! » 3 × 2 = 6 € et 15 − 6 = 9 € : le Glacier est en (6 ; 9). « Il se plaignait de la chaleur : 27 °C à midi, alors qu'il faisait 12 °C cette nuit. »
+
+### Étape 4 — Chaud le jour, frais la nuit (6e)
+
+- **Énoncé** : La marchande : « Il faisait 12 °C cette nuit et 27 °C à midi. L'écart de température, en degrés, est l'abscisse du lieu où il est allé. Son ordonnée ne change pas. »
+- **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : La monitrice de voile).
+- **Indice** : L'écart entre deux températures : la plus grande moins la plus petite.
+- **Ce qu'on apprend** : « Il voulait louer un voilier ! » 27 − 12 = 15 : le Club de Voile est en (15 ; 9). « Mon voilier parcourt 4 km en 20 minutes. La distance qu'il parcourt en une heure, en kilomètres, est l'abscisse du lieu où il est reparti… et aussi son ordonnée. »
+
+### Étape 5 — La vitesse du voilier (5e)
+
+- **Énoncé** : Le voilier parcourt 4 km en 20 minutes, toujours à la même vitesse. La distance parcourue en une heure, en kilomètres, est l'abscisse du lieu, et aussi son ordonnée.
+- **Réponse** : aller en **(12 ; 12)** et inspecter.
+- **Indice** : Une heure, c'est 60 minutes : 3 fois 20 minutes. Il parcourt donc 3 fois plus de distance.
+- **Ce qu'on apprend** : Des traces mouillées devant l'Aquarium ! 3 × 4 = 12 km en une heure : (12 ; 12). Sur la vitre, une étiquette : « Grand bassin : 5 m de long, 3 m de large, 1 m de profondeur. » Et, griffonné : « Son volume en m³ : mon abscisse et mon ordonnée ! » Mais on t'appelle du Marché aux Poissons : le pêcheur a besoin de toi !
+- **Question** : Quelle est la vitesse du voilier ? → **12 km/h** (La vitesse en km/h, c'est la distance parcourue en une heure : 12 km en 1 h, donc 12 km/h.)
+
+### Étape 6 — Le chien du pêcheur (6e)
+
+- **Énoncé** : Avant de calculer ce volume, aide le pêcheur du Marché aux Poissons : son chien brun court après les mouettes. Trois chiens bruns gambadent sur l'île ; le sien est au carrefour dont l'abscisse est le quart de 12 et l'ordonnée le triple de 4. Va le chercher (Espace) et ramène-le devant le Marché aux Poissons, en (15 ; 6).
+- **Livraison** : le chien du pêcheur. Bon animal en **(3 ; 12)** ; leurres en (12 ; 3), (3 ; 9).
+- **Destinataire** : Le pêcheur, en (15 ; 6).
+- **Indice** : Le quart de 12 : 12 ÷ 4. Le triple de 4 : 3 × 4. Attention à l'ordre : l'abscisse d'abord.
+- **Ce qu'on apprend** : « Moussaillon ! Viens là ! » Le quart de 12 est 3, le triple de 4 est 12 : il était en (3 ; 12). « Merci ! Ton crabe ? Retourne lire l'étiquette du grand bassin. »
+
+### Étape 7 — Le volume du bassin (5e)
+
+- **Énoncé** : Le grand bassin est un pavé droit de 5 m de long, 3 m de large et 1 m de profondeur. Son volume, en mètres cubes, est l'abscisse de la cachette, et aussi son ordonnée.
+- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Crabe Delta).
+- **Indice** : Volume d'un pavé droit = longueur × largeur × hauteur.
+- **Ce qu'on apprend** : Le Crabe Delta, coincé au pied du Phare ! 5 × 3 × 1 = 15 m³ : (15 ; 15). « Clic-clac… d'accord, je rends la vis. Mais je marche de travers, pas mes calculs ! »
+
+## 🏔️ Col-des-Cimes — « Avalanche de calculs au Col-des-Cimes »
+
+Identifiant : `montagne` • pièce à retrouver : la molette
+
+> Au Col-des-Cimes, la neige crisse sous les pas… et le Bouquetin Oméga grimpe avec la molette du Compas d'Or ! Vitesse de la cabine, températures sous zéro, fractions : chaque calcul te donne les coordonnées du lieu suivant.
+
+### Étape 1 — Le guide (6e)
+
+- **Énoncé** : Commence par la Gare du Téléphérique : le guide t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le guide de montagne).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un bouquetin dans la cabine ? Je l'ai vu ! La cabine monte de 5 m chaque seconde, et il a sauté quand elle avait monté de 45 m. Le nombre de secondes qu'il a passées dedans est l'abscisse du lieu où il est allé ; son ordonnée est 6. »
+
+### Étape 2 — La cabine monte (6e)
+
+- **Énoncé** : La cabine monte de 5 m chaque seconde. Le voleur a sauté quand elle avait monté de 45 m : le nombre de secondes est l'abscisse du lieu ; son ordonnée est 6.
+- **Réponse** : aller en **(9 ; 6)** et inspecter (témoin : La monitrice de ski).
+- **Indice** : Combien de fois 5 m dans 45 m ?
+- **Ce qu'on apprend** : « Il a pris une paire de skis sans payer ! » 45 ÷ 5 = 9 secondes : l'École de Ski est en (9 ; 6). « Il grelottait : ce matin, il faisait −9 °C ici. À midi, il fera 6 °C. »
+
+### Étape 3 — Sous zéro (5e)
+
+- **Énoncé** : La monitrice : « Ce matin, il faisait −9 °C ; à midi, il fera 6 °C. De combien de degrés la température aura-t-elle monté ? Ce nombre est l'abscisse du lieu où il s'est réchauffé. Son ordonnée ne change pas. »
+- **Réponse** : aller en **(15 ; 6)** et inspecter.
+- **Indice** : De −9 à 0, on monte de 9 degrés. De 0 à 6, on monte encore de 6 degrés.
+- **Ce qu'on apprend** : Des traces de sabots devant la Chapelle ! De −9 °C à 6 °C, la température monte de 9 + 6 = 15 degrés : (15 ; 6). Sur la porte : « La cloche sonne un coup toutes les 20 minutes. » Elle vient justement de sonner. Gravé dessous : « Nombre de coups dans les 2 heures qui viennent = mon abscisse ; le double = mon ordonnée. »
+- **Question** : Quel calcul donne l'écart entre −9 et 6 ? → **6 − (−9)** (L'écart, c'est le plus grand moins le plus petit : 6 − (−9) = 6 + 9 = 15. Soustraire un nombre négatif revient à ajouter son opposé.)
+
+### Étape 4 — La cloche (6e)
+
+- **Énoncé** : La cloche sonne un coup toutes les 20 minutes, et elle vient de sonner. Le nombre de coups qu'elle sonnera dans les 2 heures qui viennent est l'abscisse de la cachette suivante ; le double est son ordonnée.
+- **Réponse** : aller en **(6 ; 12)** et inspecter (témoin : Le berger fromager).
+- **Indice** : 2 heures = 120 minutes. Combien de fois 20 minutes dans 120 minutes ?
+- **Ce qu'on apprend** : « Il m'a pris du fromage ! » 120 ÷ 20 = 6 coups, et 2 × 6 = 12 : la Fromagerie est en (6 ; 12). « J'avais coupé une tomme en 12 parts égales : il en a emporté les trois quarts ! »
+
+### Étape 5 — Les trois quarts de la tomme (6e)
+
+- **Énoncé** : Le berger : « J'avais coupé une tomme en 12 parts égales et il en a emporté les trois quarts. Le nombre de parts emportées est l'abscisse du lieu où il les a mangées ; le nombre total de parts est son ordonnée. »
+- **Réponse** : aller en **(9 ; 12)** et inspecter.
+- **Indice** : Un quart de 12, c'est 12 ÷ 4 = 3. Trois quarts, c'est 3 fois plus.
+- **Ce qu'on apprend** : Des miettes de fromage au bord de la Patinoire ! Les trois quarts de 12 : 3 × 3 = 9 parts, donc (9 ; 12). Un panneau : « Patinoire : 40 m de long, 20 m de large. » Et un mot : « Son périmètre, en dizaines de mètres, est mon abscisse. Mon ordonnée vaut 3 de plus. » Mais l'aubergiste te fait de grands signes : elle a besoin de toi !
+- **Question** : Combien de parts de tomme reste-t-il au berger ? → **3** (Il y avait 12 parts et le voleur en a pris 9 : il en reste 12 − 9 = 3, c'est-à-dire un quart de la tomme.)
+
+### Étape 6 — Le chien de l'aubergiste (5e)
+
+- **Énoncé** : Avant de faire le tour de la patinoire, passe à l'Auberge : le gros chien de l'aubergiste est parti dans la neige. Trois chiens se ressemblent dans le village ; le sien est au carrefour dont l'abscisse est l'opposé de −3 et l'ordonnée 3 − (−6). Va le chercher (Espace) et ramène-le devant l'Auberge, en (12 ; 9).
+- **Livraison** : le chien de l'aubergiste. Bon animal en **(3 ; 9)** ; leurres en (9 ; 3), (3 ; 6).
+- **Destinataire** : L'aubergiste, en (12 ; 9).
+- **Indice** : L'opposé de −3 est 3. Soustraire −6, c'est ajouter 6 : 3 − (−6) = 3 + 6.
+- **Ce qu'on apprend** : « Flocon ! Au chaud, vite ! » L'opposé de −3 est 3, et 3 − (−6) = 9 : il était en (3 ; 9). « Merci ! Ton bouquetin ? Relis le panneau de la patinoire. »
+
+### Étape 7 — Le tour de la patinoire (6e)
+
+- **Énoncé** : La patinoire est un rectangle de 40 m de long et 20 m de large. Son périmètre, en dizaines de mètres, est l'abscisse de la cachette ; son ordonnée vaut 3 de plus.
+- **Réponse** : aller en **(12 ; 15)** et inspecter (témoin : Le Bouquetin Oméga).
+- **Indice** : Périmètre du rectangle : 2 × (longueur + largeur). Puis 1 dizaine de mètres = 10 m.
+- **Ce qu'on apprend** : Le Bouquetin Oméga, au chaud dans le Refuge ! 2 × (40 + 20) = 120 m, soit 12 dizaines de mètres, et 12 + 3 = 15 : (12 ; 15). « Bêêê… tenez, votre molette. Là-haut, de toute façon, elle gelait. »
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.
