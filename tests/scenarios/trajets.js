@@ -9,6 +9,7 @@
     G.QUESTS[id].steps.forEach((st, i) => {
       const w = st.who && G.W.npcs.find(n => n.id === st.who.id); if (!w) return;
       const [x, y] = G.toWorld(st.at), d = Math.hypot(w.x - x, w.y - y);
+      if (d > 0.02 && /t'attend|se cache|me cache|(ramène|rapporte|apporte)-l[ea] /.test(st.clue) && !/près/.test(st.clue)) issues.push(`étape ${i + 1} : ${w.name} est à côté du point, l'énoncé doit dire « tout près de »`);
       if (d > 0.02 && G.NAV.free(x, y) && !C.roadAt(x, y) && !G.W.npcs.some(n => n !== w && Math.hypot(n.x - x, n.y - y) < 0.3)) issues.push(`étape ${i + 1} : ${w.name} est à ${d.toFixed(2)} carreau du point`);
     });
     const goals = C.hazards.length ? [] : C.gadgets.length ? C.gadgets.filter(g => !g.plate) : C.pois.filter(p => p.name).slice(0, 8);   /* un lieu à pièges ramène le détective en arrière : lieux.js s'en occupe */

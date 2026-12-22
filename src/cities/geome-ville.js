@@ -53,7 +53,7 @@ export default {
     intro: "Cette nuit, le Compas d'Or a disparu du Musée des Sciences de Géomé-Ville ! Le voleur l'a démonté en plusieurs morceaux. Retrouve sa piste : chaque indice est un problème de géométrie.",
     steps: [
       { lvl: '6e', title: 'Le témoin du Musée', at: [3, 3], who: { id: 'gardien', name: 'Le gardien du Musée', look: 'gardien', off: [-0.63, -0.63] },
-        clue: "Commence par interroger le gardien : il t'attend au carrefour du Musée des Sciences, au point de coordonnées (3 ; 3).",
+        clue: "Commence par interroger le gardien : il t'attend devant le Musée des Sciences, tout près du carrefour de coordonnées (3 ; 3).",
         hint: "L'abscisse (1er nombre) se lit sur l'axe X rouge, l'ordonnée (2e nombre) sur l'axe Y bleu.",
         found: "« Le voleur portait un masque… et une longue queue ! Il a tourné à angle droit pour prendre la rue x = 3, en direction du canal, et il a couru exactement 600 m. »" },
       { lvl: '6e', title: 'Tout droit vers le canal', at: [3, 9],
@@ -80,12 +80,12 @@ export default {
       { lvl: '6e', title: 'Le chat de la fleuriste', at: [14, 12], who: { id: 'livr', name: 'La fleuriste', look: 'fleuriste', off: [0.5, 0] },
         deliver: { item: { name: 'le chat de la fleuriste', kind: 'cat', col: '#f8fafc', col2: '#f59e0b' }, spots: [[7, 15], [6, 11], [9, 11]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien dormait au milieu du segment qui relie (4 ; 14) et (10 ; 16). »` },
-        clue: "Le chat de la fleuriste s'est sauvé ! Trois chats identiques traînent dans le quartier : le sien dort au milieu du segment qui relie (4 ; 14) et (10 ; 16). Trouve-le (touche Espace pour le prendre) et apporte-le à la fleuriste, qui t'attend en (14 ; 12).",
+        clue: "Le chat de la fleuriste s'est sauvé ! Trois chats identiques traînent dans le quartier : le sien dort au milieu du segment qui relie (4 ; 14) et (10 ; 16). Trouve-le (touche Espace pour le prendre) et apporte-le à la fleuriste, qui t'attend tout près du point (14 ; 12).",
         hint: "Le milieu a pour abscisse (4 + 10) ÷ 2 et pour ordonnée (14 + 16) ÷ 2.",
         found: "« Mon Pompon ! Il était bien en (7 ; 15) : (4 + 10) ÷ 2 = 7 et (14 + 16) ÷ 2 = 15. Merci, détective… Ce matin, il a vu filer quelqu'un avec un objet doré. »",
         proof: [['pt', [7, 15], 'le bon'], ['pt', [14, 12], '']] },
       { lvl: '6e', title: 'Deux cercles, une cachette', at: [9, 12], who: { id: 'chatpi', ...THIEF('Le Chat Pi', '#1f2937', '#111827'), off: [0.63, 0.63] },
-        clue: "L'épicier : « Il se cache à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), à un carrefour dont l'ordonnée est inférieure à 15. » (distances à vol d'oiseau)",
+        clue: "L'épicier : « Il se cache tout près d'un carrefour. Ce carrefour est à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), et son ordonnée est inférieure à 15. » (distances à vol d'oiseau)",
         hint: "Les points à 300 m d'un lieu forment un cercle de rayon 3 carreaux. Les deux cercles se coupent en deux points : un seul a une ordonnée inférieure à 15.",
         found: "Le Chat Pi ! « Miaou… d'accord, je rends ce morceau. Mais mes complices ont emporté les autres dans les villes voisines ! »",
         proof: [['circ', [9, 15], 3], ['circ', [12, 12], 3], ['pt', [9, 12], 'cachette'], ['pt', [12, 15], '']] }

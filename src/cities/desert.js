@@ -30,7 +30,7 @@ export default {
     for (const a of [0.4, 1.5, 2.6, 3.6, 4.7, 5.6]) L.prop('palm', OASIS[0] + Math.cos(a) * 1.7, OASIS[1] + Math.sin(a) * 1.45);
     /* ---------- les dunes ---------- */
     L.dome(DUNE.x, DUNE.y, DUNE.r, DUNE.h, '#e8cf92'); L.poi('La grande dune', DUNE.x, DUNE.y, DUNE.h + 0.3, 'La grande dune : 130 m de haut, et du sable fin comme de la farine.');
-    for (const [x, y, r, hgt] of [[2.2, 13.4, 1.5, 0.8], [3.2, 2.2, 1.2, 0.6], [13.8, 1.8, 1.4, 0.7], [1.4, 8.6, 1.0, 0.5]]) L.dome(x, y, r, hgt, '#ead49a');
+    for (const [x, y, r, hgt] of [[2.1, 13.5, 1.4, 0.8], [3.2, 2.2, 1.2, 0.6], [13.8, 1.8, 1.4, 0.7], [1.4, 8.6, 1.0, 0.5]]) L.dome(x, y, r, hgt, '#ead49a');
     /* ---------- le dromadaire : un tour de l'oasis ---------- */
     const marche = () => (GAD.ride === monture ? Math.min(1, Math.max(0, (monture.t / monture.ride.dur - 0.08) / 0.84)) : 0);
     const monture = L.gadget({ id: 'dromadaire', x: BOUCLE[0][0], y: BOUCLE[0][1] - 0.8, at: [BOUCLE[0][0], BOUCLE[0][1], 1.0], r: 0.5, name: 'Le dromadaire', verb: 'Monter sur', icon: '🐪', dur: 14,

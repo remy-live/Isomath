@@ -463,6 +463,6 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 
 ## Cliquer mène toujours quelque part (v35)
 
-- Un témoin se tient pile au point de l'énigme (`game/loader.js`) quand ce point est libre ; son décalage `off` ne sert que si le point est pris (chaussée d'un carrefour, monument, autre témoin).
+- Un témoin se tient pile au point de l'énigme (`game/loader.js`) quand ce point est libre ; son décalage `off` ne sert que si le point est pris (chaussée d'un carrefour, monument, autre témoin). L'énoncé dit alors « tout près du point », jamais « au point » (vérifié par `trajets.js`).
 - `walkTo` passe au large des gens arrêtés (`NAV.pathAmong`). En chemin (`game/world.js`), le détective contourne les gens et les voitures arrêtées, et recalcule son trajet s'il n'avance plus.
 - `tests/scenarios/trajets.js` : dans chaque ville, le détective arrive à chaque destination cliquée ; chaque témoin est au bon point.

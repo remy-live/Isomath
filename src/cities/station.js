@@ -38,7 +38,7 @@ export default {
     intro: "Alerte rouge sur la Station Kepler : le Chat Comète flotte de module en module avec la lentille du Compas d'Or ! Orbites, pesanteur, compte à rebours : chaque calcul te donne les coordonnées du module suivant.",
     steps: [
       { lvl: '6e', title: 'La commandante', at: [3, 3], who: { id: 'commandante', name: 'La commandante', look: 'commandante', off: [0.63, 0.63] },
-        clue: "Commence par le Sas d'Entrée : la commandante t'attend au carrefour (3 ; 3).",
+        clue: "Commence par le Sas d'Entrée : la commandante t'attend tout près du carrefour (3 ; 3).",
         hint: "L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.",
         found: "« Un passager clandestin ! Cela fait 9 heures qu'il est à bord. La station fait le tour de la Terre en 90 minutes : le nombre de tours qu'il a faits est l'abscisse du module où il se cache, et aussi son ordonnée. »" },
       { lvl: '5e', title: 'Neuf heures en orbite', at: [6, 6], who: { id: 'cosmonaute', name: 'Le cosmonaute', look: 'cosmonaute', off: [0.63, -0.63] },
@@ -64,12 +64,12 @@ export default {
       { lvl: '6e', title: 'Le chien-robot', at: [12, 3], who: { id: 'scientifique', name: 'La scientifique', look: 'ingenieure', off: [-0.63, 0.63] },
         deliver: { item: { name: 'le chien-robot du laboratoire', kind: 'dog', col: '#cbd5e1', col2: '#22d3ee' }, spots: [[15, 12], [12, 15], [15, 15]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. »` },
-        clue: "Aide la scientifique : son chien-robot s'est échappé. Il y en a trois dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, en (12 ; 3).",
+        clue: "Aide la scientifique : son chien-robot s'est échappé. Il y en a trois dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, tout près du point (12 ; 3).",
         hint: 'Multiplier par 10 décale la virgule d\'un rang : 1,5 × 10 = 15. Diviser 120 par 10 : on enlève le zéro.',
         found: "« Bip ! Retour à la base, Pixel. » 1,5 × 10 = 15 et 120 ÷ 10 = 12 : il était en (15 ; 12). « Merci ! Et le clandestin ? Comptez les modules de la coursive. »",
         proof: [['pt', [15, 12], '(15 ; 12)']] },
       { lvl: '6e', title: 'Les modules bout à bout', at: [9, 15], who: { id: 'chatcomete', ...THIEF('Le Chat Comète', '#e2e8f0', '#22d3ee'), off: [0.63, -0.63] },
-        clue: "La coursive qui mène à la cachette mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse de la cachette ; la longueur d'un module, en mètres, est son ordonnée.",
+        clue: "La coursive qui mène à la cachette mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse du carrefour tout près de la cachette ; la longueur d'un module, en mètres, est son ordonnée.",
         hint: 'Combien de fois 15 dans 135 ? Essaie 15 × 9.',
         found: "Le Chat Comète, accroché à la Grande Antenne ! 135 ÷ 15 = 9 modules de 15 m : (9 ; 15). « Miaou… Houston, j'ai un problème. Tenez, votre lentille. »",
         proof: [['pt', [9, 15], '135 ÷ 15 = 9']] }

@@ -56,7 +56,7 @@ export const TIME_CHAPTERS = [
       return { clock: now, steps: [
         { ...STOP, act: '🚏 Choisir un bus', card: `Il est ${hm(now)}. Rendez-vous à la Gare à ${hm(rdv)} : va à l'arrêt de la Mairie, au carrefour (9 ; 3), et choisis ton bus sur la fiche horaire.`,
           pages: () => [{ who: '🚏 Arrêt Mairie', table, text: `Il est ${hm(now)}. Tu dois être à la Gare avant ${hm(rdv)}. Dans quel bus montes-tu ?`, buttons: deps.map((_, i) => ({ label: `Bus ${i + 1}`, good: i === k, fn: () => board(i) })) }] },
-        { ...STATION, act: '🤝 Retrouver la commissaire', card: 'Tu es descendu du bus à la Gare. La commissaire t\'attend au carrefour (15 ; 6).',
+        { ...STATION, act: '🤝 Retrouver la commissaire', card: 'Tu es descendu du bus à la Gare. La commissaire t\'attend tout près du carrefour (15 ; 6).',
           pages: () => [{ who: '👮 La commissaire', text: '« Pile à l\'heure, détective ! On voit que tu sais lire une fiche horaire. »' }] }] };
     } },
 

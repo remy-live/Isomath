@@ -74,7 +74,7 @@ Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m 
 
 ### Étape 1 — La maîtresse (6e)
 
-- **Énoncé** : La maîtresse t'attend au carrefour de coordonnées (4 ; 4) : abscisse 4, ordonnée 4. Va la voir !
+- **Énoncé** : La maîtresse t'attend tout près du carrefour de coordonnées (4 ; 4) : abscisse 4, ordonnée 4. Va la voir !
 - **Réponse** : aller en **(4 ; 4)** et inspecter (témoin : La maîtresse).
 - **Indice** : L'abscisse se lit sur l'axe rouge, l'ordonnée sur l'axe bleu. Ici, les deux valent 4.
 - **Ce qu'on apprend** : « L'étui était sur mon bureau ce matin ! J'ai vu une ombre filer vers la Mairie : au point d'abscisse 9 et d'ordonnée 4. »
@@ -103,7 +103,7 @@ Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m 
 
 ### Étape 5 — Le chien du maire (6e)
 
-- **Énoncé** : Le chien du maire a suivi le voleur, puis il s'est perdu. Trois chiens se ressemblent : le sien attend au point d'abscisse 14 et d'ordonnée 4. Attention à ne pas inverser ! Prends-le (Espace) et ramène-le au maire, en (9 ; 4).
+- **Énoncé** : Le chien du maire a suivi le voleur, puis il s'est perdu. Trois chiens se ressemblent : le sien attend au point d'abscisse 14 et d'ordonnée 4. Attention à ne pas inverser ! Prends-le (Espace) et ramène-le au maire, tout près du point (9 ; 4).
 - **Livraison** : le chien du maire. Bon animal en **(14 ; 4)** ; leurres en (4 ; 14), (14 ; 14).
 - **Destinataire** : Le maire, en (9 ; 4).
 - **Indice** : Abscisse 14 sur l'axe rouge, ordonnée 4 sur l'axe bleu : c'est (14 ; 4), pas (4 ; 14).
@@ -111,7 +111,7 @@ Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m 
 
 ### Étape 6 — Au milieu de la rue (6e)
 
-- **Énoncé** : Le voleur se cache sur la rue d'ordonnée 14, exactement au milieu entre la Boulangerie (4 ; 14) et le carrefour (14 ; 14).
+- **Énoncé** : Le voleur se cache sur la rue d'ordonnée 14, tout près du point situé exactement au milieu entre la Boulangerie (4 ; 14) et le carrefour (14 ; 14).
 - **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Zigzag).
 - **Indice** : Les deux points ont la même ordonnée, 14. Pour l'abscisse du milieu : (4 + 14) ÷ 2.
 - **Ce qu'on apprend** : Le Chat Zigzag ! « Miaou… bien joué. Je rends l'étui. Mais le Compas d'Or, lui, est au Musée de Géomé-Ville… et mes amis y sont déjà ! »
@@ -124,7 +124,7 @@ Identifiant : `grid` • pièce à retrouver : la branche gauche • 1 carreau =
 
 ### Étape 1 — Le témoin du Musée (6e)
 
-- **Énoncé** : Commence par interroger le gardien : il t'attend au carrefour du Musée des Sciences, au point de coordonnées (3 ; 3).
+- **Énoncé** : Commence par interroger le gardien : il t'attend devant le Musée des Sciences, tout près du carrefour de coordonnées (3 ; 3).
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le gardien du Musée).
 - **Indice** : L'abscisse (1er nombre) se lit sur l'axe X rouge, l'ordonnée (2e nombre) sur l'axe Y bleu.
 - **Ce qu'on apprend** : « Le voleur portait un masque… et une longue queue ! Il a tourné à angle droit pour prendre la rue x = 3, en direction du canal, et il a couru exactement 600 m. »
@@ -160,7 +160,7 @@ Identifiant : `grid` • pièce à retrouver : la branche gauche • 1 carreau =
 
 ### Étape 6 — Le chat de la fleuriste (6e)
 
-- **Énoncé** : Le chat de la fleuriste s'est sauvé ! Trois chats identiques traînent dans le quartier : le sien dort au milieu du segment qui relie (4 ; 14) et (10 ; 16). Trouve-le (touche Espace pour le prendre) et apporte-le à la fleuriste, qui t'attend en (14 ; 12).
+- **Énoncé** : Le chat de la fleuriste s'est sauvé ! Trois chats identiques traînent dans le quartier : le sien dort au milieu du segment qui relie (4 ; 14) et (10 ; 16). Trouve-le (touche Espace pour le prendre) et apporte-le à la fleuriste, qui t'attend tout près du point (14 ; 12).
 - **Livraison** : le chat de la fleuriste. Bon animal en **(7 ; 15)** ; leurres en (6 ; 11), (9 ; 11).
 - **Destinataire** : La fleuriste, en (14 ; 12).
 - **Indice** : Le milieu a pour abscisse (4 + 10) ÷ 2 et pour ordonnée (14 + 16) ÷ 2.
@@ -168,7 +168,7 @@ Identifiant : `grid` • pièce à retrouver : la branche gauche • 1 carreau =
 
 ### Étape 7 — Deux cercles, une cachette (6e)
 
-- **Énoncé** : L'épicier : « Il se cache à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), à un carrefour dont l'ordonnée est inférieure à 15. » (distances à vol d'oiseau)
+- **Énoncé** : L'épicier : « Il se cache tout près d'un carrefour. Ce carrefour est à 300 m de la Tour de l'Horloge (9 ; 15) ET à 300 m du Kiosque (12 ; 12), et son ordonnée est inférieure à 15. » (distances à vol d'oiseau)
 - **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Chat Pi).
 - **Indice** : Les points à 300 m d'un lieu forment un cercle de rayon 3 carreaux. Les deux cercles se coupent en deux points : un seul a une ordonnée inférieure à 15.
 - **Ce qu'on apprend** : Le Chat Pi ! « Miaou… d'accord, je rends ce morceau. Mais mes complices ont emporté les autres dans les villes voisines ! »
@@ -247,7 +247,7 @@ Identifiant : `coastal` • pièce à retrouver : la vis centrale • 1 carreau 
 
 ### Étape 3 — Le ticket du glacier (6e)
 
-- **Énoncé** : Dans le sac, un ticket du Glacier des Vagues. Sa boutique donne sur la corniche, au point (6 ; 10). Va l'interroger.
+- **Énoncé** : Dans le sac, un ticket du Glacier des Vagues. Sa boutique donne sur la corniche, tout près du point (6 ; 10). Va l'interroger.
 - **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : Le glacier).
 - **Indice** : Abscisse 6, ordonnée 10 : c'est sur la route de la corniche, devant l'auvent rose.
 - **Ce qu'on apprend** : « Un drôle de client pressé ! Il voulait savoir combien mesure la corniche… »
@@ -263,7 +263,7 @@ Identifiant : `coastal` • pièce à retrouver : la vis centrale • 1 carreau 
 
 ### Étape 5 — À égale distance (6e)
 
-- **Énoncé** : Le glacier : « Il a rendez-vous sur la corniche, à égale distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13). »
+- **Énoncé** : Le glacier : « Il a rendez-vous tout près du point de la corniche situé à égale distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13). »
 - **Réponse** : aller en **(10 ; 8.3)** et inspecter (témoin : La Loutre Hypoténuse).
 - **Indice** : Les points à égale distance de deux points forment la médiatrice du segment. Ici, c'est la droite x = 10 : cherche où elle coupe la corniche.
 - **Ce qu'on apprend** : La Loutre Hypoténuse ! « Flûte, la médiatrice m'a trahie… Tiens, voilà la vis du Compas. »
@@ -292,7 +292,7 @@ Identifiant : `medieval` • pièce à retrouver : la pointe sèche • 1 carrea
 
 ### Étape 3 — Symétrie du Vieux Chêne (5e)
 
-- **Énoncé** : L'inscription : « Je me cache au symétrique de la tour T2 (15 ; 2) par rapport au Vieux Chêne C (9 ; 8). »
+- **Énoncé** : L'inscription : « Je me cache tout près du symétrique de la tour T2 (15 ; 2) par rapport au Vieux Chêne C (9 ; 8). »
 - **Réponse** : aller en **(3 ; 14)** et inspecter (témoin : Le meunier).
 - **Indice** : De T2 à C : −6 en abscisse, +6 en ordonnée. Refais exactement le même déplacement à partir de C.
 - **Ce qu'on apprend** : « Une ombre ? Elle a filé vers la Chapelle. » T2 (15 ; 2) → C (9 ; 8) → (3 ; 14) : C est bien le milieu.
@@ -342,7 +342,7 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon • Origine O a
 
 ### Étape 4 — Additionner des relatifs (5e)
 
-- **Énoncé** : Le voleur était au point (3 ; −3). Il ajoute −9 à son abscisse et +6 à son ordonnée. Où est-il maintenant ?
+- **Énoncé** : Le voleur était au point (3 ; −3). Il ajoute −9 à son abscisse et +6 à son ordonnée. Près de quel point est-il maintenant ?
 - **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : L'arbitre du Stade).
 - **Indice** : 3 + (−9) = −6 et (−3) + 6 = 3.
 - **Ce qu'on apprend** : « Il vient de filer vers le point dont les deux coordonnées sont les opposées de celles d'ici ! »
@@ -350,7 +350,7 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon • Origine O a
 
 ### Étape 5 — Le chat du pêcheur (5e)
 
-- **Énoncé** : Le chat du pêcheur s'est enfui ! Trois chats gris se ressemblent sur l'île : le sien est au symétrique du point (−4 ; 0) par rapport à l'origine du repère. Prends-le (touche Espace) et rapporte-le au pêcheur, en (−3 ; 0).
+- **Énoncé** : Le chat du pêcheur s'est enfui ! Trois chats gris se ressemblent sur l'île : le sien est au symétrique du point (−4 ; 0) par rapport à l'origine du repère. Prends-le (touche Espace) et rapporte-le au pêcheur, tout près du point (−3 ; 0).
 - **Livraison** : le chat du pêcheur. Bon animal en **(4 ; 0)** ; leurres en (3 ; −4), (6 ; −4).
 - **Destinataire** : Le pêcheur, en (−3 ; 0).
 - **Indice** : Le symétrique par rapport à l'origine a les coordonnées opposées : l'opposé de −4 est 4, l'opposé de 0 est 0.
@@ -393,7 +393,7 @@ Identifiant : `rives` • pièce à retrouver : la molette • 1 carreau = 100 m
 
 ### Étape 4 — Le chien du meunier (5e)
 
-- **Énoncé** : Le chien du meunier s'est sauvé près du fleuve ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, en (3 ; 3).
+- **Énoncé** : Le chien du meunier s'est sauvé près du fleuve ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, tout près du point (3 ; 3).
 - **Livraison** : le chien du meunier. Bon animal en **(7 ; 9)** ; leurres en (6 ; 5), (3 ; 6).
 - **Destinataire** : Le meunier, en (3 ; 3).
 - **Indice** : Abscisse du milieu : (4 + 10) ÷ 2. Ordonnée : (7 + 11) ÷ 2.
@@ -401,7 +401,7 @@ Identifiant : `rives` • pièce à retrouver : la molette • 1 carreau = 100 m
 
 ### Étape 5 — Le dernier bond (4e)
 
-- **Énoncé** : « Dernier bond : une translation qui enlève 4 à mon abscisse et 6 à mon ordonnée. » Elle partait du point (10 ; 15).
+- **Énoncé** : « Dernier bond : une translation qui enlève 4 à mon abscisse et 6 à mon ordonnée. » Elle partait du point (10 ; 15), et elle se cache tout près de son point d'arrivée.
 - **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : L'Hermine Vecteur).
 - **Indice** : 10 − 4 = … et 15 − 6 = …
 - **Ce qu'on apprend** : L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, voilà la molette du Compas d'Or ! »
@@ -669,7 +669,7 @@ Identifiant : `mega` • pièce à retrouver : l'écrou • 1 carreau = 100 m �
 
 ### Étape 1 — À la Gare Centrale (6e)
 
-- **Énoncé** : Le chef de gare t'attend devant la Gare Centrale, au carrefour (3 ; 3).
+- **Énoncé** : Le chef de gare t'attend devant la Gare Centrale, tout près du carrefour (3 ; 3).
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le chef de gare).
 - **Indice** : Abscisse 3, ordonnée 3 : le carrefour est tout près de ton point de départ.
 - **Ce qu'on apprend** : « Il a sauté dans un taxi ! J'ai entendu : gardez la même ordonnée, et multipliez l'abscisse par 5. »
@@ -691,7 +691,7 @@ Identifiant : `mega` • pièce à retrouver : l'écrou • 1 carreau = 100 m �
 
 ### Étape 4 — Le chien du gardien (5e)
 
-- **Énoncé** : Trois chiens noirs traînent dans la ville. Celui du gardien est au symétrique de la Tour Pi (6 ; 12) par rapport au centre de la ville (9 ; 9). Va le chercher (Espace) et ramène-le au gardien, devant le Parking du Centre, en (9 ; 12).
+- **Énoncé** : Trois chiens noirs traînent dans la ville. Celui du gardien est au symétrique de la Tour Pi (6 ; 12) par rapport au centre de la ville (9 ; 9). Va le chercher (Espace) et ramène-le au gardien, devant le Parking du Centre, tout près du point (9 ; 12).
 - **Livraison** : le chien du gardien. Bon animal en **(12 ; 6)** ; leurres en (6 ; 6), (15 ; 15).
 - **Destinataire** : Le gardien du parking, en (9 ; 12).
 - **Indice** : De (6 ; 12) à (9 ; 9) : +3 en abscisse, −3 en ordonnée. Refais le même déplacement à partir de (9 ; 9).
@@ -706,7 +706,7 @@ Identifiant : `mega` • pièce à retrouver : l'écrou • 1 carreau = 100 m �
 
 ### Étape 6 — Le carrefour secret (5e)
 
-- **Énoncé** : Le mot : « Je me cache au carrefour dont l'abscisse et l'ordonnée sont égales, et ont pour somme 24. »
+- **Énoncé** : Le mot : « Je me cache tout près du carrefour dont l'abscisse et l'ordonnée sont égales, et ont pour somme 24. »
 - **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : Le Chat Gratte-Ciel).
 - **Indice** : Deux nombres égaux dont la somme est 24 : chacun vaut 24 ÷ 2.
 - **Ce qu'on apprend** : Le Chat Gratte-Ciel ! « Miaou… Vingt-cinq carrefours, et tu as trouvé le bon. 12 + 12 = 24. Voilà l'écrou du Compas. »
@@ -1045,7 +1045,7 @@ Identifiant : `garage` • pièce à retrouver : l'écrou papillon • 1 carreau
 
 ### Étape 1 — La mécanicienne (6e)
 
-- **Énoncé** : Commence par le Grand Garage : la mécanicienne t'attend au carrefour (3 ; 3).
+- **Énoncé** : Commence par le Grand Garage : la mécanicienne t'attend tout près du carrefour (3 ; 3).
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La mécanicienne).
 - **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
 - **Ce qu'on apprend** : « Il est parti avec une vieille voiture qui consomme 6 litres pour 100 km, et il voulait rouler 200 km. Le nombre de litres qu'il lui faut est l'abscisse de l'endroit où il est allé ; son ordonnée est 3. »
@@ -1077,11 +1077,11 @@ Identifiant : `garage` • pièce à retrouver : l'écrou papillon • 1 carreau
 - **Énoncé** : Le voleur change 3 roues, et chaque roue tient par 4 boulons. Le nombre de roues est l'abscisse du lieu ; le nombre de boulons est son ordonnée.
 - **Réponse** : aller en **(3 ; 12)** et inspecter (témoin : Le monteur de pneus).
 - **Indice** : 3 roues, 4 boulons chacune : 3 × 4.
-- **Ce qu'on apprend** : « Ses trois roues sont montées ! » 3 × 4 = 12 boulons : Pneus Express est en (3 ; 12). « Il est reparti à 90 km/h, pile. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse de sa cachette, et aussi son ordonnée. » Mais le gardien de la casse t'appelle : il a besoin de toi !
+- **Ce qu'on apprend** : « Ses trois roues sont montées ! » 3 × 4 = 12 boulons : Pneus Express est en (3 ; 12). « Il est reparti à 90 km/h, pile. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse du carrefour tout près de sa cachette, et aussi son ordonnée. » Mais le gardien de la casse t'appelle : il a besoin de toi !
 
 ### Étape 6 — Le chien de la casse (6e)
 
-- **Énoncé** : Avant de poursuivre le voleur, aide le gardien de la Casse Auto : son chien de garde s'est sauvé. Trois chiens noirs traînent dans le quartier ; le sien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. Va le chercher (Espace) et ramène-le devant la Casse Auto, en (9 ; 15).
+- **Énoncé** : Avant de poursuivre le voleur, aide le gardien de la Casse Auto : son chien de garde s'est sauvé. Trois chiens noirs traînent dans le quartier ; le sien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. Va le chercher (Espace) et ramène-le devant la Casse Auto, tout près du point (9 ; 15).
 - **Livraison** : le chien du gardien. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (12 ; 12).
 - **Destinataire** : Le gardien de la casse, en (9 ; 15).
 - **Indice** : 2 × 7 + 1 : la multiplication d'abord. 24 ÷ 2 pour l'ordonnée.
@@ -1089,7 +1089,7 @@ Identifiant : `garage` • pièce à retrouver : l'écrou papillon • 1 carreau
 
 ### Étape 7 — Dix minutes à 90 km/h (5e)
 
-- **Énoncé** : Le voleur roule à 90 km/h, à vitesse constante. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse de sa cachette, et aussi son ordonnée.
+- **Énoncé** : Le voleur roule à 90 km/h, à vitesse constante. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse du carrefour tout près de sa cachette, et aussi son ordonnée.
 - **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Cambouis).
 - **Indice** : En 60 minutes, il parcourt 90 km. 10 minutes, c'est 6 fois moins.
 - **Ce qu'on apprend** : Le Chat Cambouis, coincé au Contrôle Technique ! 90 ÷ 6 = 15 km : (15 ; 15). « Miaou… contrôle raté. Tenez, votre écrou papillon. Il est bien serré, au moins ! »
@@ -3305,7 +3305,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 1 — La commandante (6e)
 
-- **Énoncé** : Commence par le Sas d'Entrée : la commandante t'attend au carrefour (3 ; 3).
+- **Énoncé** : Commence par le Sas d'Entrée : la commandante t'attend tout près du carrefour (3 ; 3).
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La commandante).
 - **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
 - **Ce qu'on apprend** : « Un passager clandestin ! Cela fait 9 heures qu'il est à bord. La station fait le tour de la Terre en 90 minutes : le nombre de tours qu'il a faits est l'abscisse du module où il se cache, et aussi son ordonnée. »
@@ -3340,7 +3340,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 6 — Le chien-robot (6e)
 
-- **Énoncé** : Aide la scientifique : son chien-robot s'est échappé. Il y en a trois dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, en (12 ; 3).
+- **Énoncé** : Aide la scientifique : son chien-robot s'est échappé. Il y en a trois dans les coursives ; le sien est au carrefour d'abscisse 1,5 × 10 et d'ordonnée 120 ÷ 10. Va le chercher (Espace) et ramène-le devant le Laboratoire, tout près du point (12 ; 3).
 - **Livraison** : le chien-robot du laboratoire. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (15 ; 15).
 - **Destinataire** : La scientifique, en (12 ; 3).
 - **Indice** : Multiplier par 10 décale la virgule d'un rang : 1,5 × 10 = 15. Diviser 120 par 10 : on enlève le zéro.
@@ -3348,7 +3348,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 7 — Les modules bout à bout (6e)
 
-- **Énoncé** : La coursive qui mène à la cachette mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse de la cachette ; la longueur d'un module, en mètres, est son ordonnée.
+- **Énoncé** : La coursive qui mène à la cachette mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse du carrefour tout près de la cachette ; la longueur d'un module, en mètres, est son ordonnée.
 - **Réponse** : aller en **(9 ; 15)** et inspecter (témoin : Le Chat Comète).
 - **Indice** : Combien de fois 15 dans 135 ? Essaie 15 × 9.
 - **Ce qu'on apprend** : Le Chat Comète, accroché à la Grande Antenne ! 135 ÷ 15 = 9 modules de 15 m : (9 ; 15). « Miaou… Houston, j'ai un problème. Tenez, votre lentille. »

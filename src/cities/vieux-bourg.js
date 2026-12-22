@@ -126,7 +126,7 @@ export default {
         quiz: { q: 'À vol d\'oiseau, quelle distance sépare la fontaine (9 ; 5) du point (5 ; 8) ?', opts: ['500 m', '600 m', '700 m', '1 200 m'], ok: 0, why: '4² + 3² = 25 = 5² : 500 m à vol d\'oiseau (et non 700 m en suivant les deux côtés).' },
         proof: [['seg', [9, 5], [5, 5], 1], ['seg', [5, 5], [5, 8], 1], ['seg', [9, 5], [5, 8]], ['pt', [9, 5], 'fontaine'], ['pt', [5, 8], '']] },
       { lvl: '5e', title: 'Symétrie du Vieux Chêne', at: [3, 14], r: 0.8, who: { id: 'meunier', name: 'Le meunier', look: 'meunier', off: [0.75, -0.25] },
-        clue: "L'inscription : « Je me cache au symétrique de la tour T2 (15 ; 2) par rapport au Vieux Chêne C (9 ; 8). »",
+        clue: "L'inscription : « Je me cache tout près du symétrique de la tour T2 (15 ; 2) par rapport au Vieux Chêne C (9 ; 8). »",
         hint: "De T2 à C : −6 en abscisse, +6 en ordonnée. Refais exactement le même déplacement à partir de C.",
         found: "« Une ombre ? Elle a filé vers la Chapelle. » T2 (15 ; 2) → C (9 ; 8) → (3 ; 14) : C est bien le milieu.",
         quiz: { q: '« Les ailes de mon moulin font 12 tours par minute. » Combien de tours en 2 min 30 s ?', opts: ['24', '27', '30', '36'], ok: 2, why: '2 min 30 s = 2,5 min, et 2,5 × 12 = 30 tours (proportionnalité).' },

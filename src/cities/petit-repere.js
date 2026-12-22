@@ -38,7 +38,7 @@ export default {
     intro: "Bienvenue à Petit-Repère, détective stagiaire ! Première affaire, toute simple : l'étui du Compas d'Or a disparu de l'école. Pour retrouver le voleur, il suffit de bien lire les coordonnées : l'abscisse d'abord, l'ordonnée ensuite.",
     steps: [
       { lvl: '6e', title: 'La maîtresse', at: [4, 4], who: { id: 'maitresse', name: 'La maîtresse', look: 'biblio', off: [-0.63, -0.63] },
-        clue: "La maîtresse t'attend au carrefour de coordonnées (4 ; 4) : abscisse 4, ordonnée 4. Va la voir !",
+        clue: "La maîtresse t'attend tout près du carrefour de coordonnées (4 ; 4) : abscisse 4, ordonnée 4. Va la voir !",
         hint: "L'abscisse se lit sur l'axe rouge, l'ordonnée sur l'axe bleu. Ici, les deux valent 4.",
         found: "« L'étui était sur mon bureau ce matin ! J'ai vu une ombre filer vers la Mairie : au point d'abscisse 9 et d'ordonnée 4. »" },
       { lvl: '6e', title: 'Devant la Mairie', at: [9, 4],
@@ -61,12 +61,12 @@ export default {
       { lvl: '6e', title: 'Le chien du maire', at: [9, 4], who: { id: 'livr', name: 'Le maire', look: 'maitre', off: [0.5, 0] },
         deliver: { item: { name: 'le chien du maire', kind: 'dog', col: '#b45309', col2: '#92400e' }, spots: [[14, 4], [4, 14], [14, 14]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien attend au point d'abscisse 14 et d'ordonnée 4. »` },
-        clue: "Le chien du maire a suivi le voleur, puis il s'est perdu. Trois chiens se ressemblent : le sien attend au point d'abscisse 14 et d'ordonnée 4. Attention à ne pas inverser ! Prends-le (Espace) et ramène-le au maire, en (9 ; 4).",
+        clue: "Le chien du maire a suivi le voleur, puis il s'est perdu. Trois chiens se ressemblent : le sien attend au point d'abscisse 14 et d'ordonnée 4. Attention à ne pas inverser ! Prends-le (Espace) et ramène-le au maire, tout près du point (9 ; 4).",
         hint: "Abscisse 14 sur l'axe rouge, ordonnée 4 sur l'axe bleu : c'est (14 ; 4), pas (4 ; 14).",
         found: "« Filou ! Merci, détective. Il était bien en (14 ; 4) : l'abscisse d'abord. Mon chien a flairé le voleur : il se cache sur la rue d'ordonnée 14. »",
         proof: [['pt', [14, 4], 'le bon'], ['pt', [4, 14], 'inversé'], ['pt', [9, 4], '']] },
       { lvl: '6e', title: 'Au milieu de la rue', at: [9, 14], who: { id: 'chatzero', ...THIEF('Le Chat Zigzag', '#374151', '#111827'), off: [0.63, 0.63] },
-        clue: "Le voleur se cache sur la rue d'ordonnée 14, exactement au milieu entre la Boulangerie (4 ; 14) et le carrefour (14 ; 14).",
+        clue: "Le voleur se cache sur la rue d'ordonnée 14, tout près du point situé exactement au milieu entre la Boulangerie (4 ; 14) et le carrefour (14 ; 14).",
         hint: "Les deux points ont la même ordonnée, 14. Pour l'abscisse du milieu : (4 + 14) ÷ 2.",
         found: "Le Chat Zigzag ! « Miaou… bien joué. Je rends l'étui. Mais le Compas d'Or, lui, est au Musée de Géomé-Ville… et mes amis y sont déjà ! »",
         proof: [['seg', [4, 14], [14, 14]], ['pt', [4, 14], ''], ['pt', [14, 14], ''], ['pt', [9, 14], 'milieu']] }

@@ -41,7 +41,7 @@ export default {
     intro: "Mégapole : vingt-cinq carrefours, des tours de verre, des bus, des taxis… Le voleur pense qu'on ne le retrouvera jamais dans une ville aussi grande. Mais une grande ville, c'est d'abord un grand quadrillage !",
     steps: [
       { lvl: '6e', title: 'À la Gare Centrale', at: [3, 3], who: { id: 'chefgare', name: 'Le chef de gare', look: 'chef', off: [-0.63, -0.63] },
-        clue: "Le chef de gare t'attend devant la Gare Centrale, au carrefour (3 ; 3).",
+        clue: "Le chef de gare t'attend devant la Gare Centrale, tout près du carrefour (3 ; 3).",
         hint: "Abscisse 3, ordonnée 3 : le carrefour est tout près de ton point de départ.",
         found: "« Il a sauté dans un taxi ! J'ai entendu : gardez la même ordonnée, et multipliez l'abscisse par 5. »" },
       { lvl: '6e', title: 'En taxi', at: [15, 3],
@@ -58,7 +58,7 @@ export default {
       { lvl: '5e', title: 'Le chien du gardien', at: [9, 12], who: { id: 'livr', name: 'Le gardien du parking', look: 'gardien', off: [0.5, 0] },
         deliver: { item: { name: 'le chien du gardien', kind: 'dog', col: '#1f2937', col2: '#111827' }, spots: [[12, 6], [6, 6], [15, 15]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au symétrique de la Tour Pi (6 ; 12) par rapport au centre (9 ; 9). »` },
-        clue: "Trois chiens noirs traînent dans la ville. Celui du gardien est au symétrique de la Tour Pi (6 ; 12) par rapport au centre de la ville (9 ; 9). Va le chercher (Espace) et ramène-le au gardien, devant le Parking du Centre, en (9 ; 12).",
+        clue: "Trois chiens noirs traînent dans la ville. Celui du gardien est au symétrique de la Tour Pi (6 ; 12) par rapport au centre de la ville (9 ; 9). Va le chercher (Espace) et ramène-le au gardien, devant le Parking du Centre, tout près du point (9 ; 12).",
         hint: "De (6 ; 12) à (9 ; 9) : +3 en abscisse, −3 en ordonnée. Refais le même déplacement à partir de (9 ; 9).",
         found: "« Réglisse ! Merci ! » Il était bien en (12 ; 6) : 9 + 3 = 12 et 9 − 3 = 6. « Le voleur ? Il est parti vers le Théâtre. »",
         proof: [['seg', [6, 12], [12, 6]], ['pt', [6, 12], 'Tour Pi'], ['pt', [9, 9], 'centre'], ['pt', [12, 6], 'le bon'], ['pt', [9, 12], '']] },
@@ -68,7 +68,7 @@ export default {
         found: "Te voilà devant le Théâtre : 12 − 6 = 6 et 6 + 9 = 15, le carrefour (6 ; 15). Sur l'affiche, un mot griffonné…",
         proof: [['vec', [12, 6], [6, 6]], ['vec', [6, 6], [6, 15]], ['pt', [12, 6], 'départ'], ['pt', [6, 15], 'arrivée']] },
       { lvl: '5e', title: 'Le carrefour secret', at: [12, 12], who: { id: 'chatmega', ...THIEF('Le Chat Gratte-Ciel', '#475569', '#1e293b'), off: [0.63, 0.63] },
-        clue: "Le mot : « Je me cache au carrefour dont l'abscisse et l'ordonnée sont égales, et ont pour somme 24. »",
+        clue: "Le mot : « Je me cache tout près du carrefour dont l'abscisse et l'ordonnée sont égales, et ont pour somme 24. »",
         hint: "Deux nombres égaux dont la somme est 24 : chacun vaut 24 ÷ 2.",
         found: "Le Chat Gratte-Ciel ! « Miaou… Vingt-cinq carrefours, et tu as trouvé le bon. 12 + 12 = 24. Voilà l'écrou du Compas. »",
         proof: [['seg', [0, 0], [18, 18], 1], ['pt', [12, 12], '(12 ; 12)']] }
