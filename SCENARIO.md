@@ -752,7 +752,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m 
 - **Énoncé** : La marchande : « La piste des autos tamponneuses est un rectangle de 20 m de large, et sa bordure mesure 100 m de tour. Sa longueur, en dizaines de mètres, est l'abscisse de l'Arène ; son aire, en centaines de m², est son ordonnée. »
 - **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : Le clown).
 - **Indice** : Le tour, c'est deux longueurs et deux largeurs. Enlève les deux largeurs de 100 m, puis partage en deux. Ensuite, aire = longueur × largeur.
-- **Ce qu'on apprend** : « Hou hou ! Il vient de sortir de la piste ! » (100 − 40) ÷ 2 = 30 m, soit 3 dizaines de mètres, et 30 × 20 = 600 m², soit 6 centaines : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »
+- **Ce qu'on apprend** : « Hou hou ! Il vient de sortir de la piste ! » (100 − 40) ÷ 2 = 30 m de long, et 30 × 20 = 600 m² : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »
 
 ### Étape 6 — Le chien de la gaufrière (6e)
 

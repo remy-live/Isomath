@@ -143,7 +143,7 @@ export default {
       { lvl: '5e', title: 'La piste des autos', at: [3, 6], who: { id: 'clown', name: 'Le clown', look: 'clown', off: [0.63, 0.63] },
         clue: "La marchande : « La piste des autos tamponneuses est un rectangle de 20 m de large, et sa bordure mesure 100 m de tour. Sa longueur, en dizaines de mètres, est l'abscisse de l'Arène ; son aire, en centaines de m², est son ordonnée. »",
         hint: "Le tour, c'est deux longueurs et deux largeurs. Enlève les deux largeurs de 100 m, puis partage en deux. Ensuite, aire = longueur × largeur.",
-        found: "« Hou hou ! Il vient de sortir de la piste ! » (100 − 40) ÷ 2 = 30 m, soit 3 dizaines de mètres, et 30 × 20 = 600 m², soit 6 centaines : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »",
+        found: "« Hou hou ! Il vient de sortir de la piste ! » (100 − 40) ÷ 2 = 30 m de long, et 30 × 20 = 600 m² : l'Arène est en (3 ; 6). « Il court au spectacle du Grand Chapiteau… Mais attends : la gaufrière a besoin de toi ! »",
         proof: [['pt', [3, 6], '30 m × 20 m']] },
       { lvl: '6e', title: 'Le chien de la gaufrière', at: [9, 6], who: { id: 'gaufriere', name: "La gaufrière", look: 'grandmere', off: [0.63, -0.63] },
         deliver: { item: { name: "le chien de la gaufrière", kind: 'dog', col: '#f8fafc', col2: '#e5e7eb' }, spots: [[6, 12], [12, 6], [6, 6]],
