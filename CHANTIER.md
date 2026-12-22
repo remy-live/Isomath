@@ -21,10 +21,10 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 |---|---|---|---|
 | ~~Le zoo~~ fait | zoo | ~~Le métro~~ fait | metro |
 | ~~Le parc d'attractions~~ fait | parc | ~~Le musée~~ fait | musee |
-| La fête foraine | foire (existe) | La bibliothèque | biblio |
-| ~~La plage~~ fait | plage | Le supermarché | supermarche |
+| La fête foraine | foire (existe) | ~~La bibliothèque~~ fait | biblio |
+| ~~La plage~~ fait | plage | ~~Le supermarché~~ fait | supermarche |
 | ~~La station de ski~~ fait | montagne | ~~Le collège~~ fait | college |
-| ~~Le château fort~~ fait | chateau | L'hôpital | hopital |
+| ~~Le château fort~~ fait | chateau | ~~L'hôpital~~ fait | hopital |
 | ~~Le camping~~ fait | camping | L'usine | usine (existe) |
 | ~~Le stade~~ fait | stade | La piscine | piscine |
 | ~~L'aéroport~~ fait | aeroport | Le gymnase | gymnase |
@@ -68,8 +68,10 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
   vignoble (tracteur, pressoir, fouloir, mise en bouteilles, bonbonnes à transvaser, fractions). `L.lava(pts, w)` : une coulée infranchissable sauf par un pont, qui garde ses couleurs (l'eau, elle, prend celles du thème).
 - v32 (lot 5) : minigolf (force du coup à choisir, bande, moulin, viseur à cadran d'angles, nénuphars), chantier (nacelle de la grue, échafaudage, pelleteuse, toupie, Hanoï à 4 dalles, volumes),
   dépôt de bus (bus n° 12, portique de lavage, pont élévateur, horaires, pneus = Hanoï, bidons à transvaser). Tous les sites de la sélection sont faits, sauf la foire.
+- v32 (lot 6) : bibliothèque (échelle roulante, chariot, fichier à cotes décimales, livre secret qui ouvre la réserve), supermarché (caddie, transpalette, balance, promos, pyramide de conserves, expressions littérales),
+  hôpital (fauteuil, brancard, radio, moniteur cardiaque, moyenne / médiane / étendue, doseur à transvaser).
 
 ## Reste à faire
 
-- Les 13 lieux restants (11 intérieurs, puis foire et usine à refaire en lieux) du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
+- Les 10 lieux restants : piscine, gymnase, théâtre, restaurant, bateau pirate, sous-marin, aquarium, laboratoire, puis foire et usine à refaire en lieux du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
 - Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.
