@@ -135,6 +135,8 @@ export function makeLieu(id, o) {
       }
       put(P, x, y, ang);
     },
+    /* un passage au sec en travers de l'eau, que le lieu dessine lui-même (tunnel de verre, quai, passerelle vitrée) */
+    deck(x, y, len, wid, ang = 0) { dry.push({ cx: X(x), cy: Y(y), hw: len / 2, hd: wid / 2, c: Math.cos(ang), s: Math.sin(ang) }); },
     ford(x, y, len, wid, ang) { const r = { cx: X(x), cy: Y(y), hw: len / 2, hd: wid / 2, c: Math.cos(ang), s: Math.sin(ang) }; dry.push(r); C.fords.push(r); },   /* on y marche dans l'eau : les pas éclaboussent */
     /* ---------- volumes ---------- */
     put,

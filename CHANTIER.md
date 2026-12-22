@@ -29,11 +29,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 | ~~Le stade~~ fait | stade | ~~La piscine~~ fait | piscine |
 | ~~L'aéroport~~ fait | aeroport | ~~Le gymnase~~ fait | gymnase |
 | ~~La gare~~ fait | gare | ~~Le théâtre~~ fait | theatre |
-| ~~La base lunaire~~ fait | lune | Le restaurant | restaurant |
-| ~~L'île au trésor~~ fait | tresor | Le bateau pirate | pirate |
-| ~~Le marché~~ fait | marche | Le sous-marin | sousmarin |
-| ~~Le désert et l'oasis~~ fait | desert | L'aquarium | aquarium |
-| ~~Les ruines romaines~~ fait | ruines | Le laboratoire | labo |
+| ~~La base lunaire~~ fait | lune | ~~Le restaurant~~ fait | restaurant |
+| ~~L'île au trésor~~ fait | tresor | ~~Le bateau pirate~~ fait | pirate |
+| ~~Le marché~~ fait | marche | ~~Le sous-marin~~ fait | sousmarin |
+| ~~Le désert et l'oasis~~ fait | desert | ~~L'aquarium~~ fait | aquarium |
+| ~~Les ruines romaines~~ fait | ruines | ~~Le laboratoire~~ fait | labo |
 | ~~Le jardin à la française~~ fait | jardin | | |
 | ~~Le chantier~~ fait | chantier | | |
 | ~~Le vignoble~~ fait | vignoble | | |
@@ -72,8 +72,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
   hôpital (fauteuil, brancard, radio, moniteur cardiaque, moyenne / médiane / étendue, doseur à transvaser).
 - v32 (lot 7) : piscine (ligne d'eau où l'on nage, toboggan en spirale, bain à bulles ; 1 carreau = 2,5 m), gymnase (escalade, trampoline, poutre, corde, navette), théâtre (trappe, rideau, monte-décor, fonctions, Thalès, probabilités).
   Moteur : `L.pool` (bassin rectangulaire), emprise des traits peints (`L.line`) corrigée. Un lieu doit avoir au moins 3 repères (`L.poi`) pour le service « chemin », et un chapardeur a besoin de place sur les deux axes.
+- v32 (lots 8 et 9) : restaurant (chariot de desserts, four à pizza, fractions), bateau pirate (vigie, planche, cabestan, canon à charge, barre à cadran, Pythagore), sous-marin (périscope, sas où l'on sort nager, barre de plongée, relatifs),
+  aquarium (tunnel de verre, scaphandre, toboggan de glace des manchots, équations), laboratoire (soufflerie, machine à éclairs, puissances de 10). Moteur : `L.deck` (passage au sec que le lieu dessine lui-même).
+  Une coque (bateau, sous-marin) : la mer l'entoure en deux nappes, elle ne passe pas dessous (l'eau se dessine par-dessus les sols peints).
 
 ## Reste à faire
 
-- Les 7 lieux restants : restaurant, bateau pirate, sous-marin, aquarium, laboratoire, puis foire et usine à refaire en lieux du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
+- Foire et usine à refaire en lieux (ce sont les deux dernières villes quadrillées de la sélection).
 - Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.
