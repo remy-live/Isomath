@@ -15,14 +15,22 @@ const LOOK = {
   post: { floor: ['#f3ead0', '#e6d9b3'], wall: '#fdf3c7', wood: '#ca8a04', topc: '#eab308' },
   pharmacy: { floor: ['#e8f3ee', '#d3e7dd'], wall: '#f1f8f4', wood: '#15803d', topc: '#86efac' },
   florist: { floor: ['#f3e6ec', '#e8d3de'], wall: '#fbf0f5', wood: '#9d5c7a', topc: '#d8a3bd' },
-  bank: { floor: ['#dfe5ee', '#c9d2e0'], wall: '#e8edf5', wood: '#334155', topc: '#64748b' } };
+  bank: { floor: ['#dfe5ee', '#c9d2e0'], wall: '#e8edf5', wood: '#334155', topc: '#64748b' },
+  cafe: { floor: ['#e9dccb', '#d8c5ab'], wall: '#f4e9d8', wood: '#7c2d12', topc: '#b45309' },
+  icecream: { floor: ['#fdeef4', '#f9d5e3'], wall: '#fff5f9', wood: '#db2777', topc: '#f9a8d4' },
+  surf: { floor: ['#e0f2fe', '#bae6fd'], wall: '#f0f9ff', wood: '#0e7490', topc: '#67e8f9' },
+  boutique: { floor: ['#ede9fe', '#ddd6fe'], wall: '#f5f3ff', wood: '#6d28d9', topc: '#c4b5fd' },
+  tavern: { floor: ['#d6c3a5', '#c2ab88'], wall: '#e7d7bd', wood: '#5b3a1e', topc: '#8a5a33' },
+  garage: { floor: ['#d1d5db', '#b8bec7'], wall: '#e5e7eb', wood: '#b91c1c', topc: '#475569' },
+  toys: { floor: ['#fef9c3', '#fde68a'], wall: '#fffbeb', wood: '#2563eb', topc: '#f97316' },
+  sport: { floor: ['#dcfce7', '#bbf7d0'], wall: '#f0fdf4', wood: '#166534', topc: '#4ade80' } };
 
 export default {
   id: 'boutique', place: true,
   label: 'La boutique', icon: '🛍️', meta: 'Tiens la caisse', yaw: 0.7, pitch: 0.9, showGrid: false, showAxes: false,
   build() {
     const kind = SHOP_PLACE.kind, L = LOOK[kind], C = newCity('boutique'), { W, H, counter: [cx0, cy0, cx1, cy1], top, rowY } = SHOP_ROOM;
-    C.label = SHOP_KINDS[kind];
+    C.label = SHOP_PLACE.name || SHOP_KINDS[kind];
     C.indoor = true; C.noDecor = true; C.nWalkers = 0; C.pigeonGroups = 0; C.fixedView = true;
     C.land = [0, W]; C.view = [-0.5, -2, W + 1]; C.clip = [-0.3, -0.3, W + 0.3, H + 0.3];
     C.inside = (x, y) => x >= 0 && x <= W && y >= 0 && y <= H;
@@ -47,6 +55,14 @@ export default {
       else if (kind === 'post') { box(x - 0.18, y - 0.15, x + 0.18, y + 0.15, z, 0.16 + (k % 3) * 0.05, '#b98a57', '#d6b98c'); box(x - 0.03, y - 0.15, x + 0.03, y + 0.15, z + 0.16 + (k % 3) * 0.05, 0.004, '#fde68a', '#fde68a'); }   /* colis */
       else if (kind === 'pharmacy') for (let b = 0; b < 3; b++) { if ((b + k) % 2) cyl(x - 0.13 + b * 0.13, y, z, 0.05, 0.16, ['#92400e', '#1d4ed8'][b % 2], '#f8fafc'); else box(x - 0.18 + b * 0.13, y - 0.1, x - 0.08 + b * 0.13, y + 0.1, z, 0.14, '#f8fafc', ['#16a34a', '#dc2626', '#2563eb'][(b + k) % 3]); }   /* flacons et boîtes */
       else if (kind === 'florist') { cyl(x, y, z, 0.12, 0.12, '#b45309', '#78350f'); cyl(x, y, z + 0.12, 0.16, 0.1, '#15803d', '#16a34a'); for (const [dx, dy] of [[-0.07, 0], [0.07, 0.03], [0, -0.07]]) cyl(x + dx, y + dy, z + 0.22, 0.05, 0.05, ['#e11d48', '#f59e0b', '#a855f7', '#f472b6'][k % 4]); }   /* pots de fleurs */
+      else if (kind === 'cafe') { cyl(x, y, z, 0.14, 0.015, '#f8fafc'); cyl(x, y, z + 0.015, 0.07, 0.1, ['#f8fafc', '#fde68a', '#fecaca'][k % 3], '#78350f'); }   /* tasses sur leur soucoupe */
+      else if (kind === 'icecream') { cyl(x, y, z, 0.13, 0.12, '#e2e8f0', ['#fbcfe8', '#fef3c7', '#bbf7d0', '#7c2d12'][k % 4]); cyl(x, y, z + 0.12, 0.09, 0.07, ['#f472b6', '#fde047', '#86efac', '#92400e'][k % 4]); }   /* bacs de glace */
+      else if (kind === 'surf') { box(x - 0.2, y - 0.05, x + 0.2, y + 0.05, z, 0.32, ['#06b6d4', '#f97316', '#facc15', '#ec4899'][k % 4], '#f8fafc'); cyl(x, y - 0.14, z, 0.09, 0.06, ['#dc2626', '#2563eb'][k % 2], '#f8fafc'); }   /* planches et bouées */
+      else if (kind === 'boutique') for (let b = 0; b < 3; b++) box(x - 0.18, y - 0.14, x + 0.18, y + 0.14, z + b * 0.05, 0.05, ['#2563eb', '#dc2626', '#16a34a', '#facc15', '#7c3aed'][(b + k) % 5]);   /* piles de vêtements pliés */
+      else if (kind === 'tavern') { cyl(x, y, z, 0.15, 0.24, '#92400e', '#78350f'); cyl(x, y, z + 0.08, 0.155, 0.03, '#334155'); }   /* tonneaux cerclés */
+      else if (kind === 'garage') { if (k % 2) { cyl(x, y, z, 0.16, 0.1, '#1f2937', '#111827'); cyl(x, y, z + 0.1, 0.07, 0.005, '#cbd5e1'); } else { box(x - 0.14, y - 0.1, x + 0.14, y + 0.1, z, 0.22, ['#dc2626', '#2563eb', '#facc15'][k % 3], '#1f2937'); } }   /* pneus et bidons */
+      else if (kind === 'toys') { box(x - 0.16, y - 0.12, x + 0.16, y + 0.12, z, 0.16, ['#dc2626', '#2563eb', '#16a34a', '#f97316'][k % 4], '#fde047'); cyl(x, y, z + 0.16, 0.07, 0.07, ['#fde047', '#ec4899', '#38bdf8'][k % 3]); }   /* boîtes de jeux et balles */
+      else if (kind === 'sport') { cyl(x - 0.08, y, z, 0.1, 0.2, ['#f97316', '#f8fafc', '#facc15'][k % 3]); box(x + 0.04, y - 0.12, x + 0.2, y + 0.12, z, 0.1, ['#2563eb', '#dc2626'][k % 2], '#f8fafc'); }   /* ballons et boîtes de chaussures */
       else { box(x - 0.2, y - 0.16, x + 0.2, y + 0.16, z, 0.24, '#475569', '#64748b'); cyl(x, y - 0.17, z + 0.08, 0.05, 0.03, '#eab308'); }   /* coffres */
     };
     /* le comptoir et son plateau */

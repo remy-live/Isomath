@@ -237,6 +237,74 @@ export const LM = {
     for (const [x, y, w, d] of [[-0.75, -0.5, 1.5, 0.03], [-0.75, 0.47, 1.5, 0.03], [-0.75, -0.5, 0.03, 1.0], [0.72, -0.5, 0.03, 1.0]]) P.push(makeBoxPart(x, y, 0.03, w, d, 0.1, '#f8fafc', '#dc2626'));
     return { w: 1.5, d: 1.0, h: 0.5, parts: P };
   },
+  donjon() {   /* le donjon : une grosse tour carrée crénelée, quatre tourelles d'angle à toit pointu, une bannière */
+    const P = [makeBoxPart(-0.62, -0.62, 0, 1.24, 1.24, 1.25, '#a8a29e', '#8a817c'), makeBoxPart(-0.14, 0.62, 0, 0.28, 0.02, 0.44, '#451a03', '#451a03'), makeBoxPart(-0.06, 0.62, 0.7, 0.12, 0.02, 0.22, '#1f2937', '#1f2937')];
+    for (let i = 0; i < 5; i++) for (const y of [-0.62, 0.52]) P.push(makeBoxPart(-0.58 + i * 0.265, y, 1.25, 0.1, 0.1, 0.12, '#a8a29e', '#8a817c'), makeBoxPart(y, -0.58 + i * 0.265, 1.25, 0.1, 0.1, 0.12, '#a8a29e', '#8a817c'));
+    for (const [x, y] of [[-0.62, -0.62], [0.62, -0.62], [-0.62, 0.62], [0.62, 0.62]]) P.push(makeCylPart(x, y, 0, 0.17, 1.5, 10, '#b5aea9', '#8a817c'), makeConePart(x, y, 1.5, 0.22, 0.38, 10, '#1e3a8a'));
+    P.push(makeRodPart([0, 0, 1.25], [0, 0, 1.95], 0.014, '#334155'), makeBoxPart(0, -0.005, 1.74, 0.24, 0.01, 0.16, '#dc2626', '#dc2626'));
+    return { w: 1.62, d: 1.62, h: 1.95, parts: P };
+  },
+  tourronde() {   /* une tour de rempart : ronde, couronnée d'un chemin de ronde, toit rouge */
+    return { w: 0.9, d: 0.9, round: 0.44, h: 1.75, parts: [makeCylPart(0, 0, 0, 0.36, 1.1, 12, '#b5aea9', '#8a817c'), makeCylPart(0, 0, 1.1, 0.43, 0.14, 12, '#a8a29e', '#8a817c', { closeBottom: true }),
+      makeConePart(0, 0, 1.24, 0.42, 0.5, 12, '#b91c1c'), makeBoxPart(-0.05, 0.35, 0.5, 0.1, 0.02, 0.2, '#1f2937', '#1f2937')] };
+  },
+  rempart() {   /* un pan de muraille crénelée, percé d'une porte en son milieu */
+    const P = [makeBoxPart(-0.8, -0.15, 0, 1.6, 0.3, 0.7, '#a8a29e', '#8a817c'), makeBoxPart(-0.16, 0.15, 0, 0.32, 0.02, 0.46, '#451a03', '#451a03')];
+    for (let i = 0; i < 7; i++) P.push(makeBoxPart(-0.78 + i * 0.245, -0.15, 0.7, 0.1, 0.3, 0.12, '#a8a29e', '#8a817c'));
+    return { w: 1.6, d: 0.32, h: 0.85, parts: P };
+  },
+  ecurie() {   /* les écuries : un long bâtiment de bois sous un toit de chaume, trois stalles ouvertes */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.75, -0.4, 0, 1.5, 0.8, 0.5, '#92400e', '#78350f'); b.gable(-0.75, -0.4, 0.5, 1.5, 0.8, 0.34, 0.1, 0.06, '#ca8a04', '#92400e');
+    [-0.5, 0, 0.5].forEach(x => b.box(x - 0.17, 0.4, 0, 0.34, 0.02, 0.38, '#292524', '#292524'));
+    return { w: 1.5, d: 0.8, h: 0.9, parts: b.parts };
+  },
+  forge() {   /* la forge : murs de pierre, grande cheminée rougeoyante, enclume devant */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.55, -0.45, 0, 1.1, 0.8, 0.6, '#78716c', '#57534e'); b.gable(-0.55, -0.45, 0.6, 1.1, 0.8, 0.32, 0.08, 0.05, '#44403c', '#78716c');
+    b.box(-0.2, 0.35, 0, 0.4, 0.02, 0.4, '#292524', '#292524'); b.box(-0.12, 0.36, 0.04, 0.24, 0.02, 0.16, '#f97316', '#fdba74');
+    b.box(0.28, -0.3, 0.6, 0.2, 0.2, 0.6, '#57534e', '#f97316'); b.box(-0.5, 0.42, 0, 0.2, 0.1, 0.16, '#1f2937', '#334155');
+    return { w: 1.1, d: 1.0, h: 1.2, parts: b.parts };
+  },
+  lice() {   /* la lice du tournoi : une piste de sable, la barrière centrale et quatre oriflammes */
+    const P = [makeBoxPart(-0.8, -0.5, 0, 1.6, 1.0, 0.02, '#e7c98a', '#f0d9a4'), makeBoxPart(-0.6, -0.02, 0.02, 1.2, 0.04, 0.16, '#92400e', '#78350f')];
+    [[-0.76, -0.46, '#dc2626'], [0.76, -0.46, '#2563eb'], [-0.76, 0.46, '#facc15'], [0.76, 0.46, '#16a34a']].forEach(([x, y, col]) => P.push(makeRodPart([x, y, 0], [x, y, 0.6], 0.014, '#475569'), makeBoxPart(x - (x > 0 ? 0.16 : 0), y - 0.005, 0.44, 0.16, 0.01, 0.14, col, col)));
+    return { w: 1.6, d: 1.0, h: 0.6, parts: P };
+  },
+  atelier() {   /* un garage : deux grandes portes d'atelier, un bandeau rouge, une enseigne sur le toit */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.75, -0.45, 0, 1.5, 0.9, 0.62, '#e5e7eb', '#9ca3af'); b.box(-0.77, -0.47, 0.62, 1.54, 0.94, 0.1, '#b91c1c', '#991b1b');
+    [-0.38, 0.38].forEach(x => { b.box(x - 0.27, 0.45, 0, 0.54, 0.02, 0.46, '#334155', '#334155'); for (let k = 1; k < 4; k++) b.box(x - 0.27, 0.455, k * 0.115, 0.54, 0.02, 0.012, '#64748b', '#64748b'); });
+    b.box(-0.3, -0.05, 0.72, 0.6, 0.06, 0.2, '#facc15', '#facc15');
+    return { w: 1.5, d: 0.9, h: 0.95, parts: b.parts };
+  },
+  stationservice() {   /* la station-service : un auvent sur deux poteaux, deux pompes, la petite boutique */
+    const P = [makeBoxPart(-0.75, -0.5, 0, 1.5, 1.0, 0.02, '#9ca3af', '#aab2bc'), makeBoxPart(-0.7, -0.1, 0.62, 1.0, 0.56, 0.07, '#f8fafc', '#dc2626', { includeBottom: true }),
+      makeBoxPart(0.36, -0.46, 0.02, 0.36, 0.5, 0.46, '#f8fafc', '#dc2626'), makeBoxPart(0.36, 0.04, 0.14, 0.02, 0.2, 0.22, '#93c5fd', '#93c5fd')];
+    for (const x of [-0.58, 0.18]) P.push(makeRodPart([x, 0.18, 0.02], [x, 0.18, 0.62], 0.03, '#475569'));
+    for (const x of [-0.36, -0.06]) P.push(makeBoxPart(x - 0.06, 0.12, 0.02, 0.12, 0.12, 0.3, '#facc15', '#1f2937'), makeBoxPart(x - 0.04, 0.24, 0.2, 0.08, 0.01, 0.08, '#1f2937', '#1f2937'));
+    return { w: 1.5, d: 1.0, h: 0.75, parts: P };
+  },
+  lavage() {   /* la station de lavage : un portique, deux grands rouleaux bleus, le sol mouillé */
+    const P = [makeBoxPart(-0.6, -0.5, 0, 1.2, 1.0, 0.02, '#93c5fd', '#bfdbfe')];
+    for (const x of [-0.5, 0.5]) P.push(makeBoxPart(x - 0.05, -0.3, 0.02, 0.1, 0.6, 0.7, '#f8fafc', '#e2e8f0'), makeCylPart(x * 0.62, 0, 0.02, 0.1, 0.6, 10, '#2563eb', '#1d4ed8'));
+    P.push(makeBoxPart(-0.55, -0.3, 0.72, 1.1, 0.6, 0.08, '#0ea5e9', '#0284c7', { includeBottom: true }));
+    return { w: 1.2, d: 1.0, h: 0.85, parts: P };
+  },
+  casse() {   /* la casse : des carcasses empilées derrière une palissade, une pile de pneus */
+    const P = [makeBoxPart(-0.7, -0.5, 0, 1.4, 1.0, 0.02, '#a8a29e', '#b8b2ad')];
+    [[-0.3, -0.1, 0.02, '#dc2626'], [-0.28, -0.08, 0.22, '#2563eb'], [-0.3, -0.12, 0.42, '#facc15'], [0.3, 0.1, 0.02, '#16a34a'], [0.32, 0.08, 0.22, '#f97316']].forEach(([x, y, z, col]) => P.push(makeBoxPart(x - 0.24, y - 0.13, z, 0.48, 0.26, 0.12, col, col), makeBoxPart(x - 0.12, y - 0.11, z + 0.12, 0.26, 0.22, 0.08, '#cbd5e1', col)));
+    for (let k = 0; k < 4; k++) P.push(makeCylPart(0.42, -0.32, 0.02 + k * 0.07, 0.11, 0.07, 10, '#1f2937', '#111827'));
+    for (const [x, y, w, d] of [[-0.7, -0.5, 1.4, 0.03], [-0.7, -0.5, 0.03, 1.0], [0.67, -0.5, 0.03, 1.0]]) P.push(makeBoxPart(x, y, 0.02, w, d, 0.3, '#78350f', '#92400e'));
+    return { w: 1.4, d: 1.0, h: 0.7, parts: P };
+  },
+  galerie() {   /* la galerie marchande : un grand hall sous une verrière, l'entrée vitrée et l'enseigne */
+    const b = makeLocalBuilder(0, 0, 0, 0);
+    b.box(-0.8, -0.6, 0, 1.6, 1.2, 0.66, '#f1f5f9', '#cbd5e1'); b.box(-0.82, -0.62, 0.66, 1.64, 1.24, 0.06, '#7c3aed', '#6d28d9');
+    b.box(-0.3, 0.6, 0, 0.6, 0.02, 0.44, '#93c5fd', '#bae6fd'); b.box(-0.01, 0.605, 0, 0.02, 0.02, 0.44, '#f8fafc', '#f8fafc');
+    [-0.58, 0.58].forEach(x => b.frontWin(x, 0.6, 0.18, 0.3, 0.3, null, false)); b.box(-0.36, 0.6, 0.5, 0.72, 0.03, 0.14, '#facc15', '#facc15');
+    return { w: 1.6, d: 1.2, h: 1.1, parts: [...b.parts, makeVaultPart(0, 0, 0.72, 1.3, 0.4, 0.34, 12, '#bae6fd', { alpha: 0.6, endCol: '#7dd3fc', endAlpha: 0.5 })] };
+  },
   chaumiere() {
     const b = makeLocalBuilder(0, 0, 0, 0);
     b.box(-0.7, -0.54, 0, 1.4, 1.08, 0.7, '#fef3c7', '#9a3412');

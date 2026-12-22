@@ -18,6 +18,7 @@ import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
 import { TUTO, TUTO_STEPS } from '../game/tuto.js';
+import { visitCard, visiting } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { closeDlg, openDlg } from './dialog.js';
 import { toast } from './toast.js';
@@ -128,6 +129,13 @@ function updateExpressCard() {
   $('caseMeta').textContent = live ? `Objectif : ${fmtT(EXPRESS.par)} pour 3 ★` : (e.auto ? `Niveau automatique : ${TIER_LVL[e.tier]}` : `Niveau choisi : ${TIER_LVL[e.tier]}`);
 }
 
+function updateVisitCard() {
+  const v = visitCard();
+  $('caseDots').style.display = 'none'; $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
+  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = v.clue; $('caseMeta').textContent = v.meta;
+  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
+}
+
 function updateAdvCard() {
   const v = advCard(), dots = $('caseDots');
   dots.style.display = 'none';   /* trop de chapitres pour une rangée de points : le numéro du chapitre suffit */
@@ -142,6 +150,7 @@ export function updateCard() {
   if (EXPRESS.mode === 'aventure') { updateAdvCard(); return; }
   if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
+  if (visiting()) { updateVisitCard(); return; }
   $('caseDots').style.display = '';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
   const q = QUESTS[W.id], p = prog(W.id), st = curStep(), def = CITY_DEFS[W.id];

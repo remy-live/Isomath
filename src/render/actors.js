@@ -3,10 +3,12 @@ import { M4 } from '../core/math3d.js';
 import { adjustHex, angDiff, clamp, lerp, TAU, tintOf, WATER_Z } from '../core/util.js';
 import { pushAdv } from '../game/adventure.js';
 import { PERSON_K } from '../game/characters.js';
+import { pushDoor } from '../game/door.js';
 import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
 import { pushPuddles } from '../game/puddles.js';
 import { SIDE } from '../game/sidequests.js';
+import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/primitives.js';
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
@@ -386,6 +388,7 @@ export function collectInstances(I, cam, vis) {
   pushPuddles(I); pushSteps(I, t);   /* flaques sous la pluie, empreintes dans la neige */
   if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
+  pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
   pushPerson(I, W.player, t);
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
 }

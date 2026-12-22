@@ -942,6 +942,178 @@ Identifiant : `montagne` • pièce à retrouver : la molette
 - **Indice** : Périmètre du rectangle : 2 × (longueur + largeur). Puis 1 dizaine de mètres = 10 m.
 - **Ce qu'on apprend** : Le Bouquetin Oméga, au chaud dans le Refuge ! 2 × (40 + 20) = 120 m, soit 12 dizaines de mètres, et 12 + 3 = 15 : (12 ; 15). « Bêêê… tenez, votre molette. Là-haut, de toute façon, elle gelait. »
 
+## 🏰 Château-Fort — « Le voleur du Château-Fort »
+
+Identifiant : `chateau` • pièce à retrouver : la charnière
+
+> Oyez ! La charnière du Compas d'Or a été cachée dans le trésor du Château-Fort… et le Chat Blason vient de s'en emparer. Chevaux, fers, salle du trône : chaque calcul te donne les coordonnées du lieu suivant.
+
+### Étape 1 — Le garde (6e)
+
+- **Énoncé** : Commence par le Pont-Levis : le garde t'attend au carrefour (9 ; 3).
+- **Réponse** : aller en **(9 ; 3)** et inspecter (témoin : Le garde du Pont-Levis).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Halte ! Ah, c'est vous, détective. Un chat a filé vers les chevaux. Nous en avons 18 : un sixième est sorti ce matin, un tiers est resté au pré. Le nombre de chevaux sortis est l'abscisse du lieu ; le nombre de chevaux au pré est son ordonnée. »
+
+### Étape 2 — Les chevaux du château (6e)
+
+- **Énoncé** : Le château a 18 chevaux. Un sixième est sorti, un tiers est au pré. Le nombre de chevaux sortis est l'abscisse du lieu ; le nombre de chevaux au pré est son ordonnée.
+- **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : Le palefrenier).
+- **Indice** : Un sixième de 18 : 18 ÷ 6. Un tiers de 18 : 18 ÷ 3.
+- **Ce qu'on apprend** : « Il a effrayé mes bêtes ! » 18 ÷ 6 = 3 et 18 ÷ 3 = 6 : les Écuries sont en (3 ; 6). « Il voulait des fers. Un fer pèse 250 g, il en faut 4 par cheval, et le forgeron en prépare pour 15 chevaux. »
+- **Question** : Combien de chevaux sont encore dans les écuries ? → **9** (3 sont sortis et 6 sont au pré : 18 − 3 − 6 = 9. C'est la moitié des 18 chevaux, car 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2.)
+
+### Étape 3 — Le poids des fers (5e)
+
+- **Énoncé** : Le palefrenier : « Un fer pèse 250 g et il en faut 4 par cheval. La masse des fers de 15 chevaux, en kilogrammes, est l'abscisse du lieu où on les fabrique. Son ordonnée ne change pas. »
+- **Réponse** : aller en **(15 ; 6)** et inspecter (témoin : Le forgeron).
+- **Indice** : 4 fers de 250 g, cela fait 1 000 g, donc 1 kg par cheval.
+- **Ce qu'on apprend** : « Il a failli se brûler les moustaches ! » 4 × 250 g = 1 kg par cheval, soit 15 kg pour 15 chevaux : la Forge est en (15 ; 6). « Il parlait de la salle du trône : un carré de 81 m². »
+
+### Étape 4 — La salle du trône (5e)
+
+- **Énoncé** : Le forgeron : « La salle du trône est un carré de 81 m² d'aire. La longueur de son côté, en mètres, est l'abscisse du bâtiment où elle se trouve, et aussi son ordonnée. »
+- **Réponse** : aller en **(9 ; 9)** et inspecter.
+- **Indice** : L'aire d'un carré, c'est côté × côté. Quel nombre, multiplié par lui-même, donne 81 ?
+- **Ce qu'on apprend** : Des poils de chat sur le trône ! 9 × 9 = 81 : le côté mesure 9 m et le Donjon est en (9 ; 9). Dans l'escalier, un mot : « 144 marches, 12 marches par minute. Le temps de la montée, en minutes, est mon ordonnée. Mon abscisse en est la moitié. »
+- **Question** : Quel est le périmètre de la salle du trône ? → **36 m** (Un carré a quatre côtés égaux : 4 × 9 = 36 m. Ne confonds pas avec l'aire, 9 × 9 = 81 m².)
+
+### Étape 5 — L'escalier du donjon (6e)
+
+- **Énoncé** : L'escalier du donjon a 144 marches, et le voleur en monte 12 par minute. La durée de la montée, en minutes, est l'ordonnée du lieu suivant ; son abscisse en est la moitié.
+- **Réponse** : aller en **(6 ; 12)** et inspecter (témoin : La tavernière).
+- **Indice** : Combien de fois 12 dans 144 ? Puis prends la moitié.
+- **Ce qu'on apprend** : « Il a vidé trois gobelets ! » 144 ÷ 12 = 12 minutes, et 12 ÷ 2 = 6 : la Taverne est en (6 ; 12). « Trois gobelets à 5 sous : le prix, en sous, est l'abscisse de sa cachette, et aussi son ordonnée. » Mais le moine de la Chapelle te fait signe : il a besoin de toi !
+
+### Étape 6 — Le chat du moine (6e)
+
+- **Énoncé** : Avant de compter les sous, aide le moine : son chat blanc s'est faufilé hors de la Chapelle. Trois chats blancs rôdent dans le bourg ; le sien est au carrefour d'abscisse 45 ÷ 3 et d'ordonnée 3 × 3. Va le chercher (Espace) et ramène-le devant la Chapelle, en (12 ; 12).
+- **Livraison** : le chat du moine. Bon animal en **(15 ; 9)** ; leurres en (9 ; 15), (15 ; 12).
+- **Destinataire** : Le moine, en (12 ; 12).
+- **Indice** : 45 ÷ 3 pour l'abscisse, 3 × 3 pour l'ordonnée. Attention à l'ordre : l'abscisse d'abord.
+- **Ce qu'on apprend** : « Abaque ! Mon fidèle compagnon ! » 45 ÷ 3 = 15 et 3 × 3 = 9 : il était en (15 ; 9). « Soyez béni, détective. Et maintenant, comptez les sous de la tavernière. »
+
+### Étape 7 — Trois gobelets (6e)
+
+- **Énoncé** : Le voleur a bu trois gobelets à 5 sous. Le prix total, en sous, est l'abscisse de sa cachette, et aussi son ordonnée.
+- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Blason).
+- **Indice** : 3 gobelets à 5 sous : 3 × 5.
+- **Ce qu'on apprend** : Le Chat Blason, perché au pied de la Tour du Guet ! 3 × 5 = 15 sous : (15 ; 15). « Miaou, messire… je rends la charnière. Mais avouez que j'ai bien compté ! »
+
+## 🔧 Le Grand Garage — « Sabotage au Grand Garage »
+
+Identifiant : `garage` • pièce à retrouver : l'écrou
+
+> Au Grand Garage, quelqu'un a démonté le pont élévateur pour y voler l'écrou du Compas d'Or ! Le Chat Cambouis laisse des traces de pattes noires partout. Consommation, réductions, tours de roue : chaque calcul te donne les coordonnées du lieu suivant.
+
+### Étape 1 — La mécanicienne (6e)
+
+- **Énoncé** : Commence par le Grand Garage : la mécanicienne t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La mécanicienne).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Il est parti avec une vieille voiture qui consomme 6 litres pour 100 km, et il voulait rouler 200 km. Le nombre de litres qu'il lui faut est l'abscisse de l'endroit où il est allé ; son ordonnée est 3. »
+
+### Étape 2 — Le plein pour 200 km (6e)
+
+- **Énoncé** : La voiture consomme 6 litres pour 100 km. Le nombre de litres nécessaires pour 200 km est l'abscisse du lieu ; son ordonnée est 3.
+- **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : Le pompiste).
+- **Indice** : 200 km, c'est 2 fois 100 km : il faut 2 fois plus de carburant.
+- **Ce qu'on apprend** : « Douze litres tout rond ! » 2 × 6 = 12 : la Station-Service est en (12 ; 3). « Sa voiture était noire de cambouis. Le lavage coûte 12 € : avec mon bon de −50 %, on obtient l'abscisse de l'endroit où il est allé ; avec un bon de −25 %, son ordonnée. »
+
+### Étape 3 — Les bons de réduction (5e)
+
+- **Énoncé** : Le lavage coûte 12 €. Son prix avec 50 % de réduction, en euros, est l'abscisse du lieu ; son prix avec 25 % de réduction est son ordonnée.
+- **Réponse** : aller en **(6 ; 9)** et inspecter.
+- **Indice** : 50 % de 12, c'est la moitié : on enlève 6. 25 % de 12, c'est le quart : on enlève 3.
+- **Ce qu'on apprend** : De la mousse et des traces de pattes à la Station de Lavage ! 12 − 6 = 6 € et 12 − 3 = 9 € : (6 ; 9). Sur le sol, une étiquette : « Roue neuve : 2 m de tour. » Et, au feutre : « Nombre de tours pour avancer de 30 m = mon abscisse. Mon ordonnée ne change pas. »
+- **Question** : Une réduction de 25 % sur 12 €, c'est une économie de… → **3 €** (25 % = 1/4, et le quart de 12 € est 3 €. Le nouveau prix est donc 12 − 3 = 9 €.)
+
+### Étape 4 — Les tours de roue (6e)
+
+- **Énoncé** : Une roue avance de 2 m à chaque tour. Le nombre de tours qu'elle fait pour avancer de 30 m est l'abscisse du lieu suivant ; son ordonnée ne change pas.
+- **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : Le vendeur de pièces).
+- **Indice** : Combien de fois 2 m dans 30 m ?
+- **Ce qu'on apprend** : « Il cherchait des boulons ! » 30 ÷ 2 = 15 tours : Pièces Auto est en (15 ; 9). « Il doit changer 3 roues, et chaque roue tient par 4 boulons. Le nombre de roues est l'abscisse de l'endroit où il est parti ; le nombre de boulons est son ordonnée. »
+
+### Étape 5 — Trois roues, douze boulons (6e)
+
+- **Énoncé** : Le voleur change 3 roues, et chaque roue tient par 4 boulons. Le nombre de roues est l'abscisse du lieu ; le nombre de boulons est son ordonnée.
+- **Réponse** : aller en **(3 ; 12)** et inspecter (témoin : Le monteur de pneus).
+- **Indice** : 3 roues, 4 boulons chacune : 3 × 4.
+- **Ce qu'on apprend** : « Ses trois roues sont montées ! » 3 × 4 = 12 boulons : Pneus Express est en (3 ; 12). « Il est reparti à 90 km/h, pile. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse de sa cachette, et aussi son ordonnée. » Mais le gardien de la casse t'appelle : il a besoin de toi !
+
+### Étape 6 — Le chien de la casse (6e)
+
+- **Énoncé** : Avant de calculer cette distance, aide le gardien de la Casse Auto : son chien de garde s'est sauvé. Trois chiens noirs traînent dans le quartier ; le sien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. Va le chercher (Espace) et ramène-le devant la Casse Auto, en (9 ; 15).
+- **Livraison** : le chien du gardien. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (12 ; 12).
+- **Destinataire** : Le gardien de la casse, en (9 ; 15).
+- **Indice** : 2 × 7 + 1 : la multiplication d'abord. 24 ÷ 2 pour l'ordonnée.
+- **Ce qu'on apprend** : « Boulon ! Au pied ! » 2 × 7 + 1 = 15 et 24 ÷ 2 = 12 : il était en (15 ; 12). « Merci ! Ton voleur roulait à 90 km/h : à toi de calculer où il est. »
+
+### Étape 7 — Dix minutes à 90 km/h (5e)
+
+- **Énoncé** : Le voleur roule à 90 km/h, à vitesse constante. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse de sa cachette, et aussi son ordonnée.
+- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Cambouis).
+- **Indice** : En 60 minutes, il parcourt 90 km. 10 minutes, c'est 6 fois moins.
+- **Ce qu'on apprend** : Le Chat Cambouis, coincé au Contrôle Technique ! 90 ÷ 6 = 15 km : (15 ; 15). « Miaou… contrôle raté. Tenez, votre écrou. Il est bien serré, au moins ! »
+
+## 🛍️ Les Galeries Fibonacci — « Soldes mouvementés aux Galeries »
+
+Identifiant : `galeries` • pièce à retrouver : le crayon
+
+> Premier jour des soldes aux Galeries Fibonacci : dans la cohue, le Chat Étiquette a volé le crayon du Compas d'Or ! Il fait ses courses en fuyant. Prix, monnaie, réductions : chaque calcul te donne les coordonnées du magasin suivant. Et tu peux entrer dans tous les magasins !
+
+### Étape 1 — Le banquier (6e)
+
+- **Énoncé** : Commence par la Banque : le banquier t'attend au carrefour (3 ; 3).
+- **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : Le banquier).
+- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
+- **Ce qu'on apprend** : « Un chat a retiré 60 € au distributeur ! Il a dit qu'il en dépenserait un cinquième pour manger. Cette somme, en euros, est l'abscisse du magasin où il est allé ; le quart de cette somme est son ordonnée. »
+
+### Étape 2 — Un cinquième de 60 € (6e)
+
+- **Énoncé** : Le voleur a retiré 60 € et en dépense un cinquième. Cette somme, en euros, est l'abscisse du magasin ; le quart de cette somme est son ordonnée.
+- **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : La caissière du Supermarché).
+- **Indice** : Un cinquième de 60 : 60 ÷ 5. Puis le quart du résultat.
+- **Ce qu'on apprend** : « Il vient de passer à ma caisse ! » 60 ÷ 5 = 12 € et 12 ÷ 4 = 3 : le Supermarché est en (12 ; 3). « Il a pris 4 paquets de biscuits à 1,50 € et m'a donné 15 €. Le prix des biscuits est l'abscisse du magasin où il allait ; la monnaie que je lui ai rendue est son ordonnée. »
+
+### Étape 3 — Quatre paquets de biscuits (6e)
+
+- **Énoncé** : Le voleur a pris 4 paquets à 1,50 € et a payé avec 15 €. Le prix total, en euros, est l'abscisse du magasin suivant ; la monnaie rendue est son ordonnée.
+- **Réponse** : aller en **(6 ; 9)** et inspecter.
+- **Indice** : 4 × 1,50 € : quatre fois 1 €, et quatre fois 50 centimes. Puis 15 moins ce prix.
+- **Ce qu'on apprend** : Des miettes de biscuit devant le Magasin de Jouets ! 4 × 1,50 = 6 € et 15 − 6 = 9 € : (6 ; 9). En vitrine, une étiquette arrachée : « Jeu de société : 20 €, soldé à −25 %. » Au dos : « Le nouveau prix est mon abscisse. Mon ordonnée ne change pas. »
+
+### Étape 4 — Soldé à −25 % (5e)
+
+- **Énoncé** : Un jeu à 20 € est soldé à −25 %. Son nouveau prix, en euros, est l'abscisse du magasin suivant ; son ordonnée ne change pas.
+- **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : Le vendeur de sport).
+- **Indice** : 25 % de 20 €, c'est le quart : 5 €. On les enlève du prix.
+- **Ce qu'on apprend** : « Il a essayé toutes les baskets ! » 20 − 5 = 15 € : le Magasin de Sport est en (15 ; 9). « Puis il a profité de mon offre : 3 ballons pour le prix de 2. Un ballon coûte 6 €. Ce qu'il a payé pour 3 ballons est l'abscisse du magasin où il est reparti, et aussi son ordonnée. »
+- **Question** : Quel calcul donne directement le prix soldé à −25 % ? → **20 × 0,75** (Enlever 25 %, c'est garder 75 % du prix : 20 × 0,75 = 15 €. 20 × 0,25 = 5 € donne seulement la réduction.)
+
+### Étape 5 — Trois pour le prix de deux (6e)
+
+- **Énoncé** : Offre du Magasin de Sport : 3 ballons pour le prix de 2. Un ballon coûte 6 €. Le prix payé pour 3 ballons, en euros, est l'abscisse du magasin suivant, et aussi son ordonnée.
+- **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : La libraire).
+- **Indice** : On ne paie que 2 ballons : 2 × 6.
+- **Ce qu'on apprend** : « Chut… il lisait une bande dessinée sans la payer ! » 2 × 6 = 12 € : la Librairie est en (12 ; 12). « Il a quand même acheté 5 cahiers à 3 €. Ce prix, en euros, est l'ordonnée de sa cachette ; son abscisse en est le cinquième. » Mais la fleuriste te fait de grands signes : elle a besoin de toi !
+
+### Étape 6 — Le chat de la fleuriste (5e)
+
+- **Énoncé** : Avant de compter les cahiers, aide la fleuriste : son chat gris s'est perdu dans les allées. Trois chats gris s'y promènent ; le sien est au carrefour dont l'abscisse est 10 % de 90 et l'ordonnée 50 % de 12. Va le chercher (Espace) et ramène-le devant le Fleuriste, en (15 ; 15).
+- **Livraison** : le chat de la fleuriste. Bon animal en **(9 ; 6)** ; leurres en (6 ; 6), (9 ; 12).
+- **Destinataire** : La fleuriste, en (15 ; 15).
+- **Indice** : 10 % d'un nombre, c'est son dixième. 50 %, c'est sa moitié.
+- **Ce qu'on apprend** : « Pétunia ! Ma jolie ! » 10 % de 90 = 9 et 50 % de 12 = 6 : elle était en (9 ; 6). « Merci, détective ! Et votre voleur ? Pensez aux cahiers de la libraire. »
+
+### Étape 7 — Cinq cahiers (6e)
+
+- **Énoncé** : Le voleur a acheté 5 cahiers à 3 €. Le prix total, en euros, est l'ordonnée de sa cachette ; son abscisse en est le cinquième.
+- **Réponse** : aller en **(3 ; 15)** et inspecter (témoin : Le Chat Étiquette).
+- **Indice** : 5 × 3 pour l'ordonnée. Le cinquième : on divise par 5.
+- **Ce qu'on apprend** : Le Chat Étiquette, une glace à la patte, devant le Glacier ! 5 × 3 = 15 € et 15 ÷ 5 = 3 : (3 ; 15). « Miaou… j'ai tout payé, sauf le crayon. Le voilà ! »
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

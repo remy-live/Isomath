@@ -19,6 +19,7 @@ import { GRADES, MASTER, recordSkill } from './skills.js';
 import { S } from './state.js';
 import { SUSPECTS } from './suspects.js';
 import { onTutoCity, startTuto } from './tuto.js';
+import { leaveVisit } from './visit.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
@@ -139,6 +140,7 @@ export function newCase() {
 export function newCaseFrom(c) { EXPRESS.mode = 'express'; EXPRESS.daily = null; begin(c); }
 
 export function setMode(m) {
+  leaveVisit();   /* on ne change pas de mode depuis l'intérieur d'un magasin : retour dans la rue d'abord */
   if (m === 'aventure') { removeCats(); removeSuspect(); S.proof = null; advGoto(); return; }
   leaveAdventure();
   if (m === 'story') { removeCats(); EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }

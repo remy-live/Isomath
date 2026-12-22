@@ -117,7 +117,7 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
 | `mode` | `tuto`, `enquete`, `express`, `defi` |
-| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne` |
+| `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne`, `chateau`, `garage`, `galeries` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
 | `leger`, `classe` | `1` : affichage léger, mode classe |
@@ -237,12 +237,24 @@ Dans la console du navigateur, `IsoMacro` donne accès à l'état (`IsoMacro.W`,
 | `college` | Le Collège Thalès | collège, gymnase, terrain de sport | débit, moyenne, horaires, fractions, prix |
 | `plage` | Sable-d'Or (île de sable) | parasols, paillote, poste de secours | marée, monnaie, écart de températures, vitesse, volume |
 | `montagne` | Col-des-Cimes | chalets, pics enneigés, patinoire, téléphérique animé | vitesse, nombres relatifs, durées, fractions, périmètre |
+| `chateau` | Château-Fort | donjon, tours rondes, remparts, écuries, forge, lice | fractions, masses, côté d'un carré, durées |
+| `garage` | Le Grand Garage | ateliers, station-service, lavage, casse | consommation, réductions, tours de roue, vitesse |
+| `galeries` | Les Galeries Fibonacci | Grande Galerie sous verrière, douze magasins | fractions d'une somme, monnaie, soldes, lots |
 
 Chaque enquête a sept étapes, dont une livraison. Les repères sont dans `world/landmarks.js`, les personnages dans `LOOKS` (`game/characters.js`).
 Trois chapitres d'aventure se jouent à la Fête foraine (`game/adventure-foire.js`) : `tickets`, `crepes`, `chapiteau`.
 
 ## Passer une porte (aventure)
 
-`passDoor(load, { door, face })` dans `game/adventure.js` : le battant pivote, le détective avance, un rond noir (`#iris`) se referme sur lui,
+`passDoor(load, { door, face })` dans `game/door.js` (état `PASS`) : le battant pivote, le détective avance, un rond noir (`#iris`) se referme sur lui,
 le lieu est chargé, puis le rond se rouvre et la consigne s'affiche. `placeShop` renvoie `face` (orientation de la devanture), recopiée dans le POI.
-Sans animation si le système demande de réduire les animations, ou si `ADV.instant` est vrai (tests).
+Sans animation si le système demande de réduire les animations, ou si `PASS.instant` est vrai (tests).
+
+## Visite libre des magasins (`game/visit.js`)
+
+En Grande enquête, devant la porte d'un commerce nommé d'une ville quadrillée (POI avec `door` et `theme`), l'action devient « Entrer ».
+La salle est celle de l'aventure (`cities/boutique.js`), décorée selon le type (`SHOP_PLACE.kind`, quinze types dans `LOOK`), avec l'enseigne dans `SHOP_PLACE.name`.
+Le type vient de l'enseigne (`BY_NAME`) ou, à défaut, du thème de la devanture. Au comptoir : un achat tiré au sort dans `CATALOG`
+(prix à payer, puis monnaie rendue ; du change à la banque). Le premier achat réussi de chaque magasin rapporte une pièce (`prog(ville).shops`).
+On ressort devant la porte ; changer de mode fait d'abord ressortir (`leaveVisit`). Les personnes à qui parler et l'objectif de l'enquête passent avant la porte.
+Test : `tests/scenarios/magasins.js`.

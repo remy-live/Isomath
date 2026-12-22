@@ -17,6 +17,7 @@ import { doSideAction, SIDE, sideAction, talkGiver } from './sidequests.js';
 import { S } from './state.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
+import { doVisitAction, visitAction } from './visit.js';
 import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
@@ -126,6 +127,7 @@ export function findInteract() {
   let bg = null, bgd = 0.8;
   for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
   if (bg) return { kind: 'giver', o: bg, label: bg.done || SIDE.active === bg ? `💬 Parler : ${bg.name}` : `🤝 ${bg.name} a besoin d'aide` };
+  const va = visitAction(); if (va) return va;   /* visite libre : entrer dans un magasin, y acheter, en sortir (après les personnes à qui parler) */
   let bw = null, bd = 0.7;
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
   if (bw) { const asked = prog(W.id).asked.includes(bw.idx); return { kind: 'walker', o: bw, label: bw.quiz && !asked ? '🙋 Répondre à sa question' : '💬 Parler au passant' }; }
@@ -157,6 +159,7 @@ export function doAction(forceInspect) {
   let it = forceInspect && forceInspect.kind ? forceInspect : findInteract(); const P = W.player, st = curStep();
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
   if (it.kind === 'adv') { doAdvAction(it); return; }
+  if (it.kind === 'visit') { doVisitAction(it); return; }
   if (it.kind === 'solve') { solveStep(); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
   if (it.kind === 'take' || it.kind === 'give') {
