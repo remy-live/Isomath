@@ -24,6 +24,10 @@ export const visiting = () => !!VISIT.from && W.id === 'boutique' && EXPRESS.mod
 const BY_NAME = [[/banque/i, 'bank'], [/poste/i, 'post'], [/pharmac/i, 'pharmacy'], [/fleur/i, 'florist'], [/garage|pneu|pièces|station/i, 'garage'], [/jouet/i, 'toys'], [/sport|ski|voile/i, 'sport'], [/librairie|papeterie|billetterie/i, 'bookshop'],
   [/glac|barbe à papa/i, 'icecream'], [/crêp|café|cantine|gaufr|salon de thé/i, 'cafe'], [/boulang/i, 'bakery'], [/épicerie|marché|fromag|confiserie|primeur|supermarché/i, 'grocery'], [/auberge|taverne/i, 'tavern']];
 const kindOf = poi => (BY_NAME.find(([re]) => re.test(poi.name)) || [0, LOOK_OF[poi.theme] ? poi.theme : 'boutique'])[1];
+/* l'enseigne d'une boutique : le lieu nommé qui se trouve à son adresse, sinon le nom de son type */
+const signOf = s => { const p = W.C.pois.filter(q => Math.hypot(q.x - s.x, q.y - s.y) < 0.9).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0]; return p ? p.name : SHOP_KINDS[LOOK_OF[s.theme] ? s.theme : 'boutique']; };
+/* les boutiques où l'on peut entrer, avec leur enseigne (aussi pour le debug et les tests) */
+export const visitShops = () => (W.C.shops || []).map(s => ({ ...s, name: signOf(s) }));
 
 /* par type : la tenue du commerçant et ses tarifs [article, prix en centimes] */
 const LOOK_OF = { bakery: 'cheffe', grocery: 'grandmere', bookshop: 'biblio', post: 'postiere', pharmacy: 'pharmacienne', florist: 'fleuriste', bank: 'banquier', cafe: 'serveur', icecream: 'confiseuse',
@@ -54,7 +58,7 @@ export function visitAction() {
     if (P.x > cx0 && P.x < cx1 && P.y > cy0 - 1 && P.y < cy0) return { kind: 'visit', buy: true, label: VISIT.from.kind === 'bank' ? '💶 Changer des billets' : '🛒 Acheter' };
     return null;
   }
-  const poi = W.C.pois.find(q => q.door && q.theme && Math.hypot(q.door[0] - P.x, q.door[1] - P.y) < 0.45);
+  const near = (W.C.shops || []).find(q => Math.hypot(q.door[0] - P.x, q.door[1] - P.y) < 0.45), poi = near && { ...near, name: signOf(near) };
   return poi ? { kind: 'visit', poi, label: `🚪 Entrer : ${poi.name}` } : null;
 }
 

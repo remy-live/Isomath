@@ -13,7 +13,7 @@ export const PAL = {
 
 export function newCity(id) {
   return { id, ground: [], parts: [], col: [], looks: [], lamps: [], pois: [], npcs: [], spots: [], anim: [], traffic: [], boats: [], crosswalks: [], chimneys: [],
-    wander: [], labels: [], math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true,
+    wander: [], shops: [], labels: [], math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true,
     /* land : les axes et leurs graduations vont de land[0] à land[1] ; view : [x0, y0, côté] du carré montré par la mini-carte (mini-villes, maison) */
     land: [0, GRID], view: [0, 0, GRID] };
 }
@@ -251,8 +251,9 @@ export function placeShop(C, cx, cy, w, d, ang, theme, o = {}) {
   /* l'emprise va jusqu'au bord de l'auvent (0,35 devant la façade) : on ne s'encastre plus dessous */
   colRect(C, cx - Math.sin(ang) * 0.18, cy + Math.cos(ang) * 0.18, w + 0.08, d + 0.36, ang);
   /* devant la porte (à droite de la devanture), sur le trottoir : là où l'on se tient pour entrer */
-  const lx = w * 0.28, ly = d / 2 + 0.62;
-  return { door: [cx + lx * Math.cos(ang) - ly * Math.sin(ang), cy + lx * Math.sin(ang) + ly * Math.cos(ang)], face: ang };   /* face : l'orientation de la devanture */
+  const lx = w * 0.28, ly = d / 2 + 0.62, shop = { x: cx, y: cy, theme, face: ang, door: [cx + lx * Math.cos(ang) - ly * Math.sin(ang), cy + lx * Math.sin(ang) + ly * Math.cos(ang)] };   /* face : l'orientation de la devanture */
+  C.shops.push(shop);   /* toutes les boutiques de la ville, nommées ou non : on peut y entrer (game/visit.js) */
+  return shop;
 }
 
 export const HOUSE_STYLES = [

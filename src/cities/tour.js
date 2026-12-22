@@ -3,7 +3,7 @@
    Le hall est posé à côté de la cage (et non devant) : il ne cache jamais les étages du bas.
    La cabine est dessinée à chaque image à la hauteur LIFT.z (C.draw), et le sol sous le détective la suit (C.zAt). */
 import { M4 } from '../core/math3d.js';
-import { inCab, LIFT, liftZ } from '../game/lift-core.js';
+import { LIFT, liftZ } from '../game/lift-core.js';
 import { makeBoxPart } from '../geom/primitives.js';
 import { pushBox } from '../render/actors.js';
 import { colRect, G, newCity } from '../world/kit.js';
@@ -12,15 +12,18 @@ export default {
   id: 'tour', place: true,
   label: 'La Tour', icon: '🛗', meta: "Prends l'ascenseur", yaw: 0.7, pitch: 0.9, showGrid: false, showAxes: false,
   build() {
+    LIFT.floor = 0; LIFT.z = liftZ(0);   /* la ville se construit cabine au niveau 0 : la grille de déplacement voit tous les passages ouverts */
     const C = newCity('tour'), z0 = liftZ(0), top = liftZ(LIFT.max) + 0.9, [cx0, cy0, cx1, cy1] = LIFT.cab, [lx0, ly0, lx1, ly1] = LIFT.ledge;
     C.indoor = true; C.noDecor = true; C.nWalkers = 0; C.pigeonGroups = 0; C.fixedView = true;
     C.land = [0, 8]; C.view = [-1, -2, 10]; C.clip = [-1.5, -0.5, 9, 6.5];   /* tout est en coordonnées positives : la grille de déplacement ne couvre que celles-là */
     /* où l'on peut marcher : la cabine et la passerelle d'un seul tenant (jusque dans le hall, pour qu'aucune marge ne coupe le passage), puis le hall */
-    const decks = [[cx0, cy0, LIFT.hall[1][0] + 0.6, cy1], LIFT.hall[1]];
+    const decks = [[lx0, cy0, LIFT.hall[1][0] + 0.6, cy1], LIFT.hall[1]];   /* palier + cabine + passerelle d'un seul tenant, puis le hall */
     const onDeck = (x, y, m = 0) => decks.some(([x0, y0, x1, y1]) => x > x0 + m && x < x1 - m && y > y0 + m && y < y1 - m);
     C.inside = (x, y) => onDeck(x, y);
-    C.blocked = (x, y) => !onDeck(x, y, 0.1);
-    C.zAt = (x, y) => (inCab(x, y) ? LIFT.z : z0);   /* dans la cabine, le sol est celui de la cabine */
+    /* la cabine en marche ne s'ouvre pas sur le palier ; elle ne s'ouvre sur la passerelle du hall qu'arrêtée au niveau 0 */
+    const still = () => Math.abs(LIFT.z - liftZ(LIFT.floor)) < 0.02, atHall = () => Math.abs(LIFT.z - z0) < 0.02;
+    C.blocked = (x, y) => !onDeck(x, y, 0.1) || (Math.abs(x - cx0) < 0.13 && !still()) || (Math.abs(x - cx1) < 0.13 && !atHall());
+    C.zAt = x => (x < cx1 ? LIFT.z : z0);   /* dans la cabine et sur le palier où elle s'est arrêtée, le sol est à sa hauteur */
     C.roadAt = () => 0;
     const box = (x0, y0, x1, y1, z, h, col, topCol) => C.parts.push(makeBoxPart(x0, y0, z, x1 - x0, y1 - y0, h, col, topCol || col));
     G.rect(C, -1.2, -0.2, 8.8, 6.2, 0, '#94a3b8');   /* le sol du dernier sous-sol */
@@ -47,7 +50,9 @@ export default {
     C.draw = I => {
       const M = M4.T((cx0 + cx1) / 2, (cy0 + cy1) / 2, LIFT.z), w = cx1 - cx0 - 0.1, d = cy1 - cy0 - 0.1;
       pushBox(I, M, w, d, 0.06, '#e2e8f0', 0, 0, -0.06); pushBox(I, M, w, 0.05, 0.7, '#cbd5e1', 0, d / 2, 0); pushBox(I, M, 0.05, d, 0.7, '#cbd5e1', -w / 2, 0, 0);
-      pushBox(I, M, w, 0.05, 0.05, '#f59e0b', 0, -d / 2, 0.66, true); pushBox(I, M, w, d, 0.04, '#94a3b8', 0, 0, 0.72);
+      pushBox(I, M, w, 0.05, 0.05, '#f59e0b', 0, -d / 2, 0.66, true); pushBox(I, M, w, d, 0.04, '#f59e0b', 0, 0, 0.72);
+      for (const sx of [-1, 1]) pushBox(I, M, 0.06, 0.06, 0.72, '#f59e0b', sx * (w / 2 - 0.03), -d / 2 + 0.03, 0, true);   /* deux montants orange devant : on repère la cabine d'un coup d'œil */
+      pushBox(I, M, w - 0.1, d - 0.1, 0.012, '#fde68a', 0, 0, 0, true);
     };
     C.spawn = { x: LIFT.exit[0] - 0.5, y: LIFT.exit[1], yaw: Math.PI };
     return C;

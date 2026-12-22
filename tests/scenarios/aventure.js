@@ -128,6 +128,13 @@
           if (!act()) { issues.push('tour : panneau inutilisable'); break; }
           if (!document.querySelector('.num-sign')) issues.push('tour : pas de touche + / − sur le pavé');
           const want = s2.rounds[s2.round].target; solveDlg(); if (!s2.done && L.floor !== want) issues.push('tour : la cabine ne part pas vers le bon étage');
+          if (n === 0 && !s2.done) {   /* arrivé à l'étage : on sort sur le palier, à la hauteur de la cabine, et l'escalier ramène dehors */
+            L.z = zOf(L.floor); place(L.stairs[0], L.stairs[1]); const out = G.advAction();
+            if (!out || !out.leave) issues.push('tour : pas de sortie par l\'escalier du palier');
+            if (Math.abs(G.W.C.zAt(L.stairs[0], L.stairs[1]) - L.z) > 0.01) issues.push('tour : palier à la mauvaise hauteur');
+            L.z = zOf(L.floor) - 0.3; if (!G.W.C.blocked(L.cab[0], cab[1])) issues.push('tour : la cabine en marche reste ouverte sur le palier'); L.z = zOf(L.floor);
+            place(cab[0], cab[1]);
+          }
         }
         if (!s2.done) issues.push('tour : chapitre non terminé');
         for (let k = 0; k < 4 && G.S.dlg; k++) document.querySelector('#dlgFoot .pbtn')?.click();

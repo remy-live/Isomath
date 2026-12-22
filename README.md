@@ -297,3 +297,13 @@ Types : `car`, `taxi`, `police`, `sport`, `van`, `icecream`, `ambulance`, `bus`,
 
 Déplaçable par son bandeau, réductible (▁), redimensionnable par le coin ; position, taille et onglet gardés (`localStorage`, clé `isomacro.debugwin`).
 Une ligne « où suis-je » avec « Aller tout de suite à… » (villes, lieux et magasins de la ville, intérieurs par type, lieux de l'aventure), la réponse en cours, puis cinq onglets.
+
+## Compléments (v22)
+
+- **Boutiques** : `placeShop` inscrit chaque boutique dans `C.shops` (porte, façade, thème). On entre donc dans toutes les boutiques de toutes les villes,
+  nommées ou non ; l'enseigne est le lieu nommé à cette adresse, sinon le nom du type (`visitShops`, `game/visit.js`).
+- **Trajet en bus** (`TASK_API.ride`, `game/adventure.js`) : le bus roule de l'arrêt au terminus, le détective à bord, la caméra suit ; `api.next()` attend l'arrivée.
+- **La Tour** : les paliers sont praticables à l'étage où la cabine est arrêtée (`C.zAt`, `C.blocked` dynamiques) ; la porte de chaque palier (`LIFT.stairs`) ramène dehors.
+  Le hall n'est relié à la cabine qu'au niveau 0 ; revenu en cours de chapitre, on se retrouve dans la cabine.
+- **Circulation** : un véhicule s'arrête pour le détective même s'il est hors chaussée, dès qu'il va le toucher (`game/world.js`).
+- **Figurants** : aussi dans les grands lieux couverts (Métro, Station).

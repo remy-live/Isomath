@@ -12,7 +12,7 @@
   };
   for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
-    const issues = [], shops = G.W.C.pois.filter(q => q.door && q.theme).map(q => ({ name: q.name, door: q.door }));
+    const issues = [], shops = G.visitShops().filter(q => G.NAV.free(q.door[0], q.door[1])).map(q => ({ name: q.name, door: q.door }));   /* une porte hors du terrain praticable (quai, pente) ne s'ouvre pas : on l'ignore */
     const go = (x, y) => { const P = G.W.player; P.x = x; P.y = y; P.path = null; G.step(1 / 30); };
     for (const s of shops) {
       const path = G.NAV.path(G.W.C.spawn.x, G.W.C.spawn.y, s.door[0], s.door[1]);

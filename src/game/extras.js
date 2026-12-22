@@ -19,7 +19,7 @@ export const EXTRA_LINES = [
 
 /* steps : les étapes de l'enquête ; at : le carrefour d'une étape en coordonnées monde. À appeler une fois les témoins placés (C.npcs) et NAV construit. */
 export function spawnExtras(C, steps, at) {
-  if (C.mini || C.indoor || C.noExtras || C.wander.length < 48) return;   /* pas dans les petites villes : les coins de rue y sont comptés */
+  if (C.mini || C.noExtras || C.wander.length < 48) return;   /* pas dans les petites villes : les coins de rue y sont comptés */
   const rnd = mulberry32(C.id.length * 53 + 11), free = (x, y) => NAV.free(x, y) && Math.hypot(C.spawn.x - x, C.spawn.y - y) > 1 && C.npcs.every(n => Math.hypot(n.x - x, n.y - y) > 1.1);
   const add = (x, y, cx, cy) => { const k = C.npcs.filter(n => n.extra).length, L = randomLook(k * 2 + 1, rnd);
     C.npcs.push({ id: 'extra' + k, name: NAMES[k % NAMES.length], look: L.look, sc: L.sc, x, y, yaw: Math.atan2(cy - y, cx - x), step: -1, extra: true, line: k % EXTRA_LINES.length }); };

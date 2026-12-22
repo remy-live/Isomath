@@ -22,7 +22,7 @@ import { coinLabel, fewestCoins, SHOP_COINS, SHOP_PLACE, SHOP_ROOM } from './sho
 import { initSoko, pushSoko, setSokoLevel, SOKO, sokoAtExit, sokoDeadEnd, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
-import { pushBox, pushDisc, pushPerson, pushPet, pushShadow } from '../render/actors.js';
+import { pushBox, pushDisc, pushPerson, pushPet, pushShadow, pushVehicle, vehicleSpec } from '../render/actors.js';
 import { openDlg } from '../ui/dialog.js';
 import { renderProgress, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
@@ -146,6 +146,8 @@ export function onAdvCity() {
     const kept = ADV.keep, base = kept || { errors: 0, round: 0, ...ch.make(rnd) }; ADV.keep = null;
     if (W.id === 'tour') {
       LIFT.floor = base.round ? base.rounds[base.round - 1].target : 0; LIFT.z = liftZ(LIFT.floor);
+      /* revenu en cours de chapitre : on se retrouve dans la cabine, à l'étage où l'on s'était arrêté (le hall n'est relié à la cabine qu'au niveau 0) */
+      if (LIFT.floor !== 0) Object.assign(W.player, { x: (LIFT.cab[0] + LIFT.cab[2]) / 2, y: (LIFT.cab[1] + LIFT.cab[3]) / 2, z: LIFT.z, path: null });
       ADV.st = { ...base, inside: true }; briefed = base.briefed; ADV.st.briefed = true;
       S.tCx = S.cx = 2.4; S.tCy = S.cy = 3.4; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.2) / 380, 1, 3.2);   /* la cage au milieu de l'écran, loin de la fiche */
     } else {
@@ -235,6 +237,8 @@ export function advAction() {
   if (ch.type === 'lift' && !st.inside) return Math.hypot(P.x - st.door[0], P.y - st.door[1]) < 0.8 ? { kind: 'adv', tower: true, label: '🚪 Entrer dans la Tour' } : null;
   if (ch.type === 'lift') {
     if (Math.hypot(P.x - LIFT.exit[0], P.y - LIFT.exit[1]) < 0.6) return { kind: 'adv', leave: true, label: '🚪 Sortir de la Tour' };
+    /* sur un palier, devant sa porte : l'escalier ramène dehors, de n'importe quel étage */
+    if (P.x < LIFT.cab[0] && Math.hypot(P.x - LIFT.stairs[0], P.y - LIFT.stairs[1]) < 0.55) return { kind: 'adv', leave: true, label: "🚪 Sortir par l'escalier" };
     return inCab(P.x, P.y) && Math.abs(LIFT.z - liftZ(LIFT.floor)) < 0.02 ? { kind: 'adv', panel: true, label: "🛗 Ouvrir le panneau de l'ascenseur" } : null;
   }
   if (ch.type === 'tasks') { const t = st.steps[st.i]; return Math.hypot(P.x - t.x, P.y - t.y) < 0.8 ? { kind: 'adv', task: true, label: t.act } : null; }
@@ -369,11 +373,12 @@ export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inTuto) { ADV
 
 /* À chaque image : dans le labyrinthe, entrer dans une impasse compte une erreur (une seule fois par impasse) */
 export function tickAdv() {
-  if (EXPRESS.mode !== 'aventure' || !ADV.st) return;
+  if (EXPRESS.mode !== 'aventure' || !ADV.st) { if (ADV.ride) { W.player.riding = false; ADV.ride = null; } return; }
+  tickRide();
   if (W.id === 'tour') {   /* la cabine rejoint son étage, le détective et la caméra montent ou descendent avec elle */
     const dt = clamp(W.time - (ADV.tLift ?? W.time), 0, 0.1), d = liftZ(LIFT.floor) - LIFT.z, P = W.player; ADV.tLift = W.time;
     LIFT.z += Math.sign(d) * Math.min(Math.abs(d), dt * 1.4);
-    if (inCab(P.x, P.y)) P.z = LIFT.z;
+    if (P.x < LIFT.cab[2]) P.z = LIFT.z;   /* dans la cabine comme sur le palier où elle s'est arrêtée */
     S.cz = LIFT.z;
   }
   if (ADV.st.done || !SOKO.on || !sokoDeadEnd()) return;
@@ -423,9 +428,35 @@ function nextTask() {
 const TASK_API = {
   tries: n => { ADV.st.errors += n; return 0; },
   oops: msg => { ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast(msg, 'warn'); updateCard(); },
-  ride(at, clock, note) { const w = toWorld(at), C = W.C; Object.assign(W.player, { x: w[0], y: w[1], z: C.zAt(w[0], w[1]), path: null }); ADV.st.clock = clock; ADV.st.note = note; SFX.ok(); toast(`🚌 Terminus de ta course : il est ${hm(clock)}.`, 'ok'); },
-  next: nextTask
+  /* le trajet en bus : on voit le bus rouler de l'arrêt au terminus (rue d'abord le long des abscisses, puis des ordonnées), la caméra le suit ;
+     sans animation (réglage du système, ou PASS.instant pour les tests), on arrive tout de suite */
+  ride(at, clock, note) {
+    const w = toWorld(at), C = W.C, P = W.player, arrive = () => {
+      Object.assign(P, { x: w[0], y: w[1], z: C.zAt(w[0], w[1]), path: null, riding: false }); ADV.st.clock = clock; ADV.st.note = note; SFX.ok(); toast(`🚌 Terminus de ta course : il est ${hm(clock)}.`, 'ok');
+      const r = ADV.ride; ADV.ride = null; W.frozen = !!S.dlg; if (r && r.after) r.after();
+    };
+    if (PASS.instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { arrive(); return; }
+    const a = [Math.round(P.x), Math.round(P.y)], pts = [a, [w[0], a[1]], w].filter((p, i, arr) => !i || Math.hypot(p[0] - arr[i - 1][0], p[1] - arr[i - 1][1]) > 0.01);
+    let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    ADV.ride = { t0: W.time, pts, len, dur: clamp(len / 3.2, 1.2, 5), arrive, after: null, bus: { type: 'bus', spec: vehicleSpec('bus', '#f59e0b'), x: a[0], y: a[1], z: 0, yaw: 0, wAng: 0, cur: 1, acc: 0 } };
+    P.riding = true; P.path = null; W.frozen = true; SFX.click();
+  },
+  next: () => { if (ADV.ride) ADV.ride.after = nextTask; else nextTask(); }   /* pendant un trajet, l'étape suivante attend le terminus */
 };
+/* à chaque image : le bus avance le long de son trajet, le détective (caché à bord) et la caméra avec lui */
+function tickRide() {
+  const r = ADV.ride; if (!r) return;
+  const u = clamp((W.time - r.t0) / r.dur, 0, 1), e = u * u * (3 - 2 * u); let d = e * r.len, P = W.player, b = r.bus;
+  for (let i = 1; i < r.pts.length; i++) {
+    const p = r.pts[i - 1], q = r.pts[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (d <= L || i === r.pts.length - 1) { const k = Math.min(1, d / L), tx = (q[0] - p[0]) / L, ty = (q[1] - p[1]) / L, off = 0.22 * W.C.lane;   /* sur sa voie, à droite de l'axe */
+      b.wAng += Math.hypot(p[0] + (q[0] - p[0]) * k + ty * off - b.x, p[1] + (q[1] - p[1]) * k - tx * off - b.y) / b.spec.rW;
+      b.x = p[0] + (q[0] - p[0]) * k + ty * off; b.y = p[1] + (q[1] - p[1]) * k - tx * off; b.yaw = Math.atan2(ty, tx); break; }
+    d -= L;
+  }
+  P.x = b.x; P.y = b.y; P.z = W.C.zAt(b.x, b.y);
+  if (u >= 1) r.arrive();
+}
 
 function completeChapter(errors, note) {
   const ch = chapter(), s = advSave(), stars = starsFor(errors), gain = Math.max(0, stars - (s.done[ch.id] || 0)) * 10, last = ADV.i >= CHAPTERS.length - 1;
@@ -473,6 +504,7 @@ export function pushAdv(I, t) {
   if (EXPRESS.mode !== 'aventure' || !ADV.st) return;
   if (SOKO.on) pushSoko(I, t);
   for (const p of ADV.st.people || []) { if (p.cat) pushPet(I, p, t); else pushPerson(I, p, t); }
+  if (ADV.ride) pushVehicle(I, ADV.ride.bus, W.C);   /* le bus qui emmène le détective */
   (ADV.st.tray || []).forEach((v, j) => {   /* la monnaie posée sur le plateau : billets en rectangles, pièces en disques, rangés par quatre */
     const x = SHOP_ROOM.giveX - 0.24 + (j % 4) * 0.16, y = SHOP_ROOM.rowY + 0.12 - Math.floor(j / 4) * 0.12, z = SHOP_ROOM.top + 0.03 + j * 0.001;
     if (v >= 500) pushBox(I, M4.T(x, y, z), 0.15, 0.09, 0.008, v === 1000 ? '#e08f86' : '#a9b9af', 0, 0, 0, true);
@@ -496,6 +528,7 @@ export function advLabels() {
   const ch = chapter(), st = ADV.st;
   if (ch.type === 'lift' && !st.done && !st.inside) out.push({ x: st.door[0], y: st.door[1], z: 0.55, text: "🚪 Tour de l'Horloge", o });
   if (ch.type === 'lift' && st.inside) {   /* le numéro de chaque palier, et la sortie */
+    if (Math.abs(LIFT.z - liftZ(LIFT.floor)) < 0.02) out.push({ x: LIFT.stairs[0], y: LIFT.stairs[1], z: LIFT.z + 0.75, text: '🚪 Escalier', o });
     for (let n = LIFT.min; n <= LIFT.max; n++) out.push({ x: LIFT.ledge[0] + 0.7, y: LIFT.ledge[3] - 0.5, z: liftZ(n) + 0.3, text: n === 0 ? 'Étage 0' : `Étage ${String(n).replace('-', '−')}`, o: n === LIFT.floor ? { ...o, bg: '#f59e0b', fg: '#17202a' } : o });
     out.push({ x: LIFT.exit[0], y: LIFT.exit[1], z: liftZ(0) + 0.5, text: '🚪 Sortie', o });
   }

@@ -413,6 +413,6 @@ export function collectInstances(I, cam, vis) {
   if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
-  pushPerson(I, W.player, t);
+  if (!W.player.riding) pushPerson(I, W.player, t);   /* à bord du bus (aventure), on ne voit que le bus */
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
 }

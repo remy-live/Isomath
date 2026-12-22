@@ -17,7 +17,7 @@ import { earnPov } from '../game/reward.js';
 import { prog, resetSave, saveGame } from '../game/save.js';
 import { S, TELE } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
-import { debugVisit, visitKinds } from '../game/visit.js';
+import { debugVisit, visitKinds, visitShops } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { WEATHERS } from '../render/weather.js';
 import { bindTestTable, openTestTable } from './debug-table.js';
@@ -92,7 +92,8 @@ function placePicker() {
   s.append(el('option', { value: '', textContent: 'Aller tout de suite à…' }));
   group('Villes', CITY_ORDER.map(id => ['c:' + id, `${CITY_DEFS[id].icon} ${CITY_DEFS[id].label}`]));
   group('Dans cette ville', pois.map((p, i) => ['p:' + i, p.name]));
-  group('Entrer dans un magasin d\'ici', pois.map((p, i) => [p, i]).filter(([p]) => p.door && p.theme).map(([p, i]) => ['s:' + i, '🚪 ' + p.name]));
+  const shops = W.C ? visitShops() : [];
+  group('Entrer dans un magasin d\'ici', shops.map((p, i) => ['s:' + i, '🚪 ' + p.name]));
   group('Intérieur d\'un magasin, par type', visitKinds().map(([k, l]) => ['k:' + k, '🛍️ ' + l]));
   group('Lieux de l\'aventure', [['a:soko', '📦 L\'Entrepôt'], ['a:lift', '🛗 La Tour']]);
   s.onchange = () => {
@@ -100,7 +101,7 @@ function placePicker() {
     $('homeModal').classList.remove('show'); document.body.classList.add('started');
     if (kind === 'c') { setMode('story'); loadCity(v); }
     else if (kind === 'p') { const p = pois[Number(v)], t = p.ax !== undefined && p.ax !== null ? toWorld([p.ax, p.ay]) : [p.x, p.y]; Object.assign(W.player, { x: t[0], y: t[1], z: W.C.zAt(t[0], t[1]), path: null }); }
-    else if (kind === 's') debugVisit(pois[Number(v)]);
+    else if (kind === 's') debugVisit(shops[Number(v)]);
     else if (kind === 'k') debugVisit(null, v);
     else advGoto(CHAPTERS.findIndex(c => c.type === v));
   };

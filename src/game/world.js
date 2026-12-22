@@ -233,11 +233,13 @@ export function updateSim(dt, input) {
     const fx = Math.cos(v.yaw), fy = Math.sin(v.yaw), H = v.spec.half;
     let stop = false, cross = false;
     for (const p of peds) {
-      if (!p.onRoad) continue;
+      if (!p.onRoad && p !== P) continue;
       const rx = p.x - v.x, ry = p.y - v.y, al = rx * fx + ry * fy, la = Math.abs(-rx * fy + ry * fx);
       /* le détective est vu tout autour de la carrosserie ; un passant seulement devant (il n'entre jamais dans un véhicule) */
       const from = p === P ? -H - 0.15 : H * 0.5;
       const side = (v.spec.two ? 0.1 : 0.21) + (p === P ? 0.21 : 0.12);   /* demi-largeur du véhicule + marge */
+      /* le détective hors chaussée (bord de trottoir, virage serré) n'arrête que le véhicule qui va le toucher */
+      if (p === P && !p.onRoad) { if (al > from && al < H + 0.3 && la < side - 0.09) { stop = true; break; } continue; }
       if (al > from && al < H + 0.95 && la < side) { stop = true; break; }
     }
     if (!stop) for (const da of [0.5, 1.0]) {      // virages : on regarde aussi le long de la trajectoire
