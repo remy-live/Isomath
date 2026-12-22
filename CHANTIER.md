@@ -83,3 +83,5 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
 - Idées non faites : animaux qui évitent le détective et les passants.
 - Vérifier à l'œil, en jouant, les trajets où l'on est emmené (seules des images fixes ont été regardées).
+- Test à surveiller : sur deux suites complètes de la v32, la première a signalé une fois `express.js` au restaurant (« angleConstruit : affaire non résolue », 2/3), la seconde était verte,
+  et ni le scénario seul ni soixante-quinze affaires rejouées au restaurant n'ont reproduit l'échec. Cause non trouvée (les affaires express sont tirées au hasard).
