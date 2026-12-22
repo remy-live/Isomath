@@ -36,31 +36,31 @@ function hanoi(game, box, onWin) {
 
 /* ---------- Les seaux : deux récipients sans graduation (a et b litres), une fontaine ; il faut obtenir exactement `goal` litres dans l'un des deux ---------- */
 function jugs(game, box, onWin) {
-  const cap = [game.a, game.b], goal = game.goal, names = game.names || ['le grand seau', 'le petit seau'];
+  const cap = [game.a, game.b], goal = game.goal, names = game.names || ['le grand seau', 'le petit seau'], [mots, u] = game.unit || ['litres', 'L'];   /* unit : l'unité en toutes lettres et son symbole */
   let lv, moves, won;
   const wrap = el('div', 'mg-jugs'), info = el('div', 'mg-info'), msg = el('div', 'mg-msg'), btns = el('div', 'mg-btns');
   const draw = () => {
     wrap.innerHTML = '';
     cap.forEach((c, i) => {
       const j = el('div', 'mg-jug'); j.style.height = `${40 + c * 14}px`;
-      const w = el('i', 'mg-water'); w.style.height = `${lv[i] / c * 100}%`; j.appendChild(w); j.appendChild(el('b', '', `${lv[i]} L`));
-      const col = el('div', 'mg-jugcol'); col.append(j, el('span', '', game.names ? names[i] : `${names[i]} (${c} L)`)); wrap.appendChild(col);
+      const w = el('i', 'mg-water'); w.style.height = `${lv[i] / c * 100}%`; j.appendChild(w); j.appendChild(el('b', '', `${lv[i]} ${u}`));
+      const col = el('div', 'mg-jugcol'); col.append(j, el('span', '', game.names ? names[i] : `${names[i]} (${c} ${u})`)); wrap.appendChild(col);
     });
-    info.textContent = `But : exactement ${goal} litres dans un des deux seaux • coups : ${moves}`;
+    info.textContent = `But : exactement ${goal} ${mots} dans un des deux récipients • coups : ${moves}`;
   };
   const OPS = [['Remplir', i => { lv[i] = cap[i]; }], ['Vider', i => { lv[i] = 0; }], ['Verser dans l\'autre', i => { const t = Math.min(lv[i], cap[1 - i] - lv[1 - i]); lv[i] -= t; lv[1 - i] += t; }]];
   const act = (op, i) => {
     if (won) return; const before = lv.join();
     OPS[op][1](i); if (lv.join() === before) { msg.textContent = 'Ce geste ne change rien.'; return; }
     moves++; msg.textContent = ''; SFX.click();
-    if (lv.includes(goal)) { won = true; msg.textContent = `Exactement ${goal} litres, en ${moves} coups !`; onWin(moves); }
+    if (lv.includes(goal)) { won = true; msg.textContent = `Exactement ${goal} ${mots}, en ${moves} coups !`; onWin(moves); }
     draw();
   };
   const reset = () => { lv = [0, 0]; moves = 0; won = false; msg.textContent = ''; draw(); };
   cap.forEach((c, i) => { const row = el('div', 'mg-row'); row.appendChild(el('span', '', `${names[i][0].toUpperCase()}${names[i].slice(1)} :`)); OPS.forEach(([label], op) => { const b = el('button', 'pbtn', label); b.type = 'button'; b.addEventListener('click', () => act(op, i)); row.appendChild(b); }); btns.appendChild(row); });
   const again = el('button', 'pbtn', '↺ Tout vider'); again.type = 'button'; again.addEventListener('click', () => { if (!won) reset(); });
   box.append(info, wrap, btns, msg, again); reset();
-  /* le plus court chemin, par un parcours en largeur des états (litres dans chaque seau) */
+  /* le plus court chemin, par un parcours en largeur des états (contenu de chaque récipient) */
   game.autoSolve = () => {
     reset(); const seen = new Map([['0,0', null]]), todo = [[0, 0]]; let end = null;
     while (todo.length && !end) {

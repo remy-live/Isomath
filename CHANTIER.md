@@ -78,6 +78,8 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v32 (lot 10) : fête foraine et usine refaites en lieux (repère de 0 à 18, mêmes identifiants, mêmes enquêtes, mêmes adresses pour les chapitres d'aventure) : Grande Roue, manège, autos tamponneuses, tour de chute ;
   grand tapis roulant, chariot élévateur, échelle du silo, engrenages, presse. `L.poi(…, at)`. Toute la sélection est faite.
 
+- v33 : relecture des 60 enquêtes (plus de 120 textes corrigés), affichage contrôlé sur six tailles d'écran, étiquettes qui ne se recouvrent plus, pièces du Compas toutes différentes, livret PDF (`npm run livret`).
+
 ## Reste à faire
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
@@ -85,3 +87,4 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - Vérifier à l'œil, en jouant, les trajets où l'on est emmené (seules des images fixes ont été regardées).
 - Test à surveiller : sur deux suites complètes de la v32, la première a signalé une fois `express.js` au restaurant (« angleConstruit : affaire non résolue », 2/3), la seconde était verte,
   et ni le scénario seul ni soixante-quinze affaires rejouées au restaurant n'ont reproduit l'échec. Cause non trouvée (les affaires express sont tirées au hasard).
+- Fête foraine : la piste des autos est dessinée sur 19 m de large, les textes disent 6 m (la largeur sert d'ordonnée à l'étape 5).

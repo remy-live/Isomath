@@ -59,13 +59,13 @@ export default {
     return C;
   },
   quest: {
-    title: 'Les Marches du Trésor', piece: 'la vis centrale',
+    title: 'Les Marches du Trésor', piece: 'la vis du pivot',
     intro: "Mont-Gradin est bâtie sur trois terrasses : celle du bas (altitude 0 m), celle du milieu (12 m) et celle du haut (24 m). Des escaliers de 60 marches les relient. Un morceau du Compas d'Or est caché ici… Et dans cette ville, certains bâtiments ont une porte 🚪 : entre, une épreuve t'attend !",
     steps: [
       { lvl: '6e', title: 'La marchande du bas', at: [3, 3], who: { id: 'marchande', name: 'La marchande', look: 'fleuriste', off: [-0.6, -0.6] },
         clue: "Commence par la terrasse du bas : la marchande t'attend au point (3 ; 3).",
         hint: "Abscisse 3 sur l'axe rouge, ordonnée 3 sur l'axe bleu. Tu es déjà sur la bonne terrasse.",
-        found: "« Le voleur est monté par l'escalier ! Il allait vers la Bibliothèque : elle est au milieu du segment qui relie mon étal (3 ; 3) au point (15 ; 15). »" },
+        found: "« Le voleur est monté par l'escalier ! Il allait vers la Bibliothèque : elle est au milieu du segment qui relie ma place (3 ; 3) au point (15 ; 15). »" },
       { lvl: '5e', title: 'Au milieu de la ville', at: [9, 9],
         clue: "La Bibliothèque est devant le milieu du segment qui relie (3 ; 3) et (15 ; 15). Va à ce milieu : il faudra monter un escalier.",
         hint: "Milieu : (3 + 15) ÷ 2 pour l'abscisse, (3 + 15) ÷ 2 pour l'ordonnée. Les escaliers vers la terrasse du milieu sont aux abscisses 3, 9 et 15.",
@@ -93,7 +93,7 @@ export default {
       { lvl: '5e', title: 'Entre deux escaliers', at: [9, 14], who: { id: 'chatgradin', ...THIEF('Le Chat Perché', '#44403c', '#1c1917'), off: [0.6, 0.6] },
         clue: "Fausse piste ! Le voleur est remonté tout en haut. Il se cache sur la droite d'ordonnée 14, à la même distance des deux escaliers du haut, dont les pieds sont en (6 ; 11) et (12 ; 11).",
         hint: "À la même distance de deux points de même ordonnée : son abscisse est au milieu, (6 + 12) ÷ 2.",
-        found: "Le Chat Perché ! « Miaou… Trois terrasses, cinq escaliers, et tu m'as quand même trouvé. Tiens, voilà la vis centrale du Compas. »",
+        found: "Le Chat Perché ! « Miaou… Trois terrasses, cinq escaliers, et tu m'as quand même trouvé. Tiens, voilà la vis du pivot du Compas. »",
         proof: [['axis', [9, 11], [9, 18]], ['pt', [6, 11], ''], ['pt', [12, 11], ''], ['pt', [9, 14], 'cachette']] }
     ]
   }

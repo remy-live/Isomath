@@ -11,6 +11,7 @@
     "imports": "node tools/imports.mjs",
     "check": "node tools/imports.mjs --check",
     "test": "node tools/imports.mjs --check && node tools/scenario.mjs && node tools/coplanar.mjs && node tools/build.mjs && node tests/run.mjs",
+    "livret": "node tools/livret.mjs",
     "scenario": "node tools/scenario.mjs",
     "coplanar": "node tools/coplanar.mjs"
   },

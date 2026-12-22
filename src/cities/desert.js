@@ -56,7 +56,7 @@ export default {
     /* ---------- la tour de guet ---------- */
     const TG = [12.6, 7.6], HT = 1.7;
     L.box(TG[0], TG[1], 0.8, 0.8, HT, '#d6b98c', { top: '#b8935a' }); for (const [dx, dy] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) L.box(TG[0] + dx, TG[1] + dy, 0.2, 0.2, 0.18, '#d6b98c', { z: HT, ghost: true });
-    L.poi('La tour de guet', TG[0], TG[1], HT + 0.4, 'La tour de guet : de là-haut, on voyait venir les caravanes à une journée de marche.');
+    L.poi('La tour de guet', TG[0], TG[1], HT + 0.4, 'La tour de guet : de là-haut, on voyait venir les caravanes à une demi-journée de marche.');
     L.gadget({ id: 'tour', x: TG[0], y: TG[1] - 0.95, at: [TG[0], TG[1], HT + 0.7], r: 0.5, name: 'La tour de guet', verb: 'Monter à', icon: '🏯', dur: 7,
       text: "La vieille tour de guet : 17 m de haut. Son escalier intérieur a des marches de 25 cm.",
       ask: { q: 'Combien de marches faut-il monter ?', answer: 68, hint: '17 m = 1 700 cm. Quatre marches par mètre : 17 × 4.' },
@@ -95,7 +95,7 @@ export default {
     L.cast(5.6, 9.6, 'Un caravanier', 'guide', "« Trente kilomètres par jour, sept jours de marche : 210 km jusqu'à la prochaine oasis. Et douze dromadaires à faire boire chaque soir. »");
     L.cast(9.6, 6.2, 'Une voyageuse', 'exploratrice', "« Le jour, 45 °C. La nuit, 7 °C. Trente-huit degrés d'écart : je dors avec deux couvertures ! »");
     L.cast(11.2, 7.4, 'Un ancien guetteur', 'berger', "« Du haut de la tour, je vois à 15 km. Une caravane met donc une demi-journée à arriver après que je l'ai aperçue. »");
-    L.spot(OASIS[0], OASIS[1] - 1.2, 0.5, '🌴', "Le bord de l'eau", "La source donne 4 litres d'eau par minute : 240 litres à l'heure, de quoi faire boire toute une caravane.");
+    L.spot(OASIS[0], OASIS[1] - 1.2, 0.5, '🌴', "Le bord de l'eau", "La source donne 4 litres d'eau par minute : 240 litres à l'heure, de quoi faire boire deux dromadaires assoiffés.");
     L.course(9.2, 1.6, 'Le guide du désert', 'guide');
     L.chase(7, 4, 'Simoun le chapardeur', { col: '#eab308', col2: '#713f12', boast: 'J\'ai bu le thé du chef. Avec trois sucres.' });
     L.spawn(8, 0.9);
@@ -112,7 +112,7 @@ export default {
       { lvl: '6e', title: 'La puisatière', at: [6, 5], who: { id: 'puisatiere', name: 'La puisatière', look: 'botaniste', off: [-0.55, -0.3] },
         clue: "La puisatière. Son abscisse : le nombre de centaines dans 600. Son ordonnée : le nombre de dizaines dans 50.",
         hint: "600 = 6 centaines. 50 = 5 dizaines. Le point (6 ; 5), près du puits.",
-        found: "« De toutes petites traces, avec de grandes oreilles ! Elles filaient vers la tour de guet. Le guetteur : son abscisse est le quart de 48, son ordonnée la moitié de 18. »",
+        found: "« De toutes petites traces de pattes, et une ombre à grandes oreilles ! Elles filaient vers la tour de guet. Le guetteur : son abscisse est le quart de 48, son ordonnée la moitié de 18. »",
         quiz: { q: 'Combien y a-t-il de dizaines dans 1 250 ?', opts: ['125', '5', '25', '12'], ok: 0, why: '1 250 = 125 × 10 : il y a 125 dizaines (et le chiffre des dizaines est 5).' },
         proof: [['pt', [6, 5], '(6 ; 5)']] },
       { lvl: '6e', title: 'Le guetteur', at: [12, 9], who: { id: 'guetteur', name: 'Le guetteur', look: 'garde', off: [0.5, 0.4] },

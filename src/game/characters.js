@@ -87,6 +87,7 @@ export const LOOKS = {
   banquier: { coat: '#334155', pant: '#1e293b', skin: '#f3d2c1', hair: '#9ca3af', collar: '#f8fafc' },
   cheminot: { coat: '#1e3a8a', pant: '#111827', skin: '#f6d5b0', hair: '#78350f', collar: '#dc2626', hat: 'cap', hatCol: '#dc2626' },
   grandmere: { coat: '#a78bfa', pant: '#4c1d95', skin: '#f3d2c1', hair: '#e5e7eb', collar: '#fdf4ff', long: true, dress: true },
+  grandpere: { coat: '#57534e', pant: '#334155', skin: '#f3d2c1', hair: '#e5e7eb', collar: '#fefce8', hat: 'beret', hatCol: '#44403c' },
   sportif: { coat: '#16a34a', pant: '#111827', skin: '#c68642', hair: '#111827', collar: '#f8fafc', hat: 'cap', hatCol: '#f8fafc' },
   surveillant: { coat: '#1e3a8a', pant: '#334155', skin: '#8d5524', hair: '#111827', collar: '#f8fafc' },
   cuisinier: { coat: '#f8fafc', pant: '#475569', skin: '#f3d2c1', hair: '#78350f', collar: '#f8fafc', hat: 'toque', hatCol: '#f8fafc', apron: true },

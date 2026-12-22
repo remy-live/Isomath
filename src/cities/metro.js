@@ -65,8 +65,8 @@ export default {
     /* ---------- la rame : elle attend au quai 1 ; on monte, elle avance, on descend sur le quai 2 ---------- */
     const roule = () => { if (GAD.ride !== rame) return 0; const u = rame.t / rame.ride.dur, k = Math.min(1, Math.max(0, (u - 0.15) / 0.7)); return k * k * (3 - 2 * k); };
     const rame = L.gadget({ id: 'rame', x: 3.2, y: 7.0, at: [3.2, 8.5, 1.2], r: 0.55, name: 'La rame', verb: 'Monter dans', icon: '🚇', dur: 10,
-      text: "Une rame attend, portes ouvertes. Elle roule à 10 mètres par seconde, et la station suivante est à 600 m.",
-      ask: { q: 'Combien de secondes dure le trajet jusqu\'à la station suivante ?', answer: 60, hint: 'Combien de fois 10 m dans 600 m ?' },
+      text: "Une rame attend, portes ouvertes. Elle roule à 10 mètres par seconde, et la station suivante est à 900 m.",
+      ask: { q: 'Combien de secondes dure le trajet jusqu\'à la station suivante ?', answer: 90, hint: 'Combien de fois 10 m dans 900 m ?' },
       ride: { dur: 10, ease: false, at: u => { const k = roule(), x = 3.2 + 5.0 * k; return [X(x), Y(u < 0.15 ? 7.0 + 1.5 * u / 0.15 : u > 0.85 ? 8.5 + 1.5 * (u - 0.85) / 0.15 : 8.5), 0.1 * Math.min(1, u / 0.15, (1 - u) / 0.15), u < 0.15 ? 1.57 : u > 0.85 ? 1.57 : 0]; } },
       sfx: [[660, 0.15, 'square', 0.05, 1.2], [110, 2.5, 'sawtooth', 0.04, 1.6]], landed: 'Terminus pour toi : te voilà sur le quai 2, sans passer par la passerelle.' });
     L.anim([[-1.7, '#2563eb'], [0, '#f8fafc'], [1.7, '#2563eb']].flatMap(([d, col]) => [makeBoxPart(d - 0.8, -0.42, 0.06, 1.6, 0.84, 0.05, '#334155', '#475569', { includeBottom: true }), makeBoxPart(d - 0.8, -0.42, 0.11, 1.6, 0.06, 0.5, col, '#e2e8f0'), makeBoxPart(d - 0.8, 0.36, 0.11, 1.6, 0.06, 0.5, col, '#e2e8f0')]),

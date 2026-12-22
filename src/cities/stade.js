@@ -80,7 +80,7 @@ export default {
     });
     /* ---------- les gens du stade ---------- */
     L.cast(8.6, 3.4, 'Une sprinteuse', 'sportif', "« Mon record : 100 m en 12,5 secondes. Cela fait 8 mètres par seconde, presque 29 km/h ! »");
-    L.cast(0.9, 7.6, 'Un lanceur de poids', 'sportif', "« Mon poids pèse 4 kg. Je le lance à 9,60 m : huit fois la longueur de mon bras tendu, 1,20 m. »");
+    L.cast(0.9, 7.6, 'Un lanceur de poids', 'sportif', "« Mon poids pèse 4 kg. Je le lance à 9,60 m : douze fois la longueur de mon bras tendu, 0,80 m. »");
     L.cast(5.6, 11.1, 'Une supportrice', 'grandmere', "« Trois gradins de 40 places : 120 places. Aujourd'hui, un quart est occupé : nous sommes 30. »");
     L.cast(13.2, 6.8, 'Un arbitre de touche', 'arbitre', "« Un match dure 2 mi-temps de 45 minutes, avec 15 minutes de pause : 105 minutes en tout. »");
     L.spot(CX, CY, 0.5, '⚽', 'Le rond central', 'Le centre du terrain est au point (7 ; 7) : le milieu du segment qui joint les deux buts.');
@@ -111,14 +111,14 @@ export default {
       { lvl: '6e', title: 'Le chien de la soigneuse', at: [12, 9], who: { id: 'livr', name: 'La soigneuse', look: 'veterinaire', off: [0.5, -0.4] },
         deliver: { item: { name: 'le chien de la soigneuse', kind: 'dog', col: '#f5f5f4', col2: '#b45309' }, spots: [[2, 9], [4, 9], [2, 3]],
           wrong: p => `« Ce n'est pas Chrono ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 9, et son abscisse est la mienne divisée par 6. »` },
-        clue: "La soigneuse est au point (12 ; 9). Son chien a la même ordonnée qu'elle, et son abscisse est la sienne divisée par 6. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
+        clue: "La soigneuse est au point (12 ; 9). Son chien a la même ordonnée qu'elle, et son abscisse est celle de la soigneuse divisée par 6. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "12 ÷ 6 = 2, même ordonnée 9 : le point (2 ; 9), de l'autre côté de la piste.",
         found: "« Chrono ! » Il était en (2 ; 9). « Il tire vers le podium… Le voleur y est sûrement. Son abscisse : la longueur de 3 tours de piste, en centaines de mètres. Son ordonnée : le nombre de marches d'un podium. »",
         proof: [['seg', [12, 9], [2, 9], 1], ['pt', [12, 9], ''], ['pt', [2, 9], 'le bon']] },
       { lvl: '6e', title: 'Le voleur', at: [12, 3], who: { id: 'lievrechrono', ...THIEF('Le Lièvre Chrono', '#a16207', '#fef3c7'), off: [0.5, 0.3] },
         clue: "Le voleur. Son abscisse : la longueur de 3 tours de piste de 400 m, comptée en centaines de mètres. Son ordonnée : le nombre de marches d'un podium.",
         hint: "3 × 400 m = 1 200 m, soit 12 centaines de mètres. Un podium a 3 marches. Le point (12 ; 3).",
-        found: "Le Lièvre Chrono, caché derrière le podium ! « Zut… 12 et 3. Je voulais visser ma médaille au mur. Tiens, ta vis. »",
+        found: "Le Lièvre Chrono, caché non loin du podium ! « Zut… 12 et 3. Je voulais visser ma médaille au mur. Tiens, ta vis. »",
         proof: [['pt', [12, 3], '(12 ; 3)']] }
     ]
   }

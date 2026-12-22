@@ -107,7 +107,7 @@ export default {
     /* ---------- arbres, bancs, gens du parc ---------- */
     for (const [x, y, a] of [[-1.4, 1.2, 0.8], [1.4, 1.2, -0.8]]) L.prop('bench', x, y, a);
     L.scatter(1.5, (x, y) => (Math.abs(x) > 7 || Math.abs(y) > 6.9 || (Math.abs(x) > 1.2 && Math.abs(x) < 2.3 && y > 3.6)) && y > -5.6, (x, y, i) => L.prop('tree', x, y, i % 2 ? 'round' : 'pine'));
-    L.cast(-3.6, 2.6, 'Un grand-père', 'grandmere', "« De là-haut, à 50 m, on voit jusqu'à la mer. Un tour en 4 minutes : la roue tourne de 90° chaque minute. »");
+    L.cast(-3.6, 2.6, 'Un grand-père', 'grandpere', "« De là-haut, à 50 m, on voit jusqu'à la mer. Un tour en 4 minutes : la roue tourne de 90° chaque minute. »");
     L.cast(3.0, 2.2, 'Une habituée du grand huit', 'sportif', "« 480 m en 60 secondes : 8 mètres par seconde de moyenne. Mais dans la descente, on dépasse les 20 ! »");
     L.cast(-3.2, -4.3, 'Une maman', 'vacancier', "« Trois enfants, neuf tours chacun : vingt-sept tours de carrousel. Je commence à connaître la musique. »");
     L.cast(4.3, -4.4, 'Un courageux', 'vacancier', "« Soixante mètres en trois secondes… J'y retourne dès que mes jambes ne tremblent plus. »");
@@ -138,10 +138,10 @@ export default {
         proof: [['axis', [0, -8], [0, 8]], ['seg', [2, -4], [-2, -4], 1], ['pt', [2, -4], ''], ['pt', [-2, -4], 'symétrique']] },
       { lvl: '5e', title: 'Le chien de la mascotte', at: [3, 1], who: { id: 'livr', name: 'La mascotte de Géoland', look: 'mascotte', off: [0.5, 0.4] },
         deliver: { item: { name: 'le chien de la mascotte', kind: 'dog', col: '#fde68a', col2: '#b45309' }, spots: [[-3, -1], [3, -1], [-3, 1]],
-          wrong: p => `« Ce n'est pas Looping ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au symétrique de ma place, (3 ; 1), par rapport à l'origine : les deux coordonnées changent de signe. »` },
+          wrong: p => `« Ce n'est pas Nougat ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au symétrique de ma place, (3 ; 1), par rapport à l'origine : les deux coordonnées changent de signe. »` },
         clue: "La mascotte est au point (3 ; 1). Son chien a suivi le voleur : il est au symétrique du point (3 ; 1) par rapport à l'origine O, la fontaine. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée.",
-        found: "« Mon toutou ! » Il était en (−3 ; −1), de l'autre côté de la fontaine. « Il renifle vers la barbe à papa. La vendeuse est au milieu du segment qui joint (−2 ; −6) et (6 ; 2). »",
+        found: "« Nougat ! » Il était en (−3 ; −1), de l'autre côté de la fontaine. « Il renifle vers la barbe à papa. La vendeuse est au milieu du segment qui joint (−2 ; −6) et (6 ; 2). »",
         proof: [['seg', [3, 1], [-3, -1], 1], ['pt', [0, 0], 'O'], ['pt', [3, 1], ''], ['pt', [-3, -1], 'le bon']] },
       { lvl: '5e', title: 'La vendeuse de barbe à papa', at: [2, -2], who: { id: 'vendeusebarbe', name: 'La vendeuse de barbe à papa', look: 'confiseuse', off: [-0.55, 0.3] },
         clue: "La vendeuse de barbe à papa est au milieu du segment qui joint les points (−2 ; −6) et (6 ; 2).",

@@ -45,7 +45,7 @@ export default {
     const va = () => (GAD.ride === dili ? Math.min(1, Math.max(0, (dili.t / dili.ride.dur - 0.08) / 0.84)) : 0);
     const dx = () => 1.6 + 10.8 * (1 - Math.abs(1 - 2 * va())), sens = () => (va() > 0.5 ? Math.PI : 0);
     const dili = L.gadget({ id: 'diligence', x: 1.6, y: 7.95, at: [1.6, RUE, 1.1], r: 0.55, name: 'La diligence', verb: 'Monter dans', icon: '🐴', dur: 12,
-      text: "La diligence de la Compagnie de l'Ouest. Elle roule à 12 km/h, et la ville voisine est à 30 km.",
+      text: "La diligence de la Compagnie des Plaines. Elle roule à 12 km/h, et la ville voisine est à 30 km.",
       ask: { q: 'Combien de minutes dure le voyage ?', answer: 150, hint: '12 km en 60 minutes, donc 6 km en 30 minutes. Et 30 km, c\'est 5 fois 6 km.' },
       ride: { dur: 12, ease: false, at: u => { const on = Math.min(1, u / 0.08, (1 - u) / 0.08); return [X(dx()), Y(RUE + 0.95 * (1 - on)), 0.34 * on, sens()]; } },
       sfx: [[98, 0.1, 'triangle', 0.06, 1], [98, 0.1, 'triangle', 0.06, 1.3], [98, 0.1, 'triangle', 0.06, 1.6]], landed: 'Aller et retour dans la grand-rue : hue, et retour à l\'arrêt !' });
@@ -93,7 +93,7 @@ export default {
     fxRise(L, piano, 3.9, 8.46, 0.6, 4, ['#1f2937', '#b91c1c'], 0.8, { size: 0.05 });
     for (const d of [-0.28, 0.28]) L.cyl(9.8 + d, 8.3, 0.03, 0.9, BOIS2); L.box(9.8, 8.3, 0.62, 0.05, 0.46, '#fef3c7', { z: 0.42, ghost: true });
     L.gadget({ id: 'avis', x: 9.8, y: 7.8, at: [9.8, 8.3, 1.1], r: 0.45, name: "L'avis de recherche", verb: 'Lire', icon: '📜', dur: 1.5,
-      text: "« RECHERCHÉ : le Coyote Pourcent, voleur de pépites. Récompense : 500 dollars. » Dessous, à la craie : « Récompense augmentée de 20 % ! »",
+      text: "« RECHERCHÉ : un mystérieux voleur de pépites. Récompense : 500 dollars. » Dessous, à la craie : « Récompense augmentée de 20 % ! »",
       ask: { q: 'À combien de dollars s\'élève la nouvelle récompense ?', answer: 600, hint: '20 % de 500, c\'est 100. On les ajoute.' }, again: 'Six cents dollars : augmenter de 20 %, c\'est multiplier par 1,2.' });
     /* ---------- le taureau mécanique ---------- */
     L.disc(TAUREAU[0], TAUREAU[1], 0.9, '#c79a5b', 24); L.poi('Le taureau mécanique', TAUREAU[0], TAUREAU[1], 0.9, 'Le taureau mécanique de la fête du rodéo : tiendras-tu dessus ?');
@@ -130,7 +130,7 @@ export default {
     [0, 1].forEach(i => L.anim([makeBallPart(0, 0, 0.1, 0.1, 7, 5, '#b08d57')], t => { const k = ((t * 0.05 + i * 0.55) % 1); return M4.T(X(0.4 + 13.2 * k), Y(i ? 5.9 : 10.6) + 0.2 * Math.sin(k * 9), Math.abs(Math.sin(k * 40)) * 0.12); }));
     L.cast(7.2, 8.2, "L'institutrice", 'profmaths', "« Ma classe compte 25 élèves, et 40 % sont des filles : cela fait 10 filles et 15 garçons. »");
     L.cast(10.3, 12.7, "Un chercheur d'or", 'berger', "« Sur 200 batées lavées ce mois-ci, 30 contenaient de l'or : 15 %. Les 85 % restants ? Du sable ! »");
-    L.cast(4.4, 3.7, 'Un vieux cow-boy', 'grandmere', "« Mon cheval trotte à 15 km/h. En 20 minutes, un tiers d'heure, il parcourt 5 km. »");
+    L.cast(4.4, 3.7, 'Un vieux cow-boy', 'grandpere', "« Mon cheval trotte à 15 km/h. En 20 minutes, un tiers d'heure, il parcourt 5 km. »");
     L.spot(7, RUE, 0.9, '🤠', 'La grand-rue', 'La grand-rue mesure 64 m de long. À pied, à 4 km/h, on la parcourt en un peu moins d\'une minute.');
     L.course(10.7, 6.0, 'La cavalière du Pony Express', 'guide');
     L.chase(2, 6, 'Billy le chapardeur', { col: '#b08d57', col2: '#7f1d1d', boast: 'J\'ai attrapé mon ombre au lasso. Enfin, presque.' });
@@ -159,7 +159,7 @@ export default {
       { lvl: '5e', title: 'Le chien du cow-boy', at: [8, 4], who: { id: 'livr', name: 'Le cow-boy', look: 'berger', off: [-0.5, 0.3] },
         deliver: { item: { name: 'le chien du cow-boy', kind: 'dog', col: '#92400e', col2: '#fef3c7' }, spots: [[12, 2], [4, 2], [12, 6]],
           wrong: p => `« Ce n'est pas Lasso ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse vaut 150 % de la mienne, 8, et son ordonnée 50 % de la mienne, 4. »` },
-        clue: "Le cow-boy est au point (8 ; 4). L'abscisse de son chien vaut 150 % de la sienne, et son ordonnée 50 % de la sienne. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
+        clue: "Le cow-boy est au point (8 ; 4). L'abscisse de son chien vaut 150 % de l'abscisse du cow-boy, et l'ordonnée de son chien, 50 % de l'ordonnée du cow-boy. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "150 % de 8 : 8 plus la moitié de 8, soit 12. 50 % de 4 : la moitié, 2. Le point (12 ; 2).",
         found: "« Lasso ! » Il était en (12 ; 2). « Il grogne vers l'arrière des maisons… Le voleur : abscisse, 20 % de 50 ; ordonnée, 10 % de 110. »",
         proof: [['pt', [8, 4], ''], ['pt', [12, 2], 'le bon']] },

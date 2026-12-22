@@ -450,3 +450,13 @@ Outils ajoutés à `world/lieu.js` : `L.lava(pts, w)` (une coulée que l'on ne f
 `L.deck(x, y, len, wid, ang)` (un passage au sec que le lieu dessine lui-même : tunnel de verre, quai). L'eau se dessine par-dessus les sols peints : autour d'une coque (bateau, sous-marin),
 la mer est faite de deux nappes qui l'entourent, elle ne passe pas dessous ; une passerelle au-dessus de l'eau est un volume mince (`L.box`), pas un sol peint.
 Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trait (`L.line`) compte sa largeur.
+
+## Lisible sur tous les écrans, livret PDF (v33)
+
+- `tests/scenarios/affichage.js` joue chaque enquête, indice ouvert puis fermé, et contrôle chaque ligne de texte et chaque bouton : dans l'écran, ni coupé, ni recouvert ; il vérifie aussi que l'énoncé et
+  l'indice changent à chaque étape. `npm test` le lance pour toutes les villes sur un téléphone debout et pour un échantillon sur quatre autres tailles ; `AFFICHAGE=tout npm test` : toutes les villes partout.
+- Mise en page (fin de `styles.css`) : téléphone debout (moins de 700 px de large), téléphone couché (moins de 560 px de haut), tablette (moins de 1 100 px). La fiche et les dialogues défilent sous leur dernière ligne.
+- Étiquettes de la scène (`render/overlay.js`) : on les demande avec `label(clé, texte, x, y, style, priorité)`, elles se placent à la fin sans se recouvrir ; les pastilles réservent leur place avec `mark`.
+- `typo()` (`core/util.js`) pose les espaces insécables des textes affichés (ponctuation, coordonnées, unités).
+- `npm run livret -- fichier.pdf` : toutes les histoires, puis les réponses en annexe, à partir du code des villes.
+- Transvasements : `unit: ['millilitres', 'mL']` quand ce ne sont pas des litres.

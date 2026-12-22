@@ -157,7 +157,7 @@ export default {
   },
   quest: {
     title: 'La grande première', piece: "l'écrou doré",
-    intro: "Te voilà sous le Grand Chapiteau. La salle est ronde ; l'origine O du repère est le centre de la piste, et 1 carreau = 2 m. Pendant la répétition, l'écrou doré du grand trapèze a disparu… Interroge les artistes, et profites-en pour tout essayer : le fil, le trampoline, les projecteurs, la grosse caisse !",
+    intro: "Te voilà sous le Grand Chapiteau. La salle est ronde ; l'origine O du repère est le centre de la piste, et 1 carreau = 2 m. Pendant la répétition, l'écrou doré du grand trapèze a disparu… et c'est une pièce du Compas d'Or ! Interroge les artistes, et profites-en pour tout essayer : le fil, le trampoline, les projecteurs, la grosse caisse !",
     steps: [
       { lvl: '5e', title: "L'ouvreuse", at: [0, -4], who: { id: 'ouvreuse', name: "L'ouvreuse", look: 'billettiste', off: [0.6, -0.25] },
         clue: "L'ouvreuse t'attend dans l'allée d'entrée, au point (0 ; −4).",

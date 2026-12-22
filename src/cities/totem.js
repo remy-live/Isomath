@@ -134,7 +134,7 @@ export default {
   },
   quest: {
     title: 'Le Totem des nombres', piece: 'la charnière dorée',
-    intro: "Derrière la statue du jaguar, un passage secret : le sanctuaire du Totem des nombres ! Six épreuves le gardent, parfois de calcul, parfois de réflexes. Ici, pas de coordonnées : avance d'épreuve en épreuve, jusqu'à la rune dorée qui termine chacune. Un piège qui te prend ne t'arrête pas : tu repars du dernier point de reprise.",
+    intro: "Derrière une tenture de lianes, un passage secret : le sanctuaire du Totem des nombres ! Six épreuves le gardent, parfois de calcul, parfois de réflexes. Ici, pas de coordonnées : avance d'épreuve en épreuve, jusqu'à la rune dorée qui termine chacune. Un piège qui te prend ne t'arrête pas : tu repars du dernier point de reprise.",
     steps: [
       { lvl: '6e', title: 'Le seuil du sanctuaire', at: [2, 3], who: { id: 'gardientotem', name: 'Le vieux gardien', look: 'chaman', off: [-0.6, 0.45] },
         clue: "Le vieux gardien du sanctuaire t'attend juste devant toi, près de la stèle.",
@@ -151,8 +151,8 @@ export default {
         found: "Pas une égratignure ! Quatre rangées, quatre fois le bon moment. Le grand couloir s'ouvre devant toi, et là-haut, sur sa corniche, une boule de pierre.",
         quiz: { q: 'Une rangée tire une salve toutes les 2,6 secondes. Combien de salves tire-t-elle en 26 secondes ?', opts: ['10', '26', '100', '6'], ok: 0, why: '26 ÷ 2,6 = 10 : dix salves.' } },
       { lvl: '5e', title: 'La boule et les engrenages', at: RUNES[2],
-        clue: "Dans le grand couloir, la boule tombe derrière toi et remplit tout le passage. Cours (touche Maj, ou un clic loin devant) te plaquer dans le renfoncement du mur, à mi-chemin, et laisse-la passer : elle finit dans la fosse. Tourne ensuite la manivelle des engrenages pour lever la grille, et rejoins la rune dorée.",
-        hint: "Le renfoncement est du côté opposé à la salle du Totem, au milieu du couloir. Pour les engrenages : la petite roue a 8 dents, la grande 24 ; il faut 3 tours de petite roue pour 1 tour de grande.",
+        clue: "Dans le grand couloir, la boule roule derrière toi et remplit tout le passage. Cours te plaquer dans le renfoncement du mur, à mi-chemin, et laisse-la passer. Tourne ensuite la manivelle des engrenages pour lever la grille, et rejoins la rune dorée.",
+        hint: "Pour courir : touche Maj, ou touche le sol loin devant toi. Le renfoncement est du côté opposé à la salle du Totem, au milieu du couloir. Pour les engrenages : la petite roue a 8 dents, la grande 24 ; il faut 3 tours de petite roue pour 1 tour de grande.",
         found: "La boule a disparu dans la fosse, la grille est levée : 6 tours de manivelle pour 2 tours de grande roue. Devant toi, une balance dorée… et une porte de pierre.",
         quiz: { q: 'Une roue de 10 dents entraîne une roue de 40 dents. Quand la petite fait 8 tours, combien de tours fait la grande ?', opts: ['2', '4', '32', '80'], ok: 0, why: '8 tours de 10 dents : 80 dents passent. 80 ÷ 40 = 2 tours de la grande roue.' } },
       { lvl: '5e', title: 'La balance des idoles', at: RUNES[3],

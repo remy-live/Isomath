@@ -40,7 +40,7 @@ export default {
     L.look(3.9, -0.5, 0.5, 'Le gué', 'Le gué : cinq pierres plates, posées à intervalles réguliers. La rivière fait 75 m de large à cet endroit.');
     /* ---------- le temple perdu (on y entre), le caveau fermé par une dalle gravée ---------- */
     L.lm('temple', 3, 6, Math.PI, 'Le temple perdu', { s: 1.7, at: [3, 4], text: "Le temple perdu : une pyramide de cinq degrés, un escalier sur la façade, un sanctuaire au sommet. La porte est au pied de l'escalier." });
-    L.passage(3, 4.25, 'Le temple perdu', 'temple', "La porte du temple est bloquée par des racines. L'exploratrice saura l'ouvrir quand tu auras retrouvé le niveau à bulle.");
+    L.passage(3, 4.25, 'Le temple perdu', 'temple', "La porte du temple est bloquée par des racines. L'exploratrice saura l'ouvrir quand tu auras retrouvé le miroir de visée.");
     for (const [x0, y0, x1, y1] of [[-1.6, 6.2, -1.1, 6.2], [-0.3, 6.2, 0.2, 6.2], [-1.6, 6.2, -1.6, 7.6], [0.2, 6.2, 0.2, 7.6], [-1.6, 7.6, 0.2, 7.6]]) L.wall(x0, y0, x1, y1, { h: 0.55, t: 0.18, col: '#a8a29e', top: '#78716c' });
     const dalleGate = L.gate(-0.7, 6.2, 0.8, 0.3);
     const dalle = L.gadget({ id: 'dalle', x: -0.7, y: 5.7, at: [-0.7, 6.2, 0.95], r: 0.5, name: 'La dalle gravée', verb: 'Déchiffrer', icon: '🗿', dur: 2.4, gate: dalleGate,
@@ -162,13 +162,13 @@ export default {
     return C;
   },
   quest: {
-    title: 'Le trésor de la jungle', piece: 'le niveau à bulle',
-    intro: "Bienvenue dans la jungle ! Pas de rues ici : une rivière, des sentiers de terre, un pont de lianes. L'origine du repère est au cœur de la forêt et 1 carreau = 50 m : les coordonnées vont de −8 à 8. Le Chat Liane a volé le niveau à bulle du Compas d'Or… Suis les sentiers, et essaie tout ce qui porte une pastille orange : pirogue, tyrolienne, liane !",
+    title: 'Le trésor de la jungle', piece: 'le miroir de visée',
+    intro: "Bienvenue dans la jungle ! Pas de rues ici : une rivière, des sentiers de terre, un pont de lianes. L'origine du repère est au cœur de la forêt et 1 carreau = 50 m : les coordonnées vont de −8 à 8. Le Chat Liane a volé le miroir de visée du Compas d'Or… Suis les sentiers, et essaie tout ce qui porte une pastille orange : pirogue, tyrolienne, liane !",
     steps: [
       { lvl: '5e', title: "L'exploratrice", at: [-5, -4], who: { id: 'exploratrice', name: "L'exploratrice", look: 'exploratrice', off: [-0.6, 0.25] },
         clue: "Suis le sentier depuis l'entrée de la forêt. L'exploratrice t'attend au point (−5 ; −4).",
         hint: "Abscisse −5, ordonnée −4 : les deux nombres sont négatifs.",
-        found: "« Te voilà ! Le Chat Liane a volé le niveau à bulle. Rejoins le campement : son abscisse vaut 0, et son ordonnée est la mienne augmentée de 1. »" },
+        found: "« Te voilà ! Le Chat Liane a volé le miroir de visée. Rejoins le campement : son abscisse vaut 0, et son ordonnée est la mienne augmentée de 1. »" },
       { lvl: '5e', title: 'Le campement', at: [0, -3], who: { id: 'chefcamp', name: "Le chef d'expédition", look: 'capitaine', off: [-0.55, 0.45] },
         clue: "Le campement est au point d'abscisse 0. Son ordonnée : celle de l'exploratrice, −4, augmentée de 1.",
         hint: "−4 + 1 = −3. L'abscisse 0 : c'est un point de l'axe des ordonnées.",
@@ -196,7 +196,7 @@ export default {
       { lvl: '5e', title: 'Le voleur', at: [-5, 4], who: { id: 'chatliane', ...THIEF('Le Chat Liane', '#4d7c0f', '#fde047'), off: [-0.4, 0.45] },
         clue: "Le message dit : « Mon abscisse est le résultat de −2 − 3. Mon ordonnée est l'opposé de −4. » Trouve la cachette.",
         hint: "−2 − 3 = −5. L'opposé de −4 est 4.",
-        found: "Le Chat Liane, perché sur une racine près de la cascade ! « Miaou… −2 − 3 = −5, et l'opposé de −4, c'est 4. Voilà le niveau à bulle. » L'exploratrice dégage les racines : la porte du temple perdu est ouverte !",
+        found: "Le Chat Liane, perché sur une racine près de la cascade ! « Miaou… −2 − 3 = −5, et l'opposé de −4, c'est 4. Voilà le miroir de visée. » L'exploratrice dégage les racines : la porte du temple perdu est ouverte !",
         proof: [['pt', [-5, 4], '(−5 ; 4)']] }
     ]
   }

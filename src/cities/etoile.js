@@ -92,7 +92,7 @@ export default {
       { lvl: '6e', title: 'Au centre de tout', at: [9, 9], r: 2.4, who: { id: 'serveur', name: 'Le serveur du café', look: 'serveur', off: [0, -1.9] },
         clue: "Rends-toi au centre de symétrie de la place : le pied de l'Obélisque, là où se rejoindraient les six avenues.",
         hint: "C'est la place ronde surélevée, au milieu de la carte : le point O (9 ; 9).",
-        found: "« Je l'ai vu ! Il est entré sur le PETIT anneau par le carrefour Est, au point (12 ; 9), puis il est ressorti au point symétrique par rapport à l'Obélisque. »" },
+        found: "« Je l'ai vu ! Il est entré sur le PETIT anneau par le carrefour (12 ; 9), puis il est ressorti au point symétrique par rapport à l'Obélisque. »" },
       { lvl: '5e', title: "Juste en face", at: [6, 9], who: { id: 'fleuriste', name: 'La fleuriste', look: 'fleuriste', off: [-0.63, 0.63] },
         clue: "Trouve le symétrique du point (12 ; 9) par rapport au centre O (9 ; 9).",
         hint: "O doit être le milieu. De (12 ; 9) à O, l'abscisse diminue de 3 : diminue-la encore de 3.",
@@ -105,7 +105,7 @@ export default {
         quiz: { q: 'Les 6 avenues sont régulièrement espacées. Quel angle y a-t-il entre deux avenues voisines ?', opts: ['30°', '45°', '60°', '90°'], ok: 2, why: '360° ÷ 6 = 60°.' },
         proof: [['arc', [9, 9], 6, 60, 180], ['seg', [9, 9], [3, 9]], ['seg', [9, 9], [12, 14.2]], ['pt', [3, 9], 'départ'], ['pt', [12, 14.2], '120° plus loin']] },
       { lvl: '5e', title: 'Triangle équilatéral', at: [12, 3.8],
-        clue: "Le kiosquier : « Il parlait d'un triangle équilatéral. Ses sommets : l'Obélisque O, le carrefour Est du grand anneau E (15 ; 9)… et sa prochaine étape, dont l'ordonnée est inférieure à 9. »",
+        clue: "Le kiosquier : « Il parlait d'un triangle équilatéral. Ses sommets : l'Obélisque O, le point E (15 ; 9) du grand anneau… et sa prochaine étape, dont l'ordonnée est inférieure à 9. »",
         hint: "OE = 600 m. Dans un triangle équilatéral, les trois côtés sont égaux et les angles mesurent 60° : cherche sur le grand anneau, une avenue plus loin que E, du côté où l'ordonnée est inférieure à 9.",
         found: "Une empreinte de patte ! O, E et ce point forment bien un triangle équilatéral de côté 600 m.",
         proof: [['poly', [[9, 9], [15, 9], [12, 3.8]]], ['pt', [9, 9], 'O'], ['pt', [15, 9], 'E'], ['pt', [12, 3.8], '']] },
@@ -117,10 +117,10 @@ export default {
         found: "« Médor ! Il était en (7 ; 6), au milieu de (4 ; 4) et (10 ; 8). Merci ! Il aboyait après un drôle de passant qui tournait autour de la place. »",
         proof: [['pt', [7, 6], 'le bon'], ['pt', [3, 12], '']] },
       { lvl: '6e', title: 'Un quart de tour', at: [9, 12], who: { id: 'renard', ...THIEF('Le Renard Radian', '#ea580c', '#f8fafc', false), off: [0, 0.66] },
-        clue: "Près de l'empreinte, un message : « Rendez-vous sur le PETIT anneau (rayon 300 m). Pars du carrefour Est (12 ; 9) et fais un quart de tour dans le sens inverse des aiguilles d'une montre. »",
-        hint: "Un quart de tour = 90°. En partant de l'Est dans le sens inverse des aiguilles d'une montre, on arrive sur l'avenue verticale, 3 carreaux au-dessus du centre (même abscisse que O, ordonnée + 3).",
+        clue: "Près de l'empreinte, un message : « Rendez-vous sur le PETIT anneau (rayon 300 m). Pars du carrefour (12 ; 9) et fais un quart de tour dans le sens inverse des aiguilles d'une montre. »",
+        hint: "Un quart de tour = 90°. En partant de (12 ; 9) dans le sens inverse des aiguilles d'une montre, on arrive sur l'avenue verticale, 3 carreaux au-dessus du centre (même abscisse que O, ordonnée + 3).",
         found: "Le Renard Radian ! « Bien joué, détective… je tournais en rond de toute façon. Voici mon morceau. »",
-        quiz: { q: 'Quelle longueur de petit anneau a-t-il parcourue ? (périmètre d\'un cercle = 2 × π × rayon)', opts: ['≈ 236 m', '≈ 471 m', '≈ 942 m', '≈ 1 885 m'], ok: 1, why: 'Périmètre ≈ 2 × 3,14 × 300 ≈ 1 885 m. Un quart de tour : 1 885 ÷ 4 ≈ 471 m.' },
+        quiz: { q: 'Quelle longueur de petit anneau a-t-il parcourue ? (périmètre d\'un cercle = 2 × π × rayon)', opts: ['≈ 236 m', '≈ 471 m', '≈ 942 m', '≈ 1 884 m'], ok: 1, why: 'Périmètre ≈ 2 × 3,14 × 300 = 1 884 m. Un quart de tour : 1 884 ÷ 4 = 471 m.' },
         proof: [['arc', [9, 9], 3, 0, 90], ['pt', [12, 9], 'départ'], ['pt', [9, 12], 'arrivée']] }
     ]
   

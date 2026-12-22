@@ -196,7 +196,7 @@ export default {
   },
   quest: {
     title: 'Le numéro disparu du Cirque Pythagore', piece: 'la vis de réglage',
-    intro: "Le cirque Pythagore a planté son chapiteau dans le pré. Ici, pas de rues : des allées de sciure, des roulottes, une ménagerie. L'origine du repère est juste devant l'entrée du chapiteau, et 1 carreau = 10 m : les coordonnées vont de −7 à 7. Ce soir, grande première… mais la vis de réglage du trapèze a disparu ! Mène l'enquête, et essaie tout ce qui porte une pastille orange : canon, trapèze, cloche…",
+    intro: "Le cirque Pythagore a planté son chapiteau dans le pré. Ici, pas de rues : des allées de sciure, des roulottes, une ménagerie. L'origine du repère est juste devant l'entrée du chapiteau, et 1 carreau = 10 m : les coordonnées vont de −7 à 7. Ce soir, grande première… mais deux vis de réglage ont disparu : celle du trapèze et celle du Compas d'Or ! Mène l'enquête, et essaie tout ce qui porte une pastille orange : canon, trapèze, cloche…",
     steps: [
       { lvl: '5e', title: 'Monsieur Loyal', at: [0, -5], who: { id: 'loyal', name: 'Monsieur Loyal', look: 'loyal', off: [0.6, 0.35] },
         clue: "Passe le portail et remonte l'allée de sciure. Monsieur Loyal t'attend au point (0 ; −5) : abscisse 0, ordonnée −5.",
@@ -221,7 +221,7 @@ export default {
         found: "« Virgule ! » Il était bien en (3 ; 4), derrière le chapiteau. « Il a flairé le voleur : il tire sur sa laisse vers les allées… »",
         proof: [['seg', [-3, -4], [3, 4], 1], ['pt', [0, 0], 'O'], ['pt', [-3, -4], ''], ['pt', [3, 4], 'le bon']] },
       { lvl: '5e', title: 'La piste des coussinets', at: [3, -3],
-        clue: "Virgule s'arrête au milieu du segment qui joint les points (6 ; −4) et (0 ; −2).",
+        clue: "Le caniche Virgule suit la piste du voleur. Il s'arrête au milieu du segment qui joint les points (6 ; −4) et (0 ; −2).",
         hint: "Milieu : (6 + 0) ÷ 2 pour l'abscisse, (−4 + (−2)) ÷ 2 pour l'ordonnée.",
         found: "((6 + 0) ÷ 2 ; (−4 − 2) ÷ 2) = (3 ; −3). Dans la sciure, un billet griffonné !",
         quiz: { q: 'Combien vaut (−4) + (−2) ?', opts: ['−6', '6', '−2', '2'], ok: 0, why: 'On ajoute deux nombres négatifs : −4 − 2 = −6. Et −6 ÷ 2 = −3, l\'ordonnée du milieu.' },

@@ -174,7 +174,7 @@ export default {
         hint: "(2 ; 9) est à 4 carreaux de la droite d'abscisse 6. Son symétrique est à 4 carreaux de l'autre côté, avec la même ordonnée.",
         found: "« Minette ! » Elle était bien dans la salle de bain, en (10 ; 9) : 6 + 4 = 10. « Regardez, elle fixe le salon… »",
         proof: [['axis', [6, 3], [6, 12]], ['seg', [2, 9], [10, 9], 1], ['pt', [2, 9], ''], ['pt', [10, 9], 'le bon']] },
-      { lvl: '5e', title: 'Sous le coussin', at: [7, 6],
+      { lvl: '5e', title: 'Sous le tapis', at: [7, 6],
         clue: "Minette regarde un point du salon : le milieu du segment qui relie le tiroir du bureau (6 ; 8) et le point (8 ; 4).",
         hint: "Milieu : (6 + 8) ÷ 2 pour l'abscisse, (8 + 4) ÷ 2 pour l'ordonnée.",
         found: "Un mot est caché sous le tapis ! ((6 + 8) ÷ 2 ; (8 + 4) ÷ 2) = (7 ; 6).",

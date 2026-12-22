@@ -90,14 +90,14 @@ export default {
     [[5.4, 9.2], [14.6, 2.2], [1.4, 10.6], [9.6, 13.6], [15.2, 9.8]].forEach(([x, y], i) => {
       const q = L.gadget({ id: 'moufle' + i, group: 'moufles', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les moufles perdues' : 'Une moufle perdue', verb: 'Ramasser', icon: '🧤',
         done: 'Cinq moufles… Cela fait deux paires, et une moufle toute seule : 5 = 2 × 2 + 1.' });
-      fxItem(L, q, [makeBoxPart(-0.05, -0.035, 0, 0.1, 0.07, 0.12, ['#dc2626', '#2563eb', '#16a34a', '#dc2626', '#f59e0b'][i], '#f8fafc', { includeBottom: true })]);
+      fxItem(L, q, [makeBoxPart(-0.05, -0.035, 0, 0.1, 0.07, 0.12, ['#dc2626', '#2563eb', '#2563eb', '#dc2626', '#f59e0b'][i], '#f8fafc', { includeBottom: true })]);
     });
     /* ---------- les sapins, les gens de la station ---------- */
     L.scatter(1.3, (x, y) => Math.hypot(x - PIC.x, y - PIC.y) > RAYON + 1.3 && (x < 1.2 || y > 9.8 || x > 14.8) && !(x > 5.2 && x < 11.6), (x, y) => L.prop('tree', x, y, 'pine'));
     L.cast(7.3, 3.0, 'Une skieuse', 'skieuse', "« Mon forfait coûte 32 € la journée, et 140 € les cinq jours : 28 € par jour au lieu de 32. Quatre euros gagnés chaque matin ! »");
-    L.cast(10.2, 6.2, 'Un moniteur', 'guide', "« La neige tombe à partir de 0 °C. Ce matin : −9 au sommet, 3 au village. Elle tient là-haut, elle fond en bas. »");
-    L.cast(4.6, 7.4, 'Le gardien du refuge', 'berger', "« Le refuge est à 1 200 m, le Pic à 2 200 m. Quand on monte de 100 m, on perd à peu près 1 degré : 10 degrés de moins là-haut. »");
-    L.cast(12.9, 4.8, 'Une patineuse', 'sportif', "« La surfaceuse passe toutes les 45 minutes. De 9 h à 12 h, elle passe donc… quatre fois, si l'on compte bien. »");
+    L.cast(10.2, 6.2, 'Un moniteur', 'guide', "« La neige tient quand il fait moins de 0 °C. Ce matin : −9 au sommet, 3 au village. Elle tient là-haut, elle fond en bas. »");
+    L.cast(4.6, 7.4, 'Le gardien du refuge', 'berger', "« Le refuge est à 1 200 m, le Pic à 2 200 m. Quand on monte de 100 m, on perd ce matin 1,2 degré : 12 degrés de moins là-haut. »");
+    L.cast(12.9, 4.8, 'Une patineuse', 'sportif', "« La surfaceuse passe toutes les 45 minutes. Premier passage à 9 h 45 : jusqu'à 12 h, elle passe donc… quatre fois, si l'on compte bien. »");
     L.spot(PIC.x, PIC.y, HAUT + 0.4, '🏔️', 'Le Pic du Compas', 'Au sommet : 2 200 m et −9 °C. Au village : 1 200 m et 3 °C. Mille mètres et douze degrés d\'écart.');
     L.course(9.6, 1.6, 'Le pisteur-secouriste', 'guide');
     L.chase(13, 2, 'Flocon le chapardeur', { col: '#f8fafc', col2: '#94a3b8', boast: 'J\'ai fait fondre le bonhomme de neige. Exprès.' });
@@ -105,8 +105,8 @@ export default {
     return C;
   },
   quest: {
-    title: 'Avalanche de calculs au Col-des-Cimes', piece: 'la molette',
-    intro: "Bienvenue au Col-des-Cimes ! Pas de rues ici : de la neige, trois chalets, un téléphérique et le Pic du Compas. L'origine du repère est dans le coin de la station, et 1 carreau = 50 m. La molette du Compas d'Or a disparu pendant la tempête… Interroge les gens de la station, et essaie tout : téléphérique, skis, patinoire !",
+    title: 'Avalanche de calculs au Col-des-Cimes', piece: 'la molette dorée',
+    intro: "Bienvenue au Col-des-Cimes ! Pas de rues ici : de la neige, trois chalets, un téléphérique et le Pic du Compas. L'origine du repère est dans le coin de la station, et 1 carreau = 50 m. La molette dorée du Compas d'Or a disparu pendant la tempête… Interroge les gens de la station, et essaie tout : téléphérique, skis, patinoire !",
     steps: [
       { lvl: '5e', title: 'Le pisteur', at: [8, 2], who: { id: 'pisteur', name: 'Le pisteur', look: 'guide', off: [-0.55, 0.3] },
         clue: "Le pisteur t'attend sur le front de neige, au point (8 ; 2).",
@@ -115,11 +115,11 @@ export default {
       { lvl: '5e', title: 'La monitrice de ski', at: [10, 10], who: { id: 'skieuse', name: 'La monitrice de ski', look: 'skieuse', off: [-0.5, -0.4] },
         clue: "La monitrice de ski. Son abscisse : l'écart, en degrés, entre −4 °C et 6 °C. Son ordonnée : 2 × 5.",
         hint: "De −4 à 0, il y a 4 degrés ; de 0 à 6, encore 6 : l'écart est 10. Et 2 × 5 = 10.",
-        found: "« Des traces de sabots, pas de chaussures ! Elles filaient vers le refuge. Le berger y est. Son abscisse : la température qu'il fait si, de −2 °C, elle monte de 5 degrés. Son ordonnée : −1 + 9. »",
+        found: "« Des traces de sabots, pas de chaussures ! Elles filaient vers le refuge. Le berger y est. Son abscisse : la température finale, en degrés : il faisait −2 °C, puis elle a monté de 5 degrés. Son ordonnée : −1 + 9. »",
         quiz: { q: 'Il fait −7 °C à l\'aube et 2 °C à midi. De combien de degrés la température a-t-elle monté ?', opts: ['9', '5', '−5', '−9'], ok: 0, why: 'De −7 à 0 : 7 degrés. De 0 à 2 : 2 degrés. En tout, 9 degrés.' },
         proof: [['pt', [10, 10], '(10 ; 10)']] },
       { lvl: '5e', title: 'Le berger', at: [3, 8], who: { id: 'berger', name: 'Le berger', look: 'berger', off: [0.55, 0.3] },
-        clue: "Le berger. Son abscisse : la température, en degrés, s'il faisait −2 °C et qu'elle monte de 5 degrés. Son ordonnée : −1 + 9.",
+        clue: "Le berger. Son abscisse : la température finale, en degrés : il faisait −2 °C, puis elle a monté de 5 degrés. Son ordonnée : −1 + 9.",
         hint: "−2 + 5 = 3. Et −1 + 9 = 8 : le point (3 ; 8), près du cor des Alpes.",
         found: "« −2 + 5 = 3 et −1 + 9 = 8 : te voilà. Mon troupeau a eu peur d'un bouquetin. La skieuse du front de neige a perdu son chien dans la panique : elle est au point (9 ; 5). »",
         proof: [['pt', [3, 8], '(3 ; 8)']] },

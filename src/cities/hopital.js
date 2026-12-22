@@ -40,8 +40,8 @@ export default {
     /* ---------- le fauteuil roulant ---------- */
     const roule = () => (GAD.ride === fauteuil ? Math.min(1, Math.max(0, (fauteuil.t / fauteuil.ride.dur - 0.08) / 0.84)) : 0);
     const fauteuil = L.gadget({ id: 'fauteuil', x: -6.55, y: -5.7, at: [RONDE[0][0], RONDE[0][1], 0.8], r: 0.5, name: 'Le fauteuil roulant', verb: "S'asseoir dans", icon: '🦽', dur: 10,
-      text: "Un fauteuil roulant de l'hôpital. Un brancardier le pousse à 1,5 mètre par seconde dans un couloir de 45 m.",
-      ask: { q: 'Combien de secondes lui faut-il pour parcourir le couloir ?', answer: 30, hint: '45 ÷ 1,5 : c\'est 450 ÷ 15.' },
+      text: "Un fauteuil roulant de l'hôpital. Un brancardier le pousse à 1,5 mètre par seconde, de l'accueil à l'autre bout de l'hôpital et avec un détour : un trajet de 45 m.",
+      ask: { q: 'Combien de secondes lui faut-il pour faire ce trajet ?', answer: 30, hint: '45 ÷ 1,5 : c\'est 450 ÷ 15.' },
       ride: { dur: 10, ease: false, at: u => { const on = Math.min(1, u / 0.08, (1 - u) / 0.08), q = polyAt(RONDE, roule()); return [X(q[0] - 0.35 * (1 - on)), Y(q[1] + 0.7 * (1 - on)), 0.16 * on, u < 0.08 || u > 0.92 ? 0 : q[2]]; } }, landed: 'Un tour de la salle d\'attente en fauteuil : les patients applaudissent.' });
     L.anim([makeBoxPart(-0.14, -0.14, 0.2, 0.28, 0.28, 0.04, '#1e3a8a', '#3b82f6', { includeBottom: true }), makeBoxPart(-0.17, -0.14, 0.24, 0.04, 0.28, 0.3, '#1e3a8a', '#3b82f6', { includeBottom: true }), makeRodPart([-0.17, -0.14, 0.54], [-0.26, -0.14, 0.56], 0.012, '#1f2937'), makeRodPart([-0.17, 0.14, 0.54], [-0.26, 0.14, 0.56], 0.012, '#1f2937'),
       makeBoxPart(-0.15, -0.19, 0.0, 0.3, 0.03, 0.3, '#94a3b8', '#cbd5e1', { includeBottom: true }), makeBoxPart(-0.15, 0.16, 0.0, 0.3, 0.03, 0.3, '#94a3b8', '#cbd5e1', { includeBottom: true })], () => { const q = polyAt(RONDE, roule()); return M4.mul(M4.T(X(q[0]), Y(q[1]), 0), M4.RZ(q[2])); });
@@ -80,7 +80,7 @@ export default {
     L.box(-3.0, 6.3, 1.4, 0.5, 0.45, '#a78bfa', { top: '#ede9fe' }); L.cyl(-3.3, 6.3, 0.07, 0.2, '#fca5a5', { z: 0.45, ghost: true }); L.cyl(-2.8, 6.3, 0.05, 0.14, '#93c5fd', { z: 0.45, ghost: true });
     L.gadget({ id: 'doseur', x: -3.0, y: 5.55, at: [-3.0, 6.3, 1.0], r: 0.5, name: 'Le doseur de sirop', verb: 'Doser avec', icon: '🧪', dur: 2,
       text: "La pharmacienne doit préparer exactement 5 mL de sirop. Elle n'a que deux petits gobelets sans graduation : un de 7 mL et un de 3 mL, et un grand flacon pour les remplir.",
-      game: { kind: 'jugs', a: 7, b: 3, goal: 5, names: ['le gobelet de 7 mL', 'le gobelet de 3 mL'], rule: 'Obtiens exactement 5 mL dans le grand gobelet. Tu peux remplir un gobelet au flacon, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
+      game: { kind: 'jugs', a: 7, b: 3, goal: 5, unit: ['millilitres', 'mL'], names: ['le gobelet de 7 mL', 'le gobelet de 3 mL'], rule: 'Obtiens exactement 5 mL dans le grand gobelet. Tu peux remplir un gobelet au flacon, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Cinq millilitres : trois fois le petit gobelet, moins une fois le grand, puis encore un petit. 3 + 3 + 3 − 7 + 3 = 5.' });
     L.box(-4.6, 3.2, 1.6, 0.4, 0.45, '#a78bfa', { top: '#ede9fe' });
     /* ---------- la chambre des tout-petits : les berceaux, la balance ---------- */

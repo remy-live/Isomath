@@ -139,7 +139,7 @@ export default {
         found: "« Camembert ! Il était en (11 ; 16) : (9 + 13) ÷ 2 = 11 et (15 + 17) ÷ 2 = 16. Merci, détective ! Il a griffé un voleur qui passait par les remparts. »",
         proof: [['pt', [11, 16], 'le bon'], ['pt', [4, 14], '']] },
       { lvl: '4e', title: 'Cinq cents mètres de la Chapelle', at: [13, 15], who: { id: 'fouine', ...THIEF('La Fouine Médiatrice', '#78716c', '#f5f5f4'), off: [0.5, 0.4] },
-        clue: "Le meunier : « Elle se cache de l'autre côté de la rivière, à exactement 500 m de la porte de la Chapelle (9 ; 12), sur la droite x = 13, avec une ordonnée supérieure à 12. »",
+        clue: "Le meunier : « Elle se cache de ce côté-ci de la rivière, à exactement 500 m de la porte de la Chapelle (9 ; 12), sur la droite x = 13, avec une ordonnée supérieure à 12. »",
         hint: "Écart d'abscisse : 13 − 9 = 4. Il faut un écart d'ordonnée d tel que 4² + d² = 5². Deux points possibles : garde celui dont l'ordonnée dépasse 12.",
         found: "La Fouine Médiatrice ! « Quatre, trois, cinq… encore ce triangle ! Prends la pointe du Compas, détective. »",
         proof: [['circ', [9, 12], 5], ['axis', [13, 6], [13, 17.5]], ['seg', [9, 12], [13, 15]], ['pt', [9, 12], 'Chapelle'], ['pt', [13, 15], ''], ['pt', [13, 9], '']] }

@@ -76,8 +76,8 @@ export default {
     return C;
   },
   quest: {
-    title: 'Le Chat des Tables', piece: 'l\'étui du compas',
-    intro: "Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec l'étui du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.",
+    title: 'Le Chat des Tables', piece: 'la boîte à mines',
+    intro: "Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec la boîte à mines du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.",
     steps: [
       { lvl: '6e', title: 'Première empreinte', at: [3, 4], who: { id: 'maitre', name: 'Le maître d\'école', look: 'maitre', off: [0.55, -0.55] },
         clue: 'Une empreinte de patte sur la case 3 × 4 : abscisse 3, ordonnée 4. Vas-y et inspecte !',
@@ -85,18 +85,18 @@ export default {
         found: "« Le chat est passé par là en récitant : 12, 24, 36… Il comptait de 12 en 12 ! »",
         proof: [['seg', [3, 0], [3, 4], 1], ['seg', [0, 4], [3, 4], 1], ['pt', [3, 4], '3 × 4 = 12']] },
       { lvl: '6e', title: 'Le facteur qui manque', at: [8, 7], who: { id: 'biblio', name: 'La libraire', look: 'biblio', off: [0.55, 0.55] },
-        clue: 'Il a rejoint la case d\'abscisse 8 qui vaut 56.',
+        clue: 'Le chat a rejoint la case d\'abscisse 8 qui vaut 56. Quelle est son ordonnée ?',
         hint: '8 × ? = 56 : le facteur qui manque est l\'ordonnée. Récite la table de 8.',
         found: "« Il a traversé en courant ! 8 × 7 = 56, bien vu, détective. »",
         proof: [['seg', [8, 0], [8, 7], 1], ['pt', [8, 7], '8 × 7 = 56']] },
       { lvl: '5e', title: 'Le nombre qui manque', at: [6, 7], who: { id: 'epicier', name: 'L\'épicier', look: 'epicier', off: [-0.55, 0.55] },
-        clue: 'Puis la case d\'abscisse 6 qui vaut 42 dans la table de MULTIPLICATION.',
+        clue: 'Le chat est ensuite allé sur la case d\'abscisse 6 qui vaut 42 dans la table de multiplication.',
         hint: '6 × ? = 42 : le nombre qui manque est 42 ÷ 6.',
         found: "« 6 × 7 = 42 ! Il a posé une caisse de 42 pommes ici… et il est reparti. »",
         quiz: { q: 'Quelle autre case de la table vaut aussi 42 ?', opts: ['(7 ; 6)', '(6 ; 6)', '(8 ; 5)', '(4 ; 10)'], ok: 0, why: '7 × 6 = 42 : on peut échanger l\'abscisse et l\'ordonnée, le produit ne change pas.' },
         proof: [['pt', [6, 7], '6 × 7'], ['pt', [7, 6], '7 × 6']] },
       { lvl: '5e', title: 'Deux indices', at: [4, 9], who: { id: 'glacier', name: 'Le glacier', look: 'glacier', off: [0.55, -0.55] },
-        clue: 'Le chat a dormi sur une case dont le produit vaut 36 et la somme 13. Son abscisse est plus petite que son ordonnée.',
+        clue: 'Le chat a dormi sur une case : le produit de ses deux coordonnées vaut 36 et leur somme vaut 13. Son abscisse est plus petite que son ordonnée.',
         hint: 'Les produits égaux à 36 : 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6. Lequel a une somme égale à 13 ?',
         found: "« Une sieste sur la case (4 ; 9) : 4 × 9 = 36 et 4 + 9 = 13. Il est parti vers la grande diagonale… »",
         proof: [['pt', [4, 9], '4 × 9 = 36'], ['pt', [9, 4], '']] },
@@ -110,7 +110,7 @@ export default {
       { lvl: '5e', title: 'La diagonale des carrés', at: [9, 9], who: { id: 'chat', ...THIEF('Le Chat des Tables', '#f59e0b', '#7c2d12'), off: [0.6, 0.6] },
         clue: 'Dernier indice : le chat se cache sur la diagonale des carrés (abscisse = ordonnée), sur la case qui vaut 81.',
         hint: 'Sur la diagonale, chaque case vaut un nombre multiplié par lui-même : quel nombre fois lui-même donne 81 ?',
-        found: "Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici l'étui du compas. »",
+        found: "Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici la boîte à mines du Compas. »",
         quiz: { q: 'Sur la diagonale, combien de cases valent moins de 50 ?', opts: ['7', '6', '8', '5'], ok: 0, why: '1, 4, 9, 16, 25, 36, 49 : les carrés de 1 à 7 sont inférieurs à 50, et 8 × 8 = 64 ne l\'est pas.' },
         proof: [['seg', [1, 1], [12, 12], 1], ['pt', [9, 9], '9 × 9 = 81']] }
     ]

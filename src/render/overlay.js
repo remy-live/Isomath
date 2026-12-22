@@ -55,6 +55,29 @@ function pill(c, text, x, y, o = {}) {
   c.fillStyle = o.fg || '#0f172a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x, y + 0.5);
 }
 
+/* Les étiquettes se placent sans se recouvrir : chacune est demandée pendant le dessin (label), puis posée à la fin (placeLabels), des plus utiles aux moins utiles,
+   à côté de son point si la place est prise. Elles évitent les pastilles (mark) et les panneaux de l'interface, et restent entières à l'écran.
+   Un nom de lieu qui ne tient nulle part attend que l'on s'approche ; le nom d'un personnage à qui l'on peut parler (must) s'affiche toujours. */
+const LAB = { ask: [], taken: [], last: new Map(), hud: [], hudT: -1 };
+const HUD_BOXES = ['caseCard', 'miniMap', 'coordPill', 'btnAct', 'viewSeg', 'joy'];
+const label = (key, text, x, y, o, prio, must) => LAB.ask.push({ key, text, x, y, o, prio, must });
+const mark = (x, y, r) => LAB.taken.push([x - r, y - r, x + r, y + r]);
+const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+function placeLabels(c, vis, t) {
+  if (t - LAB.hudT > 0.4 || t < LAB.hudT) { LAB.hudT = t; LAB.hud = [...HUD_BOXES.map($), ...document.querySelectorAll('.bar-group')].filter(e => e && e.checkVisibility()).map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }); }
+  const last = LAB.last; LAB.last = new Map();
+  for (const l of LAB.ask.sort((a, b) => b.prio - a.prio)) {
+    c.font = l.o.font || '700 10.8px sans-serif'; const w = c.measureText(l.text).width / 2 + 7, h = (l.o.h || 18) / 2 + 1, side = w + 14;
+    const at = ([dx, dy]) => { const x = clamp(l.x + dx, w + 3, vis.W - w - 3), y = clamp(l.y + dy, h + 3, vis.H - h - 3); return [x - w, y - h, x + w, y + h]; };
+    const free = b => !LAB.taken.some(q => hits(b, q)) && !LAB.hud.some(q => hits(b, q));
+    const spots = [[0, 0], [0, -20], [0, 20], [side, 0], [-side, 0], [0, -38], [0, 38], [side, -20], [-side, -20], [side, 20], [-side, 20]], was = last.get(l.key);
+    let d = (was ? [was, ...spots] : spots).find(q => free(at(q)));   /* la place de l'image d'avant d'abord : une étiquette ne saute pas d'un côté à l'autre */
+    if (!d) { if (!l.must) continue; d = [0, 0]; }
+    const b = at(d); LAB.last.set(l.key, d); LAB.taken.push(b); pill(c, l.text, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, l.o);
+  }
+  LAB.ask = [];
+}
+
 /* Trace une ligne brisée de points 3D (segments coupés proprement s'ils passent derrière la caméra) */
 function polyline(c, cam, pts, closed) {
   const n = pts.length, m = closed ? n : n - 1;
@@ -65,7 +88,7 @@ function polyline(c, cam, pts, closed) {
 export function drawOverlay(cam, vis, dt) {
   /* en vue derrière le détective, seuls les noms proches sont affichés */
   const tooFar = o => cam.persp && Math.hypot(o.x - W.player.x, o.y - W.player.y) > 8;
-  const c = octx, C = W.C, P = W.player, t = W.time;
+  const c = octx, C = W.C, P = W.player, t = W.time; LAB.taken = [];
   c.setTransform(vis.dpr, 0, 0, vis.dpr, 0, 0); c.clearRect(0, 0, vis.W, vis.H);
   drawWeather(c, vis, dt, C.indoor ? 'beau' : S.weather);   /* sous les étiquettes, qui restent lisibles */
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
@@ -216,12 +239,12 @@ export function drawOverlay(cam, vis, dt) {
     for (const lm of C.pois) {
       if (tooFar(lm) || (C.lieu && !S.debug && Math.hypot(lm.x - P.x, lm.y - P.y) > LABEL_R)) continue;   /* dans un lieu, les noms n'apparaissent qu'en s'approchant */
       const q = pr(lm.x, lm.y, lm.z + 0.3); if (q.x < -60 || q.y < -20 || q.x > vis.W + 60 || q.y > vis.H + 20) continue;
-      pill(c, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y);
+      label(lm, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y, {}, 20 - Math.hypot(lm.x - P.x, lm.y - P.y) / 10);
     }
     for (const lb of C.labels) {
       if (lb.axis ? false : (!cam.persp && S.zoom < 1.25)) continue;
       if (tooFar(lb)) continue;
-      const q = pr(lb.x, lb.y, lb.z + 0.2); pill(c, lb.name, q.x, q.y, { bg: lb.axis ? 'rgba(15,118,110,0.92)' : 'rgba(255,255,255,0.78)', fg: lb.axis ? '#fff' : '#334155', font: '700 10px sans-serif', h: 16, noStroke: true });
+      const q = pr(lb.x, lb.y, lb.z + 0.2); if (q.x < -40 || q.y < -20 || q.x > vis.W + 40 || q.y > vis.H + 20) continue; label(lb, lb.name, q.x, q.y, { bg: lb.axis ? 'rgba(15,118,110,0.92)' : 'rgba(255,255,255,0.78)', fg: lb.axis ? '#fff' : '#334155', font: '700 10px sans-serif', h: 16, noStroke: true }, 10);
     }
   }
   for (const lb of advLabels()) { const q = pr(lb.x, lb.y, lb.z); if (lb.pie) drawPie(c, q.x, q.y - 8, lb.pie[0], lb.pie[1]); else pill(c, lb.text, q.x, q.y, lb.o); }   /* mode Aventure : nombres des objets et des caisses, toujours visibles */
@@ -230,7 +253,7 @@ export function drawOverlay(cam, vis, dt) {
   C.spots.forEach((ms, i) => {
     const q = pr(ms.x, ms.y, ms.z + 0.42 + Math.sin(t * 3 + ms.x) * 0.05), done = got.includes(i);
     c.globalAlpha = done ? 0.55 : 1; c.fillStyle = 'rgba(255,255,255,0.96)'; c.strokeStyle = done ? '#94a3b8' : '#6d28d9'; c.lineWidth = 1.6;
-    c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke();
+    c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 12);
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ms.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
   });
   /* balises lumineuses : leur numéro au pied de la colonne, pour faire le lien avec le plan ; hors champ, une flèche au bord de l'écran dit où elle est, et à combien de carreaux */
@@ -246,13 +269,14 @@ export function drawOverlay(cam, vis, dt) {
   for (const { g, done } of gadgetMarks()) {
     const m = g.mark, q = pr(m[0], m[1], m[2] + Math.sin(t * 3 + g.x) * 0.04);
     c.globalAlpha = done ? 0.5 : 1; c.fillStyle = done ? 'rgba(255,255,255,0.9)' : '#fb923c'; c.strokeStyle = done ? '#94a3b8' : '#9a3412'; c.lineWidth = 1.6;
-    c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke();
+    c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 12);
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(g.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
   }
   /* témoins proches */
   for (const n of W.npcs) {
     if (n.hidden) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d > 2.6) continue;
-    const q = pr(n.x, n.y, n.z + (n.cat ? 0.3 : 0.52)); pill(c, (d < 0.8 ? '💬 ' : '') + n.name, q.x, q.y, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 });
+    const q = pr(n.x, n.y, n.z + (n.cat ? 0.3 : 0.52)); if (q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
+    label(n, (d < 0.8 ? '💬 ' : '') + n.name, q.x, q.y, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 40 - d, d < 0.8);
   }
   /* passants qui ont une question */
   { const asked = prog(W.id).asked;
@@ -260,22 +284,23 @@ export function drawOverlay(cam, vis, dt) {
       if (!w.quiz || asked.includes(w.idx) || w.talking) continue;
       const q = pr(w.x, w.y, w.z + 0.5 + Math.sin(t * 3 + w.seed) * 0.03);
       if (q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
-      c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 8.5, 0, TAU); c.fill(); c.stroke();
+      c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 8.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 9);
       c.fillStyle = '#fff'; c.font = '900 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', q.x, q.y + 0.5);
     } }
   /* portes des bâtiments où l'on peut entrer : icône et étoiles gagnées */
   for (const d of C.doors || []) {
     const q = pr(d.x, d.y, C.zAt(d.x, d.y) + 0.75 + Math.sin(t * 2.5 + d.x) * 0.03); if (q.x < -30 || q.y < -30 || q.x > vis.W + 30 || q.y > vis.H + 30) continue;
-    const b = trialBest(d); pill(c, `🚪 Entrer • ${b}/3 ★`, q.x, q.y, { bg: 'rgba(124,58,237,0.92)', fg: '#fff', noStroke: true, font: '700 11px sans-serif', h: 19 });
+    const b = trialBest(d); label(d, `🚪 Entrer • ${b}/3 ★`, q.x, q.y, { bg: 'rgba(124,58,237,0.92)', fg: '#fff', noStroke: true, font: '700 11px sans-serif', h: 19 }, 25);
   }
   /* habitants qui demandent un service (« ! ») */
   for (const g of SIDE.givers) {
     const d = Math.hypot(g.x - P.x, g.y - P.y), q = pr(g.x, g.y, g.z + 0.52 + Math.sin(t * 3 + g.seed) * 0.03);
     if (q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
-    if (!g.done && !g.talking) { c.fillStyle = SIDE.active === g ? '#16a34a' : '#eab308'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y - 4, 9.5, 0, TAU); c.fill(); c.stroke();
+    if (!g.done && !g.talking) { c.fillStyle = SIDE.active === g ? '#16a34a' : '#eab308'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y - 4, 9.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y - 4, 10);
       c.fillStyle = '#fff'; c.font = '900 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SIDE.active === g ? '…' : '!', q.x, q.y - 3.5); }
-    if (d < 2.2) pill(c, g.name, q.x, q.y + 12, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 });
+    if (d < 2.2) label(g, g.name, q.x, q.y + 15, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 38 - d);
   }
+  placeLabels(c, vis, t);
   /* repère du détective (visible même derrière un bâtiment) */
   { const q = pr(P.x, P.y, P.z + 0.62), b = Math.sin(t * 4) * 2.5; c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x - 7, q.y - 9 + b); c.lineTo(q.x + 7, q.y - 9 + b); c.lineTo(q.x, q.y + 1 + b); c.closePath(); c.stroke(); c.fill(); }
   /* mouettes */

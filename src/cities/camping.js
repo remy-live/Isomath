@@ -29,7 +29,7 @@ export default {
     L.lm('roulotte', 2.2, 2.1, 0.1, 'Les caravanes', { s: 1.3, at: [2, 2], text: 'Deux caravanes : une verte et une crème, auvents déployés.' }); L.lm('roulotte', 4.0, 2.6, -0.2, '', { s: 1.2 });
     const tente = (x, y, col, s = 1) => { L.cone(x, y, 0.55 * s, 0.6 * s, col, { n: 4 }); L.box(x, y - 0.42 * s, 0.2 * s, 0.05, 0.3 * s, '#1f2937', { ghost: true }); };
     [[1.4, 10.2, '#f97316'], [3.2, 9.8, '#22c55e'], [5.0, 10.6, '#3b82f6'], [6.3, 12.4, '#eab308'], [1.8, 12.4, '#ec4899']].forEach(([x, y, col]) => tente(x, y, col));
-    L.poi('Les tentes', 3.2, 10.6, 0.9, 'Le pré des tentes : cinq canadiennes de toutes les couleurs.');
+    L.poi('Les tentes', 3.2, 10.6, 0.9, 'Le pré des tentes : cinq petites tentes de toutes les couleurs.');
     /* ---------- une tente à monter ---------- */
     const montage = L.gadget({ id: 'tente', x: 3.6, y: 11.7, at: [3.6, 12.5, 1.0], r: 0.5, name: 'La tente à monter', verb: 'Monter ou démonter', icon: '⛺', toggle: true, dur: 2.5,
       text: "Une tente encore dans son sac. Elle a 4 arceaux de 6 brins chacun, et se fixe au sol avec 12 sardines.",

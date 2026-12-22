@@ -68,7 +68,7 @@ export default {
       { lvl: '6e', title: 'Au milieu de la rue', at: [9, 14], who: { id: 'chatzero', ...THIEF('Le Chat Zigzag', '#374151', '#111827'), off: [0.63, 0.63] },
         clue: "Le voleur se cache sur la rue d'ordonnée 14, exactement au milieu entre la Boulangerie (4 ; 14) et le carrefour (14 ; 14).",
         hint: "Les deux points ont la même ordonnée, 14. Pour l'abscisse du milieu : (4 + 14) ÷ 2.",
-        found: "Le Chat Zigzag ! « Miaou… bien joué. Je rends l'étui. Mais le Compas d'Or, lui, est déjà loin : mes amis l'ont emporté à Géomé-Ville ! »",
+        found: "Le Chat Zigzag ! « Miaou… bien joué. Je rends l'étui. Mais le Compas d'Or, lui, est au Musée de Géomé-Ville… et mes amis y sont déjà ! »",
         proof: [['seg', [4, 14], [14, 14]], ['pt', [4, 14], ''], ['pt', [14, 14], ''], ['pt', [9, 14], 'milieu']] }
     ]
   }

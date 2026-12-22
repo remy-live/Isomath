@@ -148,7 +148,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la gaufrière', at: [9, 6], who: { id: 'gaufriere', name: "La gaufrière", look: 'grandmere', off: [0.63, -0.63] },
         deliver: { item: { name: "le chien de la gaufrière", kind: 'dog', col: '#f8fafc', col2: '#e5e7eb' }, spots: [[6, 12], [12, 6], [6, 6]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au point dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. »` },
-        clue: "Avant de courir au Chapiteau, aide la gaufrière : son chien blanc s'est sauvé dans la foule. Trois chiens blancs traînent dans la fête ; le sien est au point dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. Va le chercher (Espace) et ramène-le devant le Gaufrier, en (9 ; 6).",
+        clue: "Aide la gaufrière : son chien blanc s'est sauvé dans la foule. Il est au point dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. Trois chiens blancs se ressemblent : prends le bon (Espace) et ramène-le au Gaufrier, en (9 ; 6).",
         hint: "La moitié de 12 : 12 ÷ 2. Le double de 6 : 2 × 6. Attention à l'ordre : l'abscisse d'abord.",
         found: "« Mon Caramel ! Merci, détective ! » La moitié de 12 est 6, le double de 6 est 12 : il était en (6 ; 12). « File vite au spectacle, il a déjà commencé ! »",
         proof: [['pt', [6, 12], '(6 ; 12)']] },

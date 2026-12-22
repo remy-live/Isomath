@@ -11,10 +11,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = p => `(${String(p[0]).replace('-', '−')} ; ${String(p[1]).replace('-', '−')})`;
 const L = [];
 L.push('# IsoMacro — scénario complet', '', '_Fichier généré par `npm run scenario` à partir du code : ne pas le modifier à la main._', '');
-L.push('Coordonnées dans le repère de chaque ville (abscisse ; ordonnée), 1 carreau = 100 m.', '');
+L.push('Coordonnées dans le repère de chaque ville (abscisse ; ordonnée). L\'échelle de chaque ville est donnée avec elle.', '');
 for (const c of CITIES) {
   const q = c.quest;
-  L.push(`## ${c.icon} ${c.label} — « ${q.title} »`, '', `Identifiant : \`${c.id}\` • pièce à retrouver : ${q.piece}`, '', `> ${q.intro}`, '');
+  L.push(`## ${c.icon} ${c.label} — « ${q.title} »`, '', `Identifiant : \`${c.id}\` • pièce à retrouver : ${q.piece} • ${c.meta}`, '', `> ${q.intro}`, '');
   q.steps.forEach((st, i) => {
     L.push(`### Étape ${i + 1} — ${st.title} (${st.lvl})`, '');
     L.push(`- **Énoncé** : ${st.clue}`);
@@ -31,7 +31,7 @@ for (const c of CITIES) {
   const C = c.build();
   if (C.gadgets.length) {
     L.push('### Manipulations', '');
-    for (const g of C.gadgets.filter(q => !q.plate && (!q.item || q.first))) L.push(`- ${g.icon} **${g.name}** (${g.verb.toLowerCase()})${g.item ? ` : ${C.gadgets.filter(q => q.group === g.group).length} objets à ramasser. ${g.done}` : g.game ? ` : casse-tête (${g.game.kind === 'hanoi' ? `tours de Hanoï à ${g.game.n} disques, ${2 ** g.game.n - 1} coups au moins` : `obtenir ${g.game.goal} L avec des seaux de ${g.game.a} L et ${g.game.b} L`})` : g.ask ? [].concat(g.ask).map(q => ` : ${q.q} → **${q.answer}** (${q.hint})`).join('') : g.choose ? ` : un réglage à choisir, différent à chaque essai. ${[0, 1, 2, 3].map(() => { g.choose.setup(); return `${g.choose.text()} → **${g.choose.opts().find(o => o.good).label}**`; }).join(' ')}` : ''}`);
+    for (const g of C.gadgets.filter(q => !q.plate && (!q.item || q.first))) L.push(`- ${g.icon} **${g.name}** (${g.verb.toLowerCase()})${g.item ? ` : ${C.gadgets.filter(q => q.group === g.group).length} objets à ramasser. ${g.done}` : g.game ? ` : casse-tête (${g.game.kind === 'hanoi' ? `tours de Hanoï à ${g.game.n} disques, ${2 ** g.game.n - 1} coups au moins` : `obtenir ${g.game.goal} ${(g.game.unit || ['', 'L'])[1]} avec ${g.game.names[0]} et ${g.game.names[1]}`})` : g.ask ? [].concat(g.ask).map(q => ` : ${q.q} → **${q.answer}** (${q.hint})`).join('') : g.choose ? ` : un réglage à choisir, différent à chaque essai. ${[0, 1, 2, 3].map(() => { g.choose.setup(); return `${g.choose.text()} → **${g.choose.opts().find(o => o.good).label}**`; }).join(' ')}` : ''}`);
     for (const F of C.trapFloors || []) L.push(`- 🕳️ **Sol piégé** : les dalles qui tiennent portent ${F.cells.filter(q => F.ok(q[2])).map(q => q[2]).sort((x, y) => x - y).join(', ')}`);
     if (C.hazards.length) L.push(`- ⚠️ **Pièges** : ${C.hazards.length} (sol piégé, flèches, boule, passages gardés) ; ${C.checkpoints.length} points de reprise`);
     if (C.course) L.push(`- 🏃 **Course d'orientation** (${C.course.name}) : trois balises données par des calculs, tirées au hasard à chaque course`);

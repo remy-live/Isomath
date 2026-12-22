@@ -28,7 +28,7 @@ export default {
     return C;
   },
   quest: {
-    title: "Le Trésor de l'Île Tortue", piece: 'la pointe sèche',
+    title: "Le Trésor de l'Île Tortue", piece: 'la pointe de rechange',
     intro: "Bienvenue sur l'Île Tortue ! Ici, pas de voitures : quatre chemins de sable, un phare, quelques maisons… et un voleur qui croyait être tranquille. Un morceau du Compas d'Or est caché sur l'île.",
     steps: [
       { lvl: '6e', title: 'Le pêcheur', at: [5, 5], who: { id: 'pecheur', name: 'Le pêcheur', look: 'pecheur', off: [-0.63, -0.63] },
@@ -61,7 +61,7 @@ export default {
       { lvl: '5e', title: 'À égale distance', at: [9, 5], who: { id: 'chattortue', ...THIEF('Le Chat Corsaire', '#b45309', '#78350f'), off: [0.63, 0.63] },
         clue: "Le trésor est enterré sur le chemin d'ordonnée 5, à égale distance de la Cabane de plage (5 ; 5) et du point (13 ; 5).",
         hint: "À égale distance de deux points d'un même chemin : c'est leur milieu. (5 + 13) ÷ 2.",
-        found: "Le Chat Corsaire ! « Miaou… Mon île déserte n'était pas assez déserte. Tiens, la pointe sèche du Compas. »",
+        found: "Le Chat Corsaire ! « Miaou… Mon île déserte n'était pas assez déserte. Tiens, la pointe de rechange du Compas. »",
         proof: [['seg', [5, 5], [13, 5]], ['pt', [5, 5], ''], ['pt', [13, 5], ''], ['pt', [9, 5], 'trésor']] }
     ]
   }

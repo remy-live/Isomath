@@ -114,7 +114,7 @@ export default {
     return C;
   },
   quest: {
-    title: 'Le chronomètre du dépôt', piece: "l'aiguille des minutes",
+    title: "L'horloge du dépôt", piece: "l'aiguille des minutes",
     intro: "Bienvenue au dépôt de bus ! Pas de rues ici : une grande cour, des bus rangés, un atelier. L'origine du repère est dans le coin de la cour, et 1 carreau = 5 m. L'aiguille des minutes du Compas d'Or, qui donnait l'heure exacte à tout le réseau, a disparu du poste de commande. Interroge l'équipe, et essaie tout : le bus n° 12, le portique de lavage, le pont élévateur !",
     steps: [
       { lvl: '6e', title: 'Le chef de dépôt', at: [7, 2], who: { id: 'chefdepot', name: 'Le chef de dépôt', look: 'controleur', off: [0.6, 0.3] },

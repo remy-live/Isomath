@@ -170,7 +170,7 @@ export function bindEvents() {
     if (EXPRESS.mode === 'aventure') { $('caseHint').classList.toggle('show'); SFX.click(); return; }
     if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
     if (!curStep()) { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; saveGame(); loadCity(W.id); return; }
-    $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); SFX.click();
+    $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); if ($('caseHint').classList.contains('show')) $('caseHint').scrollIntoView({ block: 'nearest' }); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); renderHome(); });

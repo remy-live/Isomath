@@ -131,12 +131,12 @@ export default {
           wrong: p => `« Ce n'est pas Sardine ! Ce chat-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse est l'opposé de la mienne, −2, augmenté de 1 ; son ordonnée, c'est la mienne, 1, diminuée de 3. »` },
         clue: "Le cuisinier est au point (−2 ; 1). L'abscisse de son chat est l'opposé de −2, augmenté de 1. Son ordonnée vaut 1 − 3. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "L'opposé de −2 est 2, et 2 + 1 = 3. Puis 1 − 3 = −2. Le point (3 ; −2), dans le carré.",
-        found: "« Sardine ! » Il était en (3 ; −2), sous la table. « Il feule vers le sas… Le voleur : abscisse, −10 + 4 ; ordonnée, −5 − (−5). »",
+        found: "« Sardine ! » Il était en (3 ; −2), dans le carré. « Il feule vers le sas… Le voleur : abscisse, −10 + 4 ; ordonnée, −5 − (−5). »",
         proof: [['pt', [-2, 1], ''], ['pt', [3, -2], 'le bon']] },
       { lvl: '5e', title: 'Le voleur', at: [-6, 0], who: { id: 'poulpenegatif', ...THIEF('Le Poulpe Négatif', '#7c3aed', '#f0abfc'), off: [0.3, 0.5] },
         clue: "Le voleur. Son abscisse : −10 + 4. Son ordonnée : −5 − (−5).",
         hint: "−10 + 4 = −6. Soustraire −5, c'est ajouter 5 : −5 + 5 = 0. Le point (−6 ; 0), tout à l'avant.",
-        found: "Le Poulpe Négatif, une ventouse sur le hublot ! « Blub… Chez moi, tout est négatif : −200 m, −3 °C. Je voulais savoir si zéro existait vraiment. Tiens, ton aiguille. »",
+        found: "Le Poulpe Négatif, une ventouse collée à la coque ! « Blub… Chez moi, tout est négatif : −200 m, −1 °C. Je voulais savoir si zéro existait vraiment. Tiens, ton aiguille. »",
         proof: [['pt', [-6, 0], '(−6 ; 0)']] }
     ]
   }

@@ -101,7 +101,7 @@ export default {
       fxItem(L, q, [makeBoxPart(-0.025, -0.07, 0.03, 0.05, 0.14, 0.008, LIVRES[i], LIVRES[i], { includeBottom: true })]);
     });
     /* ---------- les gens de la bibliothèque ---------- */
-    L.cast(9.2, 1.6, 'Un lecteur de romans', 'grandmere', "« Ce roman a 320 pages. J'en lis 40 chaque soir : je l'aurai fini dans 8 jours. »");
+    L.cast(9.2, 1.6, 'Un lecteur de romans', 'grandpere', "« Ce roman a 320 pages. J'en lis 40 chaque soir : je l'aurai fini dans 8 jours. »");
     L.cast(5.3, 7.5, 'Une documentaliste', 'biblio', "« Les cotes se rangent comme des nombres décimaux : 512,3 vient avant 512,38, qui vient avant 512,4. »");
     L.cast(2.4, 1.4, 'Un petit lecteur', 'vacancier', "« J'ai lu sept BD et demie. La moitié de la huitième, ça compte pour 0,5 ! »");
     L.chase(9, 7, 'Signet le chapardeur', { col: '#b91c1c', col2: '#fef3c7', boast: 'J\'ai corné une page. Une seule. Pardon.' });

@@ -96,9 +96,9 @@ export default {
     });
     /* ---------- les arbres taillés du pourtour, les gens du jardin ---------- */
     for (const s of [-1, 1]) for (const y of [-7.5, -4, 0, 4, 7.4]) L.prop('tree', s * 7.6, y, 'round');
-    L.cast(-1.6, -4.4, 'Un jardinier', 'jardiniere', "« Tout ce qui est à gauche de la grande allée a son double à droite, à la même distance. C'est ça, un jardin à la française ! »");
+    L.cast(-1.6, -4.4, 'Un jardinier', 'jardiniere', "« Regarde les parterres et les statues : à chacun, à gauche de la grande allée, répond son double à droite, à la même distance. C'est ça, un jardin à la française ! »");
     L.cast(2.4, 3.6, 'Une peintre', 'peintre', "« Je peins le bassin : un disque de 12,5 m de rayon. Son diamètre ? Le double : 25 m. »");
-    L.cast(-4.2, 1.6, 'Un promeneur', 'grandmere', "« Le labyrinthe ? Garde toujours la main sur la haie de droite, et tu finiras par tout visiter. »");
+    L.cast(-4.2, 1.6, 'Un promeneur', 'grandpere', "« Le labyrinthe ? Garde la main sur la haie de droite : tu en feras le tour et tu retrouveras la sortie. Mais pour cueillir les roses du centre, il faudra la lâcher ! »");
     L.spot(0, 0, 0.7, '⛲', 'Le centre du jardin', "Le centre du bassin est l'origine du repère. La grande allée est sur l'axe des ordonnées : l'axe de symétrie du jardin.");
     L.course(-1.6, -6.7, 'Le chef jardinier', 'jardiniere');
     L.chase(-5, -7, 'Buis le chapardeur', { col: '#16a34a', col2: '#052e16', boast: 'J\'ai taillé une haie en forme de chat. En forme de moi.' });
@@ -107,7 +107,7 @@ export default {
   },
   quest: {
     title: 'Symétrie au jardin', piece: 'le té de traçage',
-    intro: "Bienvenue dans le jardin à la française ! Pas de rues : des allées de gravier, un bassin, un grand canal. Tout est symétrique par rapport à la grande allée. L'origine du repère est le centre du bassin, 1 carreau = 10 m, et les coordonnées vont de −8 à 8. Le té de traçage du Compas d'Or, qui a servi à dessiner le jardin, a disparu. Interroge les jardiniers, et essaie tout !",
+    intro: "Bienvenue dans le jardin à la française ! Pas de rues : des allées de gravier, un bassin, un grand canal. Les parterres, les statues et les arbres sont symétriques par rapport à la grande allée. L'origine du repère est le centre du bassin, 1 carreau = 10 m, et les coordonnées vont de −8 à 8. Le té de traçage du Compas d'Or, qui a servi à dessiner le jardin, a disparu. Interroge les jardiniers, et essaie tout !",
     steps: [
       { lvl: '5e', title: 'Le jardinier en chef', at: [0, -5], who: { id: 'jardinierchef', name: 'Le jardinier en chef', look: 'jardiniere', off: [0.55, 0.3] },
         clue: "Le jardinier en chef t'attend dans la grande allée, au point (0 ; −5).",
@@ -129,7 +129,7 @@ export default {
           wrong: p => `« Ce n'est pas Pétale ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au symétrique de ma place, (−2 ; −6), par rapport à l'origine : le centre du bassin. »` },
         clue: "La bouquetière est au point (−2 ; −6). Son chien est au symétrique du point (−2 ; −6) par rapport à l'origine O, le centre du bassin. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée. Le point (2 ; 6).",
-        found: "« Pétale ! » Il était en (2 ; 6), au bord du grand canal. « Il regarde la pelouse du fond… Le voleur : abscisse, −1 + 5 ; ordonnée, −2 − 4. »",
+        found: "« Pétale ! » Il était en (2 ; 6), au bord du grand canal. « Il regarde de l'autre côté de la grande allée… Le voleur : abscisse, −1 + 5 ; ordonnée, −2 − 4. »",
         proof: [['seg', [-2, -6], [2, 6], 1], ['pt', [0, 0], 'O'], ['pt', [-2, -6], ''], ['pt', [2, 6], 'le bon']] },
       { lvl: '5e', title: 'Le voleur', at: [4, -6], who: { id: 'paonsymetrie', ...THIEF('Le Paon Symétrie', '#0e7490', '#22c55e'), off: [0.5, -0.3] },
         clue: "Le voleur. Son abscisse : −1 + 5. Son ordonnée : −2 − 4.",

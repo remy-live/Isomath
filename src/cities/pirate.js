@@ -43,7 +43,7 @@ export default {
     /* ---------- la vigie ---------- */
     for (let k = 1; k < 11; k++) L.rod([0.17, -0.62, k * 0.21], [0.17, -0.38, k * 0.21], 0.012, VOILE);
     L.gadget({ id: 'vigie', x: 0.75, y: -0.5, at: [0, -0.5, 2.6], r: 0.55, name: 'La vigie', verb: 'Grimper à', icon: '🔭', dur: 9,
-      text: "La vigie, tout en haut du grand mât. Le mât mesure 12 m ; un hauban, ce gros cordage qui le tient, part de son sommet et s'attache au pont à 5 m de son pied.",
+      text: "La vigie, aux trois quarts du grand mât. Le mât mesure 12 m ; un hauban, ce gros cordage qui le tient, part de son sommet et s'attache au pont à 5 m de son pied.",
       ask: { q: 'Quelle est la longueur du hauban, en mètres ?', answer: 13, hint: 'Le mât, le pont et le hauban forment un triangle rectangle : 12² + 5² = 144 + 25 = 169 = 13².' },
       ride: { dur: 9, pose: 'hang', at: u => { const k = Math.min(1, u / 0.4, (1 - u) / 0.4); return [X(0.75 - 0.4 * Math.min(1, k * 4)), Y(-0.5), 2.38 * k, Math.PI]; } }, landed: 'Terre en vue ! Enfin… un rocher, à deux cents mètres par tribord.' });
     /* ---------- le cabestan ---------- */
@@ -132,7 +132,7 @@ export default {
       { lvl: '4e', title: 'Le maître canonnier', at: [-2, -1], who: { id: 'canonnierpirate', name: 'Le maître canonnier', look: 'canonnier', off: [0.5, 0.3] },
         clue: "Le maître canonnier. Son abscisse : l'opposé de √4. Son ordonnée : 2² − 5.",
         hint: "√4 = 2, dont l'opposé est −2. Et 2² − 5 = 4 − 5 = −1. Le point (−2 ; −1).",
-        found: "« Une bestiole qui marchait de travers, en claquant des pinces ! Elle a filé vers l'avant. La vigie est descendue de son mât : son abscisse est l'hypoténuse d'un triangle rectangle de côtés 6 et 8, divisée par 5 ; son ordonnée, √9. »",
+        found: "« Une bestiole qui marchait de travers, en claquant des pinces ! Elle a filé vers l'avant. La vigie est descendue de son mât : son abscisse est la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8, divisée par 5 ; son ordonnée, √9. »",
         proof: [['pt', [-2, -1], '(−2 ; −1)']] },
       { lvl: '4e', title: 'La vigie', at: [2, 3], who: { id: 'vigiepirate', name: 'La vigie', look: 'marin', off: [0.4, 0.4] },
         clue: "La vigie. Son abscisse : la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8, divisée par 5. Son ordonnée : √9.",

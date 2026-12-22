@@ -44,7 +44,7 @@ export default {
   },
   quest: {
     title: "L'Hermine aux Vecteurs", piece: 'la molette',
-    intro: "Dernière piste : aux Deux-Rives, l'Hermine Vecteur ne se déplace que par translations. Même direction, même sens, même longueur… à toi de glisser comme elle !",
+    intro: "Nouvelle piste : aux Deux-Rives, l'Hermine Vecteur ne se déplace que par translations. Même direction, même sens, même longueur… à toi de glisser comme elle !",
     steps: [
       { lvl: '4e', title: 'La même translation', at: [15, 9], who: { id: 'chef', name: 'Le chef de chantier', look: 'chef', off: [0.63, -0.63] },
         clue: "La translation qui envoie le point A (3 ; 3) sur le point B (6 ; 9) a emporté l'Hermine depuis la Gare (12 ; 3). Où a-t-elle atterri ?",
@@ -65,14 +65,14 @@ export default {
       { lvl: '5e', title: 'Le chien du meunier', at: [3, 3], who: { id: 'livr', name: 'Le meunier', look: 'meunier', off: [0.5, 0] },
         deliver: { item: { name: 'le chien du meunier', kind: 'dog', col: '#e5e7eb', col2: '#78350f' }, spots: [[7, 9], [6, 5], [3, 6]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien était au milieu du segment qui relie (4 ; 7) et (10 ; 11). »` },
-        clue: "Le chien du meunier a traversé la rivière ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, en (3 ; 3).",
+        clue: "Le chien du meunier s'est sauvé près du fleuve ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, en (3 ; 3).",
         hint: "Abscisse du milieu : (4 + 10) ÷ 2. Ordonnée : (7 + 11) ÷ 2.",
         found: "« Farine ! (4 + 10) ÷ 2 = 7 et (7 + 11) ÷ 2 = 9 : il était en (7 ; 9). Merci ! Il a reniflé une piste qui mène au bout du chemin… »",
         proof: [['pt', [7, 9], 'le bon'], ['pt', [3, 3], '']] },
       { lvl: '4e', title: 'Le dernier bond', at: [6, 9], who: { id: 'hermine', ...THIEF("L'Hermine Vecteur", '#f8fafc', '#e2e8f0', false), off: [-0.63, 0.63] },
         clue: "« Dernier bond : une translation qui enlève 4 à mon abscisse et 6 à mon ordonnée. » Elle partait du point (10 ; 15).",
         hint: "10 − 4 = … et 15 − 6 = …",
-        found: "L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, la molette : ton Compas d'Or est complet ! »",
+        found: "L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, voilà la molette du Compas d'Or ! »",
         quiz: { q: 'Quelle translation ramènerait l\'Hermine à son point de départ (10 ; 15) ?', opts: ['+4 en abscisse, +6 en ordonnée', '−4 en abscisse, −6 en ordonnée', '+6 en abscisse, +4 en ordonnée', '+4 en abscisse, −6 en ordonnée'], ok: 0, why: 'La translation « retour » a la même direction et la même longueur, mais le sens contraire.' },
         proof: [['vec', [10, 15], [6, 9]], ['pt', [10, 15], 'départ'], ['pt', [6, 9], 'arrivée']] }
     ]

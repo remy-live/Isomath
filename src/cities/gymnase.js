@@ -69,8 +69,8 @@ export default {
     for (const x of [-5, 5]) for (const d of [-0.3, 0.3]) L.put([makeConePart(0, 0, 0, 0.07, 0.2, 8, '#f97316', { closeBottom: true })], x, -4.4 + d);
     L.line(-5, -4.4, 5, -4.4, '#fde047', 0.04);
     L.gadget({ id: 'navette', x: -5.6, y: -4.4, at: [-5, -4.4, 0.7], r: 0.55, name: 'La course navette', verb: 'Courir', icon: '🏃', dur: 8,
-      text: "La course navette : deux rangées de plots séparées de 20 m. Un aller et retour, c'est donc 40 m. Le test du jour : 10 allers et retours.",
-      ask: { q: 'Quelle distance court-on pendant le test, en mètres ?', answer: 400, hint: '10 × 40.' },
+      text: "La course navette : deux rangées de plots séparées de 30 m. Un aller et retour, c'est donc 60 m. Le test du jour : 10 allers et retours.",
+      ask: { q: 'Quelle distance court-on pendant le test, en mètres ?', answer: 600, hint: '10 × 60.' },
       ride: { dur: 8, ease: false, walk: () => 1.4, at: u => { const k = Math.min(1, Math.max(0, (u - 0.04) / 0.92)), a = Math.abs(((k * 4) % 2) - 1); return [X(-5.6 + 0.6 * Math.min(1, u / 0.04) * Math.min(1, (1 - u) / 0.04) + 10 * (1 - a)), Y(-4.4), 0, (k * 4) % 2 < 1 ? 0 : Math.PI]; } },
       sfx: [[1500, 0.25, 'square', 0.04, 0]], landed: 'Deux allers et retours à fond : plus que huit. Souffle !' });
     /* ---------- bancs, ballons, plinth ---------- */
@@ -92,7 +92,7 @@ export default {
     return C;
   },
   quest: {
-    title: 'Le chronomètre du gymnase', piece: 'le sifflet du Compas',
+    title: 'Le sifflet du gymnase', piece: 'le sifflet du Compas',
     intro: "Bienvenue au gymnase ! Un terrain, un mur d'escalade, un trampoline, une poutre. L'origine du repère est au centre du rond central, 1 carreau = 3 m, et les coordonnées vont de −7 à 7. Le sifflet du Compas d'Or, qui donnait le départ de toutes les courses, a disparu du bureau des professeurs. Interroge les sportifs, et essaie tout : grimpe, saute, cours !",
     steps: [
       { lvl: '5e', title: "Le professeur d'EPS", at: [0, -5], who: { id: 'profeps', name: "Le professeur d'EPS", look: 'sportif', off: [0.6, 0.2] },

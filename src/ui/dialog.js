@@ -1,5 +1,6 @@
 /* Boîte de dialogue (témoignages, quiz). */
 import { $ } from '../core/dom.js';
+import { typo } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
@@ -12,7 +13,7 @@ export function closeDlg(silent) { if (!S.dlg) return; const d = S.dlg; S.dlg = 
 
 export function renderDlg() {
   const d = S.dlg, pg = d.pages[d.i]; d.solved = !pg.quiz && !pg.num && !pg.game;
-  $('dlgWho').textContent = pg.who; $('dlgText').textContent = pg.text;
+  $('dlgWho').textContent = pg.who; $('dlgText').textContent = typo(pg.text);
   const fig = pg.quiz ? questionFigure(pg.text) : null;   /* schéma des points cités dans une question */
   $('dlgFig').innerHTML = fig || ''; $('dlgFig').style.display = fig ? '' : 'none';
   if (fig && /distance|vol d'oiseau|parcour/i.test(pg.text)) {   /* indice : le triangle rectangle en pointillés */
@@ -29,6 +30,7 @@ export function renderDlg() {
       const b = document.createElement('button'); b.className = 'pbtn ' + (bt.cls || ''); b.textContent = bt.label; b.style.padding = '8px 14px';
       b.addEventListener('click', () => { SFX.click(); if (bt.fn) { closeDlg(true); bt.fn(); } else nextDlg(); }); foot.appendChild(b);
     });
+    if (why.classList.contains('show')) why.scrollIntoView({ block: 'nearest' });   /* petit écran : l'explication vient sous les yeux */
   };
   if (pg.quiz) {
     pg.quiz.opts.forEach((txt, k) => {
@@ -40,12 +42,12 @@ export function renderDlg() {
           [...opts.children].forEach((x, j) => { x.disabled = true; if (j === pg.quiz.ok) x.classList.add('good'); });
           if (!good) b.classList.add('bad');
           why.className = 'dlg-why show' + (good ? '' : ' warn');
-          why.textContent = (good ? '✔ Bravo ! +1 🪙 — ' : '✘ Raté : la bonne réponse était ' + pg.quiz.opts[pg.quiz.ok] + '. ') + pg.quiz.why;
+          why.textContent = typo((good ? '✔ Bravo ! +1 🪙 — ' : '✘ Raté : la bonne réponse était ' + pg.quiz.opts[pg.quiz.ok] + '. ') + pg.quiz.why);
           if (good) SFX.ok(); else SFX.warn();
           if (pg.quiz.onAnswer) pg.quiz.onAnswer(good);
           addNext(); return;
         }
-        if (k === pg.quiz.ok) { d.solved = true; b.classList.add('good'); why.className = 'dlg-why show'; why.textContent = '✔ ' + pg.quiz.why; SFX.ok(); addNext(); }
+        if (k === pg.quiz.ok) { d.solved = true; b.classList.add('good'); why.className = 'dlg-why show'; why.textContent = typo('✔ ' + pg.quiz.why); SFX.ok(); addNext(); }
         else { b.classList.add('bad'); b.disabled = true; S.quizFails++; why.className = 'dlg-why show warn'; why.textContent = 'Pas tout à fait… réfléchis encore, tu peux réessayer.'; SFX.warn(); }
       });
       opts.appendChild(b);
@@ -82,7 +84,7 @@ function numPad(num, d, opts, why, foot, addNext) {
       const xp = num.onGood(tries); why.className = 'dlg-why show'; why.textContent = xp ? `✔ Exact ! +${xp} XP` : '✔ Exact !'; addNext(); return;
     }
     tries++; SFX.warn(); why.className = 'dlg-why show warn';
-    why.textContent = (v < num.answer ? 'Trop petit.' : 'Trop grand.') + (tries >= 2 && num.hint ? ' Un coup de pouce : ' + num.hint : ' Essaie encore.');
+    why.textContent = typo((v < num.answer ? 'Trop petit.' : 'Trop grand.') + (tries >= 2 && num.hint ? ' Un coup de pouce : ' + num.hint : ' Essaie encore.'));
     inp.select();
   };
   const keys = [];

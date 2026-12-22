@@ -41,7 +41,7 @@ export default {
     /* ---------- la tour de contrôle et son ascenseur ---------- */
     const HT = 2.5;
     L.cyl(TOUR[0], TOUR[1], 0.36, HT, '#e5e7eb', { top: '#94a3b8', n: 10 }); L.cyl(TOUR[0], TOUR[1], 0.62, 0.4, '#0ea5e9', { z: HT, top: '#f8fafc', ghost: true, n: 10 }); L.rod([TOUR[0], TOUR[1], HT + 0.4], [TOUR[0], TOUR[1], HT + 0.9], 0.02, '#dc2626');
-    L.poi('La tour de contrôle', TOUR[0], TOUR[1], 3.3, 'La tour de contrôle : 125 m de haut… à l\'échelle du jeu.');
+    L.poi('La tour de contrôle', TOUR[0], TOUR[1], 3.3, 'La tour de contrôle : la vigie, tout en haut, est à 40 m du sol.');
     L.gadget({ id: 'tour', x: TOUR[0], y: TOUR[1] - 0.95, at: [TOUR[0], TOUR[1], 3.5], r: 0.5, name: "L'ascenseur de la tour", verb: 'Prendre', icon: '🗼', dur: 8,
       text: "L'ascenseur de la tour de contrôle monte de 2,5 mètres par seconde. La vigie est à 40 m du sol.",
       ask: { q: 'Combien de secondes dure la montée ?', answer: 16, hint: '40 ÷ 2,5 : en 2 secondes on monte de 5 m, donc 40 m en 16 secondes.' },
@@ -134,7 +134,7 @@ export default {
         found: "« Radar ! » Il était en (5 ; 10), tout près de la piste. « Il aboie vers la manche à air… Le voleur : abscisse, 70 % de 20 ; ordonnée, la température, en degrés, s'il fait −3 °C et qu'elle monte de 14 degrés. »",
         proof: [['pt', [13, 6], ''], ['pt', [5, 10], 'le bon']] },
       { lvl: '5e', title: 'Le voleur', at: [14, 11], who: { id: 'pielongcourrier', ...THIEF('La Pie Long-Courrier', '#111827', '#f8fafc'), off: [-0.55, -0.35] },
-        clue: "Le voleur. Son abscisse : 70 % de 20. Son ordonnée : la température, en degrés, s'il faisait −3 °C et qu'elle monte de 14 degrés.",
+        clue: "Le voleur. Son abscisse : 70 % de 20. Son ordonnée : la température, en degrés, s'il fait −3 °C et qu'elle monte de 14 degrés.",
         hint: "10 % de 20, c'est 2 : 70 % font 14. Et −3 + 14 = 11. Le point (14 ; 11), au pied de la manche à air.",
         found: "La Pie Long-Courrier, perchée sous la manche à air ! « Crôa… 14 et 11. Tout ce qui brille finit dans mon nid. Tiens, ta branche. »",
         proof: [['pt', [14, 11], '(14 ; 11)']] }

@@ -77,7 +77,7 @@ export default {
     L.gadget({ id: 'baleine', x: 3.8, y: -4.6, at: [3.8, -5.4, 1.1], r: 0.55, name: 'La maquette de la baleine', verb: 'Examiner', icon: '🐋', dur: 1.5,
       text: "Une maquette de baleine bleue à l'échelle 1/10 : toutes les longueurs de la vraie baleine sont 10 fois plus grandes que celles de la maquette.",
       ask: [{ q: 'Par combien faut-il multiplier l\'aire de la peau de la maquette pour obtenir celle de la vraie baleine ?', answer: 100, hint: 'Quand les longueurs sont multipliées par k, les aires le sont par k² : 10².' }, { q: 'Et par combien faut-il multiplier le volume de la maquette ?', answer: 1000, hint: 'Les volumes sont multipliés par k³ : 10³.' }],
-      again: 'Longueurs × 10, aires × 100, volumes × 1 000 : la vraie baleine pèse mille fois la maquette, si elle était faite de la même matière.' });
+      again: 'Longueurs × 10, aires × 100, volumes × 1 000 : faite de la même matière, la vraie baleine pèserait mille fois plus que la maquette.' });
     /* ---------- la pompe de filtration ---------- */
     L.box(6.3, -5.7, 0.8, 0.8, 0.7, '#475569', { top: '#64748b' }); L.cyl(6.3, -5.7, 0.2, 0.3, '#0ea5e9', { z: 0.7, ghost: true, n: 10 });
     const pompe = L.gadget({ id: 'pompe', x: 5.4, y: -5.7, at: [6.3, -5.7, 1.2], r: 0.5, name: 'La pompe de filtration', verb: 'Lancer', icon: '🫧', toggle: true, dur: 1,

@@ -103,7 +103,7 @@ export default {
     L.box(14.2, 2.0, 1.5, 1.0, 0.7, '#fef3c7', { top: '#dc2626' }); L.poi('La nurserie', 14.2, 2.0, 1.0, 'La nurserie : on y soigne et on y pèse les bébés animaux.');
     L.box(12.9, 2.0, 0.4, 0.4, 0.26, '#e5e7eb', { top: '#94a3b8' });
     const balance = L.gadget({ id: 'balance', x: 12.9, y: 2.7, at: [12.9, 2.0, 0.9], r: 0.5, name: 'La balance de la nurserie', verb: 'Peser le lionceau sur', icon: '⚖️', dur: 2.5,
-      text: "La balance de la nurserie. À sa naissance, le lionceau pesait 3 kg. Depuis, il prend 500 g par semaine.",
+      text: "La balance de la nurserie. Aujourd'hui, le lionceau pèse 3 kg. Il prend 500 g par semaine.",
       ask: { q: 'Combien pèsera-t-il dans 4 semaines, en kilogrammes ?', answer: 5, hint: '4 × 500 g = 2 000 g, soit 2 kg de plus que ses 3 kg.' }, again: 'Le lionceau gigote sur le plateau : 3 kg, pour l\'instant.' });
     fxShow(L, balance, [makeBoxPart(-0.09, -0.05, 0, 0.18, 0.1, 0.08, '#d97706', '#f59e0b', { includeBottom: true }), makeBoxPart(0.07, -0.04, 0.05, 0.08, 0.08, 0.08, '#b45309', '#d97706', { includeBottom: true })], 12.9, 2.0, 0.27, (u, t) => M4.RZ(Math.sin(t * 6) * 0.3));
     /* le biberon de l'éléphanteau : deux seaux sans graduation et un robinet, il faut exactement 4 litres */
@@ -158,7 +158,7 @@ export default {
       { lvl: '6e', title: 'La vétérinaire', at: [10, 4], who: { id: 'veterinaire', name: 'La vétérinaire', look: 'veterinaire', off: [0.2, -0.6] },
         clue: "La vétérinaire est au milieu du segment qui joint les points (8 ; 2) et (12 ; 6).",
         hint: "Le milieu : à mi-chemin en abscisse (entre 8 et 12, c'est 10) et à mi-chemin en ordonnée (entre 2 et 6, c'est 4).",
-        found: "« Le milieu de (8 ; 2) et (12 ; 6), c'est bien (10 ; 4). J'ai vu une ombre rayée filer vers la ferme des enfants. La fermière cherche justement son chien ! Elle est au point (5 ; 3). »",
+        found: "« Le milieu de (8 ; 2) et (12 ; 6), c'est bien (10 ; 4). J'ai vu une ombre rayée filer vers la gare du petit train. Une fermière, venue livrer du foin, y cherche justement son chien ! Elle est au point (5 ; 3). »",
         proof: [['seg', [8, 2], [12, 6], 1], ['pt', [8, 2], ''], ['pt', [12, 6], ''], ['pt', [10, 4], 'milieu']] },
       { lvl: '6e', title: 'Le chien de la fermière', at: [5, 3], who: { id: 'livr', name: 'La fermière', look: 'fermiere', off: [-0.5, -0.35] },
         deliver: { item: { name: 'le chien de la fermière', kind: 'dog', col: '#f5f5f4', col2: '#1f2937' }, spots: [[5, 9], [9, 5], [3, 9]],

@@ -58,11 +58,11 @@ export default {
       ask: { q: 'Quelle distance parcourt-on en faisant le tour du bassin, en mètres ?', answer: 70, hint: 'Le périmètre du rectangle : 2 × (25 + 10).' },
       ride: { dur: 6, pose: 'cheer', at: u => { const k = Math.min(1, u / 0.3, (1 - u) / 0.3); return [X(13.0), Y(6.75 + 0.75 * Math.min(1, k * 2)), 1.25 * k, Math.PI]; } }, landed: 'Rien à signaler : personne ne court au bord du bassin.' });
     /* ---------- le bain à bulles, la pataugeoire ---------- */
-    L.pond(5.5, 12.2, 0.85, 0.85, '#5eead4'); L.ring(5.5, 12.2, 0.85, 1.02, '#cfe8f3');
-    const bulles = L.gadget({ id: 'bulles', x: 5.5, y: 10.9, at: [5.5, 12.2, 0.6], r: 0.5, name: 'Le bain à bulles', verb: 'Mettre en route', icon: '🫧', toggle: true, dur: 1,
+    L.rect(4.95, 11.65, 6.05, 12.75, '#cfe8f3'); L.pool(5.1, 11.8, 5.9, 12.6, '#5eead4');
+    const bulles = L.gadget({ id: 'bulles', x: 5.5, y: 11.2, at: [5.5, 12.2, 0.6], r: 0.5, name: 'Le bain à bulles', verb: 'Mettre en route', icon: '🫧', toggle: true, dur: 1,
       text: "Le bain à bulles : un petit bassin carré de 2 m de côté, rempli sur 0,50 m de hauteur d'une eau à 34 °C.",
       ask: [{ q: 'Quel volume d\'eau contient-il, en mètres cubes ?', answer: 2, hint: '2 × 2 × 0,5.' }, { q: 'Combien de litres cela fait-il ?', answer: 2000, hint: '1 m³, c\'est 1 000 litres.' }], again: 'Les bulles démarrent ou s\'arrêtent : glouglouglou.' });
-    fxRise(L, bulles, 5.5, 12.2, 0.02, 9, [BLANC, '#ccfbf1'], 0.35, { size: 0.05, spread: 0.5, rate: 1.4 });
+    fxRise(L, bulles, 5.5, 12.2, 0.02, 9, [BLANC, '#ccfbf1'], 0.35, { size: 0.05, spread: 0.3, rate: 1.4 });
     L.pond(3.6, 3.0, 1.0, 1.0, '#7dd3fc'); L.ring(3.6, 3.0, 1.0, 1.16, '#cfe8f3'); L.poi('La pataugeoire', 3.6, 3.0, 0.5, 'La pataugeoire : 30 cm d\'eau, pas plus.');
     L.cyl(3.6, 3.0, 0.05, 0.6, '#f472b6', { ghost: true }); L.cone(3.6, 3.0, 0.4, 0.2, '#ef4444', { z: 0.6, n: 10, ghost: true });
     for (let i = 0; i < 6; i++) L.anim([makeBoxPart(-0.02, -0.02, 0, 0.04, 0.04, 0.04, '#e0f2fe', BLANC, { includeBottom: true })], t => { const k = (t * 0.9 + i / 6) % 1, a = i * TAU / 6; return M4.T(X(3.6) + Math.cos(a) * 0.4, Y(3.0) + Math.sin(a) * 0.4, 0.6 * (1 - k)); });
@@ -126,7 +126,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la sauveteuse', at: [3, 12], who: { id: 'livr', name: 'La sauveteuse', look: 'surfeuse', off: [-0.5, 0.3] },
         deliver: { item: { name: 'le chien de la sauveteuse', kind: 'dog', col: '#1f2937', col2: '#f8fafc' }, spots: [[9, 11], [9, 12], [11, 11]],
           wrong: p => `« Ce n'est pas Palme ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est à 22,5 m de l'axe des ordonnées et à 27,5 m de l'axe des abscisses. Un carreau, c'est 2,5 m ! »` },
-        clue: "La sauveteuse est au point (3 ; 12). Son chien est à 22,5 m de l'axe des ordonnées et à 27,5 m de l'axe des abscisses. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
+        clue: "La sauveteuse est au point (3 ; 12). Son chien est à 22,5 m de l'axe des ordonnées et à 27,5 m de l'axe des abscisses. Rappel : 1 carreau = 2,5 m. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "22,5 ÷ 2,5 = 9 (car 9 × 2,5 = 22,5) et 27,5 ÷ 2,5 = 11. Le point (9 ; 11).",
         found: "« Palme ! » Il était en (9 ; 11), tout trempé. « Il aboie vers le coin… Le voleur est à 32,5 m de chacun des deux axes. »",
         proof: [['pt', [3, 12], ''], ['pt', [9, 11], 'le bon']] },

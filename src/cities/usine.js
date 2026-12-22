@@ -39,8 +39,8 @@ export default {
     for (let i = 0; i < 6; i++) L.anim([makeBoxPart(-0.13, -0.13, 0, 0.26, 0.26, 0.2, i % 2 ? '#b98a57' : '#d6b98c', '#e7d2ad', { includeBottom: true })], t => M4.T(X(TAPIS[0] + 0.2 + ((t * 0.08 + i / 6) % 1) * (TAPIS[1] - TAPIS[0] - 0.4)), Y(TAPIS[2]), 0.3));
     L.poi('Le grand tapis', 11.1, TAPIS[2], 0.8, 'Le grand tapis roulant : 58 m de long, il ne s\'arrête jamais.');
     L.gadget({ id: 'tapis', x: 7.5, y: TAPIS[2], at: [TAPIS[0] + 0.4, TAPIS[2], 0.9], r: 0.55, name: 'Le grand tapis roulant', verb: 'Monter sur', icon: '📦', dur: 9,
-      text: "Le grand tapis roulant emporte les caisses vers l'expédition. Il avance d'un demi-mètre par seconde ; tu y restes sur 30 m.",
-      ask: { q: 'Combien de secondes dure le voyage ?', answer: 60, hint: '30 ÷ 0,5 : il faut 2 secondes par mètre.' },
+      text: "Le grand tapis roulant emporte les caisses vers l'expédition. Il mesure 58 m et avance d'un demi-mètre par seconde ; tu le suis d'un bout à l'autre.",
+      ask: { q: 'Combien de secondes dure le voyage ?', answer: 116, hint: '58 ÷ 0,5 : il faut 2 secondes par mètre.' },
       ride: { dur: 9, ease: false, pose: 'cheer', at: u => { const on = Math.min(1, u / 0.1), off = Math.min(1, (1 - u) / 0.1), k = Math.min(1, Math.max(0, (u - 0.1) / 0.8)); return [X(7.5 + 0.9 * on + (TAPIS[1] - TAPIS[0] - 0.4) * k + 0.9 * (1 - off)), Y(TAPIS[2]), 0.32 * Math.min(on, off), 0]; } },
       landed: 'D\'un bout à l\'autre du tapis, debout entre deux caisses. Interdit… mais rigolo.' });
     /* ---------- le Convoyeur, l'Atelier des Robots ---------- */
@@ -143,14 +143,14 @@ export default {
         quiz: { q: 'Sur 200 pièces, combien n\'ont aucun défaut ?', opts: ['194', '197', '170', '203'], ok: 0, why: '6 pièces ont un défaut : 200 − 6 = 194. Cela fait 97 % des pièces.' },
         proof: [['pt', [6, 12], '3 % de 200 = 6']] },
       { lvl: '5e', title: "L'engrenage", at: [3, 15], who: { id: 'mecanicienusine', name: 'Le mécanicien', look: 'mecano', off: [0.63, -0.63] },
-        clue: "La grande roue a 60 dents, la petite 20. Quand la grande fait 1 tour, le nombre de tours de la petite est l'abscisse du lieu ; quand la grande fait 5 tours, c'est son ordonnée.",
+        clue: "La grande roue a 60 dents, la petite 20. Quand la grande fait 1 tour, le nombre de tours de la petite est l'abscisse du lieu ; quand la grande fait 5 tours, le nombre de tours de la petite est son ordonnée.",
         hint: 'À chaque tour, la grande roue fait défiler 60 dents : combien de fois les 20 dents de la petite ?',
         found: "« Il a dévissé le boulon de cette machine ! » 60 ÷ 20 = 3 tours, et 5 × 3 = 15 : la Salle des Machines est en (3 ; 15). « Une cuve de 1 200 litres se vide dans des bidons de 100 litres ; l'usine tourne de 6 h à 21 h. » Mais le cuisinier de la Cantine t'appelle : il a besoin de toi !",
         proof: [['pt', [3, 15], '60 ÷ 20 = 3']] },
       { lvl: '6e', title: 'Le chien de la cantine', at: [12, 6], who: { id: 'cuisinierusine', name: 'Le cuisinier de la Cantine', look: 'cuisinier', off: [-0.63, 0.63] },
         deliver: { item: { name: 'le chien du cuisinier', kind: 'dog', col: '#92400e', col2: '#f8fafc' }, spots: [[15, 9], [9, 15], [15, 12]],
-          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au point d'abscisse 150 ÷ 10 et dont l'ordonnée est la moitié de 18. »` },
-        clue: "Avant de vider cette cuve, aide le cuisinier : son chien a suivi un camion. Trois chiens bruns traînent dans l'usine ; le sien est au point d'abscisse 150 ÷ 10 et dont l'ordonnée est la moitié de 18. Va le chercher (Espace) et ramène-le devant la Cantine, en (12 ; 6).",
+          wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au point dont l'abscisse est 150 ÷ 10 et dont l'ordonnée est la moitié de 18. »` },
+        clue: "Avant de vider cette cuve, aide le cuisinier : son chien a suivi un camion. Trois chiens bruns traînent dans l'usine ; le sien est au point dont l'abscisse est 150 ÷ 10 et dont l'ordonnée est la moitié de 18. Va le chercher (Espace) et ramène-le devant la Cantine, en (12 ; 6).",
         hint: "150 ÷ 10 pour l'abscisse, 18 ÷ 2 pour l'ordonnée.",
         found: "« Écrou ! À la niche ! » 150 ÷ 10 = 15 et 18 ÷ 2 = 9 : il était en (15 ; 9). « Merci ! Et ton saboteur ? Pense à la cuve et aux horaires de l'usine. »",
         proof: [['pt', [15, 9], '(15 ; 9)']] },

@@ -124,7 +124,7 @@ export default {
     L.scatter(1.7, (x, y) => Math.max(Math.abs(x), Math.abs(y)) > DOUVE + 0.9 && !(Math.abs(x) < 3.2 && y < 0), (x, y, i) => L.prop('tree', x, y, i % 2 ? 'round' : 'pine'));
     L.animals('cheval', -3.3, 0.4, 1, { r: 0.32, speed: 0.5, z: 0.03, round: true });
     L.cast(1.6, -7.4, 'Une sentinelle', 'garde', "« Les douves font le tour du château : un carré de 120 m de côté. Leur longueur ? 4 × 120 = 480 m d'eau à surveiller. »");
-    L.cast(-4.4, 1.6, 'Un écuyer', 'palefrenier', "« À la joute, mon maître charge à 9 mètres par seconde. La lice fait 54 m : il la traverse en 6 secondes ! »");
+    L.cast(-4.4, 1.6, 'Un écuyer', 'palefrenier', "« À la joute, mon maître charge à 8 mètres par seconde. La lice fait 16 m : il la traverse en 2 secondes ! »");
     L.cast(1.0, -2.6, 'Une archère', 'garde', "« Sur la cible : 10 points au centre, puis 9, 8, 7… Mes trois flèches font 21 points. Peux-tu faire mieux ? »");
     L.cast(-1.0, -2.4, 'Un marchand ambulant', 'vendeur', "« Un écu vaut 12 deniers. Mon pain coûte 3 deniers : avec un écu, tu en as 4. »");
     L.cast(1.6, 4.4, 'Le trésorier', 'moine', "« Un quart, un tiers… et le reste. Sais-tu quelle fraction du trésor revient au seigneur ? Cinq douzièmes ! »");

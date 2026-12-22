@@ -36,7 +36,7 @@ export default {
     /* ---------- les éprouvettes : un transvasement ---------- */
     L.gadget({ id: 'eprouvettes', x: 1.6, y: -2.0, at: [1.6, -1.2, 1.0], r: 0.5, name: 'Les éprouvettes', verb: 'Doser avec', icon: '🧪', dur: 2,
       text: "L'expérience demande exactement 3 mL de réactif bleu. Sur la paillasse, deux éprouvettes sans graduation : une de 5 mL et une de 4 mL, et un flacon pour les remplir.",
-      game: { kind: 'jugs', a: 5, b: 4, goal: 3, names: ["l'éprouvette de 5 mL", "l'éprouvette de 4 mL"], rule: 'Obtiens exactement 3 mL dans une des deux éprouvettes. Tu peux en remplir une au flacon, la vider, ou la verser dans l\'autre (jusqu\'à ce que l\'une soit vide ou l\'autre pleine).' },
+      game: { kind: 'jugs', a: 5, b: 4, goal: 3, unit: ['millilitres', 'mL'], names: ["l'éprouvette de 5 mL", "l'éprouvette de 4 mL"], rule: 'Obtiens exactement 3 mL dans une des deux éprouvettes. Tu peux en remplir une au flacon, la vider, ou la verser dans l\'autre (jusqu\'à ce que l\'une soit vide ou l\'autre pleine).' },
       again: 'Trois millilitres : 4 + 4 − 5 = 3.' });
     /* ---------- la centrifugeuse ---------- */
     L.cyl(1.6, 1.0, 0.28, 0.16, '#334155', { z: 0.45, ghost: true, n: 14 });

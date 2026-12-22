@@ -56,7 +56,7 @@ export default {
     /* --- mobilier et végétation (les objets posés au sol restent au rez-de-chaussée) --- */
     PROP.stall(C, 6.5, 2.9, 0, '#d13448', '#ffffff', 'fruits'); PROP.bench(C, 11.5, 1.2, 0); PROP.board(C, 14.6, 1.1, 0, POSTERS.find(p => p.id === 'course'));
     PROP.clock(C, 10.6, 2.6, 0); PROP.well(C, 1.2, 9.6); PROP.bench(C, 7.4, 16.8, 0);
-    PROP.fountain(C, 9, 5.6, 0.36, H); PROP.fountain(C, 9, 12.5, 0.36, H);
+    PROP.fountain(C, 9, 5.6, 0.36, H); PROP.fountain(C, 9, 12.4, 0.36, H);
     for (const [x, y, k] of [[1, 1, 'round'], [17, 1, 'pine'], [1, 17, 'pine'], [17, 17, 'round'], [3, 5, 'round'], [15, 4.6, 'pine'], [3, 13.4, 'pine'], [15, 14, 'round'], [8, 0.8, 'round'], [10.4, 17.2, 'pine'], [0.8, 3.4, 'pine'], [17.2, 8.2, 'round'],
       [4.6, 7.6, 'pine'], [4.6, 10.6, 'round'], [13.4, 7.6, 'round'], [13.4, 10.6, 'pine'], [7.4, 4.6, 'round'], [10.6, 13.4, 'round'], [7.5, 10.5, 'pine'], [10.5, 7.5, 'round']]) PROP.tree(C, x, y, k, undefined, level(x, y) * H);
     for (const [x, y] of [[8.3, 2.7], [9.7, 15.3], [2.7, 9.7], [15.3, 8.3], [2, 3], [16, 15], [3, 16], [15, 2.6], [5, 8.3], [13, 9.7], [7.5, 5], [10.5, 13], [7.5, 8.2], [10.5, 9.8]]) PROP.lamp(C, x, y, level(x, y) * H);
@@ -71,7 +71,7 @@ export default {
     return C;
   },
   quest: {
-    title: 'Le Sommet des Trois Carrés', piece: 'la molette',
+    title: 'Le Sommet des Trois Carrés', piece: 'la bague striée',
     intro: "Butte-Carrée est une pyramide de trois carrés : le rez-de-chaussée (altitude 0 m), le premier étage (12 m) et le sommet (24 m). Tout y est symétrique… ce qui devrait t'aider. Un morceau du Compas d'Or est caché ici, et l'Observatoire a une porte 🚪 : entre, une épreuve t'attend !",
     steps: [
       { lvl: '6e', title: 'Le guide', at: [2, 2], who: { id: 'guide', name: 'Le guide', look: 'chef', off: [-0.6, -0.6] },
@@ -105,7 +105,7 @@ export default {
       { lvl: '5e', title: 'Tout en bas', at: [2, 16], who: { id: 'chatbutte', ...THIEF('Le Chat Sommet', '#57534e', '#292524'), off: [-0.6, 0.6] },
         clue: "Il est redescendu au rez-de-chaussée ! Il se cache au symétrique du point (16 ; 2) par rapport au centre de la ville, (9 ; 9).",
         hint: "De (16 ; 2) à (9 ; 9) : −7 en abscisse, +7 en ordonnée. Refais le même déplacement à partir de (9 ; 9).",
-        found: "Le Chat Sommet ! « Miaou… Trois carrés, six escaliers, et tu m'as retrouvé. » 9 − 7 = 2 et 9 + 7 = 16. « Tiens, la molette du Compas. »",
+        found: "Le Chat Sommet ! « Miaou… Trois carrés, six escaliers, et tu m'as retrouvé. » 9 − 7 = 2 et 9 + 7 = 16. « Tiens, la bague striée du Compas. »",
         proof: [['seg', [16, 2], [2, 16]], ['pt', [16, 2], ''], ['pt', [9, 9], 'centre'], ['pt', [2, 16], 'symétrique']] }
     ]
   }

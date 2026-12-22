@@ -66,7 +66,7 @@ export default {
     /* ---------- le chapeau des rôles ---------- */
     L.box(3.6, 4.3, 0.5, 0.4, 0.4, '#7c2d12', { top: '#92400e' }); L.cyl(3.6, 4.3, 0.16, 0.02, '#111827', { z: 0.4, ghost: true, n: 12 }); L.cyl(3.6, 4.3, 0.1, 0.16, '#111827', { z: 0.42, ghost: true, n: 10 });
     const chapeau = L.gadget({ id: 'chapeau', x: 3.6, y: 3.6, at: [3.6, 4.3, 1.0], r: 0.5, name: 'Le chapeau des rôles', verb: 'Tirer un papier dans', icon: '🎩', dur: 2,
-      text: "Pour distribuer les rôles, la metteuse en scène a glissé 5 papiers dans un chapeau : 2 « pirate », 2 « fée » et 1 « dragon ». Tu en tires un au hasard.",
+      text: "Pour distribuer les rôles, le metteur en scène a glissé 5 papiers dans un chapeau : 2 « pirate », 2 « fée » et 1 « dragon ». Tu en tires un au hasard.",
       ask: { q: 'Quelle est la probabilité de tirer « pirate », en pourcentage ?', answer: 40, hint: '2 chances sur 5 : 2/5 = 4/10 = 40/100.' }, again: 'Tu tires… « dragon » ! Une chance sur cinq : 20 %.' });
     fxShow(L, chapeau, [makeBoxPart(-0.05, -0.035, 0, 0.1, 0.07, 0.006, '#fef3c7', '#fef3c7', { includeBottom: true })], 3.6, 4.3, 0.6, u => M4.T(0, 0, 0.3 * Math.sin(u * Math.PI)));
     /* ---------- le monte-décor des cintres, dans la coulisse de droite ---------- */
@@ -89,7 +89,7 @@ export default {
     /* ---------- les gens du théâtre ---------- */
     L.cast(-0.6, 4.3, 'Une comédienne', 'magicien', "« Mon rôle : 120 répliques. J'en sais déjà les trois quarts : 90. Plus que 30 ! »");
     L.cast(-5.9, -1.2, 'Un éclairagiste', 'operateur', "« Je passe la lumière de 100 % à 60 %, puis de 60 % à 30 %. La seconde fois, j'ai baissé de moitié : −50 %, pas −30 % ! »");
-    L.cast(1.8, -5.8, 'Un spectateur', 'grandmere', "« Trois places à 12 € : 36 €. Le prix est proportionnel au nombre de places : c'est une fonction linéaire. »");
+    L.cast(1.8, -5.8, 'Un spectateur', 'grandpere', "« Trois places à 12 € : 36 €. Le prix est proportionnel au nombre de places : c'est une fonction linéaire. »");
     L.chase(6, 1, 'Tirade le chapardeur', { col: '#7c3aed', col2: OR, boast: 'J\'ai salué le public. Il n\'y avait personne.' });
     L.spawn(0, -6.4);
     return C;
@@ -123,7 +123,7 @@ export default {
       { lvl: '3e', title: 'Le voleur', at: [0, 6], who: { id: 'perroquetimage', ...THIEF('Le Perroquet Image', '#16a34a', '#facc15'), off: [0.5, 0.3] },
         clue: "Le voleur. Avec la fonction k : x ↦ 2x + 1, son abscisse est l'antécédent de 1, et son ordonnée est l'image de 2,5.",
         hint: "Antécédent de 1 : 2x + 1 = 1, donc x = 0. Image de 2,5 : 2 × 2,5 + 1 = 6. Le point (0 ; 6).",
-        found: "Le Perroquet Image, perché sur une malle ! « Image, image ! Antécédent, antécédent ! Je répète tout, mais je mélange les deux. Coco voulait tracer des ronds. Tiens, ton compas. »",
+        found: "Le Perroquet Image, caché derrière les décors ! « Image, image ! Antécédent, antécédent ! Je répète tout, mais je mélange les deux. Coco voulait tracer des ronds. Tiens, ton compas. »",
         proof: [['pt', [0, 6], '(0 ; 6)']] }
     ]
   }

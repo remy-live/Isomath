@@ -108,8 +108,8 @@ export default {
     for (const x of [0.9, 6.6, 11.4, 15.2]) L.prop('palm', x, 1.1);
     for (const [x, y, a, c] of [[2.2, 7.4, 0.3, '#ef4444'], [15.0, 5.6, -0.4, '#3b82f6'], [8.6, 9.2, 0.1, '#22c55e']]) L.prop('beach', x, y, 0, a, c);
     L.cast(4.3, 3.6, 'Un client de la paillote', 'vacancier', "« Un jus d'orange à 2,80 € et un beignet à 1,70 € : 4,50 € tout rond. Enfin… tout rond, façon de parler. »");
-    L.cast(7.4, 12.2, 'Un pêcheur', 'pecheur', "« Le ponton mesure 34 m. J'ai mis 40 secondes à le parcourir en marchant : pas loin d'un mètre par seconde. »");
-    L.cast(10.2, 8.4, 'Une sauveteuse', 'nageur', "« Drapeau vert : baignade surveillée. Orange : dangereuse. Rouge : interdite. Aujourd'hui, la mer est à 21,5 °C. »");
+    L.cast(7.7, 12.2, 'Un pêcheur', 'pecheur', "« Le ponton mesure 34 m. J'ai mis 40 secondes à le parcourir en marchant : pas loin d'un mètre par seconde. »");
+    L.cast(10.2, 8.4, 'Une sauveteuse', 'nageur', "« Drapeau vert : baignade surveillée. Jaune : surveillée, mais dangereuse. Rouge : interdite. Aujourd'hui, la mer est à 21,5 °C. »");
     L.cast(6.0, 3.0, 'Une joueuse de volley', 'surfeuse', "« Notre terrain fait 28 m sur 22 m. Son aire ? 28 × 22 = 616 m². Ça en fait, du sable à ratisser ! »");
     L.cast(15.3, 8.7, 'Le gardien du phare', 'capitaine', "« Mon phare mesure 22 m. Chaque étage fait 2,75 m de haut : 22 ÷ 2,75 = 8 étages à monter, matin et soir. »");
     L.spot(8, 11.3, 0.6, '🌊', 'La laisse de mer', "La mer commence vers l'ordonnée 11,5. À marée haute, elle monte de plus d'un carreau : 10 m de plage en moins !");
@@ -129,25 +129,25 @@ export default {
       { lvl: '6e', title: 'Le patron de la paillote', at: [3, 5], who: { id: 'vacancier', name: 'Le patron de la paillote', look: 'vacancier', off: [0.6, 0.35] },
         clue: "Le patron de la paillote : son abscisse est 1,5 × 2, son ordonnée est 2,5 × 2.",
         hint: "1,5 × 2 = 3 et 2,5 × 2 = 5 : le point (3 ; 5), juste derrière la paillote.",
-        found: "« Une ombre à pinces, oui ! Elle a renversé le chariot de glaces. La marchande est furieuse. Son abscisse : le prix, en euros, de 8 glaces à 1,50 €. Son ordonnée : la monnaie rendue sur 10 € pour 3 glaces à 2 €. »",
+        found: "« Une ombre à pinces, oui ! Elle a renversé le chariot de glaces. La marchande est furieuse. Son abscisse : le prix, en euros, de 8 sorbets à 1,50 €. Son ordonnée : la monnaie rendue, en euros, sur 10 € pour 3 glaces à 2 €. »",
         proof: [['pt', [3, 5], '(3 ; 5)']] },
       { lvl: '6e', title: 'La marchande de glaces', at: [12, 4], who: { id: 'glacier', name: 'La marchande de glaces', look: 'confiseuse', off: [-0.55, 0.3] },
-        clue: "La marchande de glaces. Son abscisse : le prix, en euros, de 8 glaces à 1,50 €. Son ordonnée : la monnaie rendue, en euros, sur 10 € pour 3 glaces à 2 €.",
+        clue: "La marchande de glaces. Son abscisse : le prix, en euros, de 8 sorbets à 1,50 €. Son ordonnée : la monnaie rendue, en euros, sur 10 € pour 3 glaces à 2 €.",
         hint: "8 × 1,50 € = 12 €. Et 3 × 2 € = 6 € : sur 10 €, on rend 4 €.",
-        found: "« 12 € et 4 € : tu sais compter, toi ! Mon voleur a couru vers les rochers, et le chien du pêcheur l'a poursuivi. Le pêcheur est au point (13 ; 9). »",
+        found: "« 12 € et 4 € : tu sais compter, toi ! Mon voleur a couru vers le phare, et le chien du pêcheur l'a poursuivi. Le pêcheur est au point (13 ; 9). »",
         quiz: { q: 'Trois beignets à 1,80 € pièce. Combien paie-t-on ?', opts: ['5,40 €', '4,80 €', '3,80 €', '54 €'], ok: 0, why: '3 × 1,80 = 3 × 1 + 3 × 0,80 = 3 + 2,40 = 5,40 €.' },
         proof: [['pt', [12, 4], '(12 ; 4)']] },
       { lvl: '6e', title: 'Le chien du pêcheur', at: [13, 9], who: { id: 'livr', name: 'Le pêcheur', look: 'pecheur', off: [0.3, -0.6] },
         deliver: { item: { name: 'le chien du pêcheur', kind: 'dog', col: '#1f2937', col2: '#f5f5f4' }, spots: [[4, 9], [9, 4], [4, 7]],
           wrong: p => `« Ce n'est pas Sardine ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 9, et son abscisse vaut la mienne moins 9. »` },
-        clue: "Le pêcheur est au point (13 ; 9). Son chien Sardine a poursuivi le voleur : il a la même ordonnée que lui, et son abscisse vaut celle du pêcheur moins 9. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
+        clue: "Le pêcheur est au point (13 ; 9). Son chien Sardine a poursuivi le voleur, puis il s'est arrêté : il a la même ordonnée que le pêcheur, et son abscisse vaut celle du pêcheur moins 9. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "Même ordonnée : 9. Abscisse : 13 − 9 = 4. Le point (4 ; 9).",
         found: "« Sardine ! » Il était en (4 ; 9), du côté des parasols. « Il regarde la mer… La monitrice de voile a tout vu depuis l'eau. Son abscisse : la vitesse, en mètres par seconde, d'un voilier qui fait 300 m en 50 s. Son ordonnée : 2,5 × 4. »",
         proof: [['seg', [13, 9], [4, 9], 1], ['pt', [13, 9], ''], ['pt', [4, 9], 'le bon']] },
       { lvl: '5e', title: 'La monitrice de voile', at: [6, 10], who: { id: 'surfeuse', name: 'La monitrice de voile', look: 'surfeuse', off: [0.55, 0.3] },
         clue: "La monitrice de voile. Son abscisse : la vitesse, en mètres par seconde, d'un voilier qui parcourt 300 m en 50 s. Son ordonnée : 2,5 × 4.",
         hint: "Vitesse = distance ÷ durée : 300 ÷ 50 = 6 m/s. Et 2,5 × 4 = 10.",
-        found: "« 6 mètres par seconde, un bon vent ! J'ai vu un crabe géant filer vers le rocher du bout de la plage. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »",
+        found: "« 6 mètres par seconde, un bon vent ! J'ai vu un crabe géant filer vers les transats du bout de la plage. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »",
         quiz: { q: 'Un voilier avance à 6 m/s. Quelle distance parcourt-il en 1 minute ?', opts: ['360 m', '60 m', '10 m', '66 m'], ok: 0, why: '1 minute = 60 secondes, et 60 × 6 = 360 m.' },
         proof: [['pt', [6, 10], '(6 ; 10)']] },
       { lvl: '5e', title: 'Le voleur', at: [14, 7], who: { id: 'crabedelta', ...THIEF('Le Crabe Delta', '#b91c1c', '#fecaca'), off: [0.5, 0.4] },

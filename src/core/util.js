@@ -7,6 +7,15 @@ export const euros = c => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 export const hm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
 export const TAU = Math.PI * 2;
 
+/* Typographie à l'écran : ce qui ne doit pas être coupé en fin de ligne est tenu par des espaces insécables
+   (avant ! ? : ; », après «, dans un couple de coordonnées, entre un nombre et son unité, autour du = d'une échelle) */
+const NB = '\u00a0', UNITES = 'km\\/h|km|cm|mm|dm|m[²³]?|kg|g|t|L|mL|dL|cL|h|min|s|€|%|°C|carreaux?|litres?|minutes?|secondes?';
+export const typo = t => String(t)
+  .replace(/\(([^()]{1,16}) ; ([^()]{1,16})\)/g, `($1${NB};${NB}$2)`)
+  .replace(/ ([!?:;»])/g, `${NB}$1`).replace(/« /g, `«${NB}`)
+  .replace(new RegExp(`(\\d) (?=(?:${UNITES})(?![\\wÀ-ÿ]))`, 'g'), `$1${NB}`)
+  .replace(/ = (?=\d)/g, ` =${NB}`);
+
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 export const lerp = (a, b, t) => a + (b - a) * t;

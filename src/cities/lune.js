@@ -123,7 +123,7 @@ export default {
         found: "« Spoutnik ! » Il était en (−2 ; −4), de l'autre côté du sas. « Il a de la poussière de Lune sur les moustaches. Le voleur : abscisse, la température, en degrés, s'il fait −9 °C et qu'elle monte de 3 degrés ; ordonnée : −2 + 5. »",
         proof: [['seg', [2, 4], [-2, -4], 1], ['pt', [0, 0], 'O'], ['pt', [2, 4], ''], ['pt', [-2, -4], 'le bon']] },
       { lvl: '5e', title: 'Le voleur', at: [-6, 3], who: { id: 'sourisapollo', ...THIEF('La Souris Apollo', '#d1d5db', '#f472b6'), off: [0.3, -0.55] },
-        clue: "Le voleur. Son abscisse : la température, en degrés, s'il faisait −9 °C et qu'elle monte de 3 degrés. Son ordonnée : −2 + 5.",
+        clue: "Le voleur. Son abscisse : la température, en degrés, s'il fait −9 °C et qu'elle monte de 3 degrés. Son ordonnée : −2 + 5.",
         hint: "−9 + 3 = −6 et −2 + 5 = 3 : le point (−6 ; 3), au bord du grand cratère.",
         found: "La Souris Apollo, dans un scaphandre trop grand ! « Couic… −6 et 3. La Lune est en fromage, il me fallait une vis pour l'ouvrir. Tiens. »",
         proof: [['pt', [-6, 3], '(−6 ; 3)']] }

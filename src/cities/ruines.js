@@ -146,7 +146,7 @@ export default {
           wrong: p => `« Ce n'est pas Tesselle ! Ce chat-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est parti de ma place, (10 ; 11) : 3 de moins en abscisse, 4 de moins en ordonnée. »`},
         clue: "La mosaïste est au point (10 ; 11). Son chat s'est sauvé en ligne droite : son abscisse a diminué de 3, son ordonnée de 4. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "10 − 3 = 7 et 11 − 4 = 7 : le point (7 ; 7), au milieu du forum.",
-        found: "« Tesselle ! » Il était en (7 ; 7), à 5 carreaux d'ici en ligne droite : 3² + 4² = 25 = 5². « Il regarde derrière le temple… Le voleur : abscisse, l'hypoténuse d'un triangle rectangle de côtés 6 et 8 ; ordonnée, le nombre XIII. »",
+        found: "« Tesselle ! » Il était en (7 ; 7), à 5 carreaux d'ici en ligne droite : 3² + 4² = 25 = 5². « Il regarde derrière le temple… Le voleur : abscisse, la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8 ; ordonnée, le nombre XIII. »",
         proof: [['seg', [10, 11], [7, 11], 0], ['seg', [7, 11], [7, 7], 0], ['seg', [10, 11], [7, 7], 1], ['pt', [10, 11], ''], ['pt', [7, 7], 'le bon']] },
       { lvl: '4e', title: 'Le voleur', at: [10, 13], who: { id: 'geaicesar', ...THIEF('Le Geai César', '#2563eb', '#f8fafc'), off: [0.5, -0.3] },
         clue: "Le voleur. Son abscisse : la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8. Son ordonnée : le nombre XIII.",

@@ -84,7 +84,7 @@ export default {
       fxItem(L, q, [makeRodPart([-0.06, 0, 0.03], [0.04, 0, 0.03], 0.008, INOX), makeCylPart(0.06, 0, 0.025, 0.025, 0.01, 8, INOX, INOX, { closeBottom: true })]);
     });
     /* ---------- les gens du restaurant ---------- */
-    L.cast(8.0, 5.4, 'Un client gourmand', 'grandmere', "« J'ai mangé la moitié de ma pizza, puis le tiers de ce qui restait. Il m'en reste un tiers ! »");
+    L.cast(8.0, 5.4, 'Un client gourmand', 'grandpere', "« J'ai mangé la moitié de ma pizza, puis le tiers de ce qui restait. Il m'en reste un tiers ! »");
     L.cast(3.4, 10.4, 'Un commis', 'cuisinier', "« La recette dit 3 œufs pour 250 g de farine. Avec un kilo de farine, j'en casse 12. »");
     L.cast(11.0, 4.6, 'Une serveuse', 'serveur', "« Douze tables de quatre : 48 couverts. Ce midi, les trois quarts étaient occupés : 36 clients. »");
     L.chase(9, 2, 'Mirliton le chapardeur', { col: '#f8fafc', col2: '#dc2626', boast: 'J\'ai goûté la sauce. Avec le doigt. Chut.' });
@@ -115,7 +115,7 @@ export default {
           wrong: p => `« Ce n'est pas Bouchon ! Ce chat-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse vaut les 3/2 de 4, et son ordonnée 1/3 + 2/3 + 5. »` },
         clue: "La sommelière est au point (12 ; 4). L'abscisse de son chat vaut les 3/2 de 4 ; son ordonnée, 1/3 + 2/3 + 5. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "La moitié de 4, c'est 2 ; trois moitiés, c'est 6. Et 1/3 + 2/3 = 1, donc 1 + 5 = 6. Le point (6 ; 6).",
-        found: "« Bouchon ! » Il était en (6 ; 6), sous une table. « Il frissonne en regardant la chambre froide… Le voleur : abscisse, 26/2 ; ordonnée, 39/3. »",
+        found: "« Bouchon ! » Il était en (6 ; 6), entre deux tables. « Il frissonne en regardant la chambre froide… Le voleur : abscisse, 26/2 ; ordonnée, 39/3. »",
         proof: [['pt', [12, 4], ''], ['pt', [6, 6], 'le bon']] },
       { lvl: '5e', title: 'Le voleur', at: [13, 13], who: { id: 'ratonfraction', ...THIEF('Le Raton Fraction', '#6b7280', '#f8fafc'), off: [-0.5, -0.4] },
         clue: "Le voleur se cache dans la chambre froide. Son abscisse : 26/2. Son ordonnée : 39/3.",

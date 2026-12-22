@@ -1,5 +1,5 @@
 /* Le volcan — un site sans rues : le cône et son cratère, la coulée de lave et son pont de basalte, le geyser, les sources chaudes, la station sismique, le refuge.
-   Repère : l'origine O est au pied du versant sud ; 1 carreau = 100 m ; coordonnées de −7 à 7 (4e : nombres relatifs, puissances de 10, vitesses, conversions).
+   Repère : l'origine O est au pied du cône ; 1 carreau = 100 m ; coordonnées de −7 à 7 (4e : nombres relatifs, puissances de 10, vitesses, conversions).
    Huit manipulations : le funiculaire du cratère, la luge de cendres (deux où l'on est emmené), le geyser, les sources chaudes, le sismographe, la sonde thermique,
    le panneau de la coulée, la sirène d'alerte ; et les bombes volcaniques à ramasser. Et aussi : la course d'orientation, la poursuite de Scorie le chapardeur. */
 import { M4 } from '../core/math3d.js';
@@ -16,7 +16,7 @@ const COULEE = [[2.9, 2.0], [4.6, 0.6], [5.0, -2.2], [6.6, -4.4], [7.3, -6.2]];
 
 export default {
   id: 'volcan',
-  label: 'Le volcan', icon: '🌋', meta: '1 carreau = 100 m • origine au pied du versant sud', yaw: 0.7, pitch: 0.84, showGrid: true, showAxes: true,
+  label: 'Le volcan', icon: '🌋', meta: '1 carreau = 100 m • origine au pied du cône', yaw: 0.7, pitch: 0.84, showGrid: true, showAxes: true,
   build() {
     const { C, L } = makeLieu('volcan', { half: 7, ground: CENDRE, seed: 569, dust: true, walkers: 6, crowd: ['guide', 'tourist', 'exploratrice', 'tourist', 'jogger', 'archeologue'] });
     const X = L.X, Y = L.Y;
@@ -45,7 +45,7 @@ export default {
     L.anim([makeBoxPart(-0.26, -0.2, 0.04, 0.52, 0.4, 0.1, '#b91c1c', '#fca5a5', { includeBottom: true }), ...[-0.24, 0.24].flatMap(x => [-0.18, 0.18].map(y => makeRodPart([x, y, 0.14], [x, y, 0.56], 0.014, '#b91c1c'))), makeBoxPart(-0.28, -0.22, 0.56, 0.56, 0.44, 0.04, '#fef3c7', '#fde68a', { includeBottom: true })],
       () => M4.T(X(-3.6 + 2.7 * monte()), Y(VY), HAUT * monte()));
     L.solidCirc(-3.6, VY, 0.3);
-    /* ---------- la luge de cendres, sur le versant sud ---------- */
+    /* ---------- la luge de cendres, sur la pente ---------- */
     const pente = u => (u < 0.55 ? u / 0.55 : 1 - ((u - 0.55) / 0.45) ** 2);   /* on monte à pied, on redescend en luge */
     const glisse = () => (GAD.ride === luge ? pente(Math.min(1, Math.max(0, (luge.t / luge.ride.dur - 0.06) / 0.88))) : 0);
     L.path([[0, -1.0], [0, -0.3]], 0.5, '#6f675d');
@@ -60,8 +60,8 @@ export default {
     /* ---------- le geyser et les sources chaudes, de l'autre côté de la coulée ---------- */
     L.ring(4.6, 5.2, 0.22, 0.42, '#d6d3d1', 20); L.disc(4.6, 5.2, 0.22, '#7dd3fc', 14);
     const geyser = L.gadget({ id: 'geyser', x: 4.6, y: 4.3, at: [4.6, 5.2, 1.0], r: 0.5, name: 'Le geyser', verb: 'Attendre le jet du', icon: '⛲', dur: 5,
-      text: "Le geyser du Vieux Ponctuel : il jaillit toutes les 40 minutes, sans jamais manquer un rendez-vous.",
-      ask: { q: 'Combien de fois jaillit-il en 6 heures ?', answer: 9, hint: '6 heures, c\'est 360 minutes. 360 ÷ 40.' }, sfx: [[200, 3, 'sawtooth', 0.03, 0.4]], again: 'Pschhhh ! Trente mètres d\'eau bouillante. Prochain jet dans 40 minutes.' });
+      text: "Le geyser du Vieux Ponctuel : il jaillit toutes les 40 minutes, sans jamais manquer un rendez-vous. Il vient tout juste de jaillir.",
+      ask: { q: 'Combien de fois jaillira-t-il dans les 6 heures qui viennent ?', answer: 9, hint: '6 heures, c\'est 360 minutes. 360 ÷ 40.' }, sfx: [[200, 3, 'sawtooth', 0.03, 0.4]], again: 'Pschhhh ! Trente mètres d\'eau bouillante. Prochain jet dans 40 minutes.' });
     fxSpray(L, geyser, 4.6, 5.2, 0.05, 16, ['#e0f2fe', '#bae6fd', '#f8fafc'], 0.7, 2.2, { rate: 1.3, size: 0.06 });
     L.pond(5.7, 1.5, 0.75, 0.6, '#5eead4'); L.ring(5.7, 1.5, 0.75, 0.9, '#d6d3d1');
     const sources = L.gadget({ id: 'sources', x: 5.7, y: 2.6, at: [5.7, 1.5, 0.6], r: 0.5, name: 'Les sources chaudes', verb: 'Tremper la main dans', icon: '♨️', dur: 2.5,
@@ -103,7 +103,7 @@ export default {
     L.cast(-3.2, -0.4, 'Un géochimiste', 'ingenieure', "« La lave coule à 2 mètres par seconde. En kilomètres par heure ? On multiplie par 3,6 : 7,2 km/h. »");
     L.cast(-4.2, 4.2, 'Une randonneuse', 'exploratrice', "« Le sommet est à 1 250 m d'altitude et le refuge à 800 m : 450 m de dénivelé à grimper. »");
     L.cast(2.6, -3.6, 'Un photographe', 'vacancier', "« Ce volcan a 600 000 ans. En notation scientifique : 6 × 10⁵ ans. »");
-    L.spot(0, 0, 0.8, '🌋', "Le pied du volcan", "L'origine du repère est au pied du versant sud. Le cône a un rayon de 300 m à sa base.");
+    L.spot(0, 0, 0.8, '🌋', "Le pied du volcan", "L'origine du repère est au pied du cône. Il a un rayon de 300 m à sa base.");
     L.course(-4.6, -6.2, 'La cheffe de station', 'ingenieure');
     L.chase(-6, -1, 'Scorie le chapardeur', { col: '#44403c', col2: '#f97316', boast: 'J\'ai fait cuire un œuf sur un caillou. Trop cuit.' });
     L.spawn(0, -6.5);
@@ -111,7 +111,7 @@ export default {
   },
   quest: {
     title: 'Le niveau à bulle', piece: 'le niveau à bulle',
-    intro: "Bienvenue au pied du volcan ! Pas de rues : de la cendre, un cône fumant, une coulée de lave que l'on traverse sur un pont de basalte. L'origine du repère est au pied du versant sud, 1 carreau = 100 m, et les coordonnées vont de −7 à 7. Le niveau à bulle du Compas d'Or, que les volcanologues utilisaient pour surveiller les pentes, a disparu. Interroge l'équipe, et essaie tout : funiculaire, luge de cendres, geyser !",
+    intro: "Bienvenue au pied du volcan ! Pas de rues : de la cendre, un cône fumant, une coulée de lave que l'on traverse sur un pont de basalte. L'origine du repère est au pied du cône, 1 carreau = 100 m, et les coordonnées vont de −7 à 7. Le niveau à bulle du Compas d'Or, que les volcanologues utilisaient pour surveiller les pentes, a disparu. Interroge l'équipe, et essaie tout : funiculaire, luge de cendres, geyser !",
     steps: [
       { lvl: '4e', title: 'La volcanologue', at: [-2, -6], who: { id: 'volcanologue', name: 'La volcanologue', look: 'ingenieure', off: [-0.5, 0.3] },
         clue: "La volcanologue t'attend à l'entrée du site, au point (−2 ; −6).",

@@ -41,8 +41,8 @@ export default {
     C.clip = [-9, -9, 27, 27];
     C.spots = [
       { x: 9.6, y: 9.6, z: 0.2, icon: '0️⃣', title: 'Borne Zéro', desc: 'Ici, l’abscisse et l’ordonnée valent 0 : c’est l’origine du repère.' },
-      { x: 2.3, y: 2.3, z: 0.2, icon: '🧊', title: 'Quartier des négatifs', desc: 'Au Sud-Ouest, les deux coordonnées sont négatives.' },
-      { x: 15.7, y: 15.7, z: 0.2, icon: '☀️', title: 'Quartier des positifs', desc: 'Au Nord-Est, les deux coordonnées sont positives.' },
+      { x: 2.3, y: 2.3, z: 0.2, icon: '🧊', title: 'Quartier des négatifs', desc: 'Dans ce coin de l\'île, les deux coordonnées sont négatives.' },
+      { x: 15.7, y: 15.7, z: 0.2, icon: '☀️', title: 'Quartier des positifs', desc: 'Dans ce coin de l\'île, les deux coordonnées sont positives.' },
       { x: 9.7, y: 15.2, z: 0.2, icon: '📏', title: 'Axe des ordonnées', desc: 'Sur cette promenade, l’abscisse vaut toujours 0.' }
     ];
     C.seagulls = 4;
@@ -69,7 +69,7 @@ export default {
       { lvl: '5e', title: 'Additionner des relatifs', at: [-6, 3], who: { id: 'arbitre', name: "L'arbitre du Stade", look: 'arbitre', off: [-0.63, 0.63] },
         clue: "Le voleur était au point (3 ; −3). Il ajoute −9 à son abscisse et +6 à son ordonnée. Où est-il maintenant ?",
         hint: "3 + (−9) = −6 et (−3) + 6 = 3.",
-        found: "« Il vient de filer ! Son complice l'attend au point dont les deux coordonnées sont les opposées de celles d'ici. »",
+        found: "« Il vient de filer vers le point dont les deux coordonnées sont les opposées de celles d'ici ! »",
         quiz: { q: 'Sur la rue y = 3, quelle distance sépare les points (−6 ; 3) et (6 ; 3) ?', opts: ['0 m', '600 m', '1 200 m', '3 600 m'], ok: 2, why: '6 − (−6) = 12 carreaux, soit 1 200 m.' },
         proof: [['seg', [3, -3], [-6, -3], 1], ['seg', [-6, -3], [-6, 3], 1], ['pt', [3, -3], '(3 ; −3)'], ['pt', [-6, 3], '(−6 ; 3)']] },
       { lvl: '5e', title: 'Le chat du pêcheur', at: [-3, 0], who: { id: 'livr', name: 'Le pêcheur', look: 'pecheur', off: [0.5, 0] },

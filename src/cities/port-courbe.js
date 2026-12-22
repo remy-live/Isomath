@@ -105,7 +105,7 @@ export default {
         clue: "Dans le sac, un ticket du Glacier des Vagues. Sa boutique donne sur la corniche, au point (6 ; 10). Va l'interroger.",
         hint: "Abscisse 6, ordonnée 10 : c'est sur la route de la corniche, devant l'auvent rose.",
         found: "« Un drôle de client pressé ! Il voulait savoir combien mesure la corniche… »",
-        quiz: { q: 'Sur le plan, la corniche mesure environ 19 carreaux (1 carreau = 100 m). Quelle est sa longueur réelle ?', opts: ['190 m', '1,9 km', '19 km', '190 km'], ok: 1, why: '19 × 100 m = 1 900 m = 1,9 km.' } },
+        quiz: { q: 'Sur le plan, la corniche mesure environ 20 carreaux (1 carreau = 100 m). Quelle est sa longueur réelle ?', opts: ['200 m', '2 km', '20 km', '200 km'], ok: 1, why: '20 × 100 m = 2 000 m = 2 km.' } },
       { lvl: '5e', title: 'Le chat du marin', at: [14, 15], who: { id: 'livr', name: 'Le marin', look: 'marin', off: [0.5, 0] },
         deliver: { item: { name: 'le chat du marin', kind: 'cat', col: '#1f2937', col2: '#f8fafc' }, spots: [[8, 12], [6, 8], [9, 8]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien dormait au milieu du segment qui relie (5 ; 10) et (11 ; 14). »` },

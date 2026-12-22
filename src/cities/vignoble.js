@@ -133,7 +133,7 @@ export default {
       { lvl: '6e', title: 'Le chien du vendangeur', at: [2, 10], who: { id: 'livr', name: 'Le vendangeur', look: 'jardiniere', off: [-0.5, 0] },
         deliver: { item: { name: 'le chien du vendangeur', kind: 'dog', col: '#78350f', col2: '#fde68a' }, spots: [[10, 12], [10, 8], [5, 12]],
           wrong: p => `« Ce n'est pas Chasselas ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse vaut 5 fois la mienne, 2, et son ordonnée les six cinquièmes de la mienne, 10. »` },
-        clue: "Le vendangeur est au point (2 ; 10). L'abscisse de son chien vaut 5 fois la sienne ; son ordonnée, les six cinquièmes de la sienne. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
+        clue: "Le vendangeur est au point (2 ; 10). L'abscisse de son chien vaut 5 fois celle du vendangeur ; l'ordonnée de son chien vaut les six cinquièmes de celle du vendangeur. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "5 × 2 = 10. Un cinquième de 10, c'est 2 ; six cinquièmes : 12. Le point (10 ; 12), dans la parcelle du Clos.",
         found: "« Chasselas ! » Il était en (10 ; 12). « Il renifle vers la mise en bouteilles… Le voleur : abscisse, 26 demis ; ordonnée, 10 cinquièmes. »",
         proof: [['pt', [2, 10], ''], ['pt', [10, 12], 'le bon']] },

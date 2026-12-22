@@ -1,7 +1,7 @@
 /* Interface : fiche d'enquête, boutons de villes, carnet. */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { hm } from '../core/util.js';
+import { hm, typo } from '../core/util.js';
 import { advCard, advChapters, advClock, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { CFG } from '../game/config.js';
@@ -107,7 +107,7 @@ function updateTutoCard() {
   const dots = $('caseDots'); dots.innerHTML = '';
   TUTO_STEPS.forEach((_, i) => { const d = document.createElement('span'); d.className = 'dot' + (i < TUTO.i ? ' done' : i === TUTO.i ? ' cur' : ''); dots.appendChild(d); });
   $('caseLvl').textContent = '🎓'; $('caseChapter').textContent = st ? `Tutoriel • étape ${TUTO.i + 1}/${n}` : 'Tutoriel terminé';
-  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? st.text(TUTO.ctx) : 'Tu connais tous les outils. Choisis un mode : Menu, puis « Changer de mode ».';
+  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? typo(st.text(TUTO.ctx)) : 'Tu connais tous les outils. Choisis un mode : Menu, puis « Changer de mode ».';
   $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', !!st);
   $('btnNextCase').textContent = 'Passer cette étape →'; $('caseMeta').textContent = 'Chaque étape se valide toute seule.';
@@ -117,9 +117,9 @@ function updateExpressCard() {
   const c = EXPRESS.cur, e = exSave(), d = EXPRESS.daily, live = EXPRESS.running && c;
   $('caseDots').style.display = 'none';
   $('caseChapter').textContent = d ? `Défi du jour • affaire ${d.idx + 1}/${d.cases.length}` : `Express • ${e.solved} résolue${e.solved > 1 ? 's' : ''}`;
-  $('caseHint').textContent = c ? '💡 ' + c.hint : '';
+  $('caseHint').textContent = c ? typo('💡 ' + c.hint) : '';
   if (live) {
-    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').textContent = c.clue;
+    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').textContent = typo(c.clue);
     $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '⚡'; $('caseTitle').textContent = c ? 'Affaire classée !' : 'Affaires express';
@@ -133,15 +133,15 @@ function updateExpressCard() {
 function updateVisitCard() {
   const v = visitCard();
   $('caseDots').style.display = 'none'; $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
-  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = v.clue; $('caseMeta').textContent = v.meta;
+  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = typo(v.clue); $('caseMeta').textContent = v.meta;
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
 }
 
 function updateAdvCard() {
   const v = advCard(), dots = $('caseDots');
   dots.style.display = 'none';   /* trop de chapitres pour une rangée de points : le numéro du chapitre suffit */
-  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = v.clue;
-  $('caseHint').textContent = '💡 ' + v.hint; $('btnCaseHint').style.display = v.hint ? '' : 'none'; $('btnCaseHint').textContent = '💡 Indice';
+  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = typo(v.clue);
+  $('caseHint').textContent = typo('💡 ' + v.hint); $('btnCaseHint').style.display = v.hint ? '' : 'none'; $('btnCaseHint').textContent = '💡 Indice';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false); showBtn('btnAdvUndo', v.soko); showBtn('btnAdvReset', true);
   $('caseMeta').textContent = v.meta;
 }
@@ -155,13 +155,13 @@ export function updateCard() {
   $('caseDots').style.display = '';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
   const q = QUESTS[W.id], p = prog(W.id), st = curStep(), def = CITY_DEFS[W.id];
-  $('caseChapter').textContent = q.title; $('caseMeta').textContent = def.meta;
+  $('caseChapter').textContent = q.title; $('caseMeta').textContent = typo(def.meta);
   const dots = $('caseDots'); dots.innerHTML = '';
   q.steps.forEach((_, i) => { const d = document.createElement('span'); d.className = 'dot' + (i < p.step ? ' done' : i === p.step ? ' cur' : ''); dots.appendChild(d); });
-  $('caseHint').classList.remove('show');
+  $('caseHint').classList.remove('show'); $('caseBody').scrollTop = 0;
   if (st) {
     $('caseLvl').textContent = st.lvl; $('caseTitle').textContent = `${p.step + 1}/${q.steps.length} • ${st.title}`;
-    $('caseClue').textContent = st.clue; $('caseHint').textContent = '💡 ' + st.hint; $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
+    $('caseClue').textContent = typo(st.clue); $('caseHint').textContent = typo('💡 ' + st.hint); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
     $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : Menu, puis « Changer de mode ».`;
@@ -177,7 +177,7 @@ export function tickClock() { const el = $('hudClock'), txt = `🕑 ${hm(cityClo
 /* ce que la fiche affiche en ce moment, pour le rappeler ailleurs (panneau du brouillon) */
 export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); return { title: $('caseTitle').textContent, clue: $('caseClue').textContent, hint: h.textContent, shown: h.classList.contains('show'), can: b.style.display !== 'none' && b.textContent.includes('Indice') }; };
 
-export function foldCardOnSmall() { if (window.innerWidth < 700 && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }
+export function foldCardOnSmall() { if ((window.innerWidth < 700 || window.innerHeight < 560) && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }
 
 export function renderBook() {
   const body = $('bookBody'), here = gadgetBook(); let html = '';
@@ -242,4 +242,4 @@ export async function saveCsv(filename, data) {
 }
 
 /* Ligne « Service » : la quête de passant en cours */
-export function updateSideLine() { const t = sideLineText(), el = $('sideLine'); el.textContent = t || ''; el.classList.toggle('show', !!t); }
+export function updateSideLine() { const t = sideLineText(), el = $('sideLine'); el.textContent = typo(t || ''); el.classList.toggle('show', !!t); }

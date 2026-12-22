@@ -7,7 +7,7 @@ import * as espree from 'espree'; import * as escope from 'eslint-scope';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../src');
 const CHECK = process.argv.includes('--check');
 const files = []; (function walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (p.endsWith('.js')) files.push(p); } })(ROOT);
-const BROWSER = new Set(['window', 'document', 'localStorage', 'performance', 'requestAnimationFrame', 'Math', 'Number', 'String', 'Object', 'Array', 'JSON', 'Set', 'Map', 'Float32Array', 'Int32Array', 'Uint8Array', 'Infinity', 'NaN', 'Error', 'Promise', 'setTimeout', 'clearTimeout', 'KeyboardEvent', 'Event', 'isFinite', 'parseInt', 'parseFloat', 'undefined', 'console', 'navigator', 'AudioContext', 'Boolean', 'Date', 'Blob', 'URL', 'URLSearchParams', 'encodeURIComponent']);
+const BROWSER = new Set(['window', 'document', 'localStorage', 'performance', 'requestAnimationFrame', 'Math', 'Number', 'String', 'Object', 'Array', 'JSON', 'Set', 'Map', 'RegExp', 'Float32Array', 'Int32Array', 'Uint8Array', 'Infinity', 'NaN', 'Error', 'Promise', 'setTimeout', 'clearTimeout', 'KeyboardEvent', 'Event', 'isFinite', 'parseInt', 'parseFloat', 'undefined', 'console', 'navigator', 'AudioContext', 'Boolean', 'Date', 'Blob', 'URL', 'URLSearchParams', 'encodeURIComponent']);
 const parse = src => espree.parse(src, { ecmaVersion: 2022, sourceType: 'module', range: true });
 const stripNamedImports = src => {
   const ast = parse(src); let out = src;

@@ -2,11 +2,11 @@
 
 _Fichier généré par `npm run scenario` à partir du code : ne pas le modifier à la main._
 
-Coordonnées dans le repère de chaque ville (abscisse ; ordonnée), 1 carreau = 100 m.
+Coordonnées dans le repère de chaque ville (abscisse ; ordonnée). L'échelle de chaque ville est donnée avec elle.
 
 ## 🌱 Le Hameau — « Premiers pas »
 
-Identifiant : `hameau` • pièce à retrouver : la première vis
+Identifiant : `hameau` • pièce à retrouver : la première vis • 1 carreau = 100 m • Chemins : 3 et 3
 
 > Bienvenue au Hameau, détective ! Deux chemins, quatre terrains : c'est tout petit, parfait pour apprendre. Chaque point a deux nombres : son abscisse (sur l'axe rouge) et son ordonnée (sur l'axe bleu).
 
@@ -33,7 +33,7 @@ Identifiant : `hameau` • pièce à retrouver : la première vis
 
 ## 🍀 Les Quatre-Chemins — « Le Bouquet envolé »
 
-Identifiant : `chemins` • pièce à retrouver : la deuxième vis
+Identifiant : `chemins` • pièce à retrouver : la deuxième vis • 1 carreau = 100 m • Chemins : 3 et 6
 
 > Aux Quatre-Chemins, il y a quatre croisements. Attention à l'ordre : dans (3 ; 6), le premier nombre est l'abscisse, le second est l'ordonnée. (6 ; 3), ce n'est pas le même point !
 
@@ -68,7 +68,7 @@ Identifiant : `chemins` • pièce à retrouver : la deuxième vis
 
 ## 🏡 Petit-Repère — « L'Étui disparu »
 
-Identifiant : `village` • pièce à retrouver : l'étui
+Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m • Rues : 4, 9 et 14
 
 > Bienvenue à Petit-Repère, détective stagiaire ! Première affaire, toute simple : l'étui du Compas d'Or a disparu de l'école. Pour retrouver le voleur, il suffit de bien lire les coordonnées : l'abscisse d'abord, l'ordonnée ensuite.
 
@@ -114,11 +114,11 @@ Identifiant : `village` • pièce à retrouver : l'étui
 - **Énoncé** : Le voleur se cache sur la rue d'ordonnée 14, exactement au milieu entre la Boulangerie (4 ; 14) et le carrefour (14 ; 14).
 - **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Zigzag).
 - **Indice** : Les deux points ont la même ordonnée, 14. Pour l'abscisse du milieu : (4 + 14) ÷ 2.
-- **Ce qu'on apprend** : Le Chat Zigzag ! « Miaou… bien joué. Je rends l'étui. Mais le Compas d'Or, lui, est déjà loin : mes amis l'ont emporté à Géomé-Ville ! »
+- **Ce qu'on apprend** : Le Chat Zigzag ! « Miaou… bien joué. Je rends l'étui. Mais le Compas d'Or, lui, est au Musée de Géomé-Ville… et mes amis y sont déjà ! »
 
 ## ▦ Géomé-Ville — « Le Vol du Compas d'Or »
 
-Identifiant : `grid` • pièce à retrouver : la branche gauche
+Identifiant : `grid` • pièce à retrouver : la branche gauche • 1 carreau = 100 m • Canal : y = 9
 
 > Cette nuit, le Compas d'Or a disparu du Musée des Sciences de Géomé-Ville ! Le voleur l'a démonté en plusieurs morceaux. Retrouve sa piste : chaque indice est un problème de géométrie.
 
@@ -175,7 +175,7 @@ Identifiant : `grid` • pièce à retrouver : la branche gauche
 
 ## ◎ Place de l'Étoile — « La Ronde du Renard »
 
-Identifiant : `radial` • pièce à retrouver : la branche droite
+Identifiant : `radial` • pièce à retrouver : la branche droite • Anneaux : 300 m et 600 m • 6 avenues
 
 > Le Renard Radian tourne en rond sur la Place de l'Étoile. Ici tout est affaire d'angles : six avenues régulières partent de l'Obélisque O (9 ; 9), et deux anneaux l'entourent (rayons 300 m et 600 m).
 
@@ -184,7 +184,7 @@ Identifiant : `radial` • pièce à retrouver : la branche droite
 - **Énoncé** : Rends-toi au centre de symétrie de la place : le pied de l'Obélisque, là où se rejoindraient les six avenues.
 - **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : Le serveur du café).
 - **Indice** : C'est la place ronde surélevée, au milieu de la carte : le point O (9 ; 9).
-- **Ce qu'on apprend** : « Je l'ai vu ! Il est entré sur le PETIT anneau par le carrefour Est, au point (12 ; 9), puis il est ressorti au point symétrique par rapport à l'Obélisque. »
+- **Ce qu'on apprend** : « Je l'ai vu ! Il est entré sur le PETIT anneau par le carrefour (12 ; 9), puis il est ressorti au point symétrique par rapport à l'Obélisque. »
 
 ### Étape 2 — Juste en face (5e)
 
@@ -203,7 +203,7 @@ Identifiant : `radial` • pièce à retrouver : la branche droite
 
 ### Étape 4 — Triangle équilatéral (5e)
 
-- **Énoncé** : Le kiosquier : « Il parlait d'un triangle équilatéral. Ses sommets : l'Obélisque O, le carrefour Est du grand anneau E (15 ; 9)… et sa prochaine étape, dont l'ordonnée est inférieure à 9. »
+- **Énoncé** : Le kiosquier : « Il parlait d'un triangle équilatéral. Ses sommets : l'Obélisque O, le point E (15 ; 9) du grand anneau… et sa prochaine étape, dont l'ordonnée est inférieure à 9. »
 - **Réponse** : aller en **(12 ; 3.8)** et inspecter.
 - **Indice** : OE = 600 m. Dans un triangle équilatéral, les trois côtés sont égaux et les angles mesurent 60° : cherche sur le grand anneau, une avenue plus loin que E, du côté où l'ordonnée est inférieure à 9.
 - **Ce qu'on apprend** : Une empreinte de patte ! O, E et ce point forment bien un triangle équilatéral de côté 600 m.
@@ -218,15 +218,15 @@ Identifiant : `radial` • pièce à retrouver : la branche droite
 
 ### Étape 6 — Un quart de tour (6e)
 
-- **Énoncé** : Près de l'empreinte, un message : « Rendez-vous sur le PETIT anneau (rayon 300 m). Pars du carrefour Est (12 ; 9) et fais un quart de tour dans le sens inverse des aiguilles d'une montre. »
+- **Énoncé** : Près de l'empreinte, un message : « Rendez-vous sur le PETIT anneau (rayon 300 m). Pars du carrefour (12 ; 9) et fais un quart de tour dans le sens inverse des aiguilles d'une montre. »
 - **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Renard Radian).
-- **Indice** : Un quart de tour = 90°. En partant de l'Est dans le sens inverse des aiguilles d'une montre, on arrive sur l'avenue verticale, 3 carreaux au-dessus du centre (même abscisse que O, ordonnée + 3).
+- **Indice** : Un quart de tour = 90°. En partant de (12 ; 9) dans le sens inverse des aiguilles d'une montre, on arrive sur l'avenue verticale, 3 carreaux au-dessus du centre (même abscisse que O, ordonnée + 3).
 - **Ce qu'on apprend** : Le Renard Radian ! « Bien joué, détective… je tournais en rond de toute façon. Voici mon morceau. »
-- **Question** : Quelle longueur de petit anneau a-t-il parcourue ? (périmètre d'un cercle = 2 × π × rayon) → **≈ 471 m** (Périmètre ≈ 2 × 3,14 × 300 ≈ 1 885 m. Un quart de tour : 1 885 ÷ 4 ≈ 471 m.)
+- **Question** : Quelle longueur de petit anneau a-t-il parcourue ? (périmètre d'un cercle = 2 × π × rayon) → **≈ 471 m** (Périmètre ≈ 2 × 3,14 × 300 = 1 884 m. Un quart de tour : 1 884 ÷ 4 = 471 m.)
 
 ## ≈ Port-Courbe — « Le Secret de la Baie »
 
-Identifiant : `coastal` • pièce à retrouver : la vis centrale
+Identifiant : `coastal` • pièce à retrouver : la vis centrale • 1 carreau = 100 m • Jetée : x = 12
 
 > Une barque suspecte a accosté cette nuit à Port-Courbe. Ici les rues sont courbes, mais le quadrillage reste ton meilleur allié… avec le théorème de Pythagore et l'outil Règle.
 
@@ -251,7 +251,7 @@ Identifiant : `coastal` • pièce à retrouver : la vis centrale
 - **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : Le glacier).
 - **Indice** : Abscisse 6, ordonnée 10 : c'est sur la route de la corniche, devant l'auvent rose.
 - **Ce qu'on apprend** : « Un drôle de client pressé ! Il voulait savoir combien mesure la corniche… »
-- **Question** : Sur le plan, la corniche mesure environ 19 carreaux (1 carreau = 100 m). Quelle est sa longueur réelle ? → **1,9 km** (19 × 100 m = 1 900 m = 1,9 km.)
+- **Question** : Sur le plan, la corniche mesure environ 20 carreaux (1 carreau = 100 m). Quelle est sa longueur réelle ? → **2 km** (20 × 100 m = 2 000 m = 2 km.)
 
 ### Étape 4 — Le chat du marin (5e)
 
@@ -271,7 +271,7 @@ Identifiant : `coastal` • pièce à retrouver : la vis centrale
 
 ## ♜ Vieux-Bourg — « L'Ombre des Remparts »
 
-Identifiant : `medieval` • pièce à retrouver : la pointe sèche
+Identifiant : `medieval` • pièce à retrouver : la pointe sèche • 1 carreau = 100 m • Deux ponts : x = 5 et x = 12
 
 > Une ombre furtive a franchi la porte du Vieux-Bourg. Les vieilles pierres gardent des secrets… que seuls Pythagore et les symétries peuvent percer.
 
@@ -308,14 +308,14 @@ Identifiant : `medieval` • pièce à retrouver : la pointe sèche
 
 ### Étape 5 — Cinq cents mètres de la Chapelle (4e)
 
-- **Énoncé** : Le meunier : « Elle se cache de l'autre côté de la rivière, à exactement 500 m de la porte de la Chapelle (9 ; 12), sur la droite x = 13, avec une ordonnée supérieure à 12. »
+- **Énoncé** : Le meunier : « Elle se cache de ce côté-ci de la rivière, à exactement 500 m de la porte de la Chapelle (9 ; 12), sur la droite x = 13, avec une ordonnée supérieure à 12. »
 - **Réponse** : aller en **(13 ; 15)** et inspecter (témoin : La Fouine Médiatrice).
 - **Indice** : Écart d'abscisse : 13 − 9 = 4. Il faut un écart d'ordonnée d tel que 4² + d² = 5². Deux points possibles : garde celui dont l'ordonnée dépasse 12.
 - **Ce qu'on apprend** : La Fouine Médiatrice ! « Quatre, trois, cinq… encore ce triangle ! Prends la pointe du Compas, détective. »
 
 ## ✛ Île Zéro — « Le Raton des Relatifs »
 
-Identifiant : `zero` • pièce à retrouver : la mine de crayon
+Identifiant : `zero` • pièce à retrouver : la mine de crayon • Origine O au centre • abscisses et ordonnées relatives
 
 > Sur l'Île Zéro, l'origine O (0 ; 0) est en plein centre, à la Borne Zéro. À gauche de l'axe des ordonnées, les abscisses sont négatives ; sous l'axe des abscisses, les ordonnées sont négatives. Le Raton Relatif adore brouiller les signes !
 
@@ -345,7 +345,7 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon
 - **Énoncé** : Le voleur était au point (3 ; −3). Il ajoute −9 à son abscisse et +6 à son ordonnée. Où est-il maintenant ?
 - **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : L'arbitre du Stade).
 - **Indice** : 3 + (−9) = −6 et (−3) + 6 = 3.
-- **Ce qu'on apprend** : « Il vient de filer ! Son complice l'attend au point dont les deux coordonnées sont les opposées de celles d'ici. »
+- **Ce qu'on apprend** : « Il vient de filer vers le point dont les deux coordonnées sont les opposées de celles d'ici ! »
 - **Question** : Sur la rue y = 3, quelle distance sépare les points (−6 ; 3) et (6 ; 3) ? → **1 200 m** (6 − (−6) = 12 carreaux, soit 1 200 m.)
 
 ### Étape 5 — Le chat du pêcheur (5e)
@@ -365,9 +365,9 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon
 
 ## ⇄ Les Deux-Rives — « L'Hermine aux Vecteurs »
 
-Identifiant : `rives` • pièce à retrouver : la molette
+Identifiant : `rives` • pièce à retrouver : la molette • 1 carreau = 100 m • Fleuve : x = 9
 
-> Dernière piste : aux Deux-Rives, l'Hermine Vecteur ne se déplace que par translations. Même direction, même sens, même longueur… à toi de glisser comme elle !
+> Nouvelle piste : aux Deux-Rives, l'Hermine Vecteur ne se déplace que par translations. Même direction, même sens, même longueur… à toi de glisser comme elle !
 
 ### Étape 1 — La même translation (4e)
 
@@ -393,7 +393,7 @@ Identifiant : `rives` • pièce à retrouver : la molette
 
 ### Étape 4 — Le chien du meunier (5e)
 
-- **Énoncé** : Le chien du meunier a traversé la rivière ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, en (3 ; 3).
+- **Énoncé** : Le chien du meunier s'est sauvé près du fleuve ! Trois chiens se ressemblent : le sien est au milieu du segment qui relie (4 ; 7) et (10 ; 11). Prends-le (touche Espace) et ramène-le au meunier, en (3 ; 3).
 - **Livraison** : le chien du meunier. Bon animal en **(7 ; 9)** ; leurres en (6 ; 5), (3 ; 6).
 - **Destinataire** : Le meunier, en (3 ; 3).
 - **Indice** : Abscisse du milieu : (4 + 10) ÷ 2. Ordonnée : (7 + 11) ÷ 2.
@@ -404,14 +404,14 @@ Identifiant : `rives` • pièce à retrouver : la molette
 - **Énoncé** : « Dernier bond : une translation qui enlève 4 à mon abscisse et 6 à mon ordonnée. » Elle partait du point (10 ; 15).
 - **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : L'Hermine Vecteur).
 - **Indice** : 10 − 4 = … et 15 − 6 = …
-- **Ce qu'on apprend** : L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, la molette : ton Compas d'Or est complet ! »
+- **Ce qu'on apprend** : L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, voilà la molette du Compas d'Or ! »
 - **Question** : Quelle translation ramènerait l'Hermine à son point de départ (10 ; 15) ? → **+4 en abscisse, +6 en ordonnée** (La translation « retour » a la même direction et la même longueur, mais le sens contraire.)
 
 ## ✖ Pythagoria — « Le Chat des Tables »
 
-Identifiant : `pytha` • pièce à retrouver : l'étui du compas
+Identifiant : `pytha` • pièce à retrouver : la boîte à mines • Case = abscisse × ordonnée
 
-> Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec l'étui du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.
+> Bienvenue à Pythagoria, la ville bâtie sur une table de Pythagore géante ! Les facteurs sont peints sur les bords : de 1 à 12 en rouge pour l'abscisse, en bleu pour l'ordonnée. Chaque case « vaut » leur produit. Sur la place, les étals affichent leur prix : c'est justement la valeur de leur case. Le Chat des Tables s'y cache avec la boîte à mines du Compas d'Or. Le bouton 🔢 de la fiche affiche ou cache les valeurs des cases.
 
 ### Étape 1 — Première empreinte (6e)
 
@@ -422,14 +422,14 @@ Identifiant : `pytha` • pièce à retrouver : l'étui du compas
 
 ### Étape 2 — Le facteur qui manque (6e)
 
-- **Énoncé** : Il a rejoint la case d'abscisse 8 qui vaut 56.
+- **Énoncé** : Le chat a rejoint la case d'abscisse 8 qui vaut 56. Quelle est son ordonnée ?
 - **Réponse** : aller en **(8 ; 7)** et inspecter (témoin : La libraire).
 - **Indice** : 8 × ? = 56 : le facteur qui manque est l'ordonnée. Récite la table de 8.
 - **Ce qu'on apprend** : « Il a traversé en courant ! 8 × 7 = 56, bien vu, détective. »
 
 ### Étape 3 — Le nombre qui manque (5e)
 
-- **Énoncé** : Puis la case d'abscisse 6 qui vaut 42 dans la table de MULTIPLICATION.
+- **Énoncé** : Le chat est ensuite allé sur la case d'abscisse 6 qui vaut 42 dans la table de multiplication.
 - **Réponse** : aller en **(6 ; 7)** et inspecter (témoin : L'épicier).
 - **Indice** : 6 × ? = 42 : le nombre qui manque est 42 ÷ 6.
 - **Ce qu'on apprend** : « 6 × 7 = 42 ! Il a posé une caisse de 42 pommes ici… et il est reparti. »
@@ -437,7 +437,7 @@ Identifiant : `pytha` • pièce à retrouver : l'étui du compas
 
 ### Étape 4 — Deux indices (5e)
 
-- **Énoncé** : Le chat a dormi sur une case dont le produit vaut 36 et la somme 13. Son abscisse est plus petite que son ordonnée.
+- **Énoncé** : Le chat a dormi sur une case : le produit de ses deux coordonnées vaut 36 et leur somme vaut 13. Son abscisse est plus petite que son ordonnée.
 - **Réponse** : aller en **(4 ; 9)** et inspecter (témoin : Le glacier).
 - **Indice** : Les produits égaux à 36 : 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6. Lequel a une somme égale à 13 ?
 - **Ce qu'on apprend** : « Une sieste sur la case (4 ; 9) : 4 × 9 = 36 et 4 + 9 = 13. Il est parti vers la grande diagonale… »
@@ -455,12 +455,12 @@ Identifiant : `pytha` • pièce à retrouver : l'étui du compas
 - **Énoncé** : Dernier indice : le chat se cache sur la diagonale des carrés (abscisse = ordonnée), sur la case qui vaut 81.
 - **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : Le Chat des Tables).
 - **Indice** : Sur la diagonale, chaque case vaut un nombre multiplié par lui-même : quel nombre fois lui-même donne 81 ?
-- **Ce qu'on apprend** : Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici l'étui du compas. »
+- **Ce qu'on apprend** : Le Chat des Tables ! « 9 × 9 = 81… Je croyais qu'on ne me trouverait jamais au milieu de tous ces nombres. Voici la boîte à mines du Compas. »
 - **Question** : Sur la diagonale, combien de cases valent moins de 50 ? → **7** (1, 4, 9, 16, 25, 36, 49 : les carrés de 1 à 7 sont inférieurs à 50, et 8 × 8 = 64 ne l'est pas.)
 
 ## 🏠 Le Manoir — « Le Collier du Manoir »
 
-Identifiant : `manoir` • pièce à retrouver : l'anneau
+Identifiant : `manoir` • pièce à retrouver : l'anneau • 1 carreau = 2 m • 6 pièces
 
 > Te voilà devant le Manoir. Ici, 1 carreau = 2 m, et le quadrillage continue à l'intérieur : chaque pièce a ses points. Le collier de Madame a disparu… Entre par la porte et mène l'enquête de pièce en pièce !
 
@@ -494,7 +494,7 @@ Identifiant : `manoir` • pièce à retrouver : l'anneau
 - **Indice** : (2 ; 9) est à 4 carreaux de la droite d'abscisse 6. Son symétrique est à 4 carreaux de l'autre côté, avec la même ordonnée.
 - **Ce qu'on apprend** : « Minette ! » Elle était bien dans la salle de bain, en (10 ; 9) : 6 + 4 = 10. « Regardez, elle fixe le salon… »
 
-### Étape 5 — Sous le coussin (5e)
+### Étape 5 — Sous le tapis (5e)
 
 - **Énoncé** : Minette regarde un point du salon : le milieu du segment qui relie le tiroir du bureau (6 ; 8) et le point (8 ; 4).
 - **Réponse** : aller en **(7 ; 6)** et inspecter.
@@ -511,7 +511,7 @@ Identifiant : `manoir` • pièce à retrouver : l'anneau
 
 ## 🐢 Île Tortue — « Le Trésor de l'Île Tortue »
 
-Identifiant : `tortue` • pièce à retrouver : la pointe sèche
+Identifiant : `tortue` • pièce à retrouver : la pointe de rechange • 1 carreau = 100 m • Chemins : 5 et 13
 
 > Bienvenue sur l'Île Tortue ! Ici, pas de voitures : quatre chemins de sable, un phare, quelques maisons… et un voleur qui croyait être tranquille. Un morceau du Compas d'Or est caché sur l'île.
 
@@ -557,11 +557,11 @@ Identifiant : `tortue` • pièce à retrouver : la pointe sèche
 - **Énoncé** : Le trésor est enterré sur le chemin d'ordonnée 5, à égale distance de la Cabane de plage (5 ; 5) et du point (13 ; 5).
 - **Réponse** : aller en **(9 ; 5)** et inspecter (témoin : Le Chat Corsaire).
 - **Indice** : À égale distance de deux points d'un même chemin : c'est leur milieu. (5 + 13) ÷ 2.
-- **Ce qu'on apprend** : Le Chat Corsaire ! « Miaou… Mon île déserte n'était pas assez déserte. Tiens, la pointe sèche du Compas. »
+- **Ce qu'on apprend** : Le Chat Corsaire ! « Miaou… Mon île déserte n'était pas assez déserte. Tiens, la pointe de rechange du Compas. »
 
 ## ⛰ Mont-Gradin — « Les Marches du Trésor »
 
-Identifiant : `gradin` • pièce à retrouver : la vis centrale
+Identifiant : `gradin` • pièce à retrouver : la vis du pivot • 1 carreau = 100 m • 3 terrasses : 0 m, 12 m, 24 m
 
 > Mont-Gradin est bâtie sur trois terrasses : celle du bas (altitude 0 m), celle du milieu (12 m) et celle du haut (24 m). Des escaliers de 60 marches les relient. Un morceau du Compas d'Or est caché ici… Et dans cette ville, certains bâtiments ont une porte 🚪 : entre, une épreuve t'attend !
 
@@ -570,7 +570,7 @@ Identifiant : `gradin` • pièce à retrouver : la vis centrale
 - **Énoncé** : Commence par la terrasse du bas : la marchande t'attend au point (3 ; 3).
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La marchande).
 - **Indice** : Abscisse 3 sur l'axe rouge, ordonnée 3 sur l'axe bleu. Tu es déjà sur la bonne terrasse.
-- **Ce qu'on apprend** : « Le voleur est monté par l'escalier ! Il allait vers la Bibliothèque : elle est au milieu du segment qui relie mon étal (3 ; 3) au point (15 ; 15). »
+- **Ce qu'on apprend** : « Le voleur est monté par l'escalier ! Il allait vers la Bibliothèque : elle est au milieu du segment qui relie ma place (3 ; 3) au point (15 ; 15). »
 
 ### Étape 2 — Au milieu de la ville (5e)
 
@@ -608,11 +608,11 @@ Identifiant : `gradin` • pièce à retrouver : la vis centrale
 - **Énoncé** : Fausse piste ! Le voleur est remonté tout en haut. Il se cache sur la droite d'ordonnée 14, à la même distance des deux escaliers du haut, dont les pieds sont en (6 ; 11) et (12 ; 11).
 - **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Perché).
 - **Indice** : À la même distance de deux points de même ordonnée : son abscisse est au milieu, (6 + 12) ÷ 2.
-- **Ce qu'on apprend** : Le Chat Perché ! « Miaou… Trois terrasses, cinq escaliers, et tu m'as quand même trouvé. Tiens, voilà la vis centrale du Compas. »
+- **Ce qu'on apprend** : Le Chat Perché ! « Miaou… Trois terrasses, cinq escaliers, et tu m'as quand même trouvé. Tiens, voilà la vis du pivot du Compas. »
 
 ## 🔺 Butte-Carrée — « Le Sommet des Trois Carrés »
 
-Identifiant : `butte` • pièce à retrouver : la molette
+Identifiant : `butte` • pièce à retrouver : la bague striée • 1 carreau = 100 m • 3 étages : 0 m, 12 m, 24 m
 
 > Butte-Carrée est une pyramide de trois carrés : le rez-de-chaussée (altitude 0 m), le premier étage (12 m) et le sommet (24 m). Tout y est symétrique… ce qui devrait t'aider. Un morceau du Compas d'Or est caché ici, et l'Observatoire a une porte 🚪 : entre, une épreuve t'attend !
 
@@ -659,11 +659,11 @@ Identifiant : `butte` • pièce à retrouver : la molette
 - **Énoncé** : Il est redescendu au rez-de-chaussée ! Il se cache au symétrique du point (16 ; 2) par rapport au centre de la ville, (9 ; 9).
 - **Réponse** : aller en **(2 ; 16)** et inspecter (témoin : Le Chat Sommet).
 - **Indice** : De (16 ; 2) à (9 ; 9) : −7 en abscisse, +7 en ordonnée. Refais le même déplacement à partir de (9 ; 9).
-- **Ce qu'on apprend** : Le Chat Sommet ! « Miaou… Trois carrés, six escaliers, et tu m'as retrouvé. » 9 − 7 = 2 et 9 + 7 = 16. « Tiens, la molette du Compas. »
+- **Ce qu'on apprend** : Le Chat Sommet ! « Miaou… Trois carrés, six escaliers, et tu m'as retrouvé. » 9 − 7 = 2 et 9 + 7 = 16. « Tiens, la bague striée du Compas. »
 
 ## 🏙 Mégapole — « Course dans la Mégapole »
 
-Identifiant : `mega` • pièce à retrouver : l'écrou
+Identifiant : `mega` • pièce à retrouver : l'écrou • 1 carreau = 100 m • Avenues : 3, 6, 9, 12, 15
 
 > Mégapole : vingt-cinq carrefours, des tours de verre, des bus, des taxis… Le voleur pense qu'on ne le retrouvera jamais dans une ville aussi grande. Mais une grande ville, c'est d'abord un grand quadrillage !
 
@@ -687,7 +687,7 @@ Identifiant : `mega` • pièce à retrouver : l'écrou
 - **Énoncé** : Sur le ticket : « Rendez-vous au milieu du segment qui relie (15 ; 3) et (3 ; 15). »
 - **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : L'agente de circulation).
 - **Indice** : Milieu : (15 + 3) ÷ 2 pour l'abscisse, (3 + 15) ÷ 2 pour l'ordonnée.
-- **Ce qu'on apprend** : « Oui, il a traversé mon carrefour ! » ((15 + 3) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9). « Il a failli écraser le chien du gardien du parking, qui s'est sauvé. »
+- **Ce qu'on apprend** : « Oui, il a traversé mon carrefour ! » ((15 + 3) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9). « Il a bousculé le chien du gardien du parking, qui s'est sauvé. »
 
 ### Étape 4 — Le chien du gardien (5e)
 
@@ -706,14 +706,14 @@ Identifiant : `mega` • pièce à retrouver : l'écrou
 
 ### Étape 6 — Le carrefour secret (5e)
 
-- **Énoncé** : Le mot : « Je me cache au carrefour dont l'abscisse et l'ordonnée sont égales, et dont la somme vaut 24. »
+- **Énoncé** : Le mot : « Je me cache au carrefour dont l'abscisse et l'ordonnée sont égales, et ont pour somme 24. »
 - **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : Le Chat Gratte-Ciel).
 - **Indice** : Deux nombres égaux dont la somme est 24 : chacun vaut 24 ÷ 2.
 - **Ce qu'on apprend** : Le Chat Gratte-Ciel ! « Miaou… Vingt-cinq carrefours, et tu as trouvé le bon. 12 + 12 = 24. Voilà l'écrou du Compas. »
 
 ## 🎡 La Fête foraine — « Panique à la Fête foraine »
 
-Identifiant : `foire` • pièce à retrouver : le ressort
+Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m • origine dans le coin du champ de foire
 
 > La Fête foraine bat son plein… et le Chat Sigma en profite pour filer avec le ressort du Compas d'Or ! Ici, chaque indice est un calcul de tous les jours : des prix, des durées, des pourcentages. Le résultat te donne chaque fois les coordonnées du lieu suivant.
 
@@ -756,7 +756,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort
 
 ### Étape 6 — Le chien de la gaufrière (6e)
 
-- **Énoncé** : Avant de courir au Chapiteau, aide la gaufrière : son chien blanc s'est sauvé dans la foule. Trois chiens blancs traînent dans la fête ; le sien est au point dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. Va le chercher (Espace) et ramène-le devant le Gaufrier, en (9 ; 6).
+- **Énoncé** : Aide la gaufrière : son chien blanc s'est sauvé dans la foule. Il est au point dont l'abscisse est la moitié de 12 et l'ordonnée le double de 6. Trois chiens blancs se ressemblent : prends le bon (Espace) et ramène-le au Gaufrier, en (9 ; 6).
 - **Livraison** : le chien de la gaufrière. Bon animal en **(6 ; 12)** ; leurres en (12 ; 6), (6 ; 6).
 - **Destinataire** : La gaufrière, en (9 ; 6).
 - **Indice** : La moitié de 12 : 12 ÷ 2. Le double de 6 : 2 × 6. Attention à l'ordre : l'abscisse d'abord.
@@ -785,7 +785,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort
 
 ## 🏫 Le Collège Thalès — « Le casier forcé du Collège Thalès »
 
-Identifiant : `college` • pièce à retrouver : la mine
+Identifiant : `college` • pièce à retrouver : la mine • 1 carreau = 4 m • origine dans le coin du bâtiment
 
 > Bienvenue au Collège Thalès, vu sans plafond : un grand couloir et cinq salles. L'origine du repère est dans le coin du bâtiment, et 1 carreau = 4 m. Ce matin, le casier 12 a été forcé : la mine du Compas d'Or n'y est plus. Mène l'enquête de salle en salle, et essaie tout : le tableau, la corde du gymnase, la chaise à roulettes !
 
@@ -808,8 +808,8 @@ Identifiant : `college` • pièce à retrouver : la mine
 
 - **Énoncé** : La documentaliste, au CDI. Son abscisse : 0,3 × 10. Son ordonnée : 1,1 × 10.
 - **Réponse** : aller en **(3 ; 11)** et inspecter (témoin : La documentaliste).
-- **Indice** : Multiplier par 10 décale la virgule d'un rang : 0,3 × 10 = 3 et 1,1 × 10 = 11.
-- **Ce qu'on apprend** : « Chut… Il a renversé le globe, puis il est reparti vers la cantine. Le cuisinier a perdu son chat dans la course : il est au point (11 ; 3). »
+- **Indice** : Multiplier par 10 décale la virgule d'un rang vers la droite : 0,3 × 10 = 3 et 1,1 × 10 = 11.
+- **Ce qu'on apprend** : « Chut… Il a renversé le globe, puis il est reparti vers la cantine. Le cuisinier a perdu son chat dans la course. Va voir le cuisinier, au point (11 ; 3). »
 
 ### Étape 4 — Le chat du cuisinier (6e)
 
@@ -835,14 +835,14 @@ Identifiant : `college` • pièce à retrouver : la mine
 - 📽️ **Le vidéoprojecteur** (allumer) : À 5 m du tableau, quelle est la largeur de l'image, en centimètres ? → **300** (À 1 m : 60 cm de large. À 5 m : 5 fois plus.)
 - 🍽️ **La rampe des plateaux** (prendre un plateau à) : Combien de menus différents peut-on composer ? → **24** (Pour chaque entrée, 2 plats possibles ; pour chaque couple, 4 desserts : 3 × 2 × 4.)
 - 🌍 **Le globe terrestre** (faire tourner) : De combien de degrés tourne-t-elle en une heure ? → **15** (360° à partager en 24 heures.)
-- 🧪 **Les éprouvettes** (mesurer avec) : casse-tête (obtenir 3 L avec des seaux de 7 L et 5 L)
+- 🧪 **Les éprouvettes** (mesurer avec) : casse-tête (obtenir 3 dL avec le bécher de 7 dL et le bécher de 5 dL)
 - 🧗 **La corde à grimper** (grimper à) : À cette allure, combien de centimètres le champion monte-t-il en 4 secondes ? → **250** (En 8 secondes : 500 cm. En 4 secondes, la moitié.)
 - 🖍️ **Les craies tombées** (ramasser) : 5 objets à ramasser. Cinq craies : une boîte en contient 12. Il t'en manque sept pour qu'elle soit pleine.
 - 🐾 **Poursuite** (Buvard le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🏖️ Sable-d'Or — « Marée haute à Sable-d'Or »
 
-Identifiant : `plage` • pièce à retrouver : la vis
+Identifiant : `plage` • pièce à retrouver : la vis • 1 carreau = 10 m • la mer au-delà de l'ordonnée 11,5
 
 > Bienvenue à Sable-d'Or ! Ici, pas de rues : du sable, la mer, un ponton, un phare. L'origine du repère est dans le coin de la plage, 1 carreau = 10 m, et la mer commence vers l'ordonnée 11,5. La vis du Compas d'Or a disparu pendant la marée haute… Interroge les gens de la plage, et essaie tout : plongeoir, pédalo, cerf-volant !
 
@@ -858,19 +858,19 @@ Identifiant : `plage` • pièce à retrouver : la vis
 - **Énoncé** : Le patron de la paillote : son abscisse est 1,5 × 2, son ordonnée est 2,5 × 2.
 - **Réponse** : aller en **(3 ; 5)** et inspecter (témoin : Le patron de la paillote).
 - **Indice** : 1,5 × 2 = 3 et 2,5 × 2 = 5 : le point (3 ; 5), juste derrière la paillote.
-- **Ce qu'on apprend** : « Une ombre à pinces, oui ! Elle a renversé le chariot de glaces. La marchande est furieuse. Son abscisse : le prix, en euros, de 8 glaces à 1,50 €. Son ordonnée : la monnaie rendue sur 10 € pour 3 glaces à 2 €. »
+- **Ce qu'on apprend** : « Une ombre à pinces, oui ! Elle a renversé le chariot de glaces. La marchande est furieuse. Son abscisse : le prix, en euros, de 8 sorbets à 1,50 €. Son ordonnée : la monnaie rendue, en euros, sur 10 € pour 3 glaces à 2 €. »
 
 ### Étape 3 — La marchande de glaces (6e)
 
-- **Énoncé** : La marchande de glaces. Son abscisse : le prix, en euros, de 8 glaces à 1,50 €. Son ordonnée : la monnaie rendue, en euros, sur 10 € pour 3 glaces à 2 €.
+- **Énoncé** : La marchande de glaces. Son abscisse : le prix, en euros, de 8 sorbets à 1,50 €. Son ordonnée : la monnaie rendue, en euros, sur 10 € pour 3 glaces à 2 €.
 - **Réponse** : aller en **(12 ; 4)** et inspecter (témoin : La marchande de glaces).
 - **Indice** : 8 × 1,50 € = 12 €. Et 3 × 2 € = 6 € : sur 10 €, on rend 4 €.
-- **Ce qu'on apprend** : « 12 € et 4 € : tu sais compter, toi ! Mon voleur a couru vers les rochers, et le chien du pêcheur l'a poursuivi. Le pêcheur est au point (13 ; 9). »
+- **Ce qu'on apprend** : « 12 € et 4 € : tu sais compter, toi ! Mon voleur a couru vers le phare, et le chien du pêcheur l'a poursuivi. Le pêcheur est au point (13 ; 9). »
 - **Question** : Trois beignets à 1,80 € pièce. Combien paie-t-on ? → **5,40 €** (3 × 1,80 = 3 × 1 + 3 × 0,80 = 3 + 2,40 = 5,40 €.)
 
 ### Étape 4 — Le chien du pêcheur (6e)
 
-- **Énoncé** : Le pêcheur est au point (13 ; 9). Son chien Sardine a poursuivi le voleur : il a la même ordonnée que lui, et son abscisse vaut celle du pêcheur moins 9. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Énoncé** : Le pêcheur est au point (13 ; 9). Son chien Sardine a poursuivi le voleur, puis il s'est arrêté : il a la même ordonnée que le pêcheur, et son abscisse vaut celle du pêcheur moins 9. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
 - **Livraison** : le chien du pêcheur. Bon animal en **(4 ; 9)** ; leurres en (9 ; 4), (4 ; 7).
 - **Destinataire** : Le pêcheur, en (13 ; 9).
 - **Indice** : Même ordonnée : 9. Abscisse : 13 − 9 = 4. Le point (4 ; 9).
@@ -881,7 +881,7 @@ Identifiant : `plage` • pièce à retrouver : la vis
 - **Énoncé** : La monitrice de voile. Son abscisse : la vitesse, en mètres par seconde, d'un voilier qui parcourt 300 m en 50 s. Son ordonnée : 2,5 × 4.
 - **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : La monitrice de voile).
 - **Indice** : Vitesse = distance ÷ durée : 300 ÷ 50 = 6 m/s. Et 2,5 × 4 = 10.
-- **Ce qu'on apprend** : « 6 mètres par seconde, un bon vent ! J'ai vu un crabe géant filer vers le rocher du bout de la plage. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »
+- **Ce qu'on apprend** : « 6 mètres par seconde, un bon vent ! J'ai vu un crabe géant filer vers les transats du bout de la plage. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »
 - **Question** : Un voilier avance à 6 m/s. Quelle distance parcourt-il en 1 minute ? → **360 m** (1 minute = 60 secondes, et 60 × 6 = 360 m.)
 
 ### Étape 6 — Le voleur (5e)
@@ -908,9 +908,9 @@ Identifiant : `plage` • pièce à retrouver : la vis
 
 ## 🏔️ Col-des-Cimes — « Avalanche de calculs au Col-des-Cimes »
 
-Identifiant : `montagne` • pièce à retrouver : la molette
+Identifiant : `montagne` • pièce à retrouver : la molette dorée • 1 carreau = 50 m • origine dans le coin de la station
 
-> Bienvenue au Col-des-Cimes ! Pas de rues ici : de la neige, trois chalets, un téléphérique et le Pic du Compas. L'origine du repère est dans le coin de la station, et 1 carreau = 50 m. La molette du Compas d'Or a disparu pendant la tempête… Interroge les gens de la station, et essaie tout : téléphérique, skis, patinoire !
+> Bienvenue au Col-des-Cimes ! Pas de rues ici : de la neige, trois chalets, un téléphérique et le Pic du Compas. L'origine du repère est dans le coin de la station, et 1 carreau = 50 m. La molette dorée du Compas d'Or a disparu pendant la tempête… Interroge les gens de la station, et essaie tout : téléphérique, skis, patinoire !
 
 ### Étape 1 — Le pisteur (5e)
 
@@ -924,12 +924,12 @@ Identifiant : `montagne` • pièce à retrouver : la molette
 - **Énoncé** : La monitrice de ski. Son abscisse : l'écart, en degrés, entre −4 °C et 6 °C. Son ordonnée : 2 × 5.
 - **Réponse** : aller en **(10 ; 10)** et inspecter (témoin : La monitrice de ski).
 - **Indice** : De −4 à 0, il y a 4 degrés ; de 0 à 6, encore 6 : l'écart est 10. Et 2 × 5 = 10.
-- **Ce qu'on apprend** : « Des traces de sabots, pas de chaussures ! Elles filaient vers le refuge. Le berger y est. Son abscisse : la température qu'il fait si, de −2 °C, elle monte de 5 degrés. Son ordonnée : −1 + 9. »
+- **Ce qu'on apprend** : « Des traces de sabots, pas de chaussures ! Elles filaient vers le refuge. Le berger y est. Son abscisse : la température finale, en degrés : il faisait −2 °C, puis elle a monté de 5 degrés. Son ordonnée : −1 + 9. »
 - **Question** : Il fait −7 °C à l'aube et 2 °C à midi. De combien de degrés la température a-t-elle monté ? → **9** (De −7 à 0 : 7 degrés. De 0 à 2 : 2 degrés. En tout, 9 degrés.)
 
 ### Étape 3 — Le berger (5e)
 
-- **Énoncé** : Le berger. Son abscisse : la température, en degrés, s'il faisait −2 °C et qu'elle monte de 5 degrés. Son ordonnée : −1 + 9.
+- **Énoncé** : Le berger. Son abscisse : la température finale, en degrés : il faisait −2 °C, puis elle a monté de 5 degrés. Son ordonnée : −1 + 9.
 - **Réponse** : aller en **(3 ; 8)** et inspecter (témoin : Le berger).
 - **Indice** : −2 + 5 = 3. Et −1 + 9 = 8 : le point (3 ; 8), près du cor des Alpes.
 - **Ce qu'on apprend** : « −2 + 5 = 3 et −1 + 9 = 8 : te voilà. Mon troupeau a eu peur d'un bouquetin. La skieuse du front de neige a perdu son chien dans la panique : elle est au point (9 ; 5). »
@@ -973,7 +973,7 @@ Identifiant : `montagne` • pièce à retrouver : la molette
 
 ## 🏰 Château-Fort — « Le voleur du Château-Fort »
 
-Identifiant : `chateau` • pièce à retrouver : la charnière
+Identifiant : `chateau` • pièce à retrouver : la charnière • 1 carreau = 10 m • origine au puits de la cour
 
 > Voici Château-Fort ! Des douves, un pont, une muraille carrée, quatre tours et un donjon. L'origine du repère est le puits, au centre de la cour, et 1 carreau = 10 m : les coordonnées vont de −8 à 8. La charnière du Compas d'Or a disparu de la salle du trésor… Passe le pont, interroge les gens du château, et essaie tout : catapulte, donjon, chemin de ronde !
 
@@ -1039,9 +1039,9 @@ Identifiant : `chateau` • pièce à retrouver : la charnière
 
 ## 🔧 Le Grand Garage — « Sabotage au Grand Garage »
 
-Identifiant : `garage` • pièce à retrouver : l'écrou
+Identifiant : `garage` • pièce à retrouver : l'écrou papillon • 1 carreau = 100 m • Rues : 3, 6, 9, 12, 15
 
-> Au Grand Garage, quelqu'un a démonté le pont élévateur pour y voler l'écrou du Compas d'Or ! Le Chat Cambouis laisse des traces de pattes noires partout. Consommation, réductions, tours de roue : chaque calcul te donne les coordonnées du lieu suivant.
+> Au Grand Garage, quelqu'un a démonté le pont élévateur pour y voler l'écrou papillon du Compas d'Or ! Le Chat Cambouis laisse des traces de pattes noires partout. Consommation, réductions, tours de roue : chaque calcul te donne les coordonnées du lieu suivant.
 
 ### Étape 1 — La mécanicienne (6e)
 
@@ -1067,12 +1067,12 @@ Identifiant : `garage` • pièce à retrouver : l'écrou
 
 ### Étape 4 — Les tours de roue (6e)
 
-- **Énoncé** : Une roue avance de 2 m à chaque tour. Le nombre de tours qu'elle fait pour avancer de 30 m est l'abscisse du lieu suivant ; son ordonnée ne change pas.
+- **Énoncé** : Une roue avance de 2 m à chaque tour. Le nombre de tours qu'elle fait pour avancer de 30 m est l'abscisse du lieu suivant ; son ordonnée est 9, comme celle de la Station de Lavage.
 - **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : Le vendeur de pièces).
 - **Indice** : Combien de fois 2 m dans 30 m ?
 - **Ce qu'on apprend** : « Il cherchait des boulons ! » 30 ÷ 2 = 15 tours : Pièces Auto est en (15 ; 9). « Il doit changer 3 roues, et chaque roue tient par 4 boulons. Le nombre de roues est l'abscisse de l'endroit où il est parti ; le nombre de boulons est son ordonnée. »
 
-### Étape 5 — Trois roues, douze boulons (6e)
+### Étape 5 — Les roues et les boulons (6e)
 
 - **Énoncé** : Le voleur change 3 roues, et chaque roue tient par 4 boulons. Le nombre de roues est l'abscisse du lieu ; le nombre de boulons est son ordonnée.
 - **Réponse** : aller en **(3 ; 12)** et inspecter (témoin : Le monteur de pneus).
@@ -1081,7 +1081,7 @@ Identifiant : `garage` • pièce à retrouver : l'écrou
 
 ### Étape 6 — Le chien de la casse (6e)
 
-- **Énoncé** : Avant de calculer cette distance, aide le gardien de la Casse Auto : son chien de garde s'est sauvé. Trois chiens noirs traînent dans le quartier ; le sien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. Va le chercher (Espace) et ramène-le devant la Casse Auto, en (9 ; 15).
+- **Énoncé** : Avant de poursuivre le voleur, aide le gardien de la Casse Auto : son chien de garde s'est sauvé. Trois chiens noirs traînent dans le quartier ; le sien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. Va le chercher (Espace) et ramène-le devant la Casse Auto, en (9 ; 15).
 - **Livraison** : le chien du gardien. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (12 ; 12).
 - **Destinataire** : Le gardien de la casse, en (9 ; 15).
 - **Indice** : 2 × 7 + 1 : la multiplication d'abord. 24 ÷ 2 pour l'ordonnée.
@@ -1092,11 +1092,11 @@ Identifiant : `garage` • pièce à retrouver : l'écrou
 - **Énoncé** : Le voleur roule à 90 km/h, à vitesse constante. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse de sa cachette, et aussi son ordonnée.
 - **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Cambouis).
 - **Indice** : En 60 minutes, il parcourt 90 km. 10 minutes, c'est 6 fois moins.
-- **Ce qu'on apprend** : Le Chat Cambouis, coincé au Contrôle Technique ! 90 ÷ 6 = 15 km : (15 ; 15). « Miaou… contrôle raté. Tenez, votre écrou. Il est bien serré, au moins ! »
+- **Ce qu'on apprend** : Le Chat Cambouis, coincé au Contrôle Technique ! 90 ÷ 6 = 15 km : (15 ; 15). « Miaou… contrôle raté. Tenez, votre écrou papillon. Il est bien serré, au moins ! »
 
 ## 🛍️ La galerie marchande — « Soldes mouvementés à la galerie »
 
-Identifiant : `galeries` • pièce à retrouver : le crayon
+Identifiant : `galeries` • pièce à retrouver : le crayon • 1 carreau = 5 m • origine à la fontaine de l'atrium
 
 > Bienvenue dans la galerie marchande ! Deux allées se croisent à la fontaine de l'atrium : c'est l'origine du repère, et 1 carreau = 5 m. Une boutique dans chaque coin… et un voleur, le Chat des Soldes, qui a filé avec le crayon du Compas d'Or. Entre dans les boutiques, et essaie tout : escalator, piano, train électrique !
 
@@ -1119,7 +1119,7 @@ Identifiant : `galeries` • pièce à retrouver : le crayon
 - **Énoncé** : Le vendeur de sport est au symétrique du point (−4 ; 3) par rapport à l'origine O, le centre de la fontaine.
 - **Réponse** : aller en **(4 ; −3)** et inspecter (témoin : Le vendeur de sport).
 - **Indice** : Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée.
-- **Ce qu'on apprend** : « Il s'est caché derrière les ballons, puis il est reparti ! » Tu es au point (4 ; −3) : l'opposé de −4 et l'opposé de 3.
+- **Ce qu'on apprend** : « Il s'est caché derrière les ballons, puis il est reparti ! Le chien de la confiseuse lui a couru après. » Tu es au point (4 ; −3) : l'opposé de −4 et l'opposé de 3.
 - **Question** : Ici, tout est soldé à −25 %. Un ballon coûtait 20 €. Quel est son nouveau prix ? → **15 €** (25 % de 20 €, c'est le quart : 5 €. Nouveau prix : 20 − 5 = 15 €.)
 
 ### Étape 4 — Le chien de la confiseuse (5e)
@@ -1128,7 +1128,7 @@ Identifiant : `galeries` • pièce à retrouver : le crayon
 - **Livraison** : le chien de la confiseuse. Bon animal en **(3 ; −4)** ; leurres en (3 ; 4), (−3 ; 4).
 - **Destinataire** : La patronne de la confiserie, en (−3 ; −4).
 - **Indice** : Par rapport à l'axe des ordonnées, l'ordonnée ne change pas et l'abscisse devient son opposé.
-- **Ce qu'on apprend** : « Caramel ! » Il était en (3 ; −4), au magasin de sport. « Il aboie vers les jouets : le voleur doit y être ! »
+- **Ce qu'on apprend** : « Caramel ! » Il était en (3 ; −4), au magasin de sport, une étiquette déchirée coincée dans son collier. « Il aboie vers les jouets : le voleur doit y être ! »
 
 ### Étape 5 — Le voleur (5e)
 
@@ -1154,7 +1154,7 @@ Identifiant : `galeries` • pièce à retrouver : le crayon
 
 ## 🦁 Le Zoo de Géomé — « Évasion au Zoo de Géomé »
 
-Identifiant : `zoo` • pièce à retrouver : la rondelle
+Identifiant : `zoo` • pièce à retrouver : la rondelle • 1 carreau = 20 m • origine dans le coin du zoo
 
 > Bienvenue au Zoo de Géomé ! Pas de rues ici : des allées de gravier, quatre enclos, une volière, et un petit train. L'origine du repère est dans le coin du zoo, et 1 carreau = 20 m. Cette nuit, quelqu'un a ouvert une cage… et la rondelle du Compas d'Or a disparu. Interroge les soigneurs, et essaie tout ce qui s'actionne !
 
@@ -1178,7 +1178,7 @@ Identifiant : `zoo` • pièce à retrouver : la rondelle
 - **Énoncé** : La vétérinaire est au milieu du segment qui joint les points (8 ; 2) et (12 ; 6).
 - **Réponse** : aller en **(10 ; 4)** et inspecter (témoin : La vétérinaire).
 - **Indice** : Le milieu : à mi-chemin en abscisse (entre 8 et 12, c'est 10) et à mi-chemin en ordonnée (entre 2 et 6, c'est 4).
-- **Ce qu'on apprend** : « Le milieu de (8 ; 2) et (12 ; 6), c'est bien (10 ; 4). J'ai vu une ombre rayée filer vers la ferme des enfants. La fermière cherche justement son chien ! Elle est au point (5 ; 3). »
+- **Ce qu'on apprend** : « Le milieu de (8 ; 2) et (12 ; 6), c'est bien (10 ; 4). J'ai vu une ombre rayée filer vers la gare du petit train. Une fermière, venue livrer du foin, y cherche justement son chien ! Elle est au point (5 ; 3). »
 
 ### Étape 4 — Le chien de la fermière (6e)
 
@@ -1213,7 +1213,7 @@ Identifiant : `zoo` • pièce à retrouver : la rondelle
 - 🐟 **Le seau de poissons** (lancer) : Combien de poissons faut-il pour un repas ? → **108** (36 × 3 : calcule 30 × 3, puis 6 × 3.)
 - 🦜 **La trappe de la volière** (ouvrir) : Combien de perroquets rouges y a-t-il ? → **6** (Un quart de 24 : partage 24 en 4 parts égales.)
 - ⚖️ **La balance de la nurserie** (peser le lionceau sur) : Combien pèsera-t-il dans 4 semaines, en kilogrammes ? → **5** (4 × 500 g = 2 000 g, soit 2 kg de plus que ses 3 kg.)
-- 🍼 **Le biberon de l'éléphanteau** (préparer) : casse-tête (obtenir 4 L avec des seaux de 5 L et 3 L)
+- 🍼 **Le biberon de l'éléphanteau** (préparer) : casse-tête (obtenir 4 L avec le seau de 5 L et le seau de 3 L)
 - 🔭 **La longue-vue** (regarder dans) : Combien de centimètres mesure-t-il en vrai ? → **5** (Il paraît 8 fois plus grand : divise 40 par 8.)
 - 🔥 **Le brasero du goûter** (allumer) : Combien de brochettes peut-on faire avec un paquet ? → **6** (Combien de fois 5 dans 30 ?)
 - 🪶 **Les plumes de perroquet** (ramasser) : 5 objets à ramasser. Cinq plumes : deux rouges, deux bleues, une jaune. Deux cinquièmes de rouges, deux cinquièmes de bleues, un cinquième de jaune.
@@ -1222,9 +1222,9 @@ Identifiant : `zoo` • pièce à retrouver : la rondelle
 
 ## 🎪 Le campement du cirque — « Le numéro disparu du Cirque Pythagore »
 
-Identifiant : `cirque` • pièce à retrouver : la vis de réglage
+Identifiant : `cirque` • pièce à retrouver : la vis de réglage • 1 carreau = 10 m • origine devant le chapiteau
 
-> Le cirque Pythagore a planté son chapiteau dans le pré. Ici, pas de rues : des allées de sciure, des roulottes, une ménagerie. L'origine du repère est juste devant l'entrée du chapiteau, et 1 carreau = 10 m : les coordonnées vont de −7 à 7. Ce soir, grande première… mais la vis de réglage du trapèze a disparu ! Mène l'enquête, et essaie tout ce qui porte une pastille orange : canon, trapèze, cloche…
+> Le cirque Pythagore a planté son chapiteau dans le pré. Ici, pas de rues : des allées de sciure, des roulottes, une ménagerie. L'origine du repère est juste devant l'entrée du chapiteau, et 1 carreau = 10 m : les coordonnées vont de −7 à 7. Ce soir, grande première… mais deux vis de réglage ont disparu : celle du trapèze et celle du Compas d'Or ! Mène l'enquête, et essaie tout ce qui porte une pastille orange : canon, trapèze, cloche…
 
 ### Étape 1 — Monsieur Loyal (5e)
 
@@ -1258,7 +1258,7 @@ Identifiant : `cirque` • pièce à retrouver : la vis de réglage
 
 ### Étape 5 — La piste des coussinets (5e)
 
-- **Énoncé** : Virgule s'arrête au milieu du segment qui joint les points (6 ; −4) et (0 ; −2).
+- **Énoncé** : Le caniche Virgule suit la piste du voleur. Il s'arrête au milieu du segment qui joint les points (6 ; −4) et (0 ; −2).
 - **Réponse** : aller en **(3 ; −3)** et inspecter.
 - **Indice** : Milieu : (6 + 0) ÷ 2 pour l'abscisse, (−4 + (−2)) ÷ 2 pour l'ordonnée.
 - **Ce qu'on apprend** : ((6 + 0) ÷ 2 ; (−4 − 2) ÷ 2) = (3 ; −3). Dans la sciure, un billet griffonné !
@@ -1289,9 +1289,9 @@ Identifiant : `cirque` • pièce à retrouver : la vis de réglage
 
 ## 🤹 Sous le chapiteau — « La grande première »
 
-Identifiant : `chapiteau` • pièce à retrouver : l'écrou doré
+Identifiant : `chapiteau` • pièce à retrouver : l'écrou doré • 1 carreau = 2 m • origine au centre de la piste
 
-> Te voilà sous le Grand Chapiteau. La salle est ronde ; l'origine O du repère est le centre de la piste, et 1 carreau = 2 m. Pendant la répétition, l'écrou doré du grand trapèze a disparu… Interroge les artistes, et profites-en pour tout essayer : le fil, le trampoline, les projecteurs, la grosse caisse !
+> Te voilà sous le Grand Chapiteau. La salle est ronde ; l'origine O du repère est le centre de la piste, et 1 carreau = 2 m. Pendant la répétition, l'écrou doré du grand trapèze a disparu… et c'est une pièce du Compas d'Or ! Interroge les artistes, et profites-en pour tout essayer : le fil, le trampoline, les projecteurs, la grosse caisse !
 
 ### Étape 1 — L'ouvreuse (5e)
 
@@ -1345,7 +1345,7 @@ Identifiant : `chapiteau` • pièce à retrouver : l'écrou doré
 
 ## 🎢 Géoland — « Panne générale à Géoland »
 
-Identifiant : `parc` • pièce à retrouver : le curseur
+Identifiant : `parc` • pièce à retrouver : le curseur • 1 carreau = 20 m • origine à la fontaine de la place
 
 > Bienvenue à Géoland ! Pas de rues ici : des allées, une place, et des attractions où l'on monte vraiment. L'origine du repère est la fontaine de la place, 1 carreau = 20 m, et les coordonnées vont de −8 à 8. Ce matin, panne générale : quelqu'un a volé le curseur du Compas d'Or, qui réglait toutes les machines. Interroge les forains… et essaie tout !
 
@@ -1377,7 +1377,7 @@ Identifiant : `parc` • pièce à retrouver : le curseur
 - **Livraison** : le chien de la mascotte. Bon animal en **(−3 ; −1)** ; leurres en (3 ; −1), (−3 ; 1).
 - **Destinataire** : La mascotte de Géoland, en (3 ; 1).
 - **Indice** : Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée.
-- **Ce qu'on apprend** : « Mon toutou ! » Il était en (−3 ; −1), de l'autre côté de la fontaine. « Il renifle vers la barbe à papa. La vendeuse est au milieu du segment qui joint (−2 ; −6) et (6 ; 2). »
+- **Ce qu'on apprend** : « Nougat ! » Il était en (−3 ; −1), de l'autre côté de la fontaine. « Il renifle vers la barbe à papa. La vendeuse est au milieu du segment qui joint (−2 ; −6) et (6 ; 2). »
 
 ### Étape 5 — La vendeuse de barbe à papa (5e)
 
@@ -1410,7 +1410,7 @@ Identifiant : `parc` • pièce à retrouver : le curseur
 
 ## ⛺ Le camping des Trois-Sapins — « Nuit agitée au camping »
 
-Identifiant : `camping` • pièce à retrouver : la bague de serrage
+Identifiant : `camping` • pièce à retrouver : la bague de serrage • 1 carreau = 10 m • origine dans le coin du camping
 
 > Bienvenue au camping des Trois-Sapins ! Pas de rues : des allées de terre, des tentes, un lac, un parcours dans les arbres. L'origine du repère est dans le coin du camping, et 1 carreau = 10 m. Cette nuit, quelqu'un a fouillé les tentes… et la bague de serrage du Compas d'Or a disparu. Interroge les campeurs, et essaie tout : canoë, hamac, feu de camp !
 
@@ -1459,7 +1459,7 @@ Identifiant : `camping` • pièce à retrouver : la bague de serrage
 - 🛶 **Le canoë** (embarquer dans) : Combien de minutes dure le tour du lac ? → **3** (Combien de fois 50 m dans 150 m ?)
 - 🌲 **Le parcours dans les arbres** (grimper au) : Combien de pas faut-il pour traverser le pont de singe ? → **80** (32 m = 3 200 cm. Combien de fois 40 cm ?)
 - 😴 **Le hamac** (s'allonger dans) : Combien d'allers-retours fait-il en une minute ? → **20** (Une minute, c'est 60 secondes : combien de fois 3 secondes ?)
-- 🚰 **Les bidons du point d'eau** (remplir) : casse-tête (obtenir 6 L avec des seaux de 9 L et 4 L)
+- 🚰 **Les bidons du point d'eau** (remplir) : casse-tête (obtenir 6 L avec le bidon de 9 L et le bidon de 4 L)
 - 🍢 **Le barbecue** (retourner les brochettes sur) : Combien de grammes de viande faut-il pour 10 personnes ? → **1500** (600 g pour 4 personnes : 150 g par personne. Multiplie par 10.)
 - 📍 **Les sardines égarées** (ramasser) : 5 objets à ramasser. Cinq sardines ! Il en fallait douze pour la tente : il en manquait donc bien cinq douzièmes.
 - 🏃 **Course d'orientation** (L'animateur du camping) : trois balises données par des calculs, tirées au hasard à chaque course
@@ -1467,7 +1467,7 @@ Identifiant : `camping` • pièce à retrouver : la bague de serrage
 
 ## 🏟️ Le stade des Records — « Faux départ au stade »
 
-Identifiant : `stade` • pièce à retrouver : la vis de blocage
+Identifiant : `stade` • pièce à retrouver : la vis de blocage • 1 carreau = 10 m • origine dans le coin du stade
 
 > Bienvenue au stade des Records ! Pas de rues : une piste de 400 m, un terrain, une tribune. L'origine du repère est dans le coin du stade, et 1 carreau = 10 m. Juste avant la finale, la vis de blocage du Compas d'Or, qui servait à tracer le rond central, a disparu. Interroge les sportifs, et essaie tout : tour de piste, saut en longueur, podium !
 
@@ -1495,7 +1495,7 @@ Identifiant : `stade` • pièce à retrouver : la vis de blocage
 
 ### Étape 4 — Le chien de la soigneuse (6e)
 
-- **Énoncé** : La soigneuse est au point (12 ; 9). Son chien a la même ordonnée qu'elle, et son abscisse est la sienne divisée par 6. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Énoncé** : La soigneuse est au point (12 ; 9). Son chien a la même ordonnée qu'elle, et son abscisse est celle de la soigneuse divisée par 6. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
 - **Livraison** : le chien de la soigneuse. Bon animal en **(2 ; 9)** ; leurres en (4 ; 9), (2 ; 3).
 - **Destinataire** : La soigneuse, en (12 ; 9).
 - **Indice** : 12 ÷ 6 = 2, même ordonnée 9 : le point (2 ; 9), de l'autre côté de la piste.
@@ -1506,7 +1506,7 @@ Identifiant : `stade` • pièce à retrouver : la vis de blocage
 - **Énoncé** : Le voleur. Son abscisse : la longueur de 3 tours de piste de 400 m, comptée en centaines de mètres. Son ordonnée : le nombre de marches d'un podium.
 - **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : Le Lièvre Chrono).
 - **Indice** : 3 × 400 m = 1 200 m, soit 12 centaines de mètres. Un podium a 3 marches. Le point (12 ; 3).
-- **Ce qu'on apprend** : Le Lièvre Chrono, caché derrière le podium ! « Zut… 12 et 3. Je voulais visser ma médaille au mur. Tiens, ta vis. »
+- **Ce qu'on apprend** : Le Lièvre Chrono, caché non loin du podium ! « Zut… 12 et 3. Je voulais visser ma médaille au mur. Tiens, ta vis. »
 
 ### Manipulations
 
@@ -1523,7 +1523,7 @@ Identifiant : `stade` • pièce à retrouver : la vis de blocage
 
 ## 🚉 La gare de Géomé — « Le train de 11 h 05 »
 
-Identifiant : `gare` • pièce à retrouver : la vis moletée
+Identifiant : `gare` • pièce à retrouver : la vis moletée • 1 carreau = 10 m • origine dans le coin de la gare
 
 > Bienvenue à la gare de Géomé ! Pas de rues : un parvis, trois quais, deux voies qu'on ne traverse que sur les passages de planches. L'origine du repère est dans le coin de la gare, et 1 carreau = 10 m. La vis moletée du Compas d'Or devait partir par le train de 11 h 05… et le colis est vide. Interroge les cheminots, et essaie tout : le train, la draisine, le sifflet !
 
@@ -1551,7 +1551,7 @@ Identifiant : `gare` • pièce à retrouver : la vis moletée
 
 ### Étape 4 — Le chien du voyageur (6e)
 
-- **Énoncé** : Le voyageur est au point (13 ; 5), sur le quai 1. Son chien : la même abscisse moins 8, la même ordonnée plus 3. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Énoncé** : Le voyageur est au point (13 ; 5), sur le quai 1. Pour trouver son chien, enlève 8 à l'abscisse du voyageur et ajoute 3 à son ordonnée. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
 - **Livraison** : le chien du voyageur. Bon animal en **(5 ; 8)** ; leurres en (5 ; 5), (13 ; 8).
 - **Destinataire** : Le voyageur, en (13 ; 5).
 - **Indice** : 13 − 8 = 5 et 5 + 3 = 8 : le point (5 ; 8), sur le quai 2.
@@ -1580,7 +1580,7 @@ Identifiant : `gare` • pièce à retrouver : la vis moletée
 
 ## ✈️ L'aéroport de Géomé — « Embarquement immédiat »
 
-Identifiant : `aeroport` • pièce à retrouver : la branche brisée
+Identifiant : `aeroport` • pièce à retrouver : la branche brisée • 1 carreau = 50 m • origine dans le coin de l'aéroport
 
 > Bienvenue à l'aéroport de Géomé ! Pas de rues : une aérogare, une tour de contrôle, un héliport, et la grande piste. L'origine du repère est dans le coin de l'aéroport, et 1 carreau = 50 m. Un morceau du Compas d'Or voyageait en soute… et il a disparu à l'arrivée. Interroge le personnel, et essaie tout : l'avion décolle vraiment !
 
@@ -1616,7 +1616,7 @@ Identifiant : `aeroport` • pièce à retrouver : la branche brisée
 
 ### Étape 5 — Le voleur (5e)
 
-- **Énoncé** : Le voleur. Son abscisse : 70 % de 20. Son ordonnée : la température, en degrés, s'il faisait −3 °C et qu'elle monte de 14 degrés.
+- **Énoncé** : Le voleur. Son abscisse : 70 % de 20. Son ordonnée : la température, en degrés, s'il fait −3 °C et qu'elle monte de 14 degrés.
 - **Réponse** : aller en **(14 ; 11)** et inspecter (témoin : La Pie Long-Courrier).
 - **Indice** : 10 % de 20, c'est 2 : 70 % font 14. Et −3 + 14 = 11. Le point (14 ; 11), au pied de la manche à air.
 - **Ce qu'on apprend** : La Pie Long-Courrier, perchée sous la manche à air ! « Crôa… 14 et 11. Tout ce qui brille finit dans mon nid. Tiens, ta branche. »
@@ -1636,7 +1636,7 @@ Identifiant : `aeroport` • pièce à retrouver : la branche brisée
 
 ## 🏝️ L'île au trésor — « Le secret de l'île »
 
-Identifiant : `tresor` • pièce à retrouver : la pointe d'or
+Identifiant : `tresor` • pièce à retrouver : la pointe d'or • 1 carreau = 20 m • origine au grand rocher
 
 > Te voilà sur l'île au trésor ! Du sable, des cocotiers, la mer tout autour. L'origine du repère est le grand rocher du milieu de l'île, 1 carreau = 20 m, et les coordonnées vont de −8 à 8. La pointe d'or du Compas d'Or a été cachée ici par des pirates… Interroge les naufragés, fais parler la boussole, et creuse au bon endroit !
 
@@ -1692,7 +1692,7 @@ Identifiant : `tresor` • pièce à retrouver : la pointe d'or
 
 ## 🏜️ Le désert et l'oasis — « La soif de l'or »
 
-Identifiant : `desert` • pièce à retrouver : la goupille d'argent
+Identifiant : `desert` • pièce à retrouver : la goupille d'argent • 1 carreau = 100 m • origine dans le coin de la carte
 
 > Bienvenue dans le désert ! Pas de rues : des pistes de sable, des dunes, une oasis. L'origine du repère est dans le coin de la carte, et 1 carreau = 100 m. Une caravane transportait la goupille d'argent du Compas d'Or… et elle est arrivée sans. Interroge les caravaniers, et essaie tout : dromadaire, tour de guet, planche de sable !
 
@@ -1708,7 +1708,7 @@ Identifiant : `desert` • pièce à retrouver : la goupille d'argent
 - **Énoncé** : La puisatière. Son abscisse : le nombre de centaines dans 600. Son ordonnée : le nombre de dizaines dans 50.
 - **Réponse** : aller en **(6 ; 5)** et inspecter (témoin : La puisatière).
 - **Indice** : 600 = 6 centaines. 50 = 5 dizaines. Le point (6 ; 5), près du puits.
-- **Ce qu'on apprend** : « De toutes petites traces, avec de grandes oreilles ! Elles filaient vers la tour de guet. Le guetteur : son abscisse est le quart de 48, son ordonnée la moitié de 18. »
+- **Ce qu'on apprend** : « De toutes petites traces de pattes, et une ombre à grandes oreilles ! Elles filaient vers la tour de guet. Le guetteur : son abscisse est le quart de 48, son ordonnée la moitié de 18. »
 - **Question** : Combien y a-t-il de dizaines dans 1 250 ? → **125** (1 250 = 125 × 10 : il y a 125 dizaines (et le chiffre des dizaines est 5).)
 
 ### Étape 3 — Le guetteur (6e)
@@ -1737,7 +1737,7 @@ Identifiant : `desert` • pièce à retrouver : la goupille d'argent
 
 - 🐪 **Le dromadaire** (monter sur) : Combien de jours de marche faut-il pour l'atteindre ? → **7** (Combien de fois 30 km dans 210 km ?)
 - 🪣 **Le puits** (tirer l'eau du) : Combien de seaux faut-il au moins tirer pour lui donner ses 100 litres ? → **13** (12 seaux : 96 litres, pas assez. Il en faut un treizième.)
-- 💧 **Les outres** (remplir) : casse-tête (obtenir 4 L avec des seaux de 8 L et 5 L)
+- 💧 **Les outres** (remplir) : casse-tête (obtenir 4 L avec l'outre de 8 L et l'outre de 5 L)
 - 🏯 **La tour de guet** (monter à) : Combien de marches faut-il monter ? → **68** (17 m = 1 700 cm. Quatre marches par mètre : 17 × 4.)
 - 🏄 **La planche de sable** (grimper avec) : Combien de secondes dure la montée ? → **260** (130 ÷ 0,5 : monter d'un demi-mètre par seconde, c'est 2 secondes par mètre.)
 - ☀️ **Le cadran solaire** (lire l'heure sur) : De combien de degrés l'ombre tourne-t-elle entre 9 h et 13 h ? → **60** (De 9 h à 13 h : 4 heures, à 15° par heure.)
@@ -1748,7 +1748,7 @@ Identifiant : `desert` • pièce à retrouver : la goupille d'argent
 
 ## 🌙 La base lunaire — « Alerte sur la Lune »
 
-Identifiant : `lune` • pièce à retrouver : la vis sans fin
+Identifiant : `lune` • pièce à retrouver : la vis sans fin • 1 carreau = 100 m • origine au sas de la base
 
 > Bienvenue sur la base lunaire ! Pas de rues : de la poussière, des cratères, quelques modules. L'origine du repère est le sas de la base, 1 carreau = 100 m, et les coordonnées vont de −7 à 7. La vis sans fin du Compas d'Or, emportée pour une expérience, a disparu du laboratoire. Interroge l'équipage, et essaie tout : rover, fusée, grand saut !
 
@@ -1784,7 +1784,7 @@ Identifiant : `lune` • pièce à retrouver : la vis sans fin
 
 ### Étape 5 — Le voleur (5e)
 
-- **Énoncé** : Le voleur. Son abscisse : la température, en degrés, s'il faisait −9 °C et qu'elle monte de 3 degrés. Son ordonnée : −2 + 5.
+- **Énoncé** : Le voleur. Son abscisse : la température, en degrés, s'il fait −9 °C et qu'elle monte de 3 degrés. Son ordonnée : −2 + 5.
 - **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : La Souris Apollo).
 - **Indice** : −9 + 3 = −6 et −2 + 5 = 3 : le point (−6 ; 3), au bord du grand cratère.
 - **Ce qu'on apprend** : La Souris Apollo, dans un scaphandre trop grand ! « Couic… −6 et 3. La Lune est en fromage, il me fallait une vis pour l'ouvrir. Tiens. »
@@ -1802,9 +1802,9 @@ Identifiant : `lune` • pièce à retrouver : la vis sans fin
 - 🏃 **Course d'orientation** (La commandante) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Cratère le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
-## 🧺 Le marché de Géomé — « La caisse du marché »
+## 🧺 Le marché de Géomé — « La rondelle du marché »
 
-Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre
+Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre • 1 carreau = 5 m • origine dans le coin de la place
 
 > Bienvenue au marché de Géomé ! Pas de rues : une grande place pavée, une halle, des étals. L'origine du repère est dans le coin de la place, et 1 carreau = 5 m. Ce matin, la rondelle de cuivre du Compas d'Or, que le placier gardait dans sa sacoche, a disparu. Interroge les marchands, et essaie tout : balance, triporteur, cageots !
 
@@ -1832,11 +1832,11 @@ Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre
 
 ### Étape 4 — Le chien de la fleuriste (6e)
 
-- **Énoncé** : La fleuriste est au point (4 ; 12). Son chien a la même ordonnée qu'elle, et son abscisse vaut la sienne multipliée par 2,5. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Énoncé** : La fleuriste est au point (4 ; 12). Son chien a la même ordonnée qu'elle. L'abscisse du chien vaut celle de la fleuriste multipliée par 2,5. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
 - **Livraison** : le chien de la fleuriste. Bon animal en **(10 ; 12)** ; leurres en (8 ; 10), (10 ; 9).
 - **Destinataire** : La fleuriste, en (4 ; 12).
 - **Indice** : 4 × 2,5 = 10 (deux fois 4, plus la moitié de 4). Même ordonnée : 12. Le point (10 ; 12).
-- **Ce qu'on apprend** : « Pissenlit ! » Il était en (10 ; 12), près de la fontaine. « Il regarde vers l'entrée… Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »
+- **Ce qu'on apprend** : « Pissenlit ! » Il était en (10 ; 12), près des cageots. « Il regarde vers l'entrée… Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »
 
 ### Étape 5 — Le voleur (6e)
 
@@ -1852,7 +1852,7 @@ Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre
 - 🧀 **La meule de fromage** (couper) : Combien de kilogrammes de fromage reste-t-il ? → **25** (Un huitième de 40 kg, c'est 5 kg. Trois huitièmes : 15 kg de vendus.)
 - 🚲 **Le triporteur** (enfourcher) : Combien de secondes dure un tour de halle ? → **24** (Périmètre du carré : 4 × 24 = 96 m. À 4 m par seconde : 96 ÷ 4.)
 - 📦 **Les cageots** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
-- 🚿 **Les arrosoirs** (remplir) : casse-tête (obtenir 5 L avec des seaux de 7 L et 4 L)
+- 🚿 **Les arrosoirs** (remplir) : casse-tête (obtenir 5 L avec l'arrosoir de 7 L et l'arrosoir de 4 L)
 - 🔔 **La cloche du marché** (sonner) : Combien de minutes le marché reste-t-il ouvert ? → **345** (De 7 h 30 à 13 h 30 : 6 heures, soit 360 minutes. Retire 15 minutes.)
 - 🍎 **Les fruits tombés** (ramasser) : 5 objets à ramasser. Cinq pommes de 200 g : un kilo tout juste, soit 2,40 € de fruits sauvés.
 - 🏃 **Course d'orientation** (Le garde champêtre) : trois balises données par des calculs, tirées au hasard à chaque course
@@ -1860,9 +1860,9 @@ Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre
 
 ## 🌷 Le jardin à la française — « Symétrie au jardin »
 
-Identifiant : `jardin` • pièce à retrouver : le té de traçage
+Identifiant : `jardin` • pièce à retrouver : le té de traçage • 1 carreau = 10 m • origine au centre du bassin
 
-> Bienvenue dans le jardin à la française ! Pas de rues : des allées de gravier, un bassin, un grand canal. Tout est symétrique par rapport à la grande allée. L'origine du repère est le centre du bassin, 1 carreau = 10 m, et les coordonnées vont de −8 à 8. Le té de traçage du Compas d'Or, qui a servi à dessiner le jardin, a disparu. Interroge les jardiniers, et essaie tout !
+> Bienvenue dans le jardin à la française ! Pas de rues : des allées de gravier, un bassin, un grand canal. Les parterres, les statues et les arbres sont symétriques par rapport à la grande allée. L'origine du repère est le centre du bassin, 1 carreau = 10 m, et les coordonnées vont de −8 à 8. Le té de traçage du Compas d'Or, qui a servi à dessiner le jardin, a disparu. Interroge les jardiniers, et essaie tout !
 
 ### Étape 1 — Le jardinier en chef (5e)
 
@@ -1892,7 +1892,7 @@ Identifiant : `jardin` • pièce à retrouver : le té de traçage
 - **Livraison** : le chien de la bouquetière. Bon animal en **(2 ; 6)** ; leurres en (2 ; −6), (−2 ; 6).
 - **Destinataire** : La bouquetière, en (−2 ; −6).
 - **Indice** : Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée. Le point (2 ; 6).
-- **Ce qu'on apprend** : « Pétale ! » Il était en (2 ; 6), au bord du grand canal. « Il regarde la pelouse du fond… Le voleur : abscisse, −1 + 5 ; ordonnée, −2 − 4. »
+- **Ce qu'on apprend** : « Pétale ! » Il était en (2 ; 6), au bord du grand canal. « Il regarde de l'autre côté de la grande allée… Le voleur : abscisse, −1 + 5 ; ordonnée, −2 − 4. »
 
 ### Étape 5 — Le voleur (5e)
 
@@ -1916,7 +1916,7 @@ Identifiant : `jardin` • pièce à retrouver : le té de traçage
 
 ## 🏛️ Les ruines romaines — « Le fil à plomb des bâtisseurs »
 
-Identifiant : `ruines` • pièce à retrouver : le fil à plomb
+Identifiant : `ruines` • pièce à retrouver : le fil à plomb • 1 carreau = 4 m • origine dans le coin du site
 
 > Bienvenue sur le site des ruines romaines ! Pas de rues : une voie pavée, un arc, un forum, un temple. L'origine du repère est dans le coin du site, et 1 carreau = 4 m. Le fil à plomb du Compas d'Or, exposé près de l'arc, a disparu pendant la nuit. Interroge les fouilleurs, et essaie tout : le char, la grue, la corde à treize nœuds !
 
@@ -1948,7 +1948,7 @@ Identifiant : `ruines` • pièce à retrouver : le fil à plomb
 - **Livraison** : le chat de la mosaïste. Bon animal en **(7 ; 7)** ; leurres en (6 ; 8), (13 ; 7).
 - **Destinataire** : La mosaïste, en (10 ; 11).
 - **Indice** : 10 − 3 = 7 et 11 − 4 = 7 : le point (7 ; 7), au milieu du forum.
-- **Ce qu'on apprend** : « Tesselle ! » Il était en (7 ; 7), à 5 carreaux d'ici en ligne droite : 3² + 4² = 25 = 5². « Il regarde derrière le temple… Le voleur : abscisse, l'hypoténuse d'un triangle rectangle de côtés 6 et 8 ; ordonnée, le nombre XIII. »
+- **Ce qu'on apprend** : « Tesselle ! » Il était en (7 ; 7), à 5 carreaux d'ici en ligne droite : 3² + 4² = 25 = 5². « Il regarde derrière le temple… Le voleur : abscisse, la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8 ; ordonnée, le nombre XIII. »
 
 ### Étape 5 — Le voleur (4e)
 
@@ -1973,7 +1973,7 @@ Identifiant : `ruines` • pièce à retrouver : le fil à plomb
 
 ## 🤠 La ville du Far West — « La chaîne d'arpenteur »
 
-Identifiant : `farwest` • pièce à retrouver : la chaîne d'arpenteur
+Identifiant : `farwest` • pièce à retrouver : la chaîne d'arpenteur • 1 carreau = 5 m • origine dans le coin
 
 > Bienvenue dans la ville du Far West ! Une seule rue de terre battue, pas une voiture : des chevaux, une diligence, une mine d'or. L'origine du repère est dans le coin, et 1 carreau = 5 m. La chaîne d'arpenteur du Compas d'Or, qui a servi à mesurer les terrains des pionniers, a disparu du bureau du shérif. Interroge les habitants, et essaie tout : diligence, wagonnet, taureau mécanique !
 
@@ -2001,7 +2001,7 @@ Identifiant : `farwest` • pièce à retrouver : la chaîne d'arpenteur
 
 ### Étape 4 — Le chien du cow-boy (5e)
 
-- **Énoncé** : Le cow-boy est au point (8 ; 4). L'abscisse de son chien vaut 150 % de la sienne, et son ordonnée 50 % de la sienne. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Énoncé** : Le cow-boy est au point (8 ; 4). L'abscisse de son chien vaut 150 % de l'abscisse du cow-boy, et l'ordonnée de son chien, 50 % de l'ordonnée du cow-boy. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
 - **Livraison** : le chien du cow-boy. Bon animal en **(12 ; 2)** ; leurres en (4 ; 2), (12 ; 6).
 - **Destinataire** : Le cow-boy, en (8 ; 4).
 - **Indice** : 150 % de 8 : 8 plus la moitié de 8, soit 12. 50 % de 4 : la moitié, 2. Le point (12 ; 2).
@@ -2031,9 +2031,9 @@ Identifiant : `farwest` • pièce à retrouver : la chaîne d'arpenteur
 
 ## 🌋 Le volcan — « Le niveau à bulle »
 
-Identifiant : `volcan` • pièce à retrouver : le niveau à bulle
+Identifiant : `volcan` • pièce à retrouver : le niveau à bulle • 1 carreau = 100 m • origine au pied du cône
 
-> Bienvenue au pied du volcan ! Pas de rues : de la cendre, un cône fumant, une coulée de lave que l'on traverse sur un pont de basalte. L'origine du repère est au pied du versant sud, 1 carreau = 100 m, et les coordonnées vont de −7 à 7. Le niveau à bulle du Compas d'Or, que les volcanologues utilisaient pour surveiller les pentes, a disparu. Interroge l'équipe, et essaie tout : funiculaire, luge de cendres, geyser !
+> Bienvenue au pied du volcan ! Pas de rues : de la cendre, un cône fumant, une coulée de lave que l'on traverse sur un pont de basalte. L'origine du repère est au pied du cône, 1 carreau = 100 m, et les coordonnées vont de −7 à 7. Le niveau à bulle du Compas d'Or, que les volcanologues utilisaient pour surveiller les pentes, a disparu. Interroge l'équipe, et essaie tout : funiculaire, luge de cendres, geyser !
 
 ### Étape 1 — La volcanologue (4e)
 
@@ -2076,7 +2076,7 @@ Identifiant : `volcan` • pièce à retrouver : le niveau à bulle
 
 - 🚠 **Le funiculaire du cratère** (monter dans) : De combien de mètres s'élève-t-il chaque minute ? → **25** (300 ÷ 12.)
 - 🛷 **La luge de cendres** (dévaler la pente sur) : Quelle est alors leur vitesse moyenne, en kilomètres par heure ? → **54** (450 m en 30 s : 15 m par seconde. Multiplie par 3,6.)
-- ⛲ **Le geyser** (attendre le jet du) : Combien de fois jaillit-il en 6 heures ? → **9** (6 heures, c'est 360 minutes. 360 ÷ 40.)
+- ⛲ **Le geyser** (attendre le jet du) : Combien de fois jaillira-t-il dans les 6 heures qui viennent ? → **9** (6 heures, c'est 360 minutes. 360 ÷ 40.)
 - ♨️ **Les sources chaudes** (tremper la main dans) : Combien de litres cela fait-il ? → **2500** (1 m³, c'est 1 000 litres.)
 - 📈 **Le sismographe** (lire) : Un séisme de magnitude 5 a des secousses combien de fois plus amples qu'un séisme de magnitude 3 ? → **100** (Deux degrés de plus : 10 × 10 = 10².)
 - 🌡️ **La sonde thermique** (relever) : Quel est l'écart entre ces deux températures, en degrés ? → **1105** (1 100 − (−5) : soustraire −5, c'est ajouter 5.)
@@ -2088,7 +2088,7 @@ Identifiant : `volcan` • pièce à retrouver : le niveau à bulle
 
 ## 🍇 Le vignoble — « Le mètre du vigneron »
 
-Identifiant : `vignoble` • pièce à retrouver : le mètre pliant
+Identifiant : `vignoble` • pièce à retrouver : le mètre pliant • 1 carreau = 10 m • origine dans le coin du domaine
 
 > Bienvenue au vignoble, en pleines vendanges ! Pas de rues : deux chemins de terre, des rangs de vigne, un mas, un chai. L'origine du repère est dans le coin du domaine, et 1 carreau = 10 m. Le mètre pliant du Compas d'Or, qui servait à espacer les pieds de vigne, a disparu. Interroge les vendangeurs, et essaie tout : tracteur, pressoir, fouloir !
 
@@ -2116,7 +2116,7 @@ Identifiant : `vignoble` • pièce à retrouver : le mètre pliant
 
 ### Étape 4 — Le chien du vendangeur (6e)
 
-- **Énoncé** : Le vendangeur est au point (2 ; 10). L'abscisse de son chien vaut 5 fois la sienne ; son ordonnée, les six cinquièmes de la sienne. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Énoncé** : Le vendangeur est au point (2 ; 10). L'abscisse de son chien vaut 5 fois celle du vendangeur ; l'ordonnée de son chien vaut les six cinquièmes de celle du vendangeur. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
 - **Livraison** : le chien du vendangeur. Bon animal en **(10 ; 12)** ; leurres en (10 ; 8), (5 ; 12).
 - **Destinataire** : Le vendangeur, en (2 ; 10).
 - **Indice** : 5 × 2 = 10. Un cinquième de 10, c'est 2 ; six cinquièmes : 12. Le point (10 ; 12), dans la parcelle du Clos.
@@ -2137,7 +2137,7 @@ Identifiant : `vignoble` • pièce à retrouver : le mètre pliant
 - 🍾 **La mise en bouteilles** (lancer) : Combien de bouteilles remplit-on avec un tonneau ? → **300** (Avec 3 litres, on remplit 4 bouteilles. Et 225 litres, c'est 75 fois 3 litres.)
 - 🎃 **L'épouvantail** (agiter) : Combien d'étourneaux restent dans la vigne ? → **20** (Un tiers de 60, c'est 20. Deux tiers s'envolent : il reste un tiers.)
 - 🪜 **L'échelle du pigeonnier** (grimper à) : À quelle hauteur est le dernier barreau, en mètres ? (Le premier est à 25 cm du sol.) → **6** (24 × 25 cm = 600 cm.)
-- 🫙 **Les bonbonnes** (transvaser) : casse-tête (obtenir 6 L avec des seaux de 8 L et 5 L)
+- 🫙 **Les bonbonnes** (transvaser) : casse-tête (obtenir 6 L avec la bonbonne de 8 L et le broc de 5 L)
 - 🚜 **Le tracteur** (conduire) : Quelle masse de raisin transporte-t-elle, en kilogrammes ? → **180** (12 × 15 : 10 caisses pèsent 150 kg, 2 caisses 30 kg.)
 - 🍇 **Les grappes oubliées** (cueillir) : 5 objets à ramasser. Cinq grappes de 300 g : un kilo et demi de raisin. De quoi faire un litre de jus, à peu près.
 - 🏃 **Course d'orientation** (Le chef de culture) : trois balises données par des calculs, tirées au hasard à chaque course
@@ -2145,7 +2145,7 @@ Identifiant : `vignoble` • pièce à retrouver : le mètre pliant
 
 ## ⛳ Le minigolf — « Le rapporteur du parcours »
 
-Identifiant : `minigolf` • pièce à retrouver : le rapporteur de bronze
+Identifiant : `minigolf` • pièce à retrouver : le rapporteur de bronze • 1 carreau = 2 m • origine dans le coin du parcours
 
 > Bienvenue au minigolf ! Pas de rues : des tapis de feutre vert, un moulin, une mare. L'origine du repère est dans le coin du parcours, et 1 carreau = 2 m. Le rapporteur de bronze du Compas d'Or, qui servait à régler le viseur du trou n° 4, a disparu. Interroge les joueurs, et essaie tout : les trous, la voiturette, les nénuphars !
 
@@ -2168,7 +2168,7 @@ Identifiant : `minigolf` • pièce à retrouver : le rapporteur de bronze
 - **Énoncé** : La meunière. Son abscisse : le nombre d'angles droits dans un tour complet. Son ordonnée : le double de 45, divisé par 10.
 - **Réponse** : aller en **(4 ; 9)** et inspecter (témoin : La meunière).
 - **Indice** : Un tour complet, 360°, contient 4 angles droits. Le double de 45 est 90, et 90 ÷ 10 = 9. Le point (4 ; 9).
-- **Ce qu'on apprend** : « Il a failli se prendre une aile du moulin ! Et le chien du joueur au point (12 ; 10) s'est sauvé. »
+- **Ce qu'on apprend** : « Il a failli se prendre une aile du moulin ! Et le chien du joueur s'est sauvé. Le joueur est au point (12 ; 10). »
 - **Question** : Un angle mesure 124°. Comment s'appelle-t-il ? → **Un angle obtus** (Un angle obtus mesure entre 90° et 180° : c'est le cas de 124°.)
 
 ### Étape 4 — Le chien du joueur (6e)
@@ -2202,7 +2202,7 @@ Identifiant : `minigolf` • pièce à retrouver : le rapporteur de bronze
 
 ## 🏗️ Le chantier — « L'équerre du chantier »
 
-Identifiant : `chantier` • pièce à retrouver : l'équerre de maçon
+Identifiant : `chantier` • pièce à retrouver : l'équerre de maçon • 1 carreau = 5 m • origine dans le coin du terrain
 
 > Bienvenue sur le chantier ! Pas de rues : de la terre, des engins, un immeuble qui pousse. L'origine du repère est dans le coin du terrain, et 1 carreau = 5 m. L'équerre de maçon du Compas d'Or, qui servait à tracer les angles de l'immeuble, a disparu du bureau de chantier. Interroge les ouvriers, et essaie tout : la nacelle de la grue, la pelleteuse, les dalles !
 
@@ -2245,11 +2245,11 @@ Identifiant : `chantier` • pièce à retrouver : l'équerre de maçon
 
 ### Manipulations
 
-- 📐 **Le plan de l'architecte** (lire) : Sur le plan, la façade mesure 12 cm. Combien mesure-t-elle en vrai, en mètres ? → **12** (12 cm × 100 = 1 200 cm.) : Une pièce mesure 4 m de long en vrai. Combien mesure-t-elle sur le plan, en centimètres ? → **4** (4 m = 400 cm, et 400 ÷ 100 = 4.)
+- 📐 **Le plan de l'architecte** (lire) : Sur le plan, la façade mesure 20 cm. Combien mesure-t-elle en vrai, en mètres ? → **20** (20 cm × 100 = 2 000 cm.) : Une pièce mesure 4 m de long en vrai. Combien mesure-t-elle sur le plan, en centimètres ? → **4** (4 m = 400 cm, et 400 ÷ 100 = 4.)
 - 🪜 **L'échafaudage** (grimper sur) : À quelle hauteur sera le quatrième plancher, en mètres ? → **10** (4 × 2,5.)
 - 🏗️ **La nacelle de la grue** (monter dans) : Combien de parpaings peut-elle soulever d'un coup, au maximum ? → **125** (2,5 t = 2 500 kg, et 2 500 ÷ 20 = 125.)
-- 🚜 **La pelleteuse** (manœuvrer) : Quel est le volume de la fouille, en mètres cubes ? → **36** (6 × 4 = 24, et 24 × 1,5 = 36.) : Combien de coups de godet faut-il pour la creuser ? → **72** (Deux coups de godet enlèvent 1 m³ : 36 × 2.)
-- 🚛 **Le camion toupie** (faire tourner) : Quel volume de béton faut-il, en mètres cubes ? → **16** (10 × 8 = 80 m², et 80 × 0,2 = 16.)
+- 🚜 **La pelleteuse** (manœuvrer) : Quel est le volume de la fouille, en mètres cubes ? → **168** (14 × 8 = 112, et 112 × 1,5 = 168.) : Combien de coups de godet faut-il pour la creuser ? → **336** (Deux coups de godet enlèvent 1 m³ : 168 × 2.)
+- 🚛 **Le camion toupie** (faire tourner) : Quel volume de béton faut-il, en mètres cubes ? → **60** (20 × 15 = 300 m², et 300 × 0,2 = 60.)
 - 🧱 **Le mur de briques** (mesurer) : Quelle est l'aire du mur, en mètres carrés ? → **10** (5 × 2.) : Combien de briques lui faut-il ? → **500** (10 × 50.)
 - 🚚 **Le camion-benne** (lever la benne du) : Combien de kilogrammes cela fait-il ? → **3500** (1 tonne, c'est 1 000 kg.)
 - 🧩 **Les dalles de béton** (déplacer) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
@@ -2257,9 +2257,9 @@ Identifiant : `chantier` • pièce à retrouver : l'équerre de maçon
 - 🏃 **Course d'orientation** (Le conducteur de travaux) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Boulon le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
-## 🚌 Le dépôt de bus — « Le chronomètre du dépôt »
+## 🚌 Le dépôt de bus — « L'horloge du dépôt »
 
-Identifiant : `depot` • pièce à retrouver : l'aiguille des minutes
+Identifiant : `depot` • pièce à retrouver : l'aiguille des minutes • 1 carreau = 5 m • origine dans le coin de la cour
 
 > Bienvenue au dépôt de bus ! Pas de rues ici : une grande cour, des bus rangés, un atelier. L'origine du repère est dans le coin de la cour, et 1 carreau = 5 m. L'aiguille des minutes du Compas d'Or, qui donnait l'heure exacte à tout le réseau, a disparu du poste de commande. Interroge l'équipe, et essaie tout : le bus n° 12, le portique de lavage, le pont élévateur !
 
@@ -2309,14 +2309,14 @@ Identifiant : `depot` • pièce à retrouver : l'aiguille des minutes
 - 🧽 **Le portique de lavage** (passer sous) : Combien de minutes faudra-t-il en tout ? → **90** (Deux bus : 9 minutes. Vingt bus : dix fois plus.)
 - ⛽ **La pompe** (faire le plein à) : Combien de minutes faut-il pour remplir un réservoir vide ? → **6** (240 ÷ 40.)
 - 🛞 **Les pneus** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
-- 🛢️ **Les bidons d'huile** (transvaser) : casse-tête (obtenir 6 L avec des seaux de 9 L et 4 L)
+- 🛢️ **Les bidons d'huile** (transvaser) : casse-tête (obtenir 6 L avec le bidon de 9 L et le bidon de 4 L)
 - 🎫 **Les tickets perdus** (ramasser) : 5 objets à ramasser. Cinq tickets à 1,60 € : 8 € de trajets retrouvés.
 - 🏃 **Course d'orientation** (La régulatrice) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Klaxon le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 📚 La bibliothèque — « La règle graduée »
 
-Identifiant : `biblio` • pièce à retrouver : la réglette des dixièmes
+Identifiant : `biblio` • pièce à retrouver : la réglette des dixièmes • 1 carreau = 2 m • origine dans le coin du bâtiment
 
 > Bienvenue à la bibliothèque ! Un hall, des rayonnages, une salle de lecture… et, dit-on, une réserve secrète. L'origine du repère est dans le coin du bâtiment, et 1 carreau = 2 m. La réglette des dixièmes du Compas d'Or, exposée dans une vitrine, a disparu. Interroge les lecteurs — à voix basse — et essaie tout : l'échelle roulante, le chariot, le fichier !
 
@@ -2372,7 +2372,7 @@ Identifiant : `biblio` • pièce à retrouver : la réglette des dixièmes
 
 ## 🛒 Le supermarché — « La balance du magasin »
 
-Identifiant : `supermarche` • pièce à retrouver : le poids étalon
+Identifiant : `supermarche` • pièce à retrouver : le poids étalon • 1 carreau = 4 m • origine au milieu du magasin
 
 > Bienvenue au supermarché ! Des caisses, cinq gondoles, une boulangerie qui sent bon. L'origine du repère est au milieu du magasin, 1 carreau = 4 m, et les coordonnées vont de −7 à 7. Le poids étalon du Compas d'Or, qui servait à vérifier toutes les balances, a disparu du bureau du directeur. Interroge le personnel, et essaie tout : le caddie, la balance, la pyramide de conserves !
 
@@ -2429,7 +2429,7 @@ Identifiant : `supermarche` • pièce à retrouver : le poids étalon
 
 ## 🏥 L'hôpital des Chiffres — « Le pied à coulisse du docteur »
 
-Identifiant : `hopital` • pièce à retrouver : le pied à coulisse
+Identifiant : `hopital` • pièce à retrouver : le pied à coulisse • 1 carreau = 3 m • origine au milieu du bâtiment
 
 > Bienvenue à l'hôpital des Chiffres ! Un accueil, un grand couloir à la ligne verte, quatre salles. L'origine du repère est au milieu du bâtiment, 1 carreau = 3 m, et les coordonnées vont de −7 à 7. Le pied à coulisse du Compas d'Or, qui servait à mesurer les plâtres au millimètre, a disparu. Interroge les soignants, et essaie tout : le fauteuil, le brancard, la radio !
 
@@ -2473,19 +2473,19 @@ Identifiant : `hopital` • pièce à retrouver : le pied à coulisse
 ### Manipulations
 
 - 📊 **Le tableau des attentes** (lire) : Quelle est la médiane de cette série ? → **12** (La série est rangée : la médiane est la valeur du milieu, la troisième des cinq.) : Quelle est sa moyenne ? → **18** (5 + 8 + 12 + 20 + 45 = 90, à partager en 5.) : Et son étendue ? → **40** (La plus grande valeur moins la plus petite : 45 − 5.)
-- 🦽 **Le fauteuil roulant** (s'asseoir dans) : Combien de secondes lui faut-il pour parcourir le couloir ? → **30** (45 ÷ 1,5 : c'est 450 ÷ 15.)
+- 🦽 **Le fauteuil roulant** (s'asseoir dans) : Combien de secondes lui faut-il pour faire ce trajet ? → **30** (45 ÷ 1,5 : c'est 450 ÷ 15.)
 - 🛏️ **Le brancard** (s'allonger sur) : Avec le brancard, combien de personnes au plus peuvent monter dans l'ascenseur ? → **8** (630 − 30 = 600 kg pour les personnes, et 600 ÷ 75 = 8.)
 - 🩻 **L'appareil de radio** (faire une radio avec) : Quelle est sa longueur réelle, en centimètres ? → **24** (On divise par 1,5 : 36 ÷ 1,5 = 24. (Vérifie : 24 × 1,5 = 36.))
 - 💓 **Le moniteur cardiaque** (écouter) : Combien de battements cela fait-il par minute ? → **72** (Une minute, c'est 4 fois 15 secondes : 4 × 18.)
 - 💧 **La perfusion** (régler) : En combien de minutes la poche sera-t-elle vide ? → **100** (500 mL, c'est 500 × 20 = 10 000 gouttes. À 100 gouttes par minute : 10 000 ÷ 100.)
-- 🧪 **Le doseur de sirop** (doser avec) : casse-tête (obtenir 5 L avec des seaux de 7 L et 3 L)
+- 🧪 **Le doseur de sirop** (doser avec) : casse-tête (obtenir 5 mL avec le gobelet de 7 mL et le gobelet de 3 mL)
 - 👶 **Le pèse-bébé** (lire) : Quelle est leur masse moyenne, en grammes ? → **3500** (3 200 + 3 400 + 3 500 + 3 900 = 14 000, à partager en 4.)
 - 🩹 **Les pansements** (ramasser) : 5 objets à ramasser. Cinq boîtes de 24 pansements : 120 pansements rendus à la pharmacie.
 - 🐾 **Poursuite** (Sparadrap le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🏊 La piscine — « Le décamètre du bassin »
 
-Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban
+Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban • 1 carreau = 2,5 m • origine dans le coin du bâtiment
 
 > Bienvenue à la piscine ! Un grand bassin de 25 m, un toboggan, un bain à bulles. L'origine du repère est dans le coin du bâtiment, et attention : 1 carreau = 2,5 m. Le décamètre à ruban du Compas d'Or, qui a servi à mesurer le bassin au centimètre près, a disparu. Interroge les nageurs, et essaie tout : la ligne d'eau, le toboggan, la chaise du maître-nageur !
 
@@ -2513,7 +2513,7 @@ Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban
 
 ### Étape 4 — Le chien de la sauveteuse (6e)
 
-- **Énoncé** : La sauveteuse est au point (3 ; 12). Son chien est à 22,5 m de l'axe des ordonnées et à 27,5 m de l'axe des abscisses. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Énoncé** : La sauveteuse est au point (3 ; 12). Son chien est à 22,5 m de l'axe des ordonnées et à 27,5 m de l'axe des abscisses. Rappel : 1 carreau = 2,5 m. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
 - **Livraison** : le chien de la sauveteuse. Bon animal en **(9 ; 11)** ; leurres en (9 ; 12), (11 ; 11).
 - **Destinataire** : La sauveteuse, en (3 ; 12).
 - **Indice** : 22,5 ÷ 2,5 = 9 (car 9 × 2,5 = 22,5) et 27,5 ÷ 2,5 = 11. Le point (9 ; 11).
@@ -2539,9 +2539,9 @@ Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban
 - ⭕ **Les anneaux lestés** (ramasser) : 5 objets à ramasser. Cinq anneaux de 250 g : 1,25 kg à remettre au fond du bassin pour le prochain cours.
 - 🐾 **Poursuite** (Bouchon le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
-## 🤸 Le gymnase — « Le chronomètre du gymnase »
+## 🤸 Le gymnase — « Le sifflet du gymnase »
 
-Identifiant : `gymnase` • pièce à retrouver : le sifflet du Compas
+Identifiant : `gymnase` • pièce à retrouver : le sifflet du Compas • 1 carreau = 3 m • origine au centre du terrain
 
 > Bienvenue au gymnase ! Un terrain, un mur d'escalade, un trampoline, une poutre. L'origine du repère est au centre du rond central, 1 carreau = 3 m, et les coordonnées vont de −7 à 7. Le sifflet du Compas d'Or, qui donnait le départ de toutes les courses, a disparu du bureau des professeurs. Interroge les sportifs, et essaie tout : grimpe, saute, cours !
 
@@ -2590,13 +2590,13 @@ Identifiant : `gymnase` • pièce à retrouver : le sifflet du Compas
 - 🤸 **Le trampoline** (sauter sur) : À ce rythme, combien de sauts fait-il en 2 minutes ? → **60** (2 minutes, c'est 120 secondes : 4 fois 30 secondes.)
 - 🤸 **La poutre** (traverser) : Combien de pas faut-il pour la traverser ? → **20** (5 m = 500 cm, et 500 ÷ 25 = 20.)
 - 🪢 **La corde à grimper** (grimper à) : Combien de nœuds compte-t-elle ? → **8** (6 m = 600 cm, et 600 ÷ 75 = 8.)
-- 🏃 **La course navette** (courir) : Quelle distance court-on pendant le test, en mètres ? → **400** (10 × 40.)
+- 🏃 **La course navette** (courir) : Quelle distance court-on pendant le test, en mètres ? → **600** (10 × 60.)
 - 🏸 **Les volants perdus** (ramasser) : 5 objets à ramasser. Cinq volants de 5 g : 25 g de plumes, de quoi finir le match de badminton.
 - 🐾 **Poursuite** (Dribble le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🎭 Le théâtre — « Le compas de la décoratrice »
 
-Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches
+Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches • 1 carreau = 2 m • origine au milieu de la salle
 
 > Bienvenue au théâtre ! Un foyer, une salle aux fauteuils rouges, une scène et des coulisses pleines de secrets. L'origine du repère est au milieu de la salle, 1 carreau = 2 m, et les coordonnées vont de −7 à 7. Le compas à pointes sèches du Compas d'Or, qui servait à tracer les décors, a disparu de l'atelier. Interroge la troupe, et essaie tout : la trappe, le rideau, le monte-décor !
 
@@ -2635,7 +2635,7 @@ Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches
 - **Énoncé** : Le voleur. Avec la fonction k : x ↦ 2x + 1, son abscisse est l'antécédent de 1, et son ordonnée est l'image de 2,5.
 - **Réponse** : aller en **(0 ; 6)** et inspecter (témoin : Le Perroquet Image).
 - **Indice** : Antécédent de 1 : 2x + 1 = 1, donc x = 0. Image de 2,5 : 2 × 2,5 + 1 = 6. Le point (0 ; 6).
-- **Ce qu'on apprend** : Le Perroquet Image, perché sur une malle ! « Image, image ! Antécédent, antécédent ! Je répète tout, mais je mélange les deux. Coco voulait tracer des ronds. Tiens, ton compas. »
+- **Ce qu'on apprend** : Le Perroquet Image, caché derrière les décors ! « Image, image ! Antécédent, antécédent ! Je répète tout, mais je mélange les deux. Coco voulait tracer des ronds. Tiens, ton compas. »
 
 ### Manipulations
 
@@ -2652,7 +2652,7 @@ Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches
 
 ## 🍽️ Le restaurant — « Le verre doseur de la cheffe »
 
-Identifiant : `restaurant` • pièce à retrouver : le verre doseur
+Identifiant : `restaurant` • pièce à retrouver : le verre doseur • 1 carreau = 1,5 m • origine dans le coin du bâtiment
 
 > Bienvenue au restaurant ! Une salle aux nappes blanches, une cuisine qui fume, une chambre froide. L'origine du repère est dans le coin du bâtiment, et 1 carreau = 1,5 m. Le verre doseur du Compas d'Or, gradué au millilitre, a disparu de la cuisine. Interroge l'équipe, et essaie tout : le chariot de desserts, le four à pizza, les fourneaux !
 
@@ -2684,7 +2684,7 @@ Identifiant : `restaurant` • pièce à retrouver : le verre doseur
 - **Livraison** : le chat de la sommelière. Bon animal en **(6 ; 6)** ; leurres en (6 ; 5), (8 ; 6).
 - **Destinataire** : La sommelière, en (12 ; 4).
 - **Indice** : La moitié de 4, c'est 2 ; trois moitiés, c'est 6. Et 1/3 + 2/3 = 1, donc 1 + 5 = 6. Le point (6 ; 6).
-- **Ce qu'on apprend** : « Bouchon ! » Il était en (6 ; 6), sous une table. « Il frissonne en regardant la chambre froide… Le voleur : abscisse, 26/2 ; ordonnée, 39/3. »
+- **Ce qu'on apprend** : « Bouchon ! » Il était en (6 ; 6), entre deux tables. « Il frissonne en regardant la chambre froide… Le voleur : abscisse, 26/2 ; ordonnée, 39/3. »
 
 ### Étape 5 — Le voleur (5e)
 
@@ -2708,7 +2708,7 @@ Identifiant : `restaurant` • pièce à retrouver : le verre doseur
 
 ## 🏴‍☠️ Le bateau pirate — « Le compas de marine »
 
-Identifiant : `pirate` • pièce à retrouver : le compas de marine
+Identifiant : `pirate` • pièce à retrouver : le compas de marine • 1 carreau = 2 m • origine au milieu du pont
 
 > Bienvenue à bord du bateau pirate ! Un pont de bois, deux mâts, la mer tout autour : pas question de passer par-dessus bord, sauf par la planche. L'origine du repère est au milieu du pont, 1 carreau = 2 m. Le compas de marine du Compas d'Or, qui servait à tracer les routes sur la carte, a disparu de la cabine. Interroge l'équipage, et essaie tout : la vigie, le cabestan, le canon !
 
@@ -2724,7 +2724,7 @@ Identifiant : `pirate` • pièce à retrouver : le compas de marine
 - **Énoncé** : Le maître canonnier. Son abscisse : l'opposé de √4. Son ordonnée : 2² − 5.
 - **Réponse** : aller en **(−2 ; −1)** et inspecter (témoin : Le maître canonnier).
 - **Indice** : √4 = 2, dont l'opposé est −2. Et 2² − 5 = 4 − 5 = −1. Le point (−2 ; −1).
-- **Ce qu'on apprend** : « Une bestiole qui marchait de travers, en claquant des pinces ! Elle a filé vers l'avant. La vigie est descendue de son mât : son abscisse est l'hypoténuse d'un triangle rectangle de côtés 6 et 8, divisée par 5 ; son ordonnée, √9. »
+- **Ce qu'on apprend** : « Une bestiole qui marchait de travers, en claquant des pinces ! Elle a filé vers l'avant. La vigie est descendue de son mât : son abscisse est la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8, divisée par 5 ; son ordonnée, √9. »
 
 ### Étape 3 — La vigie (4e)
 
@@ -2764,7 +2764,7 @@ Identifiant : `pirate` • pièce à retrouver : le compas de marine
 
 ## 🤿 Le sous-marin — « Le profondimètre »
 
-Identifiant : `sousmarin` • pièce à retrouver : l'aiguille des profondeurs
+Identifiant : `sousmarin` • pièce à retrouver : l'aiguille des profondeurs • 1 carreau = 3 m • origine au milieu du poste de commandement
 
 > Bienvenue à bord du sous-marin ! Un long tube d'acier : le sas à l'avant, le poste de commandement, le carré, les machines à l'arrière. L'origine du repère est au milieu du poste de commandement, 1 carreau = 3 m. Ici, on compte les profondeurs en nombres négatifs. L'aiguille des profondeurs du Compas d'Or a disparu du tableau de bord. Interroge l'équipage, et essaie tout : le périscope, le sas, la barre de plongée !
 
@@ -2796,14 +2796,14 @@ Identifiant : `sousmarin` • pièce à retrouver : l'aiguille des profondeurs
 - **Livraison** : le chat du cuisinier. Bon animal en **(3 ; −2)** ; leurres en (−3 ; −2), (3 ; 0).
 - **Destinataire** : Le cuisinier, en (−2 ; 1).
 - **Indice** : L'opposé de −2 est 2, et 2 + 1 = 3. Puis 1 − 3 = −2. Le point (3 ; −2), dans le carré.
-- **Ce qu'on apprend** : « Sardine ! » Il était en (3 ; −2), sous la table. « Il feule vers le sas… Le voleur : abscisse, −10 + 4 ; ordonnée, −5 − (−5). »
+- **Ce qu'on apprend** : « Sardine ! » Il était en (3 ; −2), dans le carré. « Il feule vers le sas… Le voleur : abscisse, −10 + 4 ; ordonnée, −5 − (−5). »
 
 ### Étape 5 — Le voleur (5e)
 
 - **Énoncé** : Le voleur. Son abscisse : −10 + 4. Son ordonnée : −5 − (−5).
 - **Réponse** : aller en **(−6 ; 0)** et inspecter (témoin : Le Poulpe Négatif).
 - **Indice** : −10 + 4 = −6. Soustraire −5, c'est ajouter 5 : −5 + 5 = 0. Le point (−6 ; 0), tout à l'avant.
-- **Ce qu'on apprend** : Le Poulpe Négatif, une ventouse sur le hublot ! « Blub… Chez moi, tout est négatif : −200 m, −3 °C. Je voulais savoir si zéro existait vraiment. Tiens, ton aiguille. »
+- **Ce qu'on apprend** : Le Poulpe Négatif, une ventouse collée à la coque ! « Blub… Chez moi, tout est négatif : −200 m, −1 °C. Je voulais savoir si zéro existait vraiment. Tiens, ton aiguille. »
 
 ### Manipulations
 
@@ -2819,7 +2819,7 @@ Identifiant : `sousmarin` • pièce à retrouver : l'aiguille des profondeurs
 
 ## 🐠 L'aquarium — « La sonde des profondeurs »
 
-Identifiant : `aquarium` • pièce à retrouver : le fil de sonde
+Identifiant : `aquarium` • pièce à retrouver : le fil de sonde • 1 carreau = 3 m • origine au milieu du hall
 
 > Bienvenue à l'aquarium ! Des requins dans un cylindre de verre, un tunnel sous le grand bassin, une banquise à manchots. L'origine du repère est au milieu du hall, 1 carreau = 3 m, et les coordonnées vont de −7 à 7. Le fil de sonde du Compas d'Or, qui servait à mesurer la profondeur des bassins, a disparu. Interroge les soigneurs, et essaie tout : le scaphandre, le toboggan de glace, le repas des requins !
 
@@ -2875,7 +2875,7 @@ Identifiant : `aquarium` • pièce à retrouver : le fil de sonde
 
 ## 🔬 Le laboratoire — « La loupe du laboratoire »
 
-Identifiant : `labo` • pièce à retrouver : la loupe graduée
+Identifiant : `labo` • pièce à retrouver : la loupe graduée • 1 carreau = 2 m • origine au milieu du laboratoire
 
 > Bienvenue au laboratoire ! Des paillasses, une soufflerie, une salle blanche, une machine à éclairs. L'origine du repère est au milieu du laboratoire, 1 carreau = 2 m, et les coordonnées vont de −7 à 7. La loupe graduée du Compas d'Or, qui mesurait les plus petits détails, a disparu. Interroge les chercheurs, et essaie tout : la soufflerie, le microscope, la centrifugeuse !
 
@@ -2919,7 +2919,7 @@ Identifiant : `labo` • pièce à retrouver : la loupe graduée
 ### Manipulations
 
 - 🔬 **Le microscope** (regarder dans) : Quelle longueur semble-t-elle avoir dans l'oculaire, en millimètres ? → **8** (0,02 × 400 : c'est 2 × 4.)
-- 🧪 **Les éprouvettes** (doser avec) : casse-tête (obtenir 3 L avec des seaux de 5 L et 4 L)
+- 🧪 **Les éprouvettes** (doser avec) : casse-tête (obtenir 3 mL avec l'éprouvette de 5 mL et l'éprouvette de 4 mL)
 - 🌀 **La centrifugeuse** (lancer) : Combien de tours fait-elle chaque seconde ? → **100** (6 000 ÷ 60.)
 - 🧊 **Le congélateur à échantillons** (ouvrir) : De combien de degrés sa température baisse-t-elle ? → **100** (20 − (−80) = 20 + 80.)
 - 💻 **L'ordinateur** (lire) : Combien de bactéries y aura-t-il dans 20 minutes ? (Écris le nombre en entier.) → **640000** (3,2 × 10⁵ = 320 000, et le double de 320 000…) : En écriture scientifique, ce nombre s'écrit 6,4 × 10ⁿ. Combien vaut n ? → **5** (640 000 = 6,4 × 100 000.)
@@ -2931,7 +2931,7 @@ Identifiant : `labo` • pièce à retrouver : la loupe graduée
 
 ## 🚇 Le Métro — « Le fantôme du Métro »
 
-Identifiant : `metro` • pièce à retrouver : la goupille
+Identifiant : `metro` • pièce à retrouver : la goupille • 1 carreau = 5 m • origine dans le coin de la station
 
 > Te voilà dans la station de métro, vue sans plafond : un hall, des portillons, deux quais séparés par les voies, une passerelle. L'origine du repère est dans le coin de la station, et 1 carreau = 5 m. On raconte qu'un fantôme hante les quais… et la goupille du Compas d'Or a disparu. Valide ton ticket, et essaie tout : la rame t'emmène vraiment !
 
@@ -2979,13 +2979,13 @@ Identifiant : `metro` • pièce à retrouver : la goupille
 - 🕓 **L'horloge du quai** (lire) : La deuxième rame arrivera après 9 h. Combien de minutes après 9 h ? → **3** (8 h 52 + 4 min = 8 h 56. Puis 7 minutes de plus : 9 h 03.)
 - 🪗 **L'accordéon du musicien** (écouter) : Combien de mesures compte le morceau ? → **60** (2 minutes × 90 temps = 180 temps, groupés par 3.)
 - 🧳 **La consigne à bagages** (ouvrir un casier de) : Quel est le code du casier ? → **450** (7 minutes = 420 secondes, et une demi-minute = 30 secondes.)
-- 🚇 **La rame** (monter dans) : Combien de secondes dure le trajet jusqu'à la station suivante ? → **60** (Combien de fois 10 m dans 600 m ?)
+- 🚇 **La rame** (monter dans) : Combien de secondes dure le trajet jusqu'à la station suivante ? → **90** (Combien de fois 10 m dans 900 m ?)
 - 🎫 **Les tickets tombés** (ramasser) : 5 objets à ramasser. Cinq tickets à 1,90 € : 9,50 € retrouvés par terre !
 - 🐾 **Poursuite** (Strapontin le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🏛️ Le musée des Mesures — « Nuit blanche au musée »
 
-Identifiant : `musee` • pièce à retrouver : le rapporteur doré
+Identifiant : `musee` • pièce à retrouver : le rapporteur doré • 1 carreau = 3 m • origine au centre du musée
 
 > Bienvenue au musée des Mesures, vu sans plafond : un grand hall et quatre salles. L'origine du repère est au centre du musée, et 1 carreau = 3 m : les coordonnées vont de −7 à 7. Cette nuit, le rapporteur doré du Compas d'Or a disparu de sa vitrine. Interroge les gardiens et les visiteurs, et touche à tout : ici, c'est permis !
 
@@ -3008,7 +3008,7 @@ Identifiant : `musee` • pièce à retrouver : le rapporteur doré
 - **Énoncé** : La conservatrice est au symétrique du point (−5 ; −2) par rapport à l'axe des ordonnées.
 - **Réponse** : aller en **(5 ; −2)** et inspecter (témoin : La conservatrice).
 - **Indice** : Par rapport à l'axe des ordonnées, l'ordonnée ne change pas et l'abscisse devient son opposé.
-- **Ce qu'on apprend** : « Quelqu'un a touché à mes engrenages : il y a des poils dessus ! L'égyptologue a perdu son chat cette nuit, justement. Il est au point (−5 ; 5). »
+- **Ce qu'on apprend** : « Quelqu'un a touché à mes engrenages : il y a des poils dessus ! L'égyptologue a perdu son chat cette nuit, justement. Va voir l'égyptologue au point (−5 ; 5). »
 - **Question** : Une maquette est à l'échelle 1/50. Un mur de 4 m y mesure… → **8 cm** (4 m = 400 cm, et 400 ÷ 50 = 8 cm.)
 
 ### Étape 4 — Le chat de l'égyptologue (5e)
@@ -3042,16 +3042,16 @@ Identifiant : `musee` • pièce à retrouver : le rapporteur doré
 
 ## 🌴 La jungle — « Le trésor de la jungle »
 
-Identifiant : `jungle` • pièce à retrouver : le niveau à bulle
+Identifiant : `jungle` • pièce à retrouver : le miroir de visée • 1 carreau = 50 m • origine au cœur de la forêt
 
-> Bienvenue dans la jungle ! Pas de rues ici : une rivière, des sentiers de terre, un pont de lianes. L'origine du repère est au cœur de la forêt et 1 carreau = 50 m : les coordonnées vont de −8 à 8. Le Chat Liane a volé le niveau à bulle du Compas d'Or… Suis les sentiers, et essaie tout ce qui porte une pastille orange : pirogue, tyrolienne, liane !
+> Bienvenue dans la jungle ! Pas de rues ici : une rivière, des sentiers de terre, un pont de lianes. L'origine du repère est au cœur de la forêt et 1 carreau = 50 m : les coordonnées vont de −8 à 8. Le Chat Liane a volé le miroir de visée du Compas d'Or… Suis les sentiers, et essaie tout ce qui porte une pastille orange : pirogue, tyrolienne, liane !
 
 ### Étape 1 — L'exploratrice (5e)
 
 - **Énoncé** : Suis le sentier depuis l'entrée de la forêt. L'exploratrice t'attend au point (−5 ; −4).
 - **Réponse** : aller en **(−5 ; −4)** et inspecter (témoin : L'exploratrice).
 - **Indice** : Abscisse −5, ordonnée −4 : les deux nombres sont négatifs.
-- **Ce qu'on apprend** : « Te voilà ! Le Chat Liane a volé le niveau à bulle. Rejoins le campement : son abscisse vaut 0, et son ordonnée est la mienne augmentée de 1. »
+- **Ce qu'on apprend** : « Te voilà ! Le Chat Liane a volé le miroir de visée. Rejoins le campement : son abscisse vaut 0, et son ordonnée est la mienne augmentée de 1. »
 
 ### Étape 2 — Le campement (5e)
 
@@ -3089,7 +3089,7 @@ Identifiant : `jungle` • pièce à retrouver : le niveau à bulle
 - **Énoncé** : Le message dit : « Mon abscisse est le résultat de −2 − 3. Mon ordonnée est l'opposé de −4. » Trouve la cachette.
 - **Réponse** : aller en **(−5 ; 4)** et inspecter (témoin : Le Chat Liane).
 - **Indice** : −2 − 3 = −5. L'opposé de −4 est 4.
-- **Ce qu'on apprend** : Le Chat Liane, perché sur une racine près de la cascade ! « Miaou… −2 − 3 = −5, et l'opposé de −4, c'est 4. Voilà le niveau à bulle. » L'exploratrice dégage les racines : la porte du temple perdu est ouverte !
+- **Ce qu'on apprend** : Le Chat Liane, perché sur une racine près de la cascade ! « Miaou… −2 − 3 = −5, et l'opposé de −4, c'est 4. Voilà le miroir de visée. » L'exploratrice dégage les racines : la porte du temple perdu est ouverte !
 
 ### Manipulations
 
@@ -3108,9 +3108,9 @@ Identifiant : `jungle` • pièce à retrouver : le niveau à bulle
 
 ## 🛕 Le temple perdu — « Les dalles du temple perdu »
 
-Identifiant : `temple` • pièce à retrouver : la molette
+Identifiant : `temple` • pièce à retrouver : la clé de serrage • 1 carreau = 2 m • dalles aux points entiers
 
-> La porte du temple s'est refermée derrière toi. La salle est carrée ; l'origine du repère est dans son coin, et 1 carreau = 2 m. Au sol, 25 dalles portent chacune un nombre : elles ouvrent les portes de pierre… et elles vont te servir à suivre la piste du Chat des Ruines, qui a filé avec la molette du Compas d'Or.
+> La porte du temple s'est refermée derrière toi. La salle est carrée ; l'origine du repère est dans son coin, et 1 carreau = 2 m. Au sol, 25 dalles portent chacune un nombre : elles ouvrent les portes de pierre… et elles vont te servir à suivre la piste du Chat des Ruines, qui a filé avec la clé de serrage du Compas d'Or.
 
 ### Étape 1 — L'archéologue (6e)
 
@@ -3147,7 +3147,7 @@ Identifiant : `temple` • pièce à retrouver : la molette
 - **Énoncé** : Une griffure sur une dalle : « Mon abscisse : 81 ÷ 9. Mon ordonnée : 56 ÷ 8. » Trouve la cachette.
 - **Réponse** : aller en **(9 ; 7)** et inspecter (témoin : Le Chat des Ruines).
 - **Indice** : 81 ÷ 9 = 9, car 9 × 9 = 81. Et 56 ÷ 8 = 7, car 7 × 8 = 56.
-- **Ce qu'on apprend** : Le Chat des Ruines, derrière la colonne ! « Miaou… 81 ÷ 9 = 9 et 56 ÷ 8 = 7 : le point (9 ; 7). Voilà la molette. » Il te reste les trois portes de pierre à ouvrir : lis la stèle !
+- **Ce qu'on apprend** : Le Chat des Ruines, derrière la colonne ! « Miaou… 81 ÷ 9 = 9 et 56 ÷ 8 = 7 : le point (9 ; 7). Voilà la clé de serrage. » Il te reste les trois portes de pierre à ouvrir : lis la stèle !
 
 ### Manipulations
 
@@ -3166,9 +3166,9 @@ Identifiant : `temple` • pièce à retrouver : la molette
 
 ## 🗿 Le sanctuaire du Totem — « Le Totem des nombres »
 
-Identifiant : `totem` • pièce à retrouver : la charnière dorée
+Identifiant : `totem` • pièce à retrouver : la charnière dorée • six épreuves • ici, pas de coordonnées : suis les runes dorées
 
-> Derrière la statue du jaguar, un passage secret : le sanctuaire du Totem des nombres ! Six épreuves le gardent, parfois de calcul, parfois de réflexes. Ici, pas de coordonnées : avance d'épreuve en épreuve, jusqu'à la rune dorée qui termine chacune. Un piège qui te prend ne t'arrête pas : tu repars du dernier point de reprise.
+> Derrière une tenture de lianes, un passage secret : le sanctuaire du Totem des nombres ! Six épreuves le gardent, parfois de calcul, parfois de réflexes. Ici, pas de coordonnées : avance d'épreuve en épreuve, jusqu'à la rune dorée qui termine chacune. Un piège qui te prend ne t'arrête pas : tu repars du dernier point de reprise.
 
 ### Étape 1 — Le seuil du sanctuaire (6e)
 
@@ -3195,9 +3195,9 @@ Identifiant : `totem` • pièce à retrouver : la charnière dorée
 
 ### Étape 4 — La boule et les engrenages (5e)
 
-- **Énoncé** : Dans le grand couloir, la boule tombe derrière toi et remplit tout le passage. Cours (touche Maj, ou un clic loin devant) te plaquer dans le renfoncement du mur, à mi-chemin, et laisse-la passer : elle finit dans la fosse. Tourne ensuite la manivelle des engrenages pour lever la grille, et rejoins la rune dorée.
+- **Énoncé** : Dans le grand couloir, la boule roule derrière toi et remplit tout le passage. Cours te plaquer dans le renfoncement du mur, à mi-chemin, et laisse-la passer. Tourne ensuite la manivelle des engrenages pour lever la grille, et rejoins la rune dorée.
 - **Réponse** : aller en **(4 ; 12)** et inspecter.
-- **Indice** : Le renfoncement est du côté opposé à la salle du Totem, au milieu du couloir. Pour les engrenages : la petite roue a 8 dents, la grande 24 ; il faut 3 tours de petite roue pour 1 tour de grande.
+- **Indice** : Pour courir : touche Maj, ou touche le sol loin devant toi. Le renfoncement est du côté opposé à la salle du Totem, au milieu du couloir. Pour les engrenages : la petite roue a 8 dents, la grande 24 ; il faut 3 tours de petite roue pour 1 tour de grande.
 - **Ce qu'on apprend** : La boule a disparu dans la fosse, la grille est levée : 6 tours de manivelle pour 2 tours de grande roue. Devant toi, une balance dorée… et une porte de pierre.
 - **Question** : Une roue de 10 dents entraîne une roue de 40 dents. Quand la petite fait 8 tours, combien de tours fait la grande ? → **2** (8 tours de 10 dents : 80 dents passent. 80 ÷ 40 = 2 tours de la grande roue.)
 
@@ -3228,7 +3228,7 @@ Identifiant : `totem` • pièce à retrouver : la charnière dorée
 
 ## 🏭 L'Usine à Maths — « Sabotage à l'Usine à Maths »
 
-Identifiant : `usine` • pièce à retrouver : le boulon
+Identifiant : `usine` • pièce à retrouver : le boulon • 1 carreau = 10 m • origine dans le coin de la cour
 
 > À l'Usine à Maths, une machine vient de s'arrêter : le Chat Rouage a dévissé le boulon du Compas d'Or, qui tenait tout l'engrenage ! Cadences, boîtes, engrenages : chaque calcul te donne les coordonnées de l'atelier suivant.
 
@@ -3263,14 +3263,14 @@ Identifiant : `usine` • pièce à retrouver : le boulon
 
 ### Étape 5 — L'engrenage (5e)
 
-- **Énoncé** : La grande roue a 60 dents, la petite 20. Quand la grande fait 1 tour, le nombre de tours de la petite est l'abscisse du lieu ; quand la grande fait 5 tours, c'est son ordonnée.
+- **Énoncé** : La grande roue a 60 dents, la petite 20. Quand la grande fait 1 tour, le nombre de tours de la petite est l'abscisse du lieu ; quand la grande fait 5 tours, le nombre de tours de la petite est son ordonnée.
 - **Réponse** : aller en **(3 ; 15)** et inspecter (témoin : Le mécanicien).
 - **Indice** : À chaque tour, la grande roue fait défiler 60 dents : combien de fois les 20 dents de la petite ?
 - **Ce qu'on apprend** : « Il a dévissé le boulon de cette machine ! » 60 ÷ 20 = 3 tours, et 5 × 3 = 15 : la Salle des Machines est en (3 ; 15). « Une cuve de 1 200 litres se vide dans des bidons de 100 litres ; l'usine tourne de 6 h à 21 h. » Mais le cuisinier de la Cantine t'appelle : il a besoin de toi !
 
 ### Étape 6 — Le chien de la cantine (6e)
 
-- **Énoncé** : Avant de vider cette cuve, aide le cuisinier : son chien a suivi un camion. Trois chiens bruns traînent dans l'usine ; le sien est au point d'abscisse 150 ÷ 10 et dont l'ordonnée est la moitié de 18. Va le chercher (Espace) et ramène-le devant la Cantine, en (12 ; 6).
+- **Énoncé** : Avant de vider cette cuve, aide le cuisinier : son chien a suivi un camion. Trois chiens bruns traînent dans l'usine ; le sien est au point dont l'abscisse est 150 ÷ 10 et dont l'ordonnée est la moitié de 18. Va le chercher (Espace) et ramène-le devant la Cantine, en (12 ; 6).
 - **Livraison** : le chien du cuisinier. Bon animal en **(15 ; 9)** ; leurres en (9 ; 15), (15 ; 12).
 - **Destinataire** : Le cuisinier de la Cantine, en (12 ; 6).
 - **Indice** : 150 ÷ 10 pour l'abscisse, 18 ÷ 2 pour l'ordonnée.
@@ -3286,7 +3286,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon
 ### Manipulations
 
 - 🕕 **La pointeuse** (pointer à) : Combien d'heures de travail lui sont comptées ? → **7** (De 6 h 45 à 14 h 15 : 7 h 30. On retire la demi-heure de pause.)
-- 📦 **Le grand tapis roulant** (monter sur) : Combien de secondes dure le voyage ? → **60** (30 ÷ 0,5 : il faut 2 secondes par mètre.)
+- 📦 **Le grand tapis roulant** (monter sur) : Combien de secondes dure le voyage ? → **116** (58 ÷ 0,5 : il faut 2 secondes par mètre.)
 - 🤖 **Le robot soudeur** (lancer) : Combien de pièces soude-t-il en une heure ? → **300** (5 pièces par minute (60 ÷ 12), pendant 60 minutes.)
 - ⚙️ **Les engrenages** (tourner la manivelle de) : Quand la grande roue fait 1 tour, combien de tours fait la petite ? → **3** (Un tour de la grande fait défiler 45 dents : 45 ÷ 15.) : Et quand la grande fait 4 tours ? → **12** (4 tours de la grande : 4 × 3.)
 - 🔨 **La presse** (faire frapper) : Combien de pièces emboutit-elle en une heure ? → **2400** (40 × 60.) : Combien de ces pièces seront à refaire ? → **48** (1 % de 2 400, c'est 24. 2 %, c'est le double.)
@@ -3299,7 +3299,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon
 
 ## 🛰️ La Station Kepler — « Alerte sur la Station Kepler »
 
-Identifiant : `station` • pièce à retrouver : la lentille
+Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 100 m • Coursives : 3, 6, 9, 12, 15
 
 > Alerte rouge sur la Station Kepler : le Chat Comète flotte de module en module avec la lentille du Compas d'Or ! Orbites, pesanteur, compte à rebours : chaque calcul te donne les coordonnées du module suivant.
 
@@ -3308,7 +3308,7 @@ Identifiant : `station` • pièce à retrouver : la lentille
 - **Énoncé** : Commence par le Sas d'Entrée : la commandante t'attend au carrefour (3 ; 3).
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La commandante).
 - **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
-- **Ce qu'on apprend** : « Un passager clandestin ! Il est à bord depuis 9 heures. La station fait le tour de la Terre en 90 minutes : le nombre de tours qu'il a faits est l'abscisse du module où il se cache, et aussi son ordonnée. »
+- **Ce qu'on apprend** : « Un passager clandestin ! Cela fait 9 heures qu'il est à bord. La station fait le tour de la Terre en 90 minutes : le nombre de tours qu'il a faits est l'abscisse du module où il se cache, et aussi son ordonnée. »
 
 ### Étape 2 — Neuf heures en orbite (5e)
 
@@ -3319,7 +3319,7 @@ Identifiant : `station` • pièce à retrouver : la lentille
 
 ### Étape 3 — Six fois moins lourd (6e)
 
-- **Énoncé** : Sur la Lune, tout pèse 6 fois moins. Un scaphandre de 90 kg y pèserait un nombre de kilogrammes égal à l'abscisse du lieu suivant ; son ordonnée ne change pas.
+- **Énoncé** : Sur la Lune, tout pèse 6 fois moins. Un scaphandre de 90 kg y pèserait un nombre de kilogrammes égal à l'abscisse du lieu suivant ; son ordonnée est la même que celle du Module de Vie, qui est au point (6 ; 6).
 - **Réponse** : aller en **(15 ; 6)** et inspecter.
 - **Indice** : 6 fois moins : on divise par 6.
 - **Ce qu'on apprend** : Des traces de pattes sur le pas de tir du Hangar des Fusées ! 90 ÷ 6 = 15 kg : (15 ; 6). L'écran affiche : « Décollage à 14 h 57. Il est 14 h 45. » Et un mot : « Les minutes qui restent : mon abscisse et mon ordonnée. »
@@ -3336,7 +3336,7 @@ Identifiant : `station` • pièce à retrouver : la lentille
 - **Énoncé** : La serre compte 12 plants. Un quart sont des salades : ce nombre est l'abscisse de la serre. Le reste, ce sont des tomates : leur nombre est son ordonnée.
 - **Réponse** : aller en **(3 ; 9)** et inspecter (témoin : La botaniste).
 - **Indice** : Un quart de 12 : 12 ÷ 4. Le reste : 12 moins ce nombre.
-- **Ce qu'on apprend** : « Il a croqué une tomate de l'espace ! » 12 ÷ 4 = 3 salades et 12 − 3 = 9 tomates : la Serre est en (3 ; 9). « La station mesure 135 m, faite de modules de 15 m mis bout à bout. » Mais le Laboratoire t'appelle à l'interphone : on a besoin de toi !
+- **Ce qu'on apprend** : « Il a croqué une tomate de l'espace ! » 12 ÷ 4 = 3 salades et 12 − 3 = 9 tomates : la Serre est en (3 ; 9). « La coursive de sa cachette mesure 135 m, faite de modules de 15 m mis bout à bout. » Mais le Laboratoire t'appelle à l'interphone : on a besoin de toi !
 
 ### Étape 6 — Le chien-robot (6e)
 
@@ -3344,11 +3344,11 @@ Identifiant : `station` • pièce à retrouver : la lentille
 - **Livraison** : le chien-robot du laboratoire. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (15 ; 15).
 - **Destinataire** : La scientifique, en (12 ; 3).
 - **Indice** : Multiplier par 10 décale la virgule d'un rang : 1,5 × 10 = 15. Diviser 120 par 10 : on enlève le zéro.
-- **Ce qu'on apprend** : « Bip ! Retour à la base, Pixel. » 1,5 × 10 = 15 et 120 ÷ 10 = 12 : il était en (15 ; 12). « Merci ! Et le clandestin ? Comptez les modules de la station. »
+- **Ce qu'on apprend** : « Bip ! Retour à la base, Pixel. » 1,5 × 10 = 15 et 120 ÷ 10 = 12 : il était en (15 ; 12). « Merci ! Et le clandestin ? Comptez les modules de la coursive. »
 
 ### Étape 7 — Les modules bout à bout (6e)
 
-- **Énoncé** : La station mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse de la cachette ; la longueur d'un module, en mètres, est son ordonnée.
+- **Énoncé** : La coursive qui mène à la cachette mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse de la cachette ; la longueur d'un module, en mètres, est son ordonnée.
 - **Réponse** : aller en **(9 ; 15)** et inspecter (témoin : Le Chat Comète).
 - **Indice** : Combien de fois 15 dans 135 ? Essaie 15 × 9.
 - **Ce qu'on apprend** : Le Chat Comète, accroché à la Grande Antenne ! 135 ÷ 15 = 9 modules de 15 m : (9 ; 15). « Miaou… Houston, j'ai un problème. Tenez, votre lentille. »

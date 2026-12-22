@@ -469,7 +469,7 @@ export function questionFigure(text, triangle = false) {
   if (pts.length < 2) return null;
   const x0 = Math.floor(Math.min(...pts.map(p => p.x))) - 1, x1 = Math.ceil(Math.max(...pts.map(p => p.x))) + 1;
   const y0 = Math.floor(Math.min(...pts.map(p => p.y))) - 1, y1 = Math.ceil(Math.max(...pts.map(p => p.y))) + 1;
-  const cell = Math.max(12, Math.min(26, 240 / Math.max(x1 - x0, y1 - y0))), m = 26, Wd = (x1 - x0) * cell + m + 8, H = (y1 - y0) * cell + m + 8;
+  const cell = Math.max(12, Math.min(26, 240 / Math.max(x1 - x0, y1 - y0))), m = 26, Wd = Math.max(120, (x1 - x0) * cell + m + 8), H = (y1 - y0) * cell + m + 8;
   const X = x => m + (x - x0) * cell, Y = y => 8 + (y1 - y) * cell, fmt = v => String(v).replace('-', '−').replace('.', ',');
   let svg = `<svg class="dlg-fig" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Schéma des points de l'énoncé">`;
   for (let x = x0; x <= x1; x++) svg += `<line x1="${X(x)}" y1="${Y(y0)}" x2="${X(x)}" y2="${Y(y1)}" stroke="#cbd5e1"/><text x="${X(x)}" y="${H - 4}" font-size="10" text-anchor="middle" fill="#b91c1c">${fmt(x)}</text>`;
@@ -483,7 +483,8 @@ export function questionFigure(text, triangle = false) {
     if (dy) svg += `<text x="${X(Cx) + (ux > 0 ? -8 : 8)}" y="${(Y(Cy) + Y(B.y)) / 2 + 4}" font-size="12" font-weight="800" text-anchor="${ux > 0 ? 'end' : 'start'}" fill="#1d4ed8">${fmt(dy)}</text>`;
   }
   svg += `<line x1="${X(pts[0].x)}" y1="${Y(pts[0].y)}" x2="${X(pts[1].x)}" y2="${Y(pts[1].y)}" stroke="#f59e0b" stroke-width="2"/>`;
-  for (const p of pts) svg += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="#f59e0b" stroke="#fff" stroke-width="2"/><text x="${X(p.x) + 7}" y="${Y(p.y) - 7}" font-size="12" font-weight="700" fill="#17202a">${p.name || `(${fmt(p.x)} ; ${fmt(p.y)})`}</text>`;
+  const serre = i => pts.slice(0, i).some(q => Math.abs(X(q.x) - X(pts[i].x)) < 74 && Math.abs(Y(q.y) - Y(pts[i].y)) < 16);   /* deux points voisins : le nom du second passe en dessous */
+  for (const [i, p] of pts.entries()) svg += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="#f59e0b" stroke="#fff" stroke-width="2"/><text x="${X(p.x) + (X(p.x) > Wd - 62 ? -7 : 7)}" y="${Y(p.y) + (serre(i) ? 17 : -7)}" text-anchor="${X(p.x) > Wd - 62 ? 'end' : 'start'}" font-size="12" font-weight="700" fill="#17202a">${p.name || `(${fmt(p.x)} ; ${fmt(p.y)})`}</text>`;
   return svg + '</svg>';
 }
 

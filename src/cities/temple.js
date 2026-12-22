@@ -123,14 +123,14 @@ export default {
       fire: () => { soleil.fait = true; }, again: 'Avec 3 disques, il faut au moins 7 coups : 2 × 2 × 2 − 1. Avec 4 disques, il en faudrait 15.' });
     [['#dc2626', 0.17], ['#f59e0b', 0.13], ['#facc15', 0.09]].forEach(([col, r], k) => L.anim([makeCylPart(0, 0, 0, r, 0.06, 14, col, col, { closeBottom: true })], () => M4.T(X(8.4 + (soleil.fait ? 0.42 : -0.42)), Y(9.3), 0.17 + k * 0.065)));
     L.passage(6, 0.4, 'La jungle', 'jungle');
-    L.passage(11.3, 8.7, 'Le passage secret', 'totem', "Derrière une tenture de lianes, un passage descend dans le noir… Une dalle le ferme encore : retrouve d'abord la molette, l'archéologue saura l'ouvrir.");
+    L.passage(11.3, 8.7, 'Le passage secret', 'totem', "Derrière une tenture de lianes, un passage descend dans le noir… Une dalle le ferme encore : retrouve d'abord la clé de serrage, l'archéologue saura l'ouvrir.");
     L.spot(6, 4, 0.5, '🎯', 'Le centre du dallage', 'La dalle 50 est au centre du dallage, au point (6 ; 4) : deux rangées de chaque côté, deux rangées devant et derrière.');
     L.spawn(6, 0.9);
     return C;
   },
   quest: {
-    title: 'Les dalles du temple perdu', piece: 'la molette',
-    intro: "La porte du temple s'est refermée derrière toi. La salle est carrée ; l'origine du repère est dans son coin, et 1 carreau = 2 m. Au sol, 25 dalles portent chacune un nombre : elles ouvrent les portes de pierre… et elles vont te servir à suivre la piste du Chat des Ruines, qui a filé avec la molette du Compas d'Or.",
+    title: 'Les dalles du temple perdu', piece: 'la clé de serrage',
+    intro: "La porte du temple s'est refermée derrière toi. La salle est carrée ; l'origine du repère est dans son coin, et 1 carreau = 2 m. Au sol, 25 dalles portent chacune un nombre : elles ouvrent les portes de pierre… et elles vont te servir à suivre la piste du Chat des Ruines, qui a filé avec la clé de serrage du Compas d'Or.",
     steps: [
       { lvl: '6e', title: "L'archéologue", at: [6, 1], who: { id: 'archeotemple', name: "L'archéologue", look: 'archeologue', off: [-0.6, 0.2] },
         clue: "L'archéologue t'attend juste après la porte, au point (6 ; 1).",
@@ -157,7 +157,7 @@ export default {
       { lvl: '6e', title: 'Le voleur', at: [9, 7], who: { id: 'chatruines', ...THIEF('Le Chat des Ruines', '#78716c', '#44403c'), off: [0.45, 0.4] },
         clue: "Une griffure sur une dalle : « Mon abscisse : 81 ÷ 9. Mon ordonnée : 56 ÷ 8. » Trouve la cachette.",
         hint: "81 ÷ 9 = 9, car 9 × 9 = 81. Et 56 ÷ 8 = 7, car 7 × 8 = 56.",
-        found: "Le Chat des Ruines, derrière la colonne ! « Miaou… 81 ÷ 9 = 9 et 56 ÷ 8 = 7 : le point (9 ; 7). Voilà la molette. » Il te reste les trois portes de pierre à ouvrir : lis la stèle !",
+        found: "Le Chat des Ruines, derrière la colonne ! « Miaou… 81 ÷ 9 = 9 et 56 ÷ 8 = 7 : le point (9 ; 7). Voilà la clé de serrage. » Il te reste les trois portes de pierre à ouvrir : lis la stèle !",
         proof: [['pt', [9, 7], '(9 ; 7)']] }
     ]
   }

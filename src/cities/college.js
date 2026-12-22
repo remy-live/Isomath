@@ -28,7 +28,7 @@ export default {
       const yc = y0 === 0 ? y1 : y0; L.wall(x0, yc, px - 0.6, yc, MUR); L.wall(px + 0.6, yc, x1, yc, MUR);
     }
     for (const [x0, y0, x1, y1] of [[0, 0, 6.3, 0], [7.7, 0, 14, 0], [0, 14, 14, 14], [0, 0, 0, 14], [14, 0, 14, 14], [6, 0, 6, 6], [8, 0, 8, 6], [5, 8, 5, 14], [9.5, 8, 9.5, 14]]) L.wall(x0, y0, x1, y1, MUR);
-    L.poi('Le couloir', 7, 7, 0.7, 'Le grand couloir : 56 m de long, des casiers des deux côtés.');
+    L.poi('Le couloir', 7, 7, 0.7, 'Le grand couloir : 56 m de long, et des casiers contre le mur.');
     /* ---------- le couloir : les casiers, la sonnerie, la chaise à roulettes du surveillant ---------- */
     for (let k = 0; k < 6; k++) { const x = 3.5 + k * 0.42; L.box(x, 7.82, 0.4, 0.26, 0.6, ['#2563eb', '#dc2626', '#16a34a'][k % 3], { top: '#94a3b8' }); }
     L.gadget({ id: 'casier', x: 4.6, y: 7.3, at: [4.6, 7.82, 1.0], r: 0.5, name: 'Le casier 12', verb: 'Composer le code de', icon: '🔐', dur: 2,
@@ -76,7 +76,7 @@ export default {
     table(L, 6.2, 10.2); table(L, 8.2, 10.2);
     L.gadget({ id: 'eprouvettes', x: 7.2, y: 12.55, at: [7.2, 13.3, 1.1], r: 0.55, name: 'Les éprouvettes', verb: 'Mesurer avec', icon: '🧪', dur: 2,
       text: "L'expérience du jour demande exactement 3 décilitres d'eau. Sur la paillasse : un robinet et deux béchers sans graduation, un de 7 dL et un de 5 dL.",
-      game: { kind: 'jugs', a: 7, b: 5, goal: 3, names: ['le bécher de 7', 'le bécher de 5'], rule: 'Obtiens exactement 3 (décilitres) dans un des deux béchers. Tu peux en remplir un au robinet, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
+      game: { kind: 'jugs', a: 7, b: 5, goal: 3, unit: ['décilitres', 'dL'], names: ['le bécher de 7 dL', 'le bécher de 5 dL'], rule: 'Obtiens exactement 3 décilitres dans un des deux béchers. Tu peux en remplir un au robinet, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Trois décilitres : par exemple 5 + 5 − 7 = 3.' });
     /* ---------- le gymnase : la corde à grimper, le panier ---------- */
     L.rect(10.2, 9, 13.3, 13, '#fdba74'); L.ring(11.75, 11, 0.7, 0.76, '#f8fafc');
@@ -119,8 +119,8 @@ export default {
         proof: [['pt', [2, 4], '(2 ; 4)']] },
       { lvl: '6e', title: 'La documentaliste', at: [3, 11], who: { id: 'documentaliste', name: 'La documentaliste', look: 'biblio', off: [0.55, 0.3] },
         clue: "La documentaliste, au CDI. Son abscisse : 0,3 × 10. Son ordonnée : 1,1 × 10.",
-        hint: "Multiplier par 10 décale la virgule d'un rang : 0,3 × 10 = 3 et 1,1 × 10 = 11.",
-        found: "« Chut… Il a renversé le globe, puis il est reparti vers la cantine. Le cuisinier a perdu son chat dans la course : il est au point (11 ; 3). »",
+        hint: "Multiplier par 10 décale la virgule d'un rang vers la droite : 0,3 × 10 = 3 et 1,1 × 10 = 11.",
+        found: "« Chut… Il a renversé le globe, puis il est reparti vers la cantine. Le cuisinier a perdu son chat dans la course. Va voir le cuisinier, au point (11 ; 3). »",
         proof: [['pt', [3, 11], '(3 ; 11)']] },
       { lvl: '6e', title: 'Le chat du cuisinier', at: [11, 3], who: { id: 'livr', name: 'Le cuisinier', look: 'cuisinier', off: [0.2, 0.6] },
         deliver: { item: { name: 'le chat du cuisinier', kind: 'cat', col: '#f59e0b', col2: '#fef3c7' }, spots: [[10, 11], [10, 5], [7, 11]],

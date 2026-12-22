@@ -30,7 +30,7 @@ export default {
     L.box(2.2, 3.6, 0.6, 0.4, 0.4, '#a16207', { top: '#dbeafe' });
     L.gadget({ id: 'plan', x: 2.2, y: 4.3, at: [2.2, 3.6, 0.9], r: 0.5, name: "Le plan de l'architecte", verb: 'Lire', icon: '📐', dur: 1.5,
       text: "Le plan de l'immeuble, déroulé sur une table. Il est à l'échelle 1/100 : 1 cm sur le plan représente 100 cm, donc 1 m, en vrai.",
-      ask: [{ q: 'Sur le plan, la façade mesure 12 cm. Combien mesure-t-elle en vrai, en mètres ?', answer: 12, hint: '12 cm × 100 = 1 200 cm.' }, { q: 'Une pièce mesure 4 m de long en vrai. Combien mesure-t-elle sur le plan, en centimètres ?', answer: 4, hint: '4 m = 400 cm, et 400 ÷ 100 = 4.' }],
+      ask: [{ q: 'Sur le plan, la façade mesure 20 cm. Combien mesure-t-elle en vrai, en mètres ?', answer: 20, hint: '20 cm × 100 = 2 000 cm.' }, { q: 'Une pièce mesure 4 m de long en vrai. Combien mesure-t-elle sur le plan, en centimètres ?', answer: 4, hint: '4 m = 400 cm, et 400 ÷ 100 = 4.' }],
       again: 'Échelle 1/100 : les centimètres du plan sont les mètres du chantier.' });
     /* ---------- l'immeuble en construction ---------- */
     const [ix0, iy0, ix1, iy1] = IMM, icx = (ix0 + ix1) / 2, icy = (iy0 + iy1) / 2;
@@ -65,12 +65,12 @@ export default {
     L.anim([makeRodPart([0, 0, 0], [0, 0, 1], 0.006, '#1f2937')], () => { const z = 0.32 + 1.7 * haut(); return M4.mul(M4.T(X(gx + Math.cos(cap()) * RAYON), Y(gy + Math.sin(cap()) * RAYON), z), M4.S(1, 1, 2.58 - z)); });
     L.solidCirc(gx, gy - RAYON, 0.26);
     /* ---------- la pelleteuse et sa fouille ---------- */
-    L.rect(1.4, 10.9, 5.0, 13.3, '#c4ad80'); L.rect(1.8, 11.3, 4.6, 12.9, '#b19868'); L.poi('La fouille', 3.2, 12.1, 0.3, 'La fouille : le grand trou des fondations, 6 m de long, 4 m de large, 1,50 m de profondeur.');
+    L.rect(1.4, 10.9, 5.0, 13.3, '#c4ad80'); L.rect(1.8, 11.3, 4.6, 12.9, '#b19868'); L.poi('La fouille', 3.2, 12.1, 0.3, 'La fouille : le grand trou des fondations, 14 m de long, 8 m de large, 1,50 m de profondeur.');
     const PX = 3.2, PY = 10.2;
     L.box(PX, PY, 0.7, 0.5, 0.14, '#1f2937', { top: '#374151' }); L.box(PX - 0.05, PY, 0.5, 0.42, 0.34, JAUNE, { z: 0.14, top: '#eab308', ghost: true }); L.box(PX + 0.08, PY - 0.08, 0.22, 0.22, 0.22, '#bae6fd', { z: 0.48, top: JAUNE, ghost: true });
     const pelle = L.gadget({ id: 'pelleteuse', x: PX, y: PY - 0.85, at: [PX, PY, 1.1], r: 0.55, name: 'La pelleteuse', verb: 'Manœuvrer', icon: '🚜', dur: 5,
-      text: "La pelleteuse creuse la fouille des fondations : un pavé droit de 6 m de long, 4 m de large et 1,50 m de profondeur. Son godet enlève 0,5 m³ de terre à chaque coup.",
-      ask: [{ q: 'Quel est le volume de la fouille, en mètres cubes ?', answer: 36, hint: '6 × 4 = 24, et 24 × 1,5 = 36.' }, { q: 'Combien de coups de godet faut-il pour la creuser ?', answer: 72, hint: 'Deux coups de godet enlèvent 1 m³ : 36 × 2.' }],
+      text: "La pelleteuse creuse la fouille des fondations : un pavé droit de 14 m de long, 8 m de large et 1,50 m de profondeur. Son godet enlève 0,5 m³ de terre à chaque coup.",
+      ask: [{ q: 'Quel est le volume de la fouille, en mètres cubes ?', answer: 168, hint: '14 × 8 = 112, et 112 × 1,5 = 168.' }, { q: 'Combien de coups de godet faut-il pour la creuser ?', answer: 336, hint: 'Deux coups de godet enlèvent 1 m³ : 168 × 2.' }],
       sfx: [[85, 4, 'sawtooth', 0.04, 0.3]], again: 'Un coup de godet : un demi-mètre cube de terre en moins.' });
     const creuse = u => (u > 0 && u < 1 ? Math.sin(u * Math.PI * 3) : 0);
     fxMove(L, pelle, [makeRodPart([0, 0, 0], [0, 0.55, 0.5], 0.035, JAUNE)], PX, PY + 0.2, 0.4, u => M4.RX(-0.25 * creuse(u)));
@@ -80,12 +80,12 @@ export default {
     const TX = 4.6, TY = 5.8;
     L.box(TX, TY, 1.3, 0.44, 0.16, '#1f2937', { top: '#374151' }); L.box(TX + 0.48, TY, 0.34, 0.42, 0.4, '#2563eb', { z: 0.16, top: '#bfdbfe', ghost: true });
     const toupie = L.gadget({ id: 'toupie', x: TX, y: TY - 0.85, at: [TX, TY, 1.2], r: 0.55, name: 'Le camion toupie', verb: 'Faire tourner', icon: '🚛', toggle: true, dur: 1,
-      text: "Le camion toupie apporte le béton. Il faut couler la dalle du rez-de-chaussée : un pavé droit de 10 m de long, 8 m de large et 0,20 m d'épaisseur.",
-      ask: { q: 'Quel volume de béton faut-il, en mètres cubes ?', answer: 16, hint: '10 × 8 = 80 m², et 80 × 0,2 = 16.' }, again: 'La toupie tourne ou s\'arrête : le béton ne doit pas prendre dans le camion !' });
+      text: "Le camion toupie apporte le béton. Il faut couler la dalle du rez-de-chaussée : un pavé droit de 20 m de long, 15 m de large et 0,20 m d'épaisseur.",
+      ask: { q: 'Quel volume de béton faut-il, en mètres cubes ?', answer: 60, hint: '20 × 15 = 300 m², et 300 × 0,2 = 60.' }, again: 'La toupie tourne ou s\'arrête : le béton ne doit pas prendre dans le camion !' });
     L.anim([makeCylPart(0, 0, -0.36, 0.24, 0.72, 12, '#f8fafc', '#e2e8f0', { closeBottom: true }), makeBoxPart(-0.25, -0.03, -0.3, 0.5, 0.06, 0.16, ORANGE, ORANGE, { includeBottom: true }), makeBoxPart(-0.03, -0.25, 0.1, 0.06, 0.5, 0.16, ORANGE, ORANGE, { includeBottom: true })],
       t => M4.mul(M4.T(X(TX - 0.2), Y(TY), 0.46), M4.mul(M4.RY(Math.PI / 2 - 0.2), M4.RZ(gadgetU(toupie) > 0 ? t * 2 : 0.4))));
     /* ---------- le mur de briques ---------- */
-    L.box(11.6, 5.7, 2.0, 0.22, 0.7, '#b45309', { top: '#c2410c' }); for (const z of [0.175, 0.35, 0.525]) L.box(11.6, 5.585, 2.0, 0.012, 0.014, '#fed7aa', { z, ghost: true });
+    L.box(11.6, 5.7, 1.0, 0.22, 0.7, '#b45309', { top: '#c2410c' }); for (const z of [0.175, 0.35, 0.525]) L.box(11.6, 5.585, 1.0, 0.012, 0.014, '#fed7aa', { z, ghost: true });
     L.gadget({ id: 'mur', x: 11.6, y: 4.95, at: [11.6, 5.7, 1.1], r: 0.55, name: 'Le mur de briques', verb: 'Mesurer', icon: '🧱', dur: 1.5,
       text: "Le maçon monte un mur de 5 m de long sur 2 m de haut. Il lui faut 50 briques par mètre carré.",
       ask: [{ q: 'Quelle est l\'aire du mur, en mètres carrés ?', answer: 10, hint: '5 × 2.' }, { q: 'Combien de briques lui faut-il ?', answer: 500, hint: '10 × 50.' }], again: 'Cinq cents briques, posées une à une : un mur bien d\'aplomb.' });

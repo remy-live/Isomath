@@ -33,8 +33,8 @@ export default {
     return C;
   },
   quest: {
-    title: 'Sabotage au Grand Garage', piece: "l'écrou",
-    intro: "Au Grand Garage, quelqu'un a démonté le pont élévateur pour y voler l'écrou du Compas d'Or ! Le Chat Cambouis laisse des traces de pattes noires partout. Consommation, réductions, tours de roue : chaque calcul te donne les coordonnées du lieu suivant.",
+    title: 'Sabotage au Grand Garage', piece: "l'écrou papillon",
+    intro: "Au Grand Garage, quelqu'un a démonté le pont élévateur pour y voler l'écrou papillon du Compas d'Or ! Le Chat Cambouis laisse des traces de pattes noires partout. Consommation, réductions, tours de roue : chaque calcul te donne les coordonnées du lieu suivant.",
     steps: [
       { lvl: '6e', title: 'La mécanicienne', at: [3, 3], who: { id: 'mecano', name: 'La mécanicienne', look: 'mecano', off: [0.63, 0.63] },
         clue: "Commence par le Grand Garage : la mécanicienne t'attend au carrefour (3 ; 3).",
@@ -52,11 +52,11 @@ export default {
         quiz: { q: 'Une réduction de 25 % sur 12 €, c\'est une économie de…', opts: ['3 €', '9 €', '25 €', '4 €'], ok: 0, why: '25 % = 1/4, et le quart de 12 € est 3 €. Le nouveau prix est donc 12 − 3 = 9 €.' },
         proof: [['pt', [6, 9], '−50 % ; −25 %']] },
       { lvl: '6e', title: 'Les tours de roue', at: [15, 9], who: { id: 'vendeurauto', name: 'Le vendeur de pièces', look: 'vendeur', off: [-0.63, -0.63] },
-        clue: "Une roue avance de 2 m à chaque tour. Le nombre de tours qu'elle fait pour avancer de 30 m est l'abscisse du lieu suivant ; son ordonnée ne change pas.",
+        clue: "Une roue avance de 2 m à chaque tour. Le nombre de tours qu'elle fait pour avancer de 30 m est l'abscisse du lieu suivant ; son ordonnée est 9, comme celle de la Station de Lavage.",
         hint: 'Combien de fois 2 m dans 30 m ?',
         found: "« Il cherchait des boulons ! » 30 ÷ 2 = 15 tours : Pièces Auto est en (15 ; 9). « Il doit changer 3 roues, et chaque roue tient par 4 boulons. Le nombre de roues est l'abscisse de l'endroit où il est parti ; le nombre de boulons est son ordonnée. »",
         proof: [['seg', [6, 9], [15, 9]], ['pt', [15, 9], '30 ÷ 2 = 15']] },
-      { lvl: '6e', title: 'Trois roues, douze boulons', at: [3, 12], who: { id: 'monteur', name: 'Le monteur de pneus', look: 'cheminot', off: [0.63, 0.63] },
+      { lvl: '6e', title: 'Les roues et les boulons', at: [3, 12], who: { id: 'monteur', name: 'Le monteur de pneus', look: 'cheminot', off: [0.63, 0.63] },
         clue: "Le voleur change 3 roues, et chaque roue tient par 4 boulons. Le nombre de roues est l'abscisse du lieu ; le nombre de boulons est son ordonnée.",
         hint: '3 roues, 4 boulons chacune : 3 × 4.',
         found: "« Ses trois roues sont montées ! » 3 × 4 = 12 boulons : Pneus Express est en (3 ; 12). « Il est reparti à 90 km/h, pile. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse de sa cachette, et aussi son ordonnée. » Mais le gardien de la casse t'appelle : il a besoin de toi !",
@@ -64,14 +64,14 @@ export default {
       { lvl: '6e', title: 'Le chien de la casse', at: [9, 15], who: { id: 'gardiencasse', name: 'Le gardien de la casse', look: 'gardien', off: [0.63, -0.63] },
         deliver: { item: { name: 'le chien du gardien', kind: 'dog', col: '#1f2937', col2: '#92400e' }, spots: [[15, 12], [12, 15], [12, 12]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. »` },
-        clue: "Avant de calculer cette distance, aide le gardien de la Casse Auto : son chien de garde s'est sauvé. Trois chiens noirs traînent dans le quartier ; le sien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. Va le chercher (Espace) et ramène-le devant la Casse Auto, en (9 ; 15).",
+        clue: "Avant de poursuivre le voleur, aide le gardien de la Casse Auto : son chien de garde s'est sauvé. Trois chiens noirs traînent dans le quartier ; le sien est au carrefour d'abscisse 2 × 7 + 1 et d'ordonnée 24 ÷ 2. Va le chercher (Espace) et ramène-le devant la Casse Auto, en (9 ; 15).",
         hint: "2 × 7 + 1 : la multiplication d'abord. 24 ÷ 2 pour l'ordonnée.",
         found: "« Boulon ! Au pied ! » 2 × 7 + 1 = 15 et 24 ÷ 2 = 12 : il était en (15 ; 12). « Merci ! Ton voleur roulait à 90 km/h : à toi de calculer où il est. »",
         proof: [['pt', [15, 12], '(15 ; 12)']] },
       { lvl: '5e', title: 'Dix minutes à 90 km/h', at: [15, 15], who: { id: 'chatcambouis', ...THIEF('Le Chat Cambouis', '#1f2937', '#9ca3af'), off: [-0.63, -0.63] },
         clue: "Le voleur roule à 90 km/h, à vitesse constante. La distance qu'il parcourt en 10 minutes, en kilomètres, est l'abscisse de sa cachette, et aussi son ordonnée.",
         hint: 'En 60 minutes, il parcourt 90 km. 10 minutes, c\'est 6 fois moins.',
-        found: "Le Chat Cambouis, coincé au Contrôle Technique ! 90 ÷ 6 = 15 km : (15 ; 15). « Miaou… contrôle raté. Tenez, votre écrou. Il est bien serré, au moins ! »",
+        found: "Le Chat Cambouis, coincé au Contrôle Technique ! 90 ÷ 6 = 15 km : (15 ; 15). « Miaou… contrôle raté. Tenez, votre écrou papillon. Il est bien serré, au moins ! »",
         proof: [['pt', [15, 15], '90 ÷ 6 = 15 km']] }
     ]
   }

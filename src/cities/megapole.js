@@ -53,7 +53,7 @@ export default {
       { lvl: '5e', title: 'Le cœur de la ville', at: [9, 9], who: { id: 'agente', name: "L'agente de circulation", look: 'cheffe', off: [0.63, 0.63] },
         clue: "Sur le ticket : « Rendez-vous au milieu du segment qui relie (15 ; 3) et (3 ; 15). »",
         hint: "Milieu : (15 + 3) ÷ 2 pour l'abscisse, (3 + 15) ÷ 2 pour l'ordonnée.",
-        found: "« Oui, il a traversé mon carrefour ! » ((15 + 3) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9). « Il a failli écraser le chien du gardien du parking, qui s'est sauvé. »",
+        found: "« Oui, il a traversé mon carrefour ! » ((15 + 3) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9). « Il a bousculé le chien du gardien du parking, qui s'est sauvé. »",
         proof: [['seg', [15, 3], [3, 15]], ['pt', [15, 3], ''], ['pt', [3, 15], ''], ['pt', [9, 9], 'milieu']] },
       { lvl: '5e', title: 'Le chien du gardien', at: [9, 12], who: { id: 'livr', name: 'Le gardien du parking', look: 'gardien', off: [0.5, 0] },
         deliver: { item: { name: 'le chien du gardien', kind: 'dog', col: '#1f2937', col2: '#111827' }, spots: [[12, 6], [6, 6], [15, 15]],
@@ -68,7 +68,7 @@ export default {
         found: "Te voilà devant le Théâtre : 12 − 6 = 6 et 6 + 9 = 15, le carrefour (6 ; 15). Sur l'affiche, un mot griffonné…",
         proof: [['vec', [12, 6], [6, 6]], ['vec', [6, 6], [6, 15]], ['pt', [12, 6], 'départ'], ['pt', [6, 15], 'arrivée']] },
       { lvl: '5e', title: 'Le carrefour secret', at: [12, 12], who: { id: 'chatmega', ...THIEF('Le Chat Gratte-Ciel', '#475569', '#1e293b'), off: [0.63, 0.63] },
-        clue: "Le mot : « Je me cache au carrefour dont l'abscisse et l'ordonnée sont égales, et dont la somme vaut 24. »",
+        clue: "Le mot : « Je me cache au carrefour dont l'abscisse et l'ordonnée sont égales, et ont pour somme 24. »",
         hint: "Deux nombres égaux dont la somme est 24 : chacun vaut 24 ÷ 2.",
         found: "Le Chat Gratte-Ciel ! « Miaou… Vingt-cinq carrefours, et tu as trouvé le bon. 12 + 12 = 24. Voilà l'écrou du Compas. »",
         proof: [['seg', [0, 0], [18, 18], 1], ['pt', [12, 12], '(12 ; 12)']] }

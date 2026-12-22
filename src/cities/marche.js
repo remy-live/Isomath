@@ -100,7 +100,7 @@ export default {
     return C;
   },
   quest: {
-    title: 'La caisse du marché', piece: 'la rondelle de cuivre',
+    title: 'La rondelle du marché', piece: 'la rondelle de cuivre',
     intro: "Bienvenue au marché de Géomé ! Pas de rues : une grande place pavée, une halle, des étals. L'origine du repère est dans le coin de la place, et 1 carreau = 5 m. Ce matin, la rondelle de cuivre du Compas d'Or, que le placier gardait dans sa sacoche, a disparu. Interroge les marchands, et essaie tout : balance, triporteur, cageots !",
     steps: [
       { lvl: '6e', title: 'Le placier', at: [7, 2], who: { id: 'placier', name: 'Le placier', look: 'gardien', off: [-0.55, 0.3] },
@@ -121,9 +121,9 @@ export default {
       { lvl: '6e', title: 'Le chien de la fleuriste', at: [4, 12], who: { id: 'livr', name: 'La fleuriste', look: 'fleuriste', off: [-0.55, 0.3] },
         deliver: { item: { name: 'le chien de la fleuriste', kind: 'dog', col: '#f5f5f4', col2: '#d97706' }, spots: [[10, 12], [8, 10], [10, 9]],
           wrong: p => `« Ce n'est pas Pissenlit ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 12, et son abscisse vaut la mienne multipliée par 2,5. »` },
-        clue: "La fleuriste est au point (4 ; 12). Son chien a la même ordonnée qu'elle, et son abscisse vaut la sienne multipliée par 2,5. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
+        clue: "La fleuriste est au point (4 ; 12). Son chien a la même ordonnée qu'elle. L'abscisse du chien vaut celle de la fleuriste multipliée par 2,5. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "4 × 2,5 = 10 (deux fois 4, plus la moitié de 4). Même ordonnée : 12. Le point (10 ; 12).",
-        found: "« Pissenlit ! » Il était en (10 ; 12), près de la fontaine. « Il regarde vers l'entrée… Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »",
+        found: "« Pissenlit ! » Il était en (10 ; 12), près des cageots. « Il regarde vers l'entrée… Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »",
         proof: [['seg', [4, 12], [10, 12], 1], ['pt', [4, 12], ''], ['pt', [10, 12], 'le bon']] },
       { lvl: '6e', title: 'Le voleur', at: [12, 3], who: { id: 'piemonnaie', ...THIEF('La Pie Monnaie', '#111827', '#f8fafc'), off: [0.5, -0.4] },
         clue: "Le voleur. Son abscisse : le nombre de pièces de 50 centimes qu'il faut pour faire 6 €. Son ordonnée : le nombre de billets de 5 € qu'il faut pour faire 15 €.",

@@ -114,7 +114,7 @@ export default {
     for (const [x, y] of [[0.6, 2.6], [13.4, 4.0], [0.5, 13.6], [9.0, 13.5], [13.5, 10.2], [5.4, 0.6], [8.9, 9.0], [6.3, 3.4]]) L.prop('tree', x, y, 'round');
     L.prop('bench', 6.1, 8.3, 0); L.prop('bench', 12.6, 8.2, 0); L.prop('lamp', 7.7, 0.7); L.prop('lamp', 0.6, 8.2); L.prop('lamp', 13.4, 8.3);
     L.cast(6.6, 9.4, 'Une golfeuse', 'sportif', "« Sur mes 20 coups d'aujourd'hui, 5 étaient parfaits : cela fait un quart. »");
-    L.cast(10.0, 8.6, 'Un grand-père', 'grandmere', "« Un tour complet, c'est 360°. Mon petit-fils a tourné sur lui-même deux fois et demie : 900° ! »");
+    L.cast(10.0, 8.6, 'Un grand-père', 'grandpere', "« Un tour complet, c'est 360°. Mon petit-fils a tourné sur lui-même deux fois et demie : 900° ! »");
     L.cast(2.6, 3.8, 'Un jeune joueur', 'vacancier', "« Un angle aigu mesure moins de 90° ; un angle obtus, entre 90° et 180°. Mon club fait un angle de 100° avec le sol : obtus ! »");
     L.spot(7, 4.6, 0.8, '⛳', 'Le parcours', 'Six trous, un par de 3 coups chacun : 18 coups pour un parcours parfait.');
     L.course(9.6, 0.9, 'Le starter', 'sportif');
@@ -138,7 +138,7 @@ export default {
       { lvl: '6e', title: 'La meunière', at: [4, 9], who: { id: 'meunieregolf', name: 'La meunière', look: 'meunier', off: [0.5, -0.3] },
         clue: "La meunière. Son abscisse : le nombre d'angles droits dans un tour complet. Son ordonnée : le double de 45, divisé par 10.",
         hint: "Un tour complet, 360°, contient 4 angles droits. Le double de 45 est 90, et 90 ÷ 10 = 9. Le point (4 ; 9).",
-        found: "« Il a failli se prendre une aile du moulin ! Et le chien du joueur au point (12 ; 10) s'est sauvé. »",
+        found: "« Il a failli se prendre une aile du moulin ! Et le chien du joueur s'est sauvé. Le joueur est au point (12 ; 10). »",
         quiz: { q: 'Un angle mesure 124°. Comment s\'appelle-t-il ?', opts: ['Un angle obtus', 'Un angle aigu', 'Un angle droit', 'Un angle plat'], ok: 0, why: 'Un angle obtus mesure entre 90° et 180° : c\'est le cas de 124°.' },
         proof: [['pt', [4, 9], '(4 ; 9)']] },
       { lvl: '6e', title: 'Le chien du joueur', at: [12, 10], who: { id: 'livr', name: 'Le joueur', look: 'vacancier', off: [0.5, -0.3] },

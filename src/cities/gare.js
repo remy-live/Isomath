@@ -124,7 +124,7 @@ export default {
       { lvl: '6e', title: 'Le chien du voyageur', at: [13, 5], who: { id: 'livr', name: 'Le voyageur', look: 'vacancier', off: [0.5, 0.35] },
         deliver: { item: { name: 'le chien du voyageur', kind: 'dog', col: '#d6a77a', col2: '#1f2937' }, spots: [[5, 8], [5, 5], [13, 8]],
           wrong: p => `« Ce n'est pas Wagon ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : mon abscisse moins 8, mon ordonnée plus 3. »` },
-        clue: "Le voyageur est au point (13 ; 5), sur le quai 1. Son chien : la même abscisse moins 8, la même ordonnée plus 3. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
+        clue: "Le voyageur est au point (13 ; 5), sur le quai 1. Pour trouver son chien, enlève 8 à l'abscisse du voyageur et ajoute 3 à son ordonnée. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.",
         hint: "13 − 8 = 5 et 5 + 3 = 8 : le point (5 ; 8), sur le quai 2.",
         found: "« Wagon ! » Il était en (5 ; 8). « Il regarde le bout du dépôt… Le voleur : abscisse, le nombre d'heures dans 120 minutes ; ordonnée, l'heure qu'il est 45 minutes après 12 h 15. »",
         proof: [['pt', [13, 5], ''], ['pt', [5, 8], 'le bon']] },

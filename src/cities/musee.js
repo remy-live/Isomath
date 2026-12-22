@@ -34,7 +34,7 @@ export default {
     L.gadget({ id: 'dinosaure', x: 1.75, y: -1.15, at: [0, -0.5, 1.9], r: 0.5, name: 'Le squelette du diplodocus', verb: 'Grimper voir', icon: '🦕', dur: 7,
       text: "Le squelette du diplodocus : 24 m de la tête au bout de la queue. À la boutique, on vend sa maquette à l'échelle 1/40.",
       ask: { q: 'Quelle est la longueur de la maquette, en centimètres ?', answer: 60, hint: '24 m = 2 400 cm. À l\'échelle 1/40, on divise par 40.' },
-      ride: { dur: 7, ease: false, at: u => { const k = Math.min(1, u / 0.4, (1 - u) / 0.4); return [X(1.75), Y(-1.15 + 0.6 * Math.min(1, k * 3)), 1.15 * k, 2.2]; } }, landed: 'Nez à nez avec le diplodocus : sa tête est plus petite que la tienne !' });
+      ride: { dur: 7, ease: false, at: u => { const k = Math.min(1, u / 0.4, (1 - u) / 0.4); return [X(1.75), Y(-1.15 + 0.6 * Math.min(1, k * 3)), 1.15 * k, 2.2]; } }, landed: 'Nez à nez avec le diplodocus : une bien petite tête pour un animal de 24 m !' });
     /* ---------- la vitrine du jeu ancien : des tours de Hanoï à quatre disques ---------- */
     L.box(-1.8, -5.7, 1.3, 0.44, 0.3, '#44403c', { top: '#78716c' }); for (const d of [-0.42, 0, 0.42]) L.cyl(-1.8 + d, -5.7, 0.02, 0.42, '#a16207', { z: 0.3, ghost: true });
     const tours = { fait: false };
@@ -123,7 +123,7 @@ export default {
       { lvl: '5e', title: 'La conservatrice', at: [5, -2], who: { id: 'conservatrice', name: 'La conservatrice', look: 'ingenieure', off: [0.4, 0.5] },
         clue: "La conservatrice est au symétrique du point (−5 ; −2) par rapport à l'axe des ordonnées.",
         hint: "Par rapport à l'axe des ordonnées, l'ordonnée ne change pas et l'abscisse devient son opposé.",
-        found: "« Quelqu'un a touché à mes engrenages : il y a des poils dessus ! L'égyptologue a perdu son chat cette nuit, justement. Il est au point (−5 ; 5). »",
+        found: "« Quelqu'un a touché à mes engrenages : il y a des poils dessus ! L'égyptologue a perdu son chat cette nuit, justement. Va voir l'égyptologue au point (−5 ; 5). »",
         quiz: { q: 'Une maquette est à l\'échelle 1/50. Un mur de 4 m y mesure…', opts: ['8 cm', '200 cm', '0,8 cm', '12,5 cm'], ok: 0, why: '4 m = 400 cm, et 400 ÷ 50 = 8 cm.' },
         proof: [['axis', [0, -7], [0, 7]], ['seg', [-5, -2], [5, -2], 1], ['pt', [-5, -2], ''], ['pt', [5, -2], 'symétrique']] },
       { lvl: '5e', title: "Le chat de l'égyptologue", at: [-5, 5], who: { id: 'livr', name: "L'égyptologue", look: 'archeologue', off: [0.55, 0.3] },

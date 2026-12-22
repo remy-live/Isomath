@@ -41,6 +41,7 @@ const LIMITS = {
   magasins: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   lieux: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   fetes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  affichage: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   aventure: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   pov: r => [
     [r.bad === 0, `caméra invalide : ${r.bad}`],
@@ -72,6 +73,17 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
   await page.close();
 }
+/* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
+{ const some = 'grid,marche,totem,sousmarin,pytha,theatre';
+  for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.goto(GAME); await page.waitForFunction(() => window.IsoMacro);
+    await page.evaluate(v => { localStorage.clear(); document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click(); if (v) window.AFFICHAGE_VILLES = v.split(','); }, process.env.AFFICHAGE === 'tout' ? '' : cities);
+    console.log(`\n▶ affichage.js — ${width} × ${height}`);
+    for (const r of await page.evaluate(await readFile(path.join(root, 'tests/scenarios/affichage.js'), 'utf8'))) { const bad = LIMITS.affichage(r).filter(([ok]) => !ok).map(([, m]) => m); failures += bad.length; console.log(`  ${bad.length ? '✘' : '✔'} ${r.city.padEnd(9)} ${bad.join(' • ')}`); }
+    for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
+    await page.close();
+  } }
 /* Réglages imposés par la page d'accueil : vue 2D verrouillée, ville et mode imposés, pas d'écran d'accueil */
 { /* démarrage avec ?debug=1 : la barre s'ouvre avant la ville, le jeu doit quand même se lancer, et le tableau de test s'ouvrir */
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
