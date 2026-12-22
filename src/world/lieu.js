@@ -110,11 +110,16 @@ export function makeLieu(id, o) {
       }
       for (const [x, y] of P) G.poly(C, Array.from({ length: 14 }, (_, i) => [x + Math.cos(i / 14 * TAU) * w / 2, y + Math.sin(i / 14 * TAU) * w / 2]), z, col, opt);
     },
-    line(ax, ay, bx, by, col, w = 0.05) { G.line(C, X(ax), Y(ay), X(bx), Y(by), zOf([boxOf([[ax, ay], [bx, by]])], col), col, w); },
+    line(ax, ay, bx, by, col, w = 0.05) { const b = boxOf([[ax, ay], [bx, by]]); G.line(C, X(ax), Y(ay), X(bx), Y(by), zOf([[b[0] - w / 2, b[1] - w / 2, b[2] + w / 2, b[3] + w / 2]], col), col, w); },   /* son emprise compte sa largeur : un trait le long d'un axe ne se confond pas avec le sol qu'il longe */
     /* ---------- eau : on ne la traverse que sur un pont ou un gué ---------- */
     pond(x, y, rx, ry = rx, col = PAL.water) {
       G.poly(C, Array.from({ length: 36 }, (_, i) => [X(x) + Math.cos(i / 36 * TAU) * rx, Y(y) + Math.sin(i / 36 * TAU) * ry]), zOf([[x - rx, y - ry, x + rx, y + ry]], col), col, { water: true });
       waters.push((px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1);
+    },
+    /* un bassin rectangulaire (piscine, darse) : de l'eau entre deux coins opposés, que l'on ne traverse pas à pied */
+    pool(x0, y0, x1, y1, col = PAL.water) {
+      G.poly(C, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(pt), zOf([[x0, y0, x1, y1]], col), col, { water: true });
+      waters.push((px, py) => px > X(x0) && px < X(x1) && py > Y(y0) && py < Y(y1));
     },
     river(pts, w, col = PAL.water) { L.path(pts, w, col, { water: true }); const P = pts.map(pt); waters.push((px, py) => distToLine(P, px, py) < w / 2); },
     /* une coulée de lave : comme une rivière, on ne la franchit que sur un pont, mais elle garde ses couleurs (bord sombre, cœur clair) */

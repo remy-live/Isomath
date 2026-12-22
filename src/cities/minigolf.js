@@ -56,6 +56,7 @@ export default {
     L.box(3.6, 10.6, 0.6, 0.6, 1.0, '#fef3c7', { top: '#fde68a' }); L.cone(3.6, 10.6, 0.48, 0.5, '#b91c1c', { z: 1.0, n: 4, ghost: true }); L.box(3.6, 10.29, 0.22, 0.03, 0.24, '#14532d', { ghost: true });
     L.anim([...[0, 1, 2, 3].map(k => makeRodPart([0, 0, 0], [Math.cos(k * TAU / 4) * 0.62, 0, Math.sin(k * TAU / 4) * 0.62], 0.022, '#78350f')), ...[0, 1, 2, 3].map(k => makeBoxPart(Math.cos(k * TAU / 4) * 0.42 - 0.09, -0.01, Math.sin(k * TAU / 4) * 0.42 - 0.09, 0.18, 0.02, 0.18, '#f8fafc', '#f8fafc', { includeBottom: true }))],
       t => M4.mul(M4.T(X(3.6), Y(10.24), 0.85), M4.RY(t * TAU / 8)));
+    L.poi('Le moulin', 3.6, 10.6, 1.7, 'Le moulin du trou n° 3 : quatre ailes, un tour en 8 secondes.'); L.poi('Le trou n° 1', 3.5, 6, 0.4, 'Le trou n° 1 : 6 m en ligne droite.'); L.poi('Le trou n° 2', 10.4, 6.1, 0.5, 'Le trou n° 2 : il se joue par la bande.');
     L.gadget({ id: 'moulin', x: 2.8, y: 9.45, at: [3.6, 10.6, 1.7], r: 0.6, name: 'Le moulin du trou n° 3', verb: 'Observer', icon: '🌀', dur: 2,
       text: "Le moulin du trou n° 3 : la balle doit passer sous la tour, entre deux passages d'ailes. Il a 4 ailes régulièrement espacées.",
       ask: [{ q: 'Quel angle forment deux ailes voisines, en degrés ?', answer: 90, hint: 'Un tour complet, 360°, partagé en 4 angles égaux.' }, { q: 'Le moulin fait un tour complet en 8 secondes. De combien de degrés tourne-t-il chaque seconde ?', answer: 45, hint: '360 ÷ 8.' }],

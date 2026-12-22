@@ -136,9 +136,13 @@
         if (Math.hypot(n.x - end[0], n.y - end[1]) > 0.01 || n.caught) issues.push(`poursuite ${round} : arrivée inattendue`);
         solveDlg(); if (n.x !== n.home[0] || n.y !== n.home[1] || n.moves) issues.push(`poursuite ${round} : il ne retourne pas au départ`);
       }
-      G.chaseTalk(n); const end = n.moves.reduce((p, m) => [p[0] + m[0], p[1] + m[1]], n.home);
-      G.placeBeacon(end); run(); if (!n.caught || G.prog(id).coins !== c0 + 3) issues.push('poursuite : une balise à l\'arrivée ne l\'attrape pas');
-      solveDlg(); G.placeBeacon(end); if (G.W.frozen) issues.push('poursuite : le détective reste figé');
+      G.chaseTalk(n);
+      if (!n.moves) issues.push('poursuite : pas de trajet possible depuis son point de départ');
+      else {
+        const end = n.moves.reduce((p, m) => [p[0] + m[0], p[1] + m[1]], n.home);
+        G.placeBeacon(end); run(); if (!n.caught || G.prog(id).coins !== c0 + 3) issues.push('poursuite : une balise à l\'arrivée ne l\'attrape pas');
+        solveDlg(); G.placeBeacon(end); if (G.W.frozen) issues.push('poursuite : le détective reste figé');
+      }
     }
     G.loadCity(id, { quiet: true, snap: true });   /* une ville neuve (les essais de pièges ont changé la précédente), toutes grilles ouvertes : leurs énigmes sont vérifiées plus haut */
     for (const g of G.W.C.gates) g.open = true;

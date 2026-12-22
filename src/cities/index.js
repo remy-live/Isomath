@@ -1,6 +1,9 @@
 /* Registre des villes.
    Pour ajouter une ville : copier _modele.js dans ce dossier, le remplir, puis l'ajouter à CITIES.
    L'ordre de CITIES est l'ordre des boutons et l'ordre de l'enquête. */
+import piscine from './piscine.js';
+import gymnase from './gymnase.js';
+import theatre from './theatre.js';
 import hopital from './hopital.js';
 import supermarche from './supermarche.js';
 import biblio from './biblio.js';
@@ -57,7 +60,7 @@ import entrepot from './entrepot.js';
 import boutique from './boutique.js';
 import tour from './tour.js';
 
-export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, metro, musee, jungle, temple, totem, usine, station];
+export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, piscine, gymnase, theatre, metro, musee, jungle, temple, totem, usine, station];
 export const CITY_ORDER = CITIES.map(c => c.id);
 /* lieux fermés du mode Aventure : chargés comme une ville, mais hors de la grande enquête (absents de CITY_ORDER) */
 export const PLACES = [entrepot, boutique, tour];
