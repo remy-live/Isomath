@@ -4,7 +4,7 @@
 import { M4 } from '../core/math3d.js';
 import { TAU } from '../core/util.js';
 import { gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeConePart, makeDomePart, makeRodPart } from '../geom/primitives.js';
+import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 
 const HIDE = M4.S(0);
 
@@ -60,3 +60,7 @@ export const balloonParts = (col, r = 0.07) => [makeDomePart(0, 0, 0, r, r, r * 
 export function fxItem(L, q, parts) {
   L.anim(parts, t => q.taken ? HIDE : M4.mul(M4.T(q.x, q.y, 0.05 + 0.03 * Math.sin(t * 2.4 + q.x)), M4.RZ(t * 0.8 + q.y)));
 }
+
+/* une roue dentée posée à plat : rayon, nombre de dents. Deux roues s'engrènent si leur pas est le même (rayon ÷ dents constant) et si leurs centres sont à r1 + r2 + 0,07. */
+export const gearParts = (r, n, col, top) => [makeCylPart(0, 0, 0.01, r, 0.06, Math.max(12, n), col, top), makeCylPart(0, 0, 0.07, r * 0.25, 0.03, 8, '#44403c', '#57534e'),
+  ...Array.from({ length: n }, (_, k) => { const a = k / n * TAU; return makeRotZBox(Math.cos(a) * (r + 0.035), Math.sin(a) * (r + 0.035), 0.01, 0.09, 0.07, 0.06, a, col, top); })];

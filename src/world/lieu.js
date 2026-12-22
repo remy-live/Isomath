@@ -195,6 +195,7 @@ export function makeLieu(id, o) {
     spot(x, y, z, icon, title, desc) { C.spots.push({ x: X(x), y: Y(y), z, icon, title, desc }); },
     /* un figurant du lieu : il a un nom, une tenue (clé de LOOKS) et une phrase à lui, souvent un petit calcul */
     cast(x, y, name, look, text, face) {
+      if (!LOOKS[look]) throw new Error(`${id} : tenue inconnue « ${look} » pour ${name}`);
       C.npcs.push({ id: 'cast' + C.npcs.length, name, look: LOOKS[look], x: X(x), y: Y(y), yaw: face ?? Math.atan2(-y, -x), step: -1, extra: true, text });
     },
     /* ---------- ce qui bouge ---------- */

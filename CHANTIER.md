@@ -15,17 +15,17 @@ et de réflexes, sol piégé, flèches), des **gens du lieu**, toute l'ergonomie
 
 ## État des lieux (42 choisis)
 
-Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `galeries`. Fait (v28) : `totem` (le sanctuaire du Totem, hors sélection : la quête à pièges). Faits (v29) : `zoo`, `plage`, `chateau`, refaits en sites sans rues (mêmes identifiants).
+Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `galeries`. Fait (v28) : `totem` (le sanctuaire du Totem, hors sélection : la quête à pièges). Faits (v29) : `zoo`, `plage`, `chateau`, refaits en sites sans rues (mêmes identifiants). Faits (v31) : `parc`, `montagne`, `metro`, `college` (refaits), `camping`, `musee` (nouveaux).
 
 | à faire — sites en plein air | id | à faire — intérieurs | id |
 |---|---|---|---|
-| ~~Le zoo~~ fait | zoo | Le métro | metro (existe) |
-| Le parc d'attractions | parc (existe) | Le musée | musee |
+| ~~Le zoo~~ fait | zoo | ~~Le métro~~ fait | metro |
+| ~~Le parc d'attractions~~ fait | parc | ~~Le musée~~ fait | musee |
 | La fête foraine | foire (existe) | La bibliothèque | biblio |
 | ~~La plage~~ fait | plage | Le supermarché | supermarche |
-| La station de ski | montagne (existe) | Le collège | college (existe) |
+| ~~La station de ski~~ fait | montagne | ~~Le collège~~ fait | college |
 | ~~Le château fort~~ fait | chateau | L'hôpital | hopital |
-| Le camping | camping | L'usine | usine (existe) |
+| ~~Le camping~~ fait | camping | L'usine | usine (existe) |
 | Le stade | stade | La piscine | piscine |
 | L'aéroport | aeroport | Le gymnase | gymnase |
 | La gare | gare | Le théâtre | theatre |
@@ -55,8 +55,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v30 (retours de Rémy) : sanctuaire sans axes ni coordonnées, étapes validées à l'arrivée sur une rune, dalles qui s'illuminent ou se brisent, scènes de pièges (flèche, boule, flammes),
   boule qui remplit le couloir + renfoncement + fosse, engrenages, balance en deux questions, cadran d'angles du coffre, casse-tête dans le dialogue (Hanoï au temple, seaux au zoo).
   Idées de Rémy à placer dans d'autres lieux : d'autres tours de Hanoï (4 disques), d'autres transvasements, d'autres cadrans d'angles et engrenages.
+- v31 : parc (grande roue, grand huit, tour de chute, carrousel où l'on monte), station de ski (téléphérique, descente à ski, patinoire), camping (canoë, parcours dans les arbres, hamac, bidons à transvaser),
+  métro (portillons, rame qui emmène d'un quai à l'autre), collège (cinq salles, corde, chaise à roulettes, béchers), musée (dinosaure, Hanoï à 4 disques, engrenages, lunette à cadran d'angles).
+  `L.cast` refuse une tenue inconnue ; `gearParts` (roues dentées) est dans `world/lieu-fx.js`. Souvenirs (game/cosmetics.js) pas encore faits pour ces six lieux.
 
 ## Reste à faire
 
-- Les 34 lieux restants du tableau, par lots de 3 ou 4. Existent encore en quadrillé : parc, foire (cité par `adventure-foire.js`), montagne, college, metro, usine (cité par `adventure-chrono.js`).
+- Les 28 lieux restants du tableau, par lots de 3. Existent encore en quadrillé : foire (cité par `adventure-foire.js`), usine (cité par `adventure-chrono.js`).
 - Idées non faites : animaux qui évitent le détective et les passants ; souvenir pour chaque futur lieu.

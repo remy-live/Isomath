@@ -9,8 +9,8 @@ import { TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { fireworks } from '../game/investigation.js';
 import { W } from '../game/world.js';
-import { makeBoxPart, makeCylPart, makeDomePart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
-import { fxFlames, fxItem, fxMove, fxSpray } from '../world/lieu-fx.js';
+import { makeBoxPart, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
+import { fxFlames, fxItem, fxMove, fxSpray, gearParts } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 
 /* les salles : [x0, y0, x1, y1, couleur du sol] — on ne marche que dedans */
@@ -25,10 +25,6 @@ const MURS = [[0, 0, 16, 0], [0, 0, 0, 6], [16, 0, 16, 6], [0, 6, 13, 6], [15, 6
 const DALLAGE = [[16, 25, 44, 35, 52, 13], [22, 9, 33, 21, 32, 41], [14, 45, 28, 48, 37, 20], [27, 12, 23, 15, 43, 31], [19, 34, 26, 39, 6, 54]];
 const MUR = { h: 0.6, t: 0.2, col: '#a8977a', top: '#8f8168' }, PIERRE = '#78716c', OR = '#facc15';
 const RUNES = [[12, 3], [14, 14], [4, 12], [7, 9]];   /* les runes dorées où chaque épreuve se termine */
-
-/* une roue dentée posée à plat : rayon, nombre de dents (le pas des dents est le même pour toutes : rayon ÷ dents constant) */
-const gear = (r, n, col, top) => [makeCylPart(0, 0, 0.01, r, 0.06, Math.max(12, n), col, top), makeCylPart(0, 0, 0.07, r * 0.25, 0.03, 8, '#44403c', '#57534e'),
-  ...Array.from({ length: n }, (_, k) => { const a = k / n * TAU; return makeRotZBox(Math.cos(a) * (r + 0.035), Math.sin(a) * (r + 0.035), 0.01, 0.09, 0.07, 0.06, a, col, top); })];
 
 export default {
   id: 'totem', mini: true,
@@ -65,8 +61,8 @@ export default {
         { q: 'La grille est levée quand la grande roue a fait 2 tours complets. Combien de tours de manivelle faut-il donner ?', answer: 6, hint: '3 tours de manivelle pour 1 tour de la grande roue : il en faut le double.' }],
       sfx: [[220, 0.1, 'square', 0.04, 0], [220, 0.1, 'square', 0.04, 0.8], [220, 0.1, 'square', 0.04, 1.6], [220, 0.1, 'square', 0.04, 2.4], [220, 0.1, 'square', 0.04, 3.2], [220, 0.1, 'square', 0.04, 4.0]],
       again: 'Six tours de manivelle, deux tours de grande roue : la grille est levée.' });
-    fxMove(L, rouages, gear(0.6, 24, '#a8a29e', '#d6d3d1'), GX, GY, 0, u => M4.RZ(-u * 2 * TAU + TAU / 48));
-    fxMove(L, rouages, [...gear(0.2, 8, '#b45309', '#f59e0b'), makeRodPart([0, 0, 0.1], [0.16, 0, 0.1], 0.016, '#44403c'), makeCylPart(0.16, 0, 0.1, 0.022, 0.1, 6, '#dc2626', '#dc2626')], PETITE[0], PETITE[1], 0, u => M4.RZ(u * 6 * TAU));
+    fxMove(L, rouages, gearParts(0.6, 24, '#a8a29e', '#d6d3d1'), GX, GY, 0, u => M4.RZ(-u * 2 * TAU + TAU / 48));
+    fxMove(L, rouages, [...gearParts(0.2, 8, '#b45309', '#f59e0b'), makeRodPart([0, 0, 0.1], [0.16, 0, 0.1], 0.016, '#44403c'), makeCylPart(0.16, 0, 0.1, 0.022, 0.1, 6, '#dc2626', '#dc2626')], PETITE[0], PETITE[1], 0, u => M4.RZ(u * 6 * TAU));
     L.checkpoint(3.75, 12.2, 0.6);
     /* ---------- épreuve 5 : la balance des idoles ; résoudre son équation fait descendre la porte de pierre ---------- */
     const porte = L.gate(6, 9, 1.2, 0.36, Math.PI / 2);
