@@ -55,6 +55,14 @@ export function arcPts(a, b, h, n = 16) {
    bg (couleur du vide autour d'une salle), shape((x, y) → dans le lieu ?, repère de l'énigme : salle ronde, en L…), seed, walkers,
    crowd (les gens du lieu : tenues de LOOKS ou rôles de passants, voir crowdLook), dust (couleur de la sciure ou du sable que soulèvent les pas), leaves (nombre de feuilles qui tombent),
    coords: false (les noms des endroits s'affichent sans coordonnées : un lieu où l'on ne se repère pas avec les axes), autoSteps (les étapes se valident en arrivant sur place). */
+/* Un point le long d'un trajet dans l'espace : pts = [[x, y, z]…], k de 0 à 1 (à vitesse constante). Rend [x, y, z, cap]. */
+export function trajetAt(pts, k) {
+  const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1], p[2] - pts[i][2])), len = seg.reduce((a, b) => a + b, 0);
+  let d = Math.min(1, Math.max(0, k)) * len, i = 0; while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+  const a = pts[i], b = pts[i + 1], u = seg[i] ? Math.min(1, d / seg[i]) : 0;
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, Math.atan2(b[1] - a[1], b[0] - a[0])];
+}
+
 export function makeLieu(id, o) {
   const C = newCity(id), h = o.half, a = 9 - h, b = 9 + h, ox = o.origin === 'coin' ? a : 9, oy = ox, rnd = mulberry32(o.seed || 7);
   const waters = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
