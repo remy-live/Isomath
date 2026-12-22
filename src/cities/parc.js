@@ -27,7 +27,7 @@ export default {
     animWheel(C, poi('Grande Roue')); animCarousel(C, poi('Carrousel')); animCarousel(C, poi('Petit Manège')); animCoaster(C, poi('Grand Huit'));
     animPirateShip(C, poi('Bateau Pirate')); animDropTower(C, poi('Tour Infernale')); animDropTower(C, poi('Petite Tour')); animCups(C, poi('Tasses Folles'));
     C.traffic = [
-      { type: 'icecream', path: laneX(6, 1), s: 3, v: 0.75, col: '#f472b6' }, { type: 'bike', path: laneX(12, -1), s: 8, v: 0.8, col: '#7c3aed' },
+      { type: 'icecream', path: laneX(6, 1), s: 3, v: 0.75, col: '#f472b6' }, { type: 'trottinette', path: laneX(12, -1), s: 8, v: 0.9, col: '#7c3aed' },
       { type: 'van', path: laneY(3, 1), s: 5, v: 0.8, col: '#facc15' }, { type: 'bike', path: laneY(12, -1), s: 11, v: 0.8, col: '#06b6d4' }
     ];
     C.boats = []; C.nWalkers = 28;

@@ -307,3 +307,15 @@ Une ligne « où suis-je » avec « Aller tout de suite à… » (villes, lieux 
   Le hall n'est relié à la cabine qu'au niveau 0 ; revenu en cours de chapitre, on se retrouve dans la cabine.
 - **Circulation** : un véhicule s'arrête pour le détective même s'il est hors chaussée, dès qu'il va le toucher (`game/world.js`).
 - **Figurants** : aussi dans les grands lieux couverts (Métro, Station).
+
+## Compléments (v23)
+
+- **Graduations au sol** (`render/overlay.js`) : chaque nombre est peint sur une plaque posée contre l'axe, côté ville, dans le plan du sol
+  (transformation affine du sol vers l'écran) ; rouge pour les abscisses, bleu pour les ordonnées, « O » à l'origine. Les plaques s'élargissent pour « 12 » ou « −3 » :
+  le même affichage sert aux villes dont l'origine est au centre (`C.math`, ex. Île Zéro).
+- **Petit plan** (`ui/draft.js`) : axes épais, flèches et une graduation sur trois, redessinés à la taille de la miniature.
+- **Animaux** (`world/rides.js`) : quadrupèdes articulés (pattes en diagonale, tête qui hoche, corps qui se soulève), allure irrégulière ; manchot qui se dandine,
+  crocodile qui ondule, singe qui bondit, perroquet qui bat des ailes.
+- **Véhicules** : vélo redessiné (cadre, guidon, cycliste casqué), `trottinette`, scooter à part. Le bandeau du camion ne partage plus de face avec la caisse (scintillement).
+- **Ombres** (`render/gl.js`) : marge plus grande sur les faces rasantes, faces tournées à l'opposé du soleil d'un seul ton (plus de zébrures sur les feuillages ronds).
+- **Oiseaux** : ce qui vole est testé à l'écran à sa hauteur réelle (`onAir`), plus par son ombre au sol.

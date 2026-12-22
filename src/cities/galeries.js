@@ -23,7 +23,7 @@ export default {
     });
     C.traffic = [
       { type: 'bus', path: laneX(6, 1), s: 3, v: 0.85, col: '#7c3aed' }, { type: 'truck', path: laneX(12, -1), s: 8, v: 0.85, col: '#f97316' }, { type: 'taxi', path: laneX(15, 1), s: 4, v: 0.95, col: '#facc15' },
-      { type: 'bike', path: laneY(9, 1), s: 5, v: 0.85, col: '#ec4899' }, { type: 'scooter', path: laneY(15, -1), s: 11, v: 1.2, col: '#06b6d4' }
+      { type: 'bike', path: laneY(9, 1), s: 5, v: 0.85, col: '#ec4899' }, { type: 'trottinette', path: laneY(15, -1), s: 11, v: 1.0, col: '#06b6d4' }, { type: 'trottinette', path: laneY(3, 1), s: 5, v: 0.95, col: '#f97316' }
     ];
     C.boats = []; C.nWalkers = 26;
     C.spots = [

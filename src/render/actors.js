@@ -61,8 +61,8 @@ export function vehicleSpec(type, col) {
       B(0.3, -0.205, 0.32, 0.2, 0.41, 0.13, '#7dd3fc', '#bae6fd', { includeBottom: true }), B(0.63, -0.16, 0.18, 0.025, 0.08, 0.05, '#fef08a', '#ffffff'), B(0.63, 0.08, 0.18, 0.025, 0.08, 0.05, '#fef08a', '#ffffff')];
     if (fire) parts.push(B(-0.6, -0.2, 0.16, 0.84, 0.4, 0.3, '#dc2626', '#b91c1c'), B(-0.58, -0.205, 0.26, 0.8, 0.41, 0.03, '#f8fafc', '#f8fafc', { includeBottom: true }), B(-0.56, -0.06, 0.48, 0.9, 0.12, 0.03, '#cbd5e1', '#e2e8f0'),
       B(0.36, -0.06, 0.5, 0.08, 0.12, 0.05, '#2563eb', '#60a5fa'));
-    else parts.push(B(-0.6, -0.21, 0.16, 0.84, 0.42, 0.42, '#f1f5f9', '#e2e8f0'), B(-0.6, -0.215, 0.3, 0.84, 0.43, 0.1, adjustHex(col, 0.9), adjustHex(col, 0.9), { includeBottom: true }));
-    parts.push(B(-0.625, -0.17, 0.16, 0.012, 0.07, 0.05, '#dc2626', '#fca5a5'), B(-0.625, 0.1, 0.16, 0.012, 0.07, 0.05, '#dc2626', '#fca5a5'));
+    else parts.push(B(-0.6, -0.21, 0.16, 0.84, 0.42, 0.42, '#f1f5f9', '#e2e8f0'), B(-0.606, -0.215, 0.3, 0.852, 0.43, 0.1, adjustHex(col, 0.9), adjustHex(col, 0.9), { includeBottom: true }));   /* le bandeau déborde de la caisse sur ses quatre côtés : deux faces dans le même plan scintilleraient */
+    parts.push(B(-0.634, -0.17, 0.105, 0.012, 0.07, 0.045, '#dc2626', '#fca5a5'), B(-0.634, 0.1, 0.105, 0.012, 0.07, 0.045, '#dc2626', '#fca5a5'));   /* feux arrière, sur le châssis */
     wheels = [[0.42, 0.2], [0.42, -0.2], [-0.2, 0.2], [-0.2, -0.2], [-0.44, 0.2], [-0.44, -0.2]];
   } else if (type === 'icecream' || type === 'van' || type === 'ambulance') {
     rear = -0.45; half = 0.45; span = 0.28; wW = 0.05; rad = 0.36;
@@ -83,12 +83,29 @@ export function vehicleSpec(type, col) {
       B(-0.32, -0.035, 0.205, 0.5, 0.07, 0.012, '#f8fafc', '#ffffff'), B(-0.37, -0.18, 0.23, 0.08, 0.36, 0.04, '#0f172a', '#1e293b'),
       B(0.36, -0.16, 0.11, 0.03, 0.08, 0.04, '#fef08a', '#ffffff'), B(0.36, 0.08, 0.11, 0.03, 0.08, 0.04, '#fef08a', '#ffffff')];
     wheels = [[0.22, 0.175], [0.22, -0.175], [-0.22, 0.175], [-0.22, -0.175]];
-  } else if (type === 'bike' || type === 'scooter') {
+  } else if (type === 'bike' || type === 'trottinette') {
+    /* vélo : un vrai cadre en losange (deux triangles), fourche, guidon, selle, pédalier ; le cycliste est penché, casque sur la tête.
+       trottinette : une planche basse, une potence, de petites roues ; on y roule debout. */
+    const trot = type === 'trottinette', skin = '#f3d2c1', jean = '#1e3a8a';
+    wW = 0.026; rear = -0.2; half = 0.24; span = 0.17; rad = 0.2; rW = trot ? 0.045 : 0.085; rim = '#cbd5e1';
+    if (trot) parts = [B(-0.15, -0.035, 0.05, 0.28, 0.07, 0.02, col, '#1f2937', { includeBottom: true }), B(0.13, -0.012, 0.05, 0.024, 0.024, 0.4, '#94a3b8', '#94a3b8'), B(0.125, -0.1, 0.44, 0.03, 0.2, 0.025, '#1f2937', '#1f2937', { includeBottom: true }),
+      B(-0.05, -0.05, 0.07, 0.05, 0.04, 0.2, jean, jean), B(0.01, 0.0, 0.07, 0.05, 0.04, 0.2, jean, jean), B(-0.06, -0.065, 0.27, 0.11, 0.13, 0.2, '#f97316', '#fb923c'),
+      B(0.03, -0.09, 0.36, 0.1, 0.03, 0.03, '#f97316', '#f97316', { includeBottom: true }), B(0.03, 0.06, 0.36, 0.1, 0.03, 0.03, '#f97316', '#f97316', { includeBottom: true }),
+      B(-0.045, -0.05, 0.47, 0.1, 0.1, 0.1, skin, '#22c55e'), B(-0.055, -0.058, 0.54, 0.12, 0.116, 0.045, '#22c55e', '#16a34a', { includeBottom: true })];
+    else parts = [PR(-0.012, 0.012, [[-0.17, 0.085], [-0.03, 0.09], [-0.06, 0.24], [-0.085, 0.24]], col, [col, col, col, col]), PR(-0.012, 0.012, [[-0.03, 0.09], [0.12, 0.25], [-0.06, 0.24]], adjustHex(col, 1.12), [col, col, col]),
+      B(-0.045, -0.014, 0.075, 0.03, 0.028, 0.03, '#1f2937', '#1f2937', { includeBottom: true }), B(0.11, -0.012, 0.09, 0.022, 0.024, 0.22, '#94a3b8', '#94a3b8'), B(0.105, -0.11, 0.3, 0.03, 0.22, 0.022, '#1f2937', '#1f2937', { includeBottom: true }),
+      B(-0.12, -0.035, 0.24, 0.09, 0.07, 0.025, '#1f2937', '#111827', { includeBottom: true }), B(-0.06, -0.07, 0.07, 0.05, 0.024, 0.024, '#475569', '#475569', { includeBottom: true }), B(-0.06, 0.046, 0.1, 0.05, 0.024, 0.024, '#475569', '#475569', { includeBottom: true }),
+      B(-0.1, -0.06, 0.1, 0.05, 0.045, 0.17, jean, jean), B(-0.08, 0.015, 0.12, 0.05, 0.045, 0.15, jean, jean),
+      PR(-0.07, 0.07, [[-0.12, 0.26], [-0.02, 0.26], [0.09, 0.42], [0.0, 0.46]], '#0f766e', ['#0f766e', '#14b8a6', '#14b8a6', '#0f766e']),
+      B(0.03, -0.1, 0.3, 0.09, 0.03, 0.1, '#14b8a6', '#14b8a6', { includeBottom: true }), B(0.03, 0.07, 0.3, 0.09, 0.03, 0.1, '#14b8a6', '#14b8a6', { includeBottom: true }),
+      B(0.04, -0.05, 0.44, 0.1, 0.1, 0.1, skin, '#facc15'), B(0.03, -0.058, 0.51, 0.12, 0.116, 0.045, '#facc15', '#eab308', { includeBottom: true }), B(0.13, -0.02, 0.3, 0.022, 0.04, 0.03, '#fef08a', '#ffffff')];
+    wheels = trot ? [[0.15, 0], [-0.15, 0]] : [[0.17, 0], [-0.17, 0]];
+  } else if (type === 'scooter') {
     wW = 0.032; rear = -0.2; half = 0.24; span = 0.17; rad = 0.2;
     parts = [B(-0.15, -0.04, 0.10, 0.32, 0.08, 0.10, col, col, { includeBottom: true }), B(0.11, -0.11, 0.28, 0.04, 0.22, 0.04, '#334155', '#64748b'),
       B(0.14, -0.03, 0.25, 0.03, 0.06, 0.05, '#fef08a', '#ffffff'), B(-0.08, -0.05, 0.13, 0.08, 0.04, 0.12, '#1e293b', '#334155'), B(-0.08, 0.01, 0.13, 0.08, 0.04, 0.12, '#1e293b', '#334155'),
-      B(-0.08, -0.07, 0.23, 0.16, 0.14, 0.18, '#0f766e', '#14b8a6'), B(-0.05, -0.055, 0.41, 0.11, 0.11, 0.11, '#f3d2c1', type === 'scooter' ? '#dc2626' : '#facc15')];
-    if (type === 'scooter') parts.push(B(-0.24, -0.08, 0.18, 0.14, 0.16, 0.15, '#d97706', '#f59e0b'));
+      B(-0.08, -0.07, 0.23, 0.16, 0.14, 0.18, '#0f766e', '#14b8a6'), B(-0.05, -0.055, 0.41, 0.11, 0.11, 0.11, '#f3d2c1', '#dc2626'), B(-0.24, -0.08, 0.18, 0.14, 0.16, 0.15, '#d97706', '#f59e0b'),
+      B(0.08, -0.07, 0.1, 0.03, 0.14, 0.2, adjustHex(col, 0.85), adjustHex(col, 0.85))];
     wheels = [[0.17, 0], [-0.17, 0]];
   } else {
     parts = [PR(-0.18, 0.18, [[-0.36, 0.07], [0.36, 0.07], [0.36, 0.18], [0.18, 0.22], [0.07, 0.36], [-0.18, 0.36], [-0.30, 0.22], [-0.36, 0.20]], col, ['#334155', col, col, '#7dd3fc', adjustHex(col, 1.12), '#7dd3fc', col, '#334155']),
@@ -379,6 +396,8 @@ export function collectInstances(I, cam, vis) {
   const C = W.C, t = W.time;
   /* à dessiner ? En vue de dessus, on teste le pied de l'objet à l'écran. En perspective, les pieds d'un personnage proche sont
      souvent sous le bas de l'écran alors que son buste est visible : tout ce qui est près de l'œil est dessiné, le reste est testé à mi-hauteur. */
+  /* ce qui vole se teste là où on le voit, en l'air : testé par son ombre au sol, un oiseau haut dans le ciel disparaissait d'un coup près des bords */
+  const onAir = (x, y, z) => { if (cam.persp) return cam.depth([x, y, z]) > -1; const p = cam.proj(x, y, z); return p.x > -120 && p.y > -120 && p.x < vis.W + 120 && p.y < vis.H + 120; };
   const on = cam.persp
     ? (x, y) => { const d = cam.depth([x, y, 0.25]); if (d < -1) return false; if (d < 4) return true; const p = cam.proj(x, y, 0.25); return p.x > -vis.W * 0.25 && p.x < vis.W * 1.25 && p.y > -vis.H * 0.5 && p.y < vis.H * 1.5; }
     : (x, y) => { const p = cam.proj(x, y, 0); return p.x > -80 && p.y > -120 && p.x < vis.W + 80 && p.y < vis.H + 80; };
@@ -401,9 +420,9 @@ export function collectInstances(I, cam, vis) {
   for (const n of W.npcs) if (!n.hidden && on(n.x, n.y)) { if (n.cat) pushPet(I, n, t); else pushPerson(I, n, t); }
   for (const d of W.pets) if (on(d.x, d.y)) pushPet(I, d, t);
   if (W.fauna) {
-    for (const b of W.fauna.birds) if (on(b.x, b.y)) pushBird(I, b, t);
+    for (const b of W.fauna.birds) if (onAir(b.x, b.y, b.z)) pushBird(I, b, t);
     for (const d of W.fauna.ducks) if (on(d.x, d.y)) pushDuck(I, d, t);
-    for (const o of W.fauna.sky || []) if (on(o.x, o.y)) pushSky(I, o, t);
+    for (const o of W.fauna.sky || []) if (onAir(o.x, o.y, o.z)) pushSky(I, o, t);
     for (const c of W.fauna.cats) if (on(c.x, c.y)) pushPet(I, c, t);
   }
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);

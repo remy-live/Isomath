@@ -80,19 +80,31 @@ export function drawOverlay(cam, vis, dt) {
   c.globalAlpha = 1;
   /* graduations des axes (pas en vue de derrière : vues du sol, elles flottent sur les façades et ne se lisent pas ; la mini-carte les remplace) */
   if (S.showAxes && !cam.persp) {
-    const { ox, oy } = C.math, step = S.zoom >= 1.5 ? 1 : 3;
-    c.font = '800 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const [A0, A1] = C.land;
+    /* Les nombres sont peints au sol, sur de petites plaques posées contre l'axe, côté ville : ils suivent le sol quand on tourne ou qu'on zoome.
+       Le sol se projette à l'écran par une transformation affine : on y écrit dans le sens qui se lit de gauche à droite. */
+    const { ox, oy } = C.math, step = S.zoom >= 1.5 ? 1 : 3, [A0, A1] = C.land, z = 0.035;
+    const O = pr(0, 0, z), X1 = pr(1, 0, z), Y1 = pr(0, 1, z), ex = [X1.x - O.x, X1.y - O.y], ey = [Y1.x - O.x, Y1.y - O.y];
+    const dirs = [[ex, ey], [ey, [-ex[0], -ex[1]]], [[-ex[0], -ex[1]], [-ey[0], -ey[1]]], [[-ey[0], -ey[1]], ex]];
+    let [u, v] = dirs.reduce((b, d) => (d[0][0] > b[0][0] ? d : b)); if (v[1] > 0) v = [-v[0], -v[1]];   /* u : sens de lecture ; v : le haut des chiffres */
+    const plate = (wx, wy, txt, col) => {
+      const q = pr(wx, wy, z);
+      c.save(); c.transform(u[0], u[1], -v[0], -v[1], q.x, q.y);   /* repère local : 1 unité = 1 carreau, x dans le sens de lecture, y vers le bas des chiffres */
+      const w = 0.24 + 0.13 * txt.length, h = 0.34, r = 0.08;   /* la plaque s'élargit pour « 12 » ou « −3 » */
+      c.fillStyle = col; c.strokeStyle = '#ffffff'; c.lineWidth = 0.035;
+      c.beginPath(); c.moveTo(-w / 2 + r, -h / 2); c.arcTo(w / 2, -h / 2, w / 2, h / 2, r); c.arcTo(w / 2, h / 2, -w / 2, h / 2, r); c.arcTo(-w / 2, h / 2, -w / 2, -h / 2, r); c.arcTo(-w / 2, -h / 2, w / 2, -h / 2, r); c.closePath(); c.fill(); c.stroke();
+      c.scale(0.01, 0.01); c.font = '800 26px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffffff'; c.fillText(txt, 0, 2);
+      c.restore();
+    };
     for (let i = A0; i <= A1; i++) {
       if ((i - ox) % step !== 0) continue;
       const a = pr(i, oy, 0.03), b = pr(ox, i, 0.03);
       c.fillStyle = '#d13448'; c.beginPath(); c.arc(a.x, a.y, 2.6, 0, TAU); c.fill();
       c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(b.x, b.y, 2.6, 0, TAU); c.fill();
-      const dn = pr(i, oy - 0.42, 0.03), lf = pr(ox - 0.42, i, 0.03);
-      if (i !== ox) { c.fillStyle = '#b91c1c'; c.fillText(fmtCoord(i - ox), dn.x, dn.y); }
-      if (i !== oy) { c.fillStyle = '#1d4ed8'; c.fillText(fmtCoord(i - oy), lf.x, lf.y); }
+      if (i !== ox) plate(i, oy + 0.26, fmtCoord(i - ox), '#c81e3a');
+      if (i !== oy) plate(ox + 0.26, i, fmtCoord(i - oy), '#1558d6');
     }
-    const o = pr(ox - 0.42, oy - 0.42, 0.03); c.fillStyle = '#0f172a'; c.fillText('O', o.x, o.y);
+    plate(ox + 0.26, oy + 0.26, 'O', '#0f172a');
+    c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, A1 + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
   /* Pythagoria : facteurs peints sur les bords, calcul de la case sous le détective,

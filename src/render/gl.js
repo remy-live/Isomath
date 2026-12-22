@@ -74,10 +74,10 @@ export const GLR = (() => {
   const SM_Z = '10.0', SM_SIZE = 2048;
   const VS_F = `attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol; attribute float aKind;
     uniform mat4 uVP, uM; uniform vec4 uInst; uniform vec2 uSun;
-    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS;
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
     ${SWAY}
     void main(){ vec4 w = uM * vec4(aPos, 1.0); w.xyz = sway(w.xyz, step(0.1, fract(aKind))); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind;
-      vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); gl_Position = uVP * w; }`;
+      vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); vSunDir = normalize(vec3(-uSun.x, -uSun.y, 1.0)); gl_Position = uVP * w; }`;
   const VS_D = `attribute vec3 aPos; uniform vec2 uSun; varying float vZ;
     void main(){ vZ = aPos.z; gl_Position = vec4((aPos.x + uSun.x * aPos.z - 9.0) / 14.0, (aPos.y + uSun.y * aPos.z - 9.0) / 14.0, 1.0 - clamp(aPos.z / ${SM_Z}, 0.0, 1.0) * 2.0, 1.0); }`;
   const FS_D = `precision highp float; varying float vZ;
@@ -90,7 +90,7 @@ export const GLR = (() => {
     uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
     uniform sampler2D uSM; uniform vec4 uSh;
-    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS;
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
     float lit(vec2 uv, float bias){ vec4 t = texture2D(uSM, uv); return step((t.r + t.g / 255.0) * ${SM_Z}, vS.z + bias); }
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
@@ -133,8 +133,12 @@ export const GLR = (() => {
              La marge (bias) évite qu'une surface se fasse de l'ombre à elle-même ; elle est plus grande sur les murs,
              où une case de la carte couvre plusieurs centimètres de hauteur. */
           vec2 p = ((vS.xy - 9.0) / 28.0 + 0.5) * ${SM_SIZE}.0 - 0.5, f = fract(p), b0 = (floor(p) + 0.5) / ${SM_SIZE}.0; float e = 1.0 / ${SM_SIZE}.0;
-          float bias = 0.03 + 0.09 * (1.0 - abs(n.z));
+          /* face presque parallèle aux rayons : la marge grandit (sinon elle se zèbre de sa propre ombre, comme un feuillage rond au soleil couchant) ;
+             face tournée à l'opposé du soleil : elle est à l'ombre, d'un seul ton */
+          float facing = dot(n, vSunDir);
+          float bias = 0.03 + 0.09 * (1.0 - abs(n.z)) + 0.35 * pow(1.0 - clamp(facing, 0.0, 1.0), 3.0);
           float l = mix(mix(lit(b0, bias), lit(b0 + vec2(e, 0.0), bias), f.x), mix(lit(b0 + vec2(0.0, e), bias), lit(b0 + vec2(e, e), bias), f.x), f.y);
+          l *= smoothstep(-0.02, 0.14, facing);
           c = mix(c, uSh.rgb, uSh.a * (1.0 - l));
         }
         if (uNight > 0.0 && vK > 2.5) c = mix(c, vec3(1.0, 0.86, 0.48), uNight);

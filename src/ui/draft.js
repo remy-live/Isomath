@@ -134,6 +134,18 @@ function drawPlan(cv) {
   const N = cv.width, c = cv.getContext('2d'), big = N >= 600, V = big ? planView() : W.C.view, g = view(N, V), { X, Y } = g, u = N / 1024;
   const base = baseLayer(), [fx, fy, full] = W.C.view, kb = base.width / full;
   c.drawImage(base, (V[0] - fx) * kb, base.height - (V[1] + V[2] - fy) * kb, V[2] * kb, V[2] * kb, 0, 0, N, N);
+  if (!big) {   /* miniature : les axes de la carte de fond y deviennent des fils ; on les repasse en épais, avec leurs flèches et une graduation sur trois */
+    const { ox, oy } = W.C.math, lw = Math.max(3, N / 70), ay = clamp(Y(oy), lw, N - lw), ax = clamp(X(ox), lw, N - lw), ar = lw * 2.6;
+    c.lineWidth = lw; c.strokeStyle = '#d13448'; c.beginPath(); c.moveTo(0, ay); c.lineTo(N, ay); c.stroke();
+    c.strokeStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 0); c.lineTo(ax, N); c.stroke();
+    c.fillStyle = '#d13448'; c.beginPath(); c.moveTo(N, ay); c.lineTo(N - ar, ay - ar * 0.6); c.lineTo(N - ar, ay + ar * 0.6); c.fill();
+    c.fillStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 0); c.lineTo(ax - ar * 0.6, ar); c.lineTo(ax + ar * 0.6, ar); c.fill();
+    c.font = `800 ${Math.round(N / 13)}px sans-serif`; c.lineWidth = N / 60; c.strokeStyle = 'rgba(255,255,255,0.95)'; c.textBaseline = 'middle';
+    for (let g = W.C.land[0]; g <= W.C.land[1]; g++) {
+      if ((g - ox) % 3 === 0 && g !== ox && X(g) > N * 0.08 && X(g) < N * 0.9) { c.textAlign = 'center'; c.fillStyle = '#b91c1c'; const y = ay > N * 0.85 ? ay - N / 14 : ay + N / 14; c.strokeText(fmtCoord(g - ox), X(g), y); c.fillText(fmtCoord(g - ox), X(g), y); }
+      if ((g - oy) % 3 === 0 && g !== oy && Y(g) > N * 0.1 && Y(g) < N * 0.92) { c.textAlign = ax < N * 0.15 ? 'left' : 'right'; c.fillStyle = '#1d4ed8'; const x = ax < N * 0.15 ? ax + N / 28 : ax - N / 28; c.strokeText(fmtCoord(g - oy), x, Y(g)); c.fillText(fmtCoord(g - oy), x, Y(g)); }
+    }
+  }
   if (W.C.fete && W.C.fete.zone) { c.font = `${N * 0.075}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(W.C.fete.item.icon, X(W.C.fete.zone[0]), Y(W.C.fete.zone[1])); }   /* la zone de fête */
   if (S.proof && S.proof.prims) {   /* points et segments de l'énigme (repère maths) */
     c.strokeStyle = '#f59e0b'; c.fillStyle = '#f59e0b'; c.lineWidth = Math.max(1.5, N / 220);

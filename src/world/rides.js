@@ -67,19 +67,68 @@ export function animTrapeze(C, p) {
   C.anim.push({ parts, fn: t => at(p, 1.3, M4.RY(Math.sin(t * 1.6) * 0.7)) });
 }
 
-/* un animal fait de quelques boîtes, tourné vers les x croissants. kind : lion, elephant, girafe, singe, manchot, cheval */
-export function animalParts(kind) {
-  const B = (x, y, z, w, d, h, col) => makeBoxPart(x, y, z, w, d, h, col, col, { includeBottom: true });
-  const legs = (x0, x1, y, h, w, col) => [B(x0, -y, 0, w, w, h, col), B(x0, y - w, 0, w, w, h, col), B(x1, -y, 0, w, w, h, col), B(x1, y - w, 0, w, w, h, col)];
-  if (kind === 'elephant') return [...legs(-0.16, 0.1, 0.09, 0.14, 0.07, '#9ca3af'), B(-0.2, -0.11, 0.14, 0.42, 0.22, 0.2, '#9ca3af'), B(0.18, -0.08, 0.2, 0.14, 0.16, 0.16, '#a8b0ba'), B(0.3, -0.02, 0.04, 0.04, 0.04, 0.2, '#9ca3af'), B(0.14, -0.14, 0.22, 0.03, 0.28, 0.12, '#8b939e')];
-  if (kind === 'girafe') return [...legs(-0.1, 0.08, 0.05, 0.26, 0.035, '#eab308'), B(-0.12, -0.06, 0.26, 0.26, 0.12, 0.12, '#facc15'), B(0.09, -0.03, 0.36, 0.06, 0.06, 0.34, '#facc15'), B(0.09, -0.035, 0.68, 0.13, 0.07, 0.07, '#eab308'), B(-0.04, -0.062, 0.3, 0.06, 0.124, 0.05, '#92400e')];
-  if (kind === 'lion') return [...legs(-0.12, 0.08, 0.05, 0.09, 0.04, '#d97706'), B(-0.15, -0.06, 0.09, 0.3, 0.12, 0.11, '#d97706'), B(0.1, -0.08, 0.1, 0.12, 0.16, 0.16, '#92400e'), B(0.17, -0.045, 0.13, 0.07, 0.09, 0.09, '#f59e0b'), B(-0.22, -0.012, 0.14, 0.08, 0.024, 0.024, '#d97706')];
-  if (kind === 'singe') return [B(-0.05, -0.04, 0, 0.03, 0.03, 0.08, '#78350f'), B(0.02, 0.01, 0, 0.03, 0.03, 0.08, '#78350f'), B(-0.06, -0.045, 0.08, 0.12, 0.09, 0.12, '#92400e'), B(-0.035, -0.04, 0.2, 0.08, 0.08, 0.08, '#b45309'), B(-0.12, -0.01, 0.1, 0.06, 0.02, 0.02, '#78350f')];
-  if (kind === 'tigre') return [...legs(-0.13, 0.08, 0.05, 0.09, 0.04, '#f97316'), B(-0.16, -0.06, 0.09, 0.32, 0.12, 0.11, '#f97316'), B(0.13, -0.05, 0.12, 0.1, 0.1, 0.1, '#fb923c'), B(-0.1, -0.062, 0.1, 0.03, 0.124, 0.105, '#1f2937'), B(0, -0.062, 0.1, 0.03, 0.124, 0.105, '#1f2937'), B(-0.24, -0.012, 0.14, 0.09, 0.024, 0.024, '#f97316')];
-  if (kind === 'crocodile') return [B(-0.2, -0.06, 0.02, 0.36, 0.12, 0.06, '#3f6212'), B(0.14, -0.04, 0.03, 0.16, 0.08, 0.04, '#4d7c0f'), B(-0.34, -0.025, 0.03, 0.16, 0.05, 0.035, '#3f6212'), B(-0.12, -0.09, 0, 0.05, 0.18, 0.03, '#365314'), B(0.06, -0.09, 0, 0.05, 0.18, 0.03, '#365314')];
-  if (kind === 'perroquet') return [B(-0.05, -0.025, 0, 0.1, 0.05, 0.05, '#dc2626'), B(0.04, -0.02, 0.03, 0.05, 0.04, 0.045, '#facc15'), B(-0.03, -0.12, 0.02, 0.06, 0.24, 0.012, '#2563eb'), B(-0.11, -0.012, 0.01, 0.07, 0.024, 0.02, '#16a34a')];
-  if (kind === 'manchot') return [B(-0.035, -0.04, 0, 0.07, 0.08, 0.13, '#111827'), B(0, -0.03, 0.02, 0.04, 0.06, 0.09, '#f8fafc'), B(-0.03, -0.03, 0.13, 0.06, 0.06, 0.05, '#111827'), B(0.03, -0.012, 0.14, 0.03, 0.024, 0.016, '#f59e0b')];
-  return [...legs(-0.11, 0.07, 0.045, 0.13, 0.035, '#78350f'), B(-0.14, -0.055, 0.13, 0.28, 0.11, 0.1, '#92400e'), B(0.1, -0.035, 0.2, 0.06, 0.07, 0.13, '#92400e'), B(0.12, -0.035, 0.3, 0.12, 0.07, 0.06, '#78350f'), B(-0.19, -0.012, 0.1, 0.05, 0.024, 0.12, '#1f2937')];   /* cheval */
+/* ---------- animaux ----------
+   Un quadrupède est fait d'un corps, d'une tête articulée (elle hoche en marchant) et de quatre pattes qui se balancent par paires en diagonale.
+   Tout est décrit tourné vers les x croissants : corps et tête en boîtes [x, y, z, largeur, profondeur, hauteur, couleur] ; la tête autour de son pivot. */
+const B = ([x, y, z, w, d, h, col]) => makeBoxPart(x, y, z, w, d, h, col, col, { includeBottom: true });
+const QUADS = {
+  elephant: { legs: [[-0.13, 0.13], 0.09, 0.15, 0.075, '#9ca3af'], body: [[-0.2, -0.11, 0.14, 0.42, 0.22, 0.2, '#9ca3af'], [-0.23, -0.01, 0.2, 0.04, 0.02, 0.1, '#8b939e']], pivot: [0.2, 0.3],
+    head: [[-0.02, -0.08, -0.1, 0.14, 0.16, 0.16, '#a8b0ba'], [0.1, -0.02, -0.26, 0.04, 0.04, 0.2, '#9ca3af'], [-0.06, -0.15, -0.08, 0.03, 0.3, 0.13, '#8b939e'], [0.1, -0.06, -0.1, 0.07, 0.015, 0.015, '#f8fafc'], [0.1, 0.045, -0.1, 0.07, 0.015, 0.015, '#f8fafc']], swing: 0.4, nod: 0.1 },
+  girafe: { legs: [[-0.09, 0.09], 0.05, 0.27, 0.035, '#eab308'], body: [[-0.12, -0.06, 0.26, 0.26, 0.12, 0.12, '#facc15'], [-0.04, -0.062, 0.3, 0.06, 0.124, 0.05, '#92400e'], [-0.15, -0.01, 0.24, 0.03, 0.02, 0.12, '#92400e']], pivot: [0.11, 0.36],
+    head: [[-0.03, -0.03, 0, 0.06, 0.06, 0.34, '#facc15'], [-0.03, -0.035, 0.32, 0.13, 0.07, 0.07, '#eab308'], [-0.01, -0.03, 0.39, 0.015, 0.015, 0.04, '#92400e'], [-0.01, 0.015, 0.39, 0.015, 0.015, 0.04, '#92400e']], swing: 0.5, nod: 0.12 },
+  lion: { legs: [[-0.11, 0.09], 0.05, 0.1, 0.04, '#d97706'], body: [[-0.15, -0.06, 0.09, 0.3, 0.12, 0.11, '#d97706'], [-0.23, -0.012, 0.15, 0.09, 0.024, 0.024, '#b45309']], pivot: [0.13, 0.17],
+    head: [[-0.03, -0.08, -0.07, 0.12, 0.16, 0.16, '#92400e'], [0.04, -0.045, -0.04, 0.07, 0.09, 0.09, '#f59e0b']], swing: 0.6, nod: 0.14 },
+  tigre: { legs: [[-0.12, 0.09], 0.05, 0.1, 0.04, '#f97316'], body: [[-0.16, -0.06, 0.09, 0.32, 0.12, 0.11, '#f97316'], [-0.1, -0.062, 0.1, 0.03, 0.124, 0.105, '#1f2937'], [0, -0.062, 0.1, 0.03, 0.124, 0.105, '#1f2937'], [-0.25, -0.012, 0.15, 0.1, 0.024, 0.024, '#f97316']], pivot: [0.15, 0.17],
+    head: [[-0.02, -0.05, -0.05, 0.1, 0.1, 0.1, '#fb923c'], [0, -0.05, 0.05, 0.03, 0.025, 0.025, '#1f2937'], [0, 0.025, 0.05, 0.03, 0.025, 0.025, '#1f2937']], swing: 0.6, nod: 0.14 },
+  cheval: { legs: [[-0.1, 0.08], 0.045, 0.14, 0.035, '#78350f'], body: [[-0.14, -0.055, 0.13, 0.28, 0.11, 0.1, '#92400e'], [-0.19, -0.012, 0.1, 0.05, 0.024, 0.12, '#1f2937']], pivot: [0.12, 0.22],
+    head: [[-0.03, -0.035, -0.02, 0.06, 0.07, 0.13, '#92400e'], [-0.01, -0.035, 0.08, 0.12, 0.07, 0.06, '#78350f'], [-0.035, -0.012, 0.02, 0.02, 0.024, 0.1, '#1f2937']], swing: 0.7, nod: 0.18 }
+};
+/* les petites bêtes sans pattes articulées : une seule pièce, mais chacune a son allure (voir animAnimals) */
+const SMALL = {
+  singe: [[-0.05, -0.04, 0, 0.03, 0.03, 0.08, '#78350f'], [0.02, 0.01, 0, 0.03, 0.03, 0.08, '#78350f'], [-0.06, -0.045, 0.08, 0.12, 0.09, 0.12, '#92400e'], [-0.035, -0.04, 0.2, 0.08, 0.08, 0.08, '#b45309'], [-0.12, -0.01, 0.1, 0.06, 0.02, 0.02, '#78350f']],
+  manchot: [[-0.035, -0.04, 0, 0.07, 0.08, 0.13, '#111827'], [0, -0.03, 0.02, 0.04, 0.06, 0.09, '#f8fafc'], [-0.03, -0.03, 0.13, 0.06, 0.06, 0.05, '#111827'], [0.03, -0.012, 0.14, 0.03, 0.024, 0.016, '#f59e0b'], [-0.02, -0.055, 0.03, 0.04, 0.015, 0.08, '#111827'], [-0.02, 0.04, 0.03, 0.04, 0.015, 0.08, '#111827']],
+  crocodile: [[-0.2, -0.06, 0.02, 0.36, 0.12, 0.06, '#3f6212'], [0.14, -0.04, 0.03, 0.16, 0.08, 0.04, '#4d7c0f'], [-0.34, -0.025, 0.03, 0.16, 0.05, 0.035, '#3f6212'], [-0.12, -0.09, 0, 0.05, 0.18, 0.03, '#365314'], [0.06, -0.09, 0, 0.05, 0.18, 0.03, '#365314']],
+  perroquet: [[-0.05, -0.025, 0, 0.1, 0.05, 0.05, '#dc2626'], [0.04, -0.02, 0.03, 0.05, 0.04, 0.045, '#facc15'], [-0.11, -0.012, 0.01, 0.07, 0.024, 0.02, '#16a34a']]
+};
+
+/* n animaux dans leur enclos. Ils ne tournent pas comme des automates : chacun suit sa propre boucle, un peu ovale, ralentit, repart ;
+   les pattes se balancent au rythme de la distance parcourue, la tête hoche, le corps se soulève à chaque foulée.
+   options : r (rayon), speed, z (hauteur du sol), hop (sautille), phase. */
+export function animAnimals(C, p, kind, n = 1, o = {}) {
+  const r = o.r ?? 0.3, sp = (o.speed ?? 0.5) / r, z = o.z ?? 0.03, Q = QUADS[kind];
+  for (let i = 0; i < n; i++) {
+    const a0 = i / n * TAU + (o.phase || 0), k1 = 0.37 + i * 0.11, k2 = 0.23 + i * 0.07, ecc = 0.82 + 0.12 * Math.sin(i * 2.3);
+    /* l'angle sur la boucle : une vitesse moyenne, modulée par deux ondes lentes (jamais à reculons) */
+    const ang = t => a0 + t * sp + 0.55 * sp * (Math.sin(t * k1) / k1 * 0.5 + Math.sin(t * k2 + i) / k2 * 0.4);
+    const speed = t => 1 + 0.55 * (Math.cos(t * k1) * 0.5 + Math.cos(t * k2 + i) * 0.4);   /* 0,5 à 1,5 fois l'allure moyenne */
+    const pos = t => { const a = ang(t), rr = r * (0.86 + 0.14 * Math.sin(a * 2 + i)); return [p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * ecc]; };
+    const pose = t => { const q = pos(t), q2 = pos(t + 0.05); return [q, Math.atan2(q2[1] - q[1], q2[0] - q[0])]; };
+    const dist = t => ang(t) * r;   /* distance parcourue : c'est elle qui fait avancer les pattes */
+    if (Q) {
+      const [lx, ly, lh, lw, lcol] = Q.legs, stride = 5.5 / lh * 0.14;
+      const base = (t, bob = 0) => { const [q, h] = pose(t); return M4.mul(M4.T(q[0], q[1], z + bob), M4.RZ(h)); };
+      const lift = t => Math.abs(Math.sin(dist(t) * stride)) * lh * 0.1 * speed(t);
+      C.anim.push({ parts: Q.body.map(B), fn: t => M4.mul(base(t, lift(t)), M4.RY(Math.sin(dist(t) * stride * 2) * 0.03)) });
+      C.anim.push({ parts: Q.head.map(B), fn: t => M4.mul(base(t, lift(t)), M4.T(Q.pivot[0], 0, Q.pivot[1]), M4.RY(Math.sin(dist(t) * stride * 2 + 0.6) * Q.nod - 0.05), M4.RZ(Math.sin(t * 0.6 + i * 2) * 0.25)) });
+      [[lx[1], -ly, 0], [lx[0], ly - lw, 0], [lx[1], ly - lw, Math.PI], [lx[0], -ly, Math.PI]].forEach(([x, y, ph]) =>   /* pattes en diagonale : ensemble */
+        C.anim.push({ parts: [makeBoxPart(-lw / 2, 0, -lh, lw, lw, lh, lcol, lcol, { includeBottom: true })], fn: t => M4.mul(base(t), M4.T(x + lw / 2, y, lh), M4.RY(Math.sin(dist(t) * stride + ph) * Q.swing * Math.min(1.2, speed(t)))) }));
+      continue;
+    }
+    const parts = SMALL[kind].map(B);
+    if (kind === 'perroquet') {   /* il vole en cercle, penché dans le virage, en battant des ailes */
+      const fly = t => { const [q, h] = pose(t); return M4.mul(M4.T(q[0], q[1], z + 0.12 * Math.sin(t * 1.3 + i)), M4.RZ(h), M4.RX(-0.35)); };
+      C.anim.push({ parts, fn: fly });
+      for (const s of [-1, 1]) C.anim.push({ parts: [makeBoxPart(-0.03, 0, -0.006, 0.07, 0.13, 0.012, '#2563eb', '#3b82f6', { includeBottom: true })], fn: t => M4.mul(fly(t), M4.T(0, s * 0.02, 0.03), M4.RZ(s < 0 ? Math.PI : 0), M4.RX(Math.sin(t * 14 + i) * 0.9)) });
+      continue;
+    }
+    C.anim.push({ parts, fn: t => {
+      const [q, h] = pose(t), d = dist(t);
+      if (kind === 'manchot') return M4.mul(M4.T(q[0], q[1], z + Math.abs(Math.sin(d * 26)) * 0.012), M4.RZ(h), M4.RX(Math.sin(d * 26) * 0.24));   /* il se dandine d'une patte sur l'autre */
+      if (kind === 'crocodile') return M4.mul(M4.T(q[0], q[1], z), M4.RZ(h + Math.sin(d * 14) * 0.16));   /* il ondule */
+      const hopT = (d * 9) % 1, up = o.hop ? Math.sin(hopT * Math.PI) * 0.07 : 0;   /* le singe avance par bonds, penché en avant au décollage */
+      return M4.mul(M4.T(q[0], q[1], z + up), M4.RZ(h), M4.RY(o.hop ? (0.5 - hopT) * 0.5 : 0));
+    } });
+  }
 }
 
 /* le tapis roulant : des caisses avancent d'un bout à l'autre, puis reviennent au début (repère « convoyeur ») */
@@ -105,11 +154,3 @@ export function animOrbit(C, p, r = 5, z = 2.6) {
     fn: t => M4.mul(M4.T(p.x + Math.cos(t * 0.15) * r, p.y + Math.sin(t * 0.15) * r, z), M4.RZ(t * 0.15 + Math.PI / 2)) });
 }
 
-/* n animaux qui tournent en rond dans leur enclos, à la queue leu leu ; hop : ils sautillent (manchots, singes) */
-export function animAnimals(C, p, kind, n = 1, o = {}) {
-  const r = o.r ?? 0.3, sp = o.speed ?? 0.5, z = o.z ?? 0.03;
-  for (let i = 0; i < n; i++) {
-    const a0 = i / n * TAU + (o.phase || 0);
-    C.anim.push({ parts: animalParts(kind), fn: t => { const a = a0 + t * sp / r; return M4.mul(M4.T(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, z + (o.hop ? Math.abs(Math.sin(t * 6 + i)) * 0.04 : 0)), M4.RZ(a + Math.PI / 2)); } });
-  }
-}
