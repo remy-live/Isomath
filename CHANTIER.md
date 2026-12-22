@@ -83,6 +83,8 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v35 : un clic sur un objet (et plus seulement sur sa pastille) y mène et l'actionne, de n'importe quel côté (`useGadget`, `gadgetAt`, `gadgetBeside`) ; témoins pile au point de l'énigme quand il est libre ;
   trajets au clic qui n'échouent plus contre un personnage, une voiture arrêtée ou un angle.
 
+- v36 : bouton « Laisser repartir l'animal » (il retourne à son point, comme un animal échangé) ; énoncés « tout près du point » quand le témoin est à côté ; détective et passants contournent une voiture arrêtée et ne restent plus coincés dedans (`pushOutOfVehicles`, `roundVehicle`).
+
 ## Reste à faire
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.

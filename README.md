@@ -461,6 +461,10 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - `npm run livret -- fichier.pdf` : toutes les histoires, puis les réponses en annexe, à partir du code des villes.
 - Transvasements : `unit: ['millilitres', 'mL']` quand ce ne sont pas des litres.
 
+## Laisser repartir un animal (v36)
+
+- Quand un animal suit le détective, un bouton « Laisser repartir l'animal » (touche L) le renvoie à pied à son point (`releaseDelivery`, `game/delivery.js`). Un animal échangé rentre aussi chez lui : ses coordonnées restent vraies.
+
 ## Cliquer mène toujours quelque part (v35)
 
 - Un témoin se tient pile au point de l'énigme (`game/loader.js`) quand ce point est libre ; son décalage `off` ne sert que si le point est pris (chaussée d'un carrefour, monument, autre témoin). L'énoncé dit alors « tout près du point », jamais « au point » (vérifié par `trajets.js`).

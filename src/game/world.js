@@ -35,8 +35,12 @@ export function vehicleBox(v) { return { cx: v.x, cy: v.y, hw: v.spec.half, hd: 
 /* Personne posée sur le chemin d'un véhicule : on la repousse hors de la carrosserie */
 export function pushOutOfVehicles(p, r, check) {
   for (const v of W.vehicles) {
-    const d = colPush(vehicleBox(v), p.x, p.y, r);
-    if (d && check(p.x + d[0], p.y + d[1])) { p.x += d[0]; p.y += d[1]; }
+    const k = vehicleBox(v), d = colPush(k, p.x, p.y, r); if (!d) continue;
+    /* au plus court ; si c'est un mur ou une autre voiture, par le côté libre le plus proche */
+    const dx = p.x - k.cx, dy = p.y - k.cy, a = dx * k.c + dy * k.s, b = -dx * k.s + dy * k.c, at = (u, w) => [k.cx + u * k.c - w * k.s, k.cy + u * k.s + w * k.c], H = k.hw + r, D = k.hd + r;
+    const exits = [at(H, b), at(-H, b), at(a, D), at(a, -D)].sort((q, t) => Math.hypot(q[0] - p.x, q[1] - p.y) - Math.hypot(t[0] - p.x, t[1] - p.y));
+    const out = [[p.x + d[0], p.y + d[1]], ...exits].find(([x, y]) => check(x, y) && !W.vehicles.some(o => o !== v && colDist(vehicleBox(o), x, y) < 0.02));
+    if (out) [p.x, p.y] = out;
   }
 }
 
@@ -80,7 +84,7 @@ function occupied(p, [x, y]) {
   return [W.player, ...W.npcs, ...W.walkers, ...W.pets].some(o => o && o !== p && !o.hidden && Math.hypot(o.x - x, o.y - y) < 0.2 && Math.hypot(o.x - p.x, o.y - p.y) < 0.24);
 }
 
-/* Le détective qui suit un trajet et touche une voiture arrêtée (elle attend qu'il passe, il attend qu'elle parte) en fait le tour,
+/* Quelqu'un (détective ou passant) qui suit un trajet et touche une voiture arrêtée (elle attend qu'il passe, il attend qu'elle parte) en fait le tour,
    toujours dans le même sens tant qu'il la longe ; bloqué par un mur, il repart dans l'autre sens. */
 function roundVehicle(p, ux, uy) {
   for (const v of W.vehicles) {
@@ -118,7 +122,7 @@ export function followPath(p, dt, speed) {
   if (!tgt) { p.path = null; return 0; }
   const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy);
   let [ux, uy] = p.kind === 'walker' || p.kind === 'player' ? steerAround(p, dx / d, dy / d) : [dx / d, dy / d];
-  if (p.kind === 'player') [ux, uy] = roundVehicle(p, ux, uy);
+  if (p.kind === 'walker' || p.kind === 'player') [ux, uy] = roundVehicle(p, ux, uy);
   return stepPerson(p, dt, ux, uy, Math.min(speed, d / dt));
 }
 

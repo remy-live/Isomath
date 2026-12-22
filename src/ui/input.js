@@ -6,6 +6,7 @@ import { advReset, advTap, advUndo } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
+import { releaseDelivery } from '../game/delivery.js';
 import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setTier } from '../game/express.js';
 import { gadgetAt, useGadget } from '../game/gadgets.js';
 import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
@@ -182,6 +183,7 @@ export function bindEvents() {
   $('btnBook').addEventListener('click', () => { TUTO.ev.book = true; renderBook(); $('bookModal').classList.add('show'); SFX.click(); });
   $('btnCloseBook').addEventListener('click', () => $('bookModal').classList.remove('show'));
   $('btnAct').addEventListener('click', () => doAction());
+  $('btnFree').addEventListener('click', releaseDelivery);
 
   /* carte : glisser = tourner et incliner, clic droit / Maj = déplacer le plan, deux doigts = zoomer et tourner, tap = marcher */
   const ptrs = new Map(); let moved = false, btn = 0, pinch = null;
@@ -240,7 +242,7 @@ export function bindEvents() {
     if (e.code === 'KeyV') { if (!e.repeat) togglePas(); return; }
     if (e.code === 'KeyK' && CFG.calculatrice) { toggleCalc(); return; }
     if (e.code === 'KeyC') { if (!e.repeat) { if (DRAFT.open) closeDraft(); else openDraft(); } return; }
-    if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
+    if (e.code === 'KeyL') releaseDelivery(); else if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
     else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
     else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); closePopups(); }
     keys.add(e.code);

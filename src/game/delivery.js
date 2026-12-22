@@ -3,16 +3,19 @@
      deliver: { item: { name, kind, col, col2 }, spots: [[x, y], …] (repère maths, le PREMIER est le bon),
                 to: { name, look, at: [x, y] } (affaire express ; dans la grande enquête, c'est le témoin de l'étape),
                 wrong(p) → ce que répond le destinataire si on lui apporte celui trouvé en p }
-   Touche Espace : prendre l'animal, l'échanger contre un autre, le donner. Une mauvaise livraison est une erreur. */
+   Touche Espace : prendre l'animal, l'échanger contre un autre, le donner. Une mauvaise livraison est une erreur.
+   Bouton « Laisser repartir » (touche L) : l'animal qui suit le détective retourne tout seul au point où on l'a trouvé ; un animal échangé aussi. */
 import { SFX } from './audio.js';
 import { LOOKS } from './characters.js';
 import { toWorld } from './coords.js';
+import { NAV } from './nav.js';
 import { W } from './world.js';
 import { toast } from '../ui/toast.js';
 
 export const DELIV = { obj: null, items: [], carried: null, npc: null };
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
+const toWhom = n => `à ${n[0].toLowerCase()}${n.slice(1)}`.replace(/^à le /, 'au ').replace(/^à les /, 'aux ');
 
 /* aussi appelé au chargement d'une ville : ses personnages et ses animaux sont neufs, la livraison en cours y est recréée à l'image suivante */
 export function resetDelivery() { W.pets = W.pets.filter(d => !d.deliv); W.npcs = W.npcs.filter(n => !n.deliv); DELIV.items = []; DELIV.carried = null; DELIV.obj = null; DELIV.npc = null; }
@@ -36,7 +39,7 @@ export function syncDelivery(goal) {
     const [x, y] = toWorld(sp), it = d.deliver.item;
     const pet = { kind: it.kind || 'cat', deliv: true, col: it.col, col2: it.col2, x, y, z: W.C.zAt(x, y), yaw: i * 1.3, phase: 0, mv: 0, seed: 21 + i, sc: 1, sit: true };
     W.pets.push(pet);
-    return { pet, spot: sp, good: i === 0 };
+    return { pet, spot: sp, good: i === 0, home: null };   /* home : le chemin du retour, quand il rentre à sa place */
   });
 }
 
@@ -49,12 +52,12 @@ function nearReceiver() {
 /* ce que la touche Espace fera ici (null : rien à voir avec la livraison) */
 export function deliveryAction() {
   if (!DELIV.obj) return null;
-  const P = W.player, name = DELIV.obj.deliver.item.name;
+  const P = W.player;
   const to = nearReceiver();
-  if (to && DELIV.carried) return { kind: 'give', label: `🎁 Donner ${name} à ${to.name.toLowerCase()}` };
+  if (to && DELIV.carried) return { kind: 'give', label: `🎁 Donner l'animal ${toWhom(to.name)}` };
   let best = null, bd = 0.5;
-  for (const it of DELIV.items) { if (it === DELIV.carried) continue; const dd = Math.hypot(it.pet.x - P.x, it.pet.y - P.y); if (dd < bd) { bd = dd; best = it; } }
-  if (best) return { kind: 'take', item: best, label: DELIV.carried ? `🔄 Échanger contre celui-ci` : `🐾 Prendre ${name}` };
+  for (const it of DELIV.items) { if (it === DELIV.carried || it.home) continue; const dd = Math.hypot(it.pet.x - P.x, it.pet.y - P.y); if (dd < bd) { bd = dd; best = it; } }
+  if (best) return { kind: 'take', item: best, label: DELIV.carried ? `🔄 Échanger contre celui-ci` : '🐾 Prendre cet animal' };
   return null;
 }
 
@@ -62,13 +65,40 @@ export function deliveryAction() {
 export function doDeliveryAction(a, onGood, onBad) {
   const d = DELIV.obj.deliver;
   if (a.kind === 'take') {
-    if (DELIV.carried) { const c = DELIV.carried; c.pet.x = a.item.pet.x + 0.25; c.pet.y = a.item.pet.y; c.pet.sit = true; c.pet.mv = 0; }   /* échange : on repose l'autre ici */
+    if (DELIV.carried) sendHome(DELIV.carried);   /* échange : l'autre rentre à sa place */
     DELIV.carried = a.item; a.item.pet.sit = false; SFX.click();
-    toast(`${cap(d.item.name)} te suit. Apporte-le à ${receiverOf(DELIV.obj).name.toLowerCase()}.`, 'ok'); return;
+    toast(`Il te suit. Est-ce le bon ? Apporte-le ${toWhom(receiverOf(DELIV.obj).name)}, ou laisse-le repartir.`, 'ok'); return;
   }
   if (a.kind === 'give') {
     if (DELIV.carried.good) { SFX.ok(); onGood(); return; }
     SFX.warn(); toast(d.wrong(DELIV.carried.spot), 'warn'); onBad();   /* spot : là où on l'avait trouvé */
+  }
+}
+
+/* l'animal retourne à pied au point où on l'a trouvé : les coordonnées de chacun restent vraies */
+function sendHome(it) {
+  const [x, y] = toWorld(it.spot), way = NAV.path(it.pet.x, it.pet.y, x, y) || [];
+  it.home = [...way.slice(1), [x, y]]; it.pet.sit = false;
+}
+
+export function releaseDelivery() {
+  const c = DELIV.carried; if (!c) return;
+  DELIV.carried = null; sendHome(c); SFX.click();
+  toast('Il retourne à sa place. Tu peux en chercher un autre.');
+}
+
+/* ceux qui rentrent chez eux trottinent jusqu'à leur point, puis se rassoient */
+export function tickHome(dt) {
+  for (const it of DELIV.items) {
+    if (!it.home) continue;
+    const d = it.pet; let left = dt * 2.6;
+    while (left > 0 && it.home.length) {
+      const [x, y] = it.home[0], dx = x - d.x, dy = y - d.y, dd = Math.hypot(dx, dy);
+      if (dd > 1e-6) d.yaw = Math.atan2(dy, dx);
+      if (dd <= left) { d.x = x; d.y = y; left -= dd; it.home.shift(); } else { d.x += dx / dd * left; d.y += dy / dd * left; left = 0; }
+    }
+    d.phase += dt * 2.6 * 40; d.mv = 1; d.z = W.C.zAt(d.x, d.y);
+    if (!it.home.length) { it.home = null; d.mv = 0; d.sit = true; }
   }
 }
 
