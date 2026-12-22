@@ -8,7 +8,7 @@ import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
 import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { EXTRA_LINES } from './extras.js';
-import { doGadget, doPassage, gadgetAction, passageAction } from './gadgets.js';
+import { doPassage, gadgetAction, gadgetBeside, passageAction, useGadget } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
@@ -163,6 +163,7 @@ export function findInteract() {
   let bw = null, bd = 0.7;
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
   if (bw) { const asked = prog(W.id).asked.includes(bw.idx); return { kind: 'walker', o: bw, label: bw.quiz && !asked ? '🙋 Répondre à sa question' : '💬 Parler au passant' }; }
+  const gb = gadgetBeside(); if (gb) return gb;   /* la même manipulation, approchée par le côté ou par derrière */
   let bl = null, br = 1;
   for (const l of W.C.looks) { const q = Math.hypot(l.x - P.x, l.y - P.y) / l.r; if (q < br) { br = q; bl = l; } }
   if (bl) return { kind: 'look', o: bl, label: `👁 Regarder : ${bl.name}` };
@@ -192,7 +193,7 @@ export function doAction(forceInspect) {
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
   if (it.kind === 'adv') { doAdvAction(it); return; }
   if (it.kind === 'visit') { doVisitAction(it); return; }
-  if (it.kind === 'gadget') { doGadget(it.o); return; }
+  if (it.kind === 'gadget') { useGadget(it.o); return; }
   if (it.kind === 'passage') { doPassage(it.o); return; }
   if (it.kind === 'solve') { reachWitness(solveStep); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
@@ -246,7 +247,7 @@ export function tableCell() {
 }
 
 export function walkTo(x, y, cb) {
-  const P = W.player, path = NAV.path(P.x, P.y, x, y);
+  const P = W.player, path = NAV.pathAmong(W.npcs.filter(n => !n.hidden), P.x, P.y, x, y);
   if (!path) { toast('Le détective ne peut pas aller là.', 'warn'); return; }
   P.path = path; P.pi = 0; P.onArrive = cb || null; S.follow = true; S.dest = path[path.length - 1];
   foldCardOnSmall();

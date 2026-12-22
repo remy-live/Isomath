@@ -80,6 +80,8 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 
 - v33 : relecture des 60 enquêtes (plus de 120 textes corrigés), affichage contrôlé sur six tailles d'écran, étiquettes qui ne se recouvrent plus, pièces du Compas toutes différentes, livret PDF (`npm run livret`).
 - v34 : livraison remise à zéro au chargement d'une ville (les animaux disparaissaient si on rechargeait la ville, et c'était l'échec rare d'`express.js`), piste des autos à l'échelle (30 m × 20 m), dialogues en deux colonnes sur téléphone couché, messages brefs sur la barre du haut, trajets sans saut (testé dans `lieux.js`).
+- v35 : un clic sur un objet (et plus seulement sur sa pastille) y mène et l'actionne, de n'importe quel côté (`useGadget`, `gadgetAt`, `gadgetBeside`) ; témoins pile au point de l'énigme quand il est libre ;
+  trajets au clic qui n'échouent plus contre un personnage, une voiture arrêtée ou un angle.
 
 ## Reste à faire
 

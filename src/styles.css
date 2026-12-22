@@ -10,7 +10,7 @@
 html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--font); color: var(--ink); background: var(--bg); user-select: none; -webkit-user-select: none; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
 canvas.full { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
 #gl { cursor: grab; touch-action: none; }
-#gl.dragging { cursor: grabbing; } #gl.tool { cursor: crosshair; }
+#gl.usable { cursor: pointer; } #gl.dragging { cursor: grabbing; } #gl.tool { cursor: crosshair; }
 #ov { pointer-events: none; }
 
 .topbar { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 25; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; }

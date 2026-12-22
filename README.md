@@ -342,7 +342,7 @@ vu sans plafond, dessiné comme le vrai lieu. Cinq lieux sont refaits ainsi :
   repères (`poi`), figurants qui ont leur phrase (`cast`), animaux (`animals`), pièces animées (`anim`), passages (`passage`).
   L'origine au centre donne des **nombres relatifs** ; les plaques peintes au sol suivent, et ne s'écrivent pas sur un bâtiment qui couvre l'axe.
   Le plan (mini-carte, brouillon) montre l'eau, les ponts, les allées et le contour du lieu (`C.planAt`).
-- **Manipulations** (`game/gadgets.js`, `L.gadget`) : tout objet à pastille orange s'actionne avec le bouton d'action (ou d'un clic sur la pastille).
+- **Manipulations** (`game/gadgets.js`, `L.gadget`) : tout objet à pastille orange s'actionne avec le bouton d'action (ou d'un clic sur l'objet ou sa pastille). On peut l'aborder de n'importe quel côté : le détective va de lui-même se placer au bon endroit (`useGadget`).
   La première fois, on lit ce que c'est ; s'il pose une question (`ask`), il faut y répondre au pavé numérique pour qu'il se déclenche (XP : 5, 3 ou 1).
   Sortes : animation (`dur`), interrupteur (`toggle`), **trajet** (`ride` : le détective est emmené — canon, trapèze, tyrolienne, pirogue, escalator, trampoline…),
   objets à ramasser (`item`, `group`), **grille** qu'elle ouvre (`gate`), **dalles à énigmes** (`plate`, `C.puzzles` : on marche sur la dalle qui répond à la règle).
@@ -350,7 +350,7 @@ vu sans plafond, dessiné comme le vrai lieu. Cinq lieux sont refaits ainsi :
 - **Passages** (`L.passage`) : une porte mène d'un lieu à un autre (du campement au chapiteau, de la jungle au temple), avec la transition des portes ;
   elle s'ouvre quand le lieu d'arrivée est débloqué (enquête précédente finie).
 - **Debug** : le sélecteur « Aller tout de suite à… » liste aussi les manipulations du lieu. `SCENARIO.md` donne chaque manipulation avec sa question et sa réponse.
-- **Tests** : `tests/scenarios/lieux.js` actionne chaque manipulation (atteinte à pied, question, trajet qui finit sur une case libre, objets, dalles, pièces, passages).
+- **Tests** : `tests/scenarios/lieux.js` actionne chaque manipulation (atteinte à pied, clic sur l'objet, abordée de tous les côtés, question, trajet qui finit sur une case libre, objets, dalles, pièces, passages).
 - Les autres mondes déjà en jeu (zoo, parc, foire, plage, montagne, château, métro, usine, collège…) sont encore des villes quadrillées : ils restent à refaire sur ce modèle.
 
 ## Compléments (v25)
@@ -460,3 +460,9 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - `typo()` (`core/util.js`) pose les espaces insécables des textes affichés (ponctuation, coordonnées, unités).
 - `npm run livret -- fichier.pdf` : toutes les histoires, puis les réponses en annexe, à partir du code des villes.
 - Transvasements : `unit: ['millilitres', 'mL']` quand ce ne sont pas des litres.
+
+## Cliquer mène toujours quelque part (v35)
+
+- Un témoin se tient pile au point de l'énigme (`game/loader.js`) quand ce point est libre ; son décalage `off` ne sert que si le point est pris (chaussée d'un carrefour, monument, autre témoin).
+- `walkTo` passe au large des gens arrêtés (`NAV.pathAmong`). En chemin (`game/world.js`), le détective contourne les gens et les voitures arrêtées, et recalcule son trajet s'il n'avance plus.
+- `tests/scenarios/trajets.js` : dans chaque ville, le détective arrive à chaque destination cliquée ; chaque témoin est au bon point.

@@ -16,6 +16,7 @@
   for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
     const W = G.W, C = W.C, P = W.player, issues = [];
+    let sides = 0;
     if (!C.gadgets.length && !C.passages.length) continue;
     const go = (x, y) => { P.x = x; P.y = y; P.path = null; G.step(1 / 30); };
     const reach = (g, what) => { const p = G.NAV.path(C.spawn.x, C.spawn.y, g.x, g.y); if (!p || Math.hypot(p[p.length - 1][0] - g.x, p[p.length - 1][1] - g.y) > g.r * 0.9) issues.push(`${what} : hors d'atteinte`); };
@@ -43,6 +44,16 @@
         if (g.lock()) { issues.push(`${what} : reste verrouillée`); continue; }
         go(g.x, g.y);
       }
+      /* un clic au pied de l'objet le désigne ; abordé par n'importe quel côté proche, il s'actionne : on en fait le tour */
+      { const cam = G.curCam(), q = cam.proj(g.mark[0], g.mark[1], g.mark[2] * 0.4), hit = G.gadgetAt(q.x, q.y, cam); if (!hit) issues.push(`${what} : un clic sur l'objet ne fait rien`);
+        let far = null, fd = g.r + 0.1;
+        for (let k = 0; k < 24 && !g.item; k++) for (const r of [0.5, 0.8, 1.1, 1.4]) { const a = k / 24 * Math.PI * 2, x = g.mark[0] + r * Math.cos(a), y = g.mark[1] + r * Math.sin(a), d = Math.hypot(x - g.x, y - g.y); if (d <= fd || !G.NAV.free(x, y) || C.blocked(x, y)) continue; P.x = x; P.y = y; const b = G.gadgetBeside(); if (b && b.o === g) { far = [x, y]; fd = d; } }
+        if (far) {
+          P.x = far[0]; P.y = far[1]; P.path = null; G.useGadget(g); for (let k = 0; k < 400 && P.path; k++) G.step(1 / 30);
+          if (!G.S.dlg) issues.push(`${what} : abordée de l'autre côté, elle ne s'actionne pas`); G.closeDlgForTest(); sides++;
+          if (G.GAD.ride || g.t >= 0) { G.GAD.ride = null; W.frozen = false; P.aloft = false; P.z = 0; g.t = -1; }
+        }
+        go(g.x, g.y); }
       G.doGadget(g); solveDlg();
       if (g.item) { if (!g.taken) issues.push(`${what} : ne se ramasse pas`); continue; }
       if (!(G.prog(id).gad || []).includes(g.group || g.id)) { issues.push(`${what} : pas notée comme essayée`); continue; }
@@ -160,7 +171,7 @@
       if (G.W.id !== d.to) issues.push(`passage « ${d.name} » : on n'arrive pas à ${d.to}`);
       if (G.S.dlg) G.closeDlgForTest();   /* l'introduction du lieu d'arrivée */
     }
-    out.push({ city: id, gadgets: n, passages: C.passages.length, issues });
+    out.push({ city: id, gadgets: n, sides, passages: C.passages.length, issues });
   }
   return out;
 })()

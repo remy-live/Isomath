@@ -10,6 +10,7 @@ import { SFX } from './audio.js';
 import { souvenirOf } from './cosmetics.js';
 import { passDoor } from './door.js';
 import { EXPRESS } from './express.js';
+import { walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { prog, SAVE, saveGame } from './save.js';
@@ -18,6 +19,7 @@ import { emote, W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { cityUnlocked, renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
+import { colDist } from '../world/kit.js';
 
 const ALL_COINS = 3;   /* pièces offertes quand tout a été essayé dans un lieu */
 export const GAD = { ride: null, text: '' };
@@ -47,6 +49,54 @@ export function gadgetAction() {
   const P = W.player; let best = null, bq = 1;
   for (const g of W.C.gadgets) { if (g.item && g.taken) continue; const q = Math.hypot(g.x - P.x, g.y - P.y) / g.r; if (q < bq) { bq = q; best = g; } }
   return best ? { kind: 'gadget', o: best, label: `${best.icon} ${best.verb} : ${best.name}` } : null;
+}
+
+/* L'objet lui-même, au sol : ce qui est sous sa pastille, et l'obstacle qui s'y trouve, limité aux environs (une paillasse ou un mur portent plusieurs objets) */
+const NEAR_OBJ = 0.4, SIDE_WALK = 5, UNDER_MARK = 0.3;   /* à portée de bras de l'objet ; le détour qu'on accepte pour passer du bon côté ; rayon sous la pastille */
+function bodyOf(g) {
+  if (g.body) return g.body;
+  let col = null, bd = UNDER_MARK;
+  for (const k of W.C.col) { const d = colDist(k, g.mark[0], g.mark[1]); if (d < bd) { bd = d; col = k; } }
+  const ext = col ? (col.r ?? Math.max(col.hw, col.hd)) : 0;
+  return (g.body = { col, r: ext > 1.6 ? 0.6 : ext * 1.5 + 0.4 });
+}
+function distObject(g, x, y) { const b = bodyOf(g), d = Math.hypot(x - g.mark[0], y - g.mark[1]); return Math.min(d - UNDER_MARK, b.col ? Math.max(d - b.r, colDist(b.col, x, y)) : Infinity); }
+
+/* L'objet cliqué à l'écran (sa pastille quand on la voit, ou l'objet lui-même sur toute sa hauteur) ; les dalles, on marche dessus */
+export function gadgetAt(sx, sy, cam) {
+  const shown = new Set(gadgetMarks().map(m => m.g)); let best = null, bd = Infinity;
+  for (const g of W.C.gadgets) {
+    if (g.plate || (g.item && g.taken)) continue;
+    const q = cam.proj(g.mark[0], g.mark[1], g.mark[2]), d = Math.hypot(sx - q.x, sy - q.y); let hit = shown.has(g) && d < 18;
+    for (let z = 0; !hit && z <= g.mark[2] * 0.8; z += 0.08) { const p = cam.unproj(sx, sy, z); hit = distObject(g, p.x, p.y) < 0.05; }
+    if (hit && d < bd) { bd = d; best = g; }
+  }
+  return best;
+}
+
+/* À côté ou derrière un objet : on peut l'actionner aussi, le détective en fait le tour (si le bon côté est tout près à pied : pas à travers un mur ou une grille) */
+const side = { key: '', cost: null, g: null };
+export function gadgetBeside() {
+  if (GAD.ride) return null;
+  const P = W.player, key = W.id + NAV.cell(P.x, P.y);
+  if (side.key !== key || side.cost !== NAV.cost) {
+    side.key = key; side.cost = NAV.cost; side.g = null; let bd = NEAR_OBJ;
+    for (const g of W.C.gadgets) {
+      if (g.item || g.plate) continue;
+      const d = distObject(g, P.x, P.y); if (d >= bd) continue;
+      const way = NAV.path(P.x, P.y, g.x, g.y); if (!way) continue;
+      const len = way.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - way[i][0], p[1] - way[i][1]), 0);
+      if (len < SIDE_WALK) { bd = d; side.g = g; }
+    }
+  }
+  return side.g ? { kind: 'gadget', o: side.g, label: `${side.g.icon} ${side.g.verb} : ${side.g.name}` } : null;
+}
+
+/* Actionner un objet d'où que l'on soit : on va d'abord à sa place */
+export function useGadget(g) {
+  if (GAD.ride) return;
+  const near = () => Math.hypot(g.x - W.player.x, g.y - W.player.y) < g.r;
+  if (near()) doGadget(g); else walkTo(g.x, g.y, () => { if (near()) doGadget(g); });
 }
 
 function note(g) {

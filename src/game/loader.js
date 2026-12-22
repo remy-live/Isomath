@@ -81,16 +81,17 @@ export function loadCity(id, opts = {}) {
   festive(C, currentFete(), keep);
   contactShadows(C);
   NAV.build(C);
-  /* Un témoin attend au coin de son carrefour. Vu sous l'angle de départ de la ville, le coin tourné vers la caméra est caché par l'immeuble
+  /* Un témoin se tient pile au point de l'énigme : là où l'élève le voit, il lit les bonnes coordonnées. Si ce point est pris (la chaussée d'un carrefour,
+     un monument, un autre témoin), il attend juste à côté, au coin du carrefour. Vu sous l'angle de départ de la ville, le coin tourné vers la caméra est caché par l'immeuble
      qui le borde : un témoin placé là passe au coin d'en face, où on le voit en arrivant. */
   const eye = [-Math.sin(def.yaw), -Math.cos(def.yaw)], hidden = o => Math.abs(o[0]) > 0.4 && Math.abs(o[1]) > 0.4 && Math.abs(eye[0]) > 0.3 && Math.abs(eye[1]) > 0.3 && o[0] * eye[0] > 0 && o[1] * eye[1] > 0;
   q.steps.forEach((st, i) => {
     if (!st.who) return;
-    const t = toWorld(st.at), off = hidden(st.who.off) ? [-st.who.off[0], -st.who.off[1]] : st.who.off; let x = t[0] + off[0], y = t[1] + off[1];
+    const t = toWorld(st.at), exact = NAV.free(t[0], t[1]) && !C.roadAt(t[0], t[1]) && !C.npcs.some(n => Math.hypot(n.x - t[0], n.y - t[1]) < 0.3), off = hidden(st.who.off) ? [-st.who.off[0], -st.who.off[1]] : st.who.off; let x = t[0] + (exact ? 0 : off[0]), y = t[1] + (exact ? 0 : off[1]);
     if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) [x, y] = NAV.pos(c); }
     const who = st.who;
     C.npcs.push({ id: who.id, name: who.name, look: who.look ? LOOKS[who.look] : null, cat: !!who.cat, kind: who.kind, col: who.col, col2: who.col2, mask: who.mask, sit: who.sit,
-      sc: who.sc || 1, x, y, yaw: Math.atan2(t[1] - y, t[0] - x), step: i, hidden: !!who.cat && p.step <= i });
+      sc: who.sc || 1, x, y, yaw: exact ? Math.atan2(eye[1], eye[0]) : Math.atan2(t[1] - y, t[0] - x), step: i, hidden: !!who.cat && p.step <= i });
   });
   C.wander = C.wander.filter(w => NAV.free(w.x, w.y));
   if (C.lieu) { const seen = NAV.reachable(C.spawn.x, C.spawn.y); C.wander = C.wander.filter(w => seen[NAV.cell(w.x, w.y)]); }   /* un lieu sème ses points de promenade partout : on retire ceux d'un enclos ou d'une salle fermée par une grille */

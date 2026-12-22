@@ -5,11 +5,11 @@ import { colDist } from '../world/kit.js';
 export const NAV = {
   N: 144, cs: GRID / 144, cost: null, g: null, par: null, st: null,
   build(C) {
-    const N = this.N, cs = this.cs, cost = this.cost = new Float32Array(N * N);
+    const N = this.N, cs = this.cs, m = cs * 0.45, cost = this.cost = new Float32Array(N * N);
     this.g = new Float32Array(N * N); this.par = new Int32Array(N * N); this.st = new Uint8Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = (i + 0.5) * cs, y = (j + 0.5) * cs;
-      let c = (C.blocked(x, y) || !C.inside(x, y)) ? 0 : 1;
+      let c = (C.blocked(x, y) || !C.inside(x, y) || [[-m, -m], [m, -m], [-m, m], [m, m]].some(([a, b]) => C.blocked(x + a, y + b))) ? 0 : 1;   /* une case dont un coin est dans l'eau ou un mur n'est pas praticable */
       if (c) for (const k of C.col) if (colDist(k, x, y) < 0.135) { c = 0; break; }
       if (c) { const r = C.roadAt(x, y); c = r === 1 ? 9 : r === 2 ? 1.2 : (C.softAt ? C.softAt(x, y) : 1); }
       cost[j * N + i] = c;
@@ -46,6 +46,17 @@ export const NAV = {
     const d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(d / 0.05);
     for (let k = 1; k < n; k++) { const t = k / n, c = this.cost[this.cell(lerp(a[0], b[0], t), lerp(a[1], b[1], t))]; if (!(c > 0) || c > maxCost) return false; }
     return true;
+  },
+  /* Le même chemin, en passant au large des gens arrêtés : leurs cases coûtent très cher le temps du calcul */
+  pathAmong(people, sx, sy, tx, ty) {
+    const N = this.N, cs = this.cs, cost = this.cost, old = new Map(), R = 0.2;
+    for (const o of people) for (let j = Math.floor((o.y - R) / cs); j <= (o.y + R) / cs; j++) for (let i = Math.floor((o.x - R) / cs); i <= (o.x + R) / cs; i++) {
+      if (i < 0 || j < 0 || i >= N || j >= N) continue;
+      const c = j * N + i; if (cost[c] > 0 && !old.has(c) && Math.hypot((i + 0.5) * cs - o.x, (j + 0.5) * cs - o.y) < R) { old.set(c, cost[c]); cost[c] = 40; }
+    }
+    const way = this.path(sx, sy, tx, ty);
+    for (const [c, v] of old) cost[c] = v;
+    return way;
   },
   path(sx, sy, tx, ty) {
     const N = this.N, cost = this.cost, g = this.g, par = this.par, st = this.st;

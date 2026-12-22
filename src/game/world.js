@@ -74,17 +74,55 @@ export function stepPerson(p, dt, dx, dy, speed, faceYaw = null) {
   return moved;
 }
 
+/* Quelqu'un se tient sur ce point du trajet, et l'on est contre lui : le point est atteint (on ne lui marchera pas dessus) */
+function occupied(p, [x, y]) {
+  if (Math.hypot(x - p.x, y - p.y) > 0.45) return false;
+  return [W.player, ...W.npcs, ...W.walkers, ...W.pets].some(o => o && o !== p && !o.hidden && Math.hypot(o.x - x, o.y - y) < 0.2 && Math.hypot(o.x - p.x, o.y - p.y) < 0.24);
+}
+
+/* Le détective qui suit un trajet et touche une voiture arrêtée (elle attend qu'il passe, il attend qu'elle parte) en fait le tour,
+   toujours dans le même sens tant qu'il la longe ; bloqué par un mur, il repart dans l'autre sens. */
+function roundVehicle(p, ux, uy) {
+  for (const v of W.vehicles) {
+    const d = colPush(vehicleBox(v), p.x, p.y, 0.15); if (!d) continue;
+    const l = Math.hypot(d[0], d[1]); if (l < 1e-4) continue;
+    const nx = d[0] / l, ny = d[1] / l; if (ux * nx + uy * ny > -0.05) continue;   /* il s'en éloigne déjà */
+    if (!p.round || p.round.v !== v || W.time - p.round.t > 0.5) {
+      const k = -ux * ny + uy * nx, back = Math.cos(v.yaw) * ny - Math.sin(v.yaw) * nx;   /* vers son but ; droit dedans : par l'arrière */
+      p.round = { v, rot: Math.abs(k) > 0.3 ? Math.sign(k) : back >= 0 ? 1 : -1 };
+    } else if (Math.hypot(p.x - p.round.x, p.y - p.round.y) < 0.002) p.round.rot *= -1;
+    Object.assign(p.round, { t: W.time, x: p.x, y: p.y });
+    const vx = -ny * p.round.rot + nx * 0.25, vy = nx * p.round.rot + ny * 0.25, n = Math.hypot(vx, vy);
+    return [vx / n, vy / n];
+  }
+  return [ux, uy];
+}
+
+/* Le détective n'avance plus (poussé derrière un muret, coincé entre un bus et quelqu'un) : on recalcule son trajet depuis là où il est,
+   en tenant compte des gens et des véhicules tels qu'ils sont maintenant. */
+function replan(p) {
+  const w = p.watch;
+  if (!w || w.path !== p.path || Math.hypot(p.x - w.x, p.y - w.y) > 0.15) { p.watch = { path: p.path, x: p.x, y: p.y, t: W.time }; return; }
+  if (W.time - w.t < 0.8) return;
+  const cars = W.vehicles.flatMap(v => [-1, -0.5, 0, 0.5, 1].map(k => ({ x: v.x + Math.cos(v.yaw) * v.spec.half * k, y: v.y + Math.sin(v.yaw) * v.spec.half * k }))), end = p.path[p.path.length - 1];
+  const way = NAV.pathAmong([...W.npcs.filter(n => !n.hidden), ...W.walkers, ...cars], p.x, p.y, end[0], end[1]);
+  if (way) { p.path = way; p.pi = 0; }
+  p.watch = null;
+}
+
 export function followPath(p, dt, speed) {
   if (!p.path) return 0;
+  if (p.kind === 'player') replan(p);
   let tgt = p.path[p.pi];
-  while (tgt && Math.hypot(tgt[0] - p.x, tgt[1] - p.y) < 0.07) { p.pi++; tgt = p.path[p.pi]; }
+  while (tgt && (Math.hypot(tgt[0] - p.x, tgt[1] - p.y) < 0.07 || (p.kind === 'player' && occupied(p, tgt)))) { p.pi++; tgt = p.path[p.pi]; }
   if (!tgt) { p.path = null; return 0; }
   const dx = tgt[0] - p.x, dy = tgt[1] - p.y, d = Math.hypot(dx, dy);
-  const [ux, uy] = p.kind === 'walker' ? steerAround(p, dx / d, dy / d) : [dx / d, dy / d];
+  let [ux, uy] = p.kind === 'walker' || p.kind === 'player' ? steerAround(p, dx / d, dy / d) : [dx / d, dy / d];
+  if (p.kind === 'player') [ux, uy] = roundVehicle(p, ux, uy);
   return stepPerson(p, dt, ux, uy, Math.min(speed, d / dt));
 }
 
-/* Un passant contourne la personne qui se trouve droit devant lui (témoin assis, détective, autre passant)
+/* Un passant, ou le détective qui suit un trajet, contourne la personne qui se trouve droit devant lui (témoin assis, détective, autre passant)
    au lieu de buter contre elle : sans cela, l'écartement entre personnes le repousse exactement autant qu'il avance. */
 export function steerAround(p, ux, uy) {
   let sx = 0, sy = 0;
