@@ -4,9 +4,11 @@
    makeLieu rend la ville C et sa trousse L : sols, eau, murs, clôtures, objets, figurants, manipulations (game/gadgets.js), passages. */
 import { M4 } from '../core/math3d.js';
 import { mulberry32, TAU, tintOf } from '../core/util.js';
+import { SFX } from '../game/audio.js';
 import { LOOKS, THIEF } from '../game/characters.js';
 import { chaseTalk } from '../game/chase.js';
 import { courseTalk } from '../game/course.js';
+import { W } from '../game/world.js';
 import { makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
 import { addLook, colCirc, colRect, G, newCity, PAL, PROP } from './kit.js';
@@ -51,7 +53,8 @@ export function arcPts(a, b, h, n = 16) {
 
 /* o : half (demi-côté du lieu, en carreaux), origin ('centre' ou 'coin'), salle (true : intérieur fermé), ground (couleur du sol),
    bg (couleur du vide autour d'une salle), shape((x, y) → dans le lieu ?, repère de l'énigme : salle ronde, en L…), seed, walkers,
-   crowd (les gens du lieu : tenues de LOOKS ou rôles de passants, voir crowdLook), dust (couleur de la sciure ou du sable que soulèvent les pas), leaves (nombre de feuilles qui tombent). */
+   crowd (les gens du lieu : tenues de LOOKS ou rôles de passants, voir crowdLook), dust (couleur de la sciure ou du sable que soulèvent les pas), leaves (nombre de feuilles qui tombent),
+   coords: false (les noms des endroits s'affichent sans coordonnées : un lieu où l'on ne se repère pas avec les axes), autoSteps (les étapes se valident en arrivant sur place). */
 export function makeLieu(id, o) {
   const C = newCity(id), h = o.half, a = 9 - h, b = 9 + h, ox = o.origin === 'coin' ? a : 9, oy = ox, rnd = mulberry32(o.seed || 7);
   const waters = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
@@ -68,7 +71,7 @@ export function makeLieu(id, o) {
   const inRect = (r, x, y) => { const dx = x - r.cx, dy = y - r.cy, lx = dx * r.c + dy * r.s, ly = -dx * r.s + dy * r.c; return Math.abs(lx) <= r.hw && Math.abs(ly) <= r.hd; };
   const shape = o.shape ? (x, y) => o.shape(x - ox, y - oy) : () => true;
   C.math = { ox, oy }; C.land = [a, b]; C.view = [a - 0.5, a - 0.5, 2 * h + 1]; C.clip = [a - 0.6, a - 0.6, b + 0.6, b + 0.6];
-  C.lieu = o.salle ? 'salle' : 'site'; C.noDecor = true; C.noExtras = true; C.crowd = o.crowd || null; C.dust = o.dust || null; C.leaves = o.leaves || 0; C.nWalkers = o.walkers ?? (o.salle ? 5 : 9); C.pigeonGroups = o.salle ? 0 : 1;
+  C.lieu = o.salle ? 'salle' : 'site'; C.noDecor = true; C.noExtras = true; C.crowd = o.crowd || null; C.dust = o.dust || null; C.leaves = o.leaves || 0; C.autoSteps = !!o.autoSteps; C.nWalkers = o.walkers ?? (o.salle ? 5 : 9); C.pigeonGroups = o.salle ? 0 : 1;
   if (o.salle) { C.indoor = true; C.bg = tintOf(o.bg || '#1f2430').slice(0, 3); }
   C.inside = (x, y) => x >= a && x <= b && y >= a && y <= b && shape(x, y);
   C.zAt = () => 0; C.roadAt = () => 0;
@@ -142,10 +145,10 @@ export function makeLieu(id, o) {
     prop(k, x, y, ...rest) { PROP[k](C, X(x), Y(y), ...rest); },
     /* un semis d'arbres (ou d'autre chose) : sur une trame de pas `step`, on plante en chaque point que ok(x, y) accepte ; plant(x, y, i) pose l'objet */
     scatter(step, ok, plant) {
-      let i = 0;
-      for (let x = -h + 0.5; x < h - 0.3; x += step) for (let y = -h + 0.5; y < h - 0.3; y += step) {
-        const px = x + (rnd() - 0.5) * step * 0.7, py = y + (rnd() - 0.5) * step * 0.7;
-        if (Math.abs(px) < h - 0.35 && Math.abs(py) < h - 0.35 && !C.blocked(X(px), Y(py)) && ok(px, py)) plant(px, py, i++);
+      let i = 0; const x0 = a - ox, y0 = a - oy, side = 2 * h;   /* le coin du terrain, dans le repère de l'énigme (origine au centre ou dans le coin) */
+      for (let x = 0.5; x < side - 0.3; x += step) for (let y = 0.5; y < side - 0.3; y += step) {
+        const px = x0 + x + (rnd() - 0.5) * step * 0.7, py = y0 + y + (rnd() - 0.5) * step * 0.7;
+        if (px > x0 + 0.35 && px < x0 + side - 0.35 && py > y0 + 0.35 && py < y0 + side - 0.35 && !C.blocked(X(px), Y(py)) && ok(px, py)) plant(px, py, i++);
       }
     },
     /* distance (repère de l'énigme) d'un point à une ligne brisée : pour tenir un semis à l'écart d'un sentier */
@@ -188,7 +191,7 @@ export function makeLieu(id, o) {
     /* une lueur (torche, feu, lampe) : col en « r,v,b », on() → 0 à 1 (éteinte à allumée) */
     glow(x, y, z, r, col, on) { C.glows.push({ x: X(x), y: Y(y), z, r, col, on }); },
     look(x, y, r, name, text, ask) { addLook(C, 'lieu' + C.looks.length, X(x), Y(y), r, { name, text, ask }); },
-    poi(name, x, y, z, text) { C.pois.push({ name, x: X(x), y: Y(y), z, ax: X(Math.round(x)), ay: Y(Math.round(y)), text }); },
+    poi(name, x, y, z, text) { C.pois.push({ name, x: X(x), y: Y(y), z, text, ...(o.coords === false ? {} : { ax: X(Math.round(x)), ay: Y(Math.round(y)) }) }); },
     spot(x, y, z, icon, title, desc) { C.spots.push({ x: X(x), y: Y(y), z, icon, title, desc }); },
     /* un figurant du lieu : il a un nom, une tenue (clé de LOOKS) et une phrase à lui, souvent un petit calcul */
     cast(x, y, name, look, text, face) {
@@ -222,22 +225,33 @@ export function makeLieu(id, o) {
     /* un point de reprise : touché par un piège, le détective repart du dernier qu'il a atteint */
     checkpoint(x, y, r = 1) { C.checkpoints.push({ x: X(x), y: Y(y), r }); },
     /* un passage gardé : la zone est mortelle tant que off() est faux (des flammes tant que l'énigme d'à côté n'est pas résolue) */
-    guard(x0, y0, x1, y1, off, msg) { C.hazards.push({ kind: 'guard', zone: [X(x0), Y(y0), X(x1), Y(y1)], off, msg, hit: P => P.x > X(x0) && P.x < X(x1) && P.y > Y(y0) && P.y < Y(y1) }); },
+    guard(x0, y0, x1, y1, off, msg) { C.hazards.push({ kind: 'guard', fx: 'burn', zone: [X(x0), Y(y0), X(x1), Y(y1)], off, msg, hit: P => P.x > X(x0) && P.x < X(x1) && P.y > Y(y0) && P.y < Y(y1) }); },
     /* Un sol piégé : des dalles numérotées au-dessus d'une fosse. o.cells = [[x, y, nombre]…], o.ok(nombre) : la dalle tient-elle ? o.msg(nombre) : pourquoi elle a cédé.
-       Toutes les dalles se ressemblent ; une mauvaise s'enfonce sous le pied. Les nombres sont peints dessus (C.floorText). */
+       Toutes les dalles se ressemblent. Une bonne dalle s'illumine sous le pied (et le reste : le chemin trouvé se voit) ; une mauvaise se brise en quatre morceaux qui tombent. */
     trapFloor(o) {
-      const xs = o.cells.map(c => c[0]), ys = o.cells.map(c => c[1]), state = o.cells.map(() => -1);   /* l'instant où chaque dalle a cédé (−1 : elle tient) */
+      const xs = o.cells.map(c => c[0]), ys = o.cells.map(c => c[1]), broke = o.cells.map(() => -1), lit = o.cells.map(() => -1);   /* l'instant où chaque dalle a cédé, s'est allumée (−1 : jamais) */
       L.rect(Math.min(...xs) - 0.5, Math.min(...ys) - 0.5, Math.max(...xs) + 0.5, Math.max(...ys) + 0.5, '#14110d');
       C.floorText = C.floorText || [];
+      let last = -1;   /* la dalle brisée : ses quatre morceaux n'existent qu'une fois, posés là où il faut */
       o.cells.forEach(([x, y, n], i) => {
-        C.floorText.push({ x: X(x), y: Y(y), txt: String(n), col: o.col || '#5b4a2e' });
-        L.anim([makeBoxPart(-0.44, -0.44, -0.3, 0.88, 0.88, 0.31, '#8f8168', (x + y) % 2 ? '#cfc09a' : '#b9a882')], t => M4.T(X(x), Y(y), state[i] < 0 ? 0 : -1.4 * Math.min(1, (t - state[i]) / 0.45)));
+        const top = (x + y) % 2 ? '#cfc09a' : '#b9a882';
+        C.floorText.push({ x: X(x), y: Y(y), txt: String(n), col: o.col || '#5b4a2e', off: () => broke[i] >= 0 });
+        L.anim([makeBoxPart(-0.44, -0.44, -0.3, 0.88, 0.88, 0.31, '#8f8168', top)], () => (broke[i] < 0 ? M4.T(X(x), Y(y), 0) : M4.S(0)));
+        L.anim([makeBoxPart(-0.44, -0.44, 0, 0.88, 0.88, 0.012, '#fde047', '#fef08a', { alpha: 0.55, includeBottom: true })], t => (lit[i] < 0 ? M4.S(0) : M4.T(X(x), Y(y), 0.012 + 0.004 * Math.sin(t * 3 + i))));
+        L.glow(x, y, 0.1, 0.9, '255,220,90', () => (lit[i] < 0 ? 0 : 0.55 + 0.45 * Math.min(1, Math.max(0, 1.5 - (W.time - lit[i])))));
       });
-      const h = { msg: '', reset() { state.fill(-1); }, hit(P, t) {
-        const i = o.cells.findIndex(([x, y, n]) => !o.ok(n) && Math.abs(P.x - X(x)) < 0.4 && Math.abs(P.y - Y(y)) < 0.4);
-        if (i < 0) return false; state[i] = t; h.msg = o.msg(o.cells[i][2]); return true;
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy], q) => L.anim([makeBoxPart(-0.22, -0.22, -0.3, 0.44, 0.44, 0.31, '#8f8168', '#c4b58e', { includeBottom: true })], t => {
+        if (last < 0 || broke[last] < 0) return M4.S(0);
+        const [x, y] = o.cells[last], k = t - broke[last];   /* les morceaux s'écartent, basculent et tombent */
+        return M4.mul(M4.T(X(x) + sx * (0.22 + 0.25 * k), Y(y) + sy * (0.22 + 0.25 * k), -2.6 * k * k + 0.25 * k * (q % 2)), M4.RX(sy * k * 2.6), M4.RY(-sx * k * 2.2));
+      }));
+      const under = P => o.cells.findIndex(([x, y]) => Math.abs(P.x - X(x)) < 0.4 && Math.abs(P.y - Y(y)) < 0.4);
+      const h = { kind: 'floor', fx: 'fall', msg: '', reset() { broke.fill(-1); last = -1; }, hit(P, t) {
+        const i = under(P); if (i < 0) return false;
+        if (o.ok(o.cells[i][2])) { if (lit[i] < 0) { lit[i] = t; SFX.tone(660 + 40 * (lit.filter(v => v >= 0).length % 8), 0.18, 'sine', 0.06, 0); } return false; }
+        broke[i] = t; last = i; h.msg = o.msg(o.cells[i][2]); SFX.tone(220, 0.12, 'square', 0.07, 0); return true;
       } };
-      C.hazards.push(h); (C.trapFloors = C.trapFloors || []).push({ cells: o.cells.map(([x, y, n]) => [X(x), Y(y), n]), ok: o.ok });
+      C.hazards.push(h); (C.trapFloors = C.trapFloors || []).push({ cells: o.cells.map(([x, y, n]) => [X(x), Y(y), n]), ok: o.ok, lit });
     },
     /* Un tir de flèches en travers du passage, de (x0 ; y) à (x1 ; y) : toutes les `period` secondes, le trou rougeoie (0,6 s) puis trois flèches partent (0,9 s).
        Pendant la salve, toute la ligne est mortelle. o.phase décale les lignes entre elles. */
@@ -250,21 +264,35 @@ export function makeLieu(id, o) {
         const s = (u(t) - WARN - k * 0.25) / 0.4; return s < 0 || s > 1 ? M4.S(0) : M4.mul(M4.T(X(x0 + (x1 - x0) * s), Y(y), z), M4.RZ(flip));
       });
       L.anim([makeBoxPart(-0.05, -0.1, -0.1, 0.1, 0.2, 0.2, '#ef4444', '#fca5a5', { includeBottom: true })], t => { const v = u(t); return v < WARN ? M4.mul(M4.T(X(x0), Y(y), z), M4.S(0.4 + v / WARN)) : M4.S(0); });
-      C.hazards.push({ kind: 'arrows', line: [X(Math.min(x0, x1)), Y(y), X(Math.max(x0, x1))], period: T, msg: 'Touché par une flèche ! Observe le rythme : le trou rougeoie juste avant la salve.', hit: (P, t) => { const v = u(t); return v > WARN && v < WARN + FIRE && Math.abs(P.y - Y(y)) < 0.24 && P.x > X(Math.min(x0, x1)) && P.x < X(Math.max(x0, x1)); } });
+      L.glow(x0, y, z, 0.5, '255,80,60', () => { const v = u(W.time); return v < WARN ? v / WARN : 0; });
+      C.hazards.push({ kind: 'arrows', fx: 'arrow', dir: [Math.sign(x1 - x0), 0], line: [X(Math.min(x0, x1)), Y(y), X(Math.max(x0, x1))], period: T, msg: 'Touché par une flèche ! Observe le rythme : le trou rougeoie juste avant la salve.',
+        hit: (P, t) => { const v = u(t); return v > WARN && v < WARN + FIRE && Math.abs(P.y - Y(y)) < 0.24 && P.x > X(Math.min(x0, x1)) && P.x < X(Math.max(x0, x1)); } });
     },
-    /* Une boule de pierre : elle part de o.from quand le détective entre dans o.zone [x0, y0, x1, y1], roule jusqu'à o.to à o.speed carreaux par seconde,
-       y reste un instant, puis retourne d'un coup à sa place. Il faut courir (elle va plus vite qu'un marcheur) et se jeter dans un renfoncement.
-       o.perch : elle attend perchée à cette hauteur (on passe dessous) et tombe d'abord, le temps de DROP. o.safe : le renfoncement où l'on est à l'abri. */
+    /* Une boule de pierre qui remplit le couloir : elle attend perchée (o.perch) au-dessus de o.from, tombe quand le détective entre dans o.zone [x0, y0, x1, y1],
+       puis roule jusqu'à o.to à o.speed carreaux par seconde et bascule dans la fosse du bout. o.band : demi-largeur du couloir (rien n'y échappe) ; o.safe : le renfoncement, seul abri.
+       Rend { rolling(), done() } : une fois la boule dans la fosse, le couloir est sûr (jusqu'au prochain chargement du lieu). */
     boulder(o) {
-      const [ax, ay] = o.from, [bx, by] = o.to, len = Math.hypot(bx - ax, by - ay), r = o.r || 0.8, st = { t0: -1 }, [zx0, zy0, zx1, zy1] = o.zone;
-      const DROP = o.perch ? 0.35 : 0, dist = t => (st.t0 < 0 ? 0 : Math.min(len, Math.max(0, t - st.t0 - DROP) * o.speed)), at = t => { const k = dist(t) / len; return [ax + (bx - ax) * k, ay + (by - ay) * k]; };
-      const high = t => (o.perch || 0) * (st.t0 < 0 ? 1 : Math.max(0, 1 - (t - st.t0) / (DROP || 1)));
-      L.anim([makeBallPart(0, 0, 0, r, 14, 9, '#8a8578', { band: '#6b665b' })], t => { const q = at(t); return M4.mul(M4.T(X(q[0]), Y(q[1]), r + high(t)), M4.RZ(Math.atan2(by - ay, bx - ax)), M4.RY(dist(t) / r)); });
-      C.hazards.push({ kind: 'boulder', from: [X(ax), Y(ay)], zone: [X(zx0), Y(zy0), X(zx1), Y(zy1)], safe: [X(o.safe[0]), Y(o.safe[1])], time: DROP + len / o.speed, msg: o.msg || 'La boule de pierre t\'a rattrapé ! Il faut courir (touche Maj, ou un clic loin devant) et se jeter dans le renfoncement.', reset() { st.t0 = -1; }, hit(P, t) {
-        if (st.t0 < 0) { if (P.x > X(zx0) && P.x < X(zx1) && P.y > Y(zy0) && P.y < Y(zy1)) st.t0 = t; return false; }
-        if ((t - st.t0 - DROP) * o.speed > len + 3) { st.t0 = -1; return false; }
-        const q = at(t); return t - st.t0 > DROP && Math.hypot(P.x - X(q[0]), P.y - Y(q[1])) < r * 0.9;
-      } });
+      const [ax, ay] = o.from, [bx, by] = o.to, len = Math.hypot(bx - ax, by - ay), r = o.r || 0.8, st = { t0: -1, done: false }, [zx0, zy0, zx1, zy1] = o.zone, ux = (bx - ax) / len, uy = (by - ay) / len;
+      const DROP = o.perch ? 0.5 : 0, FALL = 0.9, T = len / o.speed;
+      const run = t => (st.done ? T + FALL : st.t0 < 0 ? -DROP : t - st.t0 - DROP);   /* le temps de roulage (négatif : elle tombe encore de son perchoir) */
+      const at = t => { const d = Math.min(len, Math.max(0, run(t)) * o.speed); return [ax + ux * d, ay + uy * d, d]; };
+      L.anim([makeBallPart(0, 0, 0, r, 16, 10, '#8a8578', { band: '#6b665b' })], t => {
+        const q = at(t), tr = run(t), high = (o.perch || 0) * Math.min(1, Math.max(0, -tr / (DROP || 1))), sink = tr > T ? Math.min(1, (tr - T) / FALL) : 0;
+        return M4.mul(M4.T(X(q[0] + ux * sink * r * 1.2), Y(q[1] + uy * sink * r * 1.2), r + high - sink * sink * (2 * r + 0.6)), M4.RZ(Math.atan2(uy, ux)), M4.RY(q[2] / r));
+      });
+      const h = { kind: 'boulder', fx: 'crush', from: [X(ax), Y(ay)], zone: [X(zx0), Y(zy0), X(zx1), Y(zy1)], safe: [X(o.safe[0]), Y(o.safe[1])], time: DROP + T,
+        msg: o.msg || 'Aplati par la boule ! Elle remplit tout le couloir : cours te jeter dans le renfoncement, et laisse-la passer.',
+        reset() { if (!st.done) st.t0 = -1; },
+        hit(P, t) {
+          if (st.done) return false;
+          if (st.t0 < 0) { if (P.x > X(zx0) && P.x < X(zx1) && P.y > Y(zy0) && P.y < Y(zy1)) { st.t0 = t; SFX.tone(90, 0.6, 'sawtooth', 0.08, 0.3); } return false; }
+          const tr = run(t); if (tr > T + FALL) { st.done = true; SFX.tone(60, 0.5, 'sine', 0.1, 0); if (o.onDone) o.onDone(); return false; }
+          if (tr < 0 || tr > T) return false;
+          const q = at(t), dx = P.x - X(q[0]), dy = P.y - Y(q[1]), along = dx * ux + dy * uy, across = Math.abs(-dx * uy + dy * ux);
+          return Math.abs(along) < r * 0.85 && across < (o.band || r);
+        } };
+      C.hazards.push(h);
+      return { rolling: () => st.t0 >= 0 && !st.done, done: () => st.done };
     },
     /* un passage vers un autre lieu : name (affiché), to (identifiant du lieu), face (orientation de la porte, pour le battant) */
     passage(x, y, name, to, text) { C.passages.push({ x: X(x), y: Y(y), name, to, text }); },

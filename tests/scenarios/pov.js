@@ -9,6 +9,7 @@
     for (let k = 0; k < 60 * 30; k++) {
       if (k % 45 === 0) { held.forEach(c => key('keyup', c)); held = ['ArrowUp']; const r = Math.random(); if (r < 0.3) held.push('ArrowLeft'); else if (r < 0.6) held.push('ArrowRight'); else if (r < 0.7) held = ['ArrowDown']; held.forEach(c => key('keydown', c)); }
       G.step(1 / 30);
+      if (G.S.dlg) G.closeDlgForTest();   /* un lieu à épreuves valide une étape en arrivant sur place */
       dist += Math.hypot(P.x - lx, P.y - ly); lx = P.x; ly = P.y;
       const cam = G.povCamera(900, 600), e = cam.eye;
       if (!e.every(Number.isFinite) || !G.POV.on) { bad++; continue; }

@@ -10,6 +10,7 @@
     for (let k = 0; k < 90 * 30; k++) {
       if (k % 40 === 0) { if (k && segMove < 0.05) stuck++; segMove = 0; held.forEach(c => key('keyup', c)); held = [codes[Math.floor(Math.random() * 4)]]; if (Math.random() < 0.5) held.push(codes[Math.floor(Math.random() * 4)]); if (Math.random() < 0.4) held.push('ShiftLeft'); held.forEach(c => key('keydown', c)); }
       G.step(1 / 30);
+      if (G.S.dlg) G.closeDlgForTest();   /* un lieu à épreuves valide une étape en arrivant sur place : on referme, on continue à marcher */
       const d = Math.hypot(P.x - lx, P.y - ly); dist += d; segMove += d; lx = P.x; ly = P.y;
       for (const c of C.col) if (G.colDist(c, P.x, P.y) < 0.03) { inCol++; break; }
       if (C.blocked(P.x, P.y) || !C.inside(P.x, P.y)) inWater++;

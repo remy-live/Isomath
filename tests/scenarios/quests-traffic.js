@@ -7,6 +7,8 @@
   for (const id of G.CITY_ORDER) {
     localStorage.clear();
     G.loadCity(id, { quiet: true, snap: true });
+    for (const g of G.W.C.gates) g.open = true;   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) : ici, on vérifie l'enquête, grilles ouvertes */
+    G.NAV.build(G.W.C);
     const W = G.W, C = W.C, q = G.QUESTS[id], rep = { city: id, tris: Math.round(W.mesh.tris), cols: C.col.length, walkers: W.walkers.length, wander: C.wander.length, issues: [] };
     // 1. quest targets reachable & standable
     q.steps.forEach((st, i) => {

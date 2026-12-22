@@ -831,58 +831,67 @@ Identifiant : `college` • pièce à retrouver : la mine
 
 Identifiant : `plage` • pièce à retrouver : la vis
 
-> À Sable-d'Or, tout le monde est à la plage… sauf le Crabe Delta, qui file avec la vis du Compas d'Or ! Marée, monnaie, températures, vitesse : chaque calcul te donne les coordonnées du lieu suivant.
+> Bienvenue à Sable-d'Or ! Ici, pas de rues : du sable, la mer, un ponton, un phare. L'origine du repère est dans le coin de la plage, 1 carreau = 10 m, et la mer commence vers l'ordonnée 11,5. La vis du Compas d'Or a disparu pendant la marée haute… Interroge les gens de la plage, et essaie tout : plongeoir, pédalo, cerf-volant !
 
 ### Étape 1 — Le maître-nageur (6e)
 
-- **Énoncé** : Commence par le Poste de Secours : le maître-nageur t'attend au carrefour (9 ; 3).
-- **Réponse** : aller en **(9 ; 3)** et inspecter (témoin : Le maître-nageur).
-- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
-- **Ce qu'on apprend** : « Un crabe pressé ? Il a attendu la marée ! La mer monte de 50 cm par heure, et il est parti quand elle avait monté de 1,50 m. Le nombre d'heures qu'il a attendu est l'abscisse du lieu où il est allé ; le double est son ordonnée. »
+- **Énoncé** : Le maître-nageur t'attend sur le sable, en face de l'entrée : au point (8 ; 3).
+- **Réponse** : aller en **(8 ; 3)** et inspecter (témoin : Le maître-nageur).
+- **Indice** : Abscisse 8, ordonnée 3 : avance tout droit depuis la promenade.
+- **Ce qu'on apprend** : « À marée haute, quelqu'un a filé avec une vis dorée ! Le patron de la paillote l'a vu. Son abscisse : 1,5 × 2. Son ordonnée : 2,5 × 2. »
 
-### Étape 2 — La marée monte (6e)
+### Étape 2 — Le patron de la paillote (6e)
 
-- **Énoncé** : La mer monte de 50 cm par heure. Le voleur a attendu qu'elle monte de 1,50 m : le nombre d'heures est l'abscisse du lieu, le double est son ordonnée.
-- **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : Le patron de la Paillote).
-- **Indice** : 1,50 m = 150 cm. Combien de fois 50 cm dans 150 cm ?
-- **Ce qu'on apprend** : « Il sort d'ici ! » 150 ÷ 50 = 3 heures, et 2 × 3 = 6 : la Paillote est en (3 ; 6). « Il a pris 3 beignets à 2 € et m'a tendu 15 €. Le prix des beignets est l'abscisse de l'endroit où il allait ; la monnaie que je lui ai rendue est son ordonnée. »
+- **Énoncé** : Le patron de la paillote : son abscisse est 1,5 × 2, son ordonnée est 2,5 × 2.
+- **Réponse** : aller en **(3 ; 5)** et inspecter (témoin : Le patron de la paillote).
+- **Indice** : 1,5 × 2 = 3 et 2,5 × 2 = 5 : le point (3 ; 5), juste derrière la paillote.
+- **Ce qu'on apprend** : « Une ombre à pinces, oui ! Elle a renversé le chariot de glaces. La marchande est furieuse. Son abscisse : le prix, en euros, de 8 glaces à 1,50 €. Son ordonnée : la monnaie rendue sur 10 € pour 3 glaces à 2 €. »
 
-### Étape 3 — Trois beignets (6e)
+### Étape 3 — La marchande de glaces (6e)
 
-- **Énoncé** : Le voleur a pris 3 beignets à 2 € et a payé avec 15 €. Le prix des beignets, en euros, est l'abscisse du lieu ; la monnaie rendue est son ordonnée.
-- **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : La marchande de glaces).
-- **Indice** : Le prix : 3 × 2. La monnaie : 15 moins ce prix.
-- **Ce qu'on apprend** : « Une glace à la vanille, et il a filé ! » 3 × 2 = 6 € et 15 − 6 = 9 € : le Glacier est en (6 ; 9). « Il se plaignait de la chaleur : 27 °C à midi, alors qu'il faisait 12 °C cette nuit. »
+- **Énoncé** : La marchande de glaces. Son abscisse : le prix, en euros, de 8 glaces à 1,50 €. Son ordonnée : la monnaie rendue, en euros, sur 10 € pour 3 glaces à 2 €.
+- **Réponse** : aller en **(12 ; 4)** et inspecter (témoin : La marchande de glaces).
+- **Indice** : 8 × 1,50 € = 12 €. Et 3 × 2 € = 6 € : sur 10 €, on rend 4 €.
+- **Ce qu'on apprend** : « 12 € et 4 € : tu sais compter, toi ! Mon voleur a couru vers les rochers, et le chien du pêcheur l'a poursuivi. Le pêcheur est au point (13 ; 9). »
+- **Question** : Trois beignets à 1,80 € pièce. Combien paie-t-on ? → **5,40 €** (3 × 1,80 = 3 × 1 + 3 × 0,80 = 3 + 2,40 = 5,40 €.)
 
-### Étape 4 — Chaud le jour, frais la nuit (6e)
+### Étape 4 — Le chien du pêcheur (6e)
 
-- **Énoncé** : La marchande : « Il faisait 12 °C cette nuit et 27 °C à midi. L'écart de température, en degrés, est l'abscisse du lieu où il est allé. Son ordonnée ne change pas. »
-- **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : La monitrice de voile).
-- **Indice** : L'écart entre deux températures : la plus grande moins la plus petite.
-- **Ce qu'on apprend** : « Il voulait louer un voilier ! » 27 − 12 = 15 : le Club de Voile est en (15 ; 9). « Mon voilier parcourt 4 km en 20 minutes. La distance qu'il parcourt en une heure, en kilomètres, est l'abscisse du lieu où il est reparti… et aussi son ordonnée. »
+- **Énoncé** : Le pêcheur est au point (13 ; 9). Son chien Sardine a poursuivi le voleur : il a la même ordonnée que lui, et son abscisse vaut celle du pêcheur moins 9. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien du pêcheur. Bon animal en **(4 ; 9)** ; leurres en (9 ; 4), (4 ; 7).
+- **Destinataire** : Le pêcheur, en (13 ; 9).
+- **Indice** : Même ordonnée : 9. Abscisse : 13 − 9 = 4. Le point (4 ; 9).
+- **Ce qu'on apprend** : « Sardine ! » Il était en (4 ; 9), du côté des parasols. « Il regarde la mer… La monitrice de voile a tout vu depuis l'eau. Son abscisse : la vitesse, en mètres par seconde, d'un voilier qui fait 300 m en 50 s. Son ordonnée : 2,5 × 4. »
 
-### Étape 5 — La vitesse du voilier (5e)
+### Étape 5 — La monitrice de voile (5e)
 
-- **Énoncé** : Le voilier parcourt 4 km en 20 minutes, toujours à la même vitesse. La distance parcourue en une heure, en kilomètres, est l'abscisse du lieu, et aussi son ordonnée.
-- **Réponse** : aller en **(12 ; 12)** et inspecter.
-- **Indice** : Une heure, c'est 60 minutes : 3 fois 20 minutes. Il parcourt donc 3 fois plus de distance.
-- **Ce qu'on apprend** : Des traces mouillées devant l'Aquarium ! 3 × 4 = 12 km en une heure : (12 ; 12). Sur la vitre, une étiquette : « Grand bassin : 5 m de long, 3 m de large, 1 m de profondeur. » Et, griffonné : « Son volume en m³ : mon abscisse et mon ordonnée ! » Mais on t'appelle du Marché aux Poissons : le pêcheur a besoin de toi !
-- **Question** : Quelle est la vitesse du voilier ? → **12 km/h** (La vitesse en km/h, c'est la distance parcourue en une heure : 12 km en 1 h, donc 12 km/h.)
+- **Énoncé** : La monitrice de voile. Son abscisse : la vitesse, en mètres par seconde, d'un voilier qui parcourt 300 m en 50 s. Son ordonnée : 2,5 × 4.
+- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : La monitrice de voile).
+- **Indice** : Vitesse = distance ÷ durée : 300 ÷ 50 = 6 m/s. Et 2,5 × 4 = 10.
+- **Ce qu'on apprend** : « 6 mètres par seconde, un bon vent ! J'ai vu un crabe géant filer vers le rocher du bout de la plage. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »
+- **Question** : Un voilier avance à 6 m/s. Quelle distance parcourt-il en 1 minute ? → **360 m** (1 minute = 60 secondes, et 60 × 6 = 360 m.)
 
-### Étape 6 — Le chien du pêcheur (6e)
+### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : Avant de calculer ce volume, aide le pêcheur du Marché aux Poissons : son chien brun court après les mouettes. Trois chiens bruns gambadent sur l'île ; le sien est au carrefour dont l'abscisse est le quart de 12 et l'ordonnée le triple de 4. Va le chercher (Espace) et ramène-le devant le Marché aux Poissons, en (15 ; 6).
-- **Livraison** : le chien du pêcheur. Bon animal en **(3 ; 12)** ; leurres en (12 ; 3), (3 ; 9).
-- **Destinataire** : Le pêcheur, en (15 ; 6).
-- **Indice** : Le quart de 12 : 12 ÷ 4. Le triple de 4 : 3 × 4. Attention à l'ordre : l'abscisse d'abord.
-- **Ce qu'on apprend** : « Moussaillon ! Viens là ! » Le quart de 12 est 3, le triple de 4 est 12 : il était en (3 ; 12). « Merci ! Ton crabe ? Retourne lire l'étiquette du grand bassin. »
+- **Énoncé** : Le voleur. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté.
+- **Réponse** : aller en **(14 ; 7)** et inspecter (témoin : Le Crabe Delta).
+- **Indice** : Aire du rectangle : 7 × 2 = 14 m². Périmètre du carré : 4 × 1,75 = 7 m.
+- **Ce qu'on apprend** : Le Crabe Delta, caché derrière un transat ! « Clac, clac… 7 × 2 = 14 et 4 × 1,75 = 7 : le point (14 ; 7). Je la trouvais jolie, cette vis. Tiens. »
 
-### Étape 7 — Le volume du bassin (5e)
+### Manipulations
 
-- **Énoncé** : Le grand bassin est un pavé droit de 5 m de long, 3 m de large et 1 m de profondeur. Son volume, en mètres cubes, est l'abscisse de la cachette, et aussi son ordonnée.
-- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Crabe Delta).
-- **Indice** : Volume d'un pavé droit = longueur × largeur × hauteur.
-- **Ce qu'on apprend** : Le Crabe Delta, coincé au pied du Phare ! 5 × 3 × 1 = 15 m³ : (15 ; 15). « Clic-clac… d'accord, je rends la vis. Mais je marche de travers, pas mes calculs ! »
+- 🤿 **Le plongeoir** (plonger du) : Du plongeoir au point le plus bas, combien de centimètres descend-il ? → **450** (3 m = 300 cm au-dessus de l'eau, plus 150 cm sous la surface.)
+- 🚤 **Le pédalo** (embarquer sur) : Combien coûte une heure de pédalo, en euros ? → **16** (Une heure, c'est 4 quarts d'heure.)
+- 🚩 **Le drapeau de baignade** (hisser) : Combien d'heures de surveillance cela fait-il ? → **8** (De 10 h à 18 h 30, il y a 8 h 30 min. Retire la demi-heure de pause.)
+- 💡 **Le phare** (allumer) : Combien d'éclats lance-t-il en 1 minute ? → **12** (Une minute, c'est 60 secondes : combien de fois 5 secondes ?)
+- 🏰 **Le château de sable** (bâtir ou raser) : Combien de seaux de sable faut-il en tout ? → **20** (4 × 3 seaux pour les tours, plus 8 pour les murs.)
+- 🏐 **Le filet de beach-volley** (servir par-dessus) : Combien de points manque-t-il à l'équipe qui mène pour gagner le set ? → **4** (Elle a 17 points et doit en avoir 21.)
+- 🪁 **Le cerf-volant** (lâcher) : Combien de mètres de fil faut-il dérouler ? → **20** (Un tiers de 30 m, c'est 10 m. Deux tiers, c'est le double.)
+- 🍦 **Le chariot de glaces** (commander au) : Combien coûtent 4 cornets de deux boules, en euros ? → **14** (4 × 3,50 € : calcule 4 × 3 €, puis 4 × 0,50 €.)
+- 🚿 **La douche de plage** (se rincer sous) : Combien de litres coulent en 20 secondes ? → **3** (20 secondes, c'est le tiers d'une minute : le tiers de 9 litres.)
+- 🐚 **Les coquillages** (ramasser) : 5 objets à ramasser. Cinq coquillages ! En spirale, en éventail, en cône : la géométrie de la mer.
+- 🏃 **Course d'orientation** (La monitrice du club de plage) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Pince-mi le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🏔️ Col-des-Cimes — « Avalanche de calculs au Col-des-Cimes »
 
@@ -946,59 +955,67 @@ Identifiant : `montagne` • pièce à retrouver : la molette
 
 Identifiant : `chateau` • pièce à retrouver : la charnière
 
-> Oyez ! La charnière du Compas d'Or a été cachée dans le trésor du Château-Fort… et le Chat Blason vient de s'en emparer. Chevaux, fers, salle du trône : chaque calcul te donne les coordonnées du lieu suivant.
+> Voici Château-Fort ! Des douves, un pont, une muraille carrée, quatre tours et un donjon. L'origine du repère est le puits, au centre de la cour, et 1 carreau = 10 m : les coordonnées vont de −8 à 8. La charnière du Compas d'Or a disparu de la salle du trésor… Passe le pont, interroge les gens du château, et essaie tout : catapulte, donjon, chemin de ronde !
 
-### Étape 1 — Le garde (6e)
+### Étape 1 — Le garde du pont (5e)
 
-- **Énoncé** : Commence par le Pont-Levis : le garde t'attend au carrefour (9 ; 3).
-- **Réponse** : aller en **(9 ; 3)** et inspecter (témoin : Le garde du Pont-Levis).
-- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
-- **Ce qu'on apprend** : « Halte ! Ah, c'est vous, détective. Un chat a filé vers les chevaux. Nous en avons 18 : un sixième est sorti ce matin, un tiers est resté au pré. Le nombre de chevaux sortis est l'abscisse du lieu ; le nombre de chevaux au pré est son ordonnée. »
+- **Énoncé** : Le garde du pont t'attend devant les douves, au point (−2 ; −7).
+- **Réponse** : aller en **(−2 ; −7)** et inspecter (témoin : Le garde du pont).
+- **Indice** : Abscisse −2, ordonnée −7 : tout près de l'entrée, du côté des abscisses négatives.
+- **Ce qu'on apprend** : « Halte ! Ah, c'est toi, détective. On a volé la charnière dorée du trésor. Passe le pont : le palefrenier a vu quelqu'un rôder. Son abscisse est l'opposé de −4, son ordonnée vaut −6 + 4. »
 
-### Étape 2 — Les chevaux du château (6e)
+### Étape 2 — Le palefrenier (5e)
 
-- **Énoncé** : Le château a 18 chevaux. Un sixième est sorti, un tiers est au pré. Le nombre de chevaux sortis est l'abscisse du lieu ; le nombre de chevaux au pré est son ordonnée.
-- **Réponse** : aller en **(3 ; 6)** et inspecter (témoin : Le palefrenier).
-- **Indice** : Un sixième de 18 : 18 ÷ 6. Un tiers de 18 : 18 ÷ 3.
-- **Ce qu'on apprend** : « Il a effrayé mes bêtes ! » 18 ÷ 6 = 3 et 18 ÷ 3 = 6 : les Écuries sont en (3 ; 6). « Il voulait des fers. Un fer pèse 250 g, il en faut 4 par cheval, et le forgeron en prépare pour 15 chevaux. »
-- **Question** : Combien de chevaux sont encore dans les écuries ? → **9** (3 sont sortis et 6 sont au pré : 18 − 3 − 6 = 9. C'est la moitié des 18 chevaux, car 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2.)
+- **Énoncé** : Le palefrenier, dans la cour : son abscisse est l'opposé de −4, son ordonnée vaut −6 + 4.
+- **Réponse** : aller en **(4 ; −2)** et inspecter (témoin : Le palefrenier).
+- **Indice** : L'opposé de −4 est 4. Et −6 + 4 = −2 : on avance de 4 en partant de −6.
+- **Ce qu'on apprend** : « Une ombre a sauté par-dessus les bottes de foin, puis a filé chez le forgeron. Il est au symétrique de ma place, (4 ; −2), par rapport à l'axe des ordonnées. »
 
-### Étape 3 — Le poids des fers (5e)
+### Étape 3 — Le forgeron (5e)
 
-- **Énoncé** : Le palefrenier : « Un fer pèse 250 g et il en faut 4 par cheval. La masse des fers de 15 chevaux, en kilogrammes, est l'abscisse du lieu où on les fabrique. Son ordonnée ne change pas. »
-- **Réponse** : aller en **(15 ; 6)** et inspecter (témoin : Le forgeron).
-- **Indice** : 4 fers de 250 g, cela fait 1 000 g, donc 1 kg par cheval.
-- **Ce qu'on apprend** : « Il a failli se brûler les moustaches ! » 4 × 250 g = 1 kg par cheval, soit 15 kg pour 15 chevaux : la Forge est en (15 ; 6). « Il parlait de la salle du trône : un carré de 81 m². »
+- **Énoncé** : Le forgeron est au symétrique du point (4 ; −2) par rapport à l'axe des ordonnées.
+- **Réponse** : aller en **(−4 ; −2)** et inspecter (témoin : Le forgeron).
+- **Indice** : Par rapport à l'axe des ordonnées, l'ordonnée ne change pas et l'abscisse devient son opposé.
+- **Ce qu'on apprend** : « Mon marteau a disparu une minute, et je l'ai retrouvé… avec des poils de chat dessus ! Le moine cherche justement le sien. Il est au point (−3 ; 3). »
+- **Question** : Quel est le symétrique du point (−5 ; 2) par rapport à l'axe des abscisses ? → **(−5 ; −2)** (Par rapport à l'axe des abscisses, l'abscisse ne change pas et l'ordonnée devient son opposé.)
 
-### Étape 4 — La salle du trône (5e)
+### Étape 4 — Le chat du moine (5e)
 
-- **Énoncé** : Le forgeron : « La salle du trône est un carré de 81 m² d'aire. La longueur de son côté, en mètres, est l'abscisse du bâtiment où elle se trouve, et aussi son ordonnée. »
-- **Réponse** : aller en **(9 ; 9)** et inspecter.
-- **Indice** : L'aire d'un carré, c'est côté × côté. Quel nombre, multiplié par lui-même, donne 81 ?
-- **Ce qu'on apprend** : Des poils de chat sur le trône ! 9 × 9 = 81 : le côté mesure 9 m et le Donjon est en (9 ; 9). Dans l'escalier, un mot : « 144 marches, 12 marches par minute. Le temps de la montée, en minutes, est mon ordonnée. Mon abscisse en est la moitié. »
-- **Question** : Quel est le périmètre de la salle du trône ? → **36 m** (Un carré a quatre côtés égaux : 4 × 9 = 36 m. Ne confonds pas avec l'aire, 9 × 9 = 81 m².)
+- **Énoncé** : Le moine est au point (−3 ; 3). Son chat Psautier a suivi le voleur : il est au symétrique du point (−3 ; 3) par rapport à l'origine O, le puits. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat du moine. Bon animal en **(3 ; −3)** ; leurres en (3 ; 3), (−3 ; −3).
+- **Destinataire** : Le moine, en (−3 ; 3).
+- **Indice** : Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée.
+- **Ce qu'on apprend** : « Psautier ! » Il était en (3 ; −3), de l'autre côté du puits. « Il miaule vers le donjon… Va voir la tavernière : son abscisse vaut −3 + 5, son ordonnée est la distance entre −1 et 3 sur un axe. »
 
-### Étape 5 — L'escalier du donjon (6e)
+### Étape 5 — La tavernière (5e)
 
-- **Énoncé** : L'escalier du donjon a 144 marches, et le voleur en monte 12 par minute. La durée de la montée, en minutes, est l'ordonnée du lieu suivant ; son abscisse en est la moitié.
-- **Réponse** : aller en **(6 ; 12)** et inspecter (témoin : La tavernière).
-- **Indice** : Combien de fois 12 dans 144 ? Puis prends la moitié.
-- **Ce qu'on apprend** : « Il a vidé trois gobelets ! » 144 ÷ 12 = 12 minutes, et 12 ÷ 2 = 6 : la Taverne est en (6 ; 12). « Trois gobelets à 5 sous : le prix, en sous, est l'abscisse de sa cachette, et aussi son ordonnée. » Mais le moine de la Chapelle te fait signe : il a besoin de toi !
+- **Énoncé** : La tavernière : son abscisse vaut −3 + 5, son ordonnée est la distance entre les nombres −1 et 3 sur un axe gradué.
+- **Réponse** : aller en **(2 ; 4)** et inspecter (témoin : La tavernière).
+- **Indice** : −3 + 5 = 2. De −1 à 3, on compte 4 graduations : la distance est 3 − (−1) = 4.
+- **Ce qu'on apprend** : « De −1 à 3, il y a 4 : tu ne t'es pas fait avoir ! J'ai vu un chat à blason se glisser près de la porte. Son abscisse : −7 + 5. Son ordonnée : 3 − 7. »
+- **Question** : Quelle est la distance entre −6 et 2 sur un axe gradué ? → **8** (De −6 à 0 il y a 6, de 0 à 2 il y a 2 : 6 + 2 = 8. Une distance est toujours positive.)
 
-### Étape 6 — Le chat du moine (6e)
+### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : Avant de compter les sous, aide le moine : son chat blanc s'est faufilé hors de la Chapelle. Trois chats blancs rôdent dans le bourg ; le sien est au carrefour d'abscisse 45 ÷ 3 et d'ordonnée 3 × 3. Va le chercher (Espace) et ramène-le devant la Chapelle, en (12 ; 12).
-- **Livraison** : le chat du moine. Bon animal en **(15 ; 9)** ; leurres en (9 ; 15), (15 ; 12).
-- **Destinataire** : Le moine, en (12 ; 12).
-- **Indice** : 45 ÷ 3 pour l'abscisse, 3 × 3 pour l'ordonnée. Attention à l'ordre : l'abscisse d'abord.
-- **Ce qu'on apprend** : « Abaque ! Mon fidèle compagnon ! » 45 ÷ 3 = 15 et 3 × 3 = 9 : il était en (15 ; 9). « Soyez béni, détective. Et maintenant, comptez les sous de la tavernière. »
+- **Énoncé** : Le voleur se cache là où l'abscisse vaut −7 + 5 et l'ordonnée 3 − 7.
+- **Réponse** : aller en **(−2 ; −4)** et inspecter (témoin : Le Chat Blason).
+- **Indice** : −7 + 5 = −2 et 3 − 7 = −4 : le point (−2 ; −4), près de la porte.
+- **Ce qu'on apprend** : Le Chat Blason, tapi derrière la forge ! « Miaou… −7 + 5 = −2 et 3 − 7 = −4. Tu comptes bien, pour un deux-pattes. Voilà la charnière. »
 
-### Étape 7 — Trois gobelets (6e)
+### Manipulations
 
-- **Énoncé** : Le voleur a bu trois gobelets à 5 sous. Le prix total, en sous, est l'abscisse de sa cachette, et aussi son ordonnée.
-- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Blason).
-- **Indice** : 3 gobelets à 5 sous : 3 × 5.
-- **Ce qu'on apprend** : Le Chat Blason, perché au pied de la Tour du Guet ! 3 × 5 = 15 sous : (15 ; 15). « Miaou, messire… je rends la charnière. Mais avouez que j'ai bien compté ! »
+- 🪣 **Le puits** (descendre le seau dans) : En combien de secondes le seau touche-t-il l'eau ? → **8** (Combien de fois 3 m dans 24 m ?)
+- 🏰 **L'escalier du donjon** (monter) : Quelle est la hauteur du donjon, en mètres ? → **30** (150 × 20 cm = 3 000 cm. Convertis en mètres.)
+- 🛡️ **Le chemin de ronde** (monter sur) : Quelle distance un garde parcourt-il en faisant tout le tour du chemin de ronde, en mètres ? → **400** (Le périmètre d'un carré : 4 fois le côté.)
+- 🔨 **Le soufflet de la forge** (actionner) : Combien de fers doit-il forger ? → **60** (15 × 4 : calcule 10 × 4, puis 5 × 4.)
+- 🎯 **La quintaine** (frapper) : À ce rythme, combien de tours ferait-il en 10 secondes ? → **15** (10 secondes, c'est 5 fois 2 secondes : 5 × 3 tours.)
+- 🏹 **La cible des archers** (tirer sur) : Combien de points font ces trois flèches ? → **21** (9 + 7 + 5.)
+- ☄️ **La catapulte** (charger) : un réglage à choisir, différent à chaque essai. Aujourd'hui, chaque sac de contrepoids ajoute 10 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **4 sacs** Aujourd'hui, chaque sac de contrepoids ajoute 8 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **5 sacs** Aujourd'hui, chaque sac de contrepoids ajoute 20 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **2 sacs** Aujourd'hui, chaque sac de contrepoids ajoute 5 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **8 sacs**
+- ⛓️ **Le treuil de la herse** (tourner) : Combien de tours de manivelle faut-il ? → **12** (1,80 m = 180 cm. Combien de fois 15 cm dans 180 cm ?)
+- 💰 **Le coffre du trésor** (ouvrir) : Combien d'écus reviennent au seigneur ? → **100** (Un quart de 240 : 60. Un tiers de 240 : 80. Retire-les de 240.)
+- 🪙 **Les écus perdus** (ramasser) : 5 objets à ramasser. Cinq écus retrouvés ! Avec les 240 du coffre, cela ferait 245… mais ceux-là étaient déjà comptés.
+- 🏃 **Course d'orientation** (Le héraut du château) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Hermine la chapardeuse) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🔧 Le Grand Garage — « Sabotage au Grand Garage »
 
@@ -1119,58 +1136,69 @@ Identifiant : `galeries` • pièce à retrouver : le crayon
 
 Identifiant : `zoo` • pièce à retrouver : la rondelle
 
-> Au Zoo de Géomé, le Chat Rayure s'est glissé entre les enclos avec la rondelle du Compas d'Or ! Rations de foin, tailles des girafes, repas des manchots : chaque calcul te donne les coordonnées de l'enclos suivant.
+> Bienvenue au Zoo de Géomé ! Pas de rues ici : des allées de gravier, quatre enclos, une volière, et un petit train. L'origine du repère est dans le coin du zoo, et 1 carreau = 20 m. Cette nuit, quelqu'un a ouvert une cage… et la rondelle du Compas d'Or a disparu. Interroge les soigneurs, et essaie tout ce qui s'actionne !
 
 ### Étape 1 — La soigneuse (6e)
 
-- **Énoncé** : Commence par l'Entrée du Zoo : la soigneuse t'attend au carrefour (9 ; 3).
-- **Réponse** : aller en **(9 ; 3)** et inspecter (témoin : La soigneuse).
-- **Indice** : L'abscisse (1er nombre) se lit sur l'axe rouge, l'ordonnée (2e nombre) sur l'axe bleu.
-- **Ce qu'on apprend** : « Un chat rayé ? Il a sauté dans mon chariot de foin ! L'éléphant mange 150 kg de foin par jour. Le nombre de jours qu'il met à manger 900 kg est l'abscisse de son enclos ; le double est son ordonnée. »
+- **Énoncé** : La soigneuse t'attend dans la grande allée, juste après le portail : au point (8 ; 2).
+- **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : La soigneuse).
+- **Indice** : Abscisse 8, ordonnée 2 : avance tout droit depuis l'entrée.
+- **Ce qu'on apprend** : « Détective ! La cage du fennec était ouverte ce matin, et il manque une rondelle dorée à la serrure. Le soigneur des éléphants a entendu du bruit : son abscisse est 2 × 3, son ordonnée 20 ÷ 2. »
 
-### Étape 2 — Le foin de l'éléphant (6e)
+### Étape 2 — Le soigneur des éléphants (6e)
 
-- **Énoncé** : L'éléphant mange 150 kg de foin par jour. Le nombre de jours qu'il met à manger 900 kg est l'abscisse de son enclos ; le double est son ordonnée.
-- **Réponse** : aller en **(6 ; 12)** et inspecter (témoin : Le soigneur des éléphants).
-- **Indice** : Combien de fois 150 dans 900 ? Essaie : 150 × 2, × 4, × 6…
-- **Ce qu'on apprend** : « Il a filé entre les pattes de Bertha ! » 900 ÷ 150 = 6 jours, et 2 × 6 = 12 : les Éléphants sont en (6 ; 12). « Il regardait les girafes. La mère mesure 4,50 m et son girafon 1,50 m. Combien de fois la mère est-elle plus grande ? C'est l'abscisse de leur enclos. La somme des deux tailles, en mètres, est son ordonnée. »
+- **Énoncé** : Le soigneur des éléphants : son abscisse est 2 × 3, son ordonnée est 20 ÷ 2.
+- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : Le soigneur des éléphants).
+- **Indice** : 2 × 3 = 6 et 20 ÷ 2 = 10 : le point (6 ; 10), au coin de l'enclos des éléphants.
+- **Ce qu'on apprend** : « Vers minuit, les éléphants ont barri : quelqu'un courait vers les manchots. La vétérinaire y était. Elle se tient au milieu du segment qui joint les points (8 ; 2) et (12 ; 6). »
+- **Question** : L'enclos des éléphants est un rectangle de 100 m sur 92 m. Quel est son périmètre ? → **384 m** (2 × (100 + 92) = 2 × 192 = 384 m.)
 
-### Étape 3 — La girafe et son girafon (6e)
+### Étape 3 — La vétérinaire (6e)
 
-- **Énoncé** : La girafe mesure 4,50 m et son girafon 1,50 m. Le nombre de fois où la mère est plus grande que son petit est l'abscisse de leur enclos ; la somme des deux tailles, en mètres, est son ordonnée.
-- **Réponse** : aller en **(3 ; 6)** et inspecter.
-- **Indice** : 1,50 + 1,50 + 1,50 = 4,50 : combien de fois ? Puis 4,50 + 1,50.
-- **Ce qu'on apprend** : Une touffe de poils rayés sur la clôture des Girafes ! 4,50 ÷ 1,50 = 3 et 4,50 + 1,50 = 6 : (3 ; 6). Un panneau annonce : « Repas des manchots dans un quart d'heure. Il dure 9 minutes. » Et, griffonné : « Les minutes d'attente : mon abscisse. La durée du repas : mon ordonnée. »
-- **Question** : Le girafon mesure 1,50 m. Quelle fraction de la taille de sa mère (4,50 m) cela représente-t-il ? → **Un tiers** (3 × 1,50 = 4,50 : il faut trois girafons pour faire la hauteur de la mère. Le girafon mesure donc un tiers de sa taille.)
+- **Énoncé** : La vétérinaire est au milieu du segment qui joint les points (8 ; 2) et (12 ; 6).
+- **Réponse** : aller en **(10 ; 4)** et inspecter (témoin : La vétérinaire).
+- **Indice** : Le milieu : à mi-chemin en abscisse (entre 8 et 12, c'est 10) et à mi-chemin en ordonnée (entre 2 et 6, c'est 4).
+- **Ce qu'on apprend** : « Le milieu de (8 ; 2) et (12 ; 6), c'est bien (10 ; 4). J'ai vu une ombre rayée filer vers la ferme des enfants. La fermière cherche justement son chien ! Elle est au point (5 ; 3). »
 
-### Étape 4 — Le repas des manchots (6e)
+### Étape 4 — Le chien de la fermière (6e)
 
-- **Énoncé** : Le repas des manchots commence dans un quart d'heure et dure 9 minutes. Le nombre de minutes d'attente est l'abscisse du lieu ; la durée du repas est son ordonnée.
-- **Réponse** : aller en **(15 ; 9)** et inspecter (témoin : La vétérinaire).
-- **Indice** : Un quart d'heure : 60 minutes partagées en 4.
-- **Ce qu'on apprend** : « Il a volé un poisson ! » 60 ÷ 4 = 15 minutes : la Banquise est en (15 ; 9). « J'ai 36 manchots. Un tiers nage dans le bassin : ce nombre est l'abscisse de l'endroit où il est parti. Les autres se partagent en deux groupes égaux sur la glace : la taille d'un groupe est son ordonnée. »
+- **Énoncé** : La fermière est au point (5 ; 3). Son chien Domino a suivi le voleur : il a la même abscisse qu'elle, et une ordonnée trois fois plus grande. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien de la fermière. Bon animal en **(5 ; 9)** ; leurres en (9 ; 5), (3 ; 9).
+- **Destinataire** : La fermière, en (5 ; 3).
+- **Indice** : Même abscisse : 5. Ordonnée : 3 × 3 = 9. Le point (5 ; 9), dans l'allée qui longe les éléphants.
+- **Ce qu'on apprend** : « Domino ! » Il était en (5 ; 9). « Il grogne vers la nurserie… Va voir le photographe : il a tout pris en photo. Son abscisse est le nombre de dizaines de 137, son ordonnée le chiffre des unités de 49. »
 
-### Étape 5 — Trente-six manchots (6e)
+### Étape 5 — Le photographe (6e)
 
-- **Énoncé** : Sur 36 manchots, un tiers nage : ce nombre est l'abscisse du lieu. Les autres se partagent en deux groupes égaux : la taille d'un groupe est son ordonnée.
-- **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : Le photographe).
-- **Indice** : 36 ÷ 3 nagent. Il en reste 36 − 12, à partager en 2.
-- **Ce qu'on apprend** : « Je l'ai en photo, sous la Volière ! » 36 ÷ 3 = 12 nagent ; il en reste 24, soit deux groupes de 12 : (12 ; 12). « Il a lu le panneau des lions : un enclos rectangulaire de 50 m sur 25 m. » Mais la fermière t'appelle : elle a besoin de toi !
+- **Énoncé** : Le photographe : son abscisse est le nombre de dizaines de 137, son ordonnée est le chiffre des unités de 49.
+- **Réponse** : aller en **(13 ; 9)** et inspecter (témoin : Le photographe).
+- **Indice** : Dans 137, il y a 13 dizaines (130) et 7 unités. Le chiffre des unités de 49 est 9.
+- **Ce qu'on apprend** : « 13 dizaines dans 137, et 9 unités dans 49 : (13 ; 9). Regarde ma photo : un chat rayé, une rondelle dans la gueule ! Il s'est caché là où l'abscisse vaut 2 × 7 et l'ordonnée la moitié de 6. »
+- **Question** : Quel est le nombre de dizaines de 205 ? → **20** (205 = 20 dizaines et 5 unités. Le chiffre des dizaines est 0, mais le nombre de dizaines est 20.)
 
-### Étape 6 — Le chien de la fermière (6e)
+### Étape 6 — Le voleur (6e)
 
-- **Énoncé** : Avant d'aller voir les lions, aide la fermière : son chien de berger s'est sauvé de la Ferme des Enfants. Trois chiens blancs courent dans le zoo ; le sien est au carrefour dont l'abscisse est les trois quarts de 16 et l'ordonnée le cinquième de 15. Va le chercher (Espace) et ramène-le devant la Ferme, en (9 ; 9).
-- **Livraison** : le chien de la fermière. Bon animal en **(12 ; 3)** ; leurres en (3 ; 12), (12 ; 9).
-- **Destinataire** : La fermière, en (9 ; 9).
-- **Indice** : Un quart de 16, c'est 4 : il en faut trois. Le cinquième de 15 : 15 ÷ 5.
-- **Ce qu'on apprend** : « Réglisse ! Viens garder tes brebis ! » Les trois quarts de 16 font 12, le cinquième de 15 fait 3 : il était en (12 ; 3). « Merci ! Les lions ? Calcule le tour de leur enclos. »
+- **Énoncé** : Le voleur se cache là où l'abscisse vaut 2 × 7 et l'ordonnée la moitié de 6.
+- **Réponse** : aller en **(14 ; 3)** et inspecter (témoin : Le Chat Rayure).
+- **Indice** : 2 × 7 = 14, et la moitié de 6 est 3 : le point (14 ; 3), devant la nurserie.
+- **Ce qu'on apprend** : Le Chat Rayure, tapi devant la nurserie ! « Miaou… 2 × 7 = 14 et la moitié de 6, c'est 3. Je voulais juste voir le lionceau. Tiens, ta rondelle. »
 
-### Étape 7 — Le tour de l'enclos (6e)
+### Manipulations
 
-- **Énoncé** : L'enclos des lions est un rectangle de 50 m sur 25 m. Son périmètre, en dizaines de mètres, est l'abscisse de la cachette, et aussi son ordonnée.
-- **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Rayure).
-- **Indice** : Périmètre : 2 × (50 + 25). Puis 1 dizaine de mètres = 10 m.
-- **Ce qu'on apprend** : Le Chat Rayure, tout petit devant ses cousins les lions ! 2 × (50 + 25) = 150 m, soit 15 dizaines de mètres : (15 ; 15). « Miaou… ils rugissent trop fort. Reprenez votre rondelle ! »
+- 🎟️ **Le guichet** (prendre un billet) : Combien cette famille paie-t-elle en tout, en euros ? → **36** (2 × 9 € pour les adultes, 3 × 6 € pour les enfants, puis additionne.)
+- 🚂 **Le petit train** (monter dans) : Combien de mètres mesure le circuit (le périmètre du rectangle) ? → **384** (Périmètre d'un rectangle : 2 × (60 + 132).)
+- 🚿 **La douche des éléphants** (ouvrir le robinet de) : Combien de litres un éléphant boit-il en une semaine ? → **1050** (7 jours : 7 × 150. Calcule 7 × 100, puis 7 × 50.)
+- 🌿 **La mangeoire des girafes** (hisser) : Combien de centimètres manque-t-il au girafon pour atteindre la mangeoire à 5 m ? → **300** (5 m − 2 m = 3 m, à convertir en centimètres.)
+- 🔭 **Le mirador des lions** (grimper sur) : Combien de barreaux faut-il monter pour arriver à 4 m ? → **16** (4 m = 400 cm. Combien de fois 25 cm dans 400 cm ?)
+- 🐟 **Le seau de poissons** (lancer) : Combien de poissons faut-il pour un repas ? → **108** (36 × 3 : calcule 30 × 3, puis 6 × 3.)
+- 🦜 **La trappe de la volière** (ouvrir) : Combien de perroquets rouges y a-t-il ? → **6** (Un quart de 24 : partage 24 en 4 parts égales.)
+- ⚖️ **La balance de la nurserie** (peser le lionceau sur) : Combien pèsera-t-il dans 4 semaines, en kilogrammes ? → **5** (4 × 500 g = 2 000 g, soit 2 kg de plus que ses 3 kg.)
+- 🍼 **Le biberon de l'éléphanteau** (préparer) : casse-tête (obtenir 4 L avec des seaux de 5 L et 3 L)
+- 🔭 **La longue-vue** (regarder dans) : Combien de centimètres mesure-t-il en vrai ? → **5** (Il paraît 8 fois plus grand : divise 40 par 8.)
+- 🔥 **Le brasero du goûter** (allumer) : Combien de brochettes peut-on faire avec un paquet ? → **6** (Combien de fois 5 dans 30 ?)
+- 🪶 **Les plumes de perroquet** (ramasser) : 5 objets à ramasser. Cinq plumes : deux rouges, deux bleues, une jaune. Deux cinquièmes de rouges, deux cinquièmes de bleues, un cinquième de jaune.
+- 🏃 **Course d'orientation** (L'animatrice du zoo) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Pistache la chapardeuse) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🎪 Le campement du cirque — « Le numéro disparu du Cirque Pythagore »
 
@@ -1528,6 +1556,7 @@ Identifiant : `temple` • pièce à retrouver : la molette
 - 💎 **Le coffre du trésor** (ouvrir) : Combien de perles d'or y a-t-il dans le coffre ? → **300** (12 × 25 : 4 fois 25 font 100.)
 - 🪨 **Le levier** (tirer) : En combien de secondes la boule atteint-elle la porte ? → **4** (Combien de fois 4 m dans 16 m ?)
 - 💚 **Les pierres de jade** (ramasser) : 5 objets à ramasser. Les cinq pierres de jade ! Chacune pèse 120 g : cela fait 600 g de jade dans ton sac.
+- 🗼 **Les disques du soleil** (déplacer) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
 - 🗿 **Dalles** : marche sur le seul multiple de 7 → dalle **28**
 - 🗿 **Dalles** : marche sur le nombre qui continue la suite 3, 6, 12, 24, … → dalle **48**
 - 🗿 **Dalles** : marche sur le plus petit nombre qui est à la fois multiple de 4 et multiple de 6 → dalle **12**
@@ -1536,18 +1565,18 @@ Identifiant : `temple` • pièce à retrouver : la molette
 
 Identifiant : `totem` • pièce à retrouver : la charnière dorée
 
-> Derrière la statue du jaguar, un passage secret : le sanctuaire du Totem des nombres ! Cinq épreuves le gardent, parfois de calcul, parfois de réflexes. Un piège qui te prend ne t'arrête pas : tu repars du dernier point de reprise. Ici, 1 carreau = 2 m et l'origine du repère est dans le coin du sanctuaire.
+> Derrière la statue du jaguar, un passage secret : le sanctuaire du Totem des nombres ! Six épreuves le gardent, parfois de calcul, parfois de réflexes. Ici, pas de coordonnées : avance d'épreuve en épreuve, jusqu'à la rune dorée qui termine chacune. Un piège qui te prend ne t'arrête pas : tu repars du dernier point de reprise.
 
 ### Étape 1 — Le seuil du sanctuaire (6e)
 
-- **Énoncé** : Le vieux gardien du sanctuaire t'attend au point (2 ; 3).
+- **Énoncé** : Le vieux gardien du sanctuaire t'attend juste devant toi, près de la stèle.
 - **Réponse** : aller en **(2 ; 3)** et inspecter (témoin : Le vieux gardien).
-- **Indice** : Abscisse 2, ordonnée 3 : tout près de l'entrée.
-- **Ce qu'on apprend** : « Cinq épreuves gardent le Totem. La première est devant toi : un dallage au-dessus d'une fosse. Ne pose le pied que sur les multiples de 3 ! Si un piège te prend, tu repartiras du dernier point de reprise. »
+- **Indice** : Avance de quelques pas dans la salle d'entrée : il est à côté de la stèle.
+- **Ce qu'on apprend** : « Six épreuves gardent le Totem. La première est devant toi : un dallage au-dessus d'une fosse. Ne pose le pied que sur les multiples de 3 : une bonne dalle s'illumine, une mauvaise se brise ! »
 
 ### Étape 2 — Le sol piégé (6e)
 
-- **Énoncé** : Traverse le dallage au-dessus de la fosse : seules les dalles dont le nombre est un multiple de 3 tiennent. Rejoins le point (12 ; 3), de l'autre côté.
+- **Énoncé** : Traverse le dallage au-dessus de la fosse : seules les dalles dont le nombre est un multiple de 3 tiennent. Une bonne dalle s'illumine sous ton pied. Rejoins la rune dorée, de l'autre côté.
 - **Réponse** : aller en **(12 ; 3)** et inspecter.
 - **Indice** : Un nombre est multiple de 3 quand la somme de ses chiffres est un multiple de 3 : 27 → 2 + 7 = 9, oui ; 25 → 2 + 5 = 7, non. Avance d'une dalle à la fois, sans couper les coins.
 - **Ce qu'on apprend** : Traversé ! Onze dalles, onze multiples de 3, de 27 jusqu'à 54. Devant toi, un couloir dont les murs sont percés de trous…
@@ -1555,44 +1584,44 @@ Identifiant : `totem` • pièce à retrouver : la charnière dorée
 
 ### Étape 3 — Le couloir des flèches (6e)
 
-- **Énoncé** : Quatre rangées de flèches barrent le couloir. Chacune tire toutes les 2,6 secondes : le trou rougeoie, puis la salve part. Passe juste après une salve, rangée après rangée, et rejoins le point (14 ; 14).
+- **Énoncé** : Quatre rangées de flèches barrent le couloir. Chacune tire toutes les 2,6 secondes : le trou rougeoie, puis la salve part. Passe juste après une salve, rangée après rangée, jusqu'à la rune dorée de la salle suivante.
 - **Réponse** : aller en **(14 ; 14)** et inspecter.
 - **Indice** : Entre deux rangées, tu es à l'abri : arrête-toi, regarde la rangée suivante faire un cycle complet, et passe dès que la salve est finie.
 - **Ce qu'on apprend** : Pas une égratignure ! Quatre rangées, quatre fois le bon moment. Le grand couloir s'ouvre devant toi, et là-haut, sur sa corniche, une boule de pierre.
 - **Question** : Une rangée tire une salve toutes les 2,6 secondes. Combien de salves tire-t-elle en 26 secondes ? → **10** (26 ÷ 2,6 = 10 : dix salves.)
 
-### Étape 4 — La boule de pierre (5e)
+### Étape 4 — La boule et les engrenages (5e)
 
-- **Énoncé** : Dans le grand couloir, la boule tombe derrière toi et roule à 2,3 carreaux par seconde. En marchant, tu n'en fais que 1,6 : il faut courir (touche Maj, ou un clic loin devant) et te jeter dans le renfoncement, tout au bout. Rejoins ensuite le point (4 ; 11).
-- **Réponse** : aller en **(4 ; 11)** et inspecter.
-- **Indice** : En courant, tu fais 2,8 carreaux par seconde : plus que la boule. Ne t'arrête pas avant le bout du couloir ; le renfoncement s'ouvre du côté des ordonnées plus petites.
-- **Ce qu'on apprend** : La boule s'écrase contre le mur, juste derrière toi. 2,8 carreaux par seconde contre 2,3 : tu gagnais un demi-carreau à chaque seconde !
-- **Question** : La boule roule à 2,3 carreaux par seconde. Quelle distance parcourt-elle en 3 secondes ? → **6,9 carreaux** (3 × 2,3 = 6,9 carreaux.)
+- **Énoncé** : Dans le grand couloir, la boule tombe derrière toi et remplit tout le passage. Cours (touche Maj, ou un clic loin devant) te plaquer dans le renfoncement du mur, à mi-chemin, et laisse-la passer : elle finit dans la fosse. Tourne ensuite la manivelle des engrenages pour lever la grille, et rejoins la rune dorée.
+- **Réponse** : aller en **(4 ; 12)** et inspecter.
+- **Indice** : Le renfoncement est du côté opposé à la salle du Totem, au milieu du couloir. Pour les engrenages : la petite roue a 8 dents, la grande 24 ; il faut 3 tours de petite roue pour 1 tour de grande.
+- **Ce qu'on apprend** : La boule a disparu dans la fosse, la grille est levée : 6 tours de manivelle pour 2 tours de grande roue. Devant toi, une balance dorée… et une porte de pierre.
+- **Question** : Une roue de 10 dents entraîne une roue de 40 dents. Quand la petite fait 8 tours, combien de tours fait la grande ? → **2** (8 tours de 10 dents : 80 dents passent. 80 ÷ 40 = 2 tours de la grande roue.)
 
 ### Étape 5 — La balance des idoles (5e)
 
-- **Énoncé** : Des flammes barrent la porte de la salle du Totem. Elles s'éteignent quand on dit à la balance le poids d'une idole : actionne la balance, puis franchis la porte jusqu'au point (7 ; 9).
+- **Énoncé** : Une porte de pierre ferme la salle du Totem. Elle descend quand on donne à la balance le poids d'une idole : 3 idoles et 2 kg d'un côté, 17 kg de l'autre. Résous l'énigme de la balance, puis franchis la porte jusqu'à la rune dorée.
 - **Réponse** : aller en **(7 ; 9)** et inspecter.
-- **Indice** : Sur la balance : 3 idoles et 2 kg d'un côté, 17 kg de l'autre. Retire 2 kg de chaque côté, puis partage en 3.
-- **Ce qu'on apprend** : Les flammes sont éteintes : 3 idoles + 2 kg = 17 kg, donc 3 idoles = 15 kg, et une idole pèse 5 kg. Le Totem est là, sur son socle !
+- **Indice** : Retire 2 kg de chaque côté : il reste 3 idoles pour 15 kg. Partage en 3.
+- **Ce qu'on apprend** : La porte de pierre est descendue : 3 idoles + 2 kg = 17 kg, donc 3 idoles = 15 kg, et une idole pèse 5 kg. Le coffre du Totem est là, devant son grand cadran !
 
-### Étape 6 — Le Totem des nombres (6e)
+### Étape 6 — Le coffre du Totem (5e)
 
-- **Énoncé** : Prends le Totem des nombres : il faut poser à sa place le bon nombre de sacs de sable. Puis sors par la porte secrète, au point (11 ; 7). Elle ne laisse passer que celui qui porte le Totem.
-- **Réponse** : aller en **(11 ; 7)** et inspecter (témoin : Le Chat des Ruines).
-- **Indice** : Le Totem pèse 3,6 kg, soit 3 600 g, et chaque sac de sable pèse 400 g.
+- **Énoncé** : Ouvre le coffre du Totem : amène la flèche du cadran sur la bonne graduation (sens direct : sens inverse des aiguilles d'une montre ; sens indirect : sens des aiguilles). Une porte secrète s'ouvrira alors dans un angle de la salle : c'est la sortie.
+- **Réponse** : aller en **(11.6 ; 7.2)** et inspecter (témoin : Le Chat des Ruines).
+- **Indice** : Sens direct : la graduation augmente. Sens indirect : elle diminue. 70 − 30 = 40, puis 40 + 80 = 120.
 - **Ce qu'on apprend** : Le Totem des nombres est à toi ! Le Chat des Ruines, qui te suivait depuis le temple, en lâche de dépit la charnière dorée du Compas d'Or. La porte secrète s'ouvre sur le temple perdu.
 
 ### Manipulations
 
-- ⚖️ **La balance des idoles** (peser) : Combien pèse une idole, en kilogrammes ? → **5** (Retire 2 kg de chaque côté : les 3 idoles pèsent 15 kg ensemble.)
-- 🗿 **Le Totem des nombres** (prendre) : Combien de sacs de sable faut-il poser sur le socle ? → **9** (3,6 kg = 3 600 g. Combien de fois 400 g dans 3 600 g ?)
+- ⚙️ **Les engrenages de la grille** (tourner la manivelle de) : La petite roue fait 1 tour : elle pousse 8 dents. Combien de tours de la petite roue faut-il pour que la grande (24 dents) fasse 1 tour complet ? → **3** (Combien de fois 8 dents dans 24 dents ?) : La grille est levée quand la grande roue a fait 2 tours complets. Combien de tours de manivelle faut-il donner ? → **6** (3 tours de manivelle pour 1 tour de la grande roue : il en faut le double.)
+- ⚖️ **La balance des idoles** (résoudre) : On retire 2 kg de chaque plateau : la balance reste en équilibre. Combien de kilogrammes reste-t-il sur le plateau de droite ? → **15** (17 kg, moins les 2 kg que l'on retire.) : À gauche, il ne reste que les 3 idoles : elles pèsent donc 15 kg ensemble. Combien pèse une idole, en kilogrammes ? → **5** (Partage 15 kg en 3 parts égales.)
+- 🗿 **Le coffre du Totem** (tourner le cadran du) : La flèche est sur 0. Tourne-la de 70° dans le sens direct, puis de 30° dans le sens indirect. Sur quelle graduation est-elle ? → **40** (Sens direct : la graduation augmente. Sens indirect : elle diminue. 70 − 30.) : Depuis la graduation 40, tourne encore de 80° dans le sens direct. Sur quelle graduation la flèche s'arrête-t-elle ? → **120** (Sens direct : on ajoute. 40 + 80.)
 - 📜 **La stèle du sanctuaire** (lire)
 - 🔥 **Les torches** (allumer) : Au bout de combien de minutes fera-t-il noir ? → **40** (Elles brûlent toutes en même temps : pas plus longtemps qu'une seule.)
-- 💰 **Le coffre des explorateurs** (ouvrir) : Combien de pièces d'or y a-t-il dans le coffre ? → **50** (3 × 12, puis ajoute les 14 pièces en vrac.)
 - 🏺 **Les idoles d'or** (ramasser) : 5 objets à ramasser. Les cinq idoles d'or ! Chacune pèse 5 kg : tu portes 25 kg de trésor… et tu cours quand même.
 - 🕳️ **Sol piégé** : les dalles qui tiennent portent 6, 9, 12, 15, 21, 27, 33, 39, 45, 48, 54
-- ⚠️ **Pièges** : 8 (sol piégé, flèches, boule, passages gardés) ; 5 points de reprise
+- ⚠️ **Pièges** : 6 (sol piégé, flèches, boule, passages gardés) ; 4 points de reprise
 
 ## 🏭 L'Usine à Maths — « Sabotage à l'Usine à Maths »
 

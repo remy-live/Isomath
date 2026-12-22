@@ -114,6 +114,14 @@ export default {
     });
     L.cast(7.6, 1.2, 'Le guide du temple', 'guide', "« Le dallage a 5 rangées de 5 dalles : 25 dalles, chacune avec son nombre. Lis la stèle avant de marcher dessus ! »");
     L.cast(3.2, 7.2, 'Une étudiante', 'exploratrice', "« Je recopie les nombres des dalles. Le plus grand est 50, le plus petit est 9. L'écart entre les deux : 41. »");
+    /* ---------- dans le sanctuaire : les disques du soleil, des tours de Hanoï en pierre ---------- */
+    L.box(8.4, 9.3, 1.3, 0.44, 0.16, '#8f8168', { top: '#a8977a' }); for (const d of [-0.42, 0, 0.42]) L.cyl(8.4 + d, 9.3, 0.02, 0.4, '#57534e', { z: 0.16, ghost: true });
+    const soleil = { fait: false };
+    L.gadget({ id: 'hanoi', x: 8.4, y: 8.62, at: [8.4, 9.3, 1.0], r: 0.5, name: 'Les disques du soleil', verb: 'Déplacer', icon: '🗼', dur: 1.5,
+      text: "Trois tiges de pierre sur un autel, et trois disques empilés sur la première, du plus grand au plus petit. Gravé dessous : « Porte le soleil d'une tige à l'autre. Un seul disque à la fois, et jamais un grand sur un petit. »",
+      game: { kind: 'hanoi', n: 3, rule: 'Amène les trois disques sur la tige de droite. Touche une tige pour prendre son disque du dessus, puis une autre pour le poser. Un grand disque ne se pose jamais sur un plus petit.' },
+      fire: () => { soleil.fait = true; }, again: 'Avec 3 disques, il faut au moins 7 coups : 2 × 2 × 2 − 1. Avec 4 disques, il en faudrait 15.' });
+    [['#dc2626', 0.17], ['#f59e0b', 0.13], ['#facc15', 0.09]].forEach(([col, r], k) => L.anim([makeCylPart(0, 0, 0, r, 0.06, 14, col, col, { closeBottom: true })], () => M4.T(X(8.4 + (soleil.fait ? 0.42 : -0.42)), Y(9.3), 0.17 + k * 0.065)));
     L.passage(6, 0.4, 'La jungle', 'jungle');
     L.passage(11.3, 8.7, 'Le passage secret', 'totem', "Derrière une tenture de lianes, un passage descend dans le noir… Une dalle le ferme encore : retrouve d'abord la molette, l'archéologue saura l'ouvrir.");
     L.spot(6, 4, 0.5, '🎯', 'Le centre du dallage', 'La dalle 50 est au centre du dallage, au point (6 ; 4) : deux rangées de chaque côté, deux rangées devant et derrière.');

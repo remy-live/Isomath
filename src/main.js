@@ -20,7 +20,7 @@ import { trackSteps } from './game/footprints.js';
 import { doGadget, fireGadget, GAD, gadgetAction, passageAction, tickGadgets } from './game/gadgets.js';
 import { HAZ, tickHazards } from './game/hazards.js';
 import { HUNT, huntAction, updateHuntLine } from './game/hunt.js';
-import { curStep, doAction, findInteract, tickMeet, walkTo } from './game/investigation.js';
+import { curStep, doAction, findInteract, tickAutoSteps, tickMeet, walkTo } from './game/investigation.js';
 import { LIFT } from './game/lift-core.js';
 import { loadCity } from './game/loader.js';
 import { NAV } from './game/nav.js';
@@ -58,7 +58,7 @@ export function step(dt) {
   const raw = inputRaw();
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
   if (POV.on) updatePov(dt);
-  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt);
+  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps();
   tickExpress(dt); tickTuto(dt); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.mode === 'tuto' ? null : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }

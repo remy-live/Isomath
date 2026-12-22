@@ -9,7 +9,6 @@ import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
 import { pushPuddles } from '../game/puddles.js';
 import { SIDE } from '../game/sidequests.js';
-import { S } from '../game/state.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/primitives.js';
@@ -218,7 +217,8 @@ export function pushPerson(I, p, time) {
   const hipYaw = 0.13 * mv * Math.sin(ph), shYaw = -0.16 * mv * Math.sin(ph) * (p.run ? 1.4 : 1);
   const bank = clamp((p.turn || 0) * 0.045, -0.2, 0.2) * mv;
   const lean = (p.run ? 0.22 : 0.07) * mv + (a === 'inspect' ? 0.42 : 0) + (elder ? 0.16 : 0) + (a === 'phone' ? 0.06 : 0);
-  const R = M4.mul(M4.T(p.x, p.y, p.z), M4.RZ(p.yaw), M4.S(sc));
+  /* tilt : il bascule en arrière (touché par une flèche) ; squash : il est aplati (la boule de pierre) — voir game/hazards.js */
+  const sq = p.squash ?? 1, R = M4.mul(M4.T(p.x, p.y, p.z), M4.RZ(p.yaw), M4.RY(-(p.tilt || 0)), M4.S(sc * (1 + (1 - sq) * 0.5), sc * (1 + (1 - sq) * 0.5), sc * sq));
   const Pv = M4.mul(R, M4.T(0, 0.007 * mv * Math.cos(ph) + 0.006 * shift, 0.165 + bounce - 0.004 * Math.abs(shift)), M4.RX(bank + 0.03 * shift), M4.RZ(hipYaw));
   const B = M4.mul(Pv, M4.RZ(shYaw - hipYaw), M4.RY(lean), M4.RX(-0.02 * shift));
   pushShadow(I, p.x, p.y, p.z, 0.12 * sc);
@@ -436,7 +436,7 @@ export function collectInstances(I, cam, vis) {
   const on = cam.persp
     ? (x, y) => { const d = cam.depth([x, y, 0.25]); if (d < -1) return false; if (d < 4) return true; const p = cam.proj(x, y, 0.25); return p.x > -vis.W * 0.25 && p.x < vis.W * 1.25 && p.y > -vis.H * 0.5 && p.y < vis.H * 1.5; }
     : (x, y) => { const p = cam.proj(x, y, 0); return p.x > -80 && p.y > -120 && p.x < vis.W + 80 && p.y < vis.H + 80; };
-  if (S.showAxes) pushPlates(I, cam);   /* les nombres des axes, peints au sol : en premier, pour que les ombres des personnages passent dessus */
+  pushPlates(I, cam);   /* les nombres des axes, peints au sol : en premier, pour que les ombres des personnages passent dessus */
   for (const v of W.vehicles) if (on(v.x, v.y)) pushVehicle(I, v, C);
   for (const b of W.boats) {
     const q = pathAt(b.path, b.s), z = (C.waterZ ?? WATER_Z) + Math.sin(t * 2.2 + b.seed) * 0.012 - 0.02;

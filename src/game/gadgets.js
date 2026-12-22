@@ -103,16 +103,20 @@ export function doGadget(g) {
   if (g.item) { take(g); return; }
   if (g.plate) { press(g); return; }
   if (g.t >= 0 && !g.toggle) return;   /* déjà en train de jouer */
+  const locked = g.lock && g.lock(); if (locked) { SFX.warn(); toast(`${g.icon} ${locked}`, 'warn'); return; }   /* lock() : pourquoi on ne peut pas l'actionner maintenant */
   if (g.choose) {   /* un réglage à choisir à chaque fois (la vitesse du canon) : un bouton par réglage, et l'on part avec celui qu'on a choisi */
     g.choose.setup();
     openDlg([...(known ? [] : [{ who, text: g.text }]), { who: '🎚️ ' + g.name, text: g.choose.text(), buttons: g.choose.opts().map(o => ({ label: o.label, fn: () => fireGadget(g, o.value) })) }]);
     return;
   }
   if (known) { trigger(g); if (g.again) toast(`${g.icon} ${g.again}`); return; }
-  if (g.ask) {   /* il faut répondre juste pour l'actionner : XP comme pour un objet à question (5, 3 ou 1) */
+  if (g.game) {   /* un casse-tête à résoudre pour l'actionner (tours de Hanoï, seaux à transvaser : ui/minigames.js) */
     let ok = false;
-    openDlg([{ who, text: g.text }, { who: '❓ ' + g.name, text: g.ask.q, num: { answer: g.ask.answer, hint: g.ask.hint, signed: g.ask.signed,
-      onGood: tries => { const xp = tries === 0 ? 5 : tries === 1 ? 3 : 1; SAVE.xp = (SAVE.xp || 0) + xp; ok = true; return xp; } } }], () => { if (ok) trigger(g); });
+    openDlg([{ who, text: g.text }, { who: '🧩 ' + g.name, text: g.game.rule, game: { ...g.game, onWin: () => { SAVE.xp = (SAVE.xp || 0) + 5; ok = true; } } }], () => { if (ok) trigger(g); });
+  } else if (g.ask) {   /* il faut répondre juste pour l'actionner (ask : une question, ou plusieurs à la suite) : XP comme pour un objet à question (5, 3 ou 1) */
+    const asks = [].concat(g.ask); let ok = 0;
+    openDlg([{ who, text: g.text }, ...asks.map(a => ({ who: '❓ ' + g.name, text: a.q, num: { answer: a.answer, hint: a.hint, signed: a.signed,
+      onGood: tries => { const xp = tries === 0 ? 5 : tries === 1 ? 3 : 1; SAVE.xp = (SAVE.xp || 0) + xp; ok++; return xp; } } }))], () => { if (ok === asks.length) trigger(g); });
   } else openDlg([{ who, text: g.text }], () => trigger(g));
 }
 

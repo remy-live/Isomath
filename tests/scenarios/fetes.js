@@ -5,6 +5,8 @@
   const G = window.IsoMacro, out = [];
   for (const f of ['noel', 'halloween', 'paques']) for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.S.fete = f; G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
+    for (const g of G.W.C.gates) g.open = true;   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) */
+    G.NAV.build(G.W.C);
     const W = G.W, C = W.C, issues = [];
     if (!C.noDecor && (!C.fete || C.fete.id !== f)) issues.push('pas de décor de fête');
     /* même règle que le jeu : on doit pouvoir s'approcher à moins du rayon de l'étape (0,55 par défaut) */

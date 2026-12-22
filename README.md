@@ -406,3 +406,26 @@ la balance des idoles (3 idoles + 2 kg = 17 kg), le socle du Totem (3,6 kg en sa
   faisceaux des projecteurs sous le chapiteau (cônes penchés, `M4.lean`).
 - **Tests** (`tests/scenarios/lieux.js`) : chemin de bonnes dalles, chute et reprise, flèches (touché sur la ligne, pas à côté), boule (rattrape qui marche, pas qui court), passages gardés,
   réglages du canon (un seul bon, tous ramènent sur une case libre), course (points libres et calculs exacts), poursuite (trajet libre, prise avec balise, fuite sans).
+
+## Zoo, plage, château : trois sites de plus (v29)
+
+`cities/zoo.js`, `cities/plage.js` et `cities/chateau.js` ne sont plus des villes quadrillées mais des lieux (`makeLieu`), avec les mêmes identifiants (les sauvegardes restent valables).
+- **Le zoo** (origine dans le coin, 1 carreau = 20 m) : quatre enclos clôturés, la volière, le petit train qui fait le tour de la place (on monte dans le premier wagon), le mirador des lions.
+- **La plage** (origine dans le coin, 1 carreau = 10 m) : la mer au-delà de l'ordonnée 11,5, le ponton et son plongeoir, le pédalo, le phare dont le faisceau tourne, le château de sable, le cerf-volant.
+- **Le château** (origine au puits, relatifs) : douves, pont, muraille et tours, donjon où l'on monte, chemin de ronde, catapulte réglable (`choose` sans trajet), salle du trésor fermée par une herse.
+- Chacun a ses gens (`crowd`), sa course d'orientation, son chapardeur à poursuivre et son souvenir. Un chapardeur part toujours d'un point entier (vérifié par `tests/scenarios/lieux.js`).
+
+## Le sanctuaire revu, casse-tête (v30)
+
+- **Le sanctuaire du Totem** n'utilise plus de coordonnées : ni axes ni quadrillage (`showAxes: false`, `showGrid: false`, `coords: false` dans `makeLieu`), une rune dorée marque la fin de chaque épreuve
+  et l'étape se valide dès qu'on y arrive (`autoSteps`, `tickAutoSteps` dans `game/investigation.js`) : l'objectif ne reste plus en retard sur le joueur.
+- **Sol piégé** : une bonne dalle s'illumine sous le pied et reste allumée (le chemin trouvé se voit), une mauvaise se brise en quatre morceaux qui tombent, son nombre s'efface.
+- **Scènes de pièges** (`SCENES`, `game/hazards.js`, champ `fx` du piège) : `fall` (chute dans la poussière), `arrow` (projeté en arrière, sur le dos, des étoiles), `crush` (aplati par la boule), `burn`.
+  Le personnage sait basculer (`tilt`) et s'aplatir (`squash`) dans `pushPerson`.
+- **La boule** remplit le couloir (`band`) : courir ne suffit plus, le bout est fermé par une grille. Seul abri, le renfoncement ; la boule finit dans la fosse (`boulder` rend `{ rolling, done }`).
+- **Engrenages** (8 et 24 dents, deux questions à la suite : `ask` accepte un tableau) : la manivelle lève la grille ; `lock()` empêche d'actionner une manipulation tant que la boule roule.
+- **Balance** : deux questions (on retire 2 kg de chaque plateau, puis on partage en 3), des étiquettes sur les plateaux, une porte de pierre qui descend.
+- **Cadran du coffre** : un cadran gradué peint au sol, une flèche qui tourne ; sens direct (inverse des aiguilles d'une montre) et sens indirect, 70 − 30 + 80 = 120.
+  Ouvrir le coffre fait sortir le Totem et ouvre la sortie secrète. Les grilles (`C.gates`) sont de vraies portes : les tests d'enquête les ouvrent d'abord.
+- **Casse-tête dans le dialogue** (`ui/minigames.js`, page `game`, option `game` d'une manipulation) : tours de Hanoï (`{ kind: 'hanoi', n }`, au temple : « Les disques du soleil »)
+  et seaux à transvaser (`{ kind: 'jugs', a, b, goal }`, au zoo : 4 litres avec 5 L et 3 L). Chaque jeu sait se résoudre seul (`autoSolve`) pour les tests.

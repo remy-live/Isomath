@@ -4,13 +4,14 @@ import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { questionFigure } from './draft.js';
+import { mountGame } from './minigames.js';
 
 export function openDlg(pages, onDone) { S.dlg = { pages, i: 0, onDone, solved: false }; W.frozen = true; W.player.path = null; renderDlg(); SFX.talk(); }
 
 export function closeDlg(silent) { if (!S.dlg) return; const d = S.dlg; S.dlg = null; W.frozen = false; $('dlg').classList.remove('show'); if (!silent && d.onDone) d.onDone(); }
 
 export function renderDlg() {
-  const d = S.dlg, pg = d.pages[d.i]; d.solved = !pg.quiz && !pg.num;
+  const d = S.dlg, pg = d.pages[d.i]; d.solved = !pg.quiz && !pg.num && !pg.game;
   $('dlgWho').textContent = pg.who; $('dlgText').textContent = pg.text;
   const fig = pg.quiz ? questionFigure(pg.text) : null;   /* schéma des points cités dans une question */
   $('dlgFig').innerHTML = fig || ''; $('dlgFig').style.display = fig ? '' : 'none';
@@ -21,7 +22,7 @@ export function renderDlg() {
   }
   if (pg.table) { $('dlgFig').style.display = ''; for (const t of [].concat(pg.table)) $('dlgFig').appendChild(tableFigure(t)); }   /* fiches horaires, tarifs : un ou plusieurs tableaux à lire */
   $('dlg').classList.toggle('wide', !!pg.table);
-  const opts = $('dlgOpts'), why = $('dlgWhy'), foot = $('dlgFoot'); opts.innerHTML = ''; foot.innerHTML = ''; why.className = 'dlg-why'; why.textContent = '';
+  const opts = $('dlgOpts'), why = $('dlgWhy'), foot = $('dlgFoot'); opts.innerHTML = ''; opts.classList.remove('mg'); foot.innerHTML = ''; why.className = 'dlg-why'; why.textContent = '';
   const addNext = () => {
     foot.innerHTML = '';
     (pg.buttons || [{ label: d.i < d.pages.length - 1 ? 'Continuer →' : 'OK', cls: 'green' }]).forEach(bt => {
@@ -50,6 +51,7 @@ export function renderDlg() {
       opts.appendChild(b);
     });
   } else if (pg.num) numPad(pg.num, d, opts, why, foot, addNext);
+  else if (pg.game) mountGame(pg.game, opts, moves => { d.solved = true; SFX.ok(); if (pg.game.onWin) pg.game.onWin(moves); addNext(); });   /* un casse-tête à résoudre (ui/minigames.js) */
   else addNext();
   opts.classList.toggle('num', !!pg.num); opts.parentNode.classList.toggle('num', !!pg.num);   /* avec un pavé numérique, l'énigme se lit à côté (voir .dlg-body.num) */
   $('dlg').classList.add('show');

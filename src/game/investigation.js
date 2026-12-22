@@ -66,6 +66,13 @@ export function tickMeet(dt) {
   if (d < 0.8 || m.t > 5 || !P.path) { MEET.cur = null; if (d < 1.1 || P.path) { P.path = null; m.then(); } }
 }
 
+/* Dans un lieu à épreuves (C.autoSteps), l'étape en cours se valide dès qu'on arrive à son point : on ne peut pas traverser tout le sanctuaire avec un objectif en retard. */
+export function tickAutoSteps() {
+  const C = W.C; if (!C.autoSteps || EXPRESS.mode !== 'story' || S.dlg || W.frozen) return;
+  const st = curStep(); if (!st) return;
+  const t = toWorld(st.at), P = W.player; if (Math.hypot(P.x - t[0], P.y - t[1]) < 0.8) solveStep();
+}
+
 export function solveStep() {
   if (EXPRESS.mode === 'tuto') { tutoSolved(); return; }
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }

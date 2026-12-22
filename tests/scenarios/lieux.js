@@ -8,7 +8,8 @@
   const solveDlg = () => {
     for (let n = 0; n < 12 && G.S.dlg; n++) {
       const d = G.S.dlg, pg = d.pages[d.i];
-      if (pg.num && !d.solved) { document.querySelector('.num-in').value = String(pg.num.answer).replace('.', ','); document.querySelector('.num-ok').click(); }
+      if (pg.game && !d.solved) { if (!pg.game.autoSolve()) { issues.push('casse-tête : pas de solution'); return; } }
+      else if (pg.num && !d.solved) { document.querySelector('.num-in').value = String(pg.num.answer).replace('.', ','); document.querySelector('.num-ok').click(); }
       else { const bs = [...document.querySelectorAll('#dlgFoot .pbtn')]; bs[bs.length - 1].click(); }
     }
   };
@@ -34,7 +35,12 @@
       reach(g, what);
       go(g.x, g.y);
       const a = G.gadgetAction(); if (!a || a.o !== g) { issues.push(`${what} : pas d'action à son point (${a ? a.o.id : 'rien'})`); continue; }
-      if (g.ask && !(Number.isFinite(g.ask.answer) && g.ask.q && g.ask.hint)) issues.push(`${what} : question incomplète`);
+      for (const q of [].concat(g.ask || [])) if (!(Number.isFinite(q.answer) && q.q && q.hint)) issues.push(`${what} : question incomplète`);
+      if (g.lock && g.lock()) {   /* verrouillée tant qu'un piège est en cours (la boule) : on attend à l'abri qu'il soit passé */
+        const h = C.hazards.find(q => q.kind === 'boulder'); for (let k = 0; k < 900 && g.lock(); k++) { P.x = h.safe[0]; P.y = h.safe[1]; G.step(1 / 30); }
+        if (g.lock()) { issues.push(`${what} : reste verrouillée`); continue; }
+        go(g.x, g.y);
+      }
       G.doGadget(g); solveDlg();
       if (g.item) { if (!g.taken) issues.push(`${what} : ne se ramasse pas`); continue; }
       if (!(G.prog(id).gad || []).includes(g.group || g.id)) { issues.push(`${what} : pas notée comme essayée`); continue; }
@@ -52,8 +58,8 @@
         g.choose.setup(); const opts = g.choose.opts();
         if (opts.filter(o => o.good).length !== 1) issues.push(`${what} : ${opts.filter(o => o.good).length} bons réglages (${g.choose.text()})`);
         for (const o of opts) {
-          go(g.x, g.y); G.fireGadget(g, o.value); for (let k = 0; k < (g.ride.dur + 1) * 30 && G.GAD.ride; k++) G.step(1 / 30);
-          if (G.GAD.ride || !G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z) > 0.01) issues.push(`${what} : réglage ${o.label}, arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)})`);
+          go(g.x, g.y); G.fireGadget(g, o.value); for (let k = 0; k < ((g.ride ? g.ride.dur : g.dur) + 1) * 30 && (G.GAD.ride || g.t >= 0); k++) G.step(1 / 30);
+          if (G.GAD.ride || g.t >= 0 || !G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z) > 0.01) issues.push(`${what} : réglage ${o.label}, arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)})`);
         }
       }
     }
@@ -118,6 +124,7 @@
     /* la poursuite : le trajet annoncé passe par des allées libres ; sans balise à l'arrivée le chapardeur s'échappe, avec une balise il est pris */
     for (const n0 of G.W.npcs.filter(q => q.home)) {
       fresh(); const n = G.W.npcs.find(q => q.id === n0.id), Q = G.W.player, c0 = G.prog(id).coins; reach({ x: n.x, y: n.y, r: 1 }, `chapardeur ${n.name}`);
+      if (!Number.isInteger(n.home[0]) || !Number.isInteger(n.home[1])) issues.push(`chapardeur ${n.name} : départ hors d'un point entier (aucune balise ne pourrait l'attendre)`);
       const run = () => { solveDlg(); for (let k = 0; k < 900 && G.CHASE.run; k++) G.step(1 / 30); };
       for (let round = 0; round < 4; round++) {
         G.chaseTalk(n); if (!n.moves) { issues.push(`poursuite ${round} : pas de trajet`); break; }
