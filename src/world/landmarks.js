@@ -1,6 +1,6 @@
 /* --- monuments : centrés à l'origine, façade vers +Y --- */
 import { TAU } from '../core/util.js';
-import { makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart, makeRotZBox, makeThickGableRoof, makeVaultPart } from '../geom/primitives.js';
+import { makeArcBlockPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart, makeRotZBox, makeThickGableRoof, makeVaultPart } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
 import { colCirc, colRect } from './kit.js';
 
@@ -192,7 +192,7 @@ export const LM = {
     return { w: 1.5, d: 1.0, h: 0.95, parts: [...b.parts, makeVaultPart(0, 0, 0.5, 1.5, 0.5, 0.42, 12, '#2563eb', { endCol: '#e2e8f0' })] };
   },
   terrainsport() {   /* un terrain de basket clos : sol orange, lignes blanches, deux paniers */
-    const P = [makeBoxPart(-0.8, -0.5, 0, 1.6, 1.0, 0.02, '#c2410c', '#ea580c'), makeBoxPart(-0.012, -0.44, 0.02, 0.024, 0.88, 0.004, '#f8fafc', '#f8fafc'), makeCylPart(0, 0, 0.02, 0.16, 0.004, 14, '#f8fafc', '#fb923c')];
+    const P = [makeBoxPart(-0.8, -0.5, 0, 1.6, 1.0, 0.02, '#c2410c', '#ea580c'), makeBoxPart(-0.012, -0.44, 0.02, 0.024, 0.88, 0.004, '#f8fafc', '#f8fafc'), makeCylPart(0, 0, 0.02, 0.16, 0.003, 14, '#f8fafc', '#fb923c')];   /* le rond central reste sous la ligne médiane (0,004) : pas dans le même plan */
     for (const s of [-1, 1]) P.push(makeRodPart([s * 0.74, 0, 0.02], [s * 0.74, 0, 0.52], 0.02, '#334155'), makeBoxPart(s * 0.7 - 0.012, -0.11, 0.42, 0.024, 0.22, 0.16, '#f8fafc', '#f8fafc'), makeCylPart(s * 0.63, 0, 0.44, 0.05, 0.012, 10, '#dc2626', '#dc2626'));
     return { w: 1.6, d: 1.0, h: 0.6, parts: P };
   },
@@ -332,7 +332,7 @@ export const LM = {
   },
   piste() {   /* la piste : un anneau rouge et blanc autour du sable (les chevaux y tournent) */
     const P = [makeCylPart(0, 0, 0, 0.72, 0.02, 20, '#e7c98a', '#f0d9a4')];
-    for (let i = 0; i < 16; i++) { const a = i / 16 * TAU; P.push(makeRotZBox(Math.cos(a) * 0.7, Math.sin(a) * 0.7, 0.02, 0.28, 0.07, 0.1, a + Math.PI / 2, i % 2 ? '#dc2626' : '#f8fafc', i % 2 ? '#dc2626' : '#f8fafc')); }
+    for (let i = 0; i < 16; i++) { const col = i % 2 ? '#dc2626' : '#f8fafc'; P.push(makeArcBlockPart(0, 0, 0.665, 0.735, i / 16 * TAU, (i + 1) / 16 * TAU, 0.02, 0.1, col, col)); }   /* seize morceaux jointifs : rien ne se recouvre */
     P.push(makeCylPart(0, 0, 0.02, 0.1, 0.08, 10, '#1e3a8a', '#facc15'));
     return { w: 1.5, d: 1.5, round: 0.74, h: 0.5, parts: P };
   },
@@ -411,7 +411,7 @@ export const LM = {
   temple() {   /* le temple perdu : une pyramide à cinq degrés, un escalier sur la façade, un sanctuaire au sommet */
     const P = [];
     for (let k = 0; k < 5; k++) { const h = 0.78 - k * 0.13; P.push(makeBoxPart(-h, -h, k * 0.2, 2 * h, 2 * h, 0.2, k % 2 ? '#a8a29e' : '#b8b2ad', '#c4beb8')); }
-    for (let k = 0; k < 10; k++) P.push(makeBoxPart(-0.13, 0.78 - k * 0.065, k * 0.1, 0.26, 0.07, 0.1, '#e7e5e4', '#f5f5f4'));
+    for (let k = 0; k < 10; k++) P.push(makeBoxPart(-0.13, 0.78 - k * 0.065, k * 0.1, 0.26, 0.07, 0.104, '#e7e5e4', '#f5f5f4'));   /* chaque marche dépasse d'un cheveu : jamais dans le plan d'un degré de la pyramide */
     P.push(makeBoxPart(-0.16, -0.16, 1.0, 0.32, 0.32, 0.22, '#78716c', '#facc15'), makeBoxPart(-0.06, 0.16, 1.0, 0.12, 0.012, 0.16, '#1c1917', '#1c1917'));
     return { w: 1.6, d: 1.6, h: 1.3, parts: P };
   },

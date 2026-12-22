@@ -26,7 +26,7 @@ export default {
     C.zAt = x => (x < cx1 ? LIFT.z : z0);   /* dans la cabine et sur le palier où elle s'est arrêtée, le sol est à sa hauteur */
     C.roadAt = () => 0;
     const box = (x0, y0, x1, y1, z, h, col, topCol) => C.parts.push(makeBoxPart(x0, y0, z, x1 - x0, y1 - y0, h, col, topCol || col));
-    G.rect(C, -1.2, -0.2, 8.8, 6.2, 0, '#94a3b8');   /* le sol du dernier sous-sol */
+    G.rect(C, -1.2, -0.2, 8.8, 6.2, -0.004, '#94a3b8');   /* le sol du dernier sous-sol, juste sous le palier (jamais dans son plan) */
     /* un palier par étage : la dalle, la porte palière (grise au parking, bleue au rez-de-chaussée), une applique */
     for (let n = LIFT.min; n <= LIFT.max; n++) {
       const z = liftZ(n), col = n < 0 ? '#64748b' : n === 0 ? '#1d4ed8' : ['#b45309', '#15803d', '#7c3aed'][n % 3];

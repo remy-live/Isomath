@@ -4,7 +4,7 @@
    makeLieu rend la ville C et sa trousse L : sols, eau, murs, clôtures, objets, figurants, manipulations (game/gadgets.js), passages. */
 import { mulberry32, TAU, tintOf } from '../core/util.js';
 import { LOOKS } from '../game/characters.js';
-import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { makeArcBlockPart, makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
 import { addLook, colCirc, colRect, G, newCity, PAL, PROP } from './kit.js';
 import { placeLM } from './landmarks.js';
@@ -51,8 +51,16 @@ export function arcPts(a, b, h, n = 16) {
 export function makeLieu(id, o) {
   const C = newCity(id), h = o.half, a = 9 - h, b = 9 + h, ox = o.origin === 'coin' ? a : 9, oy = ox, rnd = mulberry32(o.seed || 7);
   const waters = [], dry = [], gates = [], trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
-  let zc = 0;   /* chaque décor peint au sol passe un cheveu au-dessus du précédent, sous le quadrillage (0,011) */
-  const zNext = () => 0.001 + Math.min(zc++, 23) * 0.0004;
+  /* Décors peints au sol : deux décors de couleurs différentes qui se recouvrent ne sont jamais à la même hauteur (ils clignoteraient).
+     Chacun passe un niveau au-dessus de ceux qu'il recouvre ; quatre niveaux au plus, sous l'ombre de contact des bâtiments (0,0076) et le quadrillage (0,011). */
+  const decals = [], STEP = 0.0016, floor0 = o.salle ? 0 : 1;   /* une salle n'a pas de terrain dessous : son premier sol est à la hauteur 0 */
+  const zOf = (boxes, col) => {
+    let k = floor0;
+    for (const b of boxes) for (const d of decals) if (b[0] < d.b[2] - 1e-6 && b[2] > d.b[0] + 1e-6 && b[1] < d.b[3] - 1e-6 && b[3] > d.b[1] + 1e-6) k = Math.max(k, d.col === col ? d.k : d.k + 1);
+    k = Math.min(k, 4); for (const b of boxes) decals.push({ b, col, k });
+    return k * STEP;
+  };
+  const boxOf = pts => [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
   const inRect = (r, x, y) => { const dx = x - r.cx, dy = y - r.cy, lx = dx * r.c + dy * r.s, ly = -dx * r.s + dy * r.c; return Math.abs(lx) <= r.hw && Math.abs(ly) <= r.hd; };
   const shape = o.shape ? (x, y) => o.shape(x - ox, y - oy) : () => true;
   C.math = { ox, oy }; C.land = [a, b]; C.view = [a - 0.5, a - 0.5, 2 * h + 1]; C.clip = [a - 0.6, a - 0.6, b + 0.6, b + 0.6];
@@ -73,13 +81,13 @@ export function makeLieu(id, o) {
   const L = {
     ox, oy, half: h, rnd, X, Y, pt,
     /* ---------- sols peints (on marche dessus) ---------- */
-    rect(x0, y0, x1, y1, col, opt) { G.rect(C, X(x0), Y(y0), X(x1), Y(y1), zNext(), col, opt); },
-    poly(pts, col, opt) { G.poly(C, pts.map(pt), zNext(), col, opt); },
-    disc(x, y, r, col, n = 40) { G.poly(C, Array.from({ length: n }, (_, i) => [X(x) + Math.cos(i / n * TAU) * r, Y(y) + Math.sin(i / n * TAU) * r]), zNext(), col); },
-    ring(x, y, r0, r1, col, n = 48) { G.ring(C, X(x), Y(y), r0, r1, zNext(), col, n); },
+    rect(x0, y0, x1, y1, col, opt) { G.rect(C, X(x0), Y(y0), X(x1), Y(y1), zOf([[Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)]], col), col, opt); },
+    poly(pts, col, opt) { G.poly(C, pts.map(pt), zOf([boxOf(pts)], col), col, opt); },
+    disc(x, y, r, col, n = 40) { G.poly(C, Array.from({ length: n }, (_, i) => [X(x) + Math.cos(i / n * TAU) * r, Y(y) + Math.sin(i / n * TAU) * r]), zOf([[x - r, y - r, x + r, y + r]], col), col); },
+    ring(x, y, r0, r1, col, n = 48) { G.ring(C, X(x), Y(y), r0, r1, zOf([[x - r1, y - r1, x + r1, y + r1]], col), col, n); },
     /* un ruban le long d'une ligne brisée (allée de sciure, sentier, ruisseau), arrondi aux coudes */
     path(pts, w, col, opt) {
-      const z = zNext(), P = pts.map(pt);
+      const P = pts.map(pt), z = zOf(pts.slice(1).map((q, i) => { const b = boxOf([pts[i], q]); return [b[0] - w / 2, b[1] - w / 2, b[2] + w / 2, b[3] + w / 2]; }), col);
       if (!opt || !opt.water) trails.push({ P, w });
       for (let i = 0; i < P.length - 1; i++) {
         const [ax, ay] = P[i], [bx, by] = P[i + 1], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * w / 2, ny = (bx - ax) / l * w / 2;
@@ -87,10 +95,10 @@ export function makeLieu(id, o) {
       }
       for (const [x, y] of P) G.poly(C, Array.from({ length: 14 }, (_, i) => [x + Math.cos(i / 14 * TAU) * w / 2, y + Math.sin(i / 14 * TAU) * w / 2]), z, col, opt);
     },
-    line(ax, ay, bx, by, col, w = 0.05) { G.line(C, X(ax), Y(ay), X(bx), Y(by), zNext(), col, w); },
+    line(ax, ay, bx, by, col, w = 0.05) { G.line(C, X(ax), Y(ay), X(bx), Y(by), zOf([boxOf([[ax, ay], [bx, by]])], col), col, w); },
     /* ---------- eau : on ne la traverse que sur un pont ou un gué ---------- */
     pond(x, y, rx, ry = rx, col = PAL.water) {
-      G.poly(C, Array.from({ length: 36 }, (_, i) => [X(x) + Math.cos(i / 36 * TAU) * rx, Y(y) + Math.sin(i / 36 * TAU) * ry]), zNext(), col, { water: true });
+      G.poly(C, Array.from({ length: 36 }, (_, i) => [X(x) + Math.cos(i / 36 * TAU) * rx, Y(y) + Math.sin(i / 36 * TAU) * ry]), zOf([[x - rx, y - ry, x + rx, y + ry]], col), col, { water: true });
       waters.push((px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1);
     },
     river(pts, w, col = PAL.water) { L.path(pts, w, col, { water: true }); const P = pts.map(pt); waters.push((px, py) => distToLine(P, px, py) < w / 2); },
@@ -145,10 +153,20 @@ export function makeLieu(id, o) {
       C.parts.push(makeRotZBox(X(cx), Y(cy), 0, len + t, t, o2.h || WALL_H, ang, o2.col || '#f5efe2', o2.top || '#b9ad98'));
       colRect(C, X(cx), Y(cy), len + t, t, ang); C.col[C.col.length - 1].wall = true;   /* dessiné sur le plan (ui/draft.js) */
     },
+    /* Un bloc en arc de cercle (gradin, banquette de piste, mur rond) : n morceaux jointifs (makeArcBlockPart) entre les rayons r0 et r1, de l'angle a0 à l'angle a1.
+       o2 : z, top, cols (couleurs alternées), ghost (on passe au travers), wall (dessiné sur le plan) */
+    arcBlock(cx, cy, r0, r1, a0, a1, n, hgt, col, o2 = {}) {
+      const z0 = o2.z || 0;
+      for (let i = 0; i < n; i++) {
+        const u = a0 + (a1 - a0) * i / n, v = a0 + (a1 - a0) * (i + 1) / n, m = (u + v) / 2, c2 = o2.cols ? o2.cols[i % o2.cols.length] : col;
+        C.parts.push(makeArcBlockPart(X(cx), Y(cy), r0, r1, u, v, z0, hgt, c2, o2.cols ? c2 : o2.top || col));
+        if (!o2.ghost && z0 < 0.3) { colRect(C, X(cx) + Math.cos(m) * (r0 + r1) / 2, Y(cy) + Math.sin(m) * (r0 + r1) / 2, r1 * Math.abs(v - u), r1 - r0, m + Math.PI / 2); if (o2.wall) C.col[C.col.length - 1].wall = true; }
+      }
+    },
     /* un mur en arc de cercle, de l'angle a0 à l'angle a1 (salle ronde) ; une porte = un trou entre deux arcs */
     arcWall(cx, cy, r, a0, a1, o2 = {}) {
-      const n = Math.max(2, Math.round(Math.abs(a1 - a0) * r / 0.7));
-      for (let i = 0; i < n; i++) { const u = a0 + (a1 - a0) * i / n, v = a0 + (a1 - a0) * (i + 1) / n; L.wall(cx + Math.cos(u) * r, cy + Math.sin(u) * r, cx + Math.cos(v) * r, cy + Math.sin(v) * r, o2); }
+      const t = o2.t || WALL_T;
+      L.arcBlock(cx, cy, r - t / 2, r + t / 2, a0, a1, Math.max(2, Math.round(Math.abs(a1 - a0) * r / 0.7)), o2.h || WALL_H, o2.col || '#f5efe2', { top: o2.top || '#b9ad98', wall: true });
     },
     /* une clôture basse le long d'une ligne brisée (un trou = deux clôtures) */
     fence(pts, o2 = {}) {

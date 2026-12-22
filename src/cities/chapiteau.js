@@ -7,7 +7,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { gadgetU } from '../game/gadgets.js';
-import { makeBallPart, makeBoxPart, makeCylPart, makeDomePart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { makeBallPart, makeBoxPart, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
 import { fxFlames, fxItem, fxMove, fxRise, fxShow, fxSpray } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 
@@ -22,15 +22,15 @@ export default {
     const X = L.X, Y = L.Y;
     /* ---------- le sol : tapis rouge, allée de sciure autour de la piste, la piste et sa banquette rouge et blanche ---------- */
     L.disc(0, 0, R_SALLE, '#7a1f2b', 56); L.disc(0, 0, 4.45, '#c9a36a', 48); L.disc(0, 0, R_PISTE, '#ecd9a6', 48); L.path([[0, -5.4], [0, -4.3]], 1.9, '#c9a36a');
-    for (let i = 0; i < 24; i++) { const a = (i + 0.5) / 24 * TAU; C.parts.push(makeRotZBox(X(Math.cos(a) * R_PISTE), Y(Math.sin(a) * R_PISTE), 0, R_PISTE * TAU / 24, 0.14, 0.06, a + Math.PI / 2, i % 2 ? '#dc2626' : '#f8fafc', i % 2 ? '#dc2626' : '#f8fafc')); }
+    L.arcBlock(0, 0, R_PISTE - 0.07, R_PISTE + 0.07, 0, TAU, 24, 0.06, null, { cols: ['#f8fafc', '#dc2626'], ghost: true });
     L.poi('La piste', 0, 0, 0.5, "La piste : un cercle de centre O, l'origine du repère, et de rayon 3 carreaux. Sa banquette est rouge et blanche.");
     /* ---------- la toile (un mur rond, ouvert à l'entrée) et les gradins des deux côtés ---------- */
     L.arcWall(0, 0, R_SALLE, deg(-78), deg(258), { h: 0.5, col: '#b91c1c', top: '#fef3c7' });
     for (const [a0, a1] of [[-65, 65], [115, 245]]) [[4.85, 0.5, 0.2], [5.35, 0.5, 0.38], [5.95, 0.7, 0.56]].forEach(([r, dp, hg], tier) => {
       const n = 13;
+      L.arcBlock(0, 0, r - dp / 2, r + dp / 2, deg(a0), deg(a1), n, hg, tier % 2 ? '#1e3a8a' : '#1d4ed8', { top: '#3b82f6' });
       for (let i = 0; i < n; i++) {
-        const a = deg(a0 + (a1 - a0) * (i + 0.5) / n), len = r * deg(a1 - a0) / n + 0.03;
-        L.box(Math.cos(a) * r, Math.sin(a) * r, len, dp, hg, tier % 2 ? '#1e3a8a' : '#1d4ed8', { ang: a + Math.PI / 2, top: '#3b82f6' });
+        const a = deg(a0 + (a1 - a0) * (i + 0.5) / n);
         if ((i + tier) % 2 === 0) {   /* un spectateur sur deux places : un buste et une tête */
           const col = ['#f87171', '#facc15', '#4ade80', '#f8fafc', '#c084fc'][(i * 3 + tier) % 5], sx = Math.cos(a) * r, sy = Math.sin(a) * r;
           C.parts.push(makeBoxPart(X(sx) - 0.06, Y(sy) - 0.06, hg, 0.12, 0.12, 0.15, col, col), makeDomePart(X(sx), Y(sy), hg + 0.15, 0.055, 0.055, 0.07, 6, 3, '#f3d2b3'));
@@ -72,20 +72,21 @@ export default {
       ride: { dur: 7, at: u => { const q = trampoAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: '25 cm, 50 cm, 1 m, 2 m : quatre rebonds, chacun le double du précédent.' });
     fxMove(L, trampo, [makeCylPart(0, 0, 0, 0.42, 0.012, 16, '#334155', '#475569', { closeBottom: true })], 0, 0, 0.122, u => { const s = u > 0.1 && u < 0.9 ? (u - 0.1) / 0.8 * 4 % 1 : 0.5; return M4.S(1, 1, s < 0.08 || s > 0.92 ? 0.2 : 1); });
     /* ---------- deux chevaux au trot sur la piste, et le cerceau de feu qu'ils traversent ---------- */
-    L.animals('cheval', 0, 0, 2, { r: 2.1, speed: 0.95, z: 0.02 });
-    const HA = deg(20), hx = Math.cos(HA) * 2.1, hy = Math.sin(HA) * 2.1, ring = [];
+    const HA = deg(20);   /* l'angle où est planté le cerceau, sur le cercle que suivent les chevaux : ils sautent à travers */
+    L.animals('cheval', 0, 0, 2, { r: 2.1, speed: 0.95, z: 0.02, round: true, jump: [HA, 0.34, 0.42] });
+    const hx = Math.cos(HA) * 2.1, hy = Math.sin(HA) * 2.1, ring = [];
     for (const s of [-0.34, 0.34]) L.cyl(hx + Math.cos(HA) * s, hy + Math.sin(HA) * s, 0.025, 0.5, '#475569');
     for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, b = (i + 1) / 14 * TAU, P = a2 => [hx + Math.cos(HA) * Math.cos(a2) * 0.34, hy + Math.sin(HA) * Math.cos(a2) * 0.34, 0.62 + Math.sin(a2) * 0.34]; L.rod(P(a), P(b), 0.014, '#facc15'); ring.push(P(a)); }
     const cerceau = L.gadget({ id: 'cerceau', x: 2.7, y: 1.35, at: [hx, hy, 1.25], r: 0.6, name: 'Le cerceau de feu', verb: 'Allumer', icon: '🔥', toggle: true, dur: 0.8,
-      text: "Le cerceau que traversent les chevaux, planté sur leur chemin. C'est un cercle de 60 cm de rayon. Une torche attend à côté…",
+      text: "Le cerceau à travers lequel sautent les chevaux, planté sur leur chemin. C'est un cercle de 60 cm de rayon. Une torche attend à côté…",
       ask: { q: 'Quel est le diamètre du cerceau, en centimètres ?', answer: 120, hint: 'Le diamètre est le double du rayon.' }, again: 'Le cerceau s\'allume ou s\'éteint. Les chevaux n\'ont même pas peur !' });
     ring.forEach((p, i) => { if (i % 2 === 0) fxFlames(L, cerceau, p[0], p[1], p[2], 1, 0, 0.16); });
     /* ---------- la boule d'équilibre ---------- */
-    const boule = L.gadget({ id: 'boule', x: -1.6, y: 1.75, at: [-1.6, 1.2, 0.85], r: 0.6, name: "La boule d'équilibre", verb: 'Pousser', icon: '🔵', dur: 4,
+    const boule = L.gadget({ id: 'boule', x: -1.2, y: 1.45, at: [-1.2, 0.9, 0.85], r: 0.6, name: "La boule d'équilibre", verb: 'Pousser', icon: '🔵', dur: 4,
       text: "La grosse boule d'équilibre des clowns, bleue à bande jaune. À chaque tour complet, elle avance de 3 m. La piste mesure 12 m d'un bord à l'autre.",
       ask: { q: 'Combien de tours fait la boule pour traverser la piste ?', answer: 4, hint: 'Combien de fois 3 m dans 12 m ?' }, again: 'Elle roule, elle roule… puis elle revient.' });
-    L.solidCirc(-1.6, 1.2, 0.26);
-    fxMove(L, boule, [makeBallPart(0, 0, 0, 0.27, 12, 8, '#2563eb', { band: '#facc15' })], -1.6, 1.2, 0.27, u => { const k = Math.sin(u * Math.PI); return M4.mul(M4.T(1.4 * k, -1.0 * k, 0), M4.RY(k * 5)); });
+    L.solidCirc(-1.2, 0.9, 0.26);   /* à l'intérieur du cercle des chevaux (rayon 2,1), et elle roule sans couper leur piste ni le trampoline */
+    fxMove(L, boule, [makeBallPart(0, 0, 0, 0.27, 12, 8, '#2563eb', { band: '#facc15' })], -1.2, 0.9, 0.27, u => { const k = Math.sin(u * Math.PI); return M4.mul(M4.T(0, -1.3 * k, 0), M4.RX(k * 4.8)); });
     /* ---------- la régie des projecteurs : trois ronds de lumière font le tour de la piste ---------- */
     L.box(-3.75, -1.0, 0.5, 0.36, 0.3, '#1f2937', { top: '#475569' }); for (let k = 0; k < 3; k++) L.box(-3.9 + k * 0.15, -1.0, 0.07, 0.12, 0.05, ['#f87171', '#4ade80', '#60a5fa'][k], { z: 0.3, ghost: true });
     const spots = L.gadget({ id: 'projecteurs', x: -3.2, y: -1.0, at: [-3.75, -1.0, 0.8], r: 0.55, name: 'La régie des projecteurs', verb: 'Allumer', icon: '🔦', toggle: true, dur: 0.6,

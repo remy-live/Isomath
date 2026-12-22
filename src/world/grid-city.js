@@ -99,14 +99,15 @@ export const INSET = { road: 0.27, edge: 0.3, canal: 0.25 };
 /* Nombre pseudo-aléatoire stable tiré d'une position (n'utilise pas le hasard de la ville : le reste du plan ne bouge pas) */
 const hash = (x, y, k = 0) => { const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
 
-/* Herbe moins plate : taches plus claires et plus sombres, et quelques fleurs */
+/* Herbe moins plate : taches plus sombres, taches plus claires, et quelques fleurs.
+   Trois niveaux distincts au-dessus de la pelouse (0,006) : deux taches de teintes différentes qui se recouvrent ne sont jamais dans le même plan (elles clignoteraient). */
 function grassDetail(C, x0, y0, x1, y1, col) {
   const w = x1 - x0, h = y1 - y0, n = Math.round(w * h * 5);
   for (let k = 0; k < n; k++) {
     const u = hash(x0 + k, y0, 21), v = hash(x0, y0 + k, 22), s = 0.1 + hash(k, x0 + y0, 23) * 0.22, x = x0 + 0.04 + u * Math.max(0, w - s - 0.08), y = y0 + 0.04 + v * Math.max(0, h - s - 0.08);
     if (w < s + 0.1 || h < s + 0.1) break;
-    if (k % 4 === 3) G.rect(C, x, y, x + 0.035, y + 0.035, 0.0068, ['#f9a8d4', '#fde047', '#ffffff', '#c4b5fd'][(k >> 2) & 3]);
-    else G.rect(C, x, y, x + s, y + s * (0.5 + v * 0.6), 0.0064, adjustHex(col, k % 2 ? 0.94 : 1.05));
+    if (k % 4 === 3) G.rect(C, x, y, x + 0.035, y + 0.035, 0.0072, ['#f9a8d4', '#fde047', '#ffffff', '#c4b5fd'][(k >> 2) & 3]);
+    else G.rect(C, x, y, x + s, y + s * (0.5 + v * 0.6), k % 2 ? 0.0064 : 0.0068, adjustHex(col, k % 2 ? 0.94 : 1.05));
   }
 }
 

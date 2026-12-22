@@ -46,7 +46,7 @@ export default {
     const dalle = L.gadget({ id: 'dalle', x: -0.7, y: 5.7, at: [-0.7, 6.2, 0.95], r: 0.5, name: 'La dalle gravée', verb: 'Déchiffrer', icon: '🗿', dur: 2.4, gate: dalleGate,
       text: "Une dalle de pierre ferme un petit caveau. Cinq cases y sont gravées : 2, 4, 8, 16, et la dernière est effacée. Chaque nombre est le double du précédent.",
       ask: { q: 'Quel nombre faut-il graver dans la dernière case ?', answer: 32, hint: 'Double le dernier nombre connu : 16 × 2.' }, again: 'La dalle est descendue dans le sol : le caveau est ouvert.' });
-    fxMove(L, dalle, [makeBoxPart(-0.4, -0.08, 0, 0.8, 0.16, 0.55, '#78716c', '#57534e'), ...[0, 1, 2, 3, 4].map(k => makeBoxPart(-0.34 + k * 0.145, -0.095, 0.3, 0.1, 0.02, 0.1, '#facc15', '#facc15'))], -0.7, 6.2, 0, u => M4.T(0, 0, dalleGate.open ? -0.53 * (dalle.t < 0 ? 1 : u) : 0));
+    fxMove(L, dalle, [makeBoxPart(-0.3, -0.07, 0, 0.6, 0.14, 0.5, '#78716c', '#57534e'), ...[0, 1, 2, 3, 4].map(k => makeBoxPart(-0.255 + k * 0.11, -0.085, 0.28, 0.07, 0.02, 0.08, '#facc15', '#facc15'))], -0.7, 6.2, 0, u => M4.T(0, 0, dalleGate.open ? -0.49 * (dalle.t < 0 ? 1 : u) : 0));   /* plus étroite et plus basse que le mur du caveau : aucune face en commun */
     L.cyl(-0.7, 7.0, 0.16, 0.2, '#78716c', { top: '#a8a29e' }); L.dome(-0.7, 7.0, 0.11, 0.2, '#facc15', { z: 0.2, ghost: true });
     L.look(-0.7, 6.6, 0.45, "L'idole d'or", "Dans le caveau, une idole d'or sur son socle. Elle pèse 4 kg, et l'or vaut cher : c'est un trésor.",
       { q: 'Combien de grammes pèse l\'idole ?', answer: 4000, hint: '1 kg = 1 000 g.' });
@@ -146,7 +146,7 @@ export default {
     /* ---------- la forêt : des arbres serrés partout, sauf sur les sentiers, au bord de l'eau et autour des lieux ---------- */
     L.scatter(0.7, (x, y) => SENTIERS.every(s => L.far(s, x, y) > 0.62) && L.far(RIVIERE, x, y) > 1.15 && L.far([[-6.3, 5.9], [-6.6, 3.9], [-7.1, 2.3]], x, y) > 0.7 && L.far([CA, CB], x, y) > 0.5 && CLAIR.every(c => Math.hypot(c[0] - x, c[1] - y) > c[2]),
       (x, y, i) => (i % 4 === 1 ? L.prop('palm', x, y) : L.prop('tree', x, y, i % 5 === 3 ? 'pine' : 'round', ['#3f9142', '#2f7d3a', '#58a84f', '#4c9a48'][i % 4])));
-    L.animals('perroquet', -1, -1, 2, { r: 2.4, speed: 0.9, z: 1.5 }); L.animals('perroquet', 2, 4, 1, { r: 1.8, speed: 0.8, z: 1.7 });
+    L.animals('perroquet', -1, -1, 2, { r: 2.4, speed: 0.9, z: 1.9 }); L.animals('perroquet', 0, 3.6, 1, { r: 1.3, speed: 0.8, z: 1.9 });   /* au-dessus des arbres, à l'écart du temple et de la cabane */
     /* ---------- les gens de la forêt ---------- */
     L.cast(1.9, -2.3, 'Un porteur', 'ouvrier', "« Nous sommes 6 porteurs et chacun porte 15 kg : 90 kg de matériel pour le campement. »");
     L.cast(-1.5, -0.7, 'Le garde de la réserve', 'guide', "« Le pont de lianes fait 120 m de long. Pas plus de 2 personnes à la fois, s'il te plaît ! »");

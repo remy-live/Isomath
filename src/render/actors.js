@@ -8,11 +8,13 @@ import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
 import { pushPuddles } from '../game/puddles.js';
 import { SIDE } from '../game/sidequests.js';
+import { S } from '../game/state.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/primitives.js';
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
 import { GLR, placeParts } from './gl.js';
+import { pushPlates } from './plates.js';
 import { pathAt } from '../world/paths.js';
 
 export const MESH = {};
@@ -434,4 +436,5 @@ export function collectInstances(I, cam, vis) {
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
   if (!W.player.riding) pushPerson(I, W.player, t);   /* à bord du bus (aventure), on ne voit que le bus */
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
+  if (S.showAxes) pushPlates(I, cam);   /* les nombres des axes, peints au sol */
 }

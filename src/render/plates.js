@@ -1,0 +1,71 @@
+/* Les nombres des axes (et ceux des dalles d'un lieu) sont peints AU SOL, dans la scène 3D : une petite plaque de couleur et ses chiffres.
+   Ce qui se tient dessus les cache (personnages, objets, bâtiments), les ombres tombent dessus, et ils restent lisibles en vue « Dans ses pas ».
+   Chaque texte a son maillage, construit une fois ; à chaque image, la plaque est tournée d'un quart de tour pour se lire de gauche à droite. */
+import { M4 } from '../core/math3d.js';
+import { fmtCoord, TAU } from '../core/util.js';
+import { S } from '../game/state.js';
+import { W } from '../game/world.js';
+import { GLR } from './gl.js';
+import { colDist } from '../world/kit.js';
+
+/* Chiffres tracés au trait, dans une case large de 0,56 et haute de 1 (y vers le haut) : une ou deux lignes brisées par signe */
+const ROND = [[0.28, 1], [0.47, 0.93], [0.54, 0.75], [0.54, 0.25], [0.47, 0.07], [0.28, 0], [0.09, 0.07], [0.02, 0.25], [0.02, 0.75], [0.09, 0.93], [0.28, 1]];
+const SIX = [[0.48, 0.94], [0.32, 1], [0.16, 0.93], [0.05, 0.7], [0.03, 0.3], [0.1, 0.1], [0.28, 0], [0.46, 0.08], [0.54, 0.3], [0.48, 0.52], [0.3, 0.6], [0.12, 0.52], [0.04, 0.36]];
+const GLYPH = {
+  0: [ROND], O: [ROND],
+  1: [[[0.1, 0.76], [0.34, 1], [0.34, 0]]],
+  2: [[[0.04, 0.76], [0.12, 0.93], [0.28, 1], [0.44, 0.93], [0.52, 0.76], [0.46, 0.56], [0.03, 0], [0.54, 0]]],
+  3: [[[0.05, 0.86], [0.2, 0.98], [0.36, 1], [0.5, 0.9], [0.52, 0.72], [0.42, 0.57], [0.24, 0.52]], [[0.24, 0.52], [0.44, 0.46], [0.54, 0.3], [0.5, 0.11], [0.34, 0], [0.18, 0.02], [0.03, 0.14]]],
+  4: [[[0.4, 0], [0.4, 1], [0.02, 0.3], [0.56, 0.3]]],
+  5: [[[0.5, 1], [0.1, 1], [0.06, 0.55], [0.26, 0.62], [0.44, 0.56], [0.54, 0.36], [0.5, 0.14], [0.34, 0], [0.16, 0.02], [0.03, 0.14]]],
+  6: [SIX],
+  7: [[[0.03, 1], [0.54, 1], [0.2, 0]]],
+  8: [[[0.28, 0.54], [0.44, 0.62], [0.5, 0.78], [0.43, 0.94], [0.28, 1], [0.13, 0.94], [0.06, 0.78], [0.12, 0.62], [0.28, 0.54]], [[0.28, 0.54], [0.47, 0.44], [0.54, 0.26], [0.46, 0.07], [0.28, 0], [0.1, 0.07], [0.02, 0.26], [0.09, 0.44], [0.28, 0.54]]],
+  9: [SIX.map(p => [0.56 - p[0], 1 - p[1]])],
+  '−': [[[0.06, 0.5], [0.5, 0.5]]], ',': [[[0.3, 0.1], [0.22, -0.12]]]
+};
+const H = 0.19, ADV = 0.135, PEN = 0.02;   /* hauteur d'un chiffre, pas d'un chiffre au suivant, demi-épaisseur du trait (en carreaux) */
+const MESH = new Map();
+
+const roundRect = (w, h, r, z, col) => {
+  const pts = [];
+  for (const [cx, cy, a0] of [[w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, Math.PI / 2], [-w / 2 + r, -h / 2 + r, Math.PI], [w / 2 - r, -h / 2 + r, Math.PI * 1.5]])
+    for (let k = 0; k <= 3; k++) { const a = a0 + k / 3 * Math.PI / 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); }
+  return { verts: pts, color: col, noEdge: true, n: [0, 0, 1] };
+};
+
+/* la plaque d'un texte, centrée à l'origine : un liseré blanc, le fond de couleur, les chiffres blancs (trois niveaux très proches, du bas vers le haut) */
+function plateMesh(txt, col) {
+  const key = txt + col; if (MESH.has(key)) return MESH.get(key);
+  const w = 0.24 + 0.13 * txt.length, faces = [roundRect(w + 0.07, 0.41, 0.11, 0, '#ffffff'), roundRect(w, 0.34, 0.08, 0.002, col)], z = 0.004;
+  [...txt].forEach((ch, i) => {
+    const x0 = (i - (txt.length - 1) / 2) * ADV - 0.28 * H, P = p => [x0 + p[0] * H, (p[1] - 0.5) * H];
+    for (const line of GLYPH[ch] || []) {
+      const L = line.map(P);
+      for (let k = 0; k < L.length - 1; k++) {
+        const [ax, ay] = L[k], [bx, by] = L[k + 1], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * PEN, ny = (bx - ax) / l * PEN;
+        faces.push({ verts: [[ax + nx, ay + ny, z], [ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z]], color: '#ffffff', noEdge: true, n: [0, 0, 1] });
+      }
+      for (const [x, y] of L) faces.push({ verts: Array.from({ length: 8 }, (_, k) => [x + Math.cos(k / 8 * TAU) * PEN, y + Math.sin(k / 8 * TAU) * PEN, z]), color: '#ffffff', noEdge: true, n: [0, 0, 1] });
+    }
+  });
+  const m = GLR.mesh([{ faces }]); MESH.set(key, m); return m;
+}
+
+/* À chaque image : les plaques des deux axes (une graduation sur trois quand la ville est vue de loin), l'origine, les nombres des dalles */
+export function pushPlates(I, cam) {
+  const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, step = cam.persp || S.zoom >= 1.5 ? 1 : 3, z = 0.03;
+  /* le quart de tour qui fait lire le texte de gauche à droite à l'écran */
+  const o = cam.proj(P.x, P.y, 0); let rot = 0, best = -Infinity;
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = cam.proj(P.x + Math.cos(a), P.y + Math.sin(a), 0), d = q.x - o.x; if (d > best) { best = d; rot = a; } }
+  const R = M4.RZ(rot), near = (x, y) => !cam.persp || Math.hypot(x - P.x, y - P.y) < 9;
+  const under = (x, y) => C.col.some(k => colDist(k, x, y) < -0.12);   /* sous un chapiteau, dans un bâtiment : rien à peindre */
+  const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z), R) }); };
+  for (let i = A0; i <= A1; i++) {
+    if ((i - ox) % step !== 0) continue;
+    if (i !== ox) put(i, oy + 0.26, fmtCoord(i - ox), '#c81e3a');
+    if (i !== oy) put(ox + 0.26, i, fmtCoord(i - oy), '#1558d6');
+  }
+  put(ox + 0.26, oy + 0.26, 'O', '#0f172a');
+  for (const ft of C.floorText || []) put(ft.x, ft.y, ft.txt, ft.col);
+}

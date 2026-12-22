@@ -2,8 +2,8 @@
    Chaque fonction ajoute à la ville une pièce animée (C.anim : des parts et une fonction du temps qui donne leur matrice).
    Les pièces tournent, se balancent ou montent au-dessus de l'emprise du repère qui les porte : elles n'ont pas de collision propre. */
 import { M4 } from '../core/math3d.js';
-import { TAU } from '../core/util.js';
-import { makeBoxPart, makeConePart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { angDiff, TAU } from '../core/util.js';
+import { finalizePart, makeBoxPart, makeConePart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 
 const at = (p, z, R) => M4.mul(M4.T(p.x, p.y, z), R);
 
@@ -93,7 +93,11 @@ const SMALL = {
 
 /* n animaux dans leur enclos. Ils ne tournent pas comme des automates : chacun suit sa propre boucle, un peu ovale, ralentit, repart ;
    les pattes se balancent au rythme de la distance parcourue, la tête hoche, le corps se soulève à chaque foulée.
-   options : r (rayon), speed, z (hauteur du sol), hop (sautille), phase. */
+   options : r (rayon), speed, z (hauteur du sol), hop (sautille), phase,
+   round (true : un cercle exact, pour une piste où rien ne doit être frôlé), jump ([angle, hauteur, demi-largeur en radians] : il saute en passant là, à travers un cerceau). */
+/* l'ombre d'un animal : une tache sombre au sol, sous lui (comme celle des personnages ; la carte d'ombre ne voit que le décor immobile) */
+const blob = () => finalizePart([{ verts: Array.from({ length: 14 }, (_, k) => [Math.cos(k / 14 * TAU), Math.sin(k / 14 * TAU), 0]), color: '#0f172a', alpha: 0.2, noEdge: true }], { alpha: 0.2 });
+
 export function animAnimals(C, p, kind, n = 1, o = {}) {
   const r = o.r ?? 0.3, sp = (o.speed ?? 0.5) / r, z = o.z ?? 0.03, Q = QUADS[kind];
   for (let i = 0; i < n; i++) {
@@ -101,12 +105,17 @@ export function animAnimals(C, p, kind, n = 1, o = {}) {
     /* l'angle sur la boucle : une vitesse moyenne, modulée par deux ondes lentes (jamais à reculons) */
     const ang = t => a0 + t * sp + 0.55 * sp * (Math.sin(t * k1) / k1 * 0.5 + Math.sin(t * k2 + i) / k2 * 0.4);
     const speed = t => 1 + 0.55 * (Math.cos(t * k1) * 0.5 + Math.cos(t * k2 + i) * 0.4);   /* 0,5 à 1,5 fois l'allure moyenne */
-    const pos = t => { const a = ang(t), rr = r * (0.86 + 0.14 * Math.sin(a * 2 + i)); return [p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * ecc]; };
+    const pos = t => { const a = ang(t), rr = o.round ? r : r * (0.86 + 0.14 * Math.sin(a * 2 + i)); return [p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * (o.round ? 1 : ecc)]; };
+    const leap = t => { if (!o.jump) return 0; const [ja, jh, jw] = o.jump, d = Math.abs(angDiff(ang(t), ja)); return d < jw ? jh * Math.cos(d / jw * Math.PI / 2) ** 2 : 0; };   /* le saut : une bosse autour de l'angle du cerceau */
     const pose = t => { const q = pos(t), q2 = pos(t + 0.05); return [q, Math.atan2(q2[1] - q[1], q2[0] - q[0])]; };
     const dist = t => ang(t) * r;   /* distance parcourue : c'est elle qui fait avancer les pattes */
+    {   /* son ombre : sous le corps pour une bête qui marche, au sol sous l'oiseau qui vole ; plus petite quand il saute */
+      const [sx, sy] = Q ? [Q.body[0][3] / 2 + 0.05, Q.body[0][4] / 2 + 0.05] : kind === 'crocodile' ? [0.3, 0.09] : [0.08, 0.07], gz = kind === 'perroquet' ? 0.012 : z + 0.004;   /* au-dessus des sols peints et du quadrillage */
+      C.anim.push({ parts: [blob()], fn: t => { const [q, h] = pose(t), k = 1 - 0.35 * (o.jump ? leap(t) / o.jump[1] : 0); return M4.mul(M4.T(q[0], q[1], gz), M4.RZ(h), M4.S(sx * k, sy * k, 1)); } });
+    }
     if (Q) {
       const [lx, ly, lh, lw, lcol] = Q.legs, stride = 5.5 / lh * 0.14;
-      const base = (t, bob = 0) => { const [q, h] = pose(t); return M4.mul(M4.T(q[0], q[1], z + bob), M4.RZ(h)); };
+      const base = (t, bob = 0) => { const [q, h] = pose(t); return M4.mul(M4.T(q[0], q[1], z + bob + leap(t)), M4.RZ(h)); };
       const lift = t => Math.abs(Math.sin(dist(t) * stride)) * lh * 0.1 * speed(t);
       C.anim.push({ parts: Q.body.map(B), fn: t => M4.mul(base(t, lift(t)), M4.RY(Math.sin(dist(t) * stride * 2) * 0.03)) });
       C.anim.push({ parts: Q.head.map(B), fn: t => M4.mul(base(t, lift(t)), M4.T(Q.pivot[0], 0, Q.pivot[1]), M4.RY(Math.sin(dist(t) * stride * 2 + 0.6) * Q.nod - 0.05), M4.RZ(Math.sin(t * 0.6 + i * 2) * 0.25)) });

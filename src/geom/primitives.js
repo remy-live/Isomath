@@ -176,6 +176,16 @@ export function makeDomePart(cx, cy, zBase, rx, ry, rz, slices, stacks, col, opt
   return finalizePart(faces, { center: [cx, cy, zBase + rz * 0.22], isDome: true, ...opts });
 }
 
+/* Un morceau d'anneau (gradin, banquette de piste, mur rond) : entre les rayons r0 et r1, de l'angle a0 à l'angle a1, de z0 à z0 + h.
+   Deux morceaux voisins se touchent par une arête sans se recouvrir : des boîtes tournées se chevaucheraient, et leurs dessus clignoteraient. */
+export function makeArcBlockPart(cx, cy, r0, r1, a0, a1, z0, h, wallCol, topCol, opts = {}) {
+  const z1 = z0 + h, P = (r, a, z) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z];
+  const faces = [[P(r0, a0, z0), P(r1, a0, z0), P(r1, a0, z1), P(r0, a0, z1)], [P(r1, a0, z0), P(r1, a1, z0), P(r1, a1, z1), P(r1, a0, z1)],
+    [P(r1, a1, z0), P(r0, a1, z0), P(r0, a1, z1), P(r1, a1, z1)], [P(r0, a1, z0), P(r0, a0, z0), P(r0, a0, z1), P(r0, a1, z1)]].map(verts => ({ verts, color: wallCol }));
+  faces.push({ verts: [P(r0, a0, z1), P(r1, a0, z1), P(r1, a1, z1), P(r0, a1, z1)], color: topCol ?? wallCol });
+  return finalizePart(faces, { center: P((r0 + r1) / 2, (a0 + a1) / 2, (z0 + z1) / 2), ...opts });
+}
+
 /* Une boule entière (ballon, boule d'équilibre, planète) centrée en (cx, cy, cz) ; o.band : couleur d'une bande à l'équateur */
 export function makeBallPart(cx, cy, cz, r, slices, stacks, col, opts = {}) {
   const faces = [], P = (th, ph) => [cx + r * Math.cos(ph) * Math.cos(th), cy + r * Math.cos(ph) * Math.sin(th), cz + r * Math.sin(ph)];

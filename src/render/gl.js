@@ -129,7 +129,8 @@ export const GLR = (() => {
         c = mix(vec3(l2), c, uSat);
         c = mix(c, vec3(l2 * 1.12, l2 * 0.96, l2 * 0.74), uSepia);
         if (uSh.a > 0.0) {
-          /* ombre portée : les quatre cases voisines de la carte, mélangées selon la position (bord lisse, pas en escalier).
+          /* ombre portée : les seize cases voisines de la carte, pondérées selon la position : c'est la moyenne d'un carré de trois cases
+             qui glisse sans à-coup. Le bord de l'ombre est un dégradé large de trois cases (ni escalier, ni pointillé sous un objet fin).
              La marge (bias) évite qu'une surface se fasse de l'ombre à elle-même ; elle est plus grande sur les murs,
              où une case de la carte couvre plusieurs centimètres de hauteur. */
           vec2 p = ((vS.xy - 9.0) / 28.0 + 0.5) * ${SM_SIZE}.0 - 0.5, f = fract(p), b0 = (floor(p) + 0.5) / ${SM_SIZE}.0; float e = 1.0 / ${SM_SIZE}.0;
@@ -137,7 +138,12 @@ export const GLR = (() => {
              face tournée à l'opposé du soleil : elle est à l'ombre, d'un seul ton */
           float facing = dot(n, vSunDir);
           float bias = 0.03 + 0.09 * (1.0 - abs(n.z)) + 0.35 * pow(1.0 - clamp(facing, 0.0, 1.0), 3.0);
-          float l = mix(mix(lit(b0, bias), lit(b0 + vec2(e, 0.0), bias), f.x), mix(lit(b0 + vec2(0.0, e), bias), lit(b0 + vec2(e, e), bias), f.x), f.y);
+          float l = 0.0;
+          for (int j = -1; j <= 2; j++) for (int i = -1; i <= 2; i++) {
+            float wx = i == -1 ? 1.0 - f.x : (i == 2 ? f.x : 1.0), wy = j == -1 ? 1.0 - f.y : (j == 2 ? f.y : 1.0);
+            l += wx * wy * lit(b0 + vec2(float(i), float(j)) * e, bias);
+          }
+          l /= 9.0;
           l *= smoothstep(-0.02, 0.14, facing);
           c = mix(c, uSh.rgb, uSh.a * (1.0 - l));
         }

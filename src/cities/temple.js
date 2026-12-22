@@ -39,7 +39,7 @@ export default {
     /* les trois portes de pierre : chacune descend dans le sol quand son énigme est résolue */
     const door = (x, y, ang) => {
       const g = L.gate(x, y, 1.3, 0.3, ang);
-      L.anim([makeBoxPart(-0.65, -0.1, 0, 1.3, 0.2, 0.55, '#78716c', '#57534e'), makeBoxPart(-0.2, -0.12, 0.2, 0.4, 0.24, 0.2, '#facc15', '#eab308')], () => M4.mul(M4.T(X(x), Y(y), g.open ? -0.53 * Math.min(1, (W.time - g.t0) / 1.2) : 0), M4.RZ(ang)));
+      L.anim([makeBoxPart(-0.54, -0.08, 0, 1.08, 0.16, 0.5, '#78716c', '#57534e'), makeBoxPart(-0.2, -0.1, 0.18, 0.4, 0.2, 0.2, '#facc15', '#eab308')], () => M4.mul(M4.T(X(x), Y(y), g.open ? -0.49 * Math.min(1, (W.time - g.t0) / 1.2) : 0), M4.RZ(ang)));   /* un peu plus étroite et plus basse que le mur : aucune face en commun avec lui */
       return g;
     };
     const gA = door(2, 5, Math.PI / 2), gB = door(10, 5, Math.PI / 2), gS = door(6, 8, 0);
