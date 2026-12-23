@@ -1,12 +1,18 @@
 /* Mobilier urbain et végétation. */
 import { adjustHex, TAU } from '../core/util.js';
-import { finalizePart, makeBoxPart, makeConePart, makeCylPart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart } from './primitives.js';
+import { finalizePart, makeBallPart, makeBoxPart, makeConePart, makeCylPart, makeGroupPart, makeLocalBuilder, makePyramid, makeRodPart } from './primitives.js';
 
 export function makeMarketStall(cx, cy, z0, ang, colA = '#d13448', colB = '#fefce8', goods = 'fruits') {
   const b = makeLocalBuilder(cx, cy, z0, ang);
   b.box(-0.46, -0.22, 0, 0.92, 0.44, 0.26, '#92400e', '#b45309');
   const cols = goods === 'cheese' ? ['#facc15','#fef08a','#f59e0b'] : (goods === 'flowers' ? ['#ec4899','#a855f7','#f43f5e'] : ['#f97316','#22c55e','#ef4444']);
-  for (let i = 0; i < 3; i++) b.box(-0.40 + i * 0.27, -0.14, 0.26, 0.24, 0.28, 0.08, cols[i], adjustHex(cols[i], 1.1));
+  /* trois cageots ; dedans, des fruits ronds, des meules ou des bouquets, en tas */
+  const ball = (x, y, z, r, col) => { const q = b.T(x, y, z); b.parts.push(makeBallPart(q[0], q[1], q[2], r, 6, 4, col)); };
+  for (let i = 0; i < 3; i++) {
+    const x0 = -0.40 + i * 0.27; b.box(x0, -0.14, 0.26, 0.24, 0.28, 0.05, '#b45309', '#7c2d12');
+    if (goods === 'cheese') { b.cyl(x0 + 0.12, -0.05, 0.31, 0.085, 0.05, 9, cols[i], adjustHex(cols[i], 1.1)); b.cyl(x0 + 0.12, 0.07, 0.31, 0.06, 0.04, 8, cols[(i + 1) % 3], adjustHex(cols[(i + 1) % 3], 1.1)); }
+    else for (let k = 0; k < 7; k++) ball(x0 + 0.05 + (k % 3) * 0.07, -0.09 + Math.floor(k / 3) * 0.085 + (k === 6 ? -0.04 : 0), k === 6 ? 0.385 : 0.335, goods === 'flowers' ? 0.036 : 0.04, k % 4 === 3 && goods === 'flowers' ? '#22c55e' : cols[(i + (k === 6 ? 1 : 0)) % 3]);
+  }
   [[-0.44,-0.20],[0.40,-0.20],[-0.44,0.16],[0.40,0.16]].forEach(([px,py]) => b.box(px, py, 0, 0.04, 0.04, 0.68, '#78350f', '#451a03'));
   b.awningStriped(-0.49, -0.28, 0.72, 0.98, 0.62, 0.08, 6, colA, colB);
   return makeGroupPart(b.parts);
@@ -18,8 +24,8 @@ export function makeCafeTerrace(cx, cy, z0, ang, umbCol = '#d13448') {
   b.cyl(0, 0, 0.26, 0.19, 0.03, 10, '#f8fafc', '#ffffff');
   b.cyl(0, 0, 0.29, 0.018, 0.56, 6, '#475569', '#334155');
   b.cone(0, 0, 0.72, 0.44, 0.22, 8, umbCol, { closeBottom: true });
-  b.box(-0.34, -0.09, 0, 0.16, 0.18, 0.18, '#78350f', '#b45309');
-  b.box( 0.18, -0.09, 0, 0.16, 0.18, 0.18, '#78350f', '#b45309');
+  for (const x of [-0.26, 0.26]) { b.cyl(x, 0, 0.16, 0.085, 0.03, 9, '#b45309', '#d97706'); b.cyl(x, 0, 0, 0.02, 0.16, 6, '#1e293b', '#334155'); b.cyl(x, 0, 0, 0.06, 0.012, 8, '#1e293b', '#334155'); }   /* deux tabourets ronds */
+  b.cyl(0.06, 0.05, 0.29, 0.03, 0.05, 7, '#fde68a', '#fef3c7'); b.cyl(-0.07, -0.04, 0.29, 0.025, 0.035, 7, '#f8fafc', '#7c2d12');   /* un verre, une tasse */
   return makeGroupPart(b.parts);
 }
 
@@ -98,12 +104,14 @@ export function makeTrashTrioProp(cx, cy, z0, ang = 0) {
 
 export function makePalmTree(tx, ty, z0) {
   const b = makeLocalBuilder(tx, ty, z0, (tx * 1.7 + ty) % (Math.PI * 2));
-  for (let i = 0; i < 5; i++) b.cyl(i * 0.03, 0, i * 0.18, 0.06 - i * 0.004, 0.19, 6, i % 2 ? '#a16207' : '#854d0e', '#713f12');
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-    b.pushPoly([
-      { verts: [[0.14,0,0.94],[0.14+c*0.42-s*0.07,s*0.42+c*0.07,0.80],[0.14+c*0.42+s*0.07,s*0.42-c*0.07,0.80]], color: i % 2 ? '#16a34a' : '#22c55e', doubleSided: true }
-    ], { center: [0.14 + c * 0.2, s * 0.2, 0.88] });
+  /* le tronc : dix tronçons lisses le long d'une courbe, plus fins vers le haut, cerclés d'anneaux ; trois noix de coco ; des palmes qui retombent */
+  const N = 10, at = k => { const u = k / N; return [0.14 * u * u, 0, 0.94 * u]; }, glob = q => b.T(q[0], q[1], q[2]);
+  for (let k = 0; k < N; k++) { const r = 0.062 - k * 0.0028; b.parts.push(makeRodPart(glob(at(k)), glob(at(k + 1)), r, k % 2 ? '#a16207' : '#8a5a12', { sides: 8, smooth: true })); }
+  for (const [dx, dy] of [[0.05, 0.03], [-0.04, 0.04], [0.0, -0.06]]) { const q = glob([0.14 + dx, dy, 0.9]); b.parts.push(makeBallPart(q[0], q[1], q[2], 0.036, 6, 4, '#5b3a1e')); }
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + 0.3, c = Math.cos(a), sn = Math.sin(a), col = i % 2 ? '#16a34a' : '#22c55e', P = (d, w, z) => [[0.14 + c * d - sn * w, sn * d + c * w, z], [0.14 + c * d + sn * w, sn * d - c * w, z]];
+    const [a0, a1] = P(0.02, 0.03, 0.95), [b0, b1] = P(0.26, 0.085, 0.99), [c0, c1] = P(0.46, 0.05, 0.84), tip = [0.14 + c * 0.6, sn * 0.6, 0.66];
+    b.pushPoly([{ verts: [a0, b0, b1, a1], color: col, doubleSided: true }, { verts: [b0, c0, c1, b1], color: adjustHex(col, 0.92), doubleSided: true }, { verts: [c0, tip, c1], color: adjustHex(col, 0.85), doubleSided: true }], { center: [0.14 + c * 0.25, sn * 0.25, 0.9] });
   }
   return makeGroupPart(b.parts);
 }

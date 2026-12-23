@@ -185,10 +185,10 @@ export function tickGadgets(dt) {
     g.t += dt;
     if (g === GAD.ride) {
       const q = ridePos(g); P.x = q[0]; P.y = q[1]; P.z = q[2]; P.yaw = q[3];
-      makeWay(q, dt);
+      if (!g.ride.over) { makeWay(q, dt); clearTrack(g, dt); }   /* over : le trajet passe au-dessus des têtes (les rails du grand huit, sur leurs pilotis) */
       P.mv = g.ride.walk ? g.ride.walk(g.t / g.ride.dur) : 0; P.phase += dt * 9 * P.mv; P.anim = g.ride.pose || ''; P.animT = 0.1;   /* pose : la posture du trajet (« hang » : suspendu par les bras) */   /* walk(u) : il marche pendant ce bout du trajet (le fil du funambule) */
       if (g.t >= g.ride.dur) {   /* arrivée : pied à terre, sur une case libre */
-        GAD.ride = null; P.aloft = false; W.frozen = !!S.dlg;
+        GAD.ride = null; P.aloft = false; W.frozen = !!S.dlg; for (const w of W.walkers) w.aside = null;
         let [x, y] = q;
         if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) [x, y] = NAV.pos(c); }
         P.x = x; P.y = y; P.z = C.zAt(x, y); emote(P, 'cheer', 1.4);
@@ -207,8 +207,9 @@ const TRACK_H = 0.6, TRACK_R = 0.6;
 export function scanRides() {
   const C = W.C; GAD.tracks = [];
   for (const g of C.gadgets) {
-    if (!g.ride) continue;
-    for (let k = 0; k <= 120; k++) { GAD.ride = g; g.t = k / 120 * g.ride.dur; const q = ridePos(g); if (q[2] - C.zAt(q[0], q[1]) < TRACK_H) GAD.tracks.push([q[0], q[1]]); }
+    if (!g.ride || g.ride.over) continue;
+    g.track = [];   /* son propre couloir : les passants le libèrent pendant tout le trajet (clearTrack) */
+    for (let k = 0; k <= 120; k++) { GAD.ride = g; g.t = k / 120 * g.ride.dur; const q = ridePos(g); if (q[2] - C.zAt(q[0], q[1]) < TRACK_H) { GAD.tracks.push([q[0], q[1]]); g.track.push([q[0], q[1]]); } }
     g.t = -1; GAD.ride = null;
   }
 }
@@ -234,20 +235,26 @@ function makeWay(q, dt) {
     const h = o.home || [o.x, o.y], from = o.aside || h, t = refuge(from[0], from[1]) || o.aside; if (!t) continue;   /* si ça tourne vers son refuge, il se range encore */
     o.home = h; o.aside = t; o.away = 0.4;
   }
-  for (const w of W.walkers) {   /* les passants : ils reprendront leur promenade de là où ils se sont rangés */
-    const from = w.aside || [w.x, w.y], t = refuge(from[0], from[1]) || w.aside; if (!t) continue;
-    w.aside = t; w.away = 0.4; w.path = null; w.wait = 1.2;
+}
+/* Les passants, eux, libèrent tout le couloir du trajet dès qu'il commence, et n'y remettent pas les pieds avant la fin :
+   chacun glisse vers le point libre le plus proche hors du couloir, quelle que soit la vitesse de ce qui roule. */
+function clearTrack(g, dt) {
+  const C = W.C, near = (x, y, r) => g.track.some(p => Math.hypot(p[0] - x, p[1] - y) < r), k = Math.min(1, dt * 9);
+  for (const w of W.walkers) {
+    if (!near(w.x, w.y, TRACK_R + 0.1)) { w.aside = null; continue; }
+    if (!w.aside) for (let r = 0.3; r <= 2.1 && !w.aside; r += 0.3) for (let a = 0; a < 12; a++) { const x = w.x + Math.cos(a * 0.5236) * r, y = w.y + Math.sin(a * 0.5236) * r; if (NAV.free(x, y) && !C.blocked(x, y) && !near(x, y, TRACK_R + 0.2)) { w.aside = [x, y]; break; } }
+    if (w.aside) { w.x += (w.aside[0] - w.x) * k; w.y += (w.aside[1] - w.y) * k; }
+    w.path = null; w.wait = 0.6;
   }
 }
 function comeBack(dt) {
-  if (!GAD.ride) GAD.last = null;
+  if (!GAD.ride && GAD.last) { GAD.last = null; for (const w of W.walkers) w.aside = null; }   /* trajet fini (ou interrompu) : les passants reprennent leur promenade */
   const k = Math.min(1, dt * 9), slide = (o, t) => { o.x += (t[0] - o.x) * k; o.y += (t[1] - o.y) * k; };
   for (const o of folk()) {
     if (!o.home) continue;
     const t = o.away > 0 ? o.aside : o.home; o.away = Math.max(0, o.away - dt); slide(o, t);
     if (t === o.home && Math.hypot(o.x - t[0], o.y - t[1]) < 0.01) { o.x = t[0]; o.y = t[1]; o.home = o.aside = null; }
   }
-  for (const w of W.walkers) { if (!w.aside) continue; slide(w, w.aside); if ((w.away -= dt) <= 0) w.aside = null; }
 }
 
 /* Changement de lieu : aucun trajet ne reste en cours */

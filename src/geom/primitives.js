@@ -268,7 +268,7 @@ export function makeRodPart(a, b, r, col, opts = {}) {
   let px = fy * uz - fz * uy, py = fz * ux - fx * uz, pz = fx * uy - fy * ux;
   const pl = Math.hypot(px, py, pz) || 1; px /= pl; py /= pl; pz /= pl;
   const qx = fy * pz - fz * py, qy = fz * px - fx * pz, qz = fx * py - fy * px;
-  const sides = 5, faces = [], cA = [], cB = [];
+  const sides = opts.sides || 5, faces = [], cA = [], cB = [];
   for (let i = 0; i < sides; i++) {
     const th0 = (i / sides) * Math.PI * 2, th1 = ((i + 1) / sides) * Math.PI * 2;
     const o0x = (Math.cos(th0) * px + Math.sin(th0) * qx) * r;
@@ -279,10 +279,10 @@ export function makeRodPart(a, b, r, col, opts = {}) {
     const o1z = (Math.cos(th1) * pz + Math.sin(th1) * qz) * r;
     const p0 = [a[0] + o0x, a[1] + o0y, a[2] + o0z], p1 = [a[0] + o1x, a[1] + o1y, a[2] + o1z];
     const q1 = [b[0] + o1x, b[1] + o1y, b[2] + o1z], q0 = [b[0] + o0x, b[1] + o0y, b[2] + o0z];
-    faces.push({ verts: [p0, p1, q1, q0], color: col });
+    faces.push({ verts: [p0, p1, q1, q0], color: col, smooth: !!opts.smooth });
     cA.push(p0); cB.push(q0);
   }
-  faces.push({ verts: cA.reverse(), color: col }, { verts: cB, color: col });
+  faces.push({ verts: cA.reverse(), color: col, smooth: !!opts.smooth }, { verts: cB, color: col });
   return finalizePart(faces, { center: [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5], ...opts });
 }
 

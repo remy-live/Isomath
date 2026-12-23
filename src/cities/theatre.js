@@ -7,7 +7,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { makeBlobPart, makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { fxItem, fxMove, fxRise, fxShow } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 
@@ -26,7 +26,11 @@ export default {
     L.poi('Le foyer', 0, -5.6, 0.8, 'Le foyer : on y prend son billet, on y attend la sonnerie.'); L.poi('La scène', 0, 3.6, 0.5, 'La scène : 20 m de large, 6 m de profondeur, et une trappe bien cachée.');
     L.poi('Les coulisses', -6, 4, 0.8, 'Les coulisses : chut, on répète !'); L.poi("L'arrière-scène", 0, 6.2, 0.8, "L'arrière-scène : décors, malles et costumes.");
     /* ---------- les fauteuils : cinq rangées, une allée au milieu ---------- */
-    for (const y of RANGS) for (const s of [-1, 1]) { L.box(s * 2.4, y, 3.6, 0.36, 0.2, VELOURS, { top: '#dc2626' }); L.box(s * 2.4, y - 0.15, 3.6, 0.07, 0.24, '#7f1d1d', { z: 0.2, ghost: true }); for (let k = 0; k <= 9; k++) L.box(s * (0.6 + k * 0.4), y, 0.04, 0.36, 0.1, OR, { z: 0.2, ghost: true }); }
+    for (const y of RANGS) for (const s of [-1, 1]) {   /* une rangée : le socle, puis neuf fauteuils de velours — coussin rebondi, dossier arrondi — entre des accoudoirs dorés */
+      L.box(s * 2.4, y, 3.6, 0.36, 0.1, '#450a0a', { top: '#5b1212' });
+      for (let k = 0; k < 9; k++) { const x = s * (0.8 + k * 0.4); C.parts.push(makeBlobPart(X(x), Y(y + 0.03), 0.15, 0.16, 0.14, 0.06, 8, 3, '#dc2626'), makeBlobPart(X(x), Y(y - 0.14), 0.3, 0.17, 0.045, 0.17, 8, 4, VELOURS)); }
+      for (let k = 0; k <= 9; k++) { L.box(s * (0.6 + k * 0.4), y, 0.04, 0.3, 0.1, '#7f1d1d', { z: 0.1, ghost: true }); C.parts.push(makeBlobPart(X(s * (0.6 + k * 0.4)), Y(y + 0.02), 0.215, 0.03, 0.15, 0.018, 6, 3, OR)); }
+    }
     L.gadget({ id: 'fauteuils', x: -4.65, y: -2.0, at: [-2.4, -2.0, 0.8], r: 0.5, name: 'Les fauteuils', verb: 'Compter', icon: '💺', dur: 1.5,
       text: "Le plan de la grande salle (celle-ci n'en est que la maquette) : la rangée 1 compte 10 fauteuils, et chaque rangée en compte 2 de plus que la précédente.",
       ask: [{ q: 'Combien de fauteuils compte la rangée 8 ?', answer: 24, hint: 'De la rangée 1 à la rangée 8, on ajoute 7 fois 2 fauteuils : 10 + 14.' }, { q: 'Combien de fauteuils y a-t-il en tout dans les 8 premières rangées ?', answer: 136, hint: 'Associe les rangées deux à deux : 10 + 24, 12 + 22… Cela fait 4 fois 34.' }], again: 'Dix, douze, quatorze… chaque rangée gagne deux fauteuils.' });

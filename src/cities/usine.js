@@ -23,7 +23,10 @@ export default {
   build() {
     const { C, L } = makeLieu('usine', { half: 9, origin: 'coin', ground: BETON, seed: 353, dust: true, walkers: 10, crowd: ['ouvrier', 'ingenieure', 'ouvrier', 'mecano', 'ouvrier', 'ingenieure', 'ouvrier', 'mecano', 'plain', 'ouvrier'] });
     const X = L.X, Y = L.Y;
-    const palette = (x, y, col = '#b45309') => { L.box(x, y, 0.5, 0.4, 0.06, '#a16207', { top: '#ca8a04' }); L.box(x, y, 0.44, 0.34, 0.24, col, { z: 0.06, top: '#e7d2ad', ghost: true }); };
+    const palette = (x, y, col = '#b45309') => {   /* une palette de bois à claire-voie, et sa charge : quatre fûts cerclés sous un film */
+      L.box(x, y, 0.5, 0.4, 0.02, '#ca8a04', { z: 0.04, top: '#eab308', ghost: true }); for (const d of [-0.2, 0, 0.2]) L.box(x + d, y, 0.06, 0.4, 0.04, '#a16207', { ghost: true }); L.solidRect(x, y, 0.5, 0.4);
+      for (const [dx, dy] of [[-0.12, -0.09], [0.12, -0.09], [-0.12, 0.09], [0.12, 0.09]]) { L.cyl(x + dx, y + dy, 0.085, 0.24, col, { z: 0.06, top: '#e7d2ad', n: 9, ghost: true }); L.cyl(x + dx, y + dy, 0.09, 0.02, '#44403c', { z: 0.14, n: 9, ghost: true }); L.cyl(x + dx, y + dy, 0.09, 0.02, '#44403c', { z: 0.24, n: 9, ghost: true }); }
+    };
     /* ---------- les voies peintes de la cour, le portail ---------- */
     for (const v of [3, 9, 15]) { L.path([[v, 0.5], [v, 17.5]], 0.8, VOIE); L.path([[0.5, v], [17.5, v]], 0.8, VOIE); }
     L.path([[0.5, 6], [17.5, 6]], 0.8, VOIE); L.path([[0.5, 12], [17.5, 12]], 0.8, VOIE); L.path([[6, 0.5], [6, 17.5]], 0.8, VOIE); L.path([[12, 0.5], [12, 17.5]], 0.8, VOIE);

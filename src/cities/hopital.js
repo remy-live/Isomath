@@ -36,7 +36,10 @@ export default {
     L.poi("L'accueil", 3, -4.6, 0.8, "L'accueil : on y prend un ticket, puis on patiente."); L.poi('Le grand couloir', 0, 3, 0.5, 'Le grand couloir : suivez la ligne verte.');
     /* ---------- l'accueil : la banque, la salle d'attente, le tableau des attentes ---------- */
     L.box(4.2, -5.5, 1.6, 0.5, 0.45, '#0ea5e9', { top: '#e0f2fe' }); L.box(4.2, -5.24, 0.3, 0.012, 0.2, CROIX, { z: 0.14, ghost: true }); L.box(4.2, -5.24, 0.1, 0.014, 0.36, CROIX, { z: 0.06, ghost: true });
-    for (const y of [-5.6, -4.75]) for (let k = 0; k < 5; k++) { L.box(-5.2 + k * 0.65, y, 0.4, 0.36, 0.2, ['#38bdf8', '#34d399'][k % 2], { top: '#e2e8f0' }); L.box(-5.2 + k * 0.65, y + 0.16, 0.4, 0.05, 0.22, '#64748b', { z: 0.2, ghost: true }); }
+    for (const y of [-5.6, -4.75]) {   /* deux rangées de sièges coques sur une poutre : assise et dossier arrondis, pieds en tube */
+      L.rod([-5.4, y, 0.14], [-2.4, y, 0.14], 0.02, '#64748b'); for (const x of [-5.3, -3.9, -2.5]) { L.rod([x, y - 0.12, 0], [x, y, 0.14], 0.016, '#64748b'); L.rod([x, y + 0.12, 0], [x, y, 0.14], 0.016, '#64748b'); }
+      for (let k = 0; k < 5; k++) { const x = -5.2 + k * 0.65, col = ['#38bdf8', '#34d399'][k % 2]; C.parts.push(makeBlobPart(X(x), Y(y - 0.02), 0.19, 0.19, 0.17, 0.045, 8, 3, col), makeBlobPart(X(x), Y(y + 0.15), 0.34, 0.18, 0.04, 0.14, 8, 4, col)); L.solidRect(x, y, 0.4, 0.36); }
+    }
     L.box(4.0, -3.62, 1.2, 0.03, 0.5, '#0f172a', { z: 0.3, ghost: true }); for (let k = 0; k < 5; k++) L.box(3.56 + k * 0.22, -3.64, 0.12, 0.012, [0.06, 0.09, 0.13, 0.2, 0.4][k], '#22d3ee', { z: 0.34, ghost: true });
     L.gadget({ id: 'attentes', x: 4.0, y: -4.2, at: [4.0, -3.6, 1.1], r: 0.5, name: 'Le tableau des attentes', verb: 'Lire', icon: '📊', dur: 1.5,
       text: "Le tableau de la salle d'attente. Ce matin, cinq patients ont attendu, en minutes : 5 ; 8 ; 12 ; 20 ; 45.",

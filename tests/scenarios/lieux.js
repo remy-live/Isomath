@@ -70,7 +70,7 @@
         for (let k = 0; k < (g.ride.dur + 1) * 30 && G.GAD.ride; k++) {
           G.step(1 / 30); zMax = Math.max(zMax, P.z);
           const moving = Math.hypot(P.x - prev[0], P.y - prev[1]) > 0.02; prev = [P.x, P.y];
-          const onFoot = k < 20 || g.ride.pose === 'fly' || g.ride.pose === 'hang' || (g.ride.walk && g.ride.walk(g.t / g.ride.dur) > 0);   /* au départ, ou quand il marche, nage ou se suspend lui-même, il ne roule sur personne */
+          const onFoot = k < 20 || g.ride.over || g.ride.pose === 'fly' || g.ride.pose === 'hang' || (g.ride.walk && g.ride.walk(g.t / g.ride.dur) > 0);   /* au départ, ou quand il marche, nage ou se suspend lui-même, il ne roule sur personne */
           if (moving && !onFoot && P.z - C.zAt(P.x, P.y) < 0.6) for (const o of [...W.npcs, ...G.SIDE.givers, ...W.pets, ...W.walkers]) if (!o.hidden && Math.hypot(o.x - P.x, o.y - P.y) < 0.28) hit = o.name || 'un passant';
         }
         if (hit) issues.push(`${what} : le trajet passe sur ${hit}`);

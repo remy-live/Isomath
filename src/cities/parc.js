@@ -54,7 +54,7 @@ export default {
     const huit = L.gadget({ id: 'huit', x: HUIT.x, y: HUIT.y - HUIT.ry - 0.7, at: [HUIT.x, HUIT.y, 1.6], r: 0.55, name: 'Le grand huit', verb: 'Monter dans', icon: '🎢', dur: 11,
       text: "Le wagonnet du grand huit attend au quai. Le circuit mesure 240 m, et le wagonnet le parcourt deux fois en 60 secondes.",
       ask: { q: 'Quelle est sa vitesse moyenne, en mètres par seconde ?', answer: 8, hint: 'Deux tours : 2 × 240 m = 480 m, en 60 secondes. Divise la distance par la durée.' },
-      ride: { dur: 11, ease: false, pose: 'cheer', at: u => { const on = Math.min(1, u / 0.08, (1 - u) / 0.08), k = huitU(), a = DEPART + (k * k * (3 - 2 * k)) * 2 * TAU, p = huitAt(a); return [X(p[0]), Y(p[1] - 0.7 * (1 - on)), (p[2] + 0.08) * on, a + Math.PI / 2]; } },
+      ride: { dur: 11, ease: false, pose: 'cheer', over: true, at: u => { const on = Math.min(1, u / 0.08, (1 - u) / 0.08), k = huitU(), a = DEPART + (k * k * (3 - 2 * k)) * 2 * TAU, p = huitAt(a); return [X(p[0]), Y(p[1] - 0.7 * (1 - on)), (p[2] + 0.08) * on, a + Math.PI / 2]; } },
       sfx: [[180, 0.6, 'sawtooth', 0.05, 0.6], [320, 0.5, 'sawtooth', 0.05, 3], [180, 0.6, 'sawtooth', 0.05, 5.5]], landed: 'Deux tours de grand huit : 480 m en une minute, 8 mètres par seconde de moyenne.' });
     L.anim([makeBoxPart(-0.2, -0.13, 0, 0.4, 0.26, 0.12, '#facc15', '#fde047', { includeBottom: true }), makeBoxPart(0.12, -0.13, 0.12, 0.08, 0.26, 0.08, '#dc2626', '#dc2626', { includeBottom: true })], () => {
       const k = huitU(), a = DEPART + (k * k * (3 - 2 * k)) * 2 * TAU, p = huitAt(a); return M4.mul(M4.T(X(p[0]), Y(p[1]), p[2] + 0.02), M4.RZ(a + Math.PI / 2));

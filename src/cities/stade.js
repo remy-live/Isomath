@@ -5,7 +5,7 @@
 import { M4 } from '../core/math3d.js';
 import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
-import { makeBallPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { makeBallPart, makeBlobPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { fxItem, fxRise, fxShow, fxSpray } from '../world/lieu-fx.js';
 import { arcPts, makeLieu, polyAt } from '../world/lieu.js';
 
@@ -31,7 +31,10 @@ export default {
     L.poi('La piste', CX, CY - R, 0.5, 'La piste d\'athlétisme : 400 m au couloir intérieur.'); L.poi('Le terrain', CX, CY + 0.9, 0.5, 'Le terrain central : deux buts, un rond central.');
     /* ---------- la tribune (trois gradins), le tableau d'affichage ---------- */
     for (let k = 0; k < 3; k++) L.box(7, 11.7 + k * 0.5, 8, 0.5, 0.2 + k * 0.22, ['#1d4ed8', '#2563eb', '#3b82f6'][k], { top: '#bfdbfe' });
-    for (let k = 0; k < 24; k++) L.box(3.4 + (k % 12) * 0.65, 11.7 + Math.floor(k / 12) * 0.5, 0.14, 0.14, 0.18, ['#f59e0b', '#ef4444', '#22c55e', '#f8fafc'][k % 4], { z: 0.2 + Math.floor(k / 12) * 0.22, ghost: true });
+    /* les sièges : une rangée de coques par gradin ; trente spectateurs (un quart des places), chacun un buste et une tête ronde, certains avec une écharpe */
+    for (let g = 0; g < 3; g++) for (let k = 0; k < 20; k++) C.parts.push(makeBlobPart(X(3.2 + k * 0.4), Y(11.74 + g * 0.5), 0.215 + g * 0.22, 0.13, 0.1, 0.02, 6, 2, '#e0e7ff'));
+    for (let k = 0; k < 30; k++) { const g = k % 3, x = 3.2 + ((k * 7) % 20) * 0.4, y = 11.74 + g * 0.5, z = 0.2 + g * 0.22, col = ['#f59e0b', '#ef4444', '#22c55e', '#f8fafc', '#a855f7'][k % 5];
+      C.parts.push(makeCylPart(X(x), Y(y), z + 0.02, 0.06, 0.13, 7, col, col, { smooth: true }), makeBallPart(X(x), Y(y), z + 0.2, 0.055, 7, 4, ['#f2c9a0', '#c98d5e', '#8d5a3b'][k % 3]), ...(k % 4 === 0 ? [makeCylPart(X(x), Y(y), z + 0.135, 0.066, 0.025, 7, '#facc15', '#facc15', { smooth: true, closeBottom: true })] : [])); }
     L.poi('La tribune', 7, 12.2, 1.0, 'La tribune : 3 gradins de 40 places.');
     L.box(12.6, 11.4, 1.3, 0.14, 0.8, '#111827', { z: 0.5, top: '#f59e0b', ghost: true }); for (const d of [-0.5, 0.5]) L.cyl(12.6 + d, 11.4, 0.04, 0.5, '#475569');
     L.gadget({ id: 'tableau', x: 12.6, y: 10.7, at: [12.6, 11.4, 1.6], r: 0.5, name: "Le tableau d'affichage", verb: 'Lire', icon: '📟', dur: 1.5,
