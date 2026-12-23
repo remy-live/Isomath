@@ -169,6 +169,18 @@ export function updateCard() {
   }
 }
 
+/* Un nouvel énoncé se signale, une fois : la fiche se déplie, son fond jaunit puis s'éteint et son halo bat deux fois (.fresh, styles.css).
+   L'énoncé change pendant le dialogue de réussite : on attend que tout soit refermé pour que l'élève le voie. En Aventure, le compteur
+   de l'énoncé bouge sans cesse : seul un nouveau titre compte. */
+let seenClue = '';
+export function tickCard() {
+  const title = $('caseTitle').textContent, key = EXPRESS.mode + W.id + title + (EXPRESS.mode === 'aventure' ? '' : $('caseClue').textContent);
+  if (key === seenClue || S.dlg || document.querySelector('.modal-backdrop.show')) return;
+  seenClue = key;
+  const c = $('caseCard'); c.classList.remove('collapsed', 'fresh'); $('btnFoldCase').textContent = '−';
+  void c.offsetWidth; c.classList.add('fresh');   /* relire la largeur fait repartir l'animation */
+}
+
 /* L'horloge de la ville, dans la barre du haut : une minute de jeu toutes les deux secondes et demie, de 8 h à 20 h, puis la journée recommence.
    Quand un chapitre impose son heure (fiches horaires), c'est elle qui s'affiche. */
 export const cityClock = () => advClock() ?? 8 * 60 + Math.floor(W.time / 2.5) % 720;

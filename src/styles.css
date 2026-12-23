@@ -31,6 +31,11 @@ canvas.full { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 
 .case-card { position: fixed; top: 60px; left: 10px; z-index: 20; width: min(360px, calc(100vw - 20px)); background: var(--surface); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); overflow: hidden; }
 .case-card.collapsed .case-body { display: none; }
+/* nouvel énoncé (tickCard, hud.js) : deux battements de halo, et le fond jaune qui s'éteint */
+.case-card.fresh { animation: fiche-halo 0.9s ease-out 2; } .case-card.fresh .case-body, .case-card.fresh .case-meta { animation: fiche-fond 2.6s ease-out; }
+@keyframes fiche-halo { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85); } 100% { box-shadow: 0 0 0 16px rgba(245, 158, 11, 0); } }
+@keyframes fiche-fond { 0%, 35% { background-color: #fde68a; } }
+@media (prefers-reduced-motion: reduce) { .case-card.fresh { animation: none; } }
 .case-head { padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--border); background: rgba(248, 250, 252, 0.85); }
 .case-title-wrap { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .lvl-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; flex-shrink: 0; }

@@ -291,7 +291,7 @@ export const GLR = (() => {
     gl.drawArrays(gl.TRIANGLES, 0, b.n);
   }
   const IDENT = M4.I(), ONE = [1, 1, 1, 1], NOCLIP = [-1e4, -1e4, 1e4, 1e4];
-  /* statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?}] ; o.T = ambiance */
+  /* statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?, air?}] (air : vole, donc pas découpé au bord de la ville comme une voiture qui en sort) ; o.T = ambiance */
   /* dessine les hauteurs des bâtiments et du décor vues du soleil ; seulement si la ville ou le soleil a changé */
   function shadowMap(statics, sun) {
     const key = statics.length && statics[0].mesh.fill.b;
@@ -330,9 +330,9 @@ export const GLR = (() => {
     gl.uniform1f(U.uHatch, 1);
     for (const s of statics) drawFill(s.mesh.fill);
     gl.uniform1f(U.uHatch, 0);
-    gl.uniform4fv(U.uClip, o.clip || NOCLIP);
     for (const it of insts) {
       if (it.alpha) continue;
+      gl.uniform4fv(U.uClip, it.air ? NOCLIP : o.clip || NOCLIP);
       setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, it.flat ? 1 : 0);
       drawFill(it.mesh.fill);
     }
@@ -360,8 +360,7 @@ export const GLR = (() => {
     if (!o.noLines) {
       setM(UL.uM, IDENT); gl.uniform4fv(UL.uClip, NOCLIP);
       for (const s of statics) drawLine(s.mesh.line);
-      gl.uniform4fv(UL.uClip, o.clip || NOCLIP);
-      for (const it of insts) { if (it.noLine || it.alpha) continue; setM(UL.uM, it.M); drawLine(it.mesh.line); }
+      for (const it of insts) { if (it.noLine || it.alpha) continue; gl.uniform4fv(UL.uClip, it.air ? NOCLIP : o.clip || NOCLIP); setM(UL.uM, it.M); drawLine(it.mesh.line); }
     }
     /* 5. faces translucides */
     gl.useProgram(pf); attribs(4);

@@ -20,6 +20,12 @@
       if (!done) issues.push(`vers ${g.name} : bloqué en (${P.x.toFixed(2)} ; ${P.y.toFixed(2)})`);
       P.path = null; if (G.S.dlg) G.closeDlgForTest();
     }
+    /* le décor du ciel ne disparaît pas d'un coup : il ne change de bord qu'une fois devenu minuscule, et n'est pas découpé au bord de la ville */
+    for (const o of (G.W.fauna?.sky || []).filter(s => s.kind !== 'butterfly')) {
+      o.x = 18; o.y = 9; o.yaw = 0; let near = 1, x = o.x, y = o.y, back = 0;
+      for (let k = 0; k < 2400 && !back; k++) { G.updateFauna(1 / 30); if (Math.hypot(o.x - x, o.y - y) > 1) { back = 1; if (near > 0.05 || o.near > 0.05) issues.push(`${o.kind} disparaît d'un coup (taille ${near.toFixed(2)} puis ${o.near.toFixed(2)})`); } near = o.near; x = o.x; y = o.y; }
+      if (!back) issues.push(`${o.kind} ne revient jamais`);
+    }
     out.push({ city: id, trips, issues });
   }
   return out;

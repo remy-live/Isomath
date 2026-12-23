@@ -3,7 +3,7 @@
    - canards sur l'eau : une cane suivie de ses canetons, qui nage d'un point d'eau à l'autre ;
    - chats qui font la sieste au soleil et remuent la queue.
    Dessin : render/actors.js (pushBird, pushDuck, pushPet). */
-import { angDiff, GRID, mulberry32, TAU, WATER_Z } from '../core/util.js';
+import { angDiff, clamp, GRID, mulberry32, TAU, WATER_Z } from '../core/util.js';
 import { NAV } from './nav.js';
 import { W } from './world.js';
 
@@ -64,6 +64,9 @@ export function spawnFauna(C) {
   }
 }
 
+const SKY_OUT = 10;   /* jusqu'où vole le décor du ciel au-delà du bord, en carreaux : vu de haut, il semble encore au-dessus de la ville */
+const outside = o => Math.max(-o.x, -o.y, o.x - GRID, o.y - GRID);
+
 export function updateFauna(dt) {
   const F = W.fauna; if (!F) return;
   const C = W.C, P = W.player, peds = [P, ...W.walkers];
@@ -102,10 +105,12 @@ export function updateFauna(dt) {
       continue;
     }
     o.x += Math.cos(o.yaw) * o.v * dt; o.y += Math.sin(o.yaw) * o.v * dt;
-    if (o.x < -4 || o.y < -4 || o.x > GRID + 4 || o.y > GRID + 4) {   /* sorti de la ville : il revient par le bord opposé, sur une autre route */
-      o.yaw += (Math.random() - 0.5) * 0.8; const r = GRID * 0.75 + 3, c = GRID / 2, off = (Math.random() - 0.5) * GRID * 0.7;
-      o.x = c - Math.cos(o.yaw) * r - Math.sin(o.yaw) * off; o.y = c - Math.sin(o.yaw) * r + Math.cos(o.yaw) * off;
+    if (outside(o) > SKY_OUT) {   /* parti au loin : il revient par le bord opposé, sur une autre route */
+      o.yaw += (Math.random() - 0.5) * 0.8; const off = (Math.random() - 0.5) * GRID * 0.7;
+      o.x = GRID / 2 - Math.sin(o.yaw) * off; o.y = GRID / 2 + Math.cos(o.yaw) * off;
+      while (outside(o) < SKY_OUT - 0.1) { o.x -= Math.cos(o.yaw) * 0.1; o.y -= Math.sin(o.yaw) * 0.1; }
     }
+    o.near = clamp((SKY_OUT - outside(o)) / 4, 0.001, 1);   /* il rapetisse en s'éloignant : jamais de disparition d'un coup */
   }
   for (const d of F.ducks) {
     if (d.mom) {

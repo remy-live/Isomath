@@ -358,7 +358,7 @@ export function pushPet(I, d, time) {
 
 /* pigeon ou mouette : picore (tête qui plonge), marche, vole (ailes qui battent) */
 export function pushBird(I, b, time) {
-  const sc = b.bat ? 1 : b.gull ? 1.5 : 1, fly = b.st === 'fly' || b.gull, R = M4.mul(M4.T(b.x, b.y, b.z), M4.RZ(b.yaw), M4.S(sc * PERSON_K));
+  const sc = b.bat ? 1 : b.gull ? 1.5 : 1, fly = b.st === 'fly' || b.gull, R = M4.mul(M4.T(b.x, b.y, b.z), M4.RZ(b.yaw), M4.S(sc * PERSON_K * (b.near ?? 1)));
   if (!b.gull) pushShadow(I, b.x, b.y, W.C.zAt(b.x, b.y), 0.05, 0.03, b.yaw);
   const body = M4.mul(R, M4.T(0, 0, fly ? 0.02 : 0.05));
   pushBox(I, body, 0.1, 0.055, 0.055, b.col, 0, 0, 0);
@@ -379,7 +379,7 @@ export function pushSky(I, o, time) {
   if (o.kind === 'flock') {
     for (let i = 0; i < o.n; i++) {
       const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1, bx = -k * 0.34, by = s * k * 0.26, ca = Math.cos(o.yaw), sa = Math.sin(o.yaw);
-      pushBird(I, { x: o.x + bx * ca - by * sa, y: o.y + bx * sa + by * ca, z: o.z + 0.06 * Math.sin(time * 2 + i), yaw: o.yaw, gull: true, st: 'glide', seed: o.seed + i * 1.7, col: '#475569' }, time * 2.4);
+      pushBird(I, { x: o.x + bx * ca - by * sa, y: o.y + bx * sa + by * ca, z: o.z + 0.06 * Math.sin(time * 2 + i), yaw: o.yaw, gull: true, st: 'glide', seed: o.seed + i * 1.7, col: '#475569', near: o.near }, time * 2.4);
     }
     return;
   }
@@ -390,8 +390,8 @@ export function pushSky(I, o, time) {
     return;
   }
   /* montgolfière : l'enveloppe en trois étages rayés, la jupe, la nacelle ; elle se balance doucement et son ombre court sur la ville */
-  const z = o.z + 0.12 * Math.sin(time * 0.6 + o.seed), M = M4.mul(M4.T(o.x, o.y, z), M4.RZ(time * 0.08 + o.seed)), [a, b] = o.cols;
-  pushShadow(I, o.x, o.y, W.C.zAt(o.x, o.y), 0.42, 0.42, 0);
+  const z = o.z + 0.12 * Math.sin(time * 0.6 + o.seed), M = M4.mul(M4.T(o.x, o.y, z), M4.RZ(time * 0.08 + o.seed), M4.S(o.near ?? 1)), [a, b] = o.cols;
+  pushShadow(I, o.x, o.y, W.C.zAt(o.x, o.y), 0.42 * (o.near ?? 1), 0.42 * (o.near ?? 1), 0);
   pushBox(I, M, 0.5, 0.5, 0.2, a, 0, 0, 0.62); pushBox(I, M, 0.72, 0.72, 0.3, b, 0, 0, 0.82); pushBox(I, M, 0.78, 0.78, 0.3, a, 0, 0, 1.12); pushBox(I, M, 0.6, 0.6, 0.22, b, 0, 0, 1.42); pushBox(I, M, 0.34, 0.34, 0.12, a, 0, 0, 1.64);
   pushBox(I, M, 0.3, 0.3, 0.14, b, 0, 0, 0.48);
   for (const [dx, dy] of [[0.09, 0.09], [-0.09, 0.09], [0.09, -0.09], [-0.09, -0.09]]) pushBox(I, M, 0.012, 0.012, 0.3, '#44403c', dx, dy, 0.18, true);
@@ -432,7 +432,8 @@ export function collectInstances(I, cam, vis) {
   /* à dessiner ? En vue de dessus, on teste le pied de l'objet à l'écran. En perspective, les pieds d'un personnage proche sont
      souvent sous le bas de l'écran alors que son buste est visible : tout ce qui est près de l'œil est dessiné, le reste est testé à mi-hauteur. */
   /* ce qui vole se teste là où on le voit, en l'air : testé par son ombre au sol, un oiseau haut dans le ciel disparaissait d'un coup près des bords */
-  const onAir = (x, y, z) => { if (cam.persp) return cam.depth([x, y, z]) > -1; const p = cam.proj(x, y, z); return p.x > -120 && p.y > -120 && p.x < vis.W + 120 && p.y < vis.H + 120; };
+  const airM = 2.2 * cam.scale;   /* marge : la taille d'une montgolfière à l'écran */
+  const onAir = (x, y, z) => { if (cam.persp) return cam.depth([x, y, z]) > -2; const p = cam.proj(x, y, z); return p.x > -airM && p.y > -airM && p.x < vis.W + airM && p.y < vis.H + airM; };
   const on = cam.persp
     ? (x, y) => { const d = cam.depth([x, y, 0.25]); if (d < -1) return false; if (d < 4) return true; const p = cam.proj(x, y, 0.25); return p.x > -vis.W * 0.25 && p.x < vis.W * 1.25 && p.y > -vis.H * 0.5 && p.y < vis.H * 1.5; }
     : (x, y) => { const p = cam.proj(x, y, 0); return p.x > -80 && p.y > -120 && p.x < vis.W + 80 && p.y < vis.H + 80; };
@@ -456,9 +457,10 @@ export function collectInstances(I, cam, vis) {
   for (const n of W.npcs) if (!n.hidden && on(n.x, n.y)) { if (n.cat) pushPet(I, n, t); else pushPerson(I, n, t); }
   for (const d of W.pets) if (on(d.x, d.y)) pushPet(I, d, t);
   if (W.fauna) {
-    for (const b of W.fauna.birds) if (onAir(b.x, b.y, b.z)) pushBird(I, b, t);
-    for (const d of W.fauna.ducks) if (on(d.x, d.y)) pushDuck(I, d, t);
+    const n0 = I.length; for (const b of W.fauna.birds) if (onAir(b.x, b.y, b.z)) pushBird(I, b, t);
     for (const o of W.fauna.sky || []) if (onAir(o.x, o.y, o.z)) pushSky(I, o, t);
+    for (let i = n0; i < I.length; i++) if (!I[i].alpha) I[i].air = true;   /* leurs ombres, elles, s'arrêtent au bord de la ville */
+    for (const d of W.fauna.ducks) if (on(d.x, d.y)) pushDuck(I, d, t);
     for (const c of W.fauna.cats) if (on(c.x, c.y)) pushPet(I, c, t);
   }
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);

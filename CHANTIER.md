@@ -85,6 +85,8 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 
 - v36 : bouton « Laisser repartir l'animal » (il retourne à son point, comme un animal échangé) ; énoncés « tout près du point » quand le témoin est à côté ; détective et passants contournent une voiture arrêtée et ne restent plus coincés dedans (`pushOutOfVehicles`, `roundVehicle`).
 
+- v37 : ce qui vole (montgolfière, oiseaux) n'est plus découpé au bord de la ville et s'éloigne en rapetissant ; la fiche se signale à chaque nouvel énoncé (`tickCard`).
+
 ## Reste à faire
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
