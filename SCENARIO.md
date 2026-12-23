@@ -834,10 +834,18 @@ Identifiant : `college` • pièce à retrouver : la mine • 1 carreau = 4 m �
 - **Message codé** (jeu de lettres, à lire en (7 ; 5)) : Abscisse : ZONE / Ordonnée : STEP → Abscisse : ZONE / Ordonnée : STEP
 - **Réponse** : aller en **(11 ; 7)** et inspecter.
 - **Indice** : Chaque mot cache un nombre écrit en lettres, avec exactement les mêmes lettres. ZONE : un nombre entre dix et douze. STEP : un nombre entre six et huit.
-- **Ce qu'on apprend** : ZONE, c'est ONZE. STEP, c'est SEPT. Le point (11 ; 7) ! Une touffe de poils roux, et un mot : « Cherche du côté des sciences : abscisse 4,5 × 2, ordonnée 2,4 × 5. »
+- **Ce qu'on apprend** : ZONE, c'est ONZE. STEP, c'est SEPT. Le point (11 ; 7) ! Une touffe de poils roux, et un mot : « La suite est au tableau : abscisse, la valeur de 3x − 6 pour x = 4 ; ordonnée, le nombre, parmi 8, 9 et 10, pour lequel 2x + 1 = 19. »
 - **Question** : Quel nombre se cache dans l'anagramme « ZEDOU » ? → **12** (Z, E, D, O, U : ce sont les lettres de DOUZE.)
 
-### Étape 6 — Le voleur (6e)
+### Étape 6 — Écrit au tableau (5e)
+
+- **Énoncé** : Deux lignes sont écrites au tableau. Abscisse : la valeur de 3x − 6 pour x = 4. Ordonnée : le nombre, parmi 8, 9 et 10, pour lequel 2x + 1 = 19.
+- **Réponse** : aller en **(6 ; 9)** et inspecter.
+- **Indice** : 3x veut dire 3 × x : remplace x par 4. Pour l'ordonnée, essaie 8, puis 9, puis 10 à la place de x.
+- **Ce qu'on apprend** : 3 × 4 − 6 = 12 − 6 = 6. Et 2 × 9 + 1 = 19 : c'est 9. Le point (6 ; 9) ! Sur le sol, à la craie : « Cherche du côté des sciences : abscisse 4,5 × 2, ordonnée 2,4 × 5. »
+- **Question** : Combien vaut 5x − 3 pour x = 2 ? → **7** (5x veut dire 5 × x : 5 × 2 − 3 = 10 − 3 = 7 (et non 52 − 3).)
+
+### Étape 7 — Le voleur (6e)
 
 - **Énoncé** : Le voleur se cache dans une salle : son abscisse vaut 4,5 × 2, son ordonnée 2,4 × 5.
 - **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Renard Epsilon).
@@ -2969,10 +2977,18 @@ Identifiant : `labo` • pièce à retrouver : la loupe graduée • 1 carreau =
 - **Message codé** (encre invisible, à lire en (0 ; 3), papier en (3 ; −4)) : Abscisse : 3 − 2 × 3 / Ordonnée : −1 + (−3) × (−2) → Abscisse : 3 − 2 × 3 / Ordonnée : −1 + (−3) × (−2)
 - **Réponse** : aller en **(−3 ; 5)** et inspecter.
 - **Indice** : Avec la lampe dans ta sacoche, la feuille se lit. Dans chaque calcul, fais d'abord la multiplication, même si elle est écrite à la fin. Attention aux signes : le produit de deux nombres négatifs est positif.
-- **Ce qu'on apprend** : 3 − 2 × 3 = 3 − 6 = −3, et −1 + (−3) × (−2) = −1 + 6 = 5 : le point (−3 ; 5). Des miettes de fromage… et une dernière ligne apparaît sous la lampe : « Le voleur : abscisse, −6 × 10⁰ ; ordonnée, 6 × 10⁵ ÷ 10⁵. »
+- **Ce qu'on apprend** : 3 − 2 × 3 = 3 − 6 = −3, et −1 + (−3) × (−2) = −1 + 6 = 5 : le point (−3 ; 5). Des miettes de fromage… et une dernière ligne apparaît sous la lampe : « La suite : abscisse, la valeur de 2x + 7 pour x = −2 ; ordonnée, le nombre x tel que 2x + 9 = 3. »
 - **Question** : Combien vaut 4 − 2 × (−3) ? → **10** (La multiplication d'abord : 2 × (−3) = −6. Puis 4 − (−6) = 4 + 6 = 10.)
 
-### Étape 6 — Le voleur (4e)
+### Étape 6 — La dernière ligne (4e)
+
+- **Énoncé** : La dernière ligne de la feuille. Abscisse : la valeur de 2x + 7 pour x = −2. Ordonnée : le nombre x tel que 2x + 9 = 3.
+- **Réponse** : aller en **(3 ; −3)** et inspecter.
+- **Indice** : Pour l'abscisse, remplace x par −2 : 2 × (−2) + 7. Pour l'ordonnée, enlève 9 des deux côtés, puis divise par 2.
+- **Ce qu'on apprend** : 2 × (−2) + 7 = −4 + 7 = 3. Et 2x + 9 = 3 donne 2x = −6, donc x = −3 : le point (3 ; −3). Des miettes de fromage, et une étiquette grignotée : « Le voleur : abscisse, −6 × 10⁰ ; ordonnée, 6 × 10⁵ ÷ 10⁵. »
+- **Question** : Quelle est la solution de l'équation 3x + 5 = −4 ? → **−3** (3x = −4 − 5 = −9, donc x = −9 ÷ 3 = −3. On vérifie : 3 × (−3) + 5 = −4.)
+
+### Étape 7 — Le voleur (4e)
 
 - **Énoncé** : Le voleur. Son abscisse : −6 × 10⁰. Son ordonnée : 6 × 10⁵ ÷ 10⁵.
 - **Réponse** : aller en **(−6 ; 6)** et inspecter (témoin : La Souris Puissance).
@@ -3355,9 +3371,17 @@ Identifiant : `usine` • pièce à retrouver : le boulon • 1 carreau = 10 m �
 - **Livraison** : le chien du cuisinier. Bon animal en **(15 ; 9)** ; leurres en (9 ; 15), (15 ; 12).
 - **Destinataire** : Le cuisinier de la Cantine, en (12 ; 6).
 - **Indice** : 150 ÷ 10 pour l'abscisse, 18 ÷ 2 pour l'ordonnée.
-- **Ce qu'on apprend** : « Écrou ! À la niche ! » 150 ÷ 10 = 15 et 18 ÷ 2 = 9 : il était en (15 ; 9). « Merci ! Et ton saboteur ? Pense à la cuve et aux horaires de l'usine. »
+- **Ce qu'on apprend** : « Écrou ! À la niche ! » 150 ÷ 10 = 15 et 18 ÷ 2 = 9 : il était en (15 ; 9). « Merci ! Et ton saboteur ? Il a touché au pupitre de réglage : la fonction f(x) = 3x − 4 y est affichée. L'image de 4 est l'abscisse de sa prochaine trace ; l'antécédent de 32 est son ordonnée. »
 
-### Étape 7 — La cuve et les horaires (6e)
+### Étape 7 — Le pupitre de réglage (3e)
+
+- **Énoncé** : Le pupitre de réglage affiche la fonction f(x) = 3x − 4. L'image de 4 par f est l'abscisse du point à inspecter ; l'antécédent de 32 par f est son ordonnée.
+- **Réponse** : aller en **(8 ; 12)** et inspecter.
+- **Indice** : L'image de 4 : remplace x par 4. L'antécédent de 32 : cherche x tel que 3x − 4 = 32.
+- **Ce qu'on apprend** : f(4) = 3 × 4 − 4 = 8. Et 3x − 4 = 32 donne 3x = 36, donc x = 12 : le point (8 ; 12). Une étiquette tachée d'huile : « Pense à la cuve et aux horaires de l'usine. »
+- **Question** : Pour f(x) = 2x + 5, quel est l'antécédent de 17 ? → **6** (2x + 5 = 17 donne 2x = 12, donc x = 6. (39, c'est l'image de 17.))
+
+### Étape 8 — La cuve et les horaires (6e)
 
 - **Énoncé** : Une cuve de 1 200 litres remplit des bidons de 100 litres : le nombre de bidons est l'abscisse de la cachette. L'usine tourne de 6 h à 21 h : le nombre d'heures de marche est son ordonnée.
 - **Réponse** : aller en **(12 ; 15)** et inspecter (témoin : Le Chat Rouage).
@@ -3425,9 +3449,17 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 - **Livraison** : le chien-robot du laboratoire. Bon animal en **(15 ; 12)** ; leurres en (12 ; 15), (15 ; 15).
 - **Destinataire** : La scientifique, en (12 ; 3).
 - **Indice** : Multiplier par 10 décale la virgule d'un rang : 1,5 × 10 = 15. Diviser 120 par 10 : on enlève le zéro.
-- **Ce qu'on apprend** : « Bip ! Retour à la base, Pixel. » 1,5 × 10 = 15 et 120 ÷ 10 = 12 : il était en (15 ; 12). « Merci ! Et le clandestin ? Comptez les modules de la coursive. »
+- **Ce qu'on apprend** : « Bip ! Retour à la base, Pixel. » 1,5 × 10 = 15 et 120 ÷ 10 = 12 : il était en (15 ; 12). « Merci ! Et le clandestin ? Il a pianoté sur l'ordinateur de bord : l'écran affiche encore une formule de tableur et un petit script. »
 
-### Étape 7 — Les modules bout à bout (6e)
+### Étape 7 — L'écran de l'ordinateur de bord (5e)
+
+- **Énoncé** : L'ordinateur de bord affiche deux lignes. Abscisse : le nombre qu'affiche la formule de tableur =A1*2+1 quand la cellule A1 contient 8. Ordonnée : la valeur de x à la fin du script « Mettre x à 7. Répéter 3 fois : enlever 2 à x. »
+- **Réponse** : aller en **(17 ; 1)** et inspecter.
+- **Indice** : Dans la formule, remplace A1 par 8 ; l'étoile veut dire « multiplié par ». Pour le script, note la valeur de x après chaque tour de boucle.
+- **Ce qu'on apprend** : 8 × 2 + 1 = 17. Et x vaut 7, puis 5, 3 et 1 : le point (17 ; 1). Une empreinte de patte sur le clavier, et un mot : « Comptez les modules de la coursive. »
+- **Question** : La cellule A1 contient 5. Qu'affiche la formule =A1*3-4 ? → **11** (On remplace A1 par 5 : 5 × 3 − 4 = 15 − 4 = 11.)
+
+### Étape 8 — Les modules bout à bout (6e)
 
 - **Énoncé** : La coursive qui mène à la cachette mesure 135 m ; elle est faite de modules de 15 m mis bout à bout. Le nombre de modules est l'abscisse du carrefour tout près de la cachette ; la longueur d'un module, en mètres, est son ordonnée.
 - **Réponse** : aller en **(9 ; 15)** et inspecter (témoin : Le Chat Comète).
