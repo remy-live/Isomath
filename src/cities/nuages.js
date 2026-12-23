@@ -106,7 +106,7 @@ export default {
     L.solidCirc(12.6, 7.5, 0.3);
     L.gadget({ id: 'anneaux', x: 11.7, y: 7.5, at: [12.6, 7.5, 0.8], r: 0.5, name: "Les anneaux d'arc-en-ciel", verb: 'Empiler', icon: '🌈', dur: 2,
       text: "Quatre anneaux d'arc-en-ciel, du plus grand au plus petit, à porter sur le piquet de droite. Un seul à la fois, et jamais un grand sur un petit !",
-      game: { kind: 'hanoi', n: 4 }, done: 'Quinze coups : 2 × 2 × 2 × 2 − 1. Avec un anneau de plus, il en faudrait 31.' });
+      game: { kind: 'hanoi', n: 4, skin: { nom: ['anneau', 'anneaux'], cols: ARC.slice(1, 5).reverse() } }, done: 'Quinze coups : 2 × 2 × 2 × 2 − 1. Avec un anneau de plus, il en faudrait 31.' });
     /* ---------- cinq plumes d'or à ramasser ---------- */
     [[1.4, 1.4], [6.2, 4.8], [9.2, 11.4], [13.0, 12.4], [1.4, 9.6]].forEach(([x, y], i) => {
       const q = L.gadget({ id: 'plume' + i, group: 'plumes', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? "Les plumes d'or" : "Une plume d'or", verb: 'Ramasser', icon: '🪶',

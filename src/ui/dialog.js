@@ -69,7 +69,7 @@ function tableFigure(t) {
 }
 
 /* Réponse au pavé numérique : on tape (clavier ou touches), on valide. Une erreur dit seulement « trop petit » ou « trop grand »,
-   puis donne un coup de pouce : la réponse n'est jamais affichée. num : { answer, hint, signed (touche + / −), onGood(nbErreurs) → XP gagnés } */
+   puis donne un coup de pouce : la réponse n'est jamais affichée. num : { answer, hint, signed (touche + / −), onGood(nbErreurs) → XP gagnés } ; ou { free(v), max, signed } : un nombre au choix, entre −max et max. */
 function numPad(num, d, opts, why, foot, addNext) {
   let tries = 0;
   const inp = document.createElement('input'); inp.className = 'num-in'; inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Ta réponse');
@@ -78,6 +78,10 @@ function numPad(num, d, opts, why, foot, addNext) {
     if (d.solved) return;
     const v = Number(inp.value.replace(',', '.').replace('−', '-').trim());
     if (inp.value.trim() === '' || !Number.isFinite(v)) { why.className = 'dlg-why show warn'; why.textContent = 'Écris un nombre, puis valide.'; return; }
+    if (num.free) {   /* un nombre au choix (la machine à nombres) : pas de bonne réponse, on repart avec ce qu'on a écrit */
+      if (Math.abs(v) > num.max) { why.className = 'dlg-why show warn'; why.textContent = typo(`Choisis un nombre entre −${num.max} et ${num.max}.`); return; }
+      closeDlg(true); num.free(v); return;
+    }
     if (Math.abs(v - num.answer) < 1e-9) {
       d.solved = true; inp.disabled = true; pad.querySelectorAll('button').forEach(b => { b.disabled = true; }); pad.classList.add('done'); SFX.ok();
       const xp = num.onGood(tries); why.className = 'dlg-why show'; why.textContent = xp ? `✔ Exact ! +${xp} XP` : '✔ Exact !'; addNext(); return;

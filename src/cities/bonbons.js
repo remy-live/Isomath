@@ -102,7 +102,7 @@ export default {
     P(makeBallPart(X(1.6), Y(1.6), 0.5, 0.06, 6, 4, FRAISE)); L.solidCirc(1.6, 1.6, 0.33);
     L.gadget({ id: 'gateau', x: 2.5, y: 1.6, at: [1.6, 1.6, 0.8], r: 0.5, name: 'Le gâteau à étages', verb: 'Déplacer', icon: '🎂', dur: 2,
       text: "Un gâteau à trois étages, à porter jusqu'au plat de droite. Un seul étage à la fois, et jamais un grand étage sur un petit : il s'écraserait !",
-      game: { kind: 'hanoi', n: 3 }, done: 'Sept voyages, pas un de plus : le gâteau est intact.' });
+      game: { kind: 'hanoi', n: 3, skin: { nom: ['étage', 'étages'], forme: 'glace', cols: [CREME, ROSE, '#f6d7a8'] } }, done: 'Sept voyages, pas un de plus : le gâteau est intact.' });
     /* ---------- cinq dragées dorées à ramasser ---------- */
     [[1.2, 3.6], [5.6, 4.6], [10.8, 6.0], [9.6, 12.8], [5.2, 12.2]].forEach(([x, y], i) => {
       const q = L.gadget({ id: 'dragee' + i, group: 'dragees', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? 'Les dragées dorées' : 'Une dragée dorée', verb: 'Ramasser', icon: '✨',

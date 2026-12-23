@@ -111,6 +111,17 @@ export const CALCS = {
       if (!ps.length) return null; const [a, b] = ps[k(0, ps.length - 1)];
       return { t: `Abscisse : le plus petit multiple commun à ${a} et ${b} (autre que 0). Ordonnée : le plus grand diviseur commun à ${2 * y} et ${3 * y}.`, v: [lcm(a, b), gcd(2 * y, 3 * y)] };
     } },
+  /* la figure accompagne l'énoncé : fig = { m, p } (la droite y = mx + p sur [0 ; 12]), montrée par le bouton « Graphique » de la fiche */
+  A9: { lv: '4e', label: 'La lecture d\'un graphique (les deux coordonnées)', method: ['Lire un graphique', 'Pour l\'image d\'un nombre, on part de ce nombre sur l\'axe horizontal, on rejoint la courbe, et on lit la hauteur sur l\'axe vertical. Pour un antécédent, on part de la hauteur sur l\'axe vertical, on rejoint la courbe, et on descend lire le nombre sur l\'axe horizontal.', 'Sur la droite qui passe par (0 ; 2) et (4 ; 4) : l\'image de 4 est 4 ; l\'antécédent de 2 est 0.'],
+    both(x, y, k) {
+      if (x < 0 || x > 12 || y < 0 || y > 12) return null;
+      for (let t = 0; t < 12; t++) {
+        const m = [1, -1, 0.5, -0.5, 2, -2][k(0, 5)], a = k(0, 12), p = x - m * a, b = m * y + p;   /* g(a) = x et g(y) = b */
+        if (a === y || !Number.isInteger(b) || b < 0 || b > 12 || b === x || p < -12 || p > 24) continue;
+        return { t: `Ouvre le graphique (bouton 📈). Abscisse : la hauteur de la droite pour x = ${a} (l'image de ${a}). Ordonnée : la valeur de x pour laquelle la droite est à la hauteur ${b} (l'antécédent de ${b}).`, v: [m * a + p, (b - p) / m], fig: { m, p } };
+      }
+      return null;
+    } },
   D12: { lv: '6e', label: 'La date (les deux coordonnées)', method: ['La date', 'Le jour donne l\'abscisse ; pour l\'ordonnée, on compte les mois depuis janvier (1) jusqu\'à décembre (12).', '« Le 14 juillet » : jour 14, et juillet est le 7e mois. Le point (14 ; 7).'],
     both(x, y) { if (x < 1 || x > 28 || y < 1 || y > 12) return null; return { t: `Un mot dit : « Rendez-vous le ${x === 1 ? '1er' : x} ${MOIS[y - 1]}. » Le jour est l'abscisse, le numéro du mois est l'ordonnée.`, v: [x, MOIS.indexOf(MOIS[y - 1]) + 1] }; } }
 };
@@ -142,10 +153,10 @@ export function calcPair(at, lvl, types, r) {
   if (!two && !a && !b) return null;
   const end = t => (/[.»]$/.test(t) ? t : t + '.'), text = two ? two.t : `Abscisse : ${end(a ? a.t : neg(x))} Ordonnée : ${end(b ? b.t : neg(y))}`;
   const w = two ? null : [a && Number.isInteger(a.w) && a.w !== x ? a.w : x, b && Number.isInteger(b.w) && b.w !== y ? b.w : y], bad = w && (w[0] !== x || w[1] !== y);
-  return { text, kinds: two ? [two.kind] : [a, b].filter(Boolean).map(c => c.kind), wrong: bad ? w : null, why: bad ? [a, b].filter(c => c && c.why && Number.isInteger(c.w)).map(c => c.why).join(' ') : '' };
+  return { text, fig: two ? two.fig : null, kinds: two ? [two.kind] : [a, b].filter(Boolean).map(c => c.kind), wrong: bad ? w : null, why: bad ? [a, b].filter(c => c && c.why && Number.isInteger(c.w)).map(c => c.why).join(' ') : '' };
 }
 
-/* Le calcul de l'étape i de la ville id, ou null : { clue (l'énoncé récrit), kinds (les sortes utilisées), wrong ([x, y] de la fausse piste, ou null), why } */
+/* Le calcul de l'étape i de la ville id, ou null : { clue (l'énoncé récrit), kinds (les sortes utilisées), wrong ([x, y] de la fausse piste, ou null), why, fig (la droite à lire, ou null) } */
 const memo = new Map();
 export function stepCalc(id, i) {
   const st = QUESTS[id].steps[i], set = calcSetting(); if (!st || set.freq === 'jamais' || !calcable(id, st)) return null;
@@ -154,7 +165,7 @@ export function stepCalc(id, i) {
   let out = null;
   if (r() < p) {
     const c = calcPair(st.at, st.lvl, set.types, r);
-    if (c) out = { clue: `${st.clue.split(lit(st.at)).join('(? ; ?)')}\n${c.text}`, kinds: c.kinds, wrong: c.wrong, why: c.why };
+    if (c) out = { clue: `${st.clue.split(lit(st.at)).join('(? ; ?)')}\n${c.text}`, kinds: c.kinds, wrong: c.wrong, why: c.why, fig: c.fig || null };
   }
   memo.set(key, out); return out;
 }

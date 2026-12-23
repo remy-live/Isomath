@@ -3,6 +3,7 @@
    Les pièces tournent, se balancent ou montent au-dessus de l'emprise du repère qui les porte : elles n'ont pas de collision propre. */
 import { M4 } from '../core/math3d.js';
 import { adjustHex, angDiff, TAU } from '../core/util.js';
+import { W } from '../game/world.js';
 import { finalizePart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 
 const at = (p, z, R) => M4.mul(M4.T(p.x, p.y, z), R);
@@ -116,35 +117,47 @@ export function animAnimals(C, p, kind, n = 1, o = {}) {
     const pos = t => { const a = ang(t), rr = o.round ? r : r * (0.86 + 0.14 * Math.sin(a * 2 + i)); return [p.x + Math.cos(a) * rr, p.y + Math.sin(a) * rr * (o.round ? 1 : ecc)]; };
     const leap = t => { if (!o.jump) return 0; const [ja, jh, jw] = o.jump, d = Math.abs(angDiff(ang(t), ja)); return d < jw ? jh * Math.cos(d / jw * Math.PI / 2) ** 2 : 0; };   /* le saut : une bosse autour de l'angle du cerceau */
     const pose = t => { const q = pos(t), q2 = pos(t + 0.05); return [q, Math.atan2(q2[1] - q[1], q2[0] - q[0])]; };
-    const dist = t => ang(t) * r;   /* distance parcourue : c'est elle qui fait avancer les pattes */
+    const dist = t => ang(t) * r;
+    /* son horloge à lui : elle s'arrête tant que le détective ou un promeneur est juste devant — il attend au lieu de leur passer au travers */
+    let tau = null, last = 0;
+    const ahead = 0.26 / (o.speed ?? 0.5), ground = kind !== 'perroquet';
+    const clock = t => {
+      if (tau === null) { tau = last = t; return tau; }
+      if (t === last) return tau;
+      const dt = Math.min(0.1, Math.max(0, t - last)); last = t;
+      const q = ground ? pos(tau + ahead) : null;
+      if (!q || ![W.player, ...W.walkers].some(w => w && !w.hidden && !w.aloft && Math.hypot(w.x - q[0], w.y - q[1]) < 0.3)) tau += dt;
+      return tau;
+    };
+    const push = (parts, fn) => C.anim.push({ parts, fn: t => fn(clock(t)) });   /* distance parcourue : c'est elle qui fait avancer les pattes */
     {   /* son ombre : sous le corps pour une bête qui marche, au sol sous l'oiseau qui vole ; plus petite quand il saute */
       const [sx, sy] = Q ? [Q.body[0][3] / 2 + 0.05, Q.body[0][4] / 2 + 0.05] : kind === 'crocodile' ? [0.3, 0.09] : [0.08, 0.07], gz = kind === 'perroquet' ? 0.012 : z + 0.004;   /* au-dessus des sols peints et du quadrillage */
-      C.anim.push({ parts: [blob()], fn: t => { const [q, h] = pose(t), k = 1 - 0.35 * (o.jump ? leap(t) / o.jump[1] : 0); return M4.mul(M4.T(q[0], q[1], gz), M4.RZ(h), M4.S(sx * k, sy * k, 1)); } });
+      push([blob()], t => { const [q, h] = pose(t), k = 1 - 0.35 * (o.jump ? leap(t) / o.jump[1] : 0); return M4.mul(M4.T(q[0], q[1], gz), M4.RZ(h), M4.S(sx * k, sy * k, 1)); });
     }
     if (Q) {
       const [lx, ly, lh, lw, lcol] = Q.legs, stride = 5.5 / lh * 0.14;
       const base = (t, bob = 0) => { const [q, h] = pose(t); return M4.mul(M4.T(q[0], q[1], z + bob + leap(t)), M4.RZ(h)); };
       const lift = t => Math.abs(Math.sin(dist(t) * stride)) * lh * 0.1 * speed(t);
-      C.anim.push({ parts: Q.body.map(B), fn: t => M4.mul(base(t, lift(t)), M4.RY(Math.sin(dist(t) * stride * 2) * 0.03)) });
-      C.anim.push({ parts: [...Q.head.map(B), ...(kind === 'girafe' ? EYES(Q.head[1]) : EYES(Q.head[0]))], fn: t => M4.mul(base(t, lift(t)), M4.T(Q.pivot[0], 0, Q.pivot[1]), M4.RY(Math.sin(dist(t) * stride * 2 + 0.6) * Q.nod - 0.05), M4.RZ(Math.sin(t * 0.6 + i * 2) * 0.25)) });
+      push(Q.body.map(B), t => M4.mul(base(t, lift(t)), M4.RY(Math.sin(dist(t) * stride * 2) * 0.03)));
+      push([...Q.head.map(B), ...(kind === 'girafe' ? EYES(Q.head[1]) : EYES(Q.head[0]))], t => M4.mul(base(t, lift(t)), M4.T(Q.pivot[0], 0, Q.pivot[1]), M4.RY(Math.sin(dist(t) * stride * 2 + 0.6) * Q.nod - 0.05), M4.RZ(Math.sin(t * 0.6 + i * 2) * 0.25)));
       [[lx[1], -ly, 0], [lx[0], ly - lw, 0], [lx[1], ly - lw, Math.PI], [lx[0], -ly, Math.PI]].forEach(([x, y, ph]) =>   /* pattes en diagonale : ensemble */
-        C.anim.push({ parts: [makeCylPart(0, lw / 2, -lh, lw * 0.5, lh, 7, lcol, lcol, { smooth: true, closeBottom: true }), makeCylPart(0, lw / 2, -lh, lw * 0.56, lh * 0.14, 7, adjustHex(lcol, 0.78), adjustHex(lcol, 0.78), { smooth: true, closeBottom: true })], fn: t => M4.mul(base(t), M4.T(x + lw / 2, y, lh), M4.RY(Math.sin(dist(t) * stride + ph) * Q.swing * Math.min(1.2, speed(t)))) }));
+        push([makeCylPart(0, lw / 2, -lh, lw * 0.5, lh, 7, lcol, lcol, { smooth: true, closeBottom: true }), makeCylPart(0, lw / 2, -lh, lw * 0.56, lh * 0.14, 7, adjustHex(lcol, 0.78), adjustHex(lcol, 0.78), { smooth: true, closeBottom: true })], t => M4.mul(base(t), M4.T(x + lw / 2, y, lh), M4.RY(Math.sin(dist(t) * stride + ph) * Q.swing * Math.min(1.2, speed(t))))));
       continue;
     }
     const parts = SMALL[kind].map(B);
     if (kind === 'perroquet') {   /* il vole en cercle, penché dans le virage, en battant des ailes */
       const fly = t => { const [q, h] = pose(t); return M4.mul(M4.T(q[0], q[1], z + 0.12 * Math.sin(t * 1.3 + i)), M4.RZ(h), M4.RX(-0.35)); };
-      C.anim.push({ parts, fn: fly });
-      for (const s of [-1, 1]) C.anim.push({ parts: [makeBoxPart(-0.03, 0, -0.006, 0.07, 0.13, 0.012, '#2563eb', '#3b82f6', { includeBottom: true })], fn: t => M4.mul(fly(t), M4.T(0, s * 0.02, 0.03), M4.RZ(s < 0 ? Math.PI : 0), M4.RX(Math.sin(t * 14 + i) * 0.9)) });
+      push(parts, fly);
+      for (const s of [-1, 1]) push([makeBoxPart(-0.03, 0, -0.006, 0.07, 0.13, 0.012, '#2563eb', '#3b82f6', { includeBottom: true })], t => M4.mul(fly(t), M4.T(0, s * 0.02, 0.03), M4.RZ(s < 0 ? Math.PI : 0), M4.RX(Math.sin(t * 14 + i) * 0.9)));
       continue;
     }
-    C.anim.push({ parts, fn: t => {
+    push(parts, t => {
       const [q, h] = pose(t), d = dist(t);
       if (kind === 'manchot') return M4.mul(M4.T(q[0], q[1], z + Math.abs(Math.sin(d * 26)) * 0.012), M4.RZ(h), M4.RX(Math.sin(d * 26) * 0.24));   /* il se dandine d'une patte sur l'autre */
       if (kind === 'crocodile') return M4.mul(M4.T(q[0], q[1], z), M4.RZ(h + Math.sin(d * 14) * 0.16));   /* il ondule */
       const hopT = (d * 9) % 1, up = o.hop ? Math.sin(hopT * Math.PI) * 0.07 : 0;   /* le singe avance par bonds, penché en avant au décollage */
       return M4.mul(M4.T(q[0], q[1], z + up), M4.RZ(h), M4.RY(o.hop ? (0.5 - hopT) * 0.5 : 0));
-    } });
+    });
   }
 }
 

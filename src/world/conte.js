@@ -23,7 +23,8 @@ export function machineANombres(C, L, o) {
   L.solidCirc(mx, my, 0.46); L.solidCirc(mx + 0.72, my, 0.17);
   const g = L.gadget({ id: o.id || 'machine', x: mx + 0.1, y: my - 1.0, at: [mx, my, 1.2], r: 0.55, name: o.name, verb: o.verb || 'Verser un nombre dans', icon: o.icon || '⚙️', dur: 2.4, text: o.intro,
     choose: { setup() { st.k = (st.k + 1) % V.length; }, text: () => `${o.who} : « Je veux qu'il sorte ${nbFr(f(V[st.k][0]))}. » Quel nombre verses-tu dans l'entonnoir ?`,
-      opts: () => V[st.k][1].map(v => ({ label: nbFr(v), value: v, good: v === V[st.k][0] })), pick(v) { st.x = v; } },
+      opts: () => V[st.k][1].map(v => ({ label: nbFr(v), value: v, good: v === V[st.k][0] })), pick(v) { st.x = v; },
+      free: 'Quel nombre verses-tu dans l\'entonnoir ? Écris celui que tu veux : la machine te montrera ce qu\'il devient.' },
     fire() { const x = st.x, but = f(V[st.k][0]), calc = `${o.calc(x)} = ${nbFr(f(x))}`;
       toast(f(x) === but ? `${o.icon || '⚙️'} ${nbFr(x)} entre… et il sort ${nbFr(but)} ! ${calc} : ${nbFr(x)} est l'antécédent de ${nbFr(but)}.` : `${o.icon || '⚙️'} ${nbFr(x)} entre… et il sort ${nbFr(f(x))}, pas ${nbFr(but)} : ${calc}. Pour remonter la machine : ${o.undo}.`, f(x) === but ? 'ok' : 'warn'); },
     sfx: [[220, 0.12, 'square', 0.04, 0], [330, 0.12, 'square', 0.04, 0.5], [660, 0.2, 'triangle', 0.06, 1.6]] });
@@ -50,9 +51,9 @@ export function panneauGraphique(C, L, o) {
   return L.gadget({ id: o.id || 'graphique', x: gx - 0.95, y: gy, at: [gx, gy, 1.3], r: 0.55, name: o.name, verb: 'Lire', icon: '📈', dur: 1.2, text: o.intro, ask: o.ask.map(a => ({ ...a, html })), again: o.again });
 }
 
-/* La façade d'une maison ronde de rayon r, au point (px ; py) du monde : la porte regarde la caméra (en biais), une fenêtre ronde de chaque côté. */
+/* La façade d'une maison ronde de rayon r, au point (px ; py) du monde : la porte regarde la caméra (en biais), une fenêtre ronde de chaque côté, tournée elle aussi vers la caméra. */
 export function porteEtFenetres(px, py, r, porte, vitre) {
-  const q = Math.SQRT1_2;
+  const q = Math.SQRT1_2, at = (a, d) => [px + Math.cos(a) * d, py + Math.sin(a) * d], A = Math.PI * 1.25;   /* la caméra regarde depuis le coin de l'origine */
   return [makeBlobPart(px - (r - 0.07) * q, py - (r - 0.07) * q, 0.28, 0.14, 0.14, 0.28, 8, 4, porte), makeBallPart(px - (r + 0.06) * q + 0.05, py - (r + 0.06) * q - 0.05, 0.3, 0.022, 5, 3, '#facc15'),
-    makeBlobPart(px + (r - 0.04) * q, py - (r - 0.04) * q, 0.44, 0.1, 0.1, 0.11, 8, 4, vitre), makeBlobPart(px - (r - 0.04) * q, py + (r - 0.04) * q, 0.44, 0.1, 0.1, 0.11, 8, 4, vitre)];
+    ...[-0.95, 0.95].map(da => { const [x, y] = at(A + da, r - 0.05); return makeBlobPart(x, y, 0.42, 0.11, 0.11, 0.12, 8, 4, vitre); })];
 }

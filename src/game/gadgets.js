@@ -158,7 +158,9 @@ export function doGadget(g) {
   const locked = g.lock && g.lock(); if (locked) { SFX.warn(); toast(`${g.icon} ${locked}`, 'warn'); return; }   /* lock() : pourquoi on ne peut pas l'actionner maintenant */
   if (g.choose) {   /* un réglage à choisir à chaque fois (la vitesse du canon) : un bouton par réglage, et l'on part avec celui qu'on a choisi */
     g.choose.setup();
-    openDlg([...(known ? [] : [{ who, text: g.text }]), { who: '🎚️ ' + g.name, text: g.choose.text(), buttons: g.choose.opts().map(o => ({ label: o.label, fn: () => fireGadget(g, o.value) })) }]);
+    openDlg([...(known ? [] : [{ who, text: g.text }]), { who: '🎚️ ' + g.name, text: g.choose.text(), buttons: [   /* choose.free (une question) : on peut aussi écrire le nombre de son choix */
+      ...(g.choose.free ? [{ label: '✏️ Un autre nombre', fn: () => openDlg([{ who: '🎚️ ' + g.name, text: g.choose.free, num: { free: v => fireGadget(g, v), max: 100, signed: true } }]) }] : []),
+      ...g.choose.opts().map(o => ({ label: o.label, fn: () => fireGadget(g, o.value) }))] }]);
     return;
   }
   if (known) { trigger(g); if (g.again) toast(`${g.icon} ${g.again}`); return; }

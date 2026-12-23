@@ -106,7 +106,7 @@ export default {
     L.solidCirc(2.2, 8.0, 0.3);
     L.gadget({ id: 'chapeaux', x: 3.1, y: 8.0, at: [2.2, 8.0, 0.8], r: 0.5, name: 'Les chapeaux de champignon', verb: 'Empiler', icon: '🍄', dur: 2,
       text: "Trois chapeaux de champignon, du plus grand au plus petit, à porter jusqu'à la souche de droite. Un lutin ne porte qu'un chapeau à la fois, et jamais un grand sur un petit !",
-      game: { kind: 'hanoi', n: 3 }, done: 'Sept voyages, pas un de plus : les lutins applaudissent.' });
+      game: { kind: 'hanoi', n: 3, skin: { nom: ['chapeau', 'chapeaux'], forme: 'dome', cols: ['#eab308', '#f97316', '#dc2626'] } }, done: 'Sept voyages, pas un de plus : les lutins applaudissent.' });
     /* ---------- cinq pierres de lune à ramasser ---------- */
     [[1.2, 2.0], [6.0, 4.2], [11.0, 4.8], [9.2, 12.4], [4.4, 12.6]].forEach(([x, y], i) => {
       const q = L.gadget({ id: 'pierre' + i, group: 'pierres', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? 'Les pierres de lune' : 'Une pierre de lune', verb: 'Ramasser', icon: '🌙',

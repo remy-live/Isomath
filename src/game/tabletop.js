@@ -8,25 +8,27 @@ import { W } from './world.js';
 import { curCam } from '../ui/input.js';
 
 export const TABLE = { g: null };
-export const DISC_COLS = ['#dc2626', '#f59e0b', '#16a34a', '#2563eb', '#7c3aed'];
+const DISC_COLS = ['#dc2626', '#f59e0b', '#16a34a', '#2563eb', '#7c3aed'];
 const MOVE = 0.42, POUR = 0.7;   /* durée d'un déplacement de disque, d'un versement (s) */
 
 /* ---------- les deux jeux : état, coup, but ---------- */
+const de = nom => (/^[aeéèiouh]/.test(nom) ? `d'${nom}` : `de ${nom}`);
 const GAMES = {
   hanoi: {
-    start: gm => ({ n: gm.n || 3, pegs: [Array.from({ length: gm.n || 3 }, (_, k) => (gm.n || 3) - k), [], []] }),
+    /* gm.skin : l'habillage des disques — { nom: ['chapeau', 'chapeaux'], cols (du plus petit au plus grand), forme ('dome' : bombé ; 'glace' : dessus blanc) } */
+    start: gm => ({ n: gm.n || 3, pegs: [Array.from({ length: gm.n || 3 }, (_, k) => (gm.n || 3) - k), [], []], skin: { nom: ['disque', 'disques'], cols: DISC_COLS, ...gm.skin } }),
     spots: () => 3,
     /* de a vers b : null si le coup est joué, sinon la raison du refus */
     play(st, a, b) {
       const d = st.pegs[a][st.pegs[a].length - 1], top = st.pegs[b][st.pegs[b].length - 1];
-      if (d === undefined) return 'Il n\'y a pas de disque à prendre ici.';
-      if (top !== undefined && top < d) return 'Impossible : un grand disque ne se pose jamais sur un plus petit.';
+      if (d === undefined) return `Il n'y a pas ${de(st.skin.nom[0])} à prendre ici.`;
+      if (top !== undefined && top < d) return `Impossible : un grand ${st.skin.nom[0]} ne se pose jamais sur un plus petit.`;
       st.pegs[b].push(st.pegs[a].pop()); return null;
     },
     canTake: (st, a) => st.pegs[a].length > 0,
     won: st => st.pegs[2].length === st.n,
     best: st => 2 ** st.n - 1,
-    goal: st => `Amène les ${st.n} disques sur le piquet de droite.`,
+    goal: st => `Amène les ${st.n} ${st.skin.nom[1]} sur la tour de droite.`,
     done: (st, moves) => (moves === 2 ** st.n - 1 ? `Bravo, en ${moves} coups : impossible de faire mieux !` : `Réussi en ${moves} coups. On peut y arriver en ${2 ** st.n - 1}.`),
     solve(st) { const out = [], go = (k, a, b, c) => { if (!k) return; go(k - 1, a, c, b); out.push([a, b]); go(k - 1, c, b, a); }; go(st.n, 0, 2, 1); return out; }
   },
@@ -95,15 +97,16 @@ export function tableTargets() {
   const T = TABLE; if (!T.g || T.pop < 1) return [];
   return Array.from({ length: T.G.spots() }, (_, i) => {
     const s = spotOf(i), jug = T.st.lv && (i === 1 || i === 2);
-    return { ...s, z: s.z + SC * (T.st.pegs ? 0.5 : jug ? 0.08 + jugH(i - 1) + 0.12 : i === 0 ? 0.6 : 0.2), text: jug ? `${fmt(T.st.lv[i - 1])} ${T.st.unit[1]}` : ICONS[T.g.game.kind][i], wide: jug, sel: T.held === i, dim: T.won || (T.held === null && !T.G.canTake(T.st, i)) };
+    return { ...s, tower: !!T.st.pegs, z: s.z + SC * (T.st.pegs ? -0.13 : jug ? 0.08 + jugH(i - 1) + 0.12 : i === 0 ? 0.6 : 0.2), text: jug ? `${fmt(T.st.lv[i - 1])} ${T.st.unit[1]}` : ICONS[T.g.game.kind][i], wide: jug, sel: T.held === i, dim: T.won || (T.held === null && !T.G.canTake(T.st, i)) };
   });
 }
 const fmt = v => String(Math.round(v * 100) / 100).replace('.', ',');
 /* la hauteur d'un récipient, proportionnelle à sa contenance */
 export function jugH(i) { const c = TABLE.st.cap; return 0.42 * c[i] / Math.max(c[0], c[1]); }
 export function tableAt(sx, sy, cam) {
+  /* une tour se touche sur toute sa hauteur, du plateau au disque soulevé : on clique la tour, pas une pastille */
   let best = null, bd = 34;
-  for (const t of tableTargets()) for (const dz of [0, -0.2, -0.4]) { const q = cam.proj(t.x, t.y, t.z + dz), d = Math.hypot(sx - q.x, sy - q.y); if (d < bd) { bd = d; best = t; } }
+  for (const t of tableTargets()) for (const dz of t.tower ? [0, 0.13, 0.26, 0.39, 0.52, 0.65] : [0, -0.2, -0.4]) { const q = cam.proj(t.x, t.y, t.z + dz * (t.tower ? SC : 1)), d = Math.hypot(sx - q.x, sy - q.y) - (t.tower ? 22 : 0); if (d < bd) { bd = d; best = t; } }
   return best;
 }
 
@@ -111,15 +114,15 @@ export function tableAt(sx, sy, cam) {
 /* toucher un emplacement : le premier choisit d'où l'on prend, le second où l'on pose */
 export function tableTap(i) {
   const T = TABLE; if (!T.g || T.won || T.anim) return;
-  if (T.held === null) { if (T.G.canTake(T.st, i)) { T.held = i; T.msg = ''; SFX.click(); } else { T.msg = T.st.pegs ? 'Il n\'y a pas de disque à prendre ici.' : i === 3 ? 'La bonde sert à vider : choisis d\'abord un récipient.' : 'Ce récipient est vide.'; } syncBar(); return; }
+  if (T.held === null) { if (T.G.canTake(T.st, i)) { T.held = i; T.lift = 0; T.msg = ''; SFX.click(); } else { T.msg = T.st.pegs ? `Il n'y a pas ${de(T.st.skin.nom[0])} à prendre ici.` : i === 3 ? 'La bonde sert à vider : choisis d\'abord un récipient.' : 'Ce récipient est vide.'; } syncBar(); return; }
   const a = T.held; T.held = null; if (a === i) { syncBar(); return; }
-  play(a, i, true);
+  play(a, i, true, T.lift);   /* déjà soulevé : il part d'en haut */
 }
-function play(a, b, animate) {
+function play(a, b, animate, lifted = 0) {
   const T = TABLE, disc = T.st.pegs ? T.st.pegs[a][T.st.pegs[a].length - 1] : 0, from = T.st.pegs ? T.st.pegs[a].length - 1 : 0, why = T.G.play(T.st, a, b);
   if (why) { T.msg = why; SFX.warn(); syncBar(); return false; }
   T.moves++; T.msg = ''; SFX.click();
-  if (animate) T.anim = { a, b, disc, from, t: 0, dur: T.st.pegs ? MOVE : POUR };
+  if (animate) T.anim = { a, b, disc, from, t: T.st.pegs ? 0.3 * lifted : 0, dur: T.st.pegs ? MOVE : POUR };
   if (T.G.won(T.st)) { T.won = true; T.msg = T.G.done(T.st, T.moves); SFX.ok(); }
   syncBar(); return true;
 }
@@ -136,6 +139,7 @@ export function tickTable(dt) {
   const T = TABLE; if (!T.g) return;
   T.t += dt; T.pop = Math.min(1, T.pop + dt * 3.5); W.frozen = true;   /* le monde attend pendant qu'on réfléchit */
   if (T.anim) { T.anim.t += dt / T.anim.dur; if (T.anim.t >= 1) T.anim = null; }
+  if (T.held !== null) T.lift = Math.min(1, (T.lift || 0) + dt * 6);   /* le disque touché monte au-dessus de son piquet */
   if (T.shown) for (let i = 0; i < 2; i++) T.shown[i] += (T.st.lv[i] - T.shown[i]) * Math.min(1, dt * 5);   /* l'eau monte et descend sans à-coup */
 }
 
@@ -145,7 +149,7 @@ function syncBar() {
   bar.classList.toggle('show', !!T.g); document.body.classList.toggle('at-table', !!T.g); if (!T.g) return;
   document.getElementById('tableGoal').textContent = T.G.goal(T.st);
   document.getElementById('tableInfo').textContent = `Coups : ${T.moves}${T.G.best(T.st) ? ` • minimum possible : ${T.G.best(T.st)}` : ''}`;
-  const how = T.st.pegs ? 'Touche un piquet pour prendre son disque du dessus, puis le piquet où le poser.' : 'Touche d\'où vient l\'eau (la fontaine ou un récipient), puis où elle va (un récipient ou la bonde).';
-  const m = document.getElementById('tableMsg'); m.textContent = T.msg || (T.held !== null ? (T.st.pegs ? 'Disque en main : où le poses-tu ?' : 'Et maintenant, où va l\'eau ?') : how); m.classList.toggle('warn', !!T.msg && !T.won); m.classList.toggle('ok', T.won);
+  const how = T.st.pegs ? `Touche une tour pour soulever son ${T.st.skin.nom[0]} du dessus, puis la tour où le poser.` : 'Touche d\'où vient l\'eau (la fontaine ou un récipient), puis où elle va (un récipient ou la bonde).';
+  const m = document.getElementById('tableMsg'); m.textContent = T.msg || (T.held !== null ? (T.st.pegs ? `${T.st.skin.nom[0][0].toUpperCase()}${T.st.skin.nom[0].slice(1)} soulevé : touche la tour où le poser (ou la même pour le reposer).` : 'Et maintenant, où va l\'eau ?') : how); m.classList.toggle('warn', !!T.msg && !T.won); m.classList.toggle('ok', T.won);
   document.getElementById('btnTableReset').style.display = T.won ? 'none' : ''; document.getElementById('btnTableQuit').textContent = T.won ? '✔ Continuer' : '✕ Plus tard';
 }

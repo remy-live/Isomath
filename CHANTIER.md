@@ -107,11 +107,12 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v50 : les casse-tête se jouent dans le décor (`game/tabletop.js`, `pushTable` dans `render/actors.js`) : un guéridon apparaît devant le détective, la caméra se rapproche. Tours de Hanoï : vrais disques ronds qui se soulèvent, traversent et se posent. Récipients : fontaine, deux bocaux de verre où l'eau monte, bonde, filet d'eau. On touche d'où l'on prend puis où l'on pose (ou touches 1 à 4) ; barre du bas avec le but, les coups, les messages. L'ancienne fenêtre (`ui/minigames.js`) est supprimée. Demandé ensuite par Rémy : des mondes fantaisistes (île volante, royaume des bonbons, cité sous-marine, forêt enchantée — un seul d'abord, très soigné) avec des fonctions : machines à nombres dans le décor, graphique affiché à lire, étapes écrites.
 - v51 : premier monde de conte, la forêt enchantée (`cities/foret.js`) : machine à nombres, graphique à lire (`game/graph.js`), grimoire, puits, harpe, fioles (transvasement), chapeaux (Hanoï), pierres de lune ; tenues lutin et fée ; guéridon posé du côté dégagé.
 - v52 : trois autres mondes de conte — l'île aux nuages (`nuages.js`, 3e), le royaume des bonbons (`bonbons.js`, 5e), la cité sous les mers (`abysses.js`, 4e) ; la machine à nombres et le panneau du graphique passent dans `world/conte.js` ; `bg` pour un site, `L.pond(…, { fige })` ; un souvenir par monde.
+- v53 : Hanoï — on touche la tour elle-même (le disque monte au-dessus du piquet, les tours où l'on peut le poser passent au vert), disques habillés (`game.skin` : chapeaux, étages de gâteau, anneaux) ; machine à nombres : « Un autre nombre » (pavé libre, `choose.free`) ; sorte de calcul A9 « La lecture d'un graphique » avec le bouton « 📈 Graphique » de la fiche ; les animaux (`animAnimals`) s'arrêtent devant le détective et les promeneurs ; un souvenir pour chaque lieu ; le lac figé garde sa couleur sur le plan ; fenêtres des maisons rondes tournées vers la caméra.
 
 ## Reste à faire
 
 - Décors : bâtiments et personnages restent en cubes (choix de Rémy).
 
-- Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
-- Idées non faites : animaux qui évitent le détective et les passants.
+- Le guéridon d'un casse-tête apparaît à côté de l'objet posé dans le décor (qui reste en place).
+- Idées du catalogue pas encore mises en scène dans un décor.
 - Vérifier à l'œil, en jouant, les trajets où l'on est emmené (seules des images fixes ont été regardées).

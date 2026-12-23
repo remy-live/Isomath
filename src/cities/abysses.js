@@ -86,7 +86,7 @@ export default {
     L.solidCirc(sx, sy, 0.3);
     L.gadget({ id: 'stele', x: sx, y: sy - 0.9, at: [sx, sy, 1.2], r: 0.5, name: 'La stèle gravée', verb: 'Déchiffrer', icon: '🗿', dur: 1.2,
       text: "Sur la vieille stèle, les Atlantes ont gravé un tableau de valeurs. Le sable a effacé une case.",
-      ask: { q: 'Quel nombre manque dans le tableau ?', answer: -9, hint: 'Chaque nombre de la seconde ligne est celui du dessus multiplié par −3 : h(x) = −3x.',
+      ask: { q: 'Quel nombre manque dans le tableau ?', answer: -9, signed: true, hint: 'Chaque nombre de la seconde ligne est celui du dessus multiplié par −3 : h(x) = −3x.',
         html: '<table class="timetable" style="margin:0 auto"><tr><th>x</th><td>−2</td><td>0</td><td>1</td><td>3</td></tr><tr><th>h(x)</th><td>6</td><td>0</td><td>−3</td><td>?</td></tr></table>' },
       again: 'h(x) = −3x : un positif fois un négatif donne un négatif ; deux négatifs, un positif.' });
     /* ---------- le profondimètre (un cadran sur pied), l'orgue de coquillages ---------- */
@@ -95,14 +95,14 @@ export default {
     P(makeBlobPart(X(dx0), Y(dy0), 0.98, 0.24, 0.07, 0.24, 12, 6, '#b45309'), makeBlobPart(X(dx0), Y(dy0 - 0.05), 0.98, 0.19, 0.03, 0.19, 12, 6, '#f0fdfa')); L.rod([dx0, dy0 - 0.085, 0.98], [dx0 + 0.1, dy0 - 0.085, 0.86], 0.012, '#dc2626');
     L.gadget({ id: 'profondeur', x: dx0, y: dy0 - 0.9, at: [dx0, dy0, 1.2], r: 0.5, name: 'Le profondimètre', verb: 'Lire', icon: '🧭', dur: 1.2,
       text: "Le profondimètre indique l'altitude : la surface est à 0 m, la cité à −40 m. Chaque montée s'ajoute, chaque descente se retranche.",
-      ask: [{ q: 'Un plongeur part de la cité (−40 m) et monte de 15 m. À quelle altitude est-il ?', answer: -25, hint: '−40 + 15 : on se rapproche de 0.' }, { q: 'De −25 m, il redescend de 30 m. Quelle est son altitude ?', answer: -55, hint: '−25 − 30 : on s\'éloigne encore de 0.' },
+      ask: [{ q: 'Un plongeur part de la cité (−40 m) et monte de 15 m. À quelle altitude est-il ?', answer: -25, signed: true, hint: '−40 + 15 : on se rapproche de 0.' }, { q: 'De −25 m, il redescend de 30 m. Quelle est son altitude ?', answer: -55, signed: true, hint: '−25 − 30 : on s\'éloigne encore de 0.' },
         { q: 'La fosse est à −120 m. Combien de mètres sous la cité (−40 m) se trouve-t-elle ?', answer: 80, hint: 'L\'écart entre −40 et −120 : −40 − (−120).' }], again: 'Sur l\'axe des altitudes, monter c\'est ajouter, descendre c\'est soustraire.' });
     const [ox, oy] = [12.6, 8.9];
     for (let k = 0; k < 6; k++) { const h = 0.5 + k * 0.16; P(makeCylPart(X(ox), Y(oy - 0.4 + k * 0.16), 0, 0.07, h, 7, k % 2 ? NACRE : '#f9a8d4', '#fdf2f8', { smooth: true }), makeBlobPart(X(ox), Y(oy - 0.4 + k * 0.16), h, 0.085, 0.085, 0.04, 7, 3, '#fdf2f8')); }
     L.solidRect(ox, oy, 0.2, 1.0);
     L.gadget({ id: 'orgue', x: ox - 0.9, y: oy, at: [ox, oy, 1.4], r: 0.5, name: "L'orgue de coquillages", verb: 'Jouer de', icon: '🎶', dur: 2,
       text: "L'orgue de coquillages : le tuyau numéro n joue la note 2n − 7. Les premiers tuyaux jouent donc des notes négatives, très graves.",
-      ask: [{ q: 'Quelle note joue le tuyau numéro 3 ?', answer: -1, hint: '2 × 3 − 7 = 6 − 7.' }, { q: 'Quel tuyau joue la note 9 ?', answer: 8, hint: '2n − 7 = 9 : il faut que 2n = 16.' }], again: 'Du grave à l\'aigu : −5, −3, −1, 1, 3, 5… on ajoute 2 à chaque tuyau.',
+      ask: [{ q: 'Quelle note joue le tuyau numéro 3 ?', answer: -1, signed: true, hint: '2 × 3 − 7 = 6 − 7.' }, { q: 'Quel tuyau joue la note 9 ?', answer: 8, hint: '2n − 7 = 9 : il faut que 2n = 16.' }], again: 'Du grave à l\'aigu : −5, −3, −1, 1, 3, 5… on ajoute 2 à chaque tuyau.',
       sfx: [[196, 0.25, 'sine', 0.06, 0], [262, 0.25, 'sine', 0.06, 0.3], [330, 0.25, 'sine', 0.06, 0.6], [392, 0.5, 'sine', 0.06, 0.9]] });
     /* ---------- deux casse-tête : les bonbonnes d'air, les anneaux de corail ---------- */
     for (const [d, h] of [[-0.17, 0.4], [0.17, 0.3]]) { L.cyl(7.4 + d, 12.4, 0.12, h, '#facc15', { n: 10, top: '#eab308' }); P(makeBlobPart(X(7.4 + d), Y(12.4), h, 0.12, 0.12, 0.08, 9, 3, '#facc15'), makeCylPart(X(7.4 + d), Y(12.4), h + 0.06, 0.03, 0.07, 6, PIERRE2, PIERRE2)); }
@@ -113,7 +113,7 @@ export default {
     L.solidCirc(1.4, 8.0, 0.3);
     L.gadget({ id: 'anneauxcorail', x: 2.3, y: 8.0, at: [1.4, 8.0, 0.8], r: 0.5, name: 'Les anneaux de corail', verb: 'Empiler', icon: '🪸', dur: 2,
       text: "Quatre anneaux de corail, du plus grand au plus petit, à porter sur le piquet de droite. Un seul à la fois, et jamais un grand sur un petit !",
-      game: { kind: 'hanoi', n: 4 }, done: 'Quinze coups, le minimum : 2 × 2 × 2 × 2 − 1.' });
+      game: { kind: 'hanoi', n: 4, skin: { nom: ['anneau', 'anneaux'], cols: CORAUX.slice(0, 4).reverse() } }, done: 'Quinze coups, le minimum : 2 × 2 × 2 × 2 − 1.' });
     /* ---------- cinq perles à ramasser ---------- */
     [[1.0, 2.0], [6.0, 3.2], [11.0, 4.6], [9.2, 12.6], [4.6, 12.4]].forEach(([x, y], i) => {
       const q = L.gadget({ id: 'perle' + i, group: 'perles', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? 'Les perles' : 'Une perle', verb: 'Ramasser', icon: '⚪',

@@ -10,7 +10,7 @@ import { HUNT } from '../game/hunt.js';
 import { pushPuddles } from '../game/puddles.js';
 import { blinkOn, codeFinds } from '../game/sacoche.js';
 import { SIDE } from '../game/sidequests.js';
-import { DISC_COLS, jugH, SC, spotOf, TABLE, TOP } from '../game/tabletop.js';
+import { jugH, SC, spotOf, TABLE, TOP } from '../game/tabletop.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
@@ -466,14 +466,17 @@ function pushTable(I) {
   if (T.st.pegs) {
     const dia = d => 0.13 + 0.2 * d / T.st.n, zOf = j => TOP + 0.03 + j * 0.05, A = T.anim;
     for (let i = 0; i < 3; i++) {
-      const [x, y] = at(i); cyl(0.34, 0.024, '#8a6a47', x, y, TOP + 0.006); cyl(0.032, 0.36, '#5b3a1e', x, y, TOP + 0.03); pushBall(I, O, 0.05, 0.05, 0.05, '#5b3a1e', x, y, TOP + 0.39, true);
+      const can = T.held !== null && !T.won && i !== T.held && !(T.st.pegs[i].length && T.st.pegs[i][T.st.pegs[i].length - 1] < T.st.pegs[T.held][T.st.pegs[T.held].length - 1]);   /* une tour où l'on peut poser le disque soulevé */
+      const [x, y] = at(i); cyl(0.34, 0.024, T.held === i && !T.won ? '#f59e0b' : can ? '#86efac' : '#8a6a47', x, y, TOP + 0.006); cyl(0.032, 0.36, '#5b3a1e', x, y, TOP + 0.03); pushBall(I, O, 0.05, 0.05, 0.05, '#5b3a1e', x, y, TOP + 0.39, true);
       T.st.pegs[i].forEach((d, j) => {
         let px = x, py = y, pz = zOf(j); const top = j === T.st.pegs[i].length - 1;
         if (A && top && i === A.b && d === A.disc) {   /* il monte, traverse, redescend */
           const [ax, ay] = at(A.a), u = A.t, up = TOP + 0.5, m = Math.min(1, Math.max(0, (u - 0.3) / 0.4)), e = m * m * (3 - 2 * m);
           px = ax + (x - ax) * e; py = ay + (y - ay) * e; pz = u < 0.3 ? zOf(A.from) + (up - zOf(A.from)) * (u / 0.3) : u > 0.7 ? up + (zOf(j) - up) * ((u - 0.7) / 0.3) : up;
-        } else if (top && T.held === i && !T.won) pz += 0.13 + Math.sin(T.t * 5) * 0.012;   /* celui qu'on tient */
-        const c = DISC_COLS[(d - 1) % DISC_COLS.length]; cyl(dia(d), 0.046, c, px, py, pz); cyl(dia(d) - 0.03, 0.006, adjustHex(c, 1.25), px, py, pz + 0.046);
+        } else if (top && T.held === i && !T.won) { const e = T.lift * T.lift * (3 - 2 * T.lift); pz += (TOP + 0.5 - pz) * e + Math.sin(T.t * 5) * 0.012; }   /* celui qu'on a soulevé : au-dessus du piquet */
+        const sk = T.st.skin, c = sk.cols[(d - 1) % sk.cols.length];
+        if (sk.forme === 'dome') { cyl(dia(d), 0.014, adjustHex(c, 0.8), px, py, pz); pushBall(I, O, dia(d) * 0.9, dia(d) * 0.9, 0.11, c, px, py, pz + 0.012, true); }   /* un chapeau : un bord, une calotte bombée */
+        else { cyl(dia(d), 0.046, c, px, py, pz); cyl(dia(d) - 0.03, 0.006, sk.forme === 'glace' ? '#ffffff' : adjustHex(c, 1.25), px, py, pz + 0.046); }
       });
     }
     return;

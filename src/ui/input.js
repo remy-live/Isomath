@@ -20,7 +20,7 @@ import { closeTable, resetTable, TABLE, tableAt, tableTap, tableTargets } from '
 import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
 import { GLR, makeCamera } from '../render/gl.js';
-import { openMethod, toggleBag } from './bag.js';
+import { openFigure, openMethod, toggleBag } from './bag.js';
 import { renderCalcPanel } from './calc-panel.js';
 import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
@@ -180,7 +180,7 @@ export function bindEvents() {
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); if ($('caseHint').classList.contains('show')) $('caseHint').scrollIntoView({ block: 'nearest' }); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
-  $('btnMethod').addEventListener('click', openMethod); $('btnBag').addEventListener('click', toggleBag); $('btnCloseBag').addEventListener('click', toggleBag);
+  $('btnMethod').addEventListener('click', openMethod); $('btnFigure').addEventListener('click', openFigure); $('btnBag').addEventListener('click', toggleBag); $('btnCloseBag').addEventListener('click', toggleBag);
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); renderHome(); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
   $('btnReveal').addEventListener('click', () => { SFX.click(); expressReveal(); });

@@ -514,3 +514,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - `makeLieu` : `bg` vaut aussi pour un site (le ciel autour de l'île aux nuages) ; `L.pond(x, y, rx, ry, col, { fige: true })` : un lac qui n'est pas de l'eau (le chocolat) garde sa couleur, sans vagues.
 - Chaque monde a son souvenir (`game/cosmetics.js`), gagné quand on y a tout essayé.
 - `openTable` pose le guéridon du côté le plus dégagé autour du détective (douze directions essayées, préférence pour le côté de la caméra).
+- Hanoï (`game/tabletop.js`) : on touche la tour elle-même, sur toute sa hauteur (`tableAt`) ; le disque touché monte au-dessus du piquet (`TABLE.lift`), les tours où il peut se poser passent au vert. `game.skin = { nom: ['chapeau', 'chapeaux'], cols, forme }` habille les disques (`'dome'` : bombés ; `'glace'` : dessus blanc) et les textes.
+- Une manipulation `choose` peut proposer un nombre libre : `choose.free` (la question posée) ajoute le bouton « Un autre nombre », qui ouvre le pavé numérique (`num: { free(v), max, signed }` dans `ui/dialog.js`) ; la machine à nombres s'en sert.
+- Coordonnées à calculer : la sorte A9 « La lecture d'un graphique » donne les deux coordonnées par une droite à lire ; `stepCalc(...).fig = { m, p }` fait apparaître le bouton « 📈 Graphique » de la fiche (`openFigure`, `ui/bag.js`).
+- `animAnimals` (`world/rides.js`) : chaque animal a son horloge, qui s'arrête tant que le détective ou un promeneur est juste devant lui.

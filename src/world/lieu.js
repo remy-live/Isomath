@@ -116,7 +116,7 @@ const MEUBLES = {
 
 export function makeLieu(id, o) {
   const C = newCity(id), h = o.half, a = 9 - h, b = 9 + h, ox = o.origin === 'coin' ? a : 9, oy = ox, rnd = mulberry32(o.seed || 7);
-  const waters = [], lavas = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
+  const waters = [], figes = [], lavas = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
   /* Décors peints au sol : deux décors de couleurs différentes qui se recouvrent ne sont jamais à la même hauteur (ils clignoteraient).
      Chacun passe un niveau au-dessus de ceux qu'il recouvre ; quatre niveaux au plus, sous l'ombre de contact des bâtiments (0,0076) et le quadrillage (0,011). */
   const decals = [], STEP = 0.0016, floor0 = o.salle ? 0 : 1;   /* une salle n'a pas de terrain dessous : son premier sol est à la hauteur 0 */
@@ -137,7 +137,7 @@ export function makeLieu(id, o) {
   C.zAt = () => 0; C.roadAt = () => 0;
   C.blocked = (x, y) => x < a + 0.06 || y < a + 0.06 || x > b - 0.06 || y > b - 0.06 || !shape(x, y) || gates.some(g => !g.open && inRect(g, x, y)) || ((waters.some(w => w(x, y)) || lavas.some(w => w(x, y))) && !dry.some(r => inRect(r, x, y)));
   /* ce que montre le plan (ui/draft.js) en un point : l'eau, les ponts et les gués, les allées, ce qui est hors du lieu */
-  C.planAt = (x, y) => (!C.inside(x, y) ? '#d9d5ca' : dry.some(r => inRect(r, x, y)) ? '#d8c3a0' : lavas.some(w => w(x, y)) ? '#f6a45c' : waters.some(w => w(x, y)) ? '#9fd3f0' : trails.some(t => distToLine(t.P, x, y) < t.w / 2) ? '#eadfc4' : null);
+  C.planAt = (x, y) => (!C.inside(x, y) ? '#d9d5ca' : dry.some(r => inRect(r, x, y)) ? '#d8c3a0' : lavas.some(w => w(x, y)) ? '#f6a45c' : figes.some(w => w.f(x, y)) ? figes.find(w => w.f(x, y)).col : waters.some(w => w(x, y)) ? '#9fd3f0' : trails.some(t => distToLine(t.P, x, y) < t.w / 2) ? '#eadfc4' : null);
   if (!o.salle) {   /* le terrain : un carré de sol posé sur son socle */
     G.rect(C, a, a, b, b, 0, o.ground || PAL.grass);
     const side = (ax, ay, bx, by, col) => G.quad(C, [ax, ay, 0], [bx, by, 0], [bx, by, SKIRT], [ax, ay, SKIRT], col);
@@ -166,7 +166,8 @@ export function makeLieu(id, o) {
     /* ---------- eau : on ne la traverse que sur un pont ou un gué ---------- */
     pond(x, y, rx, ry = rx, col = PAL.water, o2 = {}) {   /* o2.fige : ce n'est pas de l'eau (un lac de chocolat) — la couleur donnée est gardée, sans vagues */
       G.poly(C, Array.from({ length: 36 }, (_, i) => [X(x) + Math.cos(i / 36 * TAU) * rx, Y(y) + Math.sin(i / 36 * TAU) * ry]), zOf([[x - rx, y - ry, x + rx, y + ry]], col), col, o2.fige ? {} : { water: true });
-      waters.push((px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1);
+      const dedans = (px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1;
+      waters.push(dedans); if (o2.fige) figes.push({ f: dedans, col });   /* le plan le montre de sa couleur */
     },
     /* un bassin rectangulaire (piscine, darse) : de l'eau entre deux coins opposés, que l'on ne traverse pas à pied */
     pool(x0, y0, x1, y1, col = PAL.water) {
