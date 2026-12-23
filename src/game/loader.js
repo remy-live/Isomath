@@ -33,6 +33,8 @@ import { toast } from '../ui/toast.js';
 import { decorate } from '../world/decor.js';
 import { festive } from '../world/fetes-decor.js';
 
+const MARK = 1.02;   /* la sorte des marques du repère (axes, graduations) : la neige ne les recouvre pas (render/gl.js) */
+
 export function buildHelpers(C) {
   const gl = [], ax = [], { ox, oy } = C.math;
   const seg = (x0, y0, x1, y1, w) => {
@@ -40,21 +42,21 @@ export function buildHelpers(C) {
     if (C.stepped && C.stepped(mx, my)) return;   /* pas de trait sur un escalier : posé à plat, il flotterait au-dessus des marches */
     const zz = C.zAt(mx, my); if (zz < -0.2) return;
     const z = (C.terraced ? zz : Math.min(zz, 0)) + 0.011, h = w / 2, vert = x0 === x1;   /* ville en terrasses : le quadrillage suit chaque niveau */
-    gl.push({ verts: vert ? [[x0 - h, y0, z], [x0 + h, y0, z], [x0 + h, y1, z], [x0 - h, y1, z]] : [[x0, y0 - h, z], [x1, y0 - h, z], [x1, y0 + h, z], [x0, y0 + h, z]], color: '#0f172a', alpha: 0.15, noEdge: true, n: [0, 0, 1] });
+    gl.push({ verts: vert ? [[x0 - h, y0, z], [x0 + h, y0, z], [x0 + h, y1, z], [x0 - h, y1, z]] : [[x0, y0 - h, z], [x1, y0 - h, z], [x1, y0 + h, z], [x0, y0 + h, z]], color: '#0f172a', alpha: 0.15, noEdge: true, n: [0, 0, 1], kind: 1.05 });   /* sorte 1,05 : le quadrillage (render/gl.js le garde lisible sous la neige) */
   };
   for (let i = 0; i <= GRID; i++) for (let s = 0; s < GRID; s += 0.5) {
     seg(i, s, i, s + 0.5, (i - ox) % 3 === 0 ? 0.034 : 0.018); seg(s, i, s + 0.5, i, (i - oy) % 3 === 0 ? 0.034 : 0.018);
   }
   const z = 0.03, [A0, A1] = C.land, L = A1 + 0.75;
-  ax.push({ verts: [[A0, oy - 0.04, z], [L, oy - 0.04, z], [L, oy + 0.04, z], [A0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
-    { verts: [[L, oy - 0.16, z], [L + 0.34, oy, z], [L, oy + 0.16, z]], color: '#d13448', noEdge: true, n: [0, 0, 1] },
+  ax.push({ verts: [[A0, oy - 0.04, z], [L, oy - 0.04, z], [L, oy + 0.04, z], [A0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1], kind: MARK },
+    { verts: [[L, oy - 0.16, z], [L + 0.34, oy, z], [L, oy + 0.16, z]], color: '#d13448', noEdge: true, n: [0, 0, 1], kind: MARK },
     ...Array.from({ length: A1 - A0 + 1 }, (_, n) => { const i = A0 + n, y0 = i, y1 = i < A1 ? i + 1 : L, zz = (C.terraced ? Math.max(0, C.zAt(ox + 0.05, Math.min(A1 - 0.01, i + 0.5))) : 0) + z;   /* axe des ordonnées, niveau par niveau */
-      return { verts: [[ox - 0.04, y0, zz], [ox + 0.04, y0, zz], [ox + 0.04, y1, zz], [ox - 0.04, y1, zz]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] }; }),
-    { verts: [[ox - 0.16, L, z], [ox + 0.16, L, z], [ox, L + 0.34, z]], color: '#1f6feb', noEdge: true, n: [0, 0, 1] });
+      return { verts: [[ox - 0.04, y0, zz], [ox + 0.04, y0, zz], [ox + 0.04, y1, zz], [ox - 0.04, y1, zz]], color: '#1f6feb', noEdge: true, n: [0, 0, 1], kind: MARK }; }),
+    { verts: [[ox - 0.16, L, z], [ox + 0.16, L, z], [ox, L + 0.34, z]], color: '#1f6feb', noEdge: true, n: [0, 0, 1], kind: MARK });
   /* une petite graduation en travers de chaque axe, à chaque point entier (le nombre est peint à côté : render/plates.js) */
   for (let i = A0; i <= A1; i++) {
-    ax.push({ verts: [[i - 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy + 0.11, z + 0.001], [i - 0.03, oy + 0.11, z + 0.001]], color: '#9f1239', noEdge: true, n: [0, 0, 1] },
-      { verts: [[ox - 0.11, i - 0.03, z + 0.001], [ox + 0.11, i - 0.03, z + 0.001], [ox + 0.11, i + 0.03, z + 0.001], [ox - 0.11, i + 0.03, z + 0.001]], color: '#1e40af', noEdge: true, n: [0, 0, 1] });
+    ax.push({ verts: [[i - 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy + 0.11, z + 0.001], [i - 0.03, oy + 0.11, z + 0.001]], color: '#9f1239', noEdge: true, n: [0, 0, 1], kind: MARK },
+      { verts: [[ox - 0.11, i - 0.03, z + 0.001], [ox + 0.11, i - 0.03, z + 0.001], [ox + 0.11, i + 0.03, z + 0.001], [ox - 0.11, i + 0.03, z + 0.001]], color: '#1e40af', noEdge: true, n: [0, 0, 1], kind: MARK });
   }
   return { grid: GLR.mesh([{ faces: gl }]), axes: GLR.mesh([{ faces: ax }]) };
 }

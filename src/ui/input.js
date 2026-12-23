@@ -37,7 +37,7 @@ export function inputRaw() {
   let ix = joy.x, iy = joy.y;
   if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) iy += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) iy -= 1;
-  return { ix: clamp(ix, -1, 1), iy: clamp(iy, -1, 1), run: keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.92 };
+  return { ix: clamp(ix, -1, 1), iy: clamp(iy, -1, 1), run: keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.92, stick: joy.id !== null };   /* stick : la manette tactile est tenue */
 }
 
 /* Vue du dessus : déplacement relatif à l'écran (haut de l'écran = avant) */
@@ -154,7 +154,9 @@ export function bindEvents() {
   bindDebug();
   $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });
   $('btnDraft').addEventListener('click', () => { closePopups(); openDraft(); });
-  $('btnVille').addEventListener('click', () => togglePas(false));
+  /* les trois points de vue : de biais (iso), de dessus, dans le dos du détective */
+  $('btnVille').addEventListener('click', () => { if (viewLocked()) return; SFX.click(); set2D(false); });
+  $('btnDessus').addEventListener('click', () => { if (viewLocked()) return; SFX.click(); set2D(true); });
   $('btnPas').addEventListener('click', () => togglePas(true));
   $('btnRecenter').addEventListener('click', () => { SFX.click(); recenter(); });
   /* tourner de 45° : dans la vue « Ville » seulement (dans la vue « Dans ses pas », la caméra suit le détective) */

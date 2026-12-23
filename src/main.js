@@ -61,7 +61,7 @@ let lastT = performance.now(), fpsT = lastT, fpsN = 0;
 export function step(dt) {
   const e = Math.min(1, dt * 8.5), P = W.player;
   const raw = inputRaw();
-  updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt) : inputVec()));
+  updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt, raw.stick) : inputVec()));
   if (POV.on) updatePov(dt);
   trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps();
   tickExpress(dt); tickTuto(dt); tickPas(dt); enforceView();

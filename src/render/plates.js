@@ -2,7 +2,8 @@
    Ce qui se tient dessus les cache (personnages, objets, bâtiments), les ombres tombent dessus, et ils restent lisibles en vue « Dans ses pas ».
    Chaque texte a son maillage, construit une fois ; à chaque image, la plaque est tournée d'un quart de tour pour se lire de gauche à droite.
    Le liseré, le fond et les chiffres sont dans UN SEUL plan : séparés d'un cheveu, ils clignotaient en vue rapprochée. La plaque est donc dessinée
-   avec les faces translucides (alpha : sans écrire la profondeur, dans l'ordre du maillage : liseré, fond, chiffres), et posée à côté de l'axe, jamais dessus. */
+   avec les faces translucides (alpha : sans écrire la profondeur, dans l'ordre du maillage : liseré, fond, chiffres), et posée à côté de l'axe, jamais dessus.
+   Ses faces sont de la sorte 1,02 : la neige ne les recouvre pas (render/gl.js). */
 import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { S } from '../game/state.js';
@@ -34,7 +35,7 @@ const roundRect = (w, h, r, z, col) => {
   const pts = [];
   for (const [cx, cy, a0] of [[w / 2 - r, h / 2 - r, 0], [-w / 2 + r, h / 2 - r, Math.PI / 2], [-w / 2 + r, -h / 2 + r, Math.PI], [w / 2 - r, -h / 2 + r, Math.PI * 1.5]])
     for (let k = 0; k <= 3; k++) { const a = a0 + k / 3 * Math.PI / 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); }
-  return { verts: pts, color: col, noEdge: true, n: [0, 0, 1] };
+  return { verts: pts, color: col, noEdge: true, n: [0, 0, 1], kind: 1.02 };
 };
 
 /* la plaque d'un texte, centrée à l'origine, à plat : un liseré blanc, le fond de couleur, les chiffres blancs, dans cet ordre et dans le même plan */
@@ -47,9 +48,9 @@ function plateMesh(txt, col) {
       const L = line.map(P);
       for (let k = 0; k < L.length - 1; k++) {
         const [ax, ay] = L[k], [bx, by] = L[k + 1], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * PEN, ny = (bx - ax) / l * PEN;
-        faces.push({ verts: [[ax + nx, ay + ny, z], [ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z]], color: '#ffffff', noEdge: true, n: [0, 0, 1] });
+        faces.push({ verts: [[ax + nx, ay + ny, z], [ax - nx, ay - ny, z], [bx - nx, by - ny, z], [bx + nx, by + ny, z]], color: '#ffffff', noEdge: true, n: [0, 0, 1], kind: 1.02 });
       }
-      for (const [x, y] of L) faces.push({ verts: Array.from({ length: 8 }, (_, k) => [x + Math.cos(k / 8 * TAU) * PEN, y + Math.sin(k / 8 * TAU) * PEN, z]), color: '#ffffff', noEdge: true, n: [0, 0, 1] });
+      for (const [x, y] of L) faces.push({ verts: Array.from({ length: 8 }, (_, k) => [x + Math.cos(k / 8 * TAU) * PEN, y + Math.sin(k / 8 * TAU) * PEN, z]), color: '#ffffff', noEdge: true, n: [0, 0, 1], kind: 1.02 });
     }
   });
   const m = GLR.mesh([{ faces }]); MESH.set(key, m); return m;

@@ -122,6 +122,7 @@ export const GLR = (() => {
         if (uSnow > 0.0) {
           float up = smoothstep(0.55, 0.92, abs(n.z));
           float k = vK < 0.5 ? 0.94 : (vK < 1.5 ? 0.22 : (vK < 2.5 ? 0.6 : 0.0));
+          if (vK > 1.01 && vK < 1.07) k = 0.0;   /* les marques du repère (axes et nombres : sorte 1,02 ; quadrillage : 1,05) ne s'enneigent pas */
           b = mix(b, vec3(0.965, 0.975, 1.0), up * k * uSnow);
         }
         c = b * mix(0.68 + 0.42 * clamp(d, 0.0, 1.0), 1.0, uFlat) * uTint;
@@ -149,7 +150,7 @@ export const GLR = (() => {
         }
         if (uNight > 0.0 && vK > 2.5) c = mix(c, vec3(1.0, 0.86, 0.48), uNight);
       }
-      gl_FragColor = vec4(c, vC.a);
+      gl_FragColor = vec4(c, vC.a * (abs(vK - 1.05) < 0.01 ? 1.0 + 1.3 * uSnow : 1.0));   /* sur la neige, le quadrillage (sorte 1,05) est tracé plus fort */
     }`;
   /* Contours épaissis à l'écran ; fonctionne en projection orthographique et en perspective */
   const VS_L = `attribute vec3 aPos; attribute vec3 aOther; attribute float aSide;

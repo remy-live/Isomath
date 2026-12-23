@@ -34,15 +34,15 @@ export function syncToggles() {
   setOn('btnAudio', !S.muted); setOn('btnClasse', S.classe); setOn('btnRuler', S.ruler);
   $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
-  $('btnVille').setAttribute('aria-pressed', String(!POV.on)); $('btnPas').setAttribute('aria-pressed', String(POV.on));
+  $('btnVille').setAttribute('aria-pressed', String(!POV.on && !S.is2D)); $('btnDessus').setAttribute('aria-pressed', String(!POV.on && !!S.is2D)); $('btnPas').setAttribute('aria-pressed', String(POV.on));
   syncPas();
 }
 
 /* Libellé du bouton « Dans ses pas » : cadenas, réserve disponible, ou compte à rebours pendant qu'on l'utilise */
 export function syncPas() {
   const free = povFree(), sec = povReserve().sec, ok = free || sec > 0;
-  const txt = free ? '👁 Dans ses pas' : ok ? `👁 Dans ses pas · ${fmtReserve(sec)}` : '🔒 Dans ses pas';
-  if ($('pasLbl').textContent !== txt) $('pasLbl').textContent = txt;
+  const txt = free ? '👁' : ok ? `👁 · ${fmtReserve(sec)}` : '🔒', [icon, ...rest] = txt.split(' ');
+  if ($('pasLbl').dataset.txt !== txt) { $('pasLbl').dataset.txt = txt; $('pasLbl').innerHTML = `${icon} <span class="vlbl">Dans ses </span>pas${rest.length ? ' ' + rest.join(' ') : ''}`; }   /* écran étroit : « pas » tout court (.vlbl) */
   $('btnPas').classList.toggle('ready', ok);
 }
 

@@ -112,6 +112,7 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v55 : trois mondes de conte de plus — le château des glaces (`glaces.js`, 6e : décimaux, durées, symétrie, graphique en ligne brisée), la planète des robots (`robots.js`, 4e-3e : puissances, calcul littéral, courbe de 0,5x²), le pays des dinosaures (`dinos.js`, 6e-5e : grands nombres, échelles) ; figures à regarder (`game/figures.js`) : horloge arrêtée, domino, tableau d'affichage, table effacée, affiches, cadenas, graphique ; les sept derniers casse-tête quittent le décor quand on joue (`L.atTable`), Hanoï habillés partout (`skin.fem` pour un nom féminin) ; tableaux des dialogues stylés (`dlg-table`) ; une étape qui redit son point en toutes lettres n'est plus transformée en calcul.
 - v56 : le nom d'un personnage ne s'affiche plus tant qu'on ne le connaît pas (témoin trouvé, personne à qui l'on a parlé, personne qui propose une épreuve) ; debug : case « vue de l'élève ».
 - v57 : remarques des testeurs (bouton 💬, rapport conservé et partageable) ; appli Android (`android/`, fabriquée par GitHub Actions, déposée sur la branche `apk`).
+- v58 : tablette — la manette tactile ne recouvre plus le plan ; vue « Dans ses pas » à la manette : zone morte, virage progressif et plus lent, pas de course ; neige : axes, nombres et quadrillage restent lisibles (sortes 1,02 et 1,05 dans `render/gl.js`) ; trois boutons de vue : iso, dessus, dans ses pas.
 
 ## Reste à faire
 

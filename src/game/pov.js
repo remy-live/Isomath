@@ -27,9 +27,15 @@ export function leavePov() {
   S.tYaw = S.yaw = Math.PI / 2 - POV.head;     // la vue du dessus garde la même orientation
 }
 
+const STICK_DEAD = 0.25, STICK_TURN = 1.25;   /* manette tactile : zone morte latérale, vitesse de virage au maximum (rad/s) */
+
 /* Commandes du joueur → déplacement du détective. ix : gauche/droite (tourner), iy : avant/arrière. */
-export function povInput(ix, iy, run, dt) {
+export function povInput(ix, iy, run, dt, stick) {
   const P = W.player;
+  if (stick) {   /* à la manette tactile, le pouce n'est jamais pile dans l'axe : zone morte sur les côtés, virage progressif et plus lent, pas de course */
+    const a = Math.abs(ix), k = a < STICK_DEAD ? 0 : (a - STICK_DEAD) / (1 - STICK_DEAD);
+    ix = Math.sign(ix) * k * k * STICK_TURN / 2.1; iy *= 0.8; run = false;
+  }
   if (Math.abs(ix) > 0.05) { POV.tHead -= ix * (run ? 2.6 : 2.1) * dt; POV.manualT = 0; }
   if (Math.abs(iy) < 0.05) { if (!P.path) P.yaw += angDiff(POV.tHead, P.yaw) * Math.min(1, dt * 10); return { mag: 0, dx: 0, dy: 0, run: false }; }
   const back = iy < 0, h = POV.tHead;

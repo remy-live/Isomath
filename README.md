@@ -529,3 +529,5 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - `android/` : l'appli Android est une WebView qui joue `dist/isomacro.html` hors ligne (`fr.remy.isomacro`). `android/build.sh` la fabrique avec les outils du SDK (aapt2, d8, zipalign, apksigner), sans Gradle ; la clé de signature est dans le dépôt pour que chaque version s'installe par-dessus la précédente.
 - `.github/workflows/apk.yml` : à chaque poussée sur `main`, GitHub fabrique l'APK et le dépose sur la branche `apk` (`IsoMacro.apk`).
 - `VERSION` (`game/remarks.js`) : le nom de version, écrit en tête du rapport et dans l'APK.
+- Points de vue : trois boutons, « Vue iso » (`btnVille`), « Vue de dessus » (`btnDessus`, `set2D`) et « Dans ses pas » (`btnPas`). À la manette tactile, la vue « Dans ses pas » tourne moins vite (`STICK_DEAD`, `STICK_TURN` dans `game/pov.js`).
+- Sous la neige, les marques du repère ne sont pas recouvertes : faces de sorte 1,02 (axes, graduations, nombres peints) et 1,05 (quadrillage, tracé plus fort).
