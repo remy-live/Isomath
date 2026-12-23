@@ -7,7 +7,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD } from '../game/gadgets.js';
-import { makeBoxPart, makeCylPart } from '../geom/primitives.js';
+import { makeBallPart, makeBoxPart, makeCylHorizY, makeCylPart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
 import { fxItem, fxMove, fxSpray } from '../world/lieu-fx.js';
 import { makeLieu, polyAt } from '../world/lieu.js';
 
@@ -15,8 +15,15 @@ const BITUME = '#cdd2d6', BLANC = '#f8fafc', TOLE = '#94a3b8', TOLE2 = '#64748b'
 const TOUR = [[8.0, 3.6], [13.6, 3.6], [13.6, 8.0], [8.0, 8.0], [8.0, 3.6]];   /* le tour du parc de droite : 20 carreaux, soit 100 m */
 const PONT = [6.2, 11.6], LAVAGE = [10.6, 11.4];
 /* un bus, l'avant vers les abscisses croissantes : caisse, bandeau de vitres, pare-brise, roues */
-const busParts = (col, n) => [makeBoxPart(-1.0, -0.3, 0.1, 2.0, 0.6, 0.62, col, BLANC, { includeBottom: true }), makeBoxPart(-0.94, -0.31, 0.42, 1.7, 0.62, 0.2, '#bae6fd', '#bae6fd', { includeBottom: true }), makeBoxPart(0.82, -0.27, 0.36, 0.19, 0.54, 0.3, '#e0f2fe', '#e0f2fe', { includeBottom: true }),
-  makeBoxPart(0.9, -0.2, 0.62, 0.11, 0.4, 0.09, '#111827', n ? '#f59e0b' : '#111827', { includeBottom: true }), ...[-0.62, 0.6].flatMap(x => [-0.31, 0.31].map(y => makeCylPart(x, y, 0.0, 0.11, 0.04, 10, '#1f2937', '#1f2937')))];
+const busParts = (col, n) => [
+  makeBoxPart(-1.0, -0.3, 0.12, 2.0, 0.6, 0.27, col, col, { includeBottom: true }), makeBoxPart(-0.98, -0.29, 0.39, 1.96, 0.58, 0.2, '#bae6fd', '#bae6fd'), makeBoxPart(-1.0, -0.3, 0.59, 2.0, 0.6, 0.05, BLANC, BLANC),
+  makeVaultPart(0, 0, 0.64, 2.0, 0.3, 0.07, 6, BLANC, { endCol: BLANC, endAlpha: 1 }), makeBoxPart(-0.55, -0.14, 0.7, 0.5, 0.28, 0.035, '#cbd5e1', '#e2e8f0'),   /* le toit bombé et sa trappe */
+  ...[-0.7, -0.35, 0, 0.35, 0.68].flatMap(x => [-0.3, 0.292].map(y => makeBoxPart(x - 0.015, y, 0.39, 0.03, 0.008, 0.2, col, col, { includeBottom: true }))),   /* les montants des vitres */
+  ...[0.47, -0.2].map(x => makeBoxPart(x, -0.308, 0.14, 0.2, 0.008, 0.44, '#1e293b', '#1e293b', { includeBottom: true })),   /* les deux portes, côté trottoir */
+  makeBoxPart(1.0, -0.26, 0.34, 0.008, 0.52, 0.25, '#e0f2fe', '#e0f2fe', { includeBottom: true }), makeBoxPart(1.0, -0.2, 0.6, 0.012, 0.4, 0.07, '#111827', n ? '#f59e0b' : '#111827', { includeBottom: true }),   /* le pare-brise, la girouette */
+  ...[-0.22, 0.22].map(y => makeBallPart(1.0, y, 0.2, 0.03, 6, 4, '#fde047')), ...[-0.22, 0.22].map(y => makeBallPart(-1.0, y, 0.2, 0.026, 6, 4, '#ef4444')), makeBoxPart(1.0, -0.28, 0.12, 0.02, 0.56, 0.05, '#1f2937', '#1f2937', { includeBottom: true }),
+  ...[-0.33, 0.33].map(y => makeRodPart([0.95, y * 0.9, 0.5], [1.04, y * 1.06, 0.48], 0.012, '#1f2937')),   /* les rétroviseurs */
+  ...[-0.62, 0.6].flatMap(x => [-0.27, 0.27].map(y => makeCylHorizY(x, y, 0.11, 0.11, 0.08, 12, '#111827', '#9ca3af', { smooth: true })))];
 
 export default {
   id: 'depot',

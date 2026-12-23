@@ -6,7 +6,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD, gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeConePart, makeRodPart } from '../geom/primitives.js';
+import { makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeDomePart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { fxItem, fxShow } from '../world/lieu-fx.js';
 import { makeLieu, trajetAt } from '../world/lieu.js';
 
@@ -16,9 +16,16 @@ const PY = 13.2;   /* l'axe de la piste */
 const VOL = [[4, PY, 0], [10.5, PY, 0], [13.6, 13, 0.9], [15, 11.2, 1.8], [14.2, 8.8, 2.4], [8, 7.6, 2.6], [2.4, 8.6, 2.2], [0.9, 10.8, 1.4], [1.3, 12.8, 0.5], [2.8, PY, 0], [4, PY, 0]];
 const HELI = [2.6, 9.6], TOUR = [3.2, 4.6], TAPIS = [13.2, 4.4];
 /* un avion vu de dessus : fuselage, ailes, dérive (longueur s) */
-const avion = (s, col = '#f8fafc', bande = '#2563eb') => [makeRodPart([-0.9 * s, 0, 0.16 * s], [0.9 * s, 0, 0.16 * s], 0.13 * s, col), makeBoxPart(-0.2 * s, -1.0 * s, 0.13 * s, 0.4 * s, 2.0 * s, 0.04 * s, col, col, { includeBottom: true }),
-  makeBoxPart(-0.9 * s, -0.36 * s, 0.16 * s, 0.22 * s, 0.72 * s, 0.03 * s, col, col, { includeBottom: true }), makeBoxPart(-0.92 * s, -0.02 * s, 0.16 * s, 0.26 * s, 0.04 * s, 0.34 * s, bande, bande, { includeBottom: true }),
-  makeBoxPart(0.55 * s, -0.135 * s, 0.14 * s, 0.2 * s, 0.27 * s, 0.1 * s, '#bae6fd', '#bae6fd', { includeBottom: true })];
+const avion = (s, col = '#f8fafc', bande = '#2563eb') => {
+  const z = 0.2 * s, R = 0.13 * s, aile = side => [makeRotZBox(-0.02 * s, side * 0.52 * s, z - 0.05 * s, 0.34 * s, 0.9 * s, 0.035 * s, side * 0.22, col, col, { includeBottom: true }), makeRotZBox(-0.125 * s, side * 0.99 * s, z - 0.05 * s, 0.34 * s, 0.07 * s, 0.035 * s, side * 0.22, bande, bande, { includeBottom: true }),
+    makeCylHorizX(0.08 * s, side * 0.42 * s, z - 0.1 * s, 0.055 * s, 0.26 * s, 8, '#94a3b8', '#334155', { smooth: true })];   /* l'aile en flèche, son saumon de couleur, le réacteur dessous */
+  return [makeCylHorizX(0, 0, z, R, 1.4 * s, 10, col, col, { smooth: true }), makeDomePart(0.7 * s, 0, z, 0.24 * s, R, R, 8, 3, col), makeDomePart(0.7 * s, 0, z, 0.24 * s, R, -R, 8, 3, col),   /* le fuselage rond et son nez */
+    makeRodPart([-0.7 * s, 0, z], [-1.02 * s, 0, z + 0.05 * s], R * 0.82, col), ...aile(-1), ...aile(1),
+    makeBoxPart(-1.04 * s, -0.34 * s, z + 0.05 * s, 0.2 * s, 0.68 * s, 0.03 * s, col, col, { includeBottom: true }), makeBoxPart(-1.06 * s, -0.018 * s, z + 0.08 * s, 0.28 * s, 0.036 * s, 0.32 * s, bande, bande, { includeBottom: true }),   /* l'empennage et la dérive */
+    ...[-1, 1].map(side => makeBoxPart(-0.55 * s, side > 0 ? R * 0.985 : -R * 0.985 - 0.006 * s, z + 0.01 * s, 1.1 * s, 0.006 * s, 0.045 * s, bande, bande, { includeBottom: true })),   /* la rangée de hublots */
+    makeDomePart(0.66 * s, 0, z + R * 0.45, 0.13 * s, R * 0.8, R * 0.62, 7, 3, '#1e3a5f'),   /* la verrière */
+    ...[[0.55, 0], [-0.1, -0.16], [-0.1, 0.16]].flatMap(([x, y]) => [makeRodPart([x * s, y * s, z - R * 0.6], [x * s, y * s, 0.05 * s], 0.012 * s, '#475569'), makeCylHorizY(x * s, y * s, 0.045 * s, 0.045 * s, 0.03 * s, 8, '#111827', '#111827', { smooth: true })])];
+};
 
 export default {
   id: 'aeroport',
