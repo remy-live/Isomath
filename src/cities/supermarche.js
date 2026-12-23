@@ -28,7 +28,11 @@ export default {
       for (let y = y0 + 0.2, k = Math.round(x * 3); y < y1 - 0.15; y += 0.24, k++) { const c = PRODUITS[k % PRODUITS.length];
         if (k % 3 === 0) C.parts.push(makeCylPart(X(x), Y(y), 0.8, 0.04, 0.11, 7, c, c, { smooth: true }), makeCylPart(X(x), Y(y), 0.91, 0.016, 0.05, 6, c, '#f8fafc', { smooth: true }));
         else if (k % 3 === 1) C.parts.push(makeCylPart(X(x), Y(y), 0.8, 0.055, 0.08, 8, '#e0f2fe', c, { smooth: true }));
-        else C.parts.push(makeBallPart(X(x), Y(y), 0.86, 0.06, 7, 4, c)); } for (let y = y0 + 0.14, k = 0; y < y1 - 0.1; y += 0.28, k++) for (const s of [-1, 1]) for (const z of [0.08, 0.32, 0.56]) L.box(x + s * 0.156, y, 0.012, 0.24, 0.2, PRODUITS[(k * 3 + Math.round(z * 10) + (s > 0 ? 2 : 0) + Math.round(x)) % PRODUITS.length], { z, ghost: true }); };
+        else C.parts.push(makeBallPart(X(x), Y(y), 0.86, 0.06, 7, 4, c)); } for (const s of [-1, 1]) for (const z of [0.07, 0.31, 0.55]) L.box(x + s * 0.19, (y0 + y1) / 2, 0.09, y1 - y0 - 0.06, 0.014, METAL2, { z, ghost: true });   /* trois étagères de chaque côté */
+      for (let y = y0 + 0.14, k = 0; y < y1 - 0.1; y += 0.28, k++) for (const s of [-1, 1]) for (const z of [0.084, 0.324, 0.564]) {   /* sur chacune : boîtes de conserve, bouteilles, fruits */
+        const c = PRODUITS[(k * 3 + Math.round(z * 10) + (s > 0 ? 2 : 0) + Math.round(x)) % PRODUITS.length], sorte = (k + Math.round(z * 10)) % 3, px = X(x + s * 0.195);
+        for (const dy of [-0.07, 0.07]) C.parts.push(sorte === 0 ? makeCylPart(px, Y(y + dy), z, 0.036, 0.1, 6, c, '#e2e8f0', { smooth: true }) : sorte === 1 ? makeCylPart(px, Y(y + dy), z, 0.028, 0.15, 6, c, '#f8fafc', { smooth: true }) : makeBallPart(px, Y(y + dy), z + 0.045, 0.045, 6, 3, c));
+      } };
     const panneau = (x, y, col) => { L.cyl(x, y, 0.025, 0.9, METAL2); L.box(x, y, 0.5, 0.04, 0.36, col, { z: 0.6, ghost: true }); };
     /* ---------- le sol, les murs (entrée en bas, à droite), la réserve ---------- */
     L.rect(-7, -7, 7, 7, CARRELAGE); L.rect(-7, 4, -3, 7, '#b8b2a7'); L.rect(4, 3.4, 7, 7, '#f6e3c0'); L.rect(1.2, -7, 2.8, -5.6, '#94a3b8');

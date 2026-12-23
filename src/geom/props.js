@@ -39,11 +39,11 @@ export function makeBeachSetup(cx, cy, z0, ang, col = '#0284c7') {
 }
 
 export function makeBenchProp(cx, cy, z0, ang = 0) {
+  /* un banc public : pieds et accoudoirs en fonte ronde, assise et dossier en lattes */
   const b = makeLocalBuilder(cx, cy, z0, ang);
-  b.box(-0.27, -0.06, 0, 0.03, 0.12, 0.15, '#475569', '#64748b');
-  b.box( 0.24, -0.06, 0, 0.03, 0.12, 0.15, '#475569', '#64748b');
-  b.box(-0.31, -0.07, 0.15, 0.62, 0.14, 0.04, '#92400e', '#b45309', { includeBottom: true });
-  b.box(-0.31, -0.09, 0.21, 0.62, 0.04, 0.12, '#b45309', '#d97706', { includeBottom: true });
+  for (const x of [-0.26, 0.26]) { b.cyl(x, 0.045, 0, 0.016, 0.16, 6, '#475569', '#64748b'); b.cyl(x, -0.075, 0, 0.016, 0.36, 6, '#475569', '#64748b'); b.cyl(x, 0.055, 0.16, 0.014, 0.1, 6, '#475569', '#64748b'); b.box(x - 0.016, -0.08, 0.255, 0.032, 0.15, 0.018, '#334155', '#475569', { includeBottom: true }); }
+  for (const y of [-0.045, 0.0, 0.045]) b.box(-0.31, y - 0.018, 0.16, 0.62, 0.036, 0.022, '#92400e', '#b45309', { includeBottom: true });
+  for (const z of [0.215, 0.285]) b.box(-0.31, -0.092, z, 0.62, 0.022, 0.05, '#b45309', '#d97706', { includeBottom: true });
   return makeGroupPart(b.parts);
 }
 
@@ -312,11 +312,12 @@ export function makeBarrels(cx, cy, z0, ang) {
 
 /* Voiture garée (immobile) : caisse, habitacle vitré, quatre roues, phares. L'avant est du côté +y local. */
 export function makeParkedCar(cx, cy, z0, ang, col) {
-  const b = makeLocalBuilder(cx, cy, z0, ang);
-  b.box(-0.105, -0.23, 0.045, 0.21, 0.46, 0.09, col, adjustHex(col, 1.1), { includeBottom: true });
-  b.box(-0.095, -0.15, 0.135, 0.19, 0.25, 0.075, '#93c5fd', adjustHex(col, 1.15));
-  for (const [x, y] of [[-0.115, -0.15], [0.085, -0.15], [-0.115, 0.11], [0.085, 0.11]]) b.box(x, y, 0, 0.03, 0.08, 0.075, '#1e293b', '#334155');
-  b.box(-0.09, 0.228, 0.08, 0.05, 0.006, 0.03, '#fef08a', '#fef08a'); b.box(0.04, 0.228, 0.08, 0.05, 0.006, 0.03, '#fef08a', '#fef08a');
-  b.box(-0.09, -0.234, 0.08, 0.05, 0.006, 0.03, '#b91c1c', '#b91c1c'); b.box(0.04, -0.234, 0.08, 0.05, 0.006, 0.03, '#b91c1c', '#b91c1c');
+  /* une voiture garée : caisse basse, habitacle arrondi et vitré sous son toit, roues rondes, phares et feux bombés */
+  const b = makeLocalBuilder(cx, cy, z0, ang), ball = (x, y, z, r, c) => { const q = b.T(x, y, z); b.parts.push(makeBallPart(q[0], q[1], q[2], r, 6, 4, c)); };
+  b.box(-0.105, -0.23, 0.045, 0.21, 0.46, 0.085, col, adjustHex(col, 1.1), { includeBottom: true });
+  b.dome(0, -0.02, 0.13, 0.098, 0.15, 0.085, 8, 3, '#93c5fd', { closeBottom: true }); b.dome(0, -0.02, 0.165, 0.08, 0.1, 0.055, 8, 3, adjustHex(col, 1.15), { closeBottom: true });
+  b.dome(0, 0.2, 0.128, 0.1, 0.05, 0.012, 6, 2, adjustHex(col, 1.1), { closeBottom: true });
+  for (const [x, y] of [[-0.1, -0.13], [0.1, -0.13], [-0.1, 0.13], [0.1, 0.13]]) { ball(x, y, 0.04, 0.042, '#1e293b'); ball(x + (x > 0 ? 0.012 : -0.012), y, 0.04, 0.026, '#cbd5e1'); }
+  for (const x of [-0.065, 0.065]) { ball(x, 0.228, 0.095, 0.02, '#fef08a'); ball(x, -0.232, 0.095, 0.018, '#b91c1c'); }
   return makeGroupPart(b.parts);
 }

@@ -12,7 +12,7 @@ import { blinkOn, codeFinds } from '../game/sacoche.js';
 import { SIDE } from '../game/sidequests.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
-import { finalizePart, makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
+import { finalizePart, makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
 import { GLR, placeParts } from './gl.js';
 import { pushPlates } from './plates.js';
@@ -138,7 +138,11 @@ export function boatSpec(type) {
   else parts.push(B(-0.1, -hw * 0.9, hH - 0.03, 0.1, wid * 0.9, 0.03, '#78350f', '#92400e'));
   /* les rondeurs : cheminée et bouée de sauvetage des bateaux à cabine ; bancs arrondis et rames de la barque */
   if (type === 'barque') { for (const x of [-0.2, 0.1]) parts.push(makeCylHorizY(x, 0, hH - 0.005, 0.02, wid * 0.86, 6, '#78350f', '#92400e', { smooth: true })); for (const s of [-1, 1]) parts.push(makeRodPart([0, s * hw * 0.9, hH + 0.01], [-0.22, s * (hw + 0.2), 0.03], 0.012, '#d6b88a')); }
-  else { parts.push(makeCylPart(-hl * 0.42, 0, hH + (type === 'mouche' ? 0.24 : 0.22), 0.05, 0.14, 8, type === 'vedette' ? '#0f766e' : '#b91c1c', '#1f2937', { smooth: true }), makeArcBlockPart(hl * 0.3, hw * 0.62, 0.04, 0.075, 0, TAU, hH, 0.025, '#f97316', '#fb923c')); }
+  else {   /* le toit de la cabine est bombé ; la cheminée ; une bouée de sauvetage de chaque bord, à l'avant */
+    const [cx, cl, cw, ch] = type === 'mouche' ? [-hl * 0.65 + len * 0.31, len * 0.62, wid * 0.41, 0.24] : [-hl * 0.6 + len * 0.21, len * 0.42, wid * 0.39, 0.22];
+    parts.push(makeVaultPart(cx, 0, hH + ch, cl, cw, 0.07, 6, roof, { endCol: roof, endAlpha: 1 }), makeCylPart(cx - cl * 0.3, 0, hH + ch + 0.05, 0.045, 0.14, 8, type === 'vedette' ? '#0f766e' : '#b91c1c', '#1f2937', { smooth: true }),
+      ...[-1, 1].map(sd => makeArcBlockPart(hl * 0.55, sd * hw * 0.5, 0.03, 0.06, 0, TAU, hH, 0.025, '#f97316', '#fb923c')));
+  }
   return { mesh: GLR.mesh(parts), len };
 }
 
