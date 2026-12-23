@@ -101,6 +101,7 @@ export default {
     L.cast(9.6, 7.4, 'Un surveillant', 'surveillant', "« Qui a encore pris ma chaise ? … La récréation dure 15 minutes : un quart d'heure, pas une seconde de plus. »");
     L.chase(6, 7, 'Buvard le chapardeur', { col: '#1e3a8a', col2: '#93c5fd', boast: 'J\'ai bu toute l\'encre des stylos rouges.' });
     L.spawn(7, 0.8);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['plante', 3], ['ficus', 2], ['poubelle', 2, '#16a34a'], ['tabouret', 2, '#2563eb'], ['ballon', 2], ['fauteuil', 1, '#f59e0b']], n: 16 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

@@ -119,6 +119,7 @@ export default {
     L.cast(-0.9, -1.8, 'Un gabier', 'marin', "« La grand-voile est un rectangle de 6 m sur 4 m : 24 m² de toile à recoudre. »");
     L.chase(-1, 0, 'Mousse le chapardeur', { col: '#dc2626', col2: '#f8fafc', boast: 'J\'ai le mal de mer. Sur un bateau à quai.' });
     L.spawn(0, -5.7);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['futs', 3, '#92400e', '#78350f'], ['jarre', 2], ['bouee', 1], ['tabouret', 1, '#92400e'], ['ballon', 1, '#1f2937', '#1f2937']], n: 9 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

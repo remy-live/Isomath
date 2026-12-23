@@ -102,6 +102,7 @@ export default {
     L.cast(1.2, 2.2, 'Une petite nageuse', 'nageur', "« J'ai fait 6 longueurs de 25 m : 150 m ! Encore 2 et j'ai mon brevet de 200 m. »");
     L.chase(5, 4, 'Bouchon le chapardeur', { col: '#f59e0b', col2: '#0ea5e9', boast: 'J\'ai plongé sans me mouiller. Enfin, j\'ai essayé.' });
     L.spawn(7, 0.7);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['bouee', 3], ['bouee', 2, '#facc15'], ['ballon', 3, '#f8fafc', '#ef4444'], ['plante', 2], ['fauteuil', 1, '#fde047'], ['poubelle', 1]], n: 12 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

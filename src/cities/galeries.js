@@ -147,6 +147,7 @@ export default {
     /* ---------- Caddie, le chat chapardeur des Galeries ---------- */
     L.chase(-5, 2, 'Caddie le chapardeur', { col: '#e5e7eb', col2: '#475569', boast: 'J\'ai emprunté un bonbon ou deux à la confiserie.' });
     L.spawn(0, -6.3);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['ficus', 3], ['plante', 3], ['fauteuil', 2, '#f472b6'], ['poubelle', 2], ['lampadaire', 1], ['ballon', 1]], n: 14 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

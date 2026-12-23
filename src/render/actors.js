@@ -12,7 +12,7 @@ import { blinkOn, codeFinds } from '../game/sacoche.js';
 import { SIDE } from '../game/sidequests.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
-import { finalizePart, makeBoxPart, makeConePart, makeDomePart } from '../geom/primitives.js';
+import { finalizePart, makeBallPart, makeBoxPart, makeConePart, makeCylPart, makeDomePart } from '../geom/primitives.js';
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
 import { GLR, placeParts } from './gl.js';
 import { pushPlates } from './plates.js';
@@ -28,6 +28,8 @@ export function initMeshes() {
   MESH.disc = GLR.mesh([{ faces: [{ verts: disc, color: '#ffffff', n: [0, 0, 1], noEdge: true }] }]);
   MESH.ring = GLR.mesh([{ faces: (() => { const f = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, b = (i + 1) / 28 * TAU;
     f.push({ verts: [[Math.cos(a), Math.sin(a), 0], [Math.cos(b), Math.sin(b), 0], [Math.cos(b) * 0.8, Math.sin(b) * 0.8, 0], [Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0]], color: '#ffffff', n: [0, 0, 1], noEdge: true }); } return f; })() }]);
+  MESH.ball = GLR.mesh([makeBallPart(0, 0, 0, 0.5, 10, 6, '#ffffff')]);   /* une boule d'un carreau de diamètre : pushBall l'étire en galet */
+  MESH.cyl = GLR.mesh([makeCylPart(0, 0, -0.5, 0.5, 1, 9, '#ffffff', '#ffffff', { smooth: true, closeBottom: true })]);
   MESH.cone = GLR.mesh([makeConePart(0, 0, 0, 1, 1, 8, '#ffffff', { closeBottom: true })]);
 }
 
@@ -148,6 +150,14 @@ function pushCourseFlags(I, t) {
 
 export function pushBox(I, M, sx, sy, sz, hex, tx = 0, ty = 0, tz = 0, noLine = false) {
   I.push({ mesh: MESH.cube, M: M4.mul2(M, [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, tx, ty, tz, 1]), tint: tintOf(hex), noLine });
+}
+
+/* comme pushBox, avec une boule (galet : corps, tête) ou un cylindre debout (patte) */
+export function pushBall(I, M, sx, sy, sz, hex, tx = 0, ty = 0, tz = 0, noLine = false) {
+  I.push({ mesh: MESH.ball, M: M4.mul2(M, [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, tx, ty, tz, 1]), tint: tintOf(hex), noLine });
+}
+function pushCyl(I, M, sx, sy, sz, hex, tx = 0, ty = 0, tz = 0) {
+  I.push({ mesh: MESH.cyl, M: M4.mul2(M, [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, tx, ty, tz, 1]), tint: tintOf(hex), noLine: true });
 }
 
 /* un disque plat et translucide posé au sol (flaque) ; une boîte translucide (toit qui s'efface) — rgba de 0 à 1 */
@@ -339,22 +349,28 @@ export function pushPet(I, d, time) {
   const sit = d.sit ? 1 : 0, trot = mv * Math.abs(Math.sin(ph)), breathe = (1 - mv) * Math.sin(time * 2.4 + (d.seed || 0));
   /* trot : le corps rebondit à chaque foulée et tangue un peu ; au repos, il respire */
   const Bd = M4.mul(R, M4.T(0, 0, 0.075 - 0.046 * (1 - lh) + 0.012 * trot + 0.002 * breathe), M4.RY(-0.5 * sit + 0.07 * mv * Math.sin(ph * 2)), M4.RX(d.nap ? 0 : 0.05 * mv * Math.sin(ph)));
-  pushBox(I, Bd, 0.15 * lg, 0.066, 0.07, d.col, 0, 0, 0);
+  pushBall(I, Bd, 0.18 * lg, 0.085, 0.088, d.col, 0, 0, 0); pushBall(I, Bd, 0.09, 0.08, 0.05, d.col2 || d.col, 0.03 * lg, 0, -0.022, true);   /* le corps, le poitrail plus clair */
   const Hd = M4.mul(Bd, M4.T(0.085 * lg, 0, 0.045), M4.RY(0.5 * sit - 0.12 * mv * Math.sin(ph * 2 + 0.6) + (d.nap ? 0.5 : 0)), M4.RZ((d.nap ? 0.05 : 0.25) * Math.sin(time * 0.9 + (d.seed || 0))));
-  pushBox(I, Hd, 0.07, 0.064, 0.06, d.col2 || d.col, 0, 0, 0);
-  pushBox(I, Hd, 0.032, 0.034, 0.026, cat ? d.col : adjustHex(d.col, 0.8), 0.045, 0, -0.012, true);
-  pushBox(I, Hd, 0.008, 0.012, 0.012, '#0f172a', 0.036, 0.02, 0.012, true); pushBox(I, Hd, 0.008, 0.012, 0.012, '#0f172a', 0.036, -0.02, 0.012, true);
-  for (const s of [1, -1]) pushBox(I, Hd, 0.018, 0.02, cat ? 0.034 : 0.026, cat ? d.col : adjustHex(d.col, 0.75), cat ? 0 : -0.01, s * 0.024, cat ? 0.042 : 0.03, true);
-  if (d.mask) pushBox(I, Hd, 0.012, 0.066, 0.02, '#0f172a', 0.031, 0, 0.012, true);
+  pushBall(I, Hd, 0.084, 0.08, 0.074, d.col2 || d.col, 0, 0, 0);
+  pushBall(I, Hd, cat ? 0.034 : 0.046, cat ? 0.04 : 0.04, cat ? 0.028 : 0.032, cat ? '#fef3c7' : adjustHex(d.col, 0.8), cat ? 0.036 : 0.044, 0, -0.012, true);   /* le museau */
+  pushBall(I, Hd, 0.014, 0.016, 0.012, cat ? '#f472b6' : '#0f172a', cat ? 0.052 : 0.066, 0, -0.004, true);   /* la truffe */
+  for (const s of [1, -1]) pushBall(I, Hd, 0.014, 0.014, 0.016, d.nap ? d.col : '#0f172a', 0.034, s * 0.022, 0.012, true);
+  for (const s of [1, -1]) {
+    if (cat) I.push({ mesh: MESH.cone, M: M4.mul2(Hd, [0.016, 0, 0, 0, 0, 0.018, 0, 0, 0, 0, 0.04, 0, -0.004, s * 0.024, 0.026, 1]), tint: tintOf(d.col), noLine: true });   /* oreilles pointues */
+    else pushBall(I, M4.mul(Hd, M4.T(-0.012, s * 0.036, 0.022), M4.RX(s * (0.5 + 0.15 * mv * Math.sin(ph * 2)))), 0.03, 0.014, 0.05, adjustHex(d.col, 0.72), 0, 0, -0.016, true);   /* oreilles tombantes, qui battent au trot */
+  }
+  if (d.mask) pushBall(I, Hd, 0.03, 0.084, 0.026, '#0f172a', 0.026, 0, 0.012, true);
   [[0.05, 0.022, 1], [0.05, -0.022, -1], [-0.05, 0.022, -1], [-0.05, -0.022, 1]].forEach(([lx, ly, s]) => {
     /* pattes en diagonale ; la patte se replie quand elle avance */
     const sw = s * Math.sin(ph), J = M4.mul(R, M4.T(lx * lg, ly, 0.045 * lh + 0.012 * trot), M4.RY(-0.7 * mv * sw - (lx < 0 ? 0.9 * sit : 0)));
-    pushBox(I, J, 0.022, 0.02, 0.026 * lh, adjustHex(d.col, 0.85), 0, 0, -0.012 * lh, true);
+    pushCyl(I, J, 0.024, 0.024, 0.028 * lh, adjustHex(d.col, 0.85), 0, 0, -0.012 * lh);
     const Jp = M4.mul(J, M4.T(0, 0, -0.024 * lh), M4.RY(0.9 * mv * Math.max(0, s * Math.cos(ph))));
-    pushBox(I, Jp, 0.02, 0.018, 0.024 * lh, adjustHex(d.col, 0.78), 0, 0, -0.011 * lh, true);
+    pushCyl(I, Jp, 0.021, 0.021, 0.024 * lh, adjustHex(d.col, 0.78), 0, 0, -0.011 * lh);
+    pushBall(I, Jp, 0.03, 0.026, 0.014, d.col2 || adjustHex(d.col, 0.7), 0.004, 0, -0.022 * lh, true);   /* le bout de la patte */
   });
   const Tj = M4.mul(Bd, M4.T(-0.075 * lg, 0, 0.02), M4.RZ((cat ? 0.5 : 0.5 + 0.3 * mv) * Math.sin(time * (cat ? 2 : 9 + 5 * mv) + (d.seed || 0))), M4.RY(cat ? 1.25 : 0.7));
-  pushBox(I, Tj, cat ? 0.1 : 0.06, 0.016, 0.016, d.col2 || d.col, cat ? -0.05 : -0.03, 0, 0, true);
+  pushBall(I, Tj, cat ? 0.11 : 0.07, 0.022, 0.022, d.col2 || d.col, cat ? -0.05 : -0.03, 0, 0, true);
+  if (cat) pushBall(I, Tj, 0.03, 0.026, 0.026, d.col, -0.1, 0, 0, true);
 }
 
 /* pigeon ou mouette : picore (tête qui plonge), marche, vole (ailes qui battent) */
@@ -362,11 +378,11 @@ export function pushBird(I, b, time) {
   const sc = b.bat ? 1 : b.gull ? 1.5 : 1, fly = b.st === 'fly' || b.gull, R = M4.mul(M4.T(b.x, b.y, b.z), M4.RZ(b.yaw), M4.S(sc * PERSON_K * (b.near ?? 1)));
   if (!b.gull) pushShadow(I, b.x, b.y, W.C.zAt(b.x, b.y), 0.05, 0.03, b.yaw);
   const body = M4.mul(R, M4.T(0, 0, fly ? 0.02 : 0.05));
-  pushBox(I, body, 0.1, 0.055, 0.055, b.col, 0, 0, 0);
+  pushBall(I, body, 0.12, 0.068, 0.066, b.col, 0, 0, 0);
   pushBox(I, body, 0.05, 0.04, 0.02, adjustHex(b.col, 0.8), -0.07, 0, 0.005, true);
   const peck = b.st === 'peck' ? Math.max(0, Math.sin(time * 6 + b.seed)) : 0;
   const Hd = M4.mul(body, M4.T(0.05, 0, 0.04), M4.RY(peck * 1.1));
-  pushBox(I, Hd, 0.045, 0.04, 0.04, b.bat ? '#111827' : b.gull ? '#f8fafc' : '#475569', 0.01, 0, 0.01);
+  pushBall(I, Hd, 0.054, 0.05, 0.05, b.bat ? '#111827' : b.gull ? '#f8fafc' : '#475569', 0.01, 0, 0.01);
   pushBox(I, Hd, 0.025, 0.012, 0.012, b.gull ? '#f59e0b' : '#1e293b', 0.04, 0, 0.005, true);
   if (!b.gull) pushBox(I, Hd, 0.008, 0.042, 0.012, '#10b981', -0.005, 0, -0.01, true);
   if (fly) {
@@ -393,8 +409,8 @@ export function pushSky(I, o, time) {
   /* montgolfière : l'enveloppe en trois étages rayés, la jupe, la nacelle ; elle se balance doucement et son ombre court sur la ville */
   const z = o.z + 0.12 * Math.sin(time * 0.6 + o.seed), M = M4.mul(M4.T(o.x, o.y, z), M4.RZ(time * 0.08 + o.seed), M4.S(o.near ?? 1)), [a, b] = o.cols;
   pushShadow(I, o.x, o.y, W.C.zAt(o.x, o.y), 0.42 * (o.near ?? 1), 0.42 * (o.near ?? 1), 0);
-  pushBox(I, M, 0.5, 0.5, 0.2, a, 0, 0, 0.62); pushBox(I, M, 0.72, 0.72, 0.3, b, 0, 0, 0.82); pushBox(I, M, 0.78, 0.78, 0.3, a, 0, 0, 1.12); pushBox(I, M, 0.6, 0.6, 0.22, b, 0, 0, 1.42); pushBox(I, M, 0.34, 0.34, 0.12, a, 0, 0, 1.64);
-  pushBox(I, M, 0.3, 0.3, 0.14, b, 0, 0, 0.48);
+  pushBall(I, M, 0.84, 0.84, 1.08, a, 0, 0, 1.18); pushBall(I, M, 0.87, 0.87, 0.34, b, 0, 0, 1.2, true); pushBall(I, M, 0.7, 0.7, 0.2, b, 0, 0, 1.52, true); pushBall(I, M, 0.62, 0.62, 0.2, b, 0, 0, 0.86, true);   /* l'enveloppe ronde et ses trois ceintures */
+  I.push({ mesh: MESH.cone, M: M4.mul(M, M4.T(0, 0, 0.74), M4.S(0.2, 0.2, -0.3)), tint: tintOf(b), noLine: true });   /* la jupe, pointe en bas */
   for (const [dx, dy] of [[0.09, 0.09], [-0.09, 0.09], [0.09, -0.09], [-0.09, -0.09]]) pushBox(I, M, 0.012, 0.012, 0.3, '#44403c', dx, dy, 0.18, true);
   pushBox(I, M, 0.22, 0.22, 0.16, '#92400e', 0, 0, 0.04);
 }
@@ -404,10 +420,10 @@ export function pushDuck(I, d, time) {
   const z = (W.C.waterZ ?? WATER_Z) + Math.sin(time * 2 + d.seed) * 0.006, k = d.mom ? 1 : 0.55;
   const R = M4.mul(M4.T(d.x, d.y, z), M4.RZ(d.yaw), M4.RX(Math.sin(time * 1.7 + d.seed) * 0.08), M4.S(k * PERSON_K));
   const col = d.mom ? '#a16207' : '#fde047';
-  pushBox(I, R, 0.16, 0.09, 0.06, col, 0, 0, 0.02);
+  pushBall(I, R, 0.19, 0.11, 0.08, col, 0, 0, 0.02);
   pushBox(I, R, 0.05, 0.07, 0.03, d.mom ? '#78350f' : '#facc15', -0.08, 0, 0.05, true);
   const Hd = M4.mul(R, M4.T(0.07, 0, 0.07), M4.RZ(0.3 * Math.sin(time * 0.8 + d.seed)));
-  pushBox(I, Hd, 0.06, 0.055, 0.06, d.mom ? '#166534' : '#fde047', 0, 0, 0.02);
+  pushBall(I, Hd, 0.07, 0.066, 0.07, d.mom ? '#166534' : '#fde047', 0, 0, 0.02);
   pushBox(I, Hd, 0.04, 0.03, 0.014, '#f97316', 0.045, 0, 0.012, true);
   pushBox(I, Hd, 0.008, 0.058, 0.01, '#0f172a', 0.02, 0, 0.03, true);
 }

@@ -187,6 +187,19 @@ export function makeArcBlockPart(cx, cy, r0, r1, a0, a1, z0, h, wallCol, topCol,
 }
 
 /* Une boule entière (ballon, boule d'équilibre, planète) centrée en (cx, cy, cz) ; o.band : couleur d'une bande à l'équateur */
+/* un ellipsoïde (un galet, un corps d'animal) : comme makeBallPart, avec un rayon par axe */
+export function makeBlobPart(cx, cy, cz, rx, ry, rz, slices, stacks, col, opts = {}) {
+  const faces = [], P = (th, ph) => [cx + rx * Math.cos(ph) * Math.cos(th), cy + ry * Math.cos(ph) * Math.sin(th), cz + rz * Math.sin(ph)];
+  for (let st = 0; st < stacks; st++) {
+    const p0 = -Math.PI / 2 + st / stacks * Math.PI, p1 = -Math.PI / 2 + (st + 1) / stacks * Math.PI;
+    for (let sl = 0; sl < slices; sl++) {
+      const t0 = sl / slices * Math.PI * 2, t1 = (sl + 1) / slices * Math.PI * 2;
+      faces.push({ verts: st === 0 ? [P(t0, p0), P(t1, p1), P(t0, p1)] : st === stacks - 1 ? [P(t0, p0), P(t1, p0), P(t0, p1)] : [P(t0, p0), P(t1, p0), P(t1, p1), P(t0, p1)], color: col, smooth: true });
+    }
+  }
+  return finalizePart(faces, { center: [cx, cy, cz], isDome: true, ...opts });
+}
+
 export function makeBallPart(cx, cy, cz, r, slices, stacks, col, opts = {}) {
   const faces = [], P = (th, ph) => [cx + r * Math.cos(ph) * Math.cos(th), cy + r * Math.cos(ph) * Math.sin(th), cz + r * Math.sin(ph)];
   for (let st = 0; st < stacks; st++) {

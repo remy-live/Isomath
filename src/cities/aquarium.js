@@ -103,6 +103,7 @@ export default {
     L.cast(-5.9, 2.4, 'Une grand-mère', 'grandmere', "« Une tortue de mer peut vivre 80 ans. Celle du grand bassin en a 20 : un quart de sa vie, à peine. »");
     L.chase(2, -5, 'Bigorneau le chapardeur', { col: '#0ea5e9', col2: '#fde68a', boast: 'J\'ai fait la grimace à un requin. Il n\'a pas ri.' });
     L.spawn(0, -6.4);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['plante', 3], ['ficus', 2], ['fauteuil', 2, '#0ea5e9'], ['poubelle', 1, '#0e7490'], ['bouee', 1], ['lampadaire', 1, '#a5f3fc']], n: 12 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

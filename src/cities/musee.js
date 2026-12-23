@@ -105,6 +105,7 @@ export default {
     L.cast(-3.4, 6.2, 'Un égyptologue amateur', 'archeologue', "« La grande pyramide : 230 m de côté et 146 m de haut. On a mis vingt ans à la bâtir. »");
     L.chase(2, -6, 'Vernis la chapardeuse', { col: '#7c2d12', col2: '#fde68a', boast: 'J\'ai fait mes griffes sur un cadre doré.' });
     L.spawn(0, -6.3);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['ficus', 3], ['fauteuil', 2, '#7f1d1d'], ['jarre', 2], ['lampadaire', 2], ['plante', 2]], n: 12 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

@@ -14,6 +14,7 @@
     }
     out.push({ city: 'sortes', issues: [...new Set(issues)].slice(0, 12) }); }
   G.closeDlgForTest(); G.setMode('story');
+  const classe = G.S.classe; G.S.classe = true;   /* le tirage de la classe : le même à chaque passage du test */
   const all = Object.keys(G.CALCS); let total = 0, made = 0, traps = 0; const used = new Set();
   for (const id of G.CITY_ORDER) {
     const issues = [], q = G.QUESTS[id];
@@ -47,7 +48,7 @@
   if (traps < 5) issues.push(`seulement ${traps} fausses pistes`);
   /* chaque sorte, choisie seule, trouve des étapes où servir */
   for (const t of all) { G.setCalc('toujours', [t]); let n = 0; for (const id of G.CITY_ORDER) G.QUESTS[id].steps.forEach((st, i) => { const c = G.stepCalc(id, i); if (c && c.kinds.includes(t)) n++; }); if (n < 3) issues.push(`la sorte ${t}, choisie seule, ne sert que dans ${n} étape(s)`); }
-  G.setCalc('jamais', all);
-  out.push({ city: 'toutes', issues });
+  G.setCalc('jamais', all); G.S.classe = classe;
+  out.push({ city: 'toutes', issues: [...issues, ...(traps < 5 ? [`(${traps} fausses pistes, ${made} étapes calculées sur ${total})`] : [])] });
   return out;
 })()

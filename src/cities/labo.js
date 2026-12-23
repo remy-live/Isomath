@@ -94,6 +94,7 @@ export default {
     L.cast(-0.6, -4.4, 'Un stagiaire', 'profmaths', "« La lumière parcourt 3 × 10⁵ km chaque seconde. La Lune est à 384 000 km : un peu plus d'une seconde-lumière. »");
     L.chase(3, 0, 'Pipette le chapardeur', { col: '#f8fafc', col2: '#22d3ee', boast: 'J\'ai mélangé du bleu et du jaune. Ça a fait… du marron.' });
     L.spawn(0, -6.4);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['bonbonne', 3], ['bonbonne', 1, '#22c55e'], ['tabouret', 3, '#0ea5e9'], ['poubelle', 2, '#facc15'], ['plante', 2], ['ficus', 1]], n: 14 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

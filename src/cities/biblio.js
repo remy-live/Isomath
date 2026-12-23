@@ -106,6 +106,7 @@ export default {
     L.cast(2.4, 1.4, 'Un petit lecteur', 'vacancier', "« J'ai lu sept BD et demie. La moitié de la huitième, ça compte pour 0,5 ! »");
     L.chase(9, 7, 'Signet le chapardeur', { col: '#b91c1c', col2: '#fef3c7', boast: 'J\'ai corné une page. Une seule. Pardon.' });
     L.spawn(7, 0.7);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['fauteuil', 3, '#7c2d12'], ['fauteuil', 2, '#166534'], ['lampadaire', 3], ['plante', 2], ['ficus', 2], ['tabouret', 1, '#92400e']], n: 14 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

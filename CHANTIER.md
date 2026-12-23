@@ -98,10 +98,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v42 : bus du dépôt et avions de l'aéroport redessinés (toit bombé, vitres, roues debout ; fuselage rond, ailes en flèche, réacteurs, train d'atterrissage).
 - v43 : façades du Far West habillées (fronton à gradins, fenêtres, portes battantes, balustrade, tonneau, lanterne, barre d'attache) ; sortes de calculs « compte est bon » et « score du match » ; modèle d'affaire express `calcul` (le point se calcule, sortes du niveau).
 - v44 : une étape « lettres et fonctions » écrite à la main dans quatre enquêtes : station (formule de tableur et script, 5e), collège (expression et égalité à tester, 5e), laboratoire (expression avec relatifs et équation, 4e), usine (image et antécédent, 3e). 337 étapes.
+- v45 : animaux arrondis — enclos (`world/rides.js` : chaque boîte devient un galet ou un boudin, pattes cylindriques, yeux), chiens, chats, oiseaux et canards (`MESH.ball`, `MESH.cyl`, `pushBall` dans `render/actors.js` : museau, truffe, oreilles, bouts de pattes), montgolfière ronde. Seize salles meublées par `L.dress({ on: 'tout' })` avec du mobilier d'intérieur (plante, ficus, tabouret, poubelle, fauteuil, lampadaire, ballon, plot, conserves, bonbonne, jarre, bouée, projecteur). Le temple et le sanctuaire du Totem ne sont pas meublés (pièges).
 
 ## Reste à faire
 
-- Décors : les intérieurs (salles) n'ont pas encore reçu de détails ; dans les sites, redessiner à la main les objets encore faits de boîtes (comme les vignes et le tracteur du vignoble).
+- Décors : redessiner à la main les meubles et objets encore faits de boîtes (tables du collège, lits de l'hôpital, sièges du théâtre, engins du chantier, tribunes du stade) ; les personnages gardent leur style en cubes.
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
 - Idées non faites : animaux qui évitent le détective et les passants.

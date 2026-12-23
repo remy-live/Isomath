@@ -110,6 +110,7 @@ export default {
     L.cast(-6.0, -1.4, 'Un petit gourmand', 'vacancier', "« Trois sucettes coûtent 1,20 €. Alors cinq coûtent 2 € : c'est 40 centimes la sucette ! »");
     L.chase(-1, -3, 'Ticket le chapardeur', { col: '#16a34a', col2: '#fef08a', boast: 'J\'ai goûté tous les échantillons. Deux fois.' });
     L.spawn(2, -6.4);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['conserves', 3], ['conserves', 2, '#16a34a', '#f8fafc'], ['plante', 2], ['poubelle', 1], ['ballon', 1], ['ficus', 1]], n: 12 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

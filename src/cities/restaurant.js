@@ -89,6 +89,7 @@ export default {
     L.cast(11.0, 4.6, 'Une serveuse', 'serveur', "« Douze tables de quatre : 48 couverts. Ce midi, les trois quarts étaient occupés : 36 clients. »");
     L.chase(9, 2, 'Mirliton le chapardeur', { col: '#f8fafc', col2: '#dc2626', boast: 'J\'ai goûté la sauce. Avec le doigt. Chut.' });
     L.spawn(7, 0.7);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['plante', 3], ['ficus', 3, '#2f7d3a', '#b45309'], ['lampadaire', 2], ['tabouret', 2, '#7c2d12'], ['jarre', 1]], n: 12 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

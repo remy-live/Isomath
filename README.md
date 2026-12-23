@@ -487,7 +487,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 
 À appeler tout à la fin d'un site en plein air, après `L.spawn`, dans cet ordre :
 
-- `L.dress({ mix, n })` sème `n` objets ronds et solides (`MEUBLES` dans `world/lieu.js` : `rocher`, `buisson`, `souche`, `tronc`, `ballot`, `futs`, `pneus`, `tas`, `tubes`, `touret`, `chateau`, `bonhomme`, `cactus`, `fougere`, `termitiere`, `massif`). Chacun se pose au milieu d'un carreau de sol nu, donc jamais sur un point entier, et loin des manipulations, des trajets, des personnages et des autres objets. `mix` : `[[sorte, poids, ...couleurs], …]`.
+- `L.dress({ mix, n })` sème `n` objets ronds et solides (`MEUBLES` dans `world/lieu.js` : `rocher`, `buisson`, `souche`, `tronc`, `ballot`, `futs`, `pneus`, `tas`, `tubes`, `touret`, `chateau`, `bonhomme`, `cactus`, `fougere`, `termitiere`, `massif` ; pour les salles : `plante`, `ficus`, `tabouret`, `poubelle`, `fauteuil`, `lampadaire`, `ballon`, `plot`, `conserves`, `bonbonne`, `jarre`, `bouee`, `projecteur`, avec `on: 'tout'` puisque tout le sol y est peint). Chacun se pose au milieu d'un carreau de sol nu, donc jamais sur un point entier, et loin des manipulations, des trajets, des personnages et des autres objets. `mix` : `[[sorte, poids, ...couleurs], …]`.
 - `L.details({ mix, step })` sème les petits détails sur lesquels on marche (`DETAILS` : `touffe`, `fleur`, `caillou`, `champignon`, `coquillage`, `brindille`, `gravats`, `herbier`, `cratere`), sur le sol nu seulement. `mix` : `[[sorte ou null, poids, [couleurs]], …]` ; `null` laisse des vides.
 - Les deux ont leur propre tirage : ajouter ou retirer un semis ne déplace rien d'autre dans le lieu. `on: [couleurs]` permet de semer aussi sur un sol peint de ces couleurs.
 

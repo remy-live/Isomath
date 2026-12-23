@@ -87,6 +87,7 @@ export default {
     L.cast(10.2, 12.8, 'Une technicienne', 'ingenieure', "« Chaque rame a 3 voitures de 40 places assises : 120 places. Et 15 rames par heure : 1 800 places à l'heure. »");
     L.chase(2, 2, 'Strapontin le chapardeur', { col: '#374151', col2: '#9ca3af', boast: 'Je voyage sans ticket depuis toujours.' });
     L.spawn(7, 0.8);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['poubelle', 3, '#16a34a'], ['plante', 2], ['fauteuil', 2, '#f59e0b'], ['tabouret', 1], ['ficus', 1]], n: 10 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

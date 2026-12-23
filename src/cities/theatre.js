@@ -92,6 +92,7 @@ export default {
     L.cast(1.8, -5.8, 'Un spectateur', 'grandpere', "« Trois places à 12 € : 36 €. Le prix est proportionnel au nombre de places : c'est une fonction linéaire. »");
     L.chase(6, 1, 'Tirade le chapardeur', { col: '#7c3aed', col2: OR, boast: 'J\'ai salué le public. Il n\'y avait personne.' });
     L.spawn(0, -6.4);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['projecteur', 3], ['ficus', 2, '#2f7d3a', '#7f1d1d'], ['lampadaire', 2, '#fca5a5'], ['fauteuil', 2, '#991b1b'], ['tabouret', 1, '#facc15']], n: 10 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

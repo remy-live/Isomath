@@ -89,6 +89,7 @@ export default {
     L.cast(-4.4, 3.4, 'Une jeune gymnaste', 'acrobate', "« Mes notes : 8, puis 9, puis 7. Ma moyenne : 8, pile au milieu ! »");
     L.chase(3, -5, 'Dribble le chapardeur', { col: '#ea580c', col2: '#1f2937', boast: 'J\'ai marqué un panier. Dans le mauvais camp.' });
     L.spawn(0, -6.4);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['ballon', 4], ['ballon', 2, '#f8fafc', '#dc2626'], ['plot', 4], ['plot', 1, '#facc15'], ['tabouret', 1, '#2563eb'], ['poubelle', 1]], n: 14 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

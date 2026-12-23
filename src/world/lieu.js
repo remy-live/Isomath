@@ -9,7 +9,7 @@ import { LOOKS, THIEF } from '../game/characters.js';
 import { chaseTalk } from '../game/chase.js';
 import { courseTalk } from '../game/course.js';
 import { W } from '../game/world.js';
-import { makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { makeArcBlockPart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
 import { addLook, colCirc, colRect, G, newCity, PAL, PROP } from './kit.js';
 import { placeLM } from './landmarks.js';
@@ -96,6 +96,21 @@ const MEUBLES = {
   cactus: (r, col = '#3f9b57') => ({ r: 0.14, parts: [makeCylPart(0, 0, 0, 0.055, 0.34, 8, col, col, { smooth: true }), makeBallPart(0, 0, 0.34, 0.055, 8, 4, col), makeRodPart([0, 0, 0.17], [0.13, 0, 0.17], 0.035, col), makeRodPart([0.13, 0, 0.17], [0.13, 0, 0.3], 0.035, col), makeRodPart([0, 0, 0.11], [-0.12, 0, 0.11], 0.032, col), makeRodPart([-0.12, 0, 0.11], [-0.12, 0, 0.22], 0.032, col), makeBallPart(0, 0, 0.4, 0.025, 5, 3, '#f472b6')] }),
   fougere: (r, col = '#3f8a45') => ({ r: 0.16, parts: Array.from({ length: 7 }, (_, k) => { const a = k / 7 * TAU + r(), l = 0.2 + r() * 0.08; return makeRodPart([0, 0, 0.02], [Math.cos(a) * l, Math.sin(a) * l, 0.14 + r() * 0.08], 0.022, k % 2 ? col : '#57a05a'); }) }),
   termitiere: (r, col = '#b08968') => ({ r: 0.2, parts: [makeConePart(0, 0, 0, 0.17, 0.42, 7, col, { smooth: true }), makeConePart(0.1, 0.06, 0, 0.1, 0.24, 6, col, { smooth: true }), makeConePart(-0.08, -0.08, 0, 0.08, 0.17, 6, col, { smooth: true })] }),
+  /* ---------- pour les intérieurs ---------- */
+  plante: (r, col = '#3f8a45', pot = '#b45309') => ({ r: 0.17, parts: [makeCylPart(0, 0, 0, 0.1, 0.14, 9, pot, '#5b3a1e', { smooth: true }), makeCylPart(0, 0, 0.14, 0.115, 0.025, 9, pot, '#5b3a1e', { smooth: true, closeBottom: true }),
+    ...Array.from({ length: 6 }, (_, k) => { const a = k / 6 * TAU + r(), l = 0.12 + r() * 0.08; return makeRodPart([0, 0, 0.16], [Math.cos(a) * l, Math.sin(a) * l, 0.4 + r() * 0.16], 0.024, k % 2 ? col : '#57a05a'); }), DOME(0, 0, 0.3, 0.1, 0.1, 0.22, col, 6)] }),
+  ficus: (r, col = '#2f7d3a', pot = '#e2e8f0') => ({ r: 0.17, parts: [makeCylPart(0, 0, 0, 0.11, 0.16, 9, pot, '#5b3a1e', { smooth: true }), makeCylPart(0, 0, 0.16, 0.018, 0.34, 6, '#7c5a3a', '#7c5a3a', { smooth: true }), makeBallPart(0, 0, 0.62, 0.17, 8, 5, col), makeBallPart(0.1, 0.05, 0.52, 0.1, 6, 4, '#3f9a4a'), makeBallPart(-0.09, -0.06, 0.55, 0.1, 6, 4, '#3f9a4a')] }),
+  tabouret: (r, col = '#dc2626') => ({ r: 0.14, parts: [makeCylPart(0, 0, 0.2, 0.11, 0.035, 10, col, col, { smooth: true, closeBottom: true }), ...[0, 1, 2].map(k => makeRodPart([Math.cos(k * 2.094) * 0.06, Math.sin(k * 2.094) * 0.06, 0.2], [Math.cos(k * 2.094) * 0.1, Math.sin(k * 2.094) * 0.1, 0], 0.012, '#475569')), makeCylPart(0, 0, 0.08, 0.085, 0.008, 10, '#475569', '#475569', { closeBottom: true })] }),
+  poubelle: (r, col = '#64748b') => ({ r: 0.14, parts: [makeCylPart(0, 0, 0, 0.1, 0.24, 10, col, '#1f2937', { smooth: true }), makeCylPart(0, 0, 0.24, 0.112, 0.02, 10, '#334155', '#334155', { smooth: true, closeBottom: true }), DOME(0, 0, 0.26, 0.1, 0.1, 0.05, '#334155', 8)] }),
+  fauteuil: (r, col = '#2563eb') => ({ r: 0.22, parts: [makeBlobPart(0, 0, 0.16, 0.19, 0.19, 0.08, 9, 4, col), makeBlobPart(-0.14, 0, 0.3, 0.07, 0.18, 0.17, 8, 4, col), ...[-0.17, 0.17].map(y => makeBlobPart(0, y, 0.24, 0.16, 0.045, 0.05, 7, 3, col)), ...[[-0.12, -0.12], [0.12, -0.12], [-0.12, 0.12], [0.12, 0.12]].map(q => makeCylPart(q[0], q[1], 0, 0.02, 0.09, 6, '#1f2937', '#1f2937'))] }),
+  lampadaire: (r, col = '#fde68a') => ({ r: 0.12, parts: [makeCylPart(0, 0, 0, 0.09, 0.02, 10, '#334155', '#334155', { smooth: true }), makeCylPart(0, 0, 0.02, 0.012, 0.62, 6, '#334155', '#334155', { smooth: true }), makeConePart(0, 0, 0.58, 0.12, 0.16, 10, col, { smooth: true }), makeBallPart(0, 0, 0.6, 0.035, 6, 4, '#fef9c3')] }),
+  ballon: (r, col = '#f97316', col2 = '#2563eb') => ({ r: 0.16, parts: [makeBallPart(0, 0, 0.09, 0.09, 8, 5, col, { band: '#1f2937' }), makeBallPart(0.16, 0.06, 0.07, 0.07, 8, 5, col2), makeBallPart(0.03, -0.14, 0.06, 0.06, 7, 4, '#facc15')] }),
+  plot: (r, col = '#f97316') => ({ r: 0.16, parts: [[0, 0], [0.18, 0.05], [0.06, -0.16]].flatMap(q => [makeBoxPart(q[0] - 0.06, q[1] - 0.06, 0, 0.12, 0.12, 0.012, col, col), makeConePart(q[0], q[1], 0.012, 0.05, 0.17, 8, col, { smooth: true }), makeCylPart(q[0], q[1], 0.07, 0.034, 0.03, 8, '#f8fafc', '#f8fafc', { smooth: true })]) }),
+  conserves: (r, col = '#dc2626', col2 = '#facc15') => ({ r: 0.2, parts: [[-0.1, 0, 0], [0, 0, 0], [0.1, 0, 0], [-0.05, 0, 0.1], [0.05, 0, 0.1], [0, 0, 0.2]].map((q, i) => makeCylPart(q[0], q[1], q[2], 0.048, 0.1, 8, i % 2 ? col2 : col, '#cbd5e1', { smooth: true, closeBottom: true })) }),
+  bonbonne: (r, col = '#0ea5e9') => ({ r: 0.15, parts: [[-0.06, 0, col], [0.07, 0.03, '#f59e0b']].flatMap(q => [makeCylPart(q[0], q[1], 0, 0.06, 0.4, 9, q[2], q[2], { smooth: true }), makeBallPart(q[0], q[1], 0.4, 0.06, 8, 4, q[2]), makeCylPart(q[0], q[1], 0.45, 0.02, 0.05, 6, '#475569', '#475569')]) }),
+  jarre: (r, col = '#c2703d') => ({ r: 0.17, parts: [makeBlobPart(0, 0, 0.17, 0.14, 0.14, 0.17, 9, 5, col), makeCylPart(0, 0, 0.31, 0.06, 0.07, 8, col, '#3b1d0c', { smooth: true }), makeCylPart(0, 0, 0.38, 0.075, 0.018, 8, '#a85a2c', '#3b1d0c', { smooth: true, closeBottom: true }), ...[-1, 1].map(s => makeRodPart([s * 0.07, 0, 0.36], [s * 0.15, 0, 0.26], 0.014, '#a85a2c'))] }),
+  bouee: (r, col = '#ef4444') => ({ r: 0.18, parts: [makeArcBlockPart(0, 0, 0.08, 0.16, 0, TAU, 0.0, 0.07, col, col), ...[0, 1, 2, 3].map(k => makeArcBlockPart(0, 0, 0.078, 0.162, k * 1.5708 + 0.2, k * 1.5708 + 0.55, 0.0, 0.072, '#f8fafc', '#f8fafc'))] }),
+  projecteur: () => ({ r: 0.16, parts: [...[0, 1, 2].map(k => makeRodPart([0, 0, 0.36], [Math.cos(k * 2.094) * 0.13, Math.sin(k * 2.094) * 0.13, 0], 0.012, '#1f2937')), makeCylPart(0, 0, 0.36, 0.014, 0.18, 6, '#1f2937', '#1f2937'), makeCylHorizX(0.02, 0, 0.6, 0.07, 0.16, 9, '#111827', '#fde68a', { smooth: true })] }),
   massif: (r, col = '#f472b6', col2 = '#facc15') => ({ r: 0.26, parts: [makeCylPart(0, 0, 0, 0.24, 0.05, 12, '#a8a29e', '#6b4a34', { smooth: true }), ...Array.from({ length: 9 }, (_, k) => { const a = k / 9 * TAU, d = k % 3 ? 0.15 : 0.05; return [makeConePart(Math.cos(a) * d, Math.sin(a) * d, 0.05, 0.03, 0.08, 4, '#4d8a45', { smooth: true }), makeBallPart(Math.cos(a) * d, Math.sin(a) * d, 0.14, 0.035, 5, 3, k % 2 ? col : col2)]; }).flat()] })   /* un massif de fleurs dans sa bordure de pierre */
 };
 
@@ -374,7 +389,7 @@ export function makeLieu(id, o) {
     },
     /* ---------- le petit mobilier semé : rochers, buissons, souches, fûts… (MEUBLES) ----------
        À appeler à la fin, avant L.details. Chaque objet est solide et se pose au milieu d'un carreau nu, loin de tout : jamais sur un point entier
-       (témoin, indice, animal), ni près d'une manipulation, d'un trajet ou d'un autre objet. mix : [[sorte, poids, ...couleurs], …] ; n : combien. */
+       (témoin, indice, animal), ni près d'une manipulation, d'un trajet ou d'un autre objet. mix : [[sorte, poids, ...couleurs], …] ; n : combien ; on : 'tout' dans une salle, dont tout le sol est peint. */
     dress({ mix, n = 10, on = [], keep, gap = 2.2 }) {
       const r = mulberry32((o.seed || 7) * 17 + 4421), total = mix.reduce((k, m) => k + m[1], 0), done = [], cells = [];
       const rides = C.gadgets.flatMap(g => { if (!g.ride) return []; if (g.ride.pts) return g.ride.pts.map(q => [X(q[0]), Y(q[1])]); const out = []; for (let k = 0; k <= 40; k++) { const q = g.ride.at(k / 40); if (q[2] < 0.8) out.push([q[0], q[1]]); } return out; });
@@ -382,7 +397,7 @@ export function makeLieu(id, o) {
         if (wx < a + 0.5 || wy < a + 0.5 || wx > b - 0.5 || wy > b - 0.5) return false;
         for (let k = 0; k < 8; k++) if (C.blocked(wx + Math.cos(k * 0.785) * m, wy + Math.sin(k * 0.785) * m)) return false;
         const x = wx - ox, y = wy - oy;
-        if (decals.some(d => !on.includes(d.col) && x > d.b[0] - m && x < d.b[2] + m && y > d.b[1] - m && y < d.b[3] + m)) return false;
+        if (on !== 'tout' && decals.some(d => !on.includes(d.col) && x > d.b[0] - m && x < d.b[2] + m && y > d.b[1] - m && y < d.b[3] + m)) return false;
         if (C.col.some(k => (k.r !== undefined ? Math.hypot(wx - k.x, wy - k.y) < k.r + m + 0.3 : inRect({ ...k, hw: k.hw + m + 0.3, hd: k.hd + m + 0.3 }, wx, wy)))) return false;
         return C.gadgets.every(g => Math.hypot(g.x - wx, g.y - wy) > 1.2 && (!g.mark || Math.hypot(g.mark[0] - wx, g.mark[1] - wy) > 1.2)) && rides.every(q => Math.hypot(q[0] - wx, q[1] - wy) > 0.9)
           && [...C.npcs, ...(C.passages || []), C.spawn].every(q => Math.hypot(q.x - wx, q.y - wy) > 1) && done.every(q => Math.hypot(q[0] - wx, q[1] - wy) > gap);

@@ -105,6 +105,7 @@ export default {
     L.cast(4.5, -2.0, 'Un électricien', 'mecano', "« Les batteries sont à 60 %. À 5 % de moins par heure, il nous reste 12 heures de plongée. »");
     L.chase(0, -2, 'Bulle le chapardeur', { col: JAUNE, col2: '#0e7490', boast: 'J\'ai ouvert un hublot pour aérer. Non, je plaisante.' });
     L.spawn(0.3, -0.2);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['futs', 2, '#475569', '#f59e0b'], ['bonbonne', 3, '#facc15'], ['tabouret', 2, '#475569'], ['bouee', 1], ['poubelle', 1, '#334155']], n: 8 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {

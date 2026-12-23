@@ -2,8 +2,8 @@
    Chaque fonction ajoute à la ville une pièce animée (C.anim : des parts et une fonction du temps qui donne leur matrice).
    Les pièces tournent, se balancent ou montent au-dessus de l'emprise du repère qui les porte : elles n'ont pas de collision propre. */
 import { M4 } from '../core/math3d.js';
-import { angDiff, TAU } from '../core/util.js';
-import { finalizePart, makeBoxPart, makeConePart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { adjustHex, angDiff, TAU } from '../core/util.js';
+import { finalizePart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 
 const at = (p, z, R) => M4.mul(M4.T(p.x, p.y, z), R);
 
@@ -70,7 +70,15 @@ export function animTrapeze(C, p) {
 /* ---------- animaux ----------
    Un quadrupède est fait d'un corps, d'une tête articulée (elle hoche en marchant) et de quatre pattes qui se balancent par paires en diagonale.
    Tout est décrit tourné vers les x croissants : corps et tête en boîtes [x, y, z, largeur, profondeur, hauteur, couleur] ; la tête autour de son pivot. */
-const B = ([x, y, z, w, d, h, col]) => makeBoxPart(x, y, z, w, d, h, col, col, { includeBottom: true });
+/* Un morceau d'animal, décrit par la boîte qui le contient [x, y, z, largeurs, couleur], est dessiné arrondi :
+   un boudin (trompe, cou, queue, défense) quand il est long et fin, un galet (corps, tête, oreille) sinon. */
+const B = ([x, y, z, w, d, h, col]) => {
+  const dims = [w, d, h], long = dims.indexOf(Math.max(w, d, h)), rest = dims.filter((_, i) => i !== long), c = [x + w / 2, y + d / 2, z + h / 2];
+  if (Math.max(...rest) <= dims[long] * 0.3) { const a = [...c], b = [...c], r = (rest[0] + rest[1]) / 4 * 1.1; a[long] -= dims[long] / 2 - r * 0.5; b[long] += dims[long] / 2 - r * 0.5; return makeRodPart(a, b, r, col, { round: true }); }
+  return makeBlobPart(c[0], c[1], c[2], w / 2 * 1.14, d / 2 * 1.14, h / 2 * 1.14, 8, 5, col);
+};
+/* les yeux d'une tête : deux perles noires à l'avant de sa première boîte */
+const EYES = ([x, y, z, w, d, h]) => [-1, 1].map(s => makeBallPart(x + w * 0.9, y + d / 2 + s * d * 0.3, z + h * 0.68, Math.max(0.008, Math.min(w, d, h) * 0.07), 5, 3, '#0f172a'));
 const QUADS = {
   elephant: { legs: [[-0.13, 0.13], 0.09, 0.15, 0.075, '#9ca3af'], body: [[-0.2, -0.11, 0.14, 0.42, 0.22, 0.2, '#9ca3af'], [-0.23, -0.01, 0.2, 0.04, 0.02, 0.1, '#8b939e']], pivot: [0.2, 0.3],
     head: [[-0.02, -0.08, -0.1, 0.14, 0.16, 0.16, '#a8b0ba'], [0.1, -0.02, -0.26, 0.04, 0.04, 0.2, '#9ca3af'], [-0.06, -0.15, -0.08, 0.03, 0.3, 0.13, '#8b939e'], [0.1, -0.06, -0.1, 0.07, 0.015, 0.015, '#f8fafc'], [0.1, 0.045, -0.1, 0.07, 0.015, 0.015, '#f8fafc']], swing: 0.4, nod: 0.1 },
@@ -118,9 +126,9 @@ export function animAnimals(C, p, kind, n = 1, o = {}) {
       const base = (t, bob = 0) => { const [q, h] = pose(t); return M4.mul(M4.T(q[0], q[1], z + bob + leap(t)), M4.RZ(h)); };
       const lift = t => Math.abs(Math.sin(dist(t) * stride)) * lh * 0.1 * speed(t);
       C.anim.push({ parts: Q.body.map(B), fn: t => M4.mul(base(t, lift(t)), M4.RY(Math.sin(dist(t) * stride * 2) * 0.03)) });
-      C.anim.push({ parts: Q.head.map(B), fn: t => M4.mul(base(t, lift(t)), M4.T(Q.pivot[0], 0, Q.pivot[1]), M4.RY(Math.sin(dist(t) * stride * 2 + 0.6) * Q.nod - 0.05), M4.RZ(Math.sin(t * 0.6 + i * 2) * 0.25)) });
+      C.anim.push({ parts: [...Q.head.map(B), ...(kind === 'girafe' ? EYES(Q.head[1]) : EYES(Q.head[0]))], fn: t => M4.mul(base(t, lift(t)), M4.T(Q.pivot[0], 0, Q.pivot[1]), M4.RY(Math.sin(dist(t) * stride * 2 + 0.6) * Q.nod - 0.05), M4.RZ(Math.sin(t * 0.6 + i * 2) * 0.25)) });
       [[lx[1], -ly, 0], [lx[0], ly - lw, 0], [lx[1], ly - lw, Math.PI], [lx[0], -ly, Math.PI]].forEach(([x, y, ph]) =>   /* pattes en diagonale : ensemble */
-        C.anim.push({ parts: [makeBoxPart(-lw / 2, 0, -lh, lw, lw, lh, lcol, lcol, { includeBottom: true })], fn: t => M4.mul(base(t), M4.T(x + lw / 2, y, lh), M4.RY(Math.sin(dist(t) * stride + ph) * Q.swing * Math.min(1.2, speed(t)))) }));
+        C.anim.push({ parts: [makeCylPart(0, lw / 2, -lh, lw * 0.5, lh, 7, lcol, lcol, { smooth: true, closeBottom: true }), makeCylPart(0, lw / 2, -lh, lw * 0.56, lh * 0.14, 7, adjustHex(lcol, 0.78), adjustHex(lcol, 0.78), { smooth: true, closeBottom: true })], fn: t => M4.mul(base(t), M4.T(x + lw / 2, y, lh), M4.RY(Math.sin(dist(t) * stride + ph) * Q.swing * Math.min(1.2, speed(t)))) }));
       continue;
     }
     const parts = SMALL[kind].map(B);

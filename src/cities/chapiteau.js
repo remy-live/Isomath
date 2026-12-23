@@ -153,6 +153,7 @@ export default {
     L.passage(0, -6.05, 'Le campement du cirque', 'cirque');
     L.spot(0, 0, 2.3, '🎯', 'Le centre', "Le trampoline est au centre de la piste : c'est l'origine O du repère, le point (0 ; 0).");
     L.spawn(0, -5.4);
+    L.dress({ on: 'tout', gap: 1.8, mix: [['ballon', 3, '#dc2626', '#facc15'], ['tabouret', 2, '#dc2626'], ['plot', 2], ['projecteur', 2], ['futs', 1, '#dc2626', '#2563eb']], n: 10 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;
   },
   quest: {
