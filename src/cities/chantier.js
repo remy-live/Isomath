@@ -8,7 +8,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD, gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
+import { makeBallPart, makeBlobPart, makeBoxPart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
 import { fxItem, fxMove, fxSpray } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 
@@ -67,7 +67,10 @@ export default {
     /* ---------- la pelleteuse et sa fouille ---------- */
     L.rect(1.4, 10.9, 5.0, 13.3, '#c4ad80'); L.rect(1.8, 11.3, 4.6, 12.9, '#b19868'); L.poi('La fouille', 3.2, 12.1, 0.3, 'La fouille : le grand trou des fondations, 14 m de long, 8 m de large, 1,50 m de profondeur.');
     const PX = 3.2, PY = 10.2;
-    L.box(PX, PY, 0.7, 0.5, 0.14, '#1f2937', { top: '#374151' }); L.box(PX - 0.05, PY, 0.5, 0.42, 0.34, JAUNE, { z: 0.14, top: '#eab308', ghost: true }); L.box(PX + 0.08, PY - 0.08, 0.22, 0.22, 0.22, '#bae6fd', { z: 0.48, top: JAUNE, ghost: true });
+    L.box(PX, PY, 0.7, 0.5, 0.14, '#1f2937', { top: '#374151' });
+    /* la pelleteuse : deux chenilles aux bouts ronds et leurs galets, le contrepoids arrondi, le pot d'échappement, le gyrophare */
+    for (const sy of [-0.21, 0.21]) { for (const ex of [-0.35, 0.35]) C.parts.push(makeCylHorizY(X(PX + ex), Y(PY + sy), 0.07, 0.07, 0.11, 10, '#111827', '#374151', { smooth: true })); for (const ex of [-0.2, 0, 0.2]) C.parts.push(makeCylHorizY(X(PX + ex), Y(PY + sy + (sy > 0 ? 0.05 : -0.05)), 0.06, 0.035, 0.02, 8, '#6b7280', '#9ca3af', { smooth: true })); }
+    C.parts.push(makeBlobPart(X(PX - 0.3), Y(PY), 0.31, 0.1, 0.2, 0.15, 8, 4, '#ca8a04'), makeCylPart(X(PX - 0.22), Y(PY + 0.14), 0.48, 0.02, 0.14, 6, '#44403c', '#44403c', { smooth: true }), makeBallPart(X(PX + 0.08), Y(PY - 0.08), 0.73, 0.03, 6, 4, '#f97316')); L.box(PX - 0.05, PY, 0.5, 0.42, 0.34, JAUNE, { z: 0.14, top: '#eab308', ghost: true }); L.box(PX + 0.08, PY - 0.08, 0.22, 0.22, 0.22, '#bae6fd', { z: 0.48, top: JAUNE, ghost: true });
     const pelle = L.gadget({ id: 'pelleteuse', x: PX, y: PY - 0.85, at: [PX, PY, 1.1], r: 0.55, name: 'La pelleteuse', verb: 'Manœuvrer', icon: '🚜', dur: 5,
       text: "La pelleteuse creuse la fouille des fondations : un pavé droit de 14 m de long, 8 m de large et 1,50 m de profondeur. Son godet enlève 0,5 m³ de terre à chaque coup.",
       ask: [{ q: 'Quel est le volume de la fouille, en mètres cubes ?', answer: 168, hint: '14 × 8 = 112, et 112 × 1,5 = 168.' }, { q: 'Combien de coups de godet faut-il pour la creuser ?', answer: 336, hint: 'Deux coups de godet enlèvent 1 m³ : 168 × 2.' }],
@@ -78,7 +81,10 @@ export default {
     fxSpray(L, pelle, PX, PY + 1.2, 0.05, 7, ['#b19868', '#8d7748'], 0.4, 0.3, { rate: 1.4 });
     /* ---------- le camion toupie ---------- */
     const TX = 4.6, TY = 5.8;
-    L.box(TX, TY, 1.3, 0.44, 0.16, '#1f2937', { top: '#374151' }); L.box(TX + 0.48, TY, 0.34, 0.42, 0.4, '#2563eb', { z: 0.16, top: '#bfdbfe', ghost: true });
+    L.box(TX, TY, 1.3, 0.44, 0.16, '#1f2937', { top: '#374151' });
+    /* le camion toupie : six roues debout, phares, pare-chocs, le toit de la cabine arrondi */
+    for (const wx of [-0.46, -0.24, 0.44]) for (const sy of [-0.2, 0.2]) C.parts.push(makeCylHorizY(X(TX + wx), Y(TY + sy), 0.1, 0.1, 0.07, 10, '#111827', '#9ca3af', { smooth: true }));
+    C.parts.push(...[-0.14, 0.14].map(y => makeBallPart(X(TX + 0.655), Y(TY + y), 0.26, 0.028, 6, 4, '#fde047')), makeVaultPart(X(TX + 0.48), Y(TY), 0.56, 0.34, 0.21, 0.05, 5, '#1d4ed8', { endCol: '#1d4ed8', endAlpha: 1 }), makeCylPart(X(TX + 0.3), Y(TY + 0.17), 0.56, 0.016, 0.16, 6, '#44403c', '#44403c', { smooth: true })); L.box(TX + 0.48, TY, 0.34, 0.42, 0.4, '#2563eb', { z: 0.16, top: '#bfdbfe', ghost: true });
     const toupie = L.gadget({ id: 'toupie', x: TX, y: TY - 0.85, at: [TX, TY, 1.2], r: 0.55, name: 'Le camion toupie', verb: 'Faire tourner', icon: '🚛', toggle: true, dur: 1,
       text: "Le camion toupie apporte le béton. Il faut couler la dalle du rez-de-chaussée : un pavé droit de 20 m de long, 15 m de large et 0,20 m d'épaisseur.",
       ask: { q: 'Quel volume de béton faut-il, en mètres cubes ?', answer: 60, hint: '20 × 15 = 300 m², et 300 × 0,2 = 60.' }, again: 'La toupie tourne ou s\'arrête : le béton ne doit pas prendre dans le camion !' });
@@ -91,7 +97,10 @@ export default {
       ask: [{ q: 'Quelle est l\'aire du mur, en mètres carrés ?', answer: 10, hint: '5 × 2.' }, { q: 'Combien de briques lui faut-il ?', answer: 500, hint: '10 × 50.' }], again: 'Cinq cents briques, posées une à une : un mur bien d\'aplomb.' });
     /* ---------- le camion-benne et son tas de gravier ---------- */
     const BX = 6.2, BY = 12.7;
-    L.box(BX, BY, 0.44, 1.2, 0.16, '#1f2937', { top: '#374151' }); L.box(BX, BY - 0.45, 0.42, 0.3, 0.36, ORANGE, { z: 0.16, top: '#fdba74', ghost: true }); L.cone(BX, BY + 1.0, 0.3, 0.3, '#a8a29e', { n: 10 });
+    L.box(BX, BY, 0.44, 1.2, 0.16, '#1f2937', { top: '#374151' });
+    /* le camion-benne : six roues debout, phares, gyrophare */
+    for (const wy of [-0.44, 0.22, 0.44]) for (const sx of [-0.2, 0.2]) C.parts.push(makeCylHorizX(X(BX + sx), Y(BY + wy), 0.1, 0.1, 0.07, 10, '#111827', '#9ca3af', { smooth: true }));
+    C.parts.push(...[-0.14, 0.14].map(x => makeBallPart(X(BX + x), Y(BY - 0.605), 0.26, 0.028, 6, 4, '#fde047')), makeBallPart(X(BX), Y(BY - 0.45), 0.54, 0.03, 6, 4, '#f97316')); L.box(BX, BY - 0.45, 0.42, 0.3, 0.36, ORANGE, { z: 0.16, top: '#fdba74', ghost: true }); L.cone(BX, BY + 1.0, 0.3, 0.3, '#a8a29e', { n: 10 });
     const benne = L.gadget({ id: 'benne', x: BX, y: BY - 1.15, at: [BX, BY, 1.1], r: 0.55, name: 'Le camion-benne', verb: 'Lever la benne du', icon: '🚚', dur: 3.5,
       text: "Le camion-benne livre le gravier : 3,5 tonnes à chaque voyage.",
       ask: { q: 'Combien de kilogrammes cela fait-il ?', answer: 3500, hint: '1 tonne, c\'est 1 000 kg.' }, sfx: [[60, 2.5, 'sawtooth', 0.04, 0.2]], again: 'La benne se lève, le gravier glisse : trois tonnes et demie d\'un coup.' });

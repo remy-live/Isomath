@@ -102,10 +102,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v46 : meubles redessinés — `L.chair` et `L.desk` (`world/lieu.js`) ; restaurant (nappe qui tombe, assiettes, verres, bouquet, chaises), collège (tables sur pieds, chaises, cahiers), hôpital (lits à roulettes, oreiller, couverture bombée, barreaux) ; camion-citerne de l'aéroport à citerne ronde.
 - v47 : neuf allures de personnages essayées (arrondis, pâte à modeler, dessin animé, aplats…) et montrées à Rémy : il préfère les cubes, on ne change rien, les essais sont retirés du code. Objets redessinés : sièges coques de l'hôpital, fauteuils du théâtre, tribune du stade (coques et spectateurs ronds), palettes de fûts de l'usine, étals (fruits ronds, meules, bouquets), terrasses de café (tabourets, verres), palmiers (tronc courbe lisse, noix de coco, palmes qui retombent). Le grand huit passe au-dessus des têtes (`ride.over`) : personne ne s'écarte.
 - v47 (suite) : les passants libèrent tout le couloir d'un trajet dès son départ (`clearTrack`), quelle que soit sa vitesse ; pas d'habitant qui demande un service pendant le tutoriel (il prenait parfois la place du passant à qui parler).
+- v48 : derniers objets en boîtes arrondis — engins du chantier (chenilles et galets, roues debout, phares, gyrophares, contrepoids), gondoles du supermarché (bouteilles, bocaux, melons sur le dessus), bateaux (cheminée, bouée, bancs et rames de la barque), abribus (poteaux ronds, toit bombé), poubelles de tri rondes. Les bâtiments et les personnages gardent leur style en cubes (choix de Rémy).
 
 ## Reste à faire
 
-- Décors : redessiner à la main les meubles et objets encore faits de boîtes (engins du chantier, gondoles du supermarché, bateaux, kiosque, abribus, cabine) ; les personnages gardent leur style en cubes.
+- Décors : bâtiments et personnages restent en cubes (choix de Rémy).
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
 - Idées non faites : animaux qui évitent le détective et les passants.

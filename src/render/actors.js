@@ -12,7 +12,7 @@ import { blinkOn, codeFinds } from '../game/sacoche.js';
 import { SIDE } from '../game/sidequests.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
-import { finalizePart, makeBallPart, makeBoxPart, makeConePart, makeCylPart, makeDomePart } from '../geom/primitives.js';
+import { finalizePart, makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
 import { GLR, placeParts } from './gl.js';
 import { pushPlates } from './plates.js';
@@ -136,6 +136,9 @@ export function boatSpec(type) {
   if (type === 'mouche') parts.push(B(-hl * 0.65, -hw * 0.82, hH, len * 0.62, wid * 0.82, 0.24, cabin, roof, { alpha: 0.85 }));
   else if (type !== 'barque') { parts.push(B(-hl * 0.6, -hw * 0.78, hH, len * 0.42, wid * 0.78, 0.22, cabin, roof)); parts.push(B(hl * 0.0, -hw * 0.55, hH, len * 0.24, wid * 0.55, 0.14, '#cbd5e1', '#e2e8f0')); }
   else parts.push(B(-0.1, -hw * 0.9, hH - 0.03, 0.1, wid * 0.9, 0.03, '#78350f', '#92400e'));
+  /* les rondeurs : cheminée et bouée de sauvetage des bateaux à cabine ; bancs arrondis et rames de la barque */
+  if (type === 'barque') { for (const x of [-0.2, 0.1]) parts.push(makeCylHorizY(x, 0, hH - 0.005, 0.02, wid * 0.86, 6, '#78350f', '#92400e', { smooth: true })); for (const s of [-1, 1]) parts.push(makeRodPart([0, s * hw * 0.9, hH + 0.01], [-0.22, s * (hw + 0.2), 0.03], 0.012, '#d6b88a')); }
+  else { parts.push(makeCylPart(-hl * 0.42, 0, hH + (type === 'mouche' ? 0.24 : 0.22), 0.05, 0.14, 8, type === 'vedette' ? '#0f766e' : '#b91c1c', '#1f2937', { smooth: true }), makeArcBlockPart(hl * 0.3, hw * 0.62, 0.04, 0.075, 0, TAU, hH, 0.025, '#f97316', '#fb923c')); }
   return { mesh: GLR.mesh(parts), len };
 }
 

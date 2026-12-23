@@ -61,10 +61,14 @@ export function makeNewsstandProp(cx, cy, z0, ang = 0) {
 export function makeBusStopProp(cx, cy, z0, ang = 0) {
   const b = makeLocalBuilder(cx, cy, z0, ang);
   b.box(-0.56, -0.22, 0, 1.12, 0.44, 0.05, '#cbd5e1', '#94a3b8');
-  b.box(-0.50, -0.16, 0.05, 0.04, 0.04, 0.62, '#1e293b', '#334155');
-  b.box( 0.46, -0.16, 0.05, 0.04, 0.04, 0.62, '#1e293b', '#334155');
+  for (const x of [-0.48, 0.48]) for (const y of [-0.14, 0.2]) b.cyl(x, y, 0.05, 0.02, 0.62, 7, '#1e293b', '#334155');   /* quatre poteaux ronds */
   b.box(-0.46, -0.15, 0.09, 0.92, 0.025, 0.54, '#93c5fd', '#bae6fd', { alpha: 0.55, includeBottom: true });
-  b.box(-0.56, -0.20, 0.67, 1.12, 0.46, 0.05, '#334155', '#475569', { includeBottom: true });
+  {   /* le toit bombé : une voûte basse, d'un bout à l'autre de l'abri */
+    const N = 6, P = k => [0.03 - Math.cos(k / N * Math.PI) * 0.25, 0.67 + Math.sin(k / N * Math.PI) * 0.09], faces = [];
+    for (let k = 0; k < N; k++) { const [y0, z0] = P(k), [y1, z1] = P(k + 1); faces.push({ verts: [[-0.56, y0, z0], [0.56, y0, z0], [0.56, y1, z1], [-0.56, y1, z1]], color: '#475569', smooth: true, doubleSided: true }); }
+    for (const x of [-0.56, 0.56]) faces.push({ verts: Array.from({ length: N + 1 }, (_, k) => [x, ...P(k)]), color: '#334155', doubleSided: true });
+    b.pushPoly(faces, { center: [0, 0.03, 0.6] });
+  }
   b.box(-0.34, -0.12, 0.19, 0.68, 0.14, 0.04, '#b45309', '#d97706', { includeBottom: true });
   b.cyl(0.64, 0.08, 0.05, 0.022, 0.76, 6, '#64748b', '#94a3b8');
   b.box(0.57, 0.05, 0.70, 0.14, 0.05, 0.18, '#1f6feb', '#3b82f6', { includeBottom: true });
@@ -96,8 +100,7 @@ export function makeTrashTrioProp(cx, cy, z0, ang = 0) {
   const b = makeLocalBuilder(cx, cy, z0, ang);
   b.box(-0.28, -0.11, 0, 0.56, 0.22, 0.03, '#cbd5e1', '#94a3b8');
   [[-0.17,'#eab308','#facc15'],[0,'#16a34a','#22c55e'],[0.17,'#2563eb','#3b82f6']].forEach(([bx,c1,c2]) => {
-    b.box(bx - 0.065, -0.075, 0.03, 0.13, 0.15, 0.22, c1, c2);
-    b.box(bx - 0.07, -0.08, 0.25, 0.14, 0.16, 0.04, '#334155', c2, { includeBottom: true });
+    b.cyl(bx, 0, 0.03, 0.07, 0.22, 9, c1, c2); b.cyl(bx, 0, 0.25, 0.078, 0.02, 9, '#334155', c2); b.dome(bx, 0, 0.27, 0.07, 0.07, 0.04, 8, 3, c2, { closeBottom: true });   /* trois bacs ronds à couvercle bombé */
   });
   return makeGroupPart(b.parts);
 }
