@@ -95,7 +95,7 @@ export default {
     L.gadget({ id: 'ardoise', x: ax, y: ay - 0.9, at: [ax, ay, 1.0], r: 0.5, name: "L'ardoise du météorologue", verb: 'Lire', icon: '🧮', dur: 1.2,
       text: "Sur l'ardoise, un tableau : la pluie tombée (en millimètres) selon la durée de l'averse (en heures). C'est un tableau de proportionnalité, mais une case est effacée.",
       ask: { q: 'Quel nombre manque dans le tableau ?', answer: 20, hint: 'On passe de la première ligne à la seconde en multipliant par 2,5 : p(x) = 2,5x.',
-        html: '<table class="timetable" style="margin:0 auto"><tr><th>x (heures)</th><td>2</td><td>4</td><td>6</td><td>8</td></tr><tr><th>p(x) (mm)</th><td>5</td><td>10</td><td>15</td><td>?</td></tr></table>' },
+        html: '<table class="dlg-table"><tr><th>x (heures)</th><td>2</td><td>4</td><td>6</td><td>8</td></tr><tr><th>p(x) (mm)</th><td>5</td><td>10</td><td>15</td><td>?</td></tr></table>' },
       again: 'p(x) = 2,5x : une fonction linéaire, c\'est une situation de proportionnalité.' });
     /* ---------- deux casse-tête : les arrosoirs de pluie, les anneaux d'arc-en-ciel ---------- */
     L.gadget({ id: 'arrosoirs', x: 5.4, y: 11.75, at: [5.4, 12.6, 0.8], r: 0.5, name: 'Les arrosoirs de pluie', verb: 'Transvaser', icon: '🚿', dur: 2,

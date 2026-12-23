@@ -84,15 +84,15 @@ export const CALCS = {
   A7: { lv: '5e', label: 'Le script en blocs', method: ['Le script en blocs', 'On suit le script bloc par bloc en notant la valeur de la variable ; une boucle « répéter 3 fois » refait trois fois ce qu\'elle contient.', '« Mettre x à 3. Répéter 3 fois : ajouter 2 à x. » : 3, puis 5, 7, 9. À la fin, x vaut 9.'],
     one(n, k) { const rep = k(2, 4), add = k(1, 3), s0 = n - rep * add; if (s0 < 0) return null; let x = s0; for (let i = 0; i < rep; i++) x += add; return { t: `la valeur de x à la fin du script « Mettre x à ${s0}. Répéter ${rep} fois : ajouter ${add} à x. »`, v: x }; } },
   P4: { lv: '5e', label: 'Deux affiches presque pareilles', method: ['Avec ou sans parenthèses', 'Les parenthèses changent l\'ordre des calculs, donc souvent le résultat : on calcule chaque écriture à part, en respectant ses priorités.', '1 + 2 × 4 = 1 + 8 = 9, alors que (1 + 2) × 4 = 3 × 4 = 12. Le plus petit des deux est 9.'],
-    one(n, k) { const b = k(2, 4), c = k(2, 4), a = n - b * c; if (a < 1) return null; return { t: `le plus petit des deux résultats écrits sur les affiches « ${a} + ${b} × ${c} » et « (${a} + ${b}) × ${c} »`, v: Math.min(a + b * c, (a + b) * c), w: (a + b) * c, why: `${a} + ${b} × ${c} = ${a} + ${b * c} = ${n}, alors que (${a} + ${b}) × ${c} = ${(a + b) * c} : le plus petit est ${n}.` }; } },
+    one(n, k) { const b = k(2, 4), c = k(2, 4), a = n - b * c; if (a < 1) return null; return { t: `le plus petit des deux résultats écrits sur les affiches « ${a} + ${b} × ${c} » et « (${a} + ${b}) × ${c} »`, fig: { kind: 'affiches', A: `${a} + ${b} × ${c}`, B: `(${a} + ${b}) × ${c}` }, v: Math.min(a + b * c, (a + b) * c), w: (a + b) * c, why: `${a} + ${b} × ${c} = ${a} + ${b * c} = ${n}, alors que (${a} + ${b}) × ${c} = ${(a + b) * c} : le plus petit est ${n}.` }; } },
   P8: { lv: '5e', label: 'Placer les parenthèses', method: ['Placer les parenthèses', 'On essaie chaque façon de placer les parenthèses, et l\'on calcule : une seule rend l\'égalité vraie.', '2 × 3 + 1 = 8 est faux tel quel (6 + 1 = 7). Avec 2 × (3 + 1) = 2 × 4 = 8, c\'est vrai : entre parenthèses, 3 + 1 = 4.'],
-    one(n, k) { if (n < 2) return null; const m = k(2, 4), a = k(1, n - 1), b = n - a, R = m * n; if (m * a + b === R) return null; return { t: `le résultat du calcul qu'il faut mettre entre parenthèses pour que « ${m} × ${a} + ${b} = ${R} » devienne vrai`, v: R / m === a + b ? a + b : NaN }; } },
+    one(n, k) { if (n < 2) return null; const m = k(2, 4), a = k(1, n - 1), b = n - a, R = m * n; if (m * a + b === R) return null; return { t: `le résultat du calcul qu'il faut mettre entre parenthèses pour que « ${m} × ${a} + ${b} = ${R} » devienne vrai`, fig: { kind: 'cadenas', expr: `${m} × ${a} + ${b} = ${R}` }, v: R / m === a + b ? a + b : NaN }; } },
   P15: { lv: '5e', label: 'Le témoin qui se trompe', method: ['Corriger un calcul', 'On refait le calcul en respectant les priorités : la multiplication avant l\'addition. Calculer de gauche à droite est l\'erreur la plus fréquente.', '« 3 + 2 × 3, ça fait 15 » : non ! 2 × 3 = 6, puis 3 + 6 = 9.'],
     one(n, k) { const b = k(2, 4), c = k(2, 4), a = n - b * c; if (a < 1) return null; return { t: `le bon résultat du calcul d'un passant, qui se trompe en disant « ${a} + ${b} × ${c}, ça fait ${(a + b) * c} »`, v: a + b * c, w: (a + b) * c, why: `Le passant a calculé de gauche à droite. La multiplication se fait d'abord : ${b} × ${c} = ${b * c}, puis ${a} + ${b * c} = ${n}.` }; } },
   M12: { lv: '6e', label: 'La recette', method: ['La recette', 'Les quantités sont proportionnelles au nombre de personnes : on cherche la quantité pour une personne (ou pour deux), puis on multiplie.', '6 œufs pour 4 personnes : 3 œufs pour 2 personnes, donc 9 œufs pour 6 personnes.'],
     one(n, k) { if (n < 1) return null; const [e, p] = [[6, 4], [4, 2], [2, 4], [3, 2]][k(0, 3)], q = n * p / e; if (!Number.isInteger(q) || q === p || q < 1) return null; return { t: `le nombre d'œufs qu'il faut pour ${q} personnes, quand la recette en demande ${e} pour ${p} personnes`, v: e / p * q }; } },
   D6: { lv: '6e', label: 'L\'horloge arrêtée (les deux coordonnées)', method: ['L\'horloge arrêtée', 'La petite aiguille donne l\'heure. La grande aiguille pointe un nombre du cadran : chaque nombre vaut 5 minutes (le 4 pour 20 minutes, le 12 pour l\'heure pile).', 'Arrêtée à 9 h 20 : l\'heure est 9, et la grande aiguille pointe le 4, car 20 ÷ 5 = 4. Le point (9 ; 4).'],
-    both(x, y) { if (x < 1 || x > 12 || y < 1 || y > 12) return null; const min = y % 12 * 5; return { t: `Une horloge à aiguilles est arrêtée à ${x} h ${String(min).padStart(2, '0')}. L'heure est l'abscisse ; l'ordonnée est le nombre du cadran que pointe la grande aiguille.`, v: [x, min / 5 || 12] }; } },
+    both(x, y) { if (x < 1 || x > 12 || y < 1 || y > 12) return null; const min = y % 12 * 5; return { t: `Regarde l'horloge arrêtée (bouton 🕰️). L'heure qu'elle indique est l'abscisse ; l'ordonnée est le nombre du cadran que pointe la grande aiguille.`, v: [x, min / 5 || 12], fig: { kind: 'horloge', h: x, min } }; } },
   G9: { lv: '5e', label: 'Le croisement de deux trajets (les deux coordonnées)', method: ['Le croisement de deux trajets', 'Sur un trajet où l\'ordonnée ne change pas, tous les points ont cette ordonnée ; sur un trajet où l\'abscisse ne change pas, tous ont cette abscisse. Le croisement a les deux.', 'De (2 ; 9) à (14 ; 9), l\'ordonnée est toujours 9. De (9 ; 2) à (9 ; 14), l\'abscisse est toujours 9. Ils se croisent en (9 ; 9).'],
     both(x, y, k) { const a = x - k(2, 5), b = x + k(2, 5), c = y - k(2, 5), d = y + k(2, 5); return { t: `Le facteur marche tout droit du point (${neg(a)} ; ${neg(y)}) au point (${neg(b)} ; ${neg(y)}). Le livreur va tout droit du point (${neg(x)} ; ${neg(c)}) au point (${neg(x)} ; ${neg(d)}). Le point cherché est celui où leurs trajets se croisent.`, v: a < x && x < b && c < y && y < d ? [x, y] : [NaN, NaN] }; } },
   P14: { lv: '6e', label: 'Le compte est bon', method: ['Le compte est bon', 'On essaie les façons de combiner les plaques avec + et ×, sans oublier que la multiplication passe avant l\'addition, et l\'on garde le plus grand résultat.', 'Avec 2, 3 et 4 : 2 + 3 × 4 = 14, 3 + 2 × 4 = 11, 4 + 2 × 3 = 10. Le plus grand est 14.'],
@@ -111,17 +111,24 @@ export const CALCS = {
       if (!ps.length) return null; const [a, b] = ps[k(0, ps.length - 1)];
       return { t: `Abscisse : le plus petit multiple commun à ${a} et ${b} (autre que 0). Ordonnée : le plus grand diviseur commun à ${2 * y} et ${3 * y}.`, v: [lcm(a, b), gcd(2 * y, 3 * y)] };
     } },
-  /* la figure accompagne l'énoncé : fig = { m, p } (la droite y = mx + p sur [0 ; 12]), montrée par le bouton « Graphique » de la fiche */
+  /* une figure accompagne l'énoncé : fig = { kind, … } (game/figures.js), montrée par le bouton de la fiche — ici la droite y = mx + p sur [0 ; 12] */
   A9: { lv: '4e', label: 'La lecture d\'un graphique (les deux coordonnées)', method: ['Lire un graphique', 'Pour l\'image d\'un nombre, on part de ce nombre sur l\'axe horizontal, on rejoint la courbe, et on lit la hauteur sur l\'axe vertical. Pour un antécédent, on part de la hauteur sur l\'axe vertical, on rejoint la courbe, et on descend lire le nombre sur l\'axe horizontal.', 'Sur la droite qui passe par (0 ; 2) et (4 ; 4) : l\'image de 4 est 4 ; l\'antécédent de 2 est 0.'],
     both(x, y, k) {
       if (x < 0 || x > 12 || y < 0 || y > 12) return null;
       for (let t = 0; t < 12; t++) {
         const m = [1, -1, 0.5, -0.5][k(0, 3)], a = k(0, 12), p = x - m * a, b = m * y + p;   /* g(a) = x et g(y) = b */
         if (a === y || !Number.isInteger(b) || b < 0 || b > 12 || b === x || p < -4 || p > 16 || 12 * m + p < -4 || 12 * m + p > 16) continue;   /* la droite traverse presque tout le graphique */
-        return { t: `Ouvre le graphique (bouton 📈). Abscisse : la hauteur de la droite pour x = ${a} (l'image de ${a}). Ordonnée : la valeur de x pour laquelle la droite est à la hauteur ${b} (l'antécédent de ${b}).`, v: [m * a + p, (b - p) / m], fig: { m, p } };
+        return { t: `Ouvre le graphique (bouton 📈). Abscisse : la hauteur de la droite pour x = ${a} (l'image de ${a}). Ordonnée : la valeur de x pour laquelle la droite est à la hauteur ${b} (l'antécédent de ${b}).`, v: [m * a + p, (b - p) / m], fig: { kind: 'droite', m, p } };
       }
       return null;
     } },
+  D14: { lv: '6e', label: 'Le domino oublié (les deux coordonnées)', method: ['Le domino', 'On compte les points de chaque moitié : la moitié de gauche donne l\'abscisse, celle de droite l\'ordonnée.', 'Un domino 6 | 3 : six points à gauche, trois à droite. Le point (6 ; 3).'],
+    both(x, y) { if (x < 0 || x > 9 || y < 0 || y > 9) return null; return { t: 'Regarde le domino oublié (bouton 🎲) : les points de la moitié de gauche donnent l\'abscisse, ceux de la moitié de droite l\'ordonnée.', v: [x, y], fig: { kind: 'domino', a: x, b: y } }; } },
+  D15: { lv: '6e', label: 'Le tableau d\'affichage (les deux coordonnées)', method: ['Le tableau d\'affichage', 'Le score des locaux, écrit à gauche, donne l\'abscisse ; celui des visiteurs, à droite, donne l\'ordonnée.', 'Le tableau affiche 14 – 9 : le point (14 ; 9).'],
+    both(x, y) { if (x < 0 || y < 0) return null; return { t: 'Regarde le tableau d\'affichage (bouton 🏟️) : le score des locaux est l\'abscisse, celui des visiteurs est l\'ordonnée.', v: [x, y], fig: { kind: 'score', a: x, b: y } }; } },
+  T1: { lv: '6e', label: 'La table effacée (les deux coordonnées)', method: ['La table effacée', 'Dans une table de multiplication, chaque case est le produit du nombre de sa ligne par celui de sa colonne. Pour retrouver un nombre effacé, on divise.', 'Sur la ligne : 27, 36, 45, sous les colonnes 3, ?, 5. 27 ÷ 3 = 9 : c\'est la ligne du 9. Et 36 ÷ 9 = 4 : la colonne effacée est celle du 4.'],
+    both(x, y) { if (x < 2 || y < 2) return null; const cols = [y - 1, y, y + 1], cells = cols.map(c => x * c);
+      return { t: 'Regarde la table effacée (bouton 🧽) : le nombre effacé au début de la ligne est l\'abscisse, celui effacé en haut de la colonne est l\'ordonnée.', v: [cells[0] / cols[0], cells[1] / (cells[0] / cols[0])], fig: { kind: 'table', cols: [cols[0], null, cols[2]], cells } }; } },
   D12: { lv: '6e', label: 'La date (les deux coordonnées)', method: ['La date', 'Le jour donne l\'abscisse ; pour l\'ordonnée, on compte les mois depuis janvier (1) jusqu\'à décembre (12).', '« Le 14 juillet » : jour 14, et juillet est le 7e mois. Le point (14 ; 7).'],
     both(x, y) { if (x < 1 || x > 28 || y < 1 || y > 12) return null; return { t: `Un mot dit : « Rendez-vous le ${x === 1 ? '1er' : x} ${MOIS[y - 1]}. » Le jour est l'abscisse, le numéro du mois est l'ordonnée.`, v: [x, MOIS.indexOf(MOIS[y - 1]) + 1] }; } }
 };
@@ -141,7 +148,8 @@ const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.c
 const seedOf = () => (S.classe ? 0 : (SAVE.seed || (SAVE.seed = 1 + Math.floor(Math.random() * 1e9))));
 
 /* Une étape peut-elle donner son point par le calcul ? Seulement si son énoncé l'écrit en clair, et pas dans la ville du tutoriel ni pour un message codé. */
-export const calcable = (id, st) => id !== 'grid' && !st.code && st.clue.includes(lit(st.at));
+/* une étape s'y prête si son énoncé donne le point en clair, et une seule fois : « au point (3 ; 3) : abscisse 3, ordonnée 3 » le redirait en toutes lettres */
+export const calcable = (id, st) => id !== 'grid' && !st.code && st.clue.includes(lit(st.at)) && !/abscisse\s+[−+]?\d/i.test(st.clue);
 
 /* Les deux calculs qui donnent le point `at`, pour un niveau et des sortes permises : { text, kinds, wrong ([x, y] de la fausse piste, ou null), why }, ou null.
    Sert aux enquêtes (stepCalc) et aux affaires express (game/express-cases.js). r : le tirage. */
@@ -153,10 +161,10 @@ export function calcPair(at, lvl, types, r) {
   if (!two && !a && !b) return null;
   const end = t => (/[.»]$/.test(t) ? t : t + '.'), text = two ? two.t : `Abscisse : ${end(a ? a.t : neg(x))} Ordonnée : ${end(b ? b.t : neg(y))}`;
   const w = two ? null : [a && Number.isInteger(a.w) && a.w !== x ? a.w : x, b && Number.isInteger(b.w) && b.w !== y ? b.w : y], bad = w && (w[0] !== x || w[1] !== y);
-  return { text, fig: two ? two.fig : null, kinds: two ? [two.kind] : [a, b].filter(Boolean).map(c => c.kind), wrong: bad ? w : null, why: bad ? [a, b].filter(c => c && c.why && Number.isInteger(c.w)).map(c => c.why).join(' ') : '' };
+  return { text, figs: (two ? [two] : [a, b]).filter(c => c && c.fig).map(c => c.fig), kinds: two ? [two.kind] : [a, b].filter(Boolean).map(c => c.kind), wrong: bad ? w : null, why: bad ? [a, b].filter(c => c && c.why && Number.isInteger(c.w)).map(c => c.why).join(' ') : '' };
 }
 
-/* Le calcul de l'étape i de la ville id, ou null : { clue (l'énoncé récrit), kinds (les sortes utilisées), wrong ([x, y] de la fausse piste, ou null), why, fig (la droite à lire, ou null) } */
+/* Le calcul de l'étape i de la ville id, ou null : { clue (l'énoncé récrit), kinds (les sortes utilisées), wrong ([x, y] de la fausse piste, ou null), why, figs (les figures à regarder : game/figures.js) } */
 const memo = new Map();
 export function stepCalc(id, i) {
   const st = QUESTS[id].steps[i], set = calcSetting(); if (!st || set.freq === 'jamais' || !calcable(id, st)) return null;
@@ -165,7 +173,7 @@ export function stepCalc(id, i) {
   let out = null;
   if (r() < p) {
     const c = calcPair(st.at, st.lvl, set.types, r);
-    if (c) out = { clue: `${st.clue.split(lit(st.at)).join('(? ; ?)')}\n${c.text}`, kinds: c.kinds, wrong: c.wrong, why: c.why, fig: c.fig || null };
+    if (c) out = { clue: `${st.clue.split(lit(st.at)).join('(? ; ?)')}\n${c.text}`, kinds: c.kinds, wrong: c.wrong, why: c.why, figs: c.figs };
   }
   memo.set(key, out); return out;
 }

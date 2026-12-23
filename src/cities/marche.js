@@ -66,11 +66,11 @@ export default {
       () => { const q = polyAt(TOURNEE, roule()); return M4.mul(M4.T(X(q[0]), Y(q[1]), 0), M4.RZ(q[2])); });
     /* ---------- les cageots à empiler : des tours de Hanoï ---------- */
     L.box(11.4, 12.4, 1.4, 0.5, 0.06, '#a16207', { top: '#ca8a04' }); const pile = { fait: false };
-    L.gadget({ id: 'cageots', x: 11.4, y: 11.7, at: [11.4, 12.4, 0.9], r: 0.5, name: 'Les cageots', verb: 'Empiler', icon: '📦', dur: 1.5,
+    const jeuCageots = L.gadget({ id: 'cageots', x: 11.4, y: 11.7, at: [11.4, 12.4, 0.9], r: 0.5, name: 'Les cageots', verb: 'Empiler', icon: '📦', dur: 1.5,
       text: "Trois cageots empilés sur une palette, du plus grand au plus petit. Il faut déplacer la pile sur la palette de droite, un cageot à la fois, sans jamais poser un grand sur un petit : il l'écraserait.",
-      game: { kind: 'hanoi', n: 3, rule: 'Amène les trois cageots sur l\'emplacement de droite. Touche un emplacement pour prendre le cageot du dessus, puis un autre pour le poser. Jamais un grand sur un petit.' },
+      game: { kind: 'hanoi', n: 3, skin: { nom: ['cageot', 'cageots'], cols: ['#f59e0b', '#d97706', '#b45309'] }, rule: 'Amène les trois cageots sur l\'emplacement de droite. Touche un emplacement pour prendre le cageot du dessus, puis un autre pour le poser. Jamais un grand sur un petit.' },
       fire: () => { pile.fait = true; }, again: 'Sept coups, pas un de moins : 2 × 2 × 2 − 1.' });
-    [0.44, 0.34, 0.24].forEach((w, k) => L.anim([makeBoxPart(-w / 2, -0.2, 0, w, 0.4, 0.14, ['#b45309', '#d97706', '#f59e0b'][k], '#fde68a')], () => M4.T(X(11.4 + (pile.fait ? 0.46 : -0.46)), Y(12.4), 0.07 + k * 0.145)));
+    [0.44, 0.34, 0.24].forEach((w, k) => L.anim([makeBoxPart(-w / 2, -0.2, 0, w, 0.4, 0.14, ['#b45309', '#d97706', '#f59e0b'][k], '#fde68a')], () => (L.atTable(jeuCageots) ? M4.T(0, 0, -50) : M4.T(X(11.4 + (pile.fait ? 0.46 : -0.46)), Y(12.4), 0.07 + k * 0.145))));
     /* ---------- les arrosoirs de la fontaine, la cloche ---------- */
     L.gadget({ id: 'arrosoirs', x: 8.6, y: 11.5, at: [8.4, 12.1, 0.8], r: 0.45, name: 'Les arrosoirs', verb: 'Remplir', icon: '🚿', dur: 2,
       text: "La fleuriste a besoin d'exactement 5 litres d'eau pour ses bouquets. À la fontaine, deux arrosoirs sans graduation : un de 7 litres et un de 4 litres.",

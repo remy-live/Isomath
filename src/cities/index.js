@@ -36,6 +36,9 @@ import foret from './foret.js';
 import nuages from './nuages.js';
 import bonbons from './bonbons.js';
 import abysses from './abysses.js';
+import glaces from './glaces.js';
+import robots from './robots.js';
+import dinos from './dinos.js';
 import volcan from './volcan.js';
 import manoir from './manoir.js';
 import tortue from './ile-tortue.js';
@@ -69,7 +72,7 @@ import entrepot from './entrepot.js';
 import boutique from './boutique.js';
 import tour from './tour.js';
 
-export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, piscine, gymnase, theatre, restaurant, pirate, sousmarin, aquarium, labo, metro, musee, jungle, temple, totem, usine, station, foret, nuages, bonbons, abysses];
+export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, piscine, gymnase, theatre, restaurant, pirate, sousmarin, aquarium, labo, metro, musee, jungle, temple, totem, usine, station, foret, nuages, bonbons, abysses, glaces, robots, dinos];
 export const CITY_ORDER = CITIES.map(c => c.id);
 /* lieux fermés du mode Aventure : chargés comme une ville, mais hors de la grande enquête (absents de CITY_ORDER) */
 export const PLACES = [entrepot, boutique, tour];

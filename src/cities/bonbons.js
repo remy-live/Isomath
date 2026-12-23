@@ -76,7 +76,7 @@ export default {
     L.gadget({ id: 'recettes', x: bx + 0.9, y: by, at: [bx, by, 0.9], r: 0.5, name: 'Le livre de recettes', verb: 'Lire', icon: '📖', dur: 1.2,
       text: "Le livre de recettes est ouvert à la page des meringues : le nombre d'œufs est proportionnel au nombre de meringues. Une tache de chocolat cache une case.",
       ask: { q: 'Combien d\'œufs faut-il pour 40 meringues ?', answer: 10, hint: 'Pour 8 meringues il faut 2 œufs : on divise par 4. Ou bien : 40 meringues, c\'est 16 + 24.',
-        html: '<table class="timetable" style="margin:0 auto"><tr><th>meringues</th><td>8</td><td>16</td><td>24</td><td>40</td></tr><tr><th>œufs</th><td>2</td><td>4</td><td>6</td><td>?</td></tr></table>' },
+        html: '<table class="dlg-table"><tr><th>meringues</th><td>8</td><td>16</td><td>24</td><td>40</td></tr><tr><th>œufs</th><td>2</td><td>4</td><td>6</td><td>?</td></tr></table>' },
       again: 'Un œuf pour 4 meringues : le coefficient de proportionnalité est 4 (ou un quart, dans l\'autre sens).' });
     /* ---------- le pèse-bonbons (une balance à deux plateaux), la fontaine de limonade ---------- */
     const [px, py] = [9.4, 4.4];

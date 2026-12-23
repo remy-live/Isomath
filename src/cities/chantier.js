@@ -108,11 +108,11 @@ export default {
     fxSpray(L, benne, BX, BY + 0.7, 0.3, 8, ['#a8a29e', '#78716c'], 0.3, 0.1, { dir: 1.57, fan: 0.6, rate: 1.6 });
     /* ---------- les dalles à déplacer : des tours de Hanoï à quatre étages ---------- */
     L.box(10.6, 3.0, 1.9, 0.6, 0.05, '#a16207', { top: '#ca8a04' }); const pile = { fait: false };
-    L.gadget({ id: 'dalles', x: 10.6, y: 2.2, at: [10.6, 3.0, 0.9], r: 0.55, name: 'Les dalles de béton', verb: 'Déplacer', icon: '🧩', dur: 1.5, bonus: 3,
+    const jeuDalles = L.gadget({ id: 'dalles', x: 10.6, y: 2.2, at: [10.6, 3.0, 0.9], r: 0.55, name: 'Les dalles de béton', verb: 'Déplacer', icon: '🧩', dur: 1.5, bonus: 3,
       text: "Quatre dalles de béton empilées, de la plus grande à la plus petite. Il faut déplacer la pile sur l'emplacement de droite, une dalle à la fois, sans jamais poser une grande sur une petite : elle la briserait.",
-      game: { kind: 'hanoi', n: 4, rule: 'Amène les quatre dalles sur l\'emplacement de droite. Touche un emplacement pour prendre la dalle du dessus, puis un autre pour la poser. Jamais une grande sur une petite.' },
+      game: { kind: 'hanoi', n: 4, skin: { nom: ['dalle', 'dalles'], fem: true, cols: ['#cbd5e1', '#94a3b8', '#cbd5e1', '#94a3b8'] }, rule: 'Amène les quatre dalles sur l\'emplacement de droite. Touche un emplacement pour prendre la dalle du dessus, puis un autre pour la poser. Jamais une grande sur une petite.' },
       fire: () => { pile.fait = true; }, again: 'Quinze coups au minimum : 2 × 2 × 2 × 2 − 1.' });
-    [0.5, 0.42, 0.34, 0.26].forEach((w, k) => L.anim([makeBoxPart(-w / 2, -0.24, 0, w, 0.48, 0.08, k % 2 ? BETON : '#94a3b8', BETON2)], () => M4.T(X(10.6 + (pile.fait ? 0.62 : -0.62)), Y(3.0), 0.055 + k * 0.085)));
+    [0.5, 0.42, 0.34, 0.26].forEach((w, k) => L.anim([makeBoxPart(-w / 2, -0.24, 0, w, 0.48, 0.08, k % 2 ? BETON : '#94a3b8', BETON2)], () => (L.atTable(jeuDalles) ? M4.T(0, 0, -50) : M4.T(X(10.6 + (pile.fait ? 0.62 : -0.62)), Y(3.0), 0.055 + k * 0.085))));
     /* ---------- le tas de sable, les palettes, les bidons ---------- */
     L.cone(12.7, 2.4, 0.6, 0.5, '#e7c98a', { n: 14 }); L.prop('barrels', 0.9, 5.6); L.prop('barrels', 13.2, 9.4, 1.57);
     for (const [x, y] of [[5.6, 8.6], [12.9, 7.0], [0.9, 8.4]]) { L.box(x, y, 0.5, 0.4, 0.06, '#a16207', { top: '#ca8a04' }); L.box(x, y, 0.44, 0.34, 0.22, '#b45309', { z: 0.06, top: '#c2410c', ghost: true }); }

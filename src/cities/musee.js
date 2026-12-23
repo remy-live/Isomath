@@ -38,11 +38,11 @@ export default {
     /* ---------- la vitrine du jeu ancien : des tours de Hanoï à quatre disques ---------- */
     L.box(-1.8, -5.7, 1.3, 0.44, 0.3, '#44403c', { top: '#78716c' }); for (const d of [-0.42, 0, 0.42]) L.cyl(-1.8 + d, -5.7, 0.02, 0.42, '#a16207', { z: 0.3, ghost: true });
     const tours = { fait: false };
-    L.gadget({ id: 'hanoi', x: -1.8, y: -5.0, at: [-1.8, -5.7, 1.1], r: 0.5, name: 'Le jeu des quatre disques', verb: 'Jouer au', icon: '🗼', dur: 1.5,
+    const jeuHanoi = L.gadget({ id: 'hanoi', x: -1.8, y: -5.0, at: [-1.8, -5.7, 1.1], r: 0.5, name: 'Le jeu des quatre disques', verb: 'Jouer au', icon: '🗼', dur: 1.5,
       text: "Dans une vitrine ouverte, un jeu très ancien : trois tiges et quatre disques d'ivoire. L'étiquette dit : « Déplacez la tour d'une tige à l'autre. Un seul disque à la fois, jamais un grand sur un petit. »",
-      game: { kind: 'hanoi', n: 4, rule: 'Amène les quatre disques sur la tige de droite. Touche une tige pour prendre son disque du dessus, puis une autre pour le poser. Un grand disque ne se pose jamais sur un plus petit.' },
+      game: { kind: 'hanoi', n: 4, skin: { cols: ['#2563eb', '#16a34a', '#f59e0b', '#dc2626'], forme: 'glace' }, rule: 'Amène les quatre disques sur la tige de droite. Touche une tige pour prendre son disque du dessus, puis une autre pour le poser. Un grand disque ne se pose jamais sur un plus petit.' },
       fire: () => { tours.fait = true; }, again: 'Quatre disques : 15 coups au moins, soit 2 × 2 × 2 × 2 − 1. Avec cinq disques, il en faudrait 31.' });
-    [0.19, 0.15, 0.11, 0.07].forEach((r, k) => L.anim([makeCylPart(0, 0, 0, r, 0.05, 14, ['#dc2626', '#f59e0b', '#16a34a', '#2563eb'][k], '#fef3c7', { closeBottom: true })], () => M4.T(X(-1.8 + (tours.fait ? 0.42 : -0.42)), Y(-5.7), 0.31 + k * 0.055)));
+    [0.19, 0.15, 0.11, 0.07].forEach((r, k) => L.anim([makeCylPart(0, 0, 0, r, 0.05, 14, ['#dc2626', '#f59e0b', '#16a34a', '#2563eb'][k], '#fef3c7', { closeBottom: true })], () => (L.atTable(jeuHanoi) ? M4.T(0, 0, -50) : M4.T(X(-1.8 + (tours.fait ? 0.42 : -0.42)), Y(-5.7), 0.31 + k * 0.055))));
     /* ---------- la galerie des tableaux : le tableau penché sur son chevalet, le grand miroir ---------- */
     for (const y of [-5.6, -3.6, -1.4, 0.6]) L.box(-6.88, y, 0.06, 1.1, 0.36, ['#b91c1c', '#1d4ed8', '#15803d', '#a16207'][Math.round(y + 6) % 4], { z: 0.2, top: '#facc15', ghost: true });
     for (const d of [-0.25, 0.25]) L.rod([-5.9 + d, -6.2, 0], [-5.9, -6.05, 0.9], 0.018, '#78350f');

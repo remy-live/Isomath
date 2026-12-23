@@ -15,14 +15,14 @@ const MOVE = 0.42, POUR = 0.7;   /* durée d'un déplacement de disque, d'un ver
 const de = nom => (/^[aeéèiouh]/.test(nom) ? `d'${nom}` : `de ${nom}`);
 const GAMES = {
   hanoi: {
-    /* gm.skin : l'habillage des disques — { nom: ['chapeau', 'chapeaux'], cols (du plus petit au plus grand), forme ('dome' : bombé ; 'glace' : dessus blanc) } */
+    /* gm.skin : l'habillage des disques — { nom: ['chapeau', 'chapeaux'], cols (du plus petit au plus grand), forme ('dome' : bombé ; 'glace' : dessus blanc), fem (un nom féminin : la dalle) } */
     start: gm => ({ n: gm.n || 3, pegs: [Array.from({ length: gm.n || 3 }, (_, k) => (gm.n || 3) - k), [], []], skin: { nom: ['disque', 'disques'], cols: DISC_COLS, ...gm.skin } }),
     spots: () => 3,
     /* de a vers b : null si le coup est joué, sinon la raison du refus */
     play(st, a, b) {
       const d = st.pegs[a][st.pegs[a].length - 1], top = st.pegs[b][st.pegs[b].length - 1];
       if (d === undefined) return `Il n'y a pas ${de(st.skin.nom[0])} à prendre ici.`;
-      if (top !== undefined && top < d) return `Impossible : un grand ${st.skin.nom[0]} ne se pose jamais sur un plus petit.`;
+      if (top !== undefined && top < d) return st.skin.fem ? `Impossible : une grande ${st.skin.nom[0]} ne se pose jamais sur une plus petite.` : `Impossible : un grand ${st.skin.nom[0]} ne se pose jamais sur un plus petit.`;
       st.pegs[b].push(st.pegs[a].pop()); return null;
     },
     canTake: (st, a) => st.pegs[a].length > 0,
@@ -149,7 +149,7 @@ function syncBar() {
   bar.classList.toggle('show', !!T.g); document.body.classList.toggle('at-table', !!T.g); if (!T.g) return;
   document.getElementById('tableGoal').textContent = T.G.goal(T.st);
   document.getElementById('tableInfo').textContent = `Coups : ${T.moves}${T.G.best(T.st) ? ` • minimum possible : ${T.G.best(T.st)}` : ''}`;
-  const how = T.st.pegs ? `Touche une tour pour soulever son ${T.st.skin.nom[0]} du dessus, puis la tour où le poser.` : 'Touche d\'où vient l\'eau (la fontaine ou un récipient), puis où elle va (un récipient ou la bonde).';
-  const m = document.getElementById('tableMsg'); m.textContent = T.msg || (T.held !== null ? (T.st.pegs ? `${T.st.skin.nom[0][0].toUpperCase()}${T.st.skin.nom[0].slice(1)} soulevé : touche la tour où le poser (ou la même pour le reposer).` : 'Et maintenant, où va l\'eau ?') : how); m.classList.toggle('warn', !!T.msg && !T.won); m.classList.toggle('ok', T.won);
+  const how = T.st.pegs ? `Touche une tour pour soulever ${T.st.skin.fem ? 'sa' : 'son'} ${T.st.skin.nom[0]} du dessus, puis la tour où ${T.st.skin.fem ? 'la' : 'le'} poser.` : 'Touche d\'où vient l\'eau (la fontaine ou un récipient), puis où elle va (un récipient ou la bonde).';
+  const m = document.getElementById('tableMsg'); m.textContent = T.msg || (T.held !== null ? (T.st.pegs ? `${T.st.skin.nom[0][0].toUpperCase()}${T.st.skin.nom[0].slice(1)} ${T.st.skin.fem ? 'soulevée : touche la tour où la poser (ou la même pour la reposer)' : 'soulevé : touche la tour où le poser (ou la même pour le reposer)'}.` : 'Et maintenant, où va l\'eau ?') : how); m.classList.toggle('warn', !!T.msg && !T.won); m.classList.toggle('ok', T.won);
   document.getElementById('btnTableReset').style.display = T.won ? 'none' : ''; document.getElementById('btnTableQuit').textContent = T.won ? '✔ Continuer' : '✕ Plus tard';
 }

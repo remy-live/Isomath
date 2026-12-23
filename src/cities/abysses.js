@@ -51,7 +51,7 @@ export default {
       ...Array.from({ length: 7 }, (_, k) => makeBlobPart(X(qx + Math.cos(k * 0.5 - 0.3) * 0.6), Y(qy + Math.sin(k * 0.5 - 0.3) * 0.5), 0.14, 0.07, 0.07, 0.05, 5, 3, '#fdf2f8')));
     L.solidCirc(qx, qy, 0.62); L.poi('Le coquillage géant', qx, qy, 1.0, 'Le coquillage géant : il met cent ans à fabriquer une perle grosse comme un melon.');
     /* ---------- les coraux : des branches qui montent, une boule au bout ---------- */
-    [[0.9, 6.8], [13.2, 8.4], [5.6, 13.2], [9.0, 13.3], [13.0, 6.0], [0.8, 10.0], [6.2, 6.0], [10.6, 2.0], [12.2, 1.6], [3.6, 7.6]].forEach(([x, y], i) => {
+    [[0.9, 6.8], [13.2, 8.4], [5.6, 13.2], [9.0, 13.3], [13.3, 6.8], [0.8, 10.0], [6.2, 6.0], [10.6, 2.0], [12.2, 1.6], [3.6, 7.6]].forEach(([x, y], i) => {
       const col = CORAUX[i % 5], n = 4 + (i % 3);
       P(makeBlobPart(X(x), Y(y), 0.06, 0.2, 0.2, 0.08, 8, 3, PIERRE2));
       for (let k = 0; k < n; k++) { const a = k * TAU / n + i, r = 0.1 + rnd() * 0.16, h = 0.4 + rnd() * 0.5, tip = [x + Math.cos(a) * r * 1.6, y + Math.sin(a) * r * 1.6, h]; L.rod([x + Math.cos(a) * 0.05, y + Math.sin(a) * 0.05, 0.04], [x + Math.cos(a) * r, y + Math.sin(a) * r, h * 0.55], 0.045, col); L.rod([x + Math.cos(a) * r, y + Math.sin(a) * r, h * 0.55], tip, 0.035, col); P(makeBallPart(X(tip[0]), Y(tip[1]), tip[2], 0.06, 6, 4, col)); }
@@ -62,7 +62,7 @@ export default {
       L.anim([[-0.07, 0, 0.6], [0.06, 0.05, 0.85], [0.02, -0.07, 0.5]].map(([dx, dy, h], k) => makeBlobPart(dx, dy, h / 2, 0.035, 0.035, h / 2, 6, 5, k % 2 ? ALGUE2 : ALGUE)), t => M4.mul(M4.T(X(x), Y(y), 0), M4.mul(M4.RX(Math.sin(t * 1.1 + i) * 0.16), M4.RY(Math.cos(t * 0.9 + i * 2) * 0.12)))));
     /* ---------- la vie du grand bleu : bancs de poissons, méduses, bulles, une tortue ---------- */
     const poisson = (dx, dy, dz, c1, c2) => [makeBlobPart(dx, dy, dz, 0.07, 0.14, 0.06, 7, 4, c1), makeConePart(dx, dy - 0.2, dz - 0.05, 0.06, 0.1, 4, c2, { closeBottom: true })];
-    [[4.4, 6.0, 1.3, 1.3, 0.5, '#f97316', '#ffffff'], [10.2, 5.0, 1.0, 1.9, -0.4, '#38bdf8', '#fde047'], [6.6, 11.8, 1.2, 2.4, 0.33, '#fde047', '#0ea5e9']].forEach(([x, y, r, z, v, c1, c2]) =>
+    [[4.4, 6.0, 1.3, 1.3, 0.5, '#f97316', '#ffffff'], [12.4, 1.6, 0.9, 1.9, -0.4, '#38bdf8', '#fde047'], [6.6, 11.8, 1.2, 2.4, 0.33, '#fde047', '#0ea5e9']].forEach(([x, y, r, z, v, c1, c2]) =>
       L.anim(Array.from({ length: 6 }, (_, k) => { const a = k * 0.42; return poisson(Math.cos(a) * r * (1 - (k % 2) * 0.14), Math.sin(a) * r * (1 - (k % 2) * 0.14), (k % 3) * 0.12, c1, c2).map(p => p); }).flat(), t => M4.mul(M4.T(X(x), Y(y), z), M4.RZ(t * v))));
     [[2.8, 8.8, '#f0abfc'], [8.8, 11.4, '#a5b4fc'], [11.8, 3.0, '#fda4af']].forEach(([x, y, col], i) =>
       L.anim([makeDomePart(0, 0, 0, 0.2, 0.2, 0.16, 9, 4, col, { closeBottom: true }), ...[0, 1, 2, 3, 4].map(k => makeCylPart(Math.cos(k * TAU / 5) * 0.11, Math.sin(k * TAU / 5) * 0.11, -0.34, 0.014, 0.34, 4, col, col))], t => M4.T(X(x) + Math.sin(t * 0.3 + i) * 0.5, Y(y) + Math.cos(t * 0.25 + i) * 0.5, 1.7 + i * 0.3 + Math.sin(t * 1.2 + i) * 0.22)));
@@ -87,7 +87,7 @@ export default {
     L.gadget({ id: 'stele', x: sx, y: sy - 0.9, at: [sx, sy, 1.2], r: 0.5, name: 'La stèle gravée', verb: 'Déchiffrer', icon: '🗿', dur: 1.2,
       text: "Sur la vieille stèle, les Atlantes ont gravé un tableau de valeurs. Le sable a effacé une case.",
       ask: { q: 'Quel nombre manque dans le tableau ?', answer: -9, signed: true, hint: 'Chaque nombre de la seconde ligne est celui du dessus multiplié par −3 : h(x) = −3x.',
-        html: '<table class="timetable" style="margin:0 auto"><tr><th>x</th><td>−2</td><td>0</td><td>1</td><td>3</td></tr><tr><th>h(x)</th><td>6</td><td>0</td><td>−3</td><td>?</td></tr></table>' },
+        html: '<table class="dlg-table"><tr><th>x</th><td>−2</td><td>0</td><td>1</td><td>3</td></tr><tr><th>h(x)</th><td>6</td><td>0</td><td>−3</td><td>?</td></tr></table>' },
       again: 'h(x) = −3x : un positif fois un négatif donne un négatif ; deux négatifs, un positif.' });
     /* ---------- le profondimètre (un cadran sur pied), l'orgue de coquillages ---------- */
     const [dx0, dy0] = [12.4, 5.4];

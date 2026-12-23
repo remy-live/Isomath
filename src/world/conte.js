@@ -7,8 +7,8 @@ import { graphSvg } from '../game/graph.js';
 import { makeBallPart, makeBlobPart, makeCylHorizY, makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { toast } from '../ui/toast.js';
 
-/* un nombre écrit à la française : virgule, vrai signe moins */
-export const nbFr = v => String(v).replace('.', ',').replace('-', '−');
+/* un nombre écrit à la française : virgule, vrai signe moins, une espace entre les classes de trois chiffres (4 500) */
+export const nbFr = v => { const [ent, dec] = String(Math.abs(v)).split('.'); return (v < 0 ? '−' : '') + ent.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (dec ? ',' + dec : ''); };
 
 /* La machine à nombres : un tonneau cerclé, un entonnoir, un tuyau de sortie, deux rouages qui tournent.
    o : x, y, name, icon, verb, intro (ce qu'elle fait, dit la première fois), f (la fonction), calc(x) (le calcul écrit, sans le résultat : « 2 × 3 + 1 »),

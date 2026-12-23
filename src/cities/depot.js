@@ -90,11 +90,11 @@ export default {
     fxSpray(L, pompe, 12.6, 10.4, 0.3, 4, ['#fde047', '#facc15'], 0.15, 0.04, { rate: 1.8 });
     /* ---------- les pneus à empiler : des tours de Hanoï ---------- */
     L.box(5.6, 9.0, 1.7, 0.6, 0.05, TOLE2, { top: TOLE }); const pile = { fait: false };
-    L.gadget({ id: 'pneus', x: 5.6, y: 8.2, at: [5.6, 9.0, 0.9], r: 0.55, name: 'Les pneus', verb: 'Empiler', icon: '🛞', dur: 1.5,
+    const jeuPneus = L.gadget({ id: 'pneus', x: 5.6, y: 8.2, at: [5.6, 9.0, 0.9], r: 0.55, name: 'Les pneus', verb: 'Empiler', icon: '🛞', dur: 1.5,
       text: "Trois pneus empilés, du plus gros (un pneu de bus) au plus petit (un pneu de trottinette). Il faut déplacer la pile sur l'emplacement de droite, un pneu à la fois, sans jamais poser un gros sur un petit.",
-      game: { kind: 'hanoi', n: 3, rule: 'Amène les trois pneus sur l\'emplacement de droite. Touche un emplacement pour prendre le pneu du dessus, puis un autre pour le poser. Jamais un gros sur un petit.' },
+      game: { kind: 'hanoi', n: 3, skin: { nom: ['pneu', 'pneus'], cols: ['#4b5563', '#374151', '#1f2937'] }, rule: 'Amène les trois pneus sur l\'emplacement de droite. Touche un emplacement pour prendre le pneu du dessus, puis un autre pour le poser. Jamais un gros sur un petit.' },
       fire: () => { pile.fait = true; }, again: 'Sept coups, pas un de moins : 2 × 2 × 2 − 1.' });
-    [0.24, 0.19, 0.14].forEach((r, k) => L.anim([makeCylPart(0, 0, 0, r, 0.12, 14, '#1f2937', '#374151'), makeCylPart(0, 0, 0.1, r * 0.5, 0.025, 10, '#9ca3af', '#d1d5db')], () => M4.T(X(5.6 + (pile.fait ? 0.56 : -0.56)), Y(9.0), 0.055 + k * 0.125)));
+    [0.24, 0.19, 0.14].forEach((r, k) => L.anim([makeCylPart(0, 0, 0, r, 0.12, 14, '#1f2937', '#374151'), makeCylPart(0, 0, 0.1, r * 0.5, 0.025, 10, '#9ca3af', '#d1d5db')], () => (L.atTable(jeuPneus) ? M4.T(0, 0, -50) : M4.T(X(5.6 + (pile.fait ? 0.56 : -0.56)), Y(9.0), 0.055 + k * 0.125))));
     /* ---------- les bidons d'huile : un transvasement ---------- */
     L.box(8.4, 13.0, 0.9, 0.4, 0.4, TOLE2, { top: TOLE });
     L.gadget({ id: 'bidons', x: 8.4, y: 12.3, at: [8.4, 13.0, 1.0], r: 0.5, name: "Les bidons d'huile", verb: 'Transvaser', icon: '🛢️', dur: 2,

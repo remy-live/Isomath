@@ -308,6 +308,8 @@ export function makeLieu(id, o) {
       }
       C.gadgets.push(q); return q;
     },
+    /* vrai tant qu'on joue le casse-tête de cette manipulation sur la table : ses pièces animées (une pile qui change de place) s'effacent alors du décor */
+    atTable(q) { return TABLE.g === q; },
     /* ---------- pièges et épreuves de réflexes (game/hazards.js) : rien n'est bloqué, le passage est seulement risqué ---------- */
     /* un point de reprise : touché par un piège, le détective repart du dernier qu'il a atteint */
     checkpoint(x, y, r = 1) { C.checkpoints.push({ x: X(x), y: Y(y), r }); },

@@ -81,7 +81,7 @@ export default {
     L.gadget({ id: 'grimoire', x: bx, y: by - 0.85, at: [bx, by, 0.9], r: 0.5, name: 'Le grimoire', verb: 'Lire', icon: '📖', dur: 1.2,
       text: "Le grimoire du conteur est ouvert à la page d'un tableau de valeurs. Une case est effacée.",
       ask: { q: 'Quel nombre manque dans le tableau ?', answer: 14, hint: 'D\'une colonne à la suivante, x augmente de 1 et h(x) augmente de 3 : h(x) = 3x + 2.',
-        html: '<table class="timetable" style="margin:0 auto"><tr><th>x</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>h(x)</th><td>5</td><td>8</td><td>11</td><td>?</td></tr></table>' },
+        html: '<table class="dlg-table"><tr><th>x</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>h(x)</th><td>5</td><td>8</td><td>11</td><td>?</td></tr></table>' },
       again: 'h(x) = 3x + 2 : on multiplie par 3, puis on ajoute 2.' });
     /* ---------- le puits aux vœux, la harpe des lucioles ---------- */
     L.prop('well', 9.6, 6.2);

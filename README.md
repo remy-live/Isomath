@@ -504,7 +504,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 
 ## Les mondes de conte (v51, v52)
 
-- Un monde de conte est un lieu comme les autres (`makeLieu`), au décor inventé et tout en rondeurs. Quatre mondes, chacun avec son niveau et son enquête :
+- Un monde de conte est un lieu comme les autres (`makeLieu`), au décor inventé et tout en rondeurs. Sept mondes, chacun avec son niveau et son enquête (les trois derniers — `glaces.js` 6e, `robots.js` 4e-3e, `dinos.js` 6e-5e — reprennent le plan de `abysses.js` : mêmes emplacements, autres décors, autres maths) :
   **la forêt enchantée** (`cities/foret.js`, 4e-3e, fonctions), **l'île aux nuages** (`cities/nuages.js`, 3e, fonctions linéaires et affines),
   **le royaume des bonbons** (`cities/bonbons.js`, 5e, programmes de calcul, proportionnalité, fractions et pourcentages), **la cité sous les mers** (`cities/abysses.js`, 4e, nombres relatifs et fonctions ; une salle sans murs, pour qu'il n'y pleuve pas).
 - Ce qu'ils partagent est dans `world/conte.js` : `machineANombres(C, L, o)` (le tonneau à entonnoir et ses rouages ; manipulation `choose` : quelqu'un demande une sortie, on choisit le nombre à verser, la machine écrit le calcul — `o.f`, `o.calc`, `o.undo`, `o.voeux`, `o.cols`),
@@ -518,3 +518,6 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Une manipulation `choose` peut proposer un nombre libre : `choose.free` (la question posée) ajoute le bouton « Un autre nombre », qui ouvre le pavé numérique (`num: { free(v), max, signed }` dans `ui/dialog.js`) ; la machine à nombres s'en sert.
 - Coordonnées à calculer : la sorte A9 « La lecture d'un graphique » donne les deux coordonnées par une droite à lire ; `stepCalc(...).fig = { m, p }` fait apparaître le bouton « 📈 Graphique » de la fiche (`openFigure`, `ui/bag.js`).
 - `animAnimals` (`world/rides.js`) : chaque animal a son horloge, qui s'arrête tant que le détective ou un promeneur est juste devant lui.
+- Figures à regarder (`game/figures.js`) : une sorte de calcul peut rendre `fig: { kind, … }` (`droite`, `horloge`, `domino`, `score`, `table`, `affiches`, `cadenas`) ; `stepCalc(...).figs` les rassemble, le bouton de la fiche montre leurs icônes et `openFigure` ouvre une page par figure. Ajouter une figure : une entrée de `FIGS` (icône, titre, phrase, dessin de 220 px au plus).
+- Les pièces d'un casse-tête quittent le décor pendant qu'on joue : `prop()` dans la manipulation (pièces fixes), ou `L.atTable(g)` dans la fonction d'une pièce animée.
+- Un tableau dans un dialogue : `<table class="dlg-table">`.
