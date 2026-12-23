@@ -10,6 +10,7 @@ import { HUNT } from '../game/hunt.js';
 import { pushPuddles } from '../game/puddles.js';
 import { blinkOn, codeFinds } from '../game/sacoche.js';
 import { SIDE } from '../game/sidequests.js';
+import { DISC_COLS, jugH, SC, spotOf, TABLE, TOP } from '../game/tabletop.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
@@ -454,6 +455,44 @@ export function pushVehicle(I, v, C) {
 /* Messages codés (game/sacoche.js). Un papier à ramasser flotte et tourne. Un support est un poteau qui porte, tourné vers l'entrée du lieu :
    un panneau gravé, la lanterne qui clignote le message en morse, ou la guirlande dont les lampions sont ceux du message. */
 const SIGN_COL = { romains: ['#a8a29e', '#e7e5e4'], mayas: ['#78716c', '#b5b38a'], egypte: ['#b45309', '#fde68a'], braille: ['#64748b', '#f8fafc'], mots: ['#78350f', '#fef3c7'], encre: ['#78350f', '#ffffff'], morse: ['#334155', '#fde047'], lampions: ['#78350f', '#78350f'] };
+/* Le casse-tête en cours, sur sa table (game/tabletop.js) : tout est rond, tout bouge.
+   Hanoï : trois piquets, les disques posés, celui qu'on tient en l'air, celui qui voyage. Récipients : fontaine, deux bocaux de verre où l'eau monte, bonde, filet d'eau qui coule. */
+function pushTable(I) {
+  const T = TABLE; if (!T.g) return;
+  const k = T.pop * T.pop * (3 - 2 * T.pop), n = T.G.spots(), R = n === 3 ? 1.36 : 1.5, O = M4.mul(M4.T(T.x, T.y, T.z), M4.S(k * SC, k * SC, k * SC)), at = i => { const s = spotOf(i); return [(s.x - T.x) / SC, (s.y - T.y) / SC]; };
+  const cyl = (dia, h, hex, x, y, z) => pushCyl(I, O, dia, dia, h, hex, x, y, z + h / 2), glass = (dia, h, x, y, z, a) => I.push({ mesh: MESH.cyl, M: M4.mul(O, M4.T(x, y, z + h / 2), M4.S(dia, dia, h)), tint: [0.78, 0.92, 1, a], alpha: true, noLine: true });
+  cyl(0.5, 0.03, '#7c5a3a', 0, 0, 0); cyl(0.11, TOP - 0.04, '#8a6a47', 0, 0, 0.03); cyl(R, 0.04, '#b98d5b', 0, 0, TOP - 0.04); cyl(R - 0.08, 0.006, '#d2a877', 0, 0, TOP);   /* le guéridon */
+  pushShadow(I, T.x, T.y, T.z, R * 0.6 * k * SC, R * 0.6 * k * SC, 0.2);
+  if (T.st.pegs) {
+    const dia = d => 0.13 + 0.2 * d / T.st.n, zOf = j => TOP + 0.03 + j * 0.05, A = T.anim;
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = at(i); cyl(0.34, 0.024, '#8a6a47', x, y, TOP + 0.006); cyl(0.032, 0.36, '#5b3a1e', x, y, TOP + 0.03); pushBall(I, O, 0.05, 0.05, 0.05, '#5b3a1e', x, y, TOP + 0.39, true);
+      T.st.pegs[i].forEach((d, j) => {
+        let px = x, py = y, pz = zOf(j); const top = j === T.st.pegs[i].length - 1;
+        if (A && top && i === A.b && d === A.disc) {   /* il monte, traverse, redescend */
+          const [ax, ay] = at(A.a), u = A.t, up = TOP + 0.5, m = Math.min(1, Math.max(0, (u - 0.3) / 0.4)), e = m * m * (3 - 2 * m);
+          px = ax + (x - ax) * e; py = ay + (y - ay) * e; pz = u < 0.3 ? zOf(A.from) + (up - zOf(A.from)) * (u / 0.3) : u > 0.7 ? up + (zOf(j) - up) * ((u - 0.7) / 0.3) : up;
+        } else if (top && T.held === i && !T.won) pz += 0.13 + Math.sin(T.t * 5) * 0.012;   /* celui qu'on tient */
+        const c = DISC_COLS[(d - 1) % DISC_COLS.length]; cyl(dia(d), 0.046, c, px, py, pz); cyl(dia(d) - 0.03, 0.006, adjustHex(c, 1.25), px, py, pz + 0.046);
+      });
+    }
+    return;
+  }
+  const A = T.anim, rim = i => (i === 0 ? TOP + 0.4 : i === 3 ? TOP + 0.02 : TOP + 0.03 + jugH(i - 1));
+  { const [x, y] = at(0); cyl(0.2, 0.05, '#94a3b8', x, y, TOP); cyl(0.15, 0.012, '#38bdf8', x, y, TOP + 0.05); cyl(0.045, 0.42, '#64748b', x, y, TOP + 0.05); pushBall(I, O, 0.09, 0.09, 0.09, '#475569', x, y, TOP + 0.47, true);
+    const [x1, y1] = at(1); pushBall(I, O, 0.05, 0.05, 0.05, '#64748b', x + (x1 - x) * 0.2, y + (y1 - y) * 0.2, TOP + 0.42, true); }
+  { const [x, y] = at(3); cyl(0.2, 0.012, '#475569', x, y, TOP); cyl(0.13, 0.006, '#0f172a', x, y, TOP + 0.012); }
+  for (let j = 0; j < 2; j++) {
+    const [x, y] = at(j + 1), h = jugH(j), lift = T.held === j + 1 && !T.won ? 0.05 + Math.sin(T.t * 5) * 0.01 : 0, z0 = TOP + 0.006 + lift, w = Math.max(0, T.shown[j] / T.st.cap[j]) * (h - 0.01);
+    cyl(0.215, 0.022, '#94a3b8', x, y, z0); if (w > 0.003) cyl(0.176, w, T.won && T.st.lv[j] === T.st.goal ? '#22c55e' : '#38bdf8', x, y, z0 + 0.022);
+    glass(0.2, h, x, y, z0 + 0.022, 0.26); cyl(0.212, 0.012, '#e0f2fe', x, y, z0 + 0.022 + h);
+  }
+  if (A) {   /* le filet d'eau, de la source vers l'endroit où il tombe */
+    const [ax, ay] = at(A.a), [bx, by] = at(A.b), za = rim(A.a), zb = rim(A.b);
+    for (let q = 0; q < 9; q++) { const u = (q / 9 + A.t * 2) % 1, e = Math.sin(Math.min(1, A.t * 4) * 1.57) * Math.sin(Math.min(1, (1 - A.t) * 4) * 1.57); if (e < 0.05) continue; pushBall(I, O, 0.04 * e, 0.04 * e, 0.05 * e, '#7dd3fc', ax + (bx - ax) * u, ay + (by - ay) * u, za + (zb - za) * u + Math.sin(u * Math.PI) * 0.16, true); }
+  }
+}
+
 function pushCodes(I, t) {
   for (const f of codeFinds()) {
     if (f.paper) {
@@ -519,7 +558,7 @@ export function collectInstances(I, cam, vis) {
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);
   /* chasse de fête : les objets dorés tournent et flottent un peu */
   if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
-  pushCodes(I, t);
+  pushCodes(I, t); pushTable(I);
   pushPuddles(I); pushSteps(I, t);   /* flaques sous la pluie, empreintes dans la neige */
   if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */

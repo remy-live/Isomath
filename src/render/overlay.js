@@ -11,6 +11,7 @@ import { codeMarks } from '../game/sacoche.js';
 import { prog } from '../game/save.js';
 import { SIDE } from '../game/sidequests.js';
 import { S } from '../game/state.js';
+import { tableTargets } from '../game/tabletop.js';
 import { THEMES } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
@@ -278,6 +279,12 @@ export function drawOverlay(cam, vis, dt) {
     const q = pr(f.x, f.y, f.z + f.h + 0.14 + Math.sin(t * 3 + f.x) * 0.04);
     c.fillStyle = '#fb923c'; c.strokeStyle = '#9a3412'; c.lineWidth = 1.6; c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 12);
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(f.icon, q.x, q.y + 0.5);
+  }
+  /* le casse-tête sur la table (game/tabletop.js) : une pastille par emplacement à toucher, la contenance au-dessus des récipients */
+  for (const s of tableTargets()) {
+    const q = pr(s.x, s.y, s.z), w = s.wide ? 26 : 13; c.font = '800 13px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.globalAlpha = s.dim ? 0.55 : 1; c.fillStyle = s.sel ? '#f97316' : '#ffffff'; c.strokeStyle = s.sel ? '#9a3412' : '#334155'; c.lineWidth = 1.8;
+    c.beginPath(); c.roundRect(q.x - w, q.y - 13, w * 2, 26, 13); c.fill(); c.stroke(); c.fillStyle = s.sel ? '#ffffff' : '#0f172a'; c.fillText(s.text, q.x, q.y + 1); c.globalAlpha = 1;
   }
   /* témoins proches */
   for (const n of W.npcs) {

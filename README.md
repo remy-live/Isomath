@@ -497,3 +497,9 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - `game/calc.js` : `CALCS` décrit chaque sorte — `lv` (niveau à partir duquel elle sert), `label`, `method` (fiche du Carnet), et `one(n, k)` pour une coordonnée ou `both(x, y, k)` pour les deux. Une sorte fabrique son calcul avec des nombres tirés, **puis le refait dans le sens de l'élève** (`v`) : `stepCalc` ne garde que ce qui redonne le bon point. `w` et `why` décrivent la fausse piste (calcul fait de gauche à droite).
 - Ne sont concernées que les étapes dont l'énoncé écrit le point en clair (`calcable`) : `(x ; y)` devient `(? ; ?)`, suivi des deux calculs. Le tirage dépend de l'élève (`SAVE.seed`) ; en mode classe, tout le monde a le même.
 - Ajouter une sorte : une entrée de `CALCS` ; `tests/scenarios/calc.js` vérifie qu'elle tombe juste pour tous les nombres qu'elle accepte et qu'elle sert dans des enquêtes.
+
+## Les casse-tête sur la table (v50)
+
+- Une manipulation avec `game: { kind: 'hanoi', n }` ou `{ kind: 'jugs', a, b, goal, unit? }` ouvre le casse-tête dans le décor : `openTable` (`game/tabletop.js`) pose un guéridon devant le détective, `pushTable` (`render/actors.js`) le dessine chaque image, `render/overlay.js` affiche une pastille par emplacement.
+- `GAMES` décrit chaque jeu sans rien dessiner : `start`, `play(st, a, b)` (null si le coup est joué, sinon la raison du refus), `canTake`, `won`, `goal`, `done`, `solve` (la solution la plus courte, pour les tests : `solveTable`). Ajouter un casse-tête : une entrée de `GAMES`, son dessin dans `pushTable`.
+

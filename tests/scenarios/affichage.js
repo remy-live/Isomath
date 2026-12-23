@@ -43,14 +43,14 @@
   const dialogs = async where => {
     for (let k = 0; k < 16 && G.S.dlg; k++) {
       const d = G.S.dlg, pg = d.pages[d.i]; check(`${where}, dialogue`, $('dlg'));
-      if (pg.game && !d.solved) pg.game.autoSolve();
-      else if (pg.num && !d.solved) { document.querySelector('.num-in').value = String(pg.num.answer + 1).replace('.', ','); document.querySelector('.num-ok').click(); document.querySelector('.num-ok').click(); check(`${where}, réponse fausse`, $('dlg'));
+      if (pg.num && !d.solved) { document.querySelector('.num-in').value = String(pg.num.answer + 1).replace('.', ','); document.querySelector('.num-ok').click(); document.querySelector('.num-ok').click(); check(`${where}, réponse fausse`, $('dlg'));
         document.querySelector('.num-in').value = String(pg.num.answer).replace('.', ','); document.querySelector('.num-ok').click(); check(`${where}, réponse juste`, $('dlg')); }
       else if (pg.quiz && !d.solved) { [...document.querySelectorAll('#dlgOpts .dlg-opt')][pg.quiz.ok].click(); check(`${where}, réponse juste`, $('dlg')); }
       else { const bs = [...document.querySelectorAll('#dlgFoot .pbtn')]; bs[bs.length - 1].click(); if (d === G.S.dlg && d.pages[d.i] === pg) break; }
       if (k % 4 === 3) await frame();
     }
     if (G.S.dlg) G.closeDlgForTest();
+    if (G.TABLE.g) { await frame(); check(`${where}, casse-tête sur la table`, $('tableBar')); G.solveTable(); check(`${where}, casse-tête résolu`, $('tableBar')); G.closeTable(); await dialogs(where); }   /* la barre du casse-tête, puis la suite */
   };
   for (const id of only) {
     issues = []; seen.clear(); localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });

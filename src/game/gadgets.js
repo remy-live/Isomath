@@ -16,6 +16,7 @@ import { NAV } from './nav.js';
 import { prog, SAVE, saveGame } from './save.js';
 import { SIDE } from './sidequests.js';
 import { S } from './state.js';
+import { openTable, tickTable } from './tabletop.js';
 import { emote, W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { cityUnlocked, renderProgress } from '../ui/hud.js';
@@ -161,9 +162,8 @@ export function doGadget(g) {
     return;
   }
   if (known) { trigger(g); if (g.again) toast(`${g.icon} ${g.again}`); return; }
-  if (g.game) {   /* un casse-tête à résoudre pour l'actionner (tours de Hanoï, seaux à transvaser : ui/minigames.js) */
-    let ok = false;
-    openDlg([{ who, text: g.text }, { who: '🧩 ' + g.name, text: g.game.rule, game: { ...g.game, onWin: () => { SAVE.xp = (SAVE.xp || 0) + 5; ok = true; } } }], () => { if (ok) trigger(g); });
+  if (g.game) {   /* un casse-tête à résoudre pour l'actionner : il se joue dans le décor, sur une table (game/tabletop.js) */
+    openDlg([{ who, text: g.text }, { who: '🧩 ' + g.name, text: g.game.rule }], () => openTable(g, won => { if (won) { SAVE.xp = (SAVE.xp || 0) + 5; trigger(g); } }));
   } else if (g.ask) {   /* il faut répondre juste pour l'actionner (ask : une question, ou plusieurs à la suite) : XP comme pour un objet à question (5, 3 ou 1) */
     const asks = [].concat(g.ask); let ok = 0;
     openDlg([{ who, text: g.text }, ...asks.map(a => ({ who: '❓ ' + g.name, text: a.q, num: { answer: a.answer, hint: a.hint, signed: a.signed,
@@ -198,7 +198,7 @@ export function tickGadgets(dt) {
     }
     if (g.t >= (g.ride ? g.ride.dur : g.dur) && g !== GAD.ride) g.t = -1;
   }
-  comeBack(dt);
+  comeBack(dt); tickTable(dt);
 }
 
 /* Les couloirs des trajets au sol (le tour de la parcelle en tracteur, le wagonnet…) : personne ne doit s'y tenir, on se ferait rouler dessus.

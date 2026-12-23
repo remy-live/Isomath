@@ -5,13 +5,14 @@
 (async () => {
   const G = window.IsoMacro, out = [];
   G.PASS.instant = true;
-  const solveDlg = () => {
+  const solveDlg = () => { for (let pass = 0; pass < 3; pass++) {
     for (let n = 0; n < 12 && G.S.dlg; n++) {
       const d = G.S.dlg, pg = d.pages[d.i];
-      if (pg.game && !d.solved) { if (!pg.game.autoSolve()) { issues.push('casse-tête : pas de solution'); return; } }
-      else if (pg.num && !d.solved) { document.querySelector('.num-in').value = String(pg.num.answer).replace('.', ','); document.querySelector('.num-ok').click(); }
+      if (pg.num && !d.solved) { document.querySelector('.num-in').value = String(pg.num.answer).replace('.', ','); document.querySelector('.num-ok').click(); }
       else { const bs = [...document.querySelectorAll('#dlgFoot .pbtn')]; bs[bs.length - 1].click(); }
     }
+    /* le casse-tête se joue sur la table : on le résout, puis on la quitte */
+    if (!G.TABLE.g) break; if (!G.solveTable()) { issues.push('casse-tête : pas de solution'); G.closeTable(); return; } G.closeTable(); }
   };
   for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });

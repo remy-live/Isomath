@@ -16,6 +16,7 @@ import { POV_GAIN, povAvailable, tickPov } from '../game/reward.js';
 import { codeAction, codeAt, doCodeAction, emptyBag } from '../game/sacoche.js';
 import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
+import { closeTable, resetTable, TABLE, tableAt, tableTap, tableTargets } from '../game/tabletop.js';
 import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
 import { GLR, makeCamera } from '../render/gl.js';
@@ -98,6 +99,7 @@ export function onTap(sx, sy) {
   const w = cam.unproj(sx, sy, 0);
   if (S.ruler) { const pt = snapPt(w); if (!S.rulerA || S.rulerB) { S.rulerA = pt; S.rulerB = null; SFX.click(); } else { S.rulerB = pt; SFX.talk(); } return; }
   if (S.dlg) return;
+  if (TABLE.g) { const t = tableAt(sx, sy, cam); if (t) tableTap(t.i); return; }   /* casse-tête sur la table : on touche d'où l'on prend, puis où l'on pose */
   if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
   { const t = advTap(sx, sy, cam); if (t) { walkTo(t.x, t.y, doAction); return; } }   /* aventure : un clic sur un objet à utiliser (les pièces de la boulangerie) y mène et s'en sert */
   for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
@@ -164,6 +166,7 @@ export function bindEvents() {
   document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', ev => { if (ev.target.closest('#expLvls')) return; SFX.click(); playMode(c.dataset.mode); }));
   $('btnDesign').addEventListener('click', () => { closePopups(); renderWardrobe(); $('designPanel').classList.toggle('show'); SFX.click(); });
   $('btnCloseDesign').addEventListener('click', () => { $('designPanel').classList.remove('show'); });
+  $('btnTableReset').addEventListener('click', () => { resetTable(); SFX.click(); }); $('btnTableQuit').addEventListener('click', () => { closeTable(); SFX.click(); });
   $('btnCalc').addEventListener('click', () => { closePopups(); renderCalcPanel(); $('designPanel').classList.remove('show'); $('calcPanel').classList.add('show'); SFX.click(); });
   $('btnCloseCalc').addEventListener('click', () => { $('calcPanel').classList.remove('show'); });
   $('sldTilt').addEventListener('input', e => { setPov(false); S.tPitch = clamp(Number(e.target.value) * Math.PI / 180, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); });
@@ -242,6 +245,7 @@ export function bindEvents() {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
+    if (TABLE.g && !S.dlg) { if (e.code === 'Escape') closeTable(); else if (/^(Digit|Numpad)[1-4]$/.test(e.code)) { const i = +e.code.slice(-1) - 1; if (i < tableTargets().length) tableTap(i); } return; }   /* à la table : 1, 2, 3 (4) pour les emplacements, Échap pour sortir */
     if ($('helpModal').classList.contains('show')) { if (['Enter', 'Space', 'Escape'].includes(e.code)) $('helpModal').classList.remove('show'); return; }
     if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { if (!e.repeat) doAction(); return; }
     if (e.code === 'KeyF') { if (!e.repeat && !S.dlg) doAction(true); return; }
