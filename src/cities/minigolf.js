@@ -120,6 +120,8 @@ export default {
     L.course(9.6, 0.9, 'Le starter', 'sportif');
     L.chase(4, 13, 'Birdie le chapardeur', { col: '#16a34a', col2: '#f8fafc', boast: 'J\'ai fait un trou en un. Dans la mare.' });
     L.spawn(7, 0.8);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a', '#f8fafc'], ['massif', 3], ['rocher', 1]], n: 9 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 4, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 3, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], [null, 3, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

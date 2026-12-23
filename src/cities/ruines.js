@@ -120,6 +120,8 @@ export default {
     L.course(5.6, 0.9, 'Le chef de fouilles', 'archeologue');
     L.chase(2, 6, 'Tesson le chapardeur', { col: '#c2410c', col2: '#fed7aa', boast: 'J\'ai dormi dans une amphore. Très confortable.' });
     L.spawn(7, 0.8);
+    L.dress({ mix: [['rocher', 4, '#d6cfb8', '#bdb59a'], ['buisson', 2, '#7a9a4e'], ['buisson', 1, '#7a9a4e', '#ef4444'], ['souche', 0.5]], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 4, ['#9aa65a', '#8a9a4e']], ['fleur', 1.5, ['#ef4444', '#f8fafc']], ['caillou', 3, ['#d6cfb8', '#bdb59a']], [null, 3, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

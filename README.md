@@ -483,3 +483,11 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Au chargement d'un lieu, `scanRides` (`game/gadgets.js`) joue chaque trajet à blanc et relève par où il passe près du sol (`GAD.tracks`) ; `onTrack(x, y)` sert à ne rien y installer : ni habitant qui demande un service, ni chien perdu, ni point de promenade, ni support de message codé.
 - Pendant un trajet, `makeWay` fait faire un pas de côté à ceux qui sont devant (témoins, habitants, animaux, passants) ; `comeBack` ramène à leur place ceux qui en ont une. `tests/scenarios/lieux.js` vérifie qu'aucun trajet ne passe sur quelqu'un.
 
+## Un sol habité : `L.dress` et `L.details` (v40)
+
+À appeler tout à la fin d'un site en plein air, après `L.spawn`, dans cet ordre :
+
+- `L.dress({ mix, n })` sème `n` objets ronds et solides (`MEUBLES` dans `world/lieu.js` : `rocher`, `buisson`, `souche`, `tronc`, `ballot`, `futs`, `pneus`, `tas`, `tubes`, `touret`, `chateau`, `bonhomme`, `cactus`, `fougere`, `termitiere`, `massif`). Chacun se pose au milieu d'un carreau de sol nu, donc jamais sur un point entier, et loin des manipulations, des trajets, des personnages et des autres objets. `mix` : `[[sorte, poids, ...couleurs], …]`.
+- `L.details({ mix, step })` sème les petits détails sur lesquels on marche (`DETAILS` : `touffe`, `fleur`, `caillou`, `champignon`, `coquillage`, `brindille`, `gravats`, `herbier`, `cratere`), sur le sol nu seulement. `mix` : `[[sorte ou null, poids, [couleurs]], …]` ; `null` laisse des vides.
+- Les deux ont leur propre tirage : ajouter ou retirer un semis ne déplace rien d'autre dans le lieu. `on: [couleurs]` permet de semer aussi sur un sol peint de ces couleurs.
+

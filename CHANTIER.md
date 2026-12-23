@@ -93,10 +93,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v39 : sacoche et messages codés. Neuf enquêtes ont une étape à code, dans le thème du lieu (chiffres romains aux ruines, mayas au temple, égyptiens au musée, morse à la plage, braille à la bibliothèque, lampions à la foire, encre invisible au laboratoire, rébus au marché, anagrammes au collège). La sacoche se vide à chaque enquête ; les fiches « Méthodes » du Carnet sont gratuites.
 - v39 : ce qui roule n'écrase plus personne (`makeWay` / `comeBack` dans `game/gadgets.js`) ; les habitants qui demandent un service et le chien perdu ne s'installent plus sur un trajet (`scanRides`, `onTrack`). Vignoble redessiné : pieds de vigne feuillus avec grappes, piquets et fils, tracteur à roues qui tournent, remorque chargée, caisses, hottes, table des vendangeurs, cyprès.
 - Décidé avec Rémy, à faire : réglage « Coordonnées à calculer » (types d'énigmes choisis par le professeur selon le niveau, fréquence jamais / parfois ≈ 1 étape sur 5 / souvent, fiche Méthode pour chaque type) ; puis nouveaux modèles express et famille A (station, laboratoire, usine, collège). Sa sélection est dans le catalogue d'idées.
+- v40 : les 23 sites en plein air ont un sol habité. `L.dress` sème du petit mobilier rond et solide dans le thème du lieu (rochers, buissons, souches, troncs, ballots, fûts, pneus, tubes, tourets, cactus, châteaux de sable, bonshommes de neige, massifs de fleurs…) ; `L.details` sème ce sur quoi l'on marche (touffes, fleurs, cailloux, champignons, coquillages, gravats, cratères).
 
 ## Reste à faire
 
-- Décors : reprendre les autres lieux comme le vignoble (moins de boîtes, plus de formes rondes et de petits détails).
+- Décors : les intérieurs (salles) n'ont pas encore reçu de détails ; dans les sites, redessiner à la main les objets encore faits de boîtes (comme les vignes et le tracteur du vignoble).
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
 - Idées non faites : animaux qui évitent le détective et les passants.

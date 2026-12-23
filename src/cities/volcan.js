@@ -107,6 +107,8 @@ export default {
     L.course(-4.6, -6.2, 'La cheffe de station', 'ingenieure');
     L.chase(-6, -1, 'Scorie le chapardeur', { col: '#44403c', col2: '#f97316', boast: 'J\'ai fait cuire un œuf sur un caillou. Trop cuit.' });
     L.spawn(0, -6.5);
+    L.dress({ mix: [['rocher', 5, '#57534e', '#44403c'], ['rocher', 2, '#78716c', '#57534e'], ['souche', 0.5]], n: 14 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['caillou', 5, ['#57534e', '#44403c', '#78716c']], ['gravats', 1, ['#292524']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

@@ -115,6 +115,8 @@ export default {
     L.course(1.6, -6.6, 'L\'animateur de Géoland', 'mascotte');
     L.chase(-6, -6, 'Guimauve la chapardeuse', { col: '#f9a8d4', col2: '#be185d', boast: 'J\'ai léché toutes les barbes à papa.' });
     L.spawn(0, -7.2);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a', '#f472b6'], ['massif', 3], ['rocher', 1]], n: 10 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 3, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 3, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

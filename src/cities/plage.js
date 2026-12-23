@@ -116,6 +116,8 @@ export default {
     L.course(7.0, 1.6, 'La monitrice du club de plage', 'surfeuse');
     L.chase(2, 9, 'Pince-mi le chapardeur', { col: '#fb923c', col2: '#7c2d12', boast: 'J\'ai chipé un beignet à la paillote.' });
     L.spawn(8, 0.9);
+    L.dress({ mix: [['chateau', 3], ['rocher', 2, '#bfae88', '#a8997a'], ['tronc', 1]], n: 8 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['coquillage', 3, ['#fda4af', '#fde68a', '#f8fafc']], ['caillou', 2, ['#d6c7a1', '#bfae88']], ['herbier', 1, ['#a3b86c']], [null, 5, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

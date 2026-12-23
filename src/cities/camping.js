@@ -107,6 +107,8 @@ export default {
     L.course(8.4, 1.6, 'L\'animateur du camping', 'sportif');
     L.chase(9, 3, 'Chamallow le chapardeur', { col: '#fbcfe8', col2: '#9d174d', boast: 'J\'ai mangé tous les chamallows de la veillée.' });
     L.spawn(7, 0.9);
+    L.dress({ mix: [['buisson', 2, '#4f9a4a'], ['souche', 2], ['tronc', 2], ['rocher', 2], ['fougere', 1]], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 4, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 2, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], ['champignon', 1, ['#dc2626', '#b45309']], ['brindille', 1, ['#7c5a3a']], ['caillou', 1, ['#a8a29e']], [null, 3, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

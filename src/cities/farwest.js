@@ -135,6 +135,8 @@ export default {
     L.course(10.7, 6.0, 'La cavalière du Pony Express', 'guide');
     L.chase(2, 6, 'Billy le chapardeur', { col: '#b08d57', col2: '#7f1d1d', boast: 'J\'ai attrapé mon ombre au lasso. Enfin, presque.' });
     L.spawn(7, 0.9);
+    L.dress({ mix: [['cactus', 3], ['rocher', 3, '#c4a57b', '#b08968'], ['ballot', 2], ['termitiere', 0.5, '#c9a36b'], ['souche', 1]], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['caillou', 3, ['#b08968', '#a1887f', '#c4a57b']], ['touffe', 3, ['#b5a55a', '#a3a04e']], ['brindille', 1, ['#7c5a3a']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

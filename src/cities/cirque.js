@@ -192,6 +192,8 @@ export default {
     L.course(-2, -6, 'Le moniteur d\'orientation');
     L.chase(-6, 3, 'Chipie la chapardeuse', { col: '#f59e0b', col2: '#78350f', boast: 'C\'est moi qui ai chipé les pompons des clowns.' });
     L.spawn(0, -6.2);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a', '#facc15'], ['ballot', 2], ['massif', 2], ['souche', 1]], n: 9 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 5, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 3, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], ['champignon', 0.5, ['#dc2626']], [null, 3, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

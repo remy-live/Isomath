@@ -111,6 +111,8 @@ export default {
     L.course(9.6, 0.9, 'La régulatrice', 'controleur');
     L.chase(5, 2, 'Klaxon le chapardeur', { col: '#f59e0b', col2: '#1e3a8a', boast: 'J\'ai validé mon ticket douze fois. On ne sait jamais.' });
     L.spawn(7, 0.8);
+    L.dress({ mix: [['pneus', 3], ['futs', 3, '#2563eb', '#f59e0b'], ['tubes', 1], ['touret', 1]], n: 9 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['gravats', 1, ['#6b7280', '#9ca3af']], ['touffe', 0.7, ['#8fae6b']], [null, 8, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

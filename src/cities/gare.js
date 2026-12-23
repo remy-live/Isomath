@@ -100,6 +100,8 @@ export default {
     L.course(9.6, 1.4, 'Le chef de gare', 'controleur');
     L.chase(2, 8, 'Ballast le chapardeur', { col: '#57534e', col2: '#d6d3d1', boast: 'J\'ai dormi dans le wagon-restaurant.' });
     L.spawn(8, 0.8);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a', '#facc15'], ['futs', 1, '#16a34a', '#dc2626'], ['touret', 1], ['massif', 1], ['rocher', 1]], n: 9 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 4, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 1.5, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], ['caillou', 1.5, ['#9ca3af', '#a8a29e']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

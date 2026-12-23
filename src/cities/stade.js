@@ -87,6 +87,8 @@ export default {
     L.course(5.4, 1.2, "L'entraîneur", 'sportif');
     L.chase(10, 2, 'Crampon le chapardeur', { col: '#16a34a', col2: '#14532d', boast: 'J\'ai caché le ballon du match.' });
     L.spawn(7, 0.8);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a'], ['massif', 1, '#f8fafc', '#2563eb']], n: 6 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 2, ['#7fb069', '#6aa35a']], ['fleur', 1, ['#f8fafc']], [null, 6, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

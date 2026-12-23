@@ -124,6 +124,8 @@ export default {
     L.course(9.4, 0.9, 'Le conducteur de travaux', 'ingenieure');
     L.chase(1, 8, 'Boulon le chapardeur', { col: ORANGE, col2: '#1f2937', boast: 'J\'ai serré un écrou à la main. Il s\'est desserré.' });
     L.spawn(7, 0.8);
+    L.dress({ mix: [['tas', 3, '#d6c7a1'], ['tas', 2, '#9ca3af'], ['tubes', 2, '#94a3b8'], ['tubes', 1, '#b45309'], ['touret', 2], ['futs', 1, '#f59e0b', '#2563eb'], ['pneus', 1]], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['gravats', 3, ['#a8a29e', '#d6d3d1', '#b45309']], ['caillou', 3, ['#a8a29e', '#8d877c']], ['brindille', 1, ['#92400e']], ['touffe', 1, ['#a3b86c']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

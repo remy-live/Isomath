@@ -105,6 +105,8 @@ export default {
     L.course(7.0, 5.4, 'Le chef d\'escale', 'controleur');
     L.chase(3, 7, 'Kérosène le chapardeur', { col: '#0ea5e9', col2: '#0c4a6e', boast: 'J\'ai voyagé en soute, gratuitement.' });
     L.spawn(8, 0.8);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a'], ['futs', 1, '#dc2626', '#f59e0b'], ['rocher', 1]], n: 7 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 3, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 1, ['#f8fafc', '#facc15']], [null, 5, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

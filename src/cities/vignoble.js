@@ -152,6 +152,8 @@ export default {
     L.course(9.4, 0.9, 'Le chef de culture', 'jardiniere');
     L.chase(1, 6, 'Pépin le chapardeur', { col: '#7c3aed', col2: '#bbf7d0', boast: 'J\'ai compté les grains d\'une grappe. Deux fois. Pas le même résultat.' });
     L.spawn(7.2, 0.8);
+    L.dress({ mix: [['buisson', 2, '#4f9a4a', '#f472b6'], ['rocher', 1], ['souche', 1], ['massif', 1], ['ballot', 1]], n: 7 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ mix: [['touffe', 5, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 2, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], ['caillou', 1, ['#a8a29e', '#bdb5a6']], [null, 3, ['']]], step: 0.7 });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

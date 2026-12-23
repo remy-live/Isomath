@@ -159,6 +159,8 @@ export default {
     L.course(-6, -5, 'La monitrice d\'orientation', 'exploratrice');
     L.chase(0, 4, 'Ouistiti le chapardeur', { col: '#a16207', col2: '#422006', count: 4, boast: 'J\'ai piqué la boussole de l\'expédition.' });
     L.spawn(-6, -7.3);
+    L.dress({ mix: [['fougere', 4], ['buisson', 2, '#2f7d3a', '#f43f5e'], ['rocher', 2, '#8a9a8a', '#6f7f6f'], ['tronc', 1], ['termitiere', 1]], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['herbier', 3, ['#4f8f4a', '#3f7d3f']], ['fleur', 2, ['#f43f5e', '#f59e0b', '#e879f9']], ['champignon', 1, ['#dc2626', '#f59e0b']], ['touffe', 3, ['#5f9f52', '#4f8f4a']], [null, 2, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

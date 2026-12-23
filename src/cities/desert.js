@@ -99,6 +99,8 @@ export default {
     L.course(9.2, 1.6, 'Le guide du désert', 'guide');
     L.chase(7, 4, 'Simoun le chapardeur', { col: '#eab308', col2: '#713f12', boast: 'J\'ai bu le thé du chef. Avec trois sucres.' });
     L.spawn(8, 0.9);
+    L.dress({ mix: [['rocher', 4, '#d2b48c', '#b08968'], ['cactus', 3, '#5a9b57'], ['termitiere', 1, '#d2b48c']], n: 14 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['caillou', 4, ['#d2b48c', '#c2a06e', '#b08968']], ['touffe', 1.5, ['#b5a55a']], ['brindille', 0.5, ['#f5f5dc']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

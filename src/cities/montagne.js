@@ -102,6 +102,8 @@ export default {
     L.course(9.6, 1.6, 'Le pisteur-secouriste', 'guide');
     L.chase(13, 2, 'Flocon le chapardeur', { col: '#f8fafc', col2: '#94a3b8', boast: 'J\'ai fait fondre le bonhomme de neige. Exprès.' });
     L.spawn(8, 0.9);
+    L.dress({ mix: [['bonhomme', 2], ['rocher', 4, '#94a3b8', '#64748b'], ['souche', 1], ['tronc', 1]], n: 10 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['caillou', 2, ['#94a3b8', '#cbd5e1']], ['touffe', 0.7, ['#6b8f71']], ['brindille', 0.5, ['#7c5a3a']], [null, 6, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

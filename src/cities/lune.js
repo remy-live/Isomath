@@ -94,6 +94,8 @@ export default {
     L.course(1.0, -2.4, 'La commandante', 'commandante');
     L.chase(-4, 1, 'Cratère le chapardeur', { col: '#e5e7eb', col2: '#475569', boast: 'J\'ai rongé le fromage du petit-déjeuner. Tout le fromage.' });
     L.spawn(0, -1.0);
+    L.dress({ mix: [['rocher', 1, '#9ea3ac', '#7d828b']], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['cratere', 2, ['#a3a8b1']], ['caillou', 4, ['#8b9099', '#9ea3ac']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

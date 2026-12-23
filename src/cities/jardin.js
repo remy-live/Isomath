@@ -103,6 +103,8 @@ export default {
     L.course(-1.6, -6.7, 'Le chef jardinier', 'jardiniere');
     L.chase(-5, -7, 'Buis le chapardeur', { col: '#16a34a', col2: '#052e16', boast: 'J\'ai taillé une haie en forme de chat. En forme de moi.' });
     L.spawn(0, -7.4);
+    L.dress({ mix: [['massif', 4], ['massif', 2, '#a78bfa', '#f8fafc'], ['buisson', 2, '#3f8a45', '#f472b6']], n: 8 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['fleur', 2, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], ['touffe', 1, ['#7fb069']], [null, 6, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

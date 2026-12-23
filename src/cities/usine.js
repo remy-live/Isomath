@@ -116,6 +116,8 @@ export default {
     L.course(5.4, 1.6, 'Le chef de la sécurité', 'gardien');
     L.chase(9, 4, 'Rivet le chapardeur', { col: '#f97316', col2: '#1f2937', boast: 'J\'ai appuyé sur le gros bouton rouge. Il ne fallait pas.' });
     L.spawn(3, 1.0);
+    L.dress({ mix: [['futs', 3, '#2563eb', '#f59e0b'], ['futs', 1, '#16a34a', '#dc2626'], ['tubes', 2], ['touret', 2], ['pneus', 1]], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['gravats', 1, ['#9ca3af', '#6b7280']], ['touffe', 1, ['#8fae6b']], [null, 7, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

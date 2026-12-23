@@ -113,6 +113,8 @@ export default {
     L.course(7.0, 2.6, 'Le garde champêtre', 'gardien');
     L.chase(9, 4, 'Praline la chapardeuse', { col: '#f472b6', col2: '#fef3c7', boast: 'J\'ai gagné un poisson rouge. Je l\'ai appelé Requin.' });
     L.spawn(9, 1.3);
+    L.dress({ mix: [['ballot', 2], ['buisson', 2, '#4f9a4a', '#facc15'], ['futs', 1, '#dc2626', '#facc15'], ['massif', 1]], n: 8 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 4, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 2, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], [null, 4, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

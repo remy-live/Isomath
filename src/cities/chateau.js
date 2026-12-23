@@ -132,6 +132,8 @@ export default {
     L.course(1.6, -4.3, 'Le héraut du château', 'garde');
     L.chase(3, 1, 'Hermine la chapardeuse', { col: '#f8fafc', col2: '#1f2937', boast: 'J\'ai goûté le rôti du seigneur.' });
     L.spawn(0, -7.5);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a', '#f472b6'], ['rocher', 3], ['ballot', 1], ['souche', 1], ['tronc', 1]], n: 12 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 4, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 2, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], ['caillou', 2, ['#a8a29e', '#bdb5a6']], [null, 3, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

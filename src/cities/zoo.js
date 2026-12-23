@@ -139,6 +139,8 @@ export default {
     L.course(9.3, 2.1, "L'animatrice du zoo", 'soigneur');
     L.chase(15, 10, 'Pistache la chapardeuse', { col: '#84cc16', col2: '#3f6212', boast: 'J\'ai goûté le repas des manchots. Délicieux.' });
     L.spawn(8, 1.2);
+    L.dress({ mix: [['buisson', 3, '#4f9a4a', '#f472b6'], ['massif', 2], ['rocher', 2], ['souche', 1]], n: 10 });   /* petit mobilier semé au milieu des carreaux nus, loin de tout ce qui sert à l'enquête */
+    L.details({ step: 0.6, mix: [['touffe', 5, ['#86bd6f', '#74ad5f', '#98cc80']], ['fleur', 2, ['#facc15', '#f8fafc', '#f472b6', '#fb923c']], ['caillou', 1, ['#a8a29e']], [null, 3, ['']]] });   /* le sol n'est pas nu : petits détails semés, sur lesquels on marche */
     return C;
   },
   quest: {

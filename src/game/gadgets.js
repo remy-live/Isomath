@@ -222,10 +222,10 @@ function makeWay(q, dt) {
   const C = W.C, last = GAD.last; GAD.last = [q[0], q[1]];
   if (!last || q[2] - C.zAt(q[0], q[1]) >= TRACK_H) return;
   const vx = q[0] - last[0], vy = q[1] - last[1], v = Math.hypot(vx, vy); if (v < dt * 0.25) return;   /* à l'arrêt, on ne dérange personne */
-  const ux = vx / v, uy = vy / v, ok = (x, y) => NAV.free(x, y) && !C.blocked(x, y);
+  const ux = vx / v, uy = vy / v, ahead = Math.max(AHEAD, v / dt * 0.6), ok = (x, y) => NAV.free(x, y) && !C.blocked(x, y);   /* plus ça va vite, plus on se range tôt */
   /* où se ranger, depuis (hx ; hy) : un pas du côté où l'on est déjà ; s'il n'y a pas la place, de l'autre côté, ou un peu plus loin */
   const refuge = (hx, hy) => {
-    const dx = hx - q[0], dy = hy - q[1], along = dx * ux + dy * uy, lat = dy * ux - dx * uy; if (along < -BEHIND || along > AHEAD || Math.abs(lat) >= PAS) return null;
+    const dx = hx - q[0], dy = hy - q[1], along = dx * ux + dy * uy, lat = dy * ux - dx * uy; if (along < -BEHIND || along > ahead || Math.abs(lat) >= PAS) return null;
     const s = lat < 0 ? -1 : 1, a = Math.abs(lat) - 0.1, to = (k, d, f) => [hx - uy * k * d + ux * f, hy + ux * k * d + uy * f];
     return [to(s, PAS - a, 0), to(-s, PAS + a, 0), to(s, PAS - a, 0.5), to(-s, PAS + a, 0.5), to(s, PAS - a, -0.5), to(-s, PAS + a, -0.5), to(s, 0.95 - a, 0), to(-s, 0.95 + a, 0)]
       .find(t => ok(t[0], t[1]) && ok((t[0] + hx) / 2, (t[1] + hy) / 2)) || [hx, hy];
