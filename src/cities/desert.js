@@ -48,9 +48,9 @@ export default {
       text: "Le puits du campement. Un dromadaire assoiffé peut boire 100 litres d'eau en 10 minutes ! Le seau contient 8 litres.",
       ask: { q: 'Combien de seaux faut-il au moins tirer pour lui donner ses 100 litres ?', answer: 13, hint: '12 seaux : 96 litres, pas assez. Il en faut un treizième.' }, again: 'Encore un seau : le dromadaire a soif.' });
     fxShow(L, puits, [makeCylPart(0, 0, 0, 0.06, 0.09, 8, '#78350f', '#38bdf8')], 6.2, 6.6, 0.3, u => M4.T(0, 0, 0.3 * Math.sin(u * Math.PI)));
-    for (const [d, r, hgt] of [[-0.25, 0.15, 0.24], [0.2, 0.1, 0.16]]) L.cyl(2.2 + d, 9.0, r, hgt, '#92400e', { top: '#78350f' });
     L.gadget({ id: 'outres', x: 2.2, y: 8.3, at: [2.2, 9.0, 0.9], r: 0.5, name: 'Les outres', verb: 'Remplir', icon: '💧', dur: 2,
       text: "Pour la traversée, le guide veut exactement 4 litres d'eau dans la gourde du chef. Il n'a que deux outres sans repère : une de 8 litres et une de 5 litres.",
+      prop() { for (const [d, r, hgt] of [[-0.25, 0.15, 0.24], [0.2, 0.1, 0.16]]) L.cyl(2.2 + d, 9.0, r, hgt, '#92400e', { top: '#78350f' }); },
       game: { kind: 'jugs', a: 8, b: 5, goal: 4, names: ["l'outre de 8 L", "l'outre de 5 L"], rule: 'Obtiens exactement 4 litres dans une des deux outres. Tu peux en remplir une à la source, la vider, ou la verser dans l\'autre (jusqu\'à ce que l\'une soit vide ou l\'autre pleine).' },
       again: 'Quatre litres : quatre outres de 5 L versées, deux outres de 8 L vidées, car 4 × 5 − 2 × 8 = 4.' });
     /* ---------- la tour de guet ---------- */

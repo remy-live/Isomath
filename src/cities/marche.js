@@ -72,9 +72,9 @@ export default {
       fire: () => { pile.fait = true; }, again: 'Sept coups, pas un de moins : 2 × 2 × 2 − 1.' });
     [0.44, 0.34, 0.24].forEach((w, k) => L.anim([makeBoxPart(-w / 2, -0.2, 0, w, 0.4, 0.14, ['#b45309', '#d97706', '#f59e0b'][k], '#fde68a')], () => M4.T(X(11.4 + (pile.fait ? 0.46 : -0.46)), Y(12.4), 0.07 + k * 0.145)));
     /* ---------- les arrosoirs de la fontaine, la cloche ---------- */
-    L.cyl(8.2, 12.0, 0.13, 0.22, '#16a34a', { top: '#15803d' }); L.cyl(8.55, 12.3, 0.1, 0.16, '#0ea5e9', { top: '#0369a1' });
     L.gadget({ id: 'arrosoirs', x: 8.6, y: 11.5, at: [8.4, 12.1, 0.8], r: 0.45, name: 'Les arrosoirs', verb: 'Remplir', icon: '🚿', dur: 2,
       text: "La fleuriste a besoin d'exactement 5 litres d'eau pour ses bouquets. À la fontaine, deux arrosoirs sans graduation : un de 7 litres et un de 4 litres.",
+      prop() { L.cyl(8.2, 12.0, 0.13, 0.22, '#16a34a', { top: '#15803d' }); L.cyl(8.55, 12.3, 0.1, 0.16, '#0ea5e9', { top: '#0369a1' }); },
       game: { kind: 'jugs', a: 7, b: 4, goal: 5, names: ["l'arrosoir de 7 L", "l'arrosoir de 4 L"], rule: 'Obtiens exactement 5 litres dans un des deux arrosoirs. Tu peux en remplir un à la fontaine, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Cinq litres : 4 + 4 + 4 − 7 = 5.' });
     for (const d of [-0.3, 0.3]) L.cyl(1.4 + d, 12.6, 0.04, 1.0, '#78350f'); L.rod([1.1, 12.6, 1.0], [1.7, 12.6, 1.0], 0.03, '#78350f');

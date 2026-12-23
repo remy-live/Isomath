@@ -107,9 +107,9 @@ export default {
       ask: { q: 'Combien pèsera-t-il dans 4 semaines, en kilogrammes ?', answer: 5, hint: '4 × 500 g = 2 000 g, soit 2 kg de plus que ses 3 kg.' }, again: 'Le lionceau gigote sur le plateau : 3 kg, pour l\'instant.' });
     fxShow(L, balance, [makeBoxPart(-0.09, -0.05, 0, 0.18, 0.1, 0.08, '#d97706', '#f59e0b', { includeBottom: true }), makeBoxPart(0.07, -0.04, 0.05, 0.08, 0.08, 0.08, '#b45309', '#d97706', { includeBottom: true })], 12.9, 2.0, 0.27, (u, t) => M4.RZ(Math.sin(t * 6) * 0.3));
     /* le biberon de l'éléphanteau : deux seaux sans graduation et un robinet, il faut exactement 4 litres */
-    L.cyl(11.5, 1.2, 0.13, 0.22, '#94a3b8', { top: '#38bdf8' }); L.cyl(11.9, 1.25, 0.1, 0.16, '#94a3b8', { top: '#64748b' }); L.cyl(11.7, 0.85, 0.03, 0.5, '#475569', { ghost: true });
     L.gadget({ id: 'seaux', x: 11.7, y: 1.9, at: [11.7, 1.2, 0.9], r: 0.5, name: "Le biberon de l'éléphanteau", verb: 'Préparer', icon: '🍼', dur: 2,
       text: "L'éléphanteau de la nurserie boit des biberons de 4 litres, pas un de plus, pas un de moins. Mais il n'y a ici qu'un robinet et deux seaux sans graduation : un de 5 litres et un de 3 litres.",
+      prop() { L.cyl(11.5, 1.2, 0.13, 0.22, '#94a3b8', { top: '#38bdf8' }); L.cyl(11.9, 1.25, 0.1, 0.16, '#94a3b8', { top: '#64748b' }); L.cyl(11.7, 0.85, 0.03, 0.5, '#475569', { ghost: true }); },
       game: { kind: 'jugs', a: 5, b: 3, goal: 4, names: ['le seau de 5 L', 'le seau de 3 L'], rule: 'Obtiens exactement 4 litres dans un des deux seaux. Tu peux remplir un seau au robinet, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Quatre litres tout rond : par exemple 5 − 3 = 2, puis 2 + 5 − 3 = 4.' });
     L.cyl(2.0, 9.6, 0.04, 0.5, '#475569', { ghost: true }); L.rod([1.85, 9.6, 0.5], [2.2, 9.6, 0.62], 0.035, '#1f2937');

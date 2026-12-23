@@ -105,14 +105,13 @@ export default {
       ask: [{ q: 'Quelle note joue le tuyau numéro 3 ?', answer: -1, signed: true, hint: '2 × 3 − 7 = 6 − 7.' }, { q: 'Quel tuyau joue la note 9 ?', answer: 8, hint: '2n − 7 = 9 : il faut que 2n = 16.' }], again: 'Du grave à l\'aigu : −5, −3, −1, 1, 3, 5… on ajoute 2 à chaque tuyau.',
       sfx: [[196, 0.25, 'sine', 0.06, 0], [262, 0.25, 'sine', 0.06, 0.3], [330, 0.25, 'sine', 0.06, 0.6], [392, 0.5, 'sine', 0.06, 0.9]] });
     /* ---------- deux casse-tête : les bonbonnes d'air, les anneaux de corail ---------- */
-    for (const [d, h] of [[-0.17, 0.4], [0.17, 0.3]]) { L.cyl(7.4 + d, 12.4, 0.12, h, '#facc15', { n: 10, top: '#eab308' }); P(makeBlobPart(X(7.4 + d), Y(12.4), h, 0.12, 0.12, 0.08, 9, 3, '#facc15'), makeCylPart(X(7.4 + d), Y(12.4), h + 0.06, 0.03, 0.07, 6, PIERRE2, PIERRE2)); }
     L.gadget({ id: 'bonbonnes', x: 7.4, y: 11.5, at: [7.4, 12.4, 0.8], r: 0.5, name: "Les bonbonnes d'air", verb: 'Transvaser', icon: '🤿', dur: 2,
       text: "Pour remonter à la surface, le scaphandrier a besoin d'exactement 4 litres d'air. Il n'a que deux bonbonnes sans cadran : une de 7 litres et une de 5 litres.",
+      prop() { for (const [d, h] of [[-0.17, 0.4], [0.17, 0.3]]) { L.cyl(7.4 + d, 12.4, 0.12, h, '#facc15', { n: 10, top: '#eab308' }); P(makeBlobPart(X(7.4 + d), Y(12.4), h, 0.12, 0.12, 0.08, 9, 3, '#facc15'), makeCylPart(X(7.4 + d), Y(12.4), h + 0.06, 0.03, 0.07, 6, PIERRE2, PIERRE2)); } },
       game: { kind: 'jugs', a: 7, b: 5, goal: 4, names: ['la bonbonne de 7 L', 'la bonbonne de 5 L'] }, done: 'Quatre litres tout rond : 7 + 7 − 5 − 5 = 4.' });
-    for (let k = 0; k < 4; k++) P(makeCylPart(X(1.4), Y(8.0), k * 0.07, 0.3 - k * 0.055, 0.07, 12, CORAUX[k], CORAUX[k], { smooth: true, closeBottom: k > 0 }));
-    L.solidCirc(1.4, 8.0, 0.3);
     L.gadget({ id: 'anneauxcorail', x: 2.3, y: 8.0, at: [1.4, 8.0, 0.8], r: 0.5, name: 'Les anneaux de corail', verb: 'Empiler', icon: '🪸', dur: 2,
       text: "Quatre anneaux de corail, du plus grand au plus petit, à porter sur le piquet de droite. Un seul à la fois, et jamais un grand sur un petit !",
+      prop() { for (let k = 0; k < 4; k++) P(makeCylPart(X(1.4), Y(8.0), k * 0.07, 0.3 - k * 0.055, 0.07, 12, CORAUX[k], CORAUX[k], { smooth: true, closeBottom: k > 0 })); L.solidCirc(1.4, 8.0, 0.3); },
       game: { kind: 'hanoi', n: 4, skin: { nom: ['anneau', 'anneaux'], cols: CORAUX.slice(0, 4).reverse() } }, done: 'Quinze coups, le minimum : 2 × 2 × 2 × 2 − 1.' });
     /* ---------- cinq perles à ramasser ---------- */
     [[1.0, 2.0], [6.0, 3.2], [11.0, 4.6], [9.2, 12.6], [4.6, 12.4]].forEach(([x, y], i) => {

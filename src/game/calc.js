@@ -116,8 +116,8 @@ export const CALCS = {
     both(x, y, k) {
       if (x < 0 || x > 12 || y < 0 || y > 12) return null;
       for (let t = 0; t < 12; t++) {
-        const m = [1, -1, 0.5, -0.5, 2, -2][k(0, 5)], a = k(0, 12), p = x - m * a, b = m * y + p;   /* g(a) = x et g(y) = b */
-        if (a === y || !Number.isInteger(b) || b < 0 || b > 12 || b === x || p < -12 || p > 24) continue;
+        const m = [1, -1, 0.5, -0.5][k(0, 3)], a = k(0, 12), p = x - m * a, b = m * y + p;   /* g(a) = x et g(y) = b */
+        if (a === y || !Number.isInteger(b) || b < 0 || b > 12 || b === x || p < -4 || p > 16 || 12 * m + p < -4 || 12 * m + p > 16) continue;   /* la droite traverse presque tout le graphique */
         return { t: `Ouvre le graphique (bouton 📈). Abscisse : la hauteur de la droite pour x = ${a} (l'image de ${a}). Ordonnée : la valeur de x pour laquelle la droite est à la hauteur ${b} (l'antécédent de ${b}).`, v: [m * a + p, (b - p) / m], fig: { m, p } };
       }
       return null;

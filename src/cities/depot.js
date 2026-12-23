@@ -96,9 +96,10 @@ export default {
       fire: () => { pile.fait = true; }, again: 'Sept coups, pas un de moins : 2 × 2 × 2 − 1.' });
     [0.24, 0.19, 0.14].forEach((r, k) => L.anim([makeCylPart(0, 0, 0, r, 0.12, 14, '#1f2937', '#374151'), makeCylPart(0, 0, 0.1, r * 0.5, 0.025, 10, '#9ca3af', '#d1d5db')], () => M4.T(X(5.6 + (pile.fait ? 0.56 : -0.56)), Y(9.0), 0.055 + k * 0.125)));
     /* ---------- les bidons d'huile : un transvasement ---------- */
-    L.box(8.4, 13.0, 0.9, 0.4, 0.4, TOLE2, { top: TOLE }); L.cyl(8.2, 13.0, 0.13, 0.26, '#f59e0b', { z: 0.4, top: '#fbbf24', ghost: true }); L.cyl(8.6, 13.0, 0.09, 0.18, '#3b82f6', { z: 0.4, top: '#60a5fa', ghost: true });
+    L.box(8.4, 13.0, 0.9, 0.4, 0.4, TOLE2, { top: TOLE });
     L.gadget({ id: 'bidons', x: 8.4, y: 12.3, at: [8.4, 13.0, 1.0], r: 0.5, name: "Les bidons d'huile", verb: 'Transvaser', icon: '🛢️', dur: 2,
       text: "Pour la vidange, il faut exactement 6 litres d'huile. Sur l'établi, deux bidons sans graduation : un de 9 litres et un de 4 litres, et un grand fût pour les remplir.",
+      prop() { L.cyl(8.2, 13.0, 0.13, 0.26, '#f59e0b', { z: 0.4, top: '#fbbf24', ghost: true }); L.cyl(8.6, 13.0, 0.09, 0.18, '#3b82f6', { z: 0.4, top: '#60a5fa', ghost: true }); },
       game: { kind: 'jugs', a: 9, b: 4, goal: 6, names: ['le bidon de 9 L', 'le bidon de 4 L'], rule: 'Obtiens exactement 6 litres dans le grand bidon. Tu peux remplir un bidon au fût, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Six litres : 9 − 4 − 4 = 1, puis 1 + 9 − 4 = 6.' });
     /* ---------- cinq tickets perdus ---------- */

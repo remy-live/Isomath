@@ -94,14 +94,13 @@ export default {
       text: "La fontaine de limonade remplit tous les verres pareil : avec 3 verres, on a servi 45 centilitres.",
       ask: [{ q: 'Combien de centilitres dans un seul verre ?', answer: 15, hint: '45 ÷ 3.' }, { q: 'Combien de centilitres pour 7 verres ?', answer: 105, hint: '7 × 15.' }], again: 'On passe par l\'unité : un verre, puis autant de verres qu\'on veut.' });
     /* ---------- deux casse-tête : les pots de sirop, le gâteau à étages ---------- */
-    for (const [dx, h, col] of [[-0.16, 0.36, FRAISE], [0.16, 0.26, '#f97316']]) { L.cyl(7.4 + dx, 12.2, 0.12, h, col, { n: 10, top: '#fecaca' }); L.cyl(7.4 + dx, 12.2, 0.13, 0.04, GLACE, { z: h, n: 10, ghost: true }); }
     L.gadget({ id: 'sirops', x: 7.4, y: 11.35, at: [7.4, 12.2, 0.8], r: 0.5, name: 'Les pots de sirop', verb: 'Transvaser', icon: '🍯', dur: 2,
       text: "La recette demande exactement 2 litres de sirop de fraise. On n'a que deux pots sans graduation : un de 8 litres et un de 5 litres.",
+      prop() { for (const [dx, h, col] of [[-0.16, 0.36, FRAISE], [0.16, 0.26, '#f97316']]) { L.cyl(7.4 + dx, 12.2, 0.12, h, col, { n: 10, top: '#fecaca' }); L.cyl(7.4 + dx, 12.2, 0.13, 0.04, GLACE, { z: h, n: 10, ghost: true }); } },
       game: { kind: 'jugs', a: 8, b: 5, goal: 2, names: ['le pot de 8 L', 'le pot de 5 L'] }, done: 'Deux litres tout rond : 5 + 5 − 8 = 2.' });
-    for (let k = 0; k < 3; k++) P(makeCylPart(X(1.6), Y(1.6), k * 0.15, 0.32 - k * 0.08, 0.13, 12, ['#f6d7a8', ROSE, CREME][k], GLACE, { smooth: true, closeBottom: k > 0 }));
-    P(makeBallPart(X(1.6), Y(1.6), 0.5, 0.06, 6, 4, FRAISE)); L.solidCirc(1.6, 1.6, 0.33);
     L.gadget({ id: 'gateau', x: 2.5, y: 1.6, at: [1.6, 1.6, 0.8], r: 0.5, name: 'Le gâteau à étages', verb: 'Déplacer', icon: '🎂', dur: 2,
       text: "Un gâteau à trois étages, à porter jusqu'au plat de droite. Un seul étage à la fois, et jamais un grand étage sur un petit : il s'écraserait !",
+      prop() { for (let k = 0; k < 3; k++) P(makeCylPart(X(1.6), Y(1.6), k * 0.15, 0.32 - k * 0.08, 0.13, 12, ['#f6d7a8', ROSE, CREME][k], GLACE, { smooth: true, closeBottom: k > 0 })); P(makeBallPart(X(1.6), Y(1.6), 0.5, 0.06, 6, 4, FRAISE)); L.solidCirc(1.6, 1.6, 0.33); },
       game: { kind: 'hanoi', n: 3, skin: { nom: ['étage', 'étages'], forme: 'glace', cols: [CREME, ROSE, '#f6d7a8'] } }, done: 'Sept voyages, pas un de plus : le gâteau est intact.' });
     /* ---------- cinq dragées dorées à ramasser ---------- */
     [[1.2, 3.6], [5.6, 4.6], [10.8, 6.0], [9.6, 12.8], [5.2, 12.2]].forEach(([x, y], i) => {

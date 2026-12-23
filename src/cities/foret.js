@@ -97,15 +97,14 @@ export default {
       ask: { q: 'Combien de lucioles sur la corde numéro 10 ?', answer: 39, hint: '4 × 10 − 1.' }, again: 'Une note pour chaque corde : 3, 7, 11, 15… on ajoute 4 à chaque fois.',
       sfx: [[523, 0.2, 'sine', 0.06, 0], [659, 0.2, 'sine', 0.06, 0.25], [784, 0.2, 'sine', 0.06, 0.5], [1047, 0.4, 'sine', 0.06, 0.75]] });
     /* ---------- deux casse-tête : les fioles de rosée, les chapeaux de champignon ---------- */
-    for (const [dx, h, col] of [[-0.14, 0.34, '#7dd3fc'], [0.14, 0.22, '#a5f3fc']]) { L.cyl(7.6 + dx, 11.9, 0.09, h, col, { n: 9, top: '#e0f2fe' }); L.cyl(7.6 + dx, 11.9, 0.05, 0.06, '#e0f2fe', { z: h, n: 7, ghost: true }); }
     L.gadget({ id: 'fioles', x: 7.6, y: 11.05, at: [7.6, 11.9, 0.8], r: 0.5, name: 'Les fioles de rosée', verb: 'Transvaser', icon: '🧪', dur: 2,
       text: "La fée a besoin d'exactement 4 gouttes de rosée pour son philtre. Elle n'a que deux fioles sans graduation : une de 5 gouttes et une de 3 gouttes.",
+      prop() { for (const [dx, h, col] of [[-0.14, 0.34, '#7dd3fc'], [0.14, 0.22, '#a5f3fc']]) { L.cyl(7.6 + dx, 11.9, 0.09, h, col, { n: 9, top: '#e0f2fe' }); L.cyl(7.6 + dx, 11.9, 0.05, 0.06, '#e0f2fe', { z: h, n: 7, ghost: true }); } },
       game: { kind: 'jugs', a: 5, b: 3, goal: 4, unit: ['gouttes', 'gt'], names: ['la fiole de 5 gouttes', 'la fiole de 3 gouttes'] },
       done: 'Quatre gouttes tout rond : le philtre est prêt.' });
-    for (let k = 0; k < 3; k++) { P(makeCylPart(X(2.2), Y(8.0), k * 0.09, 0.03, 0.06, 6, PIED, PIED), makeDomePart(X(2.2), Y(8.0), 0.03 + k * 0.09, 0.3 - k * 0.08, 0.3 - k * 0.08, 0.1, 10, 3, ['#dc2626', '#f97316', '#eab308'][k], { closeBottom: true })); }
-    L.solidCirc(2.2, 8.0, 0.3);
     L.gadget({ id: 'chapeaux', x: 3.1, y: 8.0, at: [2.2, 8.0, 0.8], r: 0.5, name: 'Les chapeaux de champignon', verb: 'Empiler', icon: '🍄', dur: 2,
       text: "Trois chapeaux de champignon, du plus grand au plus petit, à porter jusqu'à la souche de droite. Un lutin ne porte qu'un chapeau à la fois, et jamais un grand sur un petit !",
+      prop() { for (let k = 0; k < 3; k++) { P(makeCylPart(X(2.2), Y(8.0), k * 0.09, 0.03, 0.06, 6, PIED, PIED), makeDomePart(X(2.2), Y(8.0), 0.03 + k * 0.09, 0.3 - k * 0.08, 0.3 - k * 0.08, 0.1, 10, 3, ['#dc2626', '#f97316', '#eab308'][k], { closeBottom: true })); } L.solidCirc(2.2, 8.0, 0.3); },
       game: { kind: 'hanoi', n: 3, skin: { nom: ['chapeau', 'chapeaux'], forme: 'dome', cols: ['#eab308', '#f97316', '#dc2626'] } }, done: 'Sept voyages, pas un de plus : les lutins applaudissent.' });
     /* ---------- cinq pierres de lune à ramasser ---------- */
     [[1.2, 2.0], [6.0, 4.2], [11.0, 4.8], [9.2, 12.4], [4.4, 12.6]].forEach(([x, y], i) => {

@@ -85,9 +85,10 @@ export default {
     L.box(3.4, -2.9, 1.0, 0.4, 0.6, BLANC, { top: '#cbd5e1' }); L.box(3.4, -2.69, 0.16, 0.012, 0.16, CROIX, { z: 0.24, ghost: true });
     /* ---------- la pharmacie : les étagères, le doseur ---------- */
     L.box(-6.7, 4.5, 0.3, 4.2, 0.9, BLANC, { top: '#cbd5e1' }); for (let k = 0; k < 13; k++) for (const z of [0.12, 0.5]) L.box(-6.544, 2.6 + k * 0.32, 0.012, 0.26, 0.26, ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#c084fc'][(k + (z > 0.3 ? 2 : 0)) % 5], { z, ghost: true });
-    L.box(-3.0, 6.3, 1.4, 0.5, 0.45, '#a78bfa', { top: '#ede9fe' }); L.cyl(-3.3, 6.3, 0.07, 0.2, '#fca5a5', { z: 0.45, ghost: true }); L.cyl(-2.8, 6.3, 0.05, 0.14, '#93c5fd', { z: 0.45, ghost: true });
+    L.box(-3.0, 6.3, 1.4, 0.5, 0.45, '#a78bfa', { top: '#ede9fe' });
     L.gadget({ id: 'doseur', x: -3.0, y: 5.55, at: [-3.0, 6.3, 1.0], r: 0.5, name: 'Le doseur de sirop', verb: 'Doser avec', icon: '🧪', dur: 2,
       text: "La pharmacienne doit préparer exactement 5 mL de sirop. Elle n'a que deux petits gobelets sans graduation : un de 7 mL et un de 3 mL, et un grand flacon pour les remplir.",
+      prop() { L.cyl(-3.3, 6.3, 0.07, 0.2, '#fca5a5', { z: 0.45, ghost: true }); L.cyl(-2.8, 6.3, 0.05, 0.14, '#93c5fd', { z: 0.45, ghost: true }); },
       game: { kind: 'jugs', a: 7, b: 3, goal: 5, unit: ['millilitres', 'mL'], names: ['le gobelet de 7 mL', 'le gobelet de 3 mL'], rule: 'Obtiens exactement 5 mL dans le grand gobelet. Tu peux remplir un gobelet au flacon, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Cinq millilitres : trois fois le petit gobelet, moins une fois le grand, puis encore un petit. 3 + 3 + 3 − 7 + 3 = 5.' });
     L.box(-4.6, 3.2, 1.6, 0.4, 0.45, '#a78bfa', { top: '#ede9fe' });

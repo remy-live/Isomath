@@ -108,9 +108,9 @@ export default {
       ask: { q: 'À quelle hauteur est le dernier barreau, en mètres ? (Le premier est à 25 cm du sol.)', answer: 6, hint: '24 × 25 cm = 600 cm.' },
       ride: { dur: 7, pose: 'hang', at: u => { const on = Math.min(1, u / 0.1, (1 - u) / 0.1), k = Math.sin(Math.min(1, Math.max(0, (u - 0.1) / 0.8)) * Math.PI); return [X(gx + 0.62 + 0.33 * (1 - on)), Y(gy), 1.35 * k, Math.PI]; } }, landed: 'De là-haut, on voit les dix rangs de vigne, bien parallèles.' });
     /* ---------- les bonbonnes à transvaser ---------- */
-    L.cyl(5.75, 2.2, 0.13, 0.26, '#86efac', { top: '#4ade80' }); L.cyl(5.95, 2.55, 0.1, 0.2, '#93c5fd', { top: '#60a5fa' });
     L.gadget({ id: 'bonbonnes', x: 5.8, y: 1.5, at: [5.85, 2.35, 0.8], r: 0.45, name: 'Les bonbonnes', verb: 'Transvaser', icon: '🫙', dur: 2,
       text: "La cuisinière du mas a besoin d'exactement 6 litres de jus de raisin pour sa gelée. Près du puits, deux récipients sans graduation : une bonbonne de 8 litres et un broc de 5 litres.",
+      prop() { L.cyl(5.75, 2.2, 0.13, 0.26, '#86efac', { top: '#4ade80' }); L.cyl(5.95, 2.55, 0.1, 0.2, '#93c5fd', { top: '#60a5fa' }); },
       game: { kind: 'jugs', a: 8, b: 5, goal: 6, names: ['la bonbonne de 8 L', 'le broc de 5 L'], rule: 'Obtiens exactement 6 litres dans la bonbonne. Tu peux remplir un récipient, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Six litres : 8 − 5 = 3, puis 3 + 8 − 5 = 6.' });
     /* ---------- le tracteur : le tour de la parcelle du Clos ---------- */

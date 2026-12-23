@@ -8,6 +8,7 @@ import { SFX } from '../game/audio.js';
 import { LOOKS, THIEF } from '../game/characters.js';
 import { chaseTalk } from '../game/chase.js';
 import { courseTalk } from '../game/course.js';
+import { TABLE } from '../game/tabletop.js';
 import { W } from '../game/world.js';
 import { makeArcBlockPart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
@@ -295,12 +296,16 @@ export function makeLieu(id, o) {
     /* Une manipulation (game/gadgets.js) : un objet du lieu que l'on actionne avec le bouton d'action.
        g : id, x, y (le point où l'on se tient pour l'actionner, libre), at ([x, y, z] de l'objet : sa pastille), r (portée), name, verb, icon, text (lu la première fois), ask ({ q, answer, hint } : il faut répondre pour l'actionner),
        dur (durée de l'animation) ou toggle (marche / arrêt), ride ({ pts: [[x, y, z]…] ou at(u) → [x, y, z, cap] en coordonnées du monde, dur } : emmène le détective), item (objet à ramasser, group),
-       gate (grille qu'elle ouvre), fire (fonction appelée quand elle se déclenche), bonus (pièces offertes la première fois),
+       gate (grille qu'elle ouvre), fire (fonction appelée quand elle se déclenche), prop() (dessine les pièces d'un casse-tête : elles quittent le décor tant que la table est ouverte), bonus (pièces offertes la première fois),
        choose (un réglage à choisir à chaque fois : setup(), text(), opts() → [{ label, value, good }], pick(value)) ; ride.pose (posture pendant le trajet), ride.after() (à l'arrivée) ; landed peut être une fonction. Le gadget rendu porte son horloge : g.t (−1 au repos), g.on. */
     gadget(g) {
       const q = { r: 0.75, icon: '🖐', verb: 'Utiliser', dur: 2.5, ...g, x: X(g.x), y: Y(g.y), t: -1, on: false };
       q.mark = g.at ? [X(g.at[0]), Y(g.at[1]), g.at[2] ?? 0.8] : [q.x, q.y, 0.8];   /* où flotte sa pastille : au-dessus de l'objet (at), sinon au-dessus du point où l'on se tient */
       if (g.ride) q.ride = { dur: 4, ...g.ride, pts: g.ride.pts && g.ride.pts.map(p => [X(p[0]), Y(p[1]), p[2] || 0]) };
+      if (g.prop) {   /* les pièces d'un casse-tête, posées dans le décor : pendant qu'on y joue, elles sont sur la table et plus ici */
+        const n0 = C.parts.length; g.prop(); const parts = C.parts.splice(n0);
+        C.anim.push({ parts, fn: () => (TABLE.g === q ? M4.T(0, 0, -50) : M4.T(0, 0, 0)) });
+      }
       C.gadgets.push(q); return q;
     },
     /* ---------- pièges et épreuves de réflexes (game/hazards.js) : rien n'est bloqué, le passage est seulement risqué ---------- */

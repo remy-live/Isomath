@@ -81,9 +81,10 @@ export default {
     L.anim([makeBoxPart(-0.9, -0.2, 0, 1.8, 0.4, 0.03, '#f59e0b', '#fde68a', { includeBottom: true }), makeRodPart([-1.0, 0, 0.3], [-0.9, 0, 0.02], 0.008, '#78350f'), makeRodPart([1.0, 0, 0.3], [0.9, 0, 0.02], 0.008, '#78350f')],
       () => M4.T(X(11.6), Y(6.2 + (GAD.ride === hamac ? 0.16 * Math.sin(hamac.t / 6 * 12.566) : 0)), 0.34));
     /* ---------- le point d'eau (transvasement), le barbecue ---------- */
-    L.cyl(12.4, 2.4, 0.04, 0.6, '#475569', { ghost: true }); L.cyl(12.0, 2.5, 0.14, 0.26, '#2563eb', { top: '#1d4ed8' }); L.cyl(12.75, 2.55, 0.1, 0.18, '#16a34a', { top: '#15803d' });
+    L.cyl(12.4, 2.4, 0.04, 0.6, '#475569', { ghost: true });
     L.gadget({ id: 'bidons', x: 12.4, y: 3.15, at: [12.4, 2.4, 1.0], r: 0.5, name: 'Les bidons du point d\'eau', verb: 'Remplir', icon: '🚰', dur: 2,
       text: "Pour la soupe de ce soir, il faut exactement 6 litres d'eau. Au point d'eau, il n'y a que deux bidons sans graduation : un de 9 litres et un de 4 litres.",
+      prop() { L.cyl(12.0, 2.5, 0.14, 0.26, '#2563eb', { top: '#1d4ed8' }); L.cyl(12.75, 2.55, 0.1, 0.18, '#16a34a', { top: '#15803d' }); },
       game: { kind: 'jugs', a: 9, b: 4, goal: 6, names: ['le bidon de 9 L', 'le bidon de 4 L'], rule: 'Obtiens exactement 6 litres dans un des deux bidons. Tu peux remplir un bidon au robinet, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Six litres pour la soupe : par exemple, deux bidons de 9 L moins trois bidons de 4 L.' });
     L.box(9.6, 4.6, 0.6, 0.4, 0.4, '#44403c', { top: '#1c1917' });

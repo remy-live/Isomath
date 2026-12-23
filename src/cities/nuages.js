@@ -98,14 +98,13 @@ export default {
         html: '<table class="timetable" style="margin:0 auto"><tr><th>x (heures)</th><td>2</td><td>4</td><td>6</td><td>8</td></tr><tr><th>p(x) (mm)</th><td>5</td><td>10</td><td>15</td><td>?</td></tr></table>' },
       again: 'p(x) = 2,5x : une fonction linéaire, c\'est une situation de proportionnalité.' });
     /* ---------- deux casse-tête : les arrosoirs de pluie, les anneaux d'arc-en-ciel ---------- */
-    for (const [dx, h, col] of [[-0.16, 0.34, '#60a5fa'], [0.16, 0.24, '#93c5fd']]) { L.cyl(5.4 + dx, 12.6, 0.11, h, col, { n: 9, top: '#e0f2fe' }); L.rod([5.4 + dx + 0.1, 12.6, h * 0.5], [5.4 + dx + 0.24, 12.6, h + 0.04], 0.02, col); }
     L.gadget({ id: 'arrosoirs', x: 5.4, y: 11.75, at: [5.4, 12.6, 0.8], r: 0.5, name: 'Les arrosoirs de pluie', verb: 'Transvaser', icon: '🚿', dur: 2,
       text: "Pour arroser l'arc-en-ciel, il faut exactement 5 litres de pluie. On n'a que deux arrosoirs sans graduation : un de 7 litres et un de 4 litres.",
+      prop() { for (const [dx, h, col] of [[-0.16, 0.34, '#60a5fa'], [0.16, 0.24, '#93c5fd']]) { L.cyl(5.4 + dx, 12.6, 0.11, h, col, { n: 9, top: '#e0f2fe' }); L.rod([5.4 + dx + 0.1, 12.6, h * 0.5], [5.4 + dx + 0.24, 12.6, h + 0.04], 0.02, col); } },
       game: { kind: 'jugs', a: 7, b: 4, goal: 5, names: ["l'arrosoir de 7 L", "l'arrosoir de 4 L"] }, done: 'Cinq litres tout rond : l\'arc-en-ciel retrouve ses couleurs.' });
-    for (let k = 0; k < 4; k++) P(makeCylPart(X(12.6), Y(7.5), k * 0.07, 0.3 - k * 0.055, 0.07, 12, ARC[k + 1], ARC[k + 1], { smooth: true, closeBottom: k > 0 }));
-    L.solidCirc(12.6, 7.5, 0.3);
     L.gadget({ id: 'anneaux', x: 11.7, y: 7.5, at: [12.6, 7.5, 0.8], r: 0.5, name: "Les anneaux d'arc-en-ciel", verb: 'Empiler', icon: '🌈', dur: 2,
       text: "Quatre anneaux d'arc-en-ciel, du plus grand au plus petit, à porter sur le piquet de droite. Un seul à la fois, et jamais un grand sur un petit !",
+      prop() { for (let k = 0; k < 4; k++) P(makeCylPart(X(12.6), Y(7.5), k * 0.07, 0.3 - k * 0.055, 0.07, 12, ARC[k + 1], ARC[k + 1], { smooth: true, closeBottom: k > 0 })); L.solidCirc(12.6, 7.5, 0.3); },
       game: { kind: 'hanoi', n: 4, skin: { nom: ['anneau', 'anneaux'], cols: ARC.slice(1, 5).reverse() } }, done: 'Quinze coups : 2 × 2 × 2 × 2 − 1. Avec un anneau de plus, il en faudrait 31.' });
     /* ---------- cinq plumes d'or à ramasser ---------- */
     [[1.4, 1.4], [6.2, 4.8], [9.2, 11.4], [13.0, 12.4], [1.4, 9.6]].forEach(([x, y], i) => {

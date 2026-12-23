@@ -108,11 +108,12 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v51 : premier monde de conte, la forêt enchantée (`cities/foret.js`) : machine à nombres, graphique à lire (`game/graph.js`), grimoire, puits, harpe, fioles (transvasement), chapeaux (Hanoï), pierres de lune ; tenues lutin et fée ; guéridon posé du côté dégagé.
 - v52 : trois autres mondes de conte — l'île aux nuages (`nuages.js`, 3e), le royaume des bonbons (`bonbons.js`, 5e), la cité sous les mers (`abysses.js`, 4e) ; la machine à nombres et le panneau du graphique passent dans `world/conte.js` ; `bg` pour un site, `L.pond(…, { fige })` ; un souvenir par monde.
 - v53 : Hanoï — on touche la tour elle-même (le disque monte au-dessus du piquet, les tours où l'on peut le poser passent au vert), disques habillés (`game.skin` : chapeaux, étages de gâteau, anneaux) ; machine à nombres : « Un autre nombre » (pavé libre, `choose.free`) ; sorte de calcul A9 « La lecture d'un graphique » avec le bouton « 📈 Graphique » de la fiche ; les animaux (`animAnimals`) s'arrêtent devant le détective et les promeneurs ; un souvenir pour chaque lieu ; le lac figé garde sa couleur sur le plan ; fenêtres des maisons rondes tournées vers la caméra.
+- v54 : les pièces d'un casse-tête (`prop()` d'une manipulation) quittent le décor tant que la table est ouverte (15 casse-tête) ; A9 : droites qui traversent tout le graphique, bouton 📈 réduit à son icône.
 
 ## Reste à faire
 
 - Décors : bâtiments et personnages restent en cubes (choix de Rémy).
 
-- Le guéridon d'un casse-tête apparaît à côté de l'objet posé dans le décor (qui reste en place).
+- Casse-tête dont les pièces restent dans le décor pendant qu'on joue : labo, collège, temple, musée, et les piles de Hanoï du dépôt, du chantier et du marché.
 - Idées du catalogue pas encore mises en scène dans un décor.
 - Vérifier à l'œil, en jouant, les trajets où l'on est emmené (seules des images fixes ont été regardées).
