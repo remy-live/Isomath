@@ -27,6 +27,7 @@ import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
+import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
@@ -69,7 +70,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || remarksOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -180,7 +181,7 @@ export function bindEvents() {
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); if ($('caseHint').classList.contains('show')) $('caseHint').scrollIntoView({ block: 'nearest' }); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
-  $('btnMethod').addEventListener('click', openMethod); $('btnFigure').addEventListener('click', openFigure); $('btnBag').addEventListener('click', toggleBag); $('btnCloseBag').addEventListener('click', toggleBag);
+  bindRemarks(); $('btnMethod').addEventListener('click', openMethod); $('btnFigure').addEventListener('click', openFigure); $('btnBag').addEventListener('click', toggleBag); $('btnCloseBag').addEventListener('click', toggleBag);
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); renderHome(); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
   $('btnReveal').addEventListener('click', () => { SFX.click(); expressReveal(); });
@@ -255,7 +256,7 @@ export function bindEvents() {
     if (e.code === 'KeyC') { if (!e.repeat) { if (DRAFT.open) closeDraft(); else openDraft(); } return; }
     if (e.code === 'KeyB') { if ($('btnBag').style.display !== 'none') toggleBag(); } else if (e.code === 'KeyL') releaseDelivery(); else if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
     else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
-    else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); closePopups(); }
+    else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); closeRemarks(); closePopups(); }
     keys.add(e.code);
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) S.follow = true;
   });

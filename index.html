@@ -18,6 +18,7 @@
       <button class="tbtn gold" id="btnGrade" title="Tes étoiles et ton grade de détective : ouvre le carnet"><span id="starCount">0★</span><span id="gradeLbl">🔰 Stagiaire</span></button>
       <button class="tbtn" id="btnBook" aria-label="Carnet" title="Carnet d'enquête">📓<span class="lbl">Carnet</span></button>
       <button class="tbtn" id="btnBag" aria-label="Sacoche" title="Ta sacoche : ce que tu as trouvé dans cette enquête (touche B)" style="display:none">🎒<span class="lbl">Sacoche</span><b class="tb-n" id="bagN"></b></button>
+      <button class="tbtn" id="btnNote" aria-label="Écrire une remarque" title="Une remarque, un bug, une idée ? Écris-la ici : elle est gardée dans le rapport">💬<span class="lbl">Remarque</span></button>
       <span class="tbtn clock" id="hudClock" title="L'heure qu'il est en ville">🕑 8 h 00</span>
     </div>
     <div class="bar-group">
@@ -226,6 +227,20 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal-box">
+      <div class="panel-head"><span>💬 Ta remarque</span><button class="pbtn" id="btnCloseNote">✕</button></div>
+      <div class="modal-body">
+        <div class="note-ctx" id="noteCtx"></div>
+        <label class="note-lbl" for="noteText">Qu'est-ce qui ne va pas, ou qu'est-ce qui te plaît ?</label>
+        <textarea id="noteText" class="note-text" rows="4" placeholder="Écris ici ce que tu as vu : un bug, une phrase pas claire, une idée…"></textarea>
+        <div class="note-foot"><input id="noteWho" class="note-who" type="text" maxlength="20" placeholder="Ton prénom" autocomplete="off" aria-label="Ton prénom"><button class="pbtn green" id="btnNoteSave">Enregistrer</button></div>
+        <div class="note-head"><b id="noteCount"></b><span><button class="pbtn" id="btnNoteShare">📤 Envoyer le rapport</button> <button class="pbtn" id="btnNoteClear">🗑 Tout effacer</button></span></div>
+        <div id="noteList" class="note-list"></div>
+        <textarea id="noteOut" class="note-text" rows="5" readonly style="display:none" aria-label="Le rapport en texte"></textarea>
+      </div>
+    </div>
+  </div>
   <div class="modal-backdrop" id="bookModal">
     <div class="modal-box">
       <div class="panel-head"><span>📓 Carnet d'enquête</span><button class="pbtn" id="btnCloseBook">✕</button></div>

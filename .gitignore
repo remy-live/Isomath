@@ -2,3 +2,5 @@ node_modules/
 dist/
 tests/captures/
 .DS_Store
+android/out/
+android/IsoMacro.apk

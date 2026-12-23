@@ -522,3 +522,10 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Les pièces d'un casse-tête quittent le décor pendant qu'on joue : `prop()` dans la manipulation (pièces fixes), ou `L.atTable(g)` dans la fonction d'une pièce animée.
 - Un tableau dans un dialogue : `<table class="dlg-table">`.
 - Noms des personnages (`knownNpc`, `game/investigation.js`) : l'étiquette d'un personnage ne donne son nom que s'il est connu — témoin déjà trouvé, personne à qui l'on a parlé (`prog(id).met`), ou personne qui propose une épreuve. Un inconnu n'a que la bulle 💬 quand on est à portée. La barre de debug montre tout, sauf si l'on coche « vue de l'élève » (onglet Vue ; `seeAll()` dans `game/state.js`).
+
+## Remarques des testeurs et appli Android (v57)
+
+- Le bouton 💬 de la barre du haut ouvre « Ta remarque » (`ui/remarks-panel.js`) : on écrit, la remarque est enregistrée avec l'endroit où l'on est (lieu, étape, position, mode — `remarkContext`, `game/remarks.js`). Le rapport est gardé à part de la partie (clé `isomacro-remarques`) et s'envoie en texte : feuille de partage dans l'appli Android (`window.IsoApp.share`), partage du navigateur, sinon presse-papiers.
+- `android/` : l'appli Android est une WebView qui joue `dist/isomacro.html` hors ligne (`fr.remy.isomacro`). `android/build.sh` la fabrique avec les outils du SDK (aapt2, d8, zipalign, apksigner), sans Gradle ; la clé de signature est dans le dépôt pour que chaque version s'installe par-dessus la précédente.
+- `.github/workflows/apk.yml` : à chaque poussée sur `main`, GitHub fabrique l'APK et le dépose sur la branche `apk` (`IsoMacro.apk`).
+- `VERSION` (`game/remarks.js`) : le nom de version, écrit en tête du rapport et dans l'APK.
