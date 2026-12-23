@@ -6,11 +6,12 @@ import { AMB } from '../game/ambiance.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { gadgetMarks } from '../game/gadgets.js';
+import { knownNpc } from '../game/investigation.js';
 import { NAV } from '../game/nav.js';
 import { codeMarks } from '../game/sacoche.js';
 import { prog } from '../game/save.js';
 import { SIDE } from '../game/sidequests.js';
-import { S } from '../game/state.js';
+import { S, seeAll } from '../game/state.js';
 import { tableTargets } from '../game/tabletop.js';
 import { THEMES } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
@@ -239,7 +240,7 @@ export function drawOverlay(cam, vis, dt) {
   /* noms des lieux */
   if (S.showLabels) {
     for (const lm of C.pois) {
-      if (tooFar(lm) || (C.lieu && !S.debug && Math.hypot(lm.x - P.x, lm.y - P.y) > LABEL_R)) continue;   /* dans un lieu, les noms n'apparaissent qu'en s'approchant */
+      if (tooFar(lm) || (C.lieu && !seeAll() && Math.hypot(lm.x - P.x, lm.y - P.y) > LABEL_R)) continue;   /* dans un lieu, les noms n'apparaissent qu'en s'approchant */
       const q = pr(lm.x, lm.y, lm.z + 0.3); if (q.x < -60 || q.y < -20 || q.x > vis.W + 60 || q.y > vis.H + 20) continue;
       label(lm, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y, {}, 20 - Math.hypot(lm.x - P.x, lm.y - P.y) / 10);
     }
@@ -290,7 +291,8 @@ export function drawOverlay(cam, vis, dt) {
   for (const n of W.npcs) {
     if (n.hidden) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d > 2.6) continue;
     const q = pr(n.x, n.y, n.z + (n.cat ? 0.3 : 0.52)); if (q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
-    label(n, (d < 0.8 ? '💬 ' : '') + n.name, q.x, q.y, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 40 - d, d < 0.8);
+    const known = knownNpc(n); if (!known && d >= 0.8) continue;   /* un inconnu : pas de nom, seulement la bulle quand on est assez près pour lui parler */
+    label(n, known ? (d < 0.8 ? '💬 ' : '') + n.name : '💬', q.x, q.y, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 40 - d, d < 0.8);
   }
   /* passants qui ont une question */
   { const asked = prog(W.id).asked;

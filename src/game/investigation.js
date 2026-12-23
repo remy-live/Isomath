@@ -18,7 +18,7 @@ import { earnPov, povUnlockPage } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
-import { S } from './state.js';
+import { S, seeAll } from './state.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { doVisitAction, visitAction } from './visit.js';
@@ -145,6 +145,12 @@ export function nearNpc(r = 0.8) {
 }
 
 /* Ce que le bouton d'action fera ici (même ordre de priorité que doAction) */
+/* Le nom d'un personnage ne s'affiche que si on le connaît : un témoin déjà trouvé, quelqu'un à qui l'on a parlé, ou quelqu'un qui propose une épreuve.
+   Sinon il suffirait de lire les étiquettes pour trouver le témoin, sans calculer ses coordonnées. */
+const npcKey = n => n.id || n.name;
+export const knownNpc = n => seeAll() || !!n.act || !!n.express || (n.step !== undefined && n.step < prog(W.id).step) || prog(W.id).met.includes(npcKey(n));
+const meet = n => { const m = prog(W.id).met; if (!m.includes(npcKey(n))) { m.push(npcKey(n)); saveGame(); } };
+
 export function findInteract() {
   const aa = advAction(); if (aa) return aa;   /* aventure : ramasser un objet, pousser une caisse, taper un code */
   const da = deliveryAction(); if (da) return da;   /* livraison : prendre, échanger, donner */
@@ -155,7 +161,7 @@ export function findInteract() {
   /* après l'objectif en cours (jamais masqué), avant les conversations : objet doré de la chasse de fête, porte d'un bâtiment */
   const ha = huntAction(); if (ha) return ha;
   const dr = doorAction(); if (dr) return dr;
-  if (n) return { kind: 'npc', o: n, label: `💬 Parler : ${n.name}` };
+  if (n) return { kind: 'npc', o: n, label: knownNpc(n) ? `💬 Parler : ${n.name}` : '💬 Parler' };
   let bg = null, bgd = 0.8;
   for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
   if (bg) return { kind: 'giver', o: bg, label: bg.done || SIDE.active === bg ? `💬 Parler : ${bg.name}` : `🤝 ${bg.name} a besoin d'aide` };
@@ -210,6 +216,7 @@ export function doAction(forceInspect) {
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
     if (n.act) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); n.act(n); return; }   /* un figurant qui propose une épreuve : moniteur d'orientation, chapardeur à poursuivre */
+    meet(n);
     if (n.extra) { n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: n.text || EXTRA_LINES[n.line] }], () => { n.talking = false; }); return; }
     if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }

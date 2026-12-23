@@ -15,7 +15,7 @@ import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { prog, SAVE, saveGame } from './save.js';
 import { SIDE } from './sidequests.js';
-import { S } from './state.js';
+import { S, seeAll } from './state.js';
 import { openTable, tickTable } from './tabletop.js';
 import { emote, W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
@@ -287,7 +287,7 @@ export function updateGadgetLine() {
 /* Les pastilles des manipulations (render/overlay.js). Elles n'apparaissent que de près : à l'élève d'explorer le lieu pour trouver ce qui s'actionne.
    Barre de debug ouverte, on les voit toutes. */
 const MARK_R = 2.6;
-export const gadgetMarks = () => W.C.gadgets.filter(g => !g.plate && !(g.item && g.taken) && (S.debug || Math.hypot(g.mark[0] - W.player.x, g.mark[1] - W.player.y) < MARK_R)).map(g => ({ g, done: tried().includes(g.group || g.id) }));
+export const gadgetMarks = () => W.C.gadgets.filter(g => !g.plate && !(g.item && g.taken) && (seeAll() || Math.hypot(g.mark[0] - W.player.x, g.mark[1] - W.player.y) < MARK_R)).map(g => ({ g, done: tried().includes(g.group || g.id) }));
 
 /* ---------- passages d'un lieu à l'autre ---------- */
 export function passageAction() {

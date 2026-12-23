@@ -10,6 +10,6 @@ export function resetSave() { for (const k of Object.keys(SAVE)) delete SAVE[k];
 
 export const saveGame = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) { /* idem */ } };
 
-export const prog = id => { const p = SAVE.cities[id] || (SAVE.cities[id] = { step: 0, fails: 0, stars: [], spots: [] }); if (!p.asked) p.asked = []; if (!p.coins) p.coins = 0; return p; };
+export const prog = id => { const p = SAVE.cities[id] || (SAVE.cities[id] = { step: 0, fails: 0, stars: [], spots: [] }); if (!p.asked) p.asked = []; if (!p.met) p.met = []; if (!p.coins) p.coins = 0; return p; };
 
 export const isDone = id => prog(id).step >= QUESTS[id].steps.length;

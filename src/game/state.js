@@ -6,3 +6,6 @@ export const S = {
 };
 
 export const TELE = { fps: 60, tris: 0, inst: 0 };
+
+/* la barre de debug montre tout (noms, pastilles, de loin) — sauf si l'on a coché « vue de l'élève » : on voit alors exactement ce qu'il voit */
+export const seeAll = () => !!S.debug && !S.vueEleve;

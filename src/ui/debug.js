@@ -136,7 +136,7 @@ function tabRows(tab) {
     row('Caméra', btn('Iso', () => view(0.7, 0.62)), btn('2D', () => set2D(true)), btn('Derrière', () => setPov(true)), btn('Dessus', () => view(S.tYaw, PITCH_MAX - 0.02)), btn('Rasante', () => view(S.tYaw, 0.3)),
       btn('⟲ 45°', () => { S.tYaw += Math.PI / 4; }), btn('Zoom −', () => { S.tZoom = Math.max(0.5, S.tZoom * 0.7); }), btn('Zoom +', () => { S.tZoom = Math.min(6, S.tZoom * 1.4); })),
     row('Ambiance', select(THEMES.map((t, i) => [i, t.label || t.id]), S.theme, v => { S.theme = Number(v); applyDesign(); }), select(WEATHERS.map(w => [w.id, w.label]), S.weather || 'beau', v => { S.weather = v; applyDesign(); })),
-    row('Afficher', check('valeurs Pythagoria', 'tableShow'), check('zones bloquées', 'debugCol'))];
+    row('Afficher', check('vue de l\'élève (noms et pastilles comme lui)', 'vueEleve'), check('valeurs Pythagoria', 'tableShow'), check('zones bloquées', 'debugCol'))];
   return [
     row('Tester', btn('📋 Tableau de test', openTestTable), el('span', { className: 'dbg-note', textContent: 'tout le jeu en un tableau cliquable (Ctrl+Maj+E)' })),
     row('Gains', btn('+50 🪙', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }))];
