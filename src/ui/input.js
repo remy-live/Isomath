@@ -13,11 +13,13 @@ import { curStep, doAction, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
 import { POV_GAIN, povAvailable, tickPov } from '../game/reward.js';
+import { codeAction, codeAt, doCodeAction, emptyBag } from '../game/sacoche.js';
 import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
 import { GLR, makeCamera } from '../render/gl.js';
+import { openMethod, toggleBag } from './bag.js';
 import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
@@ -98,6 +100,7 @@ export function onTap(sx, sy) {
   if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
   { const t = advTap(sx, sy, cam); if (t) { walkTo(t.x, t.y, doAction); return; } }   /* aventure : un clic sur un objet à utiliser (les pièces de la boulangerie) y mène et s'en sert */
   for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
+  { const f = codeAt(sx, sy, cam); if (f) { walkTo(f.sx, f.sy, () => { const a = codeAction(); if (a && a.o === f) doCodeAction(f); }); return; } }   /* un message codé ou un papier : on y va et on s'en sert */
   const g = gadgetAt(sx, sy, cam); if (g) { useGadget(g); return; }   /* un clic sur un objet qui s'actionne, ou sur sa pastille : on y va et on l'actionne */
   walkTo(w.x, w.y);
 }
@@ -167,10 +170,11 @@ export function bindEvents() {
     if (EXPRESS.mode === 'tuto') return;
     if (EXPRESS.mode === 'aventure') { $('caseHint').classList.toggle('show'); SFX.click(); return; }
     if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
-    if (!curStep()) { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; saveGame(); loadCity(W.id); return; }
+    if (!curStep()) { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; emptyBag(W.id); saveGame(); loadCity(W.id); return; }
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); if ($('caseHint').classList.contains('show')) $('caseHint').scrollIntoView({ block: 'nearest' }); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
+  $('btnMethod').addEventListener('click', openMethod); $('btnBag').addEventListener('click', toggleBag); $('btnCloseBag').addEventListener('click', toggleBag);
   $('expLvls').addEventListener('click', ev => { const b = ev.target.closest('[data-tier]'); if (!b) return; SFX.click(); setTier(b.dataset.tier === 'auto' ? 'auto' : Number(b.dataset.tier)); renderHome(); });
   $('btnAnswer').addEventListener('click', () => { SFX.click(); expressAnswer(); });
   $('btnReveal').addEventListener('click', () => { SFX.click(); expressReveal(); });
@@ -242,7 +246,7 @@ export function bindEvents() {
     if (e.code === 'KeyV') { if (!e.repeat) togglePas(); return; }
     if (e.code === 'KeyK' && CFG.calculatrice) { toggleCalc(); return; }
     if (e.code === 'KeyC') { if (!e.repeat) { if (DRAFT.open) closeDraft(); else openDraft(); } return; }
-    if (e.code === 'KeyL') releaseDelivery(); else if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
+    if (e.code === 'KeyB') { if ($('btnBag').style.display !== 'none') toggleBag(); } else if (e.code === 'KeyL') releaseDelivery(); else if (e.code === 'KeyR') $('btnRuler').click(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') hint();
     else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
     else if (e.code === 'Escape') { if (S.ruler) $('btnRuler').click(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); closePopups(); }
     keys.add(e.code);

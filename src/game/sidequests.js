@@ -9,6 +9,7 @@ import { fmtCoord, mulberry32 } from '../core/util.js';
 import { crowdLook, randomLook } from './characters.js';
 import { toMath, toWorld } from './coords.js';
 import { EXPRESS } from './express.js';
+import { onTrack } from './gadgets.js';
 import { NAV } from './nav.js';
 import { posterQuiz } from './posters.js';
 import { prog, saveGame } from './save.js';
@@ -33,8 +34,9 @@ export function spawnSideQuests(C, X) {
   SIDE.givers = []; SIDE.dog = null; SIDE.active = null;
   if (C.mini) return;
   const rnd = mulberry32(C.id.length * 71 + 3), done = prog(W.id).side || [], taken = [];
+  const papers = QUESTS[C.id].steps.flatMap(st => (st.code ? [st.code.sign.at, ...(st.code.paper ? [st.code.paper.at] : [])] : [])).map(toWorld);   /* les messages codés et leurs papiers : on n'attend pas devant */
   const pickK = minFrom => { for (let t = 0; t < 60; t++) { const k = X.K[Math.floor(rnd() * X.K.length)]; if (minFrom.every(m => Math.hypot(m[0] - k[0], m[1] - k[1]) > 4)) return k; } return null; };
-  const spot = () => { for (let t = 0; t < 60; t++) { const w = C.wander[Math.floor(rnd() * C.wander.length)]; if (w && taken.every(q => Math.hypot(q[0] - w.x, q[1] - w.y) > 3) && Math.hypot(C.spawn.x - w.x, C.spawn.y - w.y) > 1 && [...C.npcs, ...(C.doors || [])].every(n => Math.hypot(n.x - w.x, n.y - w.y) > 1.3))   /* ni à portée de voix d'un témoin de l'enquête, ni devant une porte */ { taken.push([w.x, w.y]); return [w.x, w.y]; } } return null; };
+  const spot = () => { for (let t = 0; t < 60; t++) { const w = C.wander[Math.floor(rnd() * C.wander.length)]; if (w && taken.every(q => Math.hypot(q[0] - w.x, q[1] - w.y) > 3) && Math.hypot(C.spawn.x - w.x, C.spawn.y - w.y) > 1 && !onTrack(w.x, w.y) && [...C.npcs, ...(C.doors || []), ...papers.map(q => ({ x: q[0], y: q[1] }))].every(n => Math.hypot(n.x - w.x, n.y - w.y) > 1.3))   /* ni à portée de voix d'un témoin de l'enquête, ni devant une porte */ { taken.push([w.x, w.y]); return [w.x, w.y]; } } return null; };
   const add = (kind, extra) => {
     const at = spot(); if (!at) return;
     if (typeof extra === 'function') { extra = extra(at); if (!extra) return; }
@@ -43,8 +45,8 @@ export function spawnSideQuests(C, X) {
       look: k.look, sc: k.sc * 1.15, role: k.role === 'kid' ? 'plain' : k.role, seed: rnd() * 10, phase: 0, mv: 0, done: done.includes(kind), ...extra });
   };
   /* le chien perdu : à un point entier libre, ni sur une chaussée, ni là où l'enquête se joue (étape, animal à ramener, témoin, manipulation) */
-  const busy = [...QUESTS[C.id].steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(toWorld), ...[...C.npcs, ...W.npcs].map(n => [n.x, n.y]), ...C.gadgets.flatMap(q => [[q.x, q.y], q.mark])];
-  const quiet = r => X.K.filter(k => { const t = toWorld(k); return NAV.free(t[0], t[1]) && !C.roadAt(t[0], t[1]) && busy.every(b => Math.hypot(b[0] - t[0], b[1] - t[1]) > r); });
+  const busy = [...QUESTS[C.id].steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : []), ...(st.code ? [st.code.sign.at, ...(st.code.paper ? [st.code.paper.at] : [])] : [])]).map(toWorld), ...[...C.npcs, ...W.npcs].map(n => [n.x, n.y]), ...C.gadgets.flatMap(q => [[q.x, q.y], q.mark])];
+  const quiet = r => X.K.filter(k => { const t = toWorld(k); return NAV.free(t[0], t[1]) && !C.roadAt(t[0], t[1]) && !onTrack(t[0], t[1]) && busy.every(b => Math.hypot(b[0] - t[0], b[1] - t[1]) > r); });
   const calm = [1, 0.75].map(quiet).find(l => l.length) || [];   /* dans un petit lieu très rempli, on se contente d'un peu moins de place */
   if (X.K.length) add('chien', at => {   /* et à bonne distance de son maître : il faut aller le chercher */
     const far = calm.filter(k => { const t = toWorld(k); return Math.hypot(t[0] - at[0], t[1] - at[1]) > 3; }), pool = far.length ? far : calm, k = pool.length ? pool[Math.floor(rnd() * pool.length)] : pickK([]);

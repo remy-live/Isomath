@@ -760,9 +760,18 @@ Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m 
 - **Livraison** : le chien de la gaufrière. Bon animal en **(6 ; 12)** ; leurres en (12 ; 6), (6 ; 6).
 - **Destinataire** : La gaufrière, en (9 ; 6).
 - **Indice** : La moitié de 12 : 12 ÷ 2. Le double de 6 : 2 × 6. Attention à l'ordre : l'abscisse d'abord.
-- **Ce qu'on apprend** : « Mon Caramel ! Merci, détective ! » La moitié de 12 est 6, le double de 6 est 12 : il était en (6 ; 12). « File vite au spectacle, il a déjà commencé ! »
+- **Ce qu'on apprend** : « Mon Caramel ! Merci, détective ! » La moitié de 12 est 6, le double de 6 est 12 : il était en (6 ; 12). « Regarde la guirlande du bal, au point (10 ; 10) : quelqu'un a changé les lampions de place ! »
 
-### Étape 7 — La fin du spectacle (6e)
+### Étape 7 — La guirlande du bal (6e)
+
+- **Énoncé** : Sur la guirlande du bal, au point (10 ; 10), les lampions ont été changés de place : leurs couleurs forment un code. Le programme de la fête donne le chiffre de chaque couleur : il traîne au point (13 ; 2). Ramasse-le, observe la guirlande, puis va au point que donnent les couleurs.
+- **Message codé** (lampions de couleur, à lire en (10 ; 10), papier en (13 ; 2)) : Abscisse : rouge puis vert / Ordonnée : rouge puis orange → Abscisse : 14 / Ordonnée : 12
+- **Réponse** : aller en **(14 ; 12)** et inspecter.
+- **Indice** : Ouvre ta sacoche : chaque couleur vaut un chiffre. Les deux premiers lampions forment l'abscisse, les deux suivants l'ordonnée : deux nombres à deux chiffres.
+- **Ce qu'on apprend** : Rouge puis vert : 1 et 4, le nombre 14. Rouge puis orange : 1 et 2, le nombre 12. Le point (14 ; 12) ! Un ruban du chapiteau traîne là. Le clown te rattrape : « File vite au spectacle, il a déjà commencé ! »
+- **Question** : Avec ce code, quel nombre forment un lampion orange puis un lampion blanc ? → **20** (Orange vaut 2 et blanc vaut 0 : les deux chiffres forment 20.)
+
+### Étape 8 — La fin du spectacle (6e)
 
 - **Énoncé** : Le clown : « Le spectacle a commencé à 10 h 45 et il dure 1 h 18. À l'heure où il finit, le nombre d'heures est l'ordonnée du Chapiteau et le nombre de minutes est son abscisse. »
 - **Réponse** : aller en **(3 ; 12)** et inspecter (témoin : Le Chat Sigma).
@@ -817,9 +826,18 @@ Identifiant : `college` • pièce à retrouver : la mine • 1 carreau = 4 m �
 - **Livraison** : le chat du cuisinier. Bon animal en **(10 ; 11)** ; leurres en (10 ; 5), (7 ; 11).
 - **Destinataire** : Le cuisinier, en (11 ; 3).
 - **Indice** : 2,5 × 4 = 10 (quatre fois deux et demi). 5,5 × 2 = 11. Le point (10 ; 11), dans le gymnase.
-- **Ce qu'on apprend** : « Ratatouille ! » Il était en (10 ; 11), au gymnase. « Il sent le renard… Cherche du côté des sciences : abscisse 4,5 × 2, ordonnée 2,4 × 5. »
+- **Ce qu'on apprend** : « Ratatouille ! » Il était en (10 ; 11), au gymnase. « Il sent le renard… et il gratte sous le panneau d'affichage du couloir, au point (7 ; 5). »
 
-### Étape 5 — Le voleur (6e)
+### Étape 5 — Le panneau d'affichage (6e)
+
+- **Énoncé** : Sur le panneau d'affichage du couloir, au point (7 ; 5), deux mots ont été griffonnés. Ce sont des anagrammes : remets leurs lettres dans l'ordre pour lire deux nombres, puis va à ce point.
+- **Message codé** (jeu de lettres, à lire en (7 ; 5)) : Abscisse : ZONE / Ordonnée : STEP → Abscisse : ZONE / Ordonnée : STEP
+- **Réponse** : aller en **(11 ; 7)** et inspecter.
+- **Indice** : Chaque mot cache un nombre écrit en lettres, avec exactement les mêmes lettres. ZONE : un nombre entre dix et douze. STEP : un nombre entre six et huit.
+- **Ce qu'on apprend** : ZONE, c'est ONZE. STEP, c'est SEPT. Le point (11 ; 7) ! Une touffe de poils roux, et un mot : « Cherche du côté des sciences : abscisse 4,5 × 2, ordonnée 2,4 × 5. »
+- **Question** : Quel nombre se cache dans l'anagramme « ZEDOU » ? → **12** (Z, E, D, O, U : ce sont les lettres de DOUZE.)
+
+### Étape 6 — Le voleur (6e)
 
 - **Énoncé** : Le voleur se cache dans une salle : son abscisse vaut 4,5 × 2, son ordonnée 2,4 × 5.
 - **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Renard Epsilon).
@@ -881,10 +899,19 @@ Identifiant : `plage` • pièce à retrouver : la vis • 1 carreau = 10 m • 
 - **Énoncé** : La monitrice de voile. Son abscisse : la vitesse, en mètres par seconde, d'un voilier qui parcourt 300 m en 50 s. Son ordonnée : 2,5 × 4.
 - **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : La monitrice de voile).
 - **Indice** : Vitesse = distance ÷ durée : 300 ÷ 50 = 6 m/s. Et 2,5 × 4 = 10.
-- **Ce qu'on apprend** : « 6 mètres par seconde, un bon vent ! J'ai vu un crabe géant filer vers les transats du bout de la plage. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »
+- **Ce qu'on apprend** : « 6 mètres par seconde, un bon vent ! J'ai vu un crabe géant filer vers le bout de la plage. Et depuis, la lanterne du ponton, au point (8 ; 11), clignote bizarrement… »
 - **Question** : Un voilier avance à 6 m/s. Quelle distance parcourt-il en 1 minute ? → **360 m** (1 minute = 60 secondes, et 60 × 6 = 360 m.)
 
-### Étape 6 — Le voleur (5e)
+### Étape 6 — La lanterne du ponton (5e)
+
+- **Énoncé** : La lanterne du ponton, au point (8 ; 11), clignote un message en morse : des éclats courts et des éclats longs. La fiche du gardien de phare donne le code des chiffres : elle s'est envolée jusqu'au point (14 ; 1). Ramasse-la, observe la lanterne, puis va au point que donne le message.
+- **Message codé** (morse, à lire en (8 ; 11), papier en (14 ; 1)) : Abscisse : ·−−−− ·−−−− / Ordonnée : ····· → Abscisse : 11 / Ordonnée : 5
+- **Réponse** : aller en **(11 ; 5)** et inspecter.
+- **Indice** : Ouvre ta sacoche : chaque chiffre s'écrit avec cinq signaux. L'abscisse a deux groupes de cinq signaux : c'est un nombre à deux chiffres.
+- **Ce qu'on apprend** : Court, long, long, long, long : 1. Deux fois de suite : 11. Puis cinq courts : 5. Le point (11 ; 5) ! Des traces de pinces dans le sable, et un mot coincé sous un galet : « Mon abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Mon ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »
+- **Question** : En morse, quel chiffre s'écrit « long, long, court, court, court » ? → **7** (Les chiffres de 6 à 9 commencent par des longs : un long pour 6, deux longs pour 7.)
+
+### Étape 7 — Le voleur (5e)
 
 - **Énoncé** : Le voleur. Son abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Son ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté.
 - **Réponse** : aller en **(14 ; 7)** et inspecter (témoin : Le Crabe Delta).
@@ -1836,9 +1863,18 @@ Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre • 1 car
 - **Livraison** : le chien de la fleuriste. Bon animal en **(10 ; 12)** ; leurres en (8 ; 10), (10 ; 9).
 - **Destinataire** : La fleuriste, en (4 ; 12).
 - **Indice** : 4 × 2,5 = 10 (deux fois 4, plus la moitié de 4). Même ordonnée : 12. Le point (10 ; 12).
-- **Ce qu'on apprend** : « Pissenlit ! » Il était en (10 ; 12), près des cageots. « Il regarde vers l'entrée… Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »
+- **Ce qu'on apprend** : « Pissenlit ! » Il était en (10 ; 12), près des cageots. « Il grogne devant l'ardoise du marchand d'œufs, au point (5 ; 11)… Quelqu'un a écrit dessus à la craie ! »
 
-### Étape 5 — Le voleur (6e)
+### Étape 5 — L'ardoise du marchand d'œufs (6e)
+
+- **Énoncé** : Sur l'ardoise du marchand d'œufs, au point (5 ; 11), quelqu'un a laissé un rébus à la craie. Lis-le à voix haute pour trouver deux nombres, puis va à ce point.
+- **Message codé** (jeu de lettres, à lire en (5 ; 11)) : Abscisse : N + 🥚 / Ordonnée : une demi-douzaine d'œufs → Abscisse : N + 🥚 / Ordonnée : une demi-douzaine d'œufs
+- **Réponse** : aller en **(9 ; 6)** et inspecter.
+- **Indice** : Un rébus se lit avec les sons : la lettre N, puis un œuf… dis-le vite ! Et une douzaine, c'est 12 : combien pour la moitié ?
+- **Ce qu'on apprend** : « N » puis « œuf » : NEUF. Une demi-douzaine : 12 ÷ 2 = 6. Le point (9 ; 6) ! Une plume noire et blanche, et un bout de papier : « Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »
+- **Question** : Le marchand range ses œufs par douzaines. Combien d'œufs dans 3 douzaines et demie ? → **42** (3 × 12 = 36, et une demi-douzaine, c'est 6 : 36 + 6 = 42.)
+
+### Étape 6 — Le voleur (6e)
 
 - **Énoncé** : Le voleur. Son abscisse : le nombre de pièces de 50 centimes qu'il faut pour faire 6 €. Son ordonnée : le nombre de billets de 5 € qu'il faut pour faire 15 €.
 - **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : La Pie Monnaie).
@@ -1948,9 +1984,18 @@ Identifiant : `ruines` • pièce à retrouver : le fil à plomb • 1 carreau =
 - **Livraison** : le chat de la mosaïste. Bon animal en **(7 ; 7)** ; leurres en (6 ; 8), (13 ; 7).
 - **Destinataire** : La mosaïste, en (10 ; 11).
 - **Indice** : 10 − 3 = 7 et 11 − 4 = 7 : le point (7 ; 7), au milieu du forum.
-- **Ce qu'on apprend** : « Tesselle ! » Il était en (7 ; 7), à 5 carreaux d'ici en ligne droite : 3² + 4² = 25 = 5². « Il regarde derrière le temple… Le voleur : abscisse, la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8 ; ordonnée, le nombre XIII. »
+- **Ce qu'on apprend** : « Tesselle ! » Il était en (7 ; 7), à 5 carreaux d'ici en ligne droite : 3² + 4² = 25 = 5². « Il regarde vers le temple… Quelqu'un a gravé quelque chose sur la stèle, au point (11 ; 12) ! »
 
-### Étape 5 — Le voleur (4e)
+### Étape 5 — La stèle du temple (4e)
+
+- **Énoncé** : Le voleur a gravé un message sur la stèle du temple, au point (11 ; 12) : deux calculs en chiffres romains. Une tablette de cire d'écolier donne la valeur de ces chiffres : elle traîne au point (4 ; 11). Ramasse-la, lis la stèle, puis va au point que donnent les calculs.
+- **Message codé** (chiffres romains, à lire en (11 ; 12), papier en (4 ; 11)) : Abscisse : XXVII ÷ III / Ordonnée : XIV − V → Abscisse : 27 ÷ 3 / Ordonnée : 14 − 5
+- **Réponse** : aller en **(9 ; 9)** et inspecter.
+- **Indice** : Ouvre ta sacoche : la tablette dit que I vaut 1, V vaut 5 et X vaut 10. Un petit signe placé avant un plus grand se retranche : XIV, c'est 10 + (5 − 1). Traduis chaque nombre, puis calcule.
+- **Ce qu'on apprend** : XXVII ÷ III, c'est 27 ÷ 3 = 9. XIV − V, c'est 14 − 5 = 9. Le point (9 ; 9) ! Une plume bleue est restée là, avec quelques mots tracés dans la poussière : « Mon abscisse : la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8. Mon ordonnée : le nombre XIII. »
+- **Question** : Comment écrit-on 19 en chiffres romains ? → **XIX** (19 = 10 + 9, et 9 s'écrit IX (10 − 1) : XIX.)
+
+### Étape 6 — Le voleur (4e)
 
 - **Énoncé** : Le voleur. Son abscisse : la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8. Son ordonnée : le nombre XIII.
 - **Réponse** : aller en **(10 ; 13)** et inspecter (témoin : Le Geai César).
@@ -2348,9 +2393,18 @@ Identifiant : `biblio` • pièce à retrouver : la réglette des dixièmes • 
 - **Livraison** : le chat du conteur. Bon animal en **(11 ; 8)** ; leurres en (11 ; 7), (10 ; 8).
 - **Destinataire** : Le conteur, en (11 ; 3).
 - **Indice** : 4,6 + 6,4 : 6 dixièmes et 4 dixièmes font une unité, donc 11. 9,5 − 1,5 = 8. Le point (11 ; 8), entre deux rayonnages.
-- **Ce qu'on apprend** : « Grimoire ! » Il était en (11 ; 8). « Il fixe le mur de la salle de lecture… Le voleur est dans la réserve : abscisse, 1,2 × 10 ; ordonnée, 120 ÷ 10. Mais pour y entrer, il faut trouver le livre secret ! »
+- **Ce qu'on apprend** : « Grimoire ! » Il était en (11 ; 8). « Il fixe la plaque en braille de la salle de lecture, au point (9 ; 9)… Quelqu'un y a collé des points en plus ! »
 
-### Étape 5 — Le voleur (6e)
+### Étape 5 — La plaque en braille (6e)
+
+- **Énoncé** : Sur la plaque en braille de la salle de lecture, au point (9 ; 9), quelqu'un a ajouté deux nombres en points. L'alphabet braille de la bibliothèque permet de les lire : il est posé au point (5 ; 1). Ramasse-le, lis la plaque, puis va au point que donnent les deux nombres.
+- **Message codé** (braille, à lire en (9 ; 9), papier en (5 ; 1)) : Abscisse : ⠼⠙ / Ordonnée : ⠼⠁⠁ → Abscisse : 4 / Ordonnée : 11
+- **Réponse** : aller en **(4 ; 11)** et inspecter.
+- **Indice** : Ouvre ta sacoche : le premier signe de chaque nombre veut seulement dire « nombre ». Ensuite, chaque case est un chiffre. L'ordonnée a deux cases : c'est un nombre à deux chiffres.
+- **Ce qu'on apprend** : Le premier nombre est 4. Le second s'écrit avec deux fois le chiffre 1 : c'est 11. Le point (4 ; 11) ! Des miettes de papier, et un mot à moitié rongé : « Le voleur est dans la réserve : abscisse, 1,2 × 10 ; ordonnée, 120 ÷ 10. Mais pour y entrer, il faut trouver le livre secret ! »
+- **Question** : Une case de braille a deux colonnes de trois points. Combien de points au maximum dans une case ? → **6** (Deux colonnes de trois points : 2 × 3 = 6.)
+
+### Étape 6 — Le voleur (6e)
 
 - **Énoncé** : Le voleur se cache dans la réserve. Son abscisse : 1,2 × 10. Son ordonnée : 120 ÷ 10. Pour entrer, tire le livre secret, dans la salle de lecture.
 - **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : La Souris Virgule).
@@ -2907,9 +2961,18 @@ Identifiant : `labo` • pièce à retrouver : la loupe graduée • 1 carreau =
 - **Livraison** : le chat de la laborantine. Bon animal en **(4 ; 6)** ; leurres en (−4 ; 6), (6 ; 4).
 - **Destinataire** : La laborantine, en (−5 ; −3).
 - **Indice** : 2,5 × 10⁻¹ = 0,25, le quart : le quart de 16 est 4. Et 6 × 10⁻¹ = 0,6 : 0,6 × 10 = 6. Le point (4 ; 6), dans la salle blanche.
-- **Ce qu'on apprend** : « Proton ! » Il était en (4 ; 6), dans la salle blanche. « Il fixe la soufflerie… Le voleur : abscisse, −6 × 10⁰ ; ordonnée, 6 × 10⁵ ÷ 10⁵. »
+- **Ce qu'on apprend** : « Proton ! » Il était en (4 ; 6), dans la salle blanche. « Il renifle une feuille blanche, épinglée au point (0 ; 3)… Elle sent le citron ! »
 
-### Étape 5 — Le voleur (4e)
+### Étape 5 — La feuille blanche (4e)
+
+- **Énoncé** : Une feuille blanche est épinglée au point (0 ; 3). Elle sent le citron : c'est de l'encre invisible ! La lampe du laboratoire la fait apparaître : elle est posée au point (3 ; −4). Ramasse-la, relis la feuille, puis va au point que donnent les deux calculs.
+- **Message codé** (encre invisible, à lire en (0 ; 3), papier en (3 ; −4)) : Abscisse : 3 − 2 × 3 / Ordonnée : −1 + (−3) × (−2) → Abscisse : 3 − 2 × 3 / Ordonnée : −1 + (−3) × (−2)
+- **Réponse** : aller en **(−3 ; 5)** et inspecter.
+- **Indice** : Avec la lampe dans ta sacoche, la feuille se lit. Dans chaque calcul, fais d'abord la multiplication, même si elle est écrite à la fin. Attention aux signes : le produit de deux nombres négatifs est positif.
+- **Ce qu'on apprend** : 3 − 2 × 3 = 3 − 6 = −3, et −1 + (−3) × (−2) = −1 + 6 = 5 : le point (−3 ; 5). Des miettes de fromage… et une dernière ligne apparaît sous la lampe : « Le voleur : abscisse, −6 × 10⁰ ; ordonnée, 6 × 10⁵ ÷ 10⁵. »
+- **Question** : Combien vaut 4 − 2 × (−3) ? → **10** (La multiplication d'abord : 2 × (−3) = −6. Puis 4 − (−6) = 4 + 6 = 10.)
+
+### Étape 6 — Le voleur (4e)
 
 - **Énoncé** : Le voleur. Son abscisse : −6 × 10⁰. Son ordonnée : 6 × 10⁵ ÷ 10⁵.
 - **Réponse** : aller en **(−6 ; 6)** et inspecter (témoin : La Souris Puissance).
@@ -3017,9 +3080,18 @@ Identifiant : `musee` • pièce à retrouver : le rapporteur doré • 1 carrea
 - **Livraison** : le chat de l'égyptologue. Bon animal en **(5 ; −5)** ; leurres en (5 ; 5), (−5 ; −5).
 - **Destinataire** : L'égyptologue, en (−5 ; 5).
 - **Indice** : Symétrie par rapport à l'origine : l'opposé de l'abscisse, l'opposé de l'ordonnée.
-- **Ce qu'on apprend** : « Ramsès ! » Il était en (5 ; −5), dans la salle des machines. « Il regarde le plafond étoilé… Le voleur est dans la salle du ciel : abscisse, 20 % de 20 ; ordonnée, 25 % de 20. »
+- **Ce qu'on apprend** : « Ramsès ! » Il était en (5 ; −5), dans la salle des machines. « Il renifle le papyrus de la vitrine, au point (−3 ; 3)… Quelqu'un a peint des signes dessus cette nuit ! »
 
-### Étape 5 — Le voleur (5e)
+### Étape 5 — Le papyrus (5e)
+
+- **Énoncé** : Sur le papyrus de la vitrine, au point (−3 ; 3), quelqu'un a peint deux soustractions avec des signes égyptiens. Le cartel qui explique ces signes s'est décroché : il est au point (2 ; −4). Ramasse-le, lis le papyrus, puis va au point que donnent les calculs.
+- **Message codé** (nombres égyptiens, à lire en (−3 ; 3), papier en (2 ; −4)) : Abscisse : [1 anse et 2 bâtons] − [1 anse et 6 bâtons] / Ordonnée : [1 anse et 4 bâtons] − [1 anse et 5 bâtons] → Abscisse : 12 − 16 / Ordonnée : 14 − 15
+- **Réponse** : aller en **(−4 ; −1)** et inspecter.
+- **Indice** : Ouvre ta sacoche : sur le cartel, un bâton vaut 1 et une anse vaut 10. Traduis les quatre nombres. Attention : dans chaque soustraction, on enlève plus que ce qu'on a, le résultat est négatif.
+- **Ce qu'on apprend** : 12 − 16 = −4 et 14 − 15 = −1 : le point (−4 ; −1). Des traces de pattes vernies partent de là… Elles mènent à la salle du ciel. Le voleur y est : abscisse, 20 % de 20 ; ordonnée, 25 % de 20.
+- **Question** : Sur un papyrus : 3 anses et 2 bâtons. Quel nombre est-ce ? → **32** (3 anses valent 30 et 2 bâtons valent 2 : 30 + 2 = 32.)
+
+### Étape 6 — Le voleur (5e)
 
 - **Énoncé** : Le voleur est dans la salle du ciel. Son abscisse : 20 % de 20. Son ordonnée : 25 % de 20.
 - **Réponse** : aller en **(4 ; 5)** et inspecter (témoin : Le Chat Vernis).
@@ -3140,9 +3212,18 @@ Identifiant : `temple` • pièce à retrouver : la clé de serrage • 1 carrea
 - **Livraison** : la chatte de la gardienne. Bon animal en **(7 ; 5)** ; leurres en (4 ; 5), (7 ; 2).
 - **Destinataire** : La gardienne du temple, en (6 ; 7).
 - **Indice** : Le triple de 15 : 3 × 15 = 45. Cherche la dalle 45.
-- **Ce qu'on apprend** : « Pyramide ! » Elle dormait sur la dalle 45, au point (7 ; 5). « Elle a vu le voleur se glisser derrière une colonne… »
+- **Ce qu'on apprend** : « Pyramide ! » Elle dormait sur la dalle 45, au point (7 ; 5). « Elle a vu le voleur gratter la pierre sculptée, au point (9 ; 4), puis filer… »
 
-### Étape 5 — Le voleur (6e)
+### Étape 5 — La pierre sculptée (6e)
+
+- **Énoncé** : Le voleur a gratté un message sur la pierre sculptée, au point (9 ; 4) : deux calculs écrits avec des points et des barres, comme les Mayas. Le carnet de l'explorateur explique ces signes : il est tombé au point (4 ; 1). Ramasse-le, lis la pierre, puis va au point que donnent les calculs.
+- **Message codé** (nombres mayas, à lire en (9 ; 4), papier en (4 ; 1)) : Abscisse : [2 barres et 2 points] − [1 barre et 3 points] / Ordonnée : [2 barres et 4 points] ÷ [2 points] → Abscisse : 12 − 8 / Ordonnée : 14 ÷ 2
+- **Réponse** : aller en **(4 ; 7)** et inspecter.
+- **Indice** : Ouvre ta sacoche : dans le carnet, un point vaut 1 et une barre vaut 5. Deux barres et deux points, c'est 5 + 5 + 2. Traduis chaque nombre, puis calcule.
+- **Ce qu'on apprend** : 12 − 8 = 4 et 14 ÷ 2 = 7 : le point (4 ; 7). Sur cette dalle, une griffure toute fraîche…
+- **Question** : Chez les Mayas, que vaut un nombre écrit avec 3 barres et 4 points ? → **19** (3 barres valent 3 × 5 = 15, et 4 points valent 4 : 15 + 4 = 19.)
+
+### Étape 6 — Le voleur (6e)
 
 - **Énoncé** : Une griffure sur une dalle : « Mon abscisse : 81 ÷ 9. Mon ordonnée : 56 ÷ 8. » Trouve la cachette.
 - **Réponse** : aller en **(9 ; 7)** et inspecter (témoin : Le Chat des Ruines).

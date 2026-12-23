@@ -39,6 +39,7 @@ const LIMITS = {
   livraisons: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   services: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   magasins: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  sacoche: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   trajets: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   lieux: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   fetes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -57,7 +58,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 let failures = 0;
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['tuto', 'tuto.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) {
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['sacoche', 'sacoche.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['tuto', 'tuto.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) {
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

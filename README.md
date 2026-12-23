@@ -470,3 +470,16 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Un témoin se tient pile au point de l'énigme (`game/loader.js`) quand ce point est libre ; son décalage `off` ne sert que si le point est pris (chaussée d'un carrefour, monument, autre témoin). L'énoncé dit alors « tout près du point », jamais « au point » (vérifié par `trajets.js`).
 - `walkTo` passe au large des gens arrêtés (`NAV.pathAmong`). En chemin (`game/world.js`), le détective contourne les gens et les voitures arrêtées, et recalcule son trajet s'il n'avance plus.
 - `tests/scenarios/trajets.js` : dans chaque ville, le détective arrive à chaque destination cliquée ; chaque témoin est au bon point.
+
+## La sacoche et les messages codés (v39)
+
+- Une étape d'enquête peut porter un message codé : champ `code: { kind, msg, sign: { at, name, read? }, paper: { at, name? } }`. `kind` est une entrée de `CODES` (`game/codes.js` : `romains`, `mayas`, `egypte`, `morse`, `braille`, `lampions`, `encre`, `mots`) ; `msg` est une liste de lignes, chaque ligne une liste de morceaux : un nombre est écrit dans le code, une chaîne est recopiée telle quelle. Le message décodé doit donner le `at` de l'étape (`tests/scenarios/sacoche.js` le vérifie).
+- `sign` est le support du message (stèle, lanterne, guirlande, ardoise…), `paper` le papier qui donne la clé (ou la lampe pour l'encre invisible) : deux points libres, hors des trajets des manipulations. Le papier ramassé et le message recopié vont dans la sacoche (`game/sacoche.js`, `ui/bag.js`, touche B), qui se vide à chaque enquête.
+- Chaque code a sa fiche dans « 📖 Méthodes », en tête du Carnet ; le bouton « 📖 Méthode » de la fiche d'enquête l'ouvre, sans rien coûter.
+- Choisir un code dans le thème du lieu. Pour ajouter un code : une entrée de `CODES` (`html`, `plain` pour le livret, `table`, `method`).
+
+## Ce qui roule n'écrase personne (v39)
+
+- Au chargement d'un lieu, `scanRides` (`game/gadgets.js`) joue chaque trajet à blanc et relève par où il passe près du sol (`GAD.tracks`) ; `onTrack(x, y)` sert à ne rien y installer : ni habitant qui demande un service, ni chien perdu, ni point de promenade, ni support de message codé.
+- Pendant un trajet, `makeWay` fait faire un pas de côté à ceux qui sont devant (témoins, habitants, animaux, passants) ; `comeBack` ramène à leur place ceux qui en ont une. `tests/scenarios/lieux.js` vérifie qu'aucun trajet ne passe sur quelqu'un.
+

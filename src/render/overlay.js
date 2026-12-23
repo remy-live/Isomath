@@ -7,6 +7,7 @@ import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { gadgetMarks } from '../game/gadgets.js';
 import { NAV } from '../game/nav.js';
+import { codeMarks } from '../game/sacoche.js';
 import { prog } from '../game/save.js';
 import { SIDE } from '../game/sidequests.js';
 import { S } from '../game/state.js';
@@ -271,6 +272,12 @@ export function drawOverlay(cam, vis, dt) {
     c.globalAlpha = done ? 0.5 : 1; c.fillStyle = done ? 'rgba(255,255,255,0.9)' : '#fb923c'; c.strokeStyle = done ? '#94a3b8' : '#9a3412'; c.lineWidth = 1.6;
     c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 12);
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(g.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
+  }
+  /* messages codés et papiers à ramasser (game/sacoche.js) : la même pastille */
+  for (const f of codeMarks()) {
+    const q = pr(f.x, f.y, f.z + f.h + 0.14 + Math.sin(t * 3 + f.x) * 0.04);
+    c.fillStyle = '#fb923c'; c.strokeStyle = '#9a3412'; c.lineWidth = 1.6; c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 12);
+    c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(f.icon, q.x, q.y + 0.5);
   }
   /* témoins proches */
   for (const n of W.npcs) {

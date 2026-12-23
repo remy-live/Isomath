@@ -22,6 +22,7 @@ export function renderDlg() {
     $('dlgFig').appendChild(b);
   }
   if (pg.table) { $('dlgFig').style.display = ''; for (const t of [].concat(pg.table)) $('dlgFig').appendChild(tableFigure(t)); }   /* fiches horaires, tarifs : un ou plusieurs tableaux à lire */
+  if (pg.html) { $('dlgFig').style.display = ''; $('dlgFig').insertAdjacentHTML('beforeend', pg.html); }   /* un message codé, dessiné */
   $('dlg').classList.toggle('wide', !!pg.table);
   const opts = $('dlgOpts'), why = $('dlgWhy'), foot = $('dlgFoot'); opts.innerHTML = ''; opts.classList.remove('mg'); foot.innerHTML = ''; why.className = 'dlg-why'; why.textContent = '';
   const addNext = () => {

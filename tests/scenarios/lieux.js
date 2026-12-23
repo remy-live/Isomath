@@ -65,7 +65,15 @@
           for (let k = 1, p = g.ride.at(0); k <= n; k++) { const q = g.ride.at(k / n); jump = Math.max(jump, Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])); p = q; }
           if (!(jump < 0.2)) issues.push(`${what} : saut de ${jump.toFixed(2)} carreau pendant le trajet`);
         }
-        let zMax = 0; for (let k = 0; k < (g.ride.dur + 1) * 30 && G.GAD.ride; k++) { G.step(1 / 30); zMax = Math.max(zMax, P.z); }
+        /* ce qui roule au sol n'écrase personne : témoins, habitants et animaux font un pas de côté */
+        let zMax = 0, hit = null, prev = [P.x, P.y];
+        for (let k = 0; k < (g.ride.dur + 1) * 30 && G.GAD.ride; k++) {
+          G.step(1 / 30); zMax = Math.max(zMax, P.z);
+          const moving = Math.hypot(P.x - prev[0], P.y - prev[1]) > 0.02; prev = [P.x, P.y];
+          const onFoot = k < 20 || g.ride.pose === 'fly' || g.ride.pose === 'hang' || (g.ride.walk && g.ride.walk(g.t / g.ride.dur) > 0);   /* au départ, ou quand il marche, nage ou se suspend lui-même, il ne roule sur personne */
+          if (moving && !onFoot && P.z - C.zAt(P.x, P.y) < 0.6) for (const o of [...W.npcs, ...G.SIDE.givers, ...W.pets, ...W.walkers]) if (!o.hidden && Math.hypot(o.x - P.x, o.y - P.y) < 0.28) hit = o.name || 'un passant';
+        }
+        if (hit) issues.push(`${what} : le trajet passe sur ${hit}`);
         if (G.GAD.ride) issues.push(`${what} : le trajet ne finit pas`);
         else if (!G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z) > 0.01) issues.push(`${what} : arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)} ; z ${P.z.toFixed(2)})`);
         G.GAD.ride = null; W.frozen = false;
@@ -171,6 +179,10 @@
       if (G.W.id !== d.to) issues.push(`passage « ${d.name} » : on n'arrive pas à ${d.to}`);
       if (G.S.dlg) G.closeDlgForTest();   /* l'introduction du lieu d'arrivée */
     }
+    /* personne ne se tient là où roule une manipulation (le tracteur des vendanges) : ni un habitant qui demande un service, ni son chien, ni le poteau d'un message codé */
+    { G.loadCity(id, { quiet: true, snap: true }); const W2 = G.W;
+      for (const f of G.SAC.finds) if (f.sign && G.onTrack(f.x, f.y, 0.45)) issues.push(`${f.name} est planté sur le trajet d'une manipulation`);
+      for (const g of [...G.SIDE.givers, ...(G.SIDE.dog ? [G.SIDE.dog] : [])]) if (G.onTrack(g.x, g.y, 0.45)) issues.push(`${g.name || 'le chien perdu'} attend sur le trajet d'une manipulation`); }
     out.push({ city: id, gadgets: n, sides, passages: C.passages.length, issues });
   }
   return out;

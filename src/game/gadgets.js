@@ -14,6 +14,7 @@ import { walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { prog, SAVE, saveGame } from './save.js';
+import { SIDE } from './sidequests.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
@@ -22,7 +23,7 @@ import { toast } from '../ui/toast.js';
 import { colDist } from '../world/kit.js';
 
 const ALL_COINS = 3;   /* pièces offertes quand tout a été essayé dans un lieu */
-export const GAD = { ride: null, text: '' };
+export const GAD = { ride: null, text: '', tracks: [] };
 
 const tried = () => prog(W.id).gad || (prog(W.id).gad = []);
 const todo = () => W.C.gadgets.filter(g => !(g.item || g.plate) || g.first);   /* un groupe d'objets à ramasser, ou de dalles, compte pour une manipulation */
@@ -184,6 +185,7 @@ export function tickGadgets(dt) {
     g.t += dt;
     if (g === GAD.ride) {
       const q = ridePos(g); P.x = q[0]; P.y = q[1]; P.z = q[2]; P.yaw = q[3];
+      makeWay(q, dt);
       P.mv = g.ride.walk ? g.ride.walk(g.t / g.ride.dur) : 0; P.phase += dt * 9 * P.mv; P.anim = g.ride.pose || ''; P.animT = 0.1;   /* pose : la posture du trajet (« hang » : suspendu par les bras) */   /* walk(u) : il marche pendant ce bout du trajet (le fil du funambule) */
       if (g.t >= g.ride.dur) {   /* arrivée : pied à terre, sur une case libre */
         GAD.ride = null; P.aloft = false; W.frozen = !!S.dlg;
@@ -196,11 +198,61 @@ export function tickGadgets(dt) {
     }
     if (g.t >= (g.ride ? g.ride.dur : g.dur) && g !== GAD.ride) g.t = -1;
   }
+  comeBack(dt);
+}
+
+/* Les couloirs des trajets au sol (le tour de la parcelle en tracteur, le wagonnet…) : personne ne doit s'y tenir, on se ferait rouler dessus.
+   Chaque trajet est joué à blanc pour relever par où il passe près du sol. */
+const TRACK_H = 0.6, TRACK_R = 0.6;
+export function scanRides() {
+  const C = W.C; GAD.tracks = [];
+  for (const g of C.gadgets) {
+    if (!g.ride) continue;
+    for (let k = 0; k <= 120; k++) { GAD.ride = g; g.t = k / 120 * g.ride.dur; const q = ridePos(g); if (q[2] - C.zAt(q[0], q[1]) < TRACK_H) GAD.tracks.push([q[0], q[1]]); }
+    g.t = -1; GAD.ride = null;
+  }
+}
+export const onTrack = (x, y, r = TRACK_R) => GAD.tracks.some(p => Math.hypot(p[0] - x, p[1] - y) < r);
+
+/* Place ! Devant ce qui roule au sol, tout le monde fait un pas de côté : les passants s'écartent, et ceux qui ont leur place à eux
+   (témoins, habitants qui demandent un service, animaux assis) la quittent le temps du passage, puis y reviennent (comeBack). */
+const AHEAD = 1.3, BEHIND = 1.2, PAS = 0.55;   /* devant, derrière (la remorque) et de chaque côté de ce qui roule */
+const folk = () => [...W.npcs, ...SIDE.givers, ...W.pets.filter(p => !p.carried)];
+function makeWay(q, dt) {
+  const C = W.C, last = GAD.last; GAD.last = [q[0], q[1]];
+  if (!last || q[2] - C.zAt(q[0], q[1]) >= TRACK_H) return;
+  const vx = q[0] - last[0], vy = q[1] - last[1], v = Math.hypot(vx, vy); if (v < dt * 0.25) return;   /* à l'arrêt, on ne dérange personne */
+  const ux = vx / v, uy = vy / v, ok = (x, y) => NAV.free(x, y) && !C.blocked(x, y);
+  /* où se ranger, depuis (hx ; hy) : un pas du côté où l'on est déjà ; s'il n'y a pas la place, de l'autre côté, ou un peu plus loin */
+  const refuge = (hx, hy) => {
+    const dx = hx - q[0], dy = hy - q[1], along = dx * ux + dy * uy, lat = dy * ux - dx * uy; if (along < -BEHIND || along > AHEAD || Math.abs(lat) >= PAS) return null;
+    const s = lat < 0 ? -1 : 1, a = Math.abs(lat) - 0.1, to = (k, d, f) => [hx - uy * k * d + ux * f, hy + ux * k * d + uy * f];
+    return [to(s, PAS - a, 0), to(-s, PAS + a, 0), to(s, PAS - a, 0.5), to(-s, PAS + a, 0.5), to(s, PAS - a, -0.5), to(-s, PAS + a, -0.5), to(s, 0.95 - a, 0), to(-s, 0.95 + a, 0)]
+      .find(t => ok(t[0], t[1]) && ok((t[0] + hx) / 2, (t[1] + hy) / 2)) || [hx, hy];
+  };
+  for (const o of folk()) {   /* ceux qui ont leur place : ils y reviendront */
+    const h = o.home || [o.x, o.y], from = o.aside || h, t = refuge(from[0], from[1]) || o.aside; if (!t) continue;   /* si ça tourne vers son refuge, il se range encore */
+    o.home = h; o.aside = t; o.away = 0.4;
+  }
+  for (const w of W.walkers) {   /* les passants : ils reprendront leur promenade de là où ils se sont rangés */
+    const from = w.aside || [w.x, w.y], t = refuge(from[0], from[1]) || w.aside; if (!t) continue;
+    w.aside = t; w.away = 0.4; w.path = null; w.wait = 1.2;
+  }
+}
+function comeBack(dt) {
+  if (!GAD.ride) GAD.last = null;
+  const k = Math.min(1, dt * 9), slide = (o, t) => { o.x += (t[0] - o.x) * k; o.y += (t[1] - o.y) * k; };
+  for (const o of folk()) {
+    if (!o.home) continue;
+    const t = o.away > 0 ? o.aside : o.home; o.away = Math.max(0, o.away - dt); slide(o, t);
+    if (t === o.home && Math.hypot(o.x - t[0], o.y - t[1]) < 0.01) { o.x = t[0]; o.y = t[1]; o.home = o.aside = null; }
+  }
+  for (const w of W.walkers) { if (!w.aside) continue; slide(w, w.aside); if ((w.away -= dt) <= 0) w.aside = null; }
 }
 
 /* Changement de lieu : aucun trajet ne reste en cours */
 export function resetGadgets() {
-  GAD.ride = null; GAD.lift = false;
+  GAD.ride = null; GAD.lift = false; GAD.last = null;
   if (W.C.gadgets.length && todo().every(g => tried().includes(g.group || g.id))) prog(W.id).gadAll = true;   /* une sauvegarde d'avant les souvenirs */
   updateGadgetLine();
 }

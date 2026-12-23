@@ -8,6 +8,7 @@ import { pushDoor } from '../game/door.js';
 import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
 import { pushPuddles } from '../game/puddles.js';
+import { blinkOn, codeFinds } from '../game/sacoche.js';
 import { SIDE } from '../game/sidequests.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
@@ -427,6 +428,35 @@ export function pushVehicle(I, v, C) {
   else pushBox(I, Bm, 0.02, 0.04, 0.03, tl, S.rear, 0, 0.2, true);
 }
 
+/* Messages codés (game/sacoche.js). Un papier à ramasser flotte et tourne. Un support est un poteau qui porte, tourné vers l'entrée du lieu :
+   un panneau gravé, la lanterne qui clignote le message en morse, ou la guirlande dont les lampions sont ceux du message. */
+const SIGN_COL = { romains: ['#a8a29e', '#e7e5e4'], mayas: ['#78716c', '#b5b38a'], egypte: ['#b45309', '#fde68a'], braille: ['#64748b', '#f8fafc'], mots: ['#78350f', '#fef3c7'], encre: ['#78350f', '#ffffff'], morse: ['#334155', '#fde047'], lampions: ['#78350f', '#78350f'] };
+function pushCodes(I, t) {
+  for (const f of codeFinds()) {
+    if (f.paper) {
+      const z = f.z + 0.34 + 0.05 * Math.sin(t * 2.4 + f.seed), M = M4.mul(M4.T(f.x, f.y, z), M4.RZ(t * 1.2 + f.seed), M4.RX(0.9));
+      pushShadow(I, f.x, f.y, f.z, 0.1);
+      if (f.kind === 'encre') { pushBox(I, M, 0.07, 0.2, 0.07, '#6d28d9'); pushBox(I, M, 0.11, 0.06, 0.11, '#c4b5fd', 0, 0.12, 0); }
+      else { pushBox(I, M, 0.2, 0.26, 0.012, '#fffdf5'); pushBox(I, M, 0.14, 0.03, 0.016, '#b45309', 0, 0.07, 0, true); for (const y of [0, -0.06]) pushBox(I, M, 0.14, 0.018, 0.016, '#94a3b8', 0, y, 0, true); }
+      continue;
+    }
+    const [post, face] = SIGN_COL[f.kind], M = M4.mul(M4.T(f.x, f.y, f.z), M4.RZ(f.yaw));
+    pushShadow(I, f.x, f.y, f.z, 0.16);
+    if (f.kind === 'morse') {
+      const on = blinkOn(f, t);
+      pushBox(I, M, 0.07, 0.07, 0.68, post, 0, 0, 0.34); pushBox(I, M, 0.17, 0.17, 0.18, on ? face : '#57534e', 0, 0, 0.77, !on); pushBox(I, M, 0.22, 0.22, 0.04, post, 0, 0, 0.88);
+      if (on) pushPane(I, f.x, f.y, f.z + 0.77, 0.3, 0.3, 0.3, [1, 0.9, 0.3, 0.28]);
+    } else if (f.kind === 'lampions') {
+      const xs = []; let x = 0; f.lamps.forEach(g => { g.forEach(() => { xs.push(x); x += 0.17; }); x += 0.14; }); const w = x - 0.31, cols = f.lamps.flat();
+      pushBox(I, M, 0.07, 0.07, 0.98, post, 0, 0, 0.49); pushBox(I, M, w + 0.24, 0.04, 0.04, post, 0, 0, 0.96);
+      cols.forEach((col, k) => { const lx = xs[k] - w / 2, sw = 0.03 * Math.sin(t * 2 + k); pushBox(I, M, 0.008, 0.008, 0.1, '#44403c', lx, 0, 0.9, true); pushBox(I, M, 0.12, 0.12, 0.13, col, lx + sw * 0.2, 0, 0.78); });
+    } else {
+      pushBox(I, M, 0.08, 0.08, 0.5, post, 0, 0, 0.25); pushBox(I, M, 0.52, 0.06, 0.36, face, 0, 0, 0.66);
+      for (const [lw, lz] of [[0.36, 0.76], [0.28, 0.67], [0.34, 0.58]]) pushBox(I, M, lw, 0.012, 0.03, post, 0, -0.032, lz, true);
+    }
+  }
+}
+
 export function collectInstances(I, cam, vis) {
   const C = W.C, t = W.time;
   /* à dessiner ? En vue de dessus, on teste le pied de l'objet à l'écran. En perspective, les pieds d'un personnage proche sont
@@ -466,6 +496,7 @@ export function collectInstances(I, cam, vis) {
   for (const g of SIDE.givers) if (on(g.x, g.y)) pushPerson(I, g, t);
   /* chasse de fête : les objets dorés tournent et flottent un peu */
   if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
+  pushCodes(I, t);
   pushPuddles(I); pushSteps(I, t);   /* flaques sous la pluie, empreintes dans la neige */
   if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */

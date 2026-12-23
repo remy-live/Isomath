@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { hm, typo } from '../core/util.js';
 import { advCard, advChapters, advClock, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
+import { CODES } from '../game/codes.js';
 import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
@@ -21,6 +22,7 @@ import { SUSPECTS } from '../game/suspects.js';
 import { TUTO, TUTO_STEPS } from '../game/tuto.js';
 import { visitCard, visiting } from '../game/visit.js';
 import { W } from '../game/world.js';
+import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
 import { toast } from './toast.js';
 
@@ -147,6 +149,7 @@ function updateAdvCard() {
 }
 
 export function updateCard() {
+  syncBag();
   showBtn('btnAdvUndo', false); showBtn('btnAdvReset', false);
   if (EXPRESS.mode === 'aventure') { updateAdvCard(); return; }
   if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
@@ -193,6 +196,9 @@ export function foldCardOnSmall() { if ((window.innerWidth < 700 || window.inner
 
 export function renderBook() {
   const body = $('bookBody'), here = gadgetBook(); let html = '';
+  /* les méthodes : une fiche par sorte d'énigme, à relire quand on veut (le bouton « Méthode » de la fiche ouvre la bonne) */
+  html += '<div class="book-city"><span>📖 Méthodes</span><span>à relire quand tu veux</span></div>';
+  for (const [id, K] of Object.entries(CODES)) html += `<details class="method" id="met-${id}"><summary>${K.icon} ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`;
   if (here) {
     const n = here.items.filter(g => g.done).length;
     html += `<div class="book-city"><span>🖐 Carnet du lieu — ${CITY_DEFS[W.id].label}</span><span>${n}/${here.items.length} essayé${n > 1 ? 's' : ''}${here.traps === null ? '' : ` • pièges déclenchés : ${here.traps}`}</span></div><div class="pieces">`;

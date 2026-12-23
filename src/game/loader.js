@@ -11,12 +11,13 @@ import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
-import { resetGadgets } from './gadgets.js';
+import { onTrack, resetGadgets, scanRides } from './gadgets.js';
 import { resetHazards } from './hazards.js';
 import { spawnHunt } from './hunt.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
 import { enterPov, POV } from './pov.js';
+import { plantCodes, spawnCodes } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { spawnSideQuests } from './sidequests.js';
 import { S } from './state.js';
@@ -80,6 +81,7 @@ export function loadCity(id, opts = {}) {
   decorate(C, keep);
   festive(C, currentFete(), keep);
   contactShadows(C);
+  plantCodes(C, q);   /* les supports des messages codés sont des obstacles */
   NAV.build(C);
   /* Un témoin se tient pile au point de l'énigme : là où l'élève le voit, il lit les bonnes coordonnées. Si ce point est pris (la chaussée d'un carrefour,
      un monument, un autre témoin), il attend juste à côté, au coin du carrefour. Vu sous l'angle de départ de la ville, le coin tourné vers la caméra est caché par l'immeuble
@@ -101,7 +103,7 @@ export function loadCity(id, opts = {}) {
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: p.text || poiText(p.name) }));
   const h = buildHelpers(C); W.gridMesh = h.grid; W.axesMesh = h.axes;
   W.anim = C.anim.map(a => ({ mesh: GLR.mesh(a.parts), fn: a.fn }));
-  spawnActors(C); spawnFauna(C); resetDelivery();
+  spawnActors(C); spawnFauna(C); resetDelivery(); spawnCodes(C, q);
   let sx = C.spawn.x, sy = C.spawn.y;
   if (!NAV.free(sx, sy)) { const c = NAV.nearest(NAV.cell(sx, sy)); if (c >= 0) [sx, sy] = NAV.pos(c); }
   W.player = { kind: 'player', x: sx, y: sy, z: C.zAt(sx, sy), yaw: C.spawn.yaw || 0, look: OUTFITS[S.outfit].look, sc: 1.12, seed: 1, phase: 0, mv: 0, path: null, pi: 0 };
@@ -116,6 +118,7 @@ export function loadCity(id, opts = {}) {
   saveGame();
   onCityLoaded();
   const X = caseContext();
+  scanRides(); C.wander = C.wander.filter(w => !onTrack(w.x, w.y));   /* personne ne s'arrête là où passe un tracteur ou un wagonnet */
   spawnSideQuests(C, X); spawnHunt(C, keep); resetGadgets(); resetHazards(); resetAmbiance(); resetCourse(); resetChase();
   if (!opts.quiet) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }

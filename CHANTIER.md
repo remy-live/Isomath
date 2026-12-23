@@ -90,7 +90,13 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v38 : le chien perdu d'un passant attend à son point dès l'arrivée (il n'apparaissait qu'une fois le service accepté), hors des rues et loin des lieux de l'enquête ; croisé avant, son collier dit à qui le ramener.
 - Idées à choisir par Rémy : catalogue « Comment trouver une abscisse et une ordonnée » (artefact 20969e63-e8b3-4943-822e-b0d4181afdef, source hors dépôt), dont le réglage « priorités opératoires » en 5e.
 
+- v39 : sacoche et messages codés. Neuf enquêtes ont une étape à code, dans le thème du lieu (chiffres romains aux ruines, mayas au temple, égyptiens au musée, morse à la plage, braille à la bibliothèque, lampions à la foire, encre invisible au laboratoire, rébus au marché, anagrammes au collège). La sacoche se vide à chaque enquête ; les fiches « Méthodes » du Carnet sont gratuites.
+- v39 : ce qui roule n'écrase plus personne (`makeWay` / `comeBack` dans `game/gadgets.js`) ; les habitants qui demandent un service et le chien perdu ne s'installent plus sur un trajet (`scanRides`, `onTrack`). Vignoble redessiné : pieds de vigne feuillus avec grappes, piquets et fils, tracteur à roues qui tournent, remorque chargée, caisses, hottes, table des vendangeurs, cyprès.
+- Décidé avec Rémy, à faire : réglage « Coordonnées à calculer » (types d'énigmes choisis par le professeur selon le niveau, fréquence jamais / parfois ≈ 1 étape sur 5 / souvent, fiche Méthode pour chaque type) ; puis nouveaux modèles express et famille A (station, laboratoire, usine, collège). Sa sélection est dans le catalogue d'idées.
+
 ## Reste à faire
+
+- Décors : reprendre les autres lieux comme le vignoble (moins de boîtes, plus de formes rondes et de petits détails).
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.
 - Idées non faites : animaux qui évitent le détective et les passants.

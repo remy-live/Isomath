@@ -14,6 +14,7 @@ import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
 import { earnPov, povUnlockPage } from './reward.js';
+import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
 import { S } from './state.js';
@@ -158,6 +159,7 @@ export function findInteract() {
   for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
   if (bg) return { kind: 'giver', o: bg, label: bg.done || SIDE.active === bg ? `💬 Parler : ${bg.name}` : `🤝 ${bg.name} a besoin d'aide` };
   const pa = passageAction(); if (pa) return pa;   /* la porte d'un autre lieu (du campement au chapiteau) */
+  const co = codeAction(); if (co) return co;   /* un message codé à relever, un papier à ramasser (game/sacoche.js) */
   const ga = gadgetAction(); if (ga) return ga;   /* une manipulation du lieu : canon, levier, tyrolienne… */
   const va = visitAction(); if (va) return va;   /* visite libre : entrer dans un magasin, y acheter, en sortir (après les personnes à qui parler) */
   const sd = strayDogAction(); if (sd) return sd;   /* un chien perdu, pas encore réclamé */
@@ -195,6 +197,7 @@ export function doAction(forceInspect) {
   if (it.kind === 'adv') { doAdvAction(it); return; }
   if (it.kind === 'visit') { doVisitAction(it); return; }
   if (it.kind === 'gadget') { useGadget(it.o); return; }
+  if (it.kind === 'code') { doCodeAction(it.o); return; }
   if (it.kind === 'passage') { doPassage(it.o); return; }
   if (it.kind === 'solve') { reachWitness(solveStep); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }

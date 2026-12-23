@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CITIES } from '../src/cities/index.js';
+import { CODES, codeClear, codePlain } from '../src/game/codes.js';
 import { TEMPLATES } from '../src/game/express-cases.js';
 import { SKILLS, skillOfModel } from '../src/game/skills.js';
 
@@ -18,6 +19,7 @@ for (const c of CITIES) {
   q.steps.forEach((st, i) => {
     L.push(`### Étape ${i + 1} — ${st.title} (${st.lvl})`, '');
     L.push(`- **Énoncé** : ${st.clue}`);
+    if (st.code) L.push(`- **Message codé** (${CODES[st.code.kind].label.toLowerCase()}, à lire en ${P(st.code.sign.at)}${st.code.paper ? `, papier en ${P(st.code.paper.at)}` : ''}) : ${codePlain(st.code.kind, st.code.msg)} → ${codeClear(st.code.msg)}`);
     if (st.deliver) {
       L.push(`- **Livraison** : ${st.deliver.item.name}. Bon animal en **${P(st.deliver.spots[0])}** ; leurres en ${st.deliver.spots.slice(1).map(P).join(', ')}.`);
       L.push(`- **Destinataire** : ${st.who.name}, en ${P(st.at)}.`);
