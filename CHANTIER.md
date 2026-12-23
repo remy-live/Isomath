@@ -87,6 +87,9 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 
 - v37 : ce qui vole (montgolfière, oiseaux) n'est plus découpé au bord de la ville et s'éloigne en rapetissant ; la fiche se signale à chaque nouvel énoncé (`tickCard`).
 
+- v38 : le chien perdu d'un passant attend à son point dès l'arrivée (il n'apparaissait qu'une fois le service accepté), hors des rues et loin des lieux de l'enquête ; croisé avant, son collier dit à qui le ramener.
+- Idées à choisir par Rémy : catalogue « Comment trouver une abscisse et une ordonnée » (artefact 20969e63-e8b3-4943-822e-b0d4181afdef, source hors dépôt), dont le réglage « priorités opératoires » en 5e.
+
 ## Reste à faire
 
 - Souvenirs de lieu (`game/cosmetics.js`) pour les lieux faits depuis la v31.

@@ -4,9 +4,11 @@
    - affiche : il a oublié ses lunettes ; on va lire une affiche, puis on revient répondre à sa question ;
    - chemin : il cherche un lieu ; on lui donne ses coordonnées.
    Récompense : des pièces 🪙. Une quête réussie ne se refait pas (sauvegardée par ville dans prog(id).side). */
+import { QUESTS } from '../cities/index.js';
 import { fmtCoord, mulberry32 } from '../core/util.js';
 import { crowdLook, randomLook } from './characters.js';
 import { toMath, toWorld } from './coords.js';
+import { EXPRESS } from './express.js';
 import { NAV } from './nav.js';
 import { posterQuiz } from './posters.js';
 import { prog, saveGame } from './save.js';
@@ -35,14 +37,25 @@ export function spawnSideQuests(C, X) {
   const spot = () => { for (let t = 0; t < 60; t++) { const w = C.wander[Math.floor(rnd() * C.wander.length)]; if (w && taken.every(q => Math.hypot(q[0] - w.x, q[1] - w.y) > 3) && Math.hypot(C.spawn.x - w.x, C.spawn.y - w.y) > 1 && [...C.npcs, ...(C.doors || [])].every(n => Math.hypot(n.x - w.x, n.y - w.y) > 1.3))   /* ni à portée de voix d'un témoin de l'enquête, ni devant une porte */ { taken.push([w.x, w.y]); return [w.x, w.y]; } } return null; };
   const add = (kind, extra) => {
     const at = spot(); if (!at) return;
+    if (typeof extra === 'function') { extra = extra(at); if (!extra) return; }
     const k = C.crowd ? crowdLook(C.crowd, SIDE.givers.length * 3 + 5, rnd) : randomLook(SIDE.givers.length * 3 + 5, rnd);
     SIDE.givers.push({ kind: 'side', quest: kind, id: kind, name: NAMES[Math.floor(rnd() * NAMES.length)], x: at[0], y: at[1], z: C.zAt(at[0], at[1]), yaw: rnd() * 6.28, yaw0: 0,
       look: k.look, sc: k.sc * 1.15, role: k.role === 'kid' ? 'plain' : k.role, seed: rnd() * 10, phase: 0, mv: 0, done: done.includes(kind), ...extra });
   };
-  if (X.K.length) { const k = pickK([]); if (k) add('chien', { dog: DOGS[Math.floor(rnd() * DOGS.length)], dogAt: k }); }
+  /* le chien perdu : à un point entier libre, ni sur une chaussée, ni là où l'enquête se joue (étape, animal à ramener, témoin, manipulation) */
+  const busy = [...QUESTS[C.id].steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(toWorld), ...[...C.npcs, ...W.npcs].map(n => [n.x, n.y]), ...C.gadgets.flatMap(q => [[q.x, q.y], q.mark])];
+  const quiet = r => X.K.filter(k => { const t = toWorld(k); return NAV.free(t[0], t[1]) && !C.roadAt(t[0], t[1]) && busy.every(b => Math.hypot(b[0] - t[0], b[1] - t[1]) > r); });
+  const calm = [1, 0.75].map(quiet).find(l => l.length) || [];   /* dans un petit lieu très rempli, on se contente d'un peu moins de place */
+  if (X.K.length) add('chien', at => {   /* et à bonne distance de son maître : il faut aller le chercher */
+    const far = calm.filter(k => { const t = toWorld(k); return Math.hypot(t[0] - at[0], t[1] - at[1]) > 3; }), pool = far.length ? far : calm, k = pool.length ? pool[Math.floor(rnd() * pool.length)] : pickK([]);
+    return k && { dog: DOGS[Math.floor(rnd() * DOGS.length)], dogAt: k };
+  });
   if (X.posters.length) add('affiche', { poster: X.posters[Math.floor(rnd() * X.posters.length)] });
   if (X.places.length >= 3) add('chemin', { place: X.places[Math.floor(rnd() * X.places.length)] });
   for (const g of SIDE.givers) g.yaw0 = g.yaw;
+  /* le chien perdu attend à son point dès l'arrivée dans la ville : qui passe par là avant d'avoir parlé à son maître le voit déjà */
+  const g = SIDE.givers.find(q => q.quest === 'chien' && !q.done), t = g && spotNear(g.dogAt);
+  if (t) { SIDE.dog = { kind: 'dog', ...g.dog, x: t[0], y: t[1], z: C.zAt(t[0], t[1]), yaw: rnd() * 6.28, sit: true, sc: 0.9, mv: 0, phase: 0, seed: 4, carried: false, side: true, owner: g }; W.pets.push(SIDE.dog); }
   updateSideLine();
 }
 
@@ -91,24 +104,31 @@ export function talkGiver(g) {
   openDlg([{ who: '🗺 ' + g.name, text: `« Excusez-moi, je suis perdu… Je cherche ${g.place.name}. Pouvez-vous me donner ses coordonnées ? »`, quiz: Q }], close);
 }
 
-function acceptDog(g) {
-  const t = spotNear(g.dogAt); if (!t) return;
-  SIDE.active = g;
-  SIDE.dog = { kind: 'dog', ...g.dog, x: t[0], y: t[1], z: W.C.zAt(t[0], t[1]), yaw: Math.random() * 6.28, sit: true, sc: 0.9, mv: 0, phase: 0, seed: 4, carried: false, side: true };
-  W.pets.push(SIDE.dog); updateSideLine();
-}
+function acceptDog(g) { SIDE.active = g; updateSideLine(); }
 
 /* Action possible ici pour une quête de passant (ou null) : prendre le chien, le rendre */
 export function sideAction() {
-  const d = SIDE.dog, g = SIDE.active, Pl = W.player; if (!d || !g || g.quest !== 'chien') return null;
+  const d = SIDE.dog, Pl = W.player; if (!d || SIDE.active !== d.owner) return null;
+  const g = d.owner;
   if (!d.carried && Math.hypot(d.x - Pl.x, d.y - Pl.y) < 0.6) return { kind: 'sidePick', label: `🐶 Prendre ${d.name}` };
   if (d.carried && Math.hypot(g.x - Pl.x, g.y - Pl.y) < 0.8) return { kind: 'sideGive', label: `🤝 Rendre ${d.name} à ${g.name}` };
   return null;
 }
 
+/* Le chien perdu, croisé avant d'avoir parlé à son maître : son collier dit à qui le ramener. Seulement en enquête, et après tout le reste
+   (objectif, objet de la chasse, manipulation) : ce chien ne doit jamais masquer une autre action. */
+export function strayDogAction() {
+  const d = SIDE.dog, Pl = W.player;
+  return d && !d.carried && SIDE.active !== d.owner && EXPRESS.mode === 'story' && Math.hypot(d.x - Pl.x, d.y - Pl.y) < 0.6 ? { kind: 'sidePick', label: '🐶 Un chien perdu : regarder son collier' } : null;
+}
+
 export function doSideAction(a) {
-  const d = SIDE.dog, g = SIDE.active;
-  if (a.kind === 'sidePick') { d.carried = true; d.sit = false; toast(`${d.name} te suit ! Ramène-le à ${g.name}.`, 'ok'); updateSideLine(); return; }
+  const d = SIDE.dog, g = d.owner;
+  if (a.kind === 'sidePick') {
+    const known = SIDE.active === g, at = P(toMath(g.x, g.y).map(Math.round));
+    SIDE.active = g; d.carried = true; d.sit = false; updateSideLine();
+    toast(known ? `${d.name} te suit ! Ramène-le à ${g.name}.` : `Sur son collier : « ${d.name}. Mon maître : ${g.name}, près de ${at}. » Il te suit !`, 'ok'); return;
+  }
   W.pets.splice(W.pets.indexOf(d), 1); SIDE.dog = null;
   reward(g, 2);
   openDlg([{ who: '🐶 ' + g.name, text: `« ${d.name} ! Merci, détective ! Voici 2 pièces pour ta peine. » (+2 🪙)` }]);

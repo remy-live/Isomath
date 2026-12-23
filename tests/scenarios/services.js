@@ -15,6 +15,10 @@
       const path = G.NAV.path(W.C.spawn.x, W.C.spawn.y, g.x, g.y);
       if (!path || Math.hypot(path[path.length - 1][0] - g.x, path[path.length - 1][1] - g.y) > 0.4) issues.push(`${g.quest} : habitant inaccessible`);
     }
+    /* le chien perdu est à son point dès l'arrivée, avant qu'on ait parlé à son maître */
+    { const g = giv.find(q => q.quest === 'chien'), d = G.SIDE.dog, t = g && G.toWorld(g.dogAt); if (g && (!d || Math.hypot(d.x - t[0], d.y - t[1]) > 0.05)) issues.push(`chien absent de son point à l'arrivée${d ? ' (à ' + Math.hypot(d.x - t[0], d.y - t[1]).toFixed(2) + ' carreau)' : ''}`); }
+    /* trouvé avant d'avoir parlé à son maître : on peut déjà le prendre, et son collier lance le service */
+    { const d = G.SIDE.dog; if (d) { go(d.x + 0.2, d.y); const a = G.findInteract(); if (a.kind === 'sidePick') { G.doAction(); if (!d.carried || G.SIDE.active !== d.owner) issues.push('chien trouvé seul : il ne suit pas'); d.carried = false; d.sit = true; const t = G.toWorld(d.owner.dogAt); d.x = t[0]; d.y = t[1]; G.SIDE.active = null; } } }
     const coins0 = p.coins;
     for (const g of giv) {
       go(g.x + 0.35, g.y); G.doAction();
@@ -42,6 +46,7 @@
     if (p.coins - coins0 !== gain) issues.push(`pièces : ${p.coins - coins0} au lieu de ${gain}`);
     G.loadCity(id, { quiet: true, snap: true });
     if (G.SIDE.givers.some(g => !g.done)) issues.push('services oubliés au rechargement');
+    if (G.SIDE.dog) issues.push('chien encore là une fois rendu');
     out.push({ city: id, issues });
   }
   return out;

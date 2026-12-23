@@ -15,7 +15,7 @@ import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
 import { earnPov, povUnlockPage } from './reward.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
-import { doSideAction, SIDE, sideAction, talkGiver } from './sidequests.js';
+import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
 import { S } from './state.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
@@ -160,6 +160,7 @@ export function findInteract() {
   const pa = passageAction(); if (pa) return pa;   /* la porte d'un autre lieu (du campement au chapiteau) */
   const ga = gadgetAction(); if (ga) return ga;   /* une manipulation du lieu : canon, levier, tyrolienne… */
   const va = visitAction(); if (va) return va;   /* visite libre : entrer dans un magasin, y acheter, en sortir (après les personnes à qui parler) */
+  const sd = strayDogAction(); if (sd) return sd;   /* un chien perdu, pas encore réclamé */
   let bw = null, bd = 0.7;
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
   if (bw) { const asked = prog(W.id).asked.includes(bw.idx); return { kind: 'walker', o: bw, label: bw.quiz && !asked ? '🙋 Répondre à sa question' : '💬 Parler au passant' }; }
