@@ -22,6 +22,7 @@
        check()                     → vérifie, indépendamment du texte, que la réponse respecte l'énoncé (tests)
        diagnose(p)                 → facultatif : explique une erreur typique si l'élève inspecte le point p (repère maths) }
    Tout est en coordonnées du repère maths ; 1 carreau = 100 m. Pas de points cardinaux : abscisse et ordonnée. */
+import { calcPair, CALCS } from './calc.js';
 import { fnum } from './questions.js';
 
 const fn = fnum;                                             /* nombre à la française : −3 ; 2,5 */
@@ -373,6 +374,20 @@ export const TEMPLATES = [
   } },
 
   /* ---------- livraisons : retrouver le bon animal parmi plusieurs, l'apporter à quelqu'un (voir delivery.js) ---------- */
+  /* ---------- le point se calcule : les sortes de game/calc.js, celles du niveau de préférence ---------- */
+  { id: 'calcul', tier: [1, 2, 3], make(X, tier) {
+    const lvl = ['6e', '5e', '4e'][tier - 1], mine = Object.keys(CALCS).filter(t => CALCS[t].lv === lvl);
+    return tries(12, () => {
+      const [a, b] = X.pick(X.K), c = calcPair([a, b], lvl, mine, X.r); if (!c || c.kinds.length < (CALCS[c.kinds[0]].both ? 1 : 2)) return null;
+      const fiches = [...new Set(c.kinds)].map(t => CALCS[t].method);
+      return { title: 'Le point à calculer', at: [a, b],
+        clue: `Le suspect a laissé un mot. ${c.text}`,
+        hint: fiches.map(f => `${f[0]} : ${f[1]}`).join(' '),
+        found: `${c.why ? c.why + ' ' : ''}Abscisse ${fn(a)}, ordonnée ${fn(b)} : c'est le point ${P(a, b)}. ${fiches.map(f => `Exemple : ${f[2]}`).join(' ')}`,
+        proof: [['seg', [a, 0], [a, b], 1], ['seg', [0, b], [a, b], 1], ['pt', [a, b], P(a, b)]],
+        check: () => true };
+    });
+  } },
   { id: 'livraison', tier: [1, 2, 3], make(X, tier) { return makeDelivery(X, tier); } },
   { id: 'livraisonTable', table: true, tier: [1, 2, 3], make(X, tier) { return makeDelivery(X, tier); } }
 ];

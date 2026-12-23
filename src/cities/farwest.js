@@ -26,6 +26,19 @@ export default {
       L.box(x, 8.42, w, 0.6, 0.05, PLANCHE, { ghost: true }); L.box(x, 8.4, w + 0.1, 0.66, 0.05, BOIS2, { z: 0.82, ghost: true });
       for (const d of [-1, 1]) L.cyl(x + d * (w / 2 - 0.05), 8.16, 0.035, 0.82, BOIS2, { ghost: true });
       L.box(x, 8.705, 0.3, 0.03, 0.55, '#422006', { z: 0.05, ghost: true }); L.box(x, 8.705, w * 0.7, 0.03, 0.22, '#fef3c7', { z: 1.15, ghost: true });
+      /* la façade : fronton à gradins, deux fenêtres à croisillons, portes battantes ; sous l'auvent : balustrade, tonneau, lanterne ; devant : la barre pour attacher les chevaux */
+      L.box(x, 8.78, w * 0.56, 0.12, 0.14, col, { z: 1.55, top: BOIS2, ghost: true }); L.box(x, 8.78, w * 0.28, 0.12, 0.1, col, { z: 1.69, top: BOIS2, ghost: true });   /* le fronton à gradins */
+      for (const d of [-1, 1]) C.parts.push(makeBallPart(X(x + d * (w / 2 - 0.02)), Y(8.78), 1.6, 0.05, 6, 4, BOIS2));
+      for (const d of [-1, 1]) {
+        const fx = x + d * w * 0.3;
+        L.box(fx, 8.712, 0.3, 0.016, 0.34, '#fde68a', { z: 0.3, ghost: true }); L.box(fx, 8.704, 0.34, 0.012, 0.03, BOIS2, { z: 0.27, ghost: true }); L.box(fx, 8.704, 0.34, 0.012, 0.03, BOIS2, { z: 0.64, ghost: true });
+        L.box(fx, 8.702, 0.025, 0.01, 0.34, BOIS2, { z: 0.3, ghost: true }); L.box(fx, 8.702, 0.3, 0.01, 0.025, BOIS2, { z: 0.46, ghost: true });
+        L.box(x + d * 0.08, 8.69, 0.14, 0.012, 0.24, '#d6a15a', { z: 0.2, ghost: true });   /* un battant */
+        L.rod([x + d * (w / 2 - 0.05), 8.16, 0.3], [x + d * 0.35, 8.16, 0.3], 0.014, BOIS2); for (let k = 0; k < 3; k++) L.rod([x + d * (0.45 + k * (w / 2 - 0.55) / 2.4), 8.16, 0.06], [x + d * (0.45 + k * (w / 2 - 0.55) / 2.4), 8.16, 0.3], 0.01, BOIS2);
+      }
+      L.cyl(x + w / 2 - 0.22, 8.5, 0.085, 0.2, '#92400e', { z: 0.1, top: '#78350f', n: 10, ghost: true }); for (const z of [0.14, 0.24]) L.cyl(x + w / 2 - 0.22, 8.5, 0.09, 0.016, '#44403c', { z, n: 10, ghost: true });
+      L.rod([x - w / 2 + 0.2, 8.2, 0.82], [x - w / 2 + 0.2, 8.2, 0.7], 0.006, '#1c1917'); C.parts.push(makeBallPart(X(x - w / 2 + 0.2), Y(8.2), 0.66, 0.04, 6, 4, '#fde047'));
+      for (const d of [-0.3, 0.3]) L.cyl(x + d, 7.98, 0.025, 0.26, BOIS2, { ghost: true }); L.rod([x - 0.38, 7.98, 0.24], [x + 0.38, 7.98, 0.24], 0.018, BOIS2);
       L.poi(name, x, 8.8, 1.8, text);
     };
     const cactus = (x, y, s = 1) => { L.cyl(x, y, 0.07 * s, 0.6 * s, '#3f8f4f', { top: '#4caf62' }); L.rod([x, y, 0.3 * s], [x + 0.16 * s, y, 0.34 * s], 0.035 * s, '#3f8f4f'); L.rod([x + 0.16 * s, y, 0.32 * s], [x + 0.16 * s, y, 0.5 * s], 0.035 * s, '#3f8f4f'); L.rod([x, y, 0.2 * s], [x - 0.14 * s, y, 0.24 * s], 0.03 * s, '#3f8f4f'); L.rod([x - 0.14 * s, y, 0.22 * s], [x - 0.14 * s, y, 0.38 * s], 0.03 * s, '#3f8f4f'); };

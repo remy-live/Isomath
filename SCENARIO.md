@@ -3459,6 +3459,7 @@ Chaque affaire est générée au hasard à partir d'un modèle (src/game/express
 | `distance` | 4e | toutes sauf Pythagoria | Théorème de Pythagore |
 | `angleMesure` | 6e, 5e | toutes sauf Pythagoria | Mesurer et construire un angle |
 | `angleConstruit` | 5e, 4e | toutes sauf Pythagoria | Mesurer et construire un angle |
+| `calcul` | 6e, 5e, 4e | toutes sauf Pythagoria | — |
 | `livraison` | 6e, 5e, 4e | toutes sauf Pythagoria | — |
 | `livraisonTable` | 6e, 5e, 4e | Pythagoria | — |
 | `produitCase` | 6e | Pythagoria | Tables de multiplication |

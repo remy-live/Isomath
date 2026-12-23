@@ -95,6 +95,10 @@ export const CALCS = {
     both(x, y) { if (x < 1 || x > 12 || y < 1 || y > 12) return null; const min = y % 12 * 5; return { t: `Une horloge à aiguilles est arrêtée à ${x} h ${String(min).padStart(2, '0')}. L'heure est l'abscisse ; l'ordonnée est le nombre du cadran que pointe la grande aiguille.`, v: [x, min / 5 || 12] }; } },
   G9: { lv: '5e', label: 'Le croisement de deux trajets (les deux coordonnées)', method: ['Le croisement de deux trajets', 'Sur un trajet où l\'ordonnée ne change pas, tous les points ont cette ordonnée ; sur un trajet où l\'abscisse ne change pas, tous ont cette abscisse. Le croisement a les deux.', 'De (2 ; 9) à (14 ; 9), l\'ordonnée est toujours 9. De (9 ; 2) à (9 ; 14), l\'abscisse est toujours 9. Ils se croisent en (9 ; 9).'],
     both(x, y, k) { const a = x - k(2, 5), b = x + k(2, 5), c = y - k(2, 5), d = y + k(2, 5); return { t: `Le facteur marche tout droit du point (${neg(a)} ; ${neg(y)}) au point (${neg(b)} ; ${neg(y)}). Le livreur va tout droit du point (${neg(x)} ; ${neg(c)}) au point (${neg(x)} ; ${neg(d)}). Le point cherché est celui où leurs trajets se croisent.`, v: a < x && x < b && c < y && y < d ? [x, y] : [NaN, NaN] }; } },
+  P14: { lv: '6e', label: 'Le compte est bon', method: ['Le compte est bon', 'On essaie les façons de combiner les plaques avec + et ×, sans oublier que la multiplication passe avant l\'addition, et l\'on garde le plus grand résultat.', 'Avec 2, 3 et 4 : 2 + 3 × 4 = 14, 3 + 2 × 4 = 11, 4 + 2 × 3 = 10. Le plus grand est 14.'],
+    one(n, k) { const b = k(2, 5), c = k(b, 6), a = n - b * c; if (a < 1 || a >= b) return null; const best = Math.max(a + b * c, b + a * c, c + a * b); return { t: `le plus grand résultat que l'on peut obtenir avec les plaques ${a}, ${b} et ${c}, utilisées une fois chacune, en calculant « une plaque + le produit des deux autres »`, v: best }; } },
+  D13: { lv: '6e', label: 'Le score du match (les deux coordonnées)', method: ['Le score du match', 'On additionne les points de chaque équipe : le total de la première donne l\'abscisse, celui de la seconde l\'ordonnée.', 'Les Bleus marquent 3 paniers à 2 points et 1 à 3 points : 3 × 2 + 3 = 9. Les Rouges, 2 paniers à 2 points : 4. Le point (9 ; 4).'],
+    both(x, y, k) { const cut = n => { const t = Math.min(k(0, 2), Math.floor(n / 3)), r = n - 3 * t; return r % 2 ? (t ? [(r + 3) / 2, t - 1] : null) : [r / 2, t]; }, A = cut(x), B = cut(y); if (x < 2 || y < 2 || !A || !B) return null; const say = q => `${q[0]} panier${q[0] > 1 ? 's' : ''} à 2 points et ${q[1]} à 3 points`; return { t: `Au basket, les Bleus ont marqué ${say(A)} ; les Rouges, ${say(B)}. Le score des Bleus est l'abscisse, celui des Rouges l'ordonnée.`, v: [A[0] * 2 + A[1] * 3, B[0] * 2 + B[1] * 3] }; } },
   D1: { lv: '6e', label: 'Quotient et reste (les deux coordonnées)', method: ['Quotient et reste', 'Dans une division euclidienne, le quotient dit combien de fois le diviseur entre dans le nombre ; le reste est ce qui manque, toujours plus petit que le diviseur.', '49 divisé par 5 : 5 × 9 = 45, il reste 4. Quotient 9, reste 4.'],
     both(x, y, k) { if (x < 1 || y < 0 || y > 8) return null; const d = k(Math.max(2, y + 1), 9), N = x * d + y; return { t: `Divise ${N} par ${d} : le quotient est l'abscisse, le reste est l'ordonnée.`, v: [Math.floor(N / d), N % d] }; } },
   D2: { lv: '5e', label: 'La fraction à simplifier (les deux coordonnées)', method: ['Simplifier une fraction', 'On divise le numérateur et le dénominateur par un même nombre, jusqu\'à ce que ce ne soit plus possible.', '18/8 : on divise par 2 en haut et en bas, 9/4. On ne peut plus simplifier.'],
@@ -128,23 +132,29 @@ const seedOf = () => (S.classe ? 0 : (SAVE.seed || (SAVE.seed = 1 + Math.floor(M
 /* Une étape peut-elle donner son point par le calcul ? Seulement si son énoncé l'écrit en clair, et pas dans la ville du tutoriel ni pour un message codé. */
 export const calcable = (id, st) => id !== 'grid' && !st.code && st.clue.includes(lit(st.at));
 
+/* Les deux calculs qui donnent le point `at`, pour un niveau et des sortes permises : { text, kinds, wrong ([x, y] de la fausse piste, ou null), why }, ou null.
+   Sert aux enquêtes (stepCalc) et aux affaires express (game/express-cases.js). r : le tirage. */
+export function calcPair(at, lvl, types, r) {
+  const k = (a, b) => a + Math.floor(r() * (b - a + 1)), mine = types.filter(t => CALCS[t] && LV[CALCS[t].lv] <= LV[lvl]).sort(() => r() - 0.5), [x, y] = at;
+  const one = (n, list) => { for (const t of list) { if (!CALCS[t].one) continue; for (let n2 = 0; n2 < 6; n2++) { const c = CALCS[t].one(n, k); if (c && c.v === n) return { ...c, kind: t }; } } return null; };
+  const both = () => { for (const t of mine) { if (!CALCS[t].both) continue; const c = CALCS[t].both(x, y, k); if (c && c.v[0] === x && c.v[1] === y) return { ...c, kind: t }; } return null; };
+  const two = mine.length && CALCS[mine[0]].both ? both() : null, a = two ? null : one(x, mine), b = two ? null : one(y, [...mine.filter(t => !a || t !== a.kind), ...(a ? [a.kind] : [])]);   /* deux sortes différentes, quand c'est possible */
+  if (!two && !a && !b) return null;
+  const end = t => (/[.»]$/.test(t) ? t : t + '.'), text = two ? two.t : `Abscisse : ${end(a ? a.t : neg(x))} Ordonnée : ${end(b ? b.t : neg(y))}`;
+  const w = two ? null : [a && Number.isInteger(a.w) && a.w !== x ? a.w : x, b && Number.isInteger(b.w) && b.w !== y ? b.w : y], bad = w && (w[0] !== x || w[1] !== y);
+  return { text, kinds: two ? [two.kind] : [a, b].filter(Boolean).map(c => c.kind), wrong: bad ? w : null, why: bad ? [a, b].filter(c => c && c.why && Number.isInteger(c.w)).map(c => c.why).join(' ') : '' };
+}
+
 /* Le calcul de l'étape i de la ville id, ou null : { clue (l'énoncé récrit), kinds (les sortes utilisées), wrong ([x, y] de la fausse piste, ou null), why } */
 const memo = new Map();
 export function stepCalc(id, i) {
   const st = QUESTS[id].steps[i], set = calcSetting(); if (!st || set.freq === 'jamais' || !calcable(id, st)) return null;
   const key = [id, i, set.freq, set.types.join(), seedOf()].join('|'); if (memo.has(key)) return memo.get(key);
-  const r = mulberry32(hash(key)), k = (a, b) => a + Math.floor(r() * (b - a + 1)), p = CALC_FREQS.find(f => f[0] === set.freq)[2];
+  const r = mulberry32(hash(key)), p = CALC_FREQS.find(f => f[0] === set.freq)[2];
   let out = null;
   if (r() < p) {
-    const mine = set.types.filter(t => LV[CALCS[t].lv] <= LV[st.lvl]).sort(() => r() - 0.5), [x, y] = st.at;
-    const one = (n, list) => { for (const t of list) { if (!CALCS[t].one) continue; for (let n2 = 0; n2 < 6; n2++) { const c = CALCS[t].one(n, k); if (c && c.v === n) return { ...c, kind: t }; } } return null; };
-    const both = () => { for (const t of mine) { if (!CALCS[t].both) continue; const c = CALCS[t].both(x, y, k); if (c && c.v[0] === x && c.v[1] === y) return { ...c, kind: t }; } return null; };
-    const two = mine.length && CALCS[mine[0]].both ? both() : null, a = two ? null : one(x, mine), b = two ? null : one(y, [...mine.filter(t => !a || t !== a.kind), ...(a ? [a.kind] : [])]);   /* deux sortes différentes, quand c'est possible */
-    if (two || a || b) {
-      const end = t => (/[.»]$/.test(t) ? t : t + '.'), text = two ? two.t : `Abscisse : ${end(a ? a.t : neg(x))} Ordonnée : ${end(b ? b.t : neg(y))}`;
-      const w = two ? null : [a && Number.isInteger(a.w) && a.w !== x ? a.w : x, b && Number.isInteger(b.w) && b.w !== y ? b.w : y], bad = w && (w[0] !== x || w[1] !== y);
-      out = { clue: `${st.clue.split(lit(st.at)).join('(? ; ?)')}\n${text}`, kinds: two ? [two.kind] : [a, b].filter(Boolean).map(c => c.kind), wrong: bad ? w : null, why: bad ? [a, b].filter(c => c && c.why && Number.isInteger(c.w)).map(c => c.why).join(' ') : '' };
-    }
+    const c = calcPair(st.at, st.lvl, set.types, r);
+    if (c) out = { clue: `${st.clue.split(lit(st.at)).join('(? ; ?)')}\n${c.text}`, kinds: c.kinds, wrong: c.wrong, why: c.why };
   }
   memo.set(key, out); return out;
 }
