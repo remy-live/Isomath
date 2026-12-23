@@ -427,8 +427,7 @@ la balance des idoles (3 idoles + 2 kg = 17 kg), le socle du Totem (3,6 kg en sa
 - **Balance** : deux questions (on retire 2 kg de chaque plateau, puis on partage en 3), des étiquettes sur les plateaux, une porte de pierre qui descend.
 - **Cadran du coffre** : un cadran gradué peint au sol, une flèche qui tourne ; sens direct (inverse des aiguilles d'une montre) et sens indirect, 70 − 30 + 80 = 120.
   Ouvrir le coffre fait sortir le Totem et ouvre la sortie secrète. Les grilles (`C.gates`) sont de vraies portes : les tests d'enquête les ouvrent d'abord.
-- **Casse-tête dans le dialogue** (`ui/minigames.js`, page `game`, option `game` d'une manipulation) : tours de Hanoï (`{ kind: 'hanoi', n }`, au temple : « Les disques du soleil »)
-  et seaux à transvaser (`{ kind: 'jugs', a, b, goal }`, au zoo : 4 litres avec 5 L et 3 L). Chaque jeu sait se résoudre seul (`autoSolve`) pour les tests.
+- **Casse-tête** (option `game` d'une manipulation) : tours de Hanoï (`{ kind: 'hanoi', n }`) et récipients à transvaser (`{ kind: 'jugs', a, b, goal }`), joués sur une table dans le décor — voir « Les casse-tête sur la table ».
 
 ## Tous les lieux de la sélection (v31, v32)
 
@@ -503,3 +502,10 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Une manipulation avec `game: { kind: 'hanoi', n }` ou `{ kind: 'jugs', a, b, goal, unit? }` ouvre le casse-tête dans le décor : `openTable` (`game/tabletop.js`) pose un guéridon devant le détective, `pushTable` (`render/actors.js`) le dessine chaque image, `render/overlay.js` affiche une pastille par emplacement.
 - `GAMES` décrit chaque jeu sans rien dessiner : `start`, `play(st, a, b)` (null si le coup est joué, sinon la raison du refus), `canTake`, `won`, `goal`, `done`, `solve` (la solution la plus courte, pour les tests : `solveTable`). Ajouter un casse-tête : une entrée de `GAMES`, son dessin dans `pushTable`.
 
+## Les mondes de conte (v51)
+
+- Un monde de conte est un lieu comme les autres (`makeLieu`), au décor inventé et tout en rondeurs. Le premier : **la forêt enchantée** (`cities/foret.js`, 4e-3e, fonctions) — maisons-champignons, grand chêne habité, mare aux nénuphars, lucioles. Tenues `lutin` et `fee` (`game/characters.js`).
+- Les fonctions y sont dans le décor : la **machine à nombres** (manipulation `choose` : le meunier demande une sortie, on choisit le nombre à verser, la machine montre le calcul), le **grand graphique** (planche dessinée dans le lieu, et la même figure dans le dialogue : `graphSvg({ f, max, name })` de `game/graph.js`, passée par `html` dans une page `ask`), le grimoire (tableau de valeurs), le puits, la harpe.
+- Une page `ask` accepte `html` (une figure à lire au-dessus de la question). La figure doit tenir sans défilement sur un téléphone (`tests/scenarios/affichage.js`) : `graphSvg` fait 220 px de côté.
+- Les indices de l'enquête demandent une image, un antécédent, une lecture graphique, une équation : la machine et le graphique servent à les trouver.
+- `openTable` pose le guéridon du côté le plus dégagé autour du détective (douze directions essayées, préférence pour le côté de la caméra).

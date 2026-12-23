@@ -117,6 +117,8 @@ export const LOOKS = {
   mascotte: { coat: '#f97316', pant: '#f97316', skin: '#fde68a', hair: '#f97316', collar: '#f8fafc', hat: 'cap', hatCol: '#16a34a' },
   operateur: { coat: '#0369a1', pant: '#1f2937', skin: '#c68642', hair: '#111827', collar: '#facc15', hat: 'cap', hatCol: '#0369a1' },
   capitaine: { coat: '#111827', pant: '#7c2d12', skin: '#e0ac69', hair: '#451a03', collar: '#dc2626', hat: 'fedora', hatCol: '#111827' },
+  lutin: { coat: '#16a34a', pant: '#7c2d12', skin: '#f6d5b0', hair: '#f97316', collar: '#facc15', hat: 'fedora', hatCol: '#dc2626' },
+  fee: { coat: '#c084fc', pant: '#f5d0fe', skin: '#f6d5b0', hair: '#fde047', collar: '#f0abfc', long: true },
   magicien: { coat: '#1e1b4b', pant: '#111827', skin: '#f6d5b0', hair: '#111827', collar: '#f8fafc', hat: 'fedora', hatCol: '#1e1b4b' },
   controleur: { coat: '#065f46', pant: '#1f2937', skin: '#f3d2c1', hair: '#78350f', collar: '#facc15', hat: 'cap', hatCol: '#065f46' },
   conductrice: { coat: '#1d4ed8', pant: '#1f2937', skin: '#8d5524', hair: '#111827', collar: '#f8fafc', hat: 'cap', hatCol: '#1d4ed8', long: true },

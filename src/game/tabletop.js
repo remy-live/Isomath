@@ -56,11 +56,20 @@ const GAMES = {
 };
 
 /* ---------- ouvrir, fermer ---------- */
-/* où poser la table : devant le détective, vers l'objet ; ses emplacements s'alignent de gauche à droite à l'écran */
+/* où poser la table : à la place la plus dégagée autour du détective ; ses emplacements s'alignent de gauche à droite à l'écran */
 export function openTable(g, onDone) {
-  const cam = curCam(), p0 = cam.proj(g.at[0], g.at[1], 0), gx = cam.proj(g.at[0] + 1, g.at[1], 0).x - p0.x, gy = cam.proj(g.at[0], g.at[1] + 1, 0).x - p0.x, gl = Math.hypot(gx, gy) || 1, right = [gx / gl, gy / gl];
-  const P = W.player, d = Math.hypot(g.at[0] - P.x, g.at[1] - P.y) || 1, k = 0.86, G = GAMES[g.game.kind];   /* la table est devant lui, sans le recouvrir */
-  Object.assign(TABLE, { g, G, st: G.start(g.game), x: P.x + (g.at[0] - P.x) / d * k, y: P.y + (g.at[1] - P.y) / d * k, z: P.z, ux: right[0], uy: right[1], held: null, moves: 0, won: false, msg: '', anim: null, t: 0, pop: 0, onDone,
+  const cam = curCam(), P = W.player, C = W.C, G = GAMES[g.game.kind], p0 = cam.proj(P.x, P.y, P.z), px = cam.proj(P.x + 1, P.y, P.z), py = cam.proj(P.x, P.y + 1, P.z);
+  const unit = (a, b) => { const l = Math.hypot(a, b) || 1; return [a / l, b / l]; }, right = unit(px.x - p0.x, py.x - p0.x), down = unit(px.y - p0.y, py.y - p0.y);   /* dans le plan : vers la droite de l'écran, vers le bas de l'écran */
+  /* la place la plus dégagée autour du détective : rien de solide sous la table, rien de haut entre elle et la caméra ; de préférence devant lui */
+  const free = (x, y) => Math.min(1.2, ...C.col.map(k => Math.hypot(x - k.x, y - k.y) - (k.r !== undefined ? k.r : Math.max(k.hw, k.hd)))), far = 0.86;
+  let best = null;
+  for (let a = 0; a < 12; a++) {
+    const dx = Math.cos(a * 0.5236), dy = Math.sin(a * 0.5236), x = P.x + dx * far, y = P.y + dy * far; if (C.blocked(x, y) || free(x, y) < 0.42) continue;
+    const score = free(x, y) + 0.9 * free(x + down[0] * 0.7, y + down[1] * 0.7) + 0.5 * free(x + down[0] * 1.3, y + down[1] * 1.3) + 0.35 * (dx * down[0] + dy * down[1]);
+    if (!best || score > best[0]) best = [score, x, y];
+  }
+  if (!best) { const d = Math.hypot(g.at[0] - P.x, g.at[1] - P.y) || 1; best = [0, P.x + (g.at[0] - P.x) / d * far, P.y + (g.at[1] - P.y) / d * far]; }   /* coincé : vers l'objet, comme on peut */
+  Object.assign(TABLE, { g, G, st: G.start(g.game), x: best[1], y: best[2], z: P.z, ux: right[0], uy: right[1], held: null, moves: 0, won: false, msg: '', anim: null, t: 0, pop: 0, onDone,
     cam: { follow: S.follow, zoom: S.tZoom, cx: S.tCx, cy: S.tCy } });
   TABLE.shown = TABLE.st.lv ? [...TABLE.st.lv] : null;
   S.follow = false; S.tCx = TABLE.x; S.tCy = TABLE.y; S.tZoom = Math.max(S.tZoom, 9); P.path = null; W.frozen = true;

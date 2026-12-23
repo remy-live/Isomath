@@ -3466,6 +3466,70 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 - **Indice** : Combien de fois 15 dans 135 ? Essaie 15 × 9.
 - **Ce qu'on apprend** : Le Chat Comète, accroché à la Grande Antenne ! 135 ÷ 15 = 9 modules de 15 m : (9 ; 15). « Miaou… Houston, j'ai un problème. Tenez, votre lentille. »
 
+## 🍄 La forêt enchantée — « La baguette de la fée Ondine »
+
+Identifiant : `foret` • pièce à retrouver : la baguette • 1 carreau = 2 m • origine dans le coin de la clairière
+
+> Bienvenue dans la forêt enchantée ! Ici, pas de rues : des sentiers de mousse, des maisons-champignons, un grand chêne habité. L'origine du repère est dans le coin de la clairière, et 1 carreau = 2 m. Tout y marche avec des fonctions : essaie la machine à nombres du meunier !
+
+### Étape 1 — La fée Ondine (4e)
+
+- **Énoncé** : La fée Ondine t'attend près de la mare, tout près du point (5 ; 9).
+- **Réponse** : aller en **(5 ; 9)** et inspecter (témoin : La fée Ondine).
+- **Indice** : Abscisse 5, ordonnée 9 : à droite de la mare aux nénuphars.
+- **Ce qu'on apprend** : « Ma baguette a disparu ! Va voir le lutin meunier : sa machine applique la fonction f(x) = 2x + 1. Son abscisse est f(3), son ordonnée est f(1). »
+
+### Étape 2 — Le lutin meunier (3e)
+
+- **Énoncé** : Le lutin meunier. Sa machine applique f(x) = 2x + 1 : son abscisse est f(3), son ordonnée est f(1).
+- **Réponse** : aller en **(7 ; 3)** et inspecter (témoin : Le lutin meunier).
+- **Indice** : f(3) = 2 × 3 + 1 = 7 et f(1) = 2 × 1 + 1 = 3. Les défis du meunier, à la machine, t'entraînent à ce calcul.
+- **Ce qu'on apprend** : « Quelqu'un a utilisé ma machine cette nuit ! Il y a versé un nombre, et il en est sorti 11. Ce nombre-là est l'abscisse de sa prochaine trace. Son ordonnée est l'image de 4,5. »
+- **Question** : Par f(x) = 2x + 1, quel est l'antécédent de 11 ? → **5** (2x + 1 = 11 donne 2x = 10, donc x = 5. (23, c'est l'image de 11.))
+
+### Étape 3 — Des paillettes dans la mousse (3e)
+
+- **Énoncé** : Une trace à inspecter. Son abscisse : l'antécédent de 11 par f(x) = 2x + 1. Son ordonnée : l'image de 4,5 par f.
+- **Réponse** : aller en **(5 ; 10)** et inspecter.
+- **Indice** : 2x + 1 = 11 donne x = 5. Et f(4,5) = 2 × 4,5 + 1 = 10. Les défis de la machine à nombres font retrouver ces deux résultats.
+- **Ce qu'on apprend** : Des paillettes d'or dans la mousse, et un mot : « Lis le grand graphique des fées : l'image de 2 par g est mon abscisse, l'antécédent de 4 est mon ordonnée. — Maître Hibou »
+
+### Étape 4 — Maître Hibou (3e)
+
+- **Énoncé** : Maître Hibou. Sur le grand graphique des fées : l'image de 2 par g est son abscisse, l'antécédent de 4 par g est son ordonnée.
+- **Réponse** : aller en **(10 ; 8)** et inspecter (témoin : Maître Hibou).
+- **Indice** : Va lire le grand graphique. Image de 2 : on part de 2 en bas, on monte jusqu'à la droite, on lit 10. Antécédent de 4 : on part de la hauteur 4, on rejoint la droite, on descend lire 8.
+- **Ce qu'on apprend** : « Hou, hou ! J'ai vu filer un farfadet, la baguette sous le bras. La brodeuse sait où il se cache. Son abscisse à elle : la solution de 2x + 1 = 17. Son ordonnée : l'image de 2 par f(x) = 2x + 1. »
+- **Question** : Sur un graphique, comment lit-on l'image de 2 ? → **On part de 2 sur l'axe horizontal, on rejoint la courbe, on lit la hauteur** (L'image se lit sur l'axe vertical : on part du nombre sur l'axe horizontal. Partir de l'axe vertical, c'est chercher un antécédent.)
+
+### Étape 5 — Le chat de la brodeuse (3e)
+
+- **Énoncé** : La brodeuse : son abscisse est la solution de 2x + 1 = 17, son ordonnée est l'image de 2 par f(x) = 2x + 1. Elle a perdu son chat : il est au point dont l'abscisse est l'image de 6 par f, et l'ordonnée l'antécédent de 15 par f. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat de la brodeuse. Bon animal en **(13 ; 7)** ; leurres en (13 ; 8), (13 ; 5).
+- **Destinataire** : La brodeuse, en (8 ; 5).
+- **Indice** : La brodeuse : 2x = 16, donc x = 8 ; f(2) = 5. Elle est en (8 ; 5). Son chat : f(6) = 2 × 6 + 1 = 13 ; et 2x + 1 = 15 donne 2x = 14, x = 7. Il est en (13 ; 7).
+- **Ce qu'on apprend** : « Pelote ! » Il était en (13 ; 7). « Merci ! Le farfadet se cache là où 3x − 4 = 2x + 8 pour l'abscisse ; son ordonnée est l'image de 6 par la fonction k(x) = x² − 30. »
+
+### Étape 6 — Le voleur (3e)
+
+- **Énoncé** : Le voleur. Son abscisse : la solution de 3x − 4 = 2x + 8. Son ordonnée : l'image de 6 par k(x) = x² − 30.
+- **Réponse** : aller en **(12 ; 6)** et inspecter (témoin : Le Farfadet Filou).
+- **Indice** : 3x − 4 = 2x + 8 : on enlève 2x des deux côtés, x − 4 = 8, donc x = 12. Et k(6) = 6² − 30 = 36 − 30 = 6.
+- **Ce qu'on apprend** : Le Farfadet Filou, la baguette à la main ! « Je voulais juste transformer mes 3 noisettes en 7, comme la machine… Mais la baguette ne sait faire que des étincelles. Tiens, reprends-la. »
+
+### Manipulations
+
+- ⚙️ **La machine à nombres** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. « Je veux qu'il sorte 7. » Quel nombre verses-tu dans l'entonnoir ? → **3** « Je veux qu'il sorte 11. » Quel nombre verses-tu dans l'entonnoir ? → **5** « Je veux qu'il sorte 17. » Quel nombre verses-tu dans l'entonnoir ? → **8** « Je veux qu'il sorte 3. » Quel nombre verses-tu dans l'entonnoir ? → **1**
+- 📈 **Le grand graphique** (lire) : Sur le graphique, quelle est l'image de 2 par g ? → **10** (Pars de 2 sur l'axe horizontal, monte jusqu'à la droite rouge, et lis la hauteur sur l'axe vertical.) : Et quel nombre a pour image 4 ? (C'est l'antécédent de 4.) → **8** (Pars de 4 sur l'axe vertical, va jusqu'à la droite rouge, et descends lire le nombre sur l'axe horizontal.)
+- 📖 **Le grimoire** (lire) : Quel nombre manque dans le tableau ? → **14** (D'une colonne à la suivante, x augmente de 1 et h(x) augmente de 3 : h(x) = 3x + 2.)
+- 🪙 **Le puits aux vœux** (jeter une pièce dans) : On y jette 7 pièces. Combien en rend-il ? → **49** (7² = 7 × 7.) : Il a rendu 81 pièces. Combien en avait-on jeté ? → **9** (Quel nombre positif, multiplié par lui-même, donne 81 ?)
+- 🎶 **La harpe des lucioles** (pincer) : Combien de lucioles sur la corde numéro 10 ? → **39** (4 × 10 − 1.)
+- 🧪 **Les fioles de rosée** (transvaser) : casse-tête (obtenir 4 gt avec la fiole de 5 gouttes et la fiole de 3 gouttes)
+- 🍄 **Les chapeaux de champignon** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
+- 🌙 **Les pierres de lune** (ramasser) : 5 objets à ramasser. Cinq pierres de lune. Chacune vaut le double de la précédente : 1, 2, 4, 8, 16 écus… 31 écus en tout.
+- 🏃 **Course d'orientation** (La fée messagère) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Farfadet le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

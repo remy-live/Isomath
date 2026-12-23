@@ -166,7 +166,7 @@ export function doGadget(g) {
     openDlg([{ who, text: g.text }, { who: '🧩 ' + g.name, text: g.game.rule }], () => openTable(g, won => { if (won) { SAVE.xp = (SAVE.xp || 0) + 5; trigger(g); } }));
   } else if (g.ask) {   /* il faut répondre juste pour l'actionner (ask : une question, ou plusieurs à la suite) : XP comme pour un objet à question (5, 3 ou 1) */
     const asks = [].concat(g.ask); let ok = 0;
-    openDlg([{ who, text: g.text }, ...asks.map(a => ({ who: '❓ ' + g.name, text: a.q, num: { answer: a.answer, hint: a.hint, signed: a.signed,
+    openDlg([{ who, text: g.text }, ...asks.map(a => ({ who: '❓ ' + g.name, text: a.q, html: a.html, num: {   /* html : une figure à lire (un graphique, un tableau) */ answer: a.answer, hint: a.hint, signed: a.signed,
       onGood: tries => { const xp = tries === 0 ? 5 : tries === 1 ? 3 : 1; SAVE.xp = (SAVE.xp || 0) + xp; ok++; return xp; } } }))], () => { if (ok === asks.length) trigger(g); });
   } else openDlg([{ who, text: g.text }], () => trigger(g));
 }
