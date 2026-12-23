@@ -6,16 +6,13 @@
 import { M4 } from '../core/math3d.js';
 import { fmtCoord, mulberry32, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
-import { gadgetU } from '../game/gadgets.js';
-import { graphSvg } from '../game/graph.js';
-import { makeBallPart, makeBlobPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
-import { toast } from '../ui/toast.js';
+import { makeBallPart, makeBlobPart, makeConePart, makeCylPart, makeDomePart } from '../geom/primitives.js';
+import { machineANombres, nbFr, panneauGraphique, porteEtFenetres } from '../world/conte.js';
 import { fxItem } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 
 const MOUSSE = '#a7d39a', SENTIER = '#e6d7a8', EAU = '#5cc3d6', TRONC = '#8a5a34', TRONC2 = '#6f4526', PIED = '#f5ead6', FEUILLE = '#3f9a52', FEUILLE2 = '#57b168';
 const F = x => 2 * x + 1, G = x => 12 - x;   /* la machine du meunier : f(x) = 2x + 1 ; le panneau : g(x) = 12 − x */
-const fr = v => String(v).replace('.', ',').replace('-', '−');
 
 export default {
   id: 'foret',
@@ -42,9 +39,7 @@ export default {
       const r = 0.5, h = 0.98, R = 0.72;   /* un pied haut : la porte et la fenêtre se voient sous le chapeau */
       P(makeCylPart(X(x), Y(y), 0, r, h, 12, PIED, PIED, { smooth: true }), makeDomePart(X(x), Y(y), h - 0.02, R, R, 0.66, 14, 4, col, { closeBottom: true }), makeCylPart(X(x), Y(y), h - 0.05, R - 0.05, 0.035, 14, '#f1e3c4', '#f1e3c4', { smooth: true, closeBottom: true }));
       for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + x, d = k % 2 ? 0.74 : 0.4, z = h + 0.66 * Math.sqrt(1 - d * d); P(makeBlobPart(X(x + Math.cos(a) * R * d), Y(y + Math.sin(a) * R * d), z, 0.11, 0.11, 0.045, 6, 3, '#fff7ed')); }
-      const q = Math.SQRT1_2;   /* la porte regarde la caméra (en biais), une fenêtre ronde de chaque côté */
-      P(makeBlobPart(X(x - (r - 0.07) * q), Y(y - (r - 0.07) * q), 0.28, 0.14, 0.14, 0.28, 8, 4, '#92400e'), makeBallPart(X(x - (r + 0.06) * q + 0.05), Y(y - (r + 0.06) * q - 0.05), 0.3, 0.022, 5, 3, '#facc15'),
-        makeBlobPart(X(x + (r - 0.04) * q), Y(y - (r - 0.04) * q), 0.44, 0.1, 0.1, 0.11, 8, 4, '#fde68a'), makeBlobPart(X(x - (r - 0.04) * q), Y(y + (r - 0.04) * q), 0.44, 0.1, 0.1, 0.11, 8, 4, '#fde68a'),
+      P(...porteEtFenetres(X(x), Y(y), r, '#92400e', '#fde68a'),
         makeCylPart(X(x - 0.3), Y(y + 0.2), h + 0.4, 0.06, 0.34, 7, '#b45309', '#44403c', { smooth: true }));
       L.anim([makeBallPart(0, 0, 0, 0.07, 6, 4, '#f8fafc'), makeBallPart(0.05, 0.02, 0.14, 0.055, 6, 4, '#f1f5f9'), makeBallPart(-0.02, 0, 0.27, 0.04, 6, 4, '#f8fafc')], t => M4.mul(M4.T(X(x - 0.3), Y(y + 0.2), h + 0.8 + 0.06 * Math.sin(t * 1.3 + x)), M4.RZ(t * 0.5)));
       L.solidCirc(x, y, r + 0.02); L.poi(name, x, y, 1.75, `${name} : une maison creusée dans un champignon, au toit de 3 m de large.`);
@@ -69,36 +64,16 @@ export default {
     for (const [x, y] of [[7.9, 6.9], [1.3, 1.6], [12.9, 11.0]]) { P(makeConePart(X(x), Y(y), 0, 0.09, 0.4, 5, '#a78bfa'), makeConePart(X(x + 0.12), Y(y + 0.05), 0, 0.06, 0.26, 5, '#c4b5fd'), makeConePart(X(x - 0.1), Y(y + 0.07), 0, 0.05, 0.2, 5, '#8b5cf6')); L.solidCirc(x, y, 0.16); }
     L.anim(Array.from({ length: 16 }, (_, k) => makeBallPart(X(1 + (k * 5.3) % 12), Y(1 + (k * 3.7) % 12), 0.5 + (k % 5) * 0.14, 0.028, 5, 3, '#fef08a')), t => M4.T(Math.sin(t * 0.6) * 0.25, Math.cos(t * 0.45) * 0.25, Math.sin(t * 1.1) * 0.1));
 
-    /* ---------- la machine à nombres du meunier : on y verse un nombre, elle rend son image par f(x) = 2x + 1 ---------- */
-    const [mx, my] = [8.6, 3.0], mach = { k: -1, x: 0 }, VOEUX = [[3, [1, 3, 7, 2]], [5, [4, 5, 23, 6]], [8, [8, 35, 9, 7.5]], [1, [3, 0, 1, 7]], [4.5, [5, 21, 4, 4.5]], [-2, [-1, -7, 2, -2]]];   /* [le bon nombre, les nombres proposés] */
-    P(makeCylPart(X(mx), Y(my), 0, 0.42, 0.62, 12, '#b45309', '#92400e', { smooth: true }), ...[0.12, 0.34, 0.54].map(z => makeCylPart(X(mx), Y(my), z, 0.435, 0.03, 12, '#44403c', '#44403c', { smooth: true })),
-      makeCylPart(X(mx), Y(my), 0.62, 0.12, 0.12, 9, '#ca8a04', '#ca8a04', { smooth: true }), makeCylPart(X(mx), Y(my), 0.74, 0.22, 0.1, 10, '#eab308', '#eab308', { smooth: true, closeBottom: true }), makeCylPart(X(mx), Y(my), 0.84, 0.33, 0.16, 12, '#facc15', '#fde047', { smooth: true, closeBottom: true }), makeCylPart(X(mx), Y(my), 1.0, 0.25, 0.006, 12, '#713f12', '#713f12'),   /* l'entonnoir, en trois étages */
-      makeRodPart([X(mx + 0.4), Y(my), 0.3], [X(mx + 0.72), Y(my), 0.3], 0.07, '#94a3b8', { sides: 8, smooth: true }), makeRodPart([X(mx + 0.72), Y(my), 0.33], [X(mx + 0.72), Y(my), 0.14], 0.07, '#94a3b8', { sides: 8, smooth: true }),   /* le tuyau de sortie */
-      makeCylPart(X(mx + 0.72), Y(my), 0, 0.16, 0.1, 9, '#7c5a3a', '#5b3a1e', { smooth: true }), makeBallPart(X(mx - 0.2), Y(my + 0.3), 0.82, 0.07, 7, 4, '#a78bfa'));
-    L.solidCirc(mx, my, 0.46); L.solidCirc(mx + 0.72, my, 0.17);
-    const machine = L.gadget({ id: 'machine', x: mx + 0.1, y: my - 1.0, at: [mx, my, 1.2], r: 0.55, name: 'La machine à nombres', verb: 'Verser un nombre dans', icon: '⚙️', dur: 2.4,
-      text: "La machine à nombres du lutin meunier. On verse un nombre dans l'entonnoir : elle le multiplie par 2, puis ajoute 1. C'est la fonction f(x) = 2x + 1. Le meunier te lance un défi : faire sortir le nombre qu'il demande.",
-      choose: { setup() { mach.k = (mach.k + 1) % VOEUX.length; },
-        text: () => `« Je veux qu'il sorte ${fr(F(VOEUX[mach.k][0]))}. » Quel nombre verses-tu dans l'entonnoir ?`,
-        opts: () => VOEUX[mach.k][1].map(v => ({ label: fr(v), value: v, good: v === VOEUX[mach.k][0] })), pick(v) { mach.x = v; } },
-      fire() { const x = mach.x, but = F(VOEUX[mach.k][0]), calc = `f(${fr(x)}) = 2 × ${x < 0 ? `(${fr(x)})` : fr(x)} + 1 = ${fr(F(x))}`;
-        toast(F(x) === but ? `⚙️ ${fr(x)} entre… et il sort ${fr(but)} ! ${calc} : ${fr(x)} est l'antécédent de ${fr(but)}.` : `⚙️ ${fr(x)} entre… et il sort ${fr(F(x))}, pas ${fr(but)} : ${calc}. Pour remonter la machine : enlève 1, puis divise par 2.`, F(x) === but ? 'ok' : 'warn'); },
-      sfx: [[220, 0.12, 'square', 0.04, 0], [330, 0.12, 'square', 0.04, 0.5], [660, 0.2, 'triangle', 0.06, 1.6]] });
-    /* ses rouages tournent sans arrêt, plus vite quand elle travaille ; la bille entre par l'entonnoir et ressort par le tuyau */
-    const roue = (dx, dz, r, col, sens) => L.anim([makeCylHorizY(0, 0, 0, r, 0.06, 10, col, '#fef3c7'), ...Array.from({ length: 8 }, (_, k) => makeBallPart(Math.cos(k * TAU / 8) * r, 0, Math.sin(k * TAU / 8) * r, r * 0.22, 5, 3, col))], t => M4.mul(M4.T(X(mx + dx), Y(my - 0.45), dz), M4.RY(sens * (t * 0.8 + gadgetU(machine) * 14))));
-    roue(-0.12, 0.42, 0.16, '#facc15', 1); roue(0.16, 0.3, 0.11, '#f97316', -1.45);
-    L.anim([makeBallPart(0, 0, 0, 0.07, 7, 4, '#38bdf8')], () => { const u = gadgetU(machine); return u <= 0 || u >= 1 ? M4.T(0, 0, -5) : u < 0.4 ? M4.T(X(mx), Y(my), 1.6 - u / 0.4 * 0.6) : u < 0.7 ? M4.T(0, 0, -5) : M4.T(X(mx + 0.72), Y(my), 0.14 + 0.02); });
-    L.poi('La machine à nombres', mx, my, 1.5, 'La machine du meunier : f(x) = 2x + 1. Pour chaque nombre versé, un seul nombre ressort.');
-    /* ---------- le panneau du graphique : la droite de g(x) = 12 − x, tracée sur une planche ---------- */
-    const [gx, gy] = [6.9, 8.1], gu = v => gy + 0.5 - v / 12, gz = v => 0.38 + v / 12 * 0.7;   /* la planche regarde vers les abscisses décroissantes : face au sentier de la mare, la droite descend bien de gauche à droite */
-    for (const d of [-0.62, 0.62]) L.cyl(gx, gy + d, 0.04, 1.15, TRONC2, { n: 7 });
-    L.box(gx, gy, 0.06, 1.36, 0.9, '#fdf6e3', { z: 0.28, top: TRONC, ghost: true }); L.box(gx, gy, 0.08, 1.44, 0.05, TRONC, { z: 1.18, ghost: true }); L.solidRect(gx, gy, 0.14, 1.36);
-    for (let k = 0; k <= 12; k += 2) { L.box(gx - 0.036, gu(k), 0.006, 0.008, 0.7, '#cbd5e1', { z: 0.38, ghost: true }); L.box(gx - 0.036, gy, 0.006, 1.0, 0.008, '#cbd5e1', { z: gz(k), ghost: true }); }
-    L.rod([gx - 0.048, gu(0), gz(G(0))], [gx - 0.048, gu(12), gz(G(12))], 0.016, '#dc2626'); L.rod([gx - 0.044, gu(0), gz(0)], [gx - 0.044, gu(12.6), gz(0)], 0.009, '#0f172a'); L.rod([gx - 0.044, gu(0), gz(0)], [gx - 0.044, gu(0), gz(12.6)], 0.009, '#0f172a');
-    L.gadget({ id: 'graphique', x: gx - 0.95, y: gy, at: [gx, gy, 1.3], r: 0.55, name: 'Le grand graphique', verb: 'Lire', icon: '📈', dur: 1.2,
-      text: "Sur le panneau, les fées ont tracé la fonction g. Pour lire l'image d'un nombre, on part de ce nombre sur l'axe horizontal, on monte jusqu'à la droite, puis on lit la hauteur. Pour un antécédent, on fait le chemin à l'envers.",
-      ask: [{ q: 'Sur le graphique, quelle est l\'image de 2 par g ?', answer: G(2), hint: 'Pars de 2 sur l\'axe horizontal, monte jusqu\'à la droite rouge, et lis la hauteur sur l\'axe vertical.', html: graphSvg({ f: G, name: 'g' }) },
-        { q: 'Et quel nombre a pour image 4 ? (C\'est l\'antécédent de 4.)', answer: 8, hint: 'Pars de 4 sur l\'axe vertical, va jusqu\'à la droite rouge, et descends lire le nombre sur l\'axe horizontal.', html: graphSvg({ f: G, name: 'g' }) }],
+    /* ---------- la machine à nombres du meunier : f(x) = 2x + 1 ; le panneau du graphique : g(x) = 12 − x ---------- */
+    machineANombres(C, L, { x: 8.6, y: 3.0, name: 'La machine à nombres', who: 'Le meunier', f: F, calc: x => `f(${nbFr(x)}) = 2 × ${x < 0 ? `(${nbFr(x)})` : nbFr(x)} + 1`, undo: 'enlève 1, puis divise par 2',
+      intro: "La machine à nombres du lutin meunier. On verse un nombre dans l'entonnoir : elle le multiplie par 2, puis ajoute 1. C'est la fonction f(x) = 2x + 1. Le meunier te lance un défi : faire sortir le nombre qu'il demande.",
+      poi: 'La machine du meunier : f(x) = 2x + 1. Pour chaque nombre versé, un seul nombre ressort.',
+      voeux: [[3, [1, 3, 7, 2]], [5, [4, 5, 23, 6]], [8, [8, 35, 9, 7.5]], [1, [3, 0, 1, 7]], [4.5, [5, 21, 4, 4.5]], [-2, [-1, -7, 2, -2]]],
+      cols: { corps: '#b45309', corps2: '#92400e', cercle: '#44403c', bec: '#facc15', bec2: '#ca8a04', tuyau: '#94a3b8', roue1: '#facc15', roue2: '#f97316', bille: '#38bdf8', lampe: '#a78bfa' } });
+    panneauGraphique(C, L, { x: 6.9, y: 8.1, name: 'Le grand graphique', f: G, fname: 'g', cols: { bois: TRONC, bois2: TRONC2, planche: '#fdf6e3', trait: '#dc2626' },
+      intro: "Sur le panneau, les fées ont tracé la fonction g. Pour lire l'image d'un nombre, on part de ce nombre sur l'axe horizontal, on monte jusqu'à la droite, puis on lit la hauteur. Pour un antécédent, on fait le chemin à l'envers.",
+      ask: [{ q: 'Sur le graphique, quelle est l\'image de 2 par g ?', answer: G(2), hint: 'Pars de 2 sur l\'axe horizontal, monte jusqu\'à la droite rouge, et lis la hauteur sur l\'axe vertical.' },
+        { q: 'Et quel nombre a pour image 4 ? (C\'est l\'antécédent de 4.)', answer: 8, hint: 'Pars de 4 sur l\'axe vertical, va jusqu\'à la droite rouge, et descends lire le nombre sur l\'axe horizontal.' }],
       again: 'Image : on monte. Antécédent : on part de la hauteur et on redescend.' });
     /* ---------- le grimoire sur son lutrin : un tableau de valeurs ---------- */
     const [bx, by] = [4.6, 7.0];

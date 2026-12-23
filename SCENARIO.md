@@ -3519,7 +3519,7 @@ Identifiant : `foret` • pièce à retrouver : la baguette • 1 carreau = 2 m 
 
 ### Manipulations
 
-- ⚙️ **La machine à nombres** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. « Je veux qu'il sorte 7. » Quel nombre verses-tu dans l'entonnoir ? → **3** « Je veux qu'il sorte 11. » Quel nombre verses-tu dans l'entonnoir ? → **5** « Je veux qu'il sorte 17. » Quel nombre verses-tu dans l'entonnoir ? → **8** « Je veux qu'il sorte 3. » Quel nombre verses-tu dans l'entonnoir ? → **1**
+- ⚙️ **La machine à nombres** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. Le meunier : « Je veux qu'il sorte 7. » Quel nombre verses-tu dans l'entonnoir ? → **3** Le meunier : « Je veux qu'il sorte 11. » Quel nombre verses-tu dans l'entonnoir ? → **5** Le meunier : « Je veux qu'il sorte 17. » Quel nombre verses-tu dans l'entonnoir ? → **8** Le meunier : « Je veux qu'il sorte 3. » Quel nombre verses-tu dans l'entonnoir ? → **1**
 - 📈 **Le grand graphique** (lire) : Sur le graphique, quelle est l'image de 2 par g ? → **10** (Pars de 2 sur l'axe horizontal, monte jusqu'à la droite rouge, et lis la hauteur sur l'axe vertical.) : Et quel nombre a pour image 4 ? (C'est l'antécédent de 4.) → **8** (Pars de 4 sur l'axe vertical, va jusqu'à la droite rouge, et descends lire le nombre sur l'axe horizontal.)
 - 📖 **Le grimoire** (lire) : Quel nombre manque dans le tableau ? → **14** (D'une colonne à la suivante, x augmente de 1 et h(x) augmente de 3 : h(x) = 3x + 2.)
 - 🪙 **Le puits aux vœux** (jeter une pièce dans) : On y jette 7 pièces. Combien en rend-il ? → **49** (7² = 7 × 7.) : Il a rendu 81 pièces. Combien en avait-on jeté ? → **9** (Quel nombre positif, multiplié par lui-même, donne 81 ?)
@@ -3529,6 +3529,198 @@ Identifiant : `foret` • pièce à retrouver : la baguette • 1 carreau = 2 m 
 - 🌙 **Les pierres de lune** (ramasser) : 5 objets à ramasser. Cinq pierres de lune. Chacune vaut le double de la précédente : 1, 2, 4, 8, 16 écus… 31 écus en tout.
 - 🏃 **Course d'orientation** (La fée messagère) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Farfadet le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## ☁️ L'île aux nuages — « La couronne du roi des vents »
+
+Identifiant : `nuages` • pièce à retrouver : la couronne • 1 carreau = 2 m • origine dans le coin de l'île
+
+> Bienvenue sur l'île aux nuages, à 3 000 m d'altitude ! On y fabrique le vent, la pluie et les arcs-en-ciel. L'origine du repère est dans le coin de l'île, et 1 carreau = 2 m. Ici, tout marche avec des fonctions linéaires et affines : essaie la machine à vent !
+
+### Étape 1 — Le roi des vents (3e)
+
+- **Énoncé** : Le roi des vents t'attend sur la grande allée, au point (7 ; 4).
+- **Réponse** : aller en **(7 ; 4)** et inspecter (témoin : Le roi des vents).
+- **Indice** : Abscisse 7, ordonnée 4 : sur l'allée blanche qui monte vers la fontaine.
+- **Ce qu'on apprend** : « Une bourrasque a emporté ma couronne ! Va voir la meunière. La machine à vent applique f(x) = 3x − 2 : son abscisse est f(2), son ordonnée est f(4). »
+
+### Étape 2 — La meunière (3e)
+
+- **Énoncé** : La meunière. La machine à vent applique f(x) = 3x − 2 : son abscisse est f(2), son ordonnée est f(4).
+- **Réponse** : aller en **(4 ; 10)** et inspecter (témoin : La meunière).
+- **Indice** : f(2) = 3 × 2 − 2 = 4 et f(4) = 3 × 4 − 2 = 10. Les défis de la machine à vent t'entraînent à ce calcul.
+- **Ce qu'on apprend** : « J'ai vu une plume tomber ! Son abscisse est l'antécédent de 13 par f. Son ordonnée est l'image de 6 par la fonction du moulin, m(x) = 1,5x. »
+- **Question** : Par f(x) = 3x − 2, quel est l'antécédent de 13 ? → **5** (3x − 2 = 13 donne 3x = 15, donc x = 5. (37, c'est l'image de 13.))
+
+### Étape 3 — Une plume sur le pré (3e)
+
+- **Énoncé** : Une trace à inspecter. Son abscisse : l'antécédent de 13 par f(x) = 3x − 2. Son ordonnée : l'image de 6 par m(x) = 1,5x.
+- **Réponse** : aller en **(5 ; 9)** et inspecter.
+- **Indice** : 3x − 2 = 13 donne 3x = 15, x = 5. Et m(6) = 1,5 × 6 = 9.
+- **Ce qu'on apprend** : Une plume de la couronne, et un mot : « Lis le graphique du météorologue : l'image de 12 par g est mon abscisse, l'antécédent de 3 est mon ordonnée. — L'astronome »
+
+### Étape 4 — L'astronome (3e)
+
+- **Énoncé** : L'astronome. Sur le graphique du météorologue : l'image de 12 par g est son abscisse, l'antécédent de 3 par g est son ordonnée.
+- **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : L'astronome).
+- **Indice** : Va lire le graphique. Image de 12 : on part de 12 en bas, on monte jusqu'à la droite, on lit 8. Antécédent de 3 : on part de la hauteur 3, on rejoint la droite, on descend lire 2.
+- **Ce qu'on apprend** : « Dans ma lunette, j'ai vu un voleur courir sous l'arc-en-ciel. Le berger l'a croisé. Son abscisse à lui : la solution de 5x − 7 = 3x + 17. Son ordonnée : l'image de 4 par f(x) = 3x − 2. »
+- **Question** : g(x) = 0,5x + 2. Que vaut g(0) ? → **2** (g(0) = 0,5 × 0 + 2 = 2 : c'est la hauteur où la droite coupe l'axe vertical.)
+
+### Étape 5 — Le chien du berger (3e)
+
+- **Énoncé** : Le berger des nuages : abscisse, la solution de 5x − 7 = 3x + 17 ; ordonnée, f(4) avec f(x) = 3x − 2. Son chien : abscisse, l'antécédent de 4 par f ; ordonnée, m(4) avec m(x) = 1,5x. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien du berger. Bon animal en **(2 ; 6)** ; leurres en (2 ; 8), (3 ; 6).
+- **Destinataire** : Le berger des nuages, en (12 ; 10).
+- **Indice** : Le berger : 5x − 3x = 17 + 7, donc 2x = 24, x = 12 ; f(4) = 10. Il est en (12 ; 10). Son chien : 3x − 2 = 4 donne 3x = 6, x = 2 ; m(4) = 1,5 × 4 = 6. Il est en (2 ; 6).
+- **Ce qu'on apprend** : « Cumulus ! » Il était en (2 ; 6). « Le voleur s'est caché près de la fontaine. Son abscisse : la solution de 2(x − 3) = x + 4. Son ordonnée : l'image de −1 par k(x) = x² + 6. »
+
+### Étape 6 — Le voleur (3e)
+
+- **Énoncé** : Le voleur. Son abscisse : la solution de 2(x − 3) = x + 4. Son ordonnée : l'image de −1 par k(x) = x² + 6.
+- **Réponse** : aller en **(10 ; 7)** et inspecter (témoin : Bourrasque le Filou).
+- **Indice** : 2(x − 3) = 2x − 6. Donc 2x − 6 = x + 4 : on enlève x des deux côtés, x − 6 = 4, x = 10. Et k(−1) = (−1)² + 6 = 1 + 6 = 7.
+- **Ce qu'on apprend** : Bourrasque le Filou, la couronne sur la tête ! « Je voulais juste savoir ce que ça fait, d'être roi des vents… Elle est trop grande pour moi : elle me tombe sur le nez. Tiens, la voilà. »
+
+### Manipulations
+
+- 🌬️ **Le moulin à vent** (faire tourner) : Combien de sacs en 6 heures ? → **9** (1,5 × 6.) : Combien d'heures faut-il pour 12 sacs ? → **8** (1,5 × x = 12 : on divise 12 par 1,5.)
+- 🌡️ **La tour des vents** (consulter) : Quelle température fait-il à l'étage 7 ? → **6** (20 − 2 × 7 = 20 − 14.) : À quel étage fait-il 0 degré ? → **10** (20 − 2x = 0 : il faut que 2x = 20.)
+- 🌀 **La machine à vent** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. L'allumeur d'étoiles : « Je veux qu'il sorte 4. » Quel nombre verses-tu dans l'entonnoir ? → **2** L'allumeur d'étoiles : « Je veux qu'il sorte 13. » Quel nombre verses-tu dans l'entonnoir ? → **5** L'allumeur d'étoiles : « Je veux qu'il sorte 10. » Quel nombre verses-tu dans l'entonnoir ? → **4** L'allumeur d'étoiles : « Je veux qu'il sorte −2. » Quel nombre verses-tu dans l'entonnoir ? → **0**
+- 📈 **Le graphique du météorologue** (lire) : Sur le graphique, quelle est l'image de 8 par g ? → **6** (Pars de 8 sur l'axe horizontal, monte jusqu'à la droite bleue, et lis la hauteur sur l'axe vertical.) : Quel est l'antécédent de 7 par g ? → **10** (Pars de 7 sur l'axe vertical, va jusqu'à la droite bleue, et descends lire le nombre sur l'axe horizontal.) : La droite coupe l'axe vertical à quelle hauteur ? (C'est g(0).) → **2** (Regarde le point de la droite qui est sur l'axe vertical.)
+- 🧮 **L'ardoise du météorologue** (lire) : Quel nombre manque dans le tableau ? → **20** (On passe de la première ligne à la seconde en multipliant par 2,5 : p(x) = 2,5x.)
+- 🚿 **Les arrosoirs de pluie** (transvaser) : casse-tête (obtenir 5 L avec l'arrosoir de 7 L et l'arrosoir de 4 L)
+- 🌈 **Les anneaux d'arc-en-ciel** (empiler) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
+- 🪶 **Les plumes d'or** (ramasser) : 5 objets à ramasser. Cinq plumes d'or. L'oiseau-tonnerre en perd 3 par jour : en x jours, 3x plumes. Une fonction linéaire de plus !
+- 🏃 **Course d'orientation** (La fée messagère) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Zéphyr le courant d'air) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🍭 Le royaume des bonbons — « La recette secrète de la reine Praline »
+
+Identifiant : `bonbons` • pièce à retrouver : la recette • 1 carreau = 2 m • origine dans le coin du royaume
+
+> Bienvenue au royaume des bonbons ! Sucettes géantes, lac de chocolat, château en pain d'épices… L'origine du repère est dans le coin du royaume, et 1 carreau = 2 m. La machine à bonbons suit un programme de calcul : « ajoute 3, puis multiplie par 2 ». Essaie-la !
+
+### Étape 1 — La reine Praline (5e)
+
+- **Énoncé** : La reine Praline t'attend sur l'allée de biscuit, au point (7 ; 3).
+- **Réponse** : aller en **(7 ; 3)** et inspecter (témoin : La reine Praline).
+- **Indice** : Abscisse 7, ordonnée 3 : sur l'allée claire, là où elle se sépare.
+- **Ce qu'on apprend** : « On a volé la recette de mes pralines ! Va voir le confiseur. La machine à bonbons ajoute 3, puis multiplie par 2 : mets-y 2 pour trouver son abscisse, mets-y 0 pour son ordonnée. »
+
+### Étape 2 — Le confiseur (5e)
+
+- **Énoncé** : Le confiseur. La machine à bonbons ajoute 3, puis multiplie par 2. Son abscisse : ce qui sort quand on met 2. Son ordonnée : ce qui sort quand on met 0.
+- **Réponse** : aller en **(10 ; 6)** et inspecter (témoin : Le confiseur).
+- **Indice** : Avec 2 : (2 + 3) × 2 = 5 × 2 = 10. Avec 0 : (0 + 3) × 2 = 6. Attention : on ajoute d'abord, on multiplie ensuite.
+- **Ce qu'on apprend** : « Le voleur a utilisé ma machine : il en est sorti 16. Le nombre qu'il y avait mis est l'abscisse de sa trace. Son ordonnée : les trois quarts de 16. »
+- **Question** : La machine ajoute 3, puis multiplie par 2. Il sort 16. Quel nombre avait-on mis ? → **5** (On remonte le programme : 16 ÷ 2 = 8, puis 8 − 3 = 5. Vérification : (5 + 3) × 2 = 16.)
+
+### Étape 3 — Des miettes de praline (5e)
+
+- **Énoncé** : Une trace à inspecter. Son abscisse : le nombre à mettre dans la machine (ajoute 3, puis multiplie par 2) pour qu'il sorte 16. Son ordonnée : les trois quarts de 16.
+- **Réponse** : aller en **(5 ; 12)** et inspecter.
+- **Indice** : On remonte la machine : 16 ÷ 2 = 8, puis 8 − 3 = 5. Un quart de 16, c'est 4 ; trois quarts : 12.
+- **Ce qu'on apprend** : Des miettes de praline, et un papier collant : « Lis le graphique des prix : le prix de 6 sucettes est mon abscisse ; le nombre de sucettes qu'on a pour 3 écus est mon ordonnée. — La marchande »
+
+### Étape 4 — La marchande de sucettes (5e)
+
+- **Énoncé** : La marchande de sucettes. Sur le graphique des prix : le prix de 6 sucettes est son abscisse ; le nombre de sucettes pour 3 écus est son ordonnée.
+- **Réponse** : aller en **(9 ; 2)** et inspecter (témoin : La marchande de sucettes).
+- **Indice** : Va lire le graphique des prix. Pour 6 sucettes : on part de 6 en bas, on monte jusqu'à la droite, on lit 9. Pour 3 écus : on part de la hauteur 3, on rejoint la droite, on descend lire 2.
+- **Ce qu'on apprend** : « J'ai vu passer un gourmand masqué, les poches pleines de papiers. Le pâtissier l'a suivi des yeux. Son abscisse : 25 % de 48. Son ordonnée : les deux tiers de 12. »
+- **Question** : Pourquoi peut-on dire que le prix est proportionnel au nombre de sucettes ? → **Les points sont alignés avec l'origine du repère** (Une situation de proportionnalité se reconnaît à des points alignés avec l'origine. Une droite qui monte sans passer par l'origine ne suffit pas.)
+
+### Étape 5 — Le chat du pâtissier (5e)
+
+- **Énoncé** : Le pâtissier : son abscisse vaut 25 % de 48, son ordonnée les deux tiers de 12. Il a perdu son chat : son abscisse vaut 10 % de 20, son ordonnée vaut 4,5 × 2. Trois chats se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chat du pâtissier. Bon animal en **(2 ; 9)** ; leurres en (5 ; 9), (2 ; 5).
+- **Destinataire** : Le pâtissier, en (12 ; 8).
+- **Indice** : Le pâtissier : 25 %, c'est un quart, 48 ÷ 4 = 12 ; un tiers de 12, c'est 4, deux tiers : 8. Il est en (12 ; 8). Son chat : 10 % de 20, c'est 20 ÷ 10 = 2 ; 4,5 × 2 = 9. Il est en (2 ; 9).
+- **Ce qu'on apprend** : « Caramel ! » Il était en (2 ; 9). « Le gourmand masqué se cache près du lac de chocolat. Son abscisse : 7 × 8 − 50. Son ordonnée : le nombre à mettre dans la machine pour qu'il sorte 26. »
+
+### Étape 6 — Le voleur (5e)
+
+- **Énoncé** : Le voleur. Son abscisse : 7 × 8 − 50. Son ordonnée : le nombre à mettre dans la machine (ajoute 3, puis multiplie par 2) pour qu'il sorte 26.
+- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : Le Gourmand Masqué).
+- **Indice** : 7 × 8 − 50 = 56 − 50 = 6. On remonte la machine : 26 ÷ 2 = 13, puis 13 − 3 = 10.
+- **Ce qu'on apprend** : Le Gourmand Masqué, du chocolat jusqu'aux oreilles ! « Je voulais doubler la recette pour en avoir deux fois plus… mais j'ai doublé seulement le sucre. C'était immangeable. Tiens, reprends-la. »
+
+### Manipulations
+
+- 🍬 **La machine à bonbons** (mettre un nombre dans) : un réglage à choisir, différent à chaque essai. Le confiseur : « Je veux qu'il sorte 10. » Quel nombre verses-tu dans l'entonnoir ? → **2** Le confiseur : « Je veux qu'il sorte 6. » Quel nombre verses-tu dans l'entonnoir ? → **0** Le confiseur : « Je veux qu'il sorte 16. » Quel nombre verses-tu dans l'entonnoir ? → **5** Le confiseur : « Je veux qu'il sorte 20. » Quel nombre verses-tu dans l'entonnoir ? → **7**
+- 📈 **Le graphique des prix** (lire) : Sur le graphique, combien coûtent 4 sucettes (en écus) ? → **6** (Pars de 4 sur l'axe horizontal, monte jusqu'à la droite rose, et lis le prix sur l'axe vertical.) : Combien de sucettes a-t-on pour 9 écus ? → **6** (Pars de 9 sur l'axe vertical, va jusqu'à la droite rose, et descends lire le nombre de sucettes.) : Quel est le prix d'une seule sucette, en écus ? (Sers-toi du prix de 2 sucettes.) → **1.5** (2 sucettes coûtent 3 écus : une seule coûte la moitié.)
+- 📖 **Le livre de recettes** (lire) : Combien d'œufs faut-il pour 40 meringues ? → **10** (Pour 8 meringues il faut 2 œufs : on divise par 4. Ou bien : 40 meringues, c'est 16 + 24.)
+- ⚖️ **Le pèse-bonbons** (peser sur) : Un quart des 60 bonbons sont à la fraise. Combien cela fait-il ? → **15** (Un quart : on divise par 4.) : 20 % des 60 bonbons sont au citron. Combien cela fait-il ? → **12** (10 % de 60, c'est 6. 20 %, c'est le double.) : Les deux tiers des 60 bonbons sont enrobés de sucre. Combien cela fait-il ? → **40** (Un tiers de 60, c'est 20. Deux tiers : 2 × 20.)
+- 🍋 **La fontaine de limonade** (remplir un verre à) : Combien de centilitres dans un seul verre ? → **15** (45 ÷ 3.) : Combien de centilitres pour 7 verres ? → **105** (7 × 15.)
+- 🍯 **Les pots de sirop** (transvaser) : casse-tête (obtenir 2 L avec le pot de 8 L et le pot de 5 L)
+- 🎂 **Le gâteau à étages** (déplacer) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
+- ✨ **Les dragées dorées** (ramasser) : 5 objets à ramasser. Cinq dragées dorées. À 3 écus les 2 dragées, les cinq valent 7,5 écus : c'est encore de la proportionnalité.
+- 🏃 **Course d'orientation** (Le petit mitron) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Croque-Noisette) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
+## 🐚 La cité sous les mers — « Le trident du roi Triton »
+
+Identifiant : `abysses` • pièce à retrouver : le trident • 1 carreau = 2 m • origine dans le coin de la cité
+
+> Bienvenue dans la cité sous les mers, à 40 m sous la surface ! Maisons-bulles, coraux, colonnes englouties… L'origine du repère est dans le coin de la cité, et 1 carreau = 2 m. Ici, on compte avec des nombres négatifs : essaie la machine à bulles !
+
+### Étape 1 — Le roi Triton (4e)
+
+- **Énoncé** : Le roi Triton t'attend sur l'allée de coquillages, au point (7 ; 4).
+- **Réponse** : aller en **(7 ; 4)** et inspecter (témoin : Le roi Triton).
+- **Indice** : Abscisse 7, ordonnée 4 : là où l'allée se sépare.
+- **Ce qu'on apprend** : « Mon trident a disparu ! Va voir la gardienne des bulles. Sa machine applique f(x) = −2x + 8 : son abscisse est f(−1), son ordonnée est f(1). »
+
+### Étape 2 — La gardienne des bulles (4e)
+
+- **Énoncé** : La gardienne des bulles. Sa machine applique f(x) = −2x + 8 : son abscisse est f(−1), son ordonnée est f(1).
+- **Réponse** : aller en **(10 ; 6)** et inspecter (témoin : La gardienne des bulles).
+- **Indice** : f(−1) = −2 × (−1) + 8 = 2 + 8 = 10. f(1) = −2 × 1 + 8 = −2 + 8 = 6. Attention au produit de deux négatifs !
+- **Ce qu'on apprend** : « Quelqu'un a fait tourner ma machine cette nuit : il n'en est sorti aucune bulle, zéro ! Le nombre qu'il a versé est l'abscisse de sa trace. Son ordonnée est l'image de −2. »
+- **Question** : Par f(x) = −2x + 8, quel nombre a pour image 0 ? → **4** (−2x + 8 = 0 donne −2x = −8, donc x = 4. (8, c'est l'image de 0.))
+
+### Étape 3 — Des écailles dans le sable (4e)
+
+- **Énoncé** : Une trace à inspecter. Son abscisse : le nombre dont l'image par f(x) = −2x + 8 est 0. Son ordonnée : l'image de −2 par f.
+- **Réponse** : aller en **(4 ; 12)** et inspecter.
+- **Indice** : −2x + 8 = 0 : il faut que 2x = 8, donc x = 4. Et f(−2) = −2 × (−2) + 8 = 4 + 8 = 12.
+- **Ce qu'on apprend** : Des écailles brillantes, et un galet gravé : « Lis le graphique des plongeurs : l'image de 4 par g est mon abscisse, l'antécédent de 9 est mon ordonnée. — Le scaphandrier »
+
+### Étape 4 — Le scaphandrier (4e)
+
+- **Énoncé** : Le scaphandrier. Sur le graphique des plongeurs : l'image de 4 par g est son abscisse, l'antécédent de 9 par g est son ordonnée.
+- **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : Le scaphandrier).
+- **Indice** : Va lire le graphique. Image de 4 : on part de 4 en bas, on monte jusqu'à la droite, on lit 8. Antécédent de 9 : on part de la hauteur 9, on rejoint la droite, on descend lire 2.
+- **Ce qu'on apprend** : « Par mon hublot, j'ai vu une ombre filer entre les coraux. La dresseuse l'a vue aussi. Son abscisse : −5 + 17. Son ordonnée : −3 × (−3) − 2. »
+- **Question** : Combien vaut −3 × (−3) − 2 ? → **7** (Le produit de deux négatifs est positif : −3 × (−3) = 9. Puis 9 − 2 = 7.)
+
+### Étape 5 — Le poisson-chat de la dresseuse (4e)
+
+- **Énoncé** : La dresseuse : abscisse, −5 + 17 ; ordonnée, −3 × (−3) − 2. Son poisson-chat s'est sauvé : abscisse, la solution de 3x + 2 = 11 ; ordonnée, l'image de −0,5 par f(x) = −2x + 8. Trois se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le poisson-chat de la dresseuse. Bon animal en **(3 ; 9)** ; leurres en (3 ; 7), (5 ; 9).
+- **Destinataire** : La dresseuse, en (12 ; 7).
+- **Indice** : La dresseuse : −5 + 17 = 12 ; −3 × (−3) − 2 = 9 − 2 = 7. Elle est en (12 ; 7). Son poisson-chat : 3x = 9, x = 3 ; f(−0,5) = −2 × (−0,5) + 8 = 1 + 8 = 9. Il est en (3 ; 9).
+- **Ce qu'on apprend** : « Moustache ! » Il était en (3 ; 9). « L'ombre se cache derrière le graphique. Son abscisse : l'image de 3 par k(x) = x² − 3. Son ordonnée : la solution de 2x − 9 = x + 1. »
+
+### Étape 6 — Le voleur (4e)
+
+- **Énoncé** : Le voleur. Son abscisse : l'image de 3 par k(x) = x² − 3. Son ordonnée : la solution de 2x − 9 = x + 1.
+- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : La Murène Masquée).
+- **Indice** : k(3) = 3² − 3 = 9 − 3 = 6. Pour l'équation : on enlève x des deux côtés, x − 9 = 1, donc x = 10.
+- **Ce qu'on apprend** : La Murène Masquée, le trident entre les dents ! « Ve voulais vuste me curer les dents avec… » Elle le lâche. « Pardon. Il est trop lourd, de toute façon : il me faisait couler. »
+
+### Manipulations
+
+- 🫧 **La machine à bulles** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. La gardienne des bulles : « Je veux qu'il sorte 6. » Quel nombre verses-tu dans l'entonnoir ? → **1** La gardienne des bulles : « Je veux qu'il sorte 10. » Quel nombre verses-tu dans l'entonnoir ? → **−1** La gardienne des bulles : « Je veux qu'il sorte 0. » Quel nombre verses-tu dans l'entonnoir ? → **4** La gardienne des bulles : « Je veux qu'il sorte −2. » Quel nombre verses-tu dans l'entonnoir ? → **5**
+- 📈 **Le graphique des plongeurs** (lire) : Sur le graphique, quelle est l'image de 4 par g ? → **8** (Pars de 4 sur l'axe horizontal, monte jusqu'à la droite verte, et lis la hauteur sur l'axe vertical.) : Quel est l'antécédent de 6 par g ? → **8** (Pars de 6 sur l'axe vertical, va jusqu'à la droite verte, et descends lire le nombre sur l'axe horizontal.) : Quand x augmente de 2, de combien g(x) diminue-t-il ? → **1** (Compare g(0) = 10 et g(2) = 9.)
+- 🗿 **La stèle gravée** (déchiffrer) : Quel nombre manque dans le tableau ? → **-9** (Chaque nombre de la seconde ligne est celui du dessus multiplié par −3 : h(x) = −3x.)
+- 🧭 **Le profondimètre** (lire) : Un plongeur part de la cité (−40 m) et monte de 15 m. À quelle altitude est-il ? → **-25** (−40 + 15 : on se rapproche de 0.) : De −25 m, il redescend de 30 m. Quelle est son altitude ? → **-55** (−25 − 30 : on s'éloigne encore de 0.) : La fosse est à −120 m. Combien de mètres sous la cité (−40 m) se trouve-t-elle ? → **80** (L'écart entre −40 et −120 : −40 − (−120).)
+- 🎶 **L'orgue de coquillages** (jouer de) : Quelle note joue le tuyau numéro 3 ? → **-1** (2 × 3 − 7 = 6 − 7.) : Quel tuyau joue la note 9 ? → **8** (2n − 7 = 9 : il faut que 2n = 16.)
+- 🤿 **Les bonbonnes d'air** (transvaser) : casse-tête (obtenir 4 L avec la bonbonne de 7 L et la bonbonne de 5 L)
+- 🪸 **Les anneaux de corail** (empiler) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
+- ⚪ **Les perles** (ramasser) : 5 objets à ramasser. Cinq perles. La première vaut −2 (elle est fêlée), puis chacune vaut 3 de plus : −2, 1, 4, 7, 10… 20 écus en tout.
+- 🏃 **Course d'orientation** (La petite messagère) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Bernard le crabe pressé) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## ⚡ Affaires express : modèles
 

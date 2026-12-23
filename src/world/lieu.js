@@ -52,7 +52,7 @@ export function arcPts(a, b, h, n = 16) {
 }
 
 /* o : half (demi-côté du lieu, en carreaux), origin ('centre' ou 'coin'), salle (true : intérieur fermé), ground (couleur du sol),
-   bg (couleur du vide autour d'une salle), shape((x, y) → dans le lieu ?, repère de l'énigme : salle ronde, en L…), seed, walkers,
+   bg (couleur du vide autour d'une salle, ou du ciel autour d'un site), shape((x, y) → dans le lieu ?, repère de l'énigme : salle ronde, en L…), seed, walkers,
    crowd (les gens du lieu : tenues de LOOKS ou rôles de passants, voir crowdLook), dust (couleur de la sciure ou du sable que soulèvent les pas), leaves (nombre de feuilles qui tombent),
    coords: false (les noms des endroits s'affichent sans coordonnées : un lieu où l'on ne se repère pas avec les axes), autoSteps (les étapes se valident en arrivant sur place). */
 /* Un point le long d'un trajet dans l'espace : pts = [[x, y, z]…], k de 0 à 1 (à vitesse constante). Rend [x, y, z, cap]. */
@@ -131,7 +131,8 @@ export function makeLieu(id, o) {
   const shape = o.shape ? (x, y) => o.shape(x - ox, y - oy) : () => true;
   C.math = { ox, oy }; C.land = [a, b]; C.view = [a - 0.5, a - 0.5, 2 * h + 1]; C.clip = [a - 0.6, a - 0.6, b + 0.6, b + 0.6];
   C.lieu = o.salle ? 'salle' : 'site'; C.noDecor = true; C.noExtras = true; C.crowd = o.crowd || null; C.dust = o.dust || null; C.leaves = o.leaves || 0; C.autoSteps = !!o.autoSteps; C.nWalkers = o.walkers ?? (o.salle ? 5 : 9); C.pigeonGroups = o.salle ? 0 : 1;
-  if (o.salle) { C.indoor = true; C.bg = tintOf(o.bg || '#1f2430').slice(0, 3); }
+  if (o.salle) C.indoor = true;
+  if (o.salle || o.bg) C.bg = tintOf(o.bg || '#1f2430').slice(0, 3);   /* un site aussi peut imposer la couleur de ce qui l'entoure (le ciel autour d'une île volante) */
   C.inside = (x, y) => x >= a && x <= b && y >= a && y <= b && shape(x, y);
   C.zAt = () => 0; C.roadAt = () => 0;
   C.blocked = (x, y) => x < a + 0.06 || y < a + 0.06 || x > b - 0.06 || y > b - 0.06 || !shape(x, y) || gates.some(g => !g.open && inRect(g, x, y)) || ((waters.some(w => w(x, y)) || lavas.some(w => w(x, y))) && !dry.some(r => inRect(r, x, y)));
@@ -163,8 +164,8 @@ export function makeLieu(id, o) {
     },
     line(ax, ay, bx, by, col, w = 0.05) { const b = boxOf([[ax, ay], [bx, by]]); G.line(C, X(ax), Y(ay), X(bx), Y(by), zOf([[b[0] - w / 2, b[1] - w / 2, b[2] + w / 2, b[3] + w / 2]], col), col, w); },   /* son emprise compte sa largeur : un trait le long d'un axe ne se confond pas avec le sol qu'il longe */
     /* ---------- eau : on ne la traverse que sur un pont ou un gué ---------- */
-    pond(x, y, rx, ry = rx, col = PAL.water) {
-      G.poly(C, Array.from({ length: 36 }, (_, i) => [X(x) + Math.cos(i / 36 * TAU) * rx, Y(y) + Math.sin(i / 36 * TAU) * ry]), zOf([[x - rx, y - ry, x + rx, y + ry]], col), col, { water: true });
+    pond(x, y, rx, ry = rx, col = PAL.water, o2 = {}) {   /* o2.fige : ce n'est pas de l'eau (un lac de chocolat) — la couleur donnée est gardée, sans vagues */
+      G.poly(C, Array.from({ length: 36 }, (_, i) => [X(x) + Math.cos(i / 36 * TAU) * rx, Y(y) + Math.sin(i / 36 * TAU) * ry]), zOf([[x - rx, y - ry, x + rx, y + ry]], col), col, o2.fige ? {} : { water: true });
       waters.push((px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1);
     },
     /* un bassin rectangulaire (piscine, darse) : de l'eau entre deux coins opposés, que l'on ne traverse pas à pied */

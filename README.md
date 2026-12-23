@@ -502,10 +502,15 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Une manipulation avec `game: { kind: 'hanoi', n }` ou `{ kind: 'jugs', a, b, goal, unit? }` ouvre le casse-tête dans le décor : `openTable` (`game/tabletop.js`) pose un guéridon devant le détective, `pushTable` (`render/actors.js`) le dessine chaque image, `render/overlay.js` affiche une pastille par emplacement.
 - `GAMES` décrit chaque jeu sans rien dessiner : `start`, `play(st, a, b)` (null si le coup est joué, sinon la raison du refus), `canTake`, `won`, `goal`, `done`, `solve` (la solution la plus courte, pour les tests : `solveTable`). Ajouter un casse-tête : une entrée de `GAMES`, son dessin dans `pushTable`.
 
-## Les mondes de conte (v51)
+## Les mondes de conte (v51, v52)
 
-- Un monde de conte est un lieu comme les autres (`makeLieu`), au décor inventé et tout en rondeurs. Le premier : **la forêt enchantée** (`cities/foret.js`, 4e-3e, fonctions) — maisons-champignons, grand chêne habité, mare aux nénuphars, lucioles. Tenues `lutin` et `fee` (`game/characters.js`).
-- Les fonctions y sont dans le décor : la **machine à nombres** (manipulation `choose` : le meunier demande une sortie, on choisit le nombre à verser, la machine montre le calcul), le **grand graphique** (planche dessinée dans le lieu, et la même figure dans le dialogue : `graphSvg({ f, max, name })` de `game/graph.js`, passée par `html` dans une page `ask`), le grimoire (tableau de valeurs), le puits, la harpe.
+- Un monde de conte est un lieu comme les autres (`makeLieu`), au décor inventé et tout en rondeurs. Quatre mondes, chacun avec son niveau et son enquête :
+  **la forêt enchantée** (`cities/foret.js`, 4e-3e, fonctions), **l'île aux nuages** (`cities/nuages.js`, 3e, fonctions linéaires et affines),
+  **le royaume des bonbons** (`cities/bonbons.js`, 5e, programmes de calcul, proportionnalité, fractions et pourcentages), **la cité sous les mers** (`cities/abysses.js`, 4e, nombres relatifs et fonctions ; une salle sans murs, pour qu'il n'y pleuve pas).
+- Ce qu'ils partagent est dans `world/conte.js` : `machineANombres(C, L, o)` (le tonneau à entonnoir et ses rouages ; manipulation `choose` : quelqu'un demande une sortie, on choisit le nombre à verser, la machine écrit le calcul — `o.f`, `o.calc`, `o.undo`, `o.voeux`, `o.cols`),
+  `panneauGraphique(C, L, o)` (la courbe de `o.f` tracée sur une planche dans le lieu, et la même figure dans le dialogue : `graphSvg` de `game/graph.js`, passée par `html` dans une page `ask`), `porteEtFenetres` (la façade d'une maison ronde, tournée vers la caméra) et `nbFr` (un nombre écrit à la française).
 - Une page `ask` accepte `html` (une figure à lire au-dessus de la question). La figure doit tenir sans défilement sur un téléphone (`tests/scenarios/affichage.js`) : `graphSvg` fait 220 px de côté.
-- Les indices de l'enquête demandent une image, un antécédent, une lecture graphique, une équation : la machine et le graphique servent à les trouver.
+- Chaque enquête demande une image, un antécédent, une lecture graphique, une équation, et finit par un animal à ramener puis le voleur : la machine et le graphique du lieu servent à trouver les coordonnées.
+- `makeLieu` : `bg` vaut aussi pour un site (le ciel autour de l'île aux nuages) ; `L.pond(x, y, rx, ry, col, { fige: true })` : un lac qui n'est pas de l'eau (le chocolat) garde sa couleur, sans vagues.
+- Chaque monde a son souvenir (`game/cosmetics.js`), gagné quand on y a tout essayé.
 - `openTable` pose le guéridon du côté le plus dégagé autour du détective (douze directions essayées, préférence pour le côté de la caméra).
