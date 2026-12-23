@@ -136,7 +136,7 @@ export default {
       { lvl: '5e', title: 'Des miettes de praline', at: [5, 12],
         clue: "Une trace à inspecter. Son abscisse : le nombre à mettre dans la machine (ajoute 3, puis multiplie par 2) pour qu'il sorte 16. Son ordonnée : les trois quarts de 16.",
         hint: "On remonte la machine : 16 ÷ 2 = 8, puis 8 − 3 = 5. Un quart de 16, c'est 4 ; trois quarts : 12.",
-        found: "Des miettes de praline, et un papier collant : « Lis le graphique des prix : le prix de 6 sucettes est mon abscisse ; le nombre de sucettes qu'on a pour 3 écus est mon ordonnée. — La marchande »",
+        trace: 'miettes:#92400e+mot:#fbcfe8', found: "Des miettes de praline, et un papier collant : « Lis le graphique des prix : le prix de 6 sucettes est mon abscisse ; le nombre de sucettes qu'on a pour 3 écus est mon ordonnée. — La marchande »",
         proof: [['pt', [5, 12], '(5 ; 12)']] },
       { lvl: '5e', title: 'La marchande de sucettes', at: [9, 2], who: { id: 'marchande', name: 'La marchande de sucettes', look: 'confiseuse', off: [-0.45, 0.2] },
         clue: "La marchande de sucettes. Sur le graphique des prix : le prix de 6 sucettes est son abscisse ; le nombre de sucettes pour 3 écus est son ordonnée.",

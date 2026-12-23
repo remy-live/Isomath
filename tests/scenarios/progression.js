@@ -165,5 +165,44 @@
   G.closeDlgForTest(); G.openHome(); document.querySelector('.mode-card[data-mode="express"] .pbtn').click();
   if (G.EXPRESS.mode !== 'express' || !G.EXPRESS.running) issues.push('accueil : la carte « Affaire express » ne lance pas d\'affaire');
   G.setMode('story');
+  { /* la découverte : au bon point la caméra plonge, la trace apparaît et reste, le détective recule d'un pas ; puis la vue revient */
+    const run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, drawn = () => { const I = []; G.pushTraces(I); return I.length; };
+    for (const id of G.CITY_ORDER) G.QUESTS[id].steps.forEach((st, i) => { if (st.trace && !G.traceKnown(st.trace)) issues.push(`trace inconnue : ${id}, étape ${i + 1} (« ${st.trace} »)`); if (st.trace && st.who) issues.push(`${id}, étape ${i + 1} : une trace et un témoin au même point`); });
+    const id = 'hameau', p = G.prog(id); p.intro = true; p.step = 1; G.loadCity(id, { quiet: true, snap: true }); G.closeDlgForTest();
+    const st = G.QUESTS[id].steps[1], t = G.toWorld(st.at), P = G.W.player, cat = G.W.npcs.find(n => n.cat);
+    const n0 = drawn();   /* les indices parasites, eux, sont là dès l'arrivée ; la trace de l'étape, non */
+    if (!G.W.C.decoys.length || !n0) issues.push('indices parasites : aucun dans le Hameau');
+    if (!cat || !cat.hidden) issues.push('voleur : il devrait rester caché tant qu\'on ne l\'a pas trouvé');
+    P.x = t[0]; P.y = t[1]; P.path = null; run(3); G.doAction();
+    if (!G.S.dlg || !G.REV.cur) issues.push('découverte : pas de fenêtre ou pas de plongée au bon point');
+    else {
+      if (!(G.S.tZoom > 3.2) || G.S.follow) issues.push('découverte : la caméra ne plonge pas sur le point');
+      if (!document.querySelector('#dlgFig .dlg-trace')) issues.push('découverte : la trace n\'est pas dessinée dans la fenêtre');
+      run(40);
+      if (drawn() <= n0) issues.push('découverte : la trace n\'apparaît pas');
+      if (Math.hypot(P.x - t[0], P.y - t[1]) < 0.15) issues.push('découverte : le détective reste debout sur la trace');
+      if (document.getElementById('btnRecenter').classList.contains('show')) issues.push('découverte : le bouton Recentrer ne doit pas s\'afficher');
+      while (G.S.dlg) G.doAction();
+      run(40);
+      if (G.REV.cur || !G.S.follow || Math.abs(G.S.tZoom - 3) > 0.01) issues.push('découverte : la vue ne revient pas après la fenêtre');
+      if (p.step !== 2 || drawn() <= n0) issues.push('trace : elle devrait rester au sol une fois trouvée');
+    }
+    const c = G.toWorld(G.QUESTS[id].steps[2].at); P.x = c[0]; P.y = c[1] - 0.3; P.path = null; run(3); G.doAction(); run(60);
+    if (!cat || cat.hidden) issues.push('voleur : il ne sort pas de sa cachette quand on le trouve');
+    G.closeDlgForTest(); run(5);
+    if (G.REV.cur) issues.push('découverte : elle continue après une fenêtre fermée');
+    p.step = 0; p.stars = [];
+  }
+  { /* héler un passant : il s'arrête et attend, le détective le rejoint, la conversation commence */
+    G.loadCity('grid', { quiet: true, snap: true }); G.closeDlgForTest();
+    const run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, P = G.W.player;
+    const w = G.W.walkers.slice().sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[0];
+    G.hailWalker(w); let n = 0; while (!G.S.dlg && n++ < 1500) run(1);
+    if (!G.S.dlg || !/passant/i.test(G.S.dlg.pages[0].who)) issues.push('passant hélé : la conversation ne commence pas');
+    else if (Math.hypot(w.x - P.x, w.y - P.y) > 0.7 || w.path) issues.push('passant hélé : il ne s\'est pas arrêté près du détective');
+    G.closeDlgForTest(); run(5);
+    const w2 = G.W.walkers.find(o => o !== w); G.hailWalker(w2); run(10); G.onTap(5, 5); if (G.W.hailed) issues.push('passant hélé : un clic ailleurs devrait le laisser repartir');
+    P.path = null;
+  }
   return [{ city: 'progression', issues }];
 })()

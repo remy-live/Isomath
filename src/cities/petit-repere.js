@@ -44,7 +44,7 @@ export default {
       { lvl: '6e', title: 'Devant la Mairie', at: [9, 4],
         clue: "Le voleur a filé vers le point d'abscisse 9 et d'ordonnée 4. Va inspecter ce point.",
         hint: "Depuis (4 ; 4), l'ordonnée ne change pas : reste sur la même rue et avance jusqu'à l'abscisse 9.",
-        found: "Des traces de pattes devant la Mairie ! Abscisse 9, ordonnée 4 : c'est bien le point (9 ; 4).",
+        trace: 'pattes', found: "Des traces de pattes devant la Mairie ! Abscisse 9, ordonnée 4 : c'est bien le point (9 ; 4).",
         quiz: { q: 'Dans (9 ; 4), quel nombre est l\'abscisse ?', opts: ['9', '4', '13', '5'], ok: 0, why: "On écrit toujours l'abscisse en premier : dans (9 ; 4), l'abscisse est 9 et l'ordonnée est 4." },
         proof: [['seg', [4, 4], [9, 4]], ['pt', [4, 4], '(4 ; 4)'], ['pt', [9, 4], '(9 ; 4)']] },
       { lvl: '6e', title: 'Les traces de pattes', at: [14, 9], who: { id: 'epiciere', name: "L'épicière", look: 'fromagere', off: [0.63, 0.63] },

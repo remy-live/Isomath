@@ -135,7 +135,7 @@ export default {
       { lvl: '4e', title: "Une flaque d'huile", at: [4, 12],
         clue: "Une trace à inspecter. Son abscisse : 2². Son ordonnée : f(2), avec f(x) = 3(x + 2).",
         hint: "2² = 2 × 2 = 4. Et f(2) = 3 × (2 + 2) = 3 × 4 = 12.",
-        found: "Une flaque d'huile, et un boulon gravé : « Lis le graphique du saut : l'image de 4 par p est mon abscisse ; le nombre positif dont l'image est 2 est mon ordonnée. — Le mécano »",
+        trace: 'huile+boulon', found: "Une flaque d'huile, et un boulon gravé : « Lis le graphique du saut : l'image de 4 par p est mon abscisse ; le nombre positif dont l'image est 2 est mon ordonnée. — Le mécano »",
         proof: [['pt', [4, 12], '(4 ; 12)']] },
       { lvl: '3e', title: 'Le mécano', at: [8, 2], who: { id: 'mecano', name: 'Le mécano', look: 'mecano', off: [-0.45, 0.25] },
         clue: "Le mécano. Sur le graphique du saut : l'image de 4 par p est son abscisse ; le nombre positif dont l'image est 2 est son ordonnée.",

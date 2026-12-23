@@ -122,7 +122,7 @@ export default {
       { lvl: '4e', title: 'Le raccourci de Pythagore', at: [5, 8],
         clue: "Depuis la fontaine (9 ; 5) : 400 m en faisant diminuer l'abscisse, puis 300 m en faisant augmenter l'ordonnée. Où arrive-t-on ?",
         hint: "400 m = 4 carreaux : l'abscisse diminue de 4. 300 m = 3 carreaux : l'ordonnée augmente de 3.",
-        found: "Au pied du Pont des Marchands ! Une inscription est gravée dans la pierre…",
+        trace: 'inscription', found: "Au pied du Pont des Marchands ! Une inscription est gravée dans la pierre…",
         quiz: { q: 'À vol d\'oiseau, quelle distance sépare la fontaine (9 ; 5) du point (5 ; 8) ?', opts: ['500 m', '600 m', '700 m', '1 200 m'], ok: 0, why: '4² + 3² = 25 = 5² : 500 m à vol d\'oiseau (et non 700 m en suivant les deux côtés).' },
         proof: [['seg', [9, 5], [5, 5], 1], ['seg', [5, 5], [5, 8], 1], ['seg', [9, 5], [5, 8]], ['pt', [9, 5], 'fontaine'], ['pt', [5, 8], '']] },
       { lvl: '5e', title: 'Symétrie du Vieux Chêne', at: [3, 14], r: 0.8, who: { id: 'meunier', name: 'Le meunier', look: 'meunier', off: [0.75, -0.25] },

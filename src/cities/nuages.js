@@ -140,7 +140,7 @@ export default {
       { lvl: '3e', title: 'Une plume sur le pré', at: [5, 9],
         clue: "Une trace à inspecter. Son abscisse : l'antécédent de 13 par f(x) = 3x − 2. Son ordonnée : l'image de 6 par m(x) = 1,5x.",
         hint: "3x − 2 = 13 donne 3x = 15, x = 5. Et m(6) = 1,5 × 6 = 9.",
-        found: "Une plume de la couronne, et un mot : « Lis le graphique du météorologue : l'image de 12 par g est mon abscisse, l'antécédent de 3 est mon ordonnée. — L'astronome »",
+        trace: 'plume:#eab308+mot', found: "Une plume de la couronne, et un mot : « Lis le graphique du météorologue : l'image de 12 par g est mon abscisse, l'antécédent de 3 est mon ordonnée. — L'astronome »",
         proof: [['pt', [5, 9], '(5 ; 9)']] },
       { lvl: '3e', title: "L'astronome", at: [8, 2], who: { id: 'astronome', name: "L'astronome", look: 'astronome', off: [0.45, 0.2] },
         clue: "L'astronome. Sur le graphique du météorologue : l'image de 12 par g est son abscisse, l'antécédent de 3 par g est son ordonnée.",

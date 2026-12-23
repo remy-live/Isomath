@@ -22,6 +22,7 @@ import { isDone, prog, SAVE, saveGame } from './save.js';
 import { spawnSideQuests } from './sidequests.js';
 import { S } from './state.js';
 import { THEMES } from './themes.js';
+import { plantDecoys } from './traces.js';
 import { spawnActors, W } from './world.js';
 import { GLR } from '../render/gl.js';
 import { buildShadows } from '../render/shadows.js';
@@ -100,6 +101,7 @@ export function loadCity(id, opts = {}) {
   C.wander = C.wander.filter(w => NAV.free(w.x, w.y));
   if (C.lieu) { const seen = NAV.reachable(C.spawn.x, C.spawn.y); C.wander = C.wander.filter(w => seen[NAV.cell(w.x, w.y)]); }   /* un lieu sème ses points de promenade partout : on retire ceux d'un enclos ou d'une salle fermée par une grille */
   spawnExtras(C, q.steps, st => toWorld(st.at));
+  plantDecoys(C, keep);   /* quelques objets sans importance par terre : tout ce qui se voit n'est pas un indice (game/traces.js) */
   W.mesh = GLR.mesh([{ faces: C.ground }, ...C.parts]);
   W.shadow = GLR.shadowMesh(buildShadows(C, THEMES[S.theme].sun)); W.shadowSun = THEMES[S.theme].sun;
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: p.text || poiText(p.name) }));

@@ -139,7 +139,7 @@ export default {
         code: { kind: 'braille', msg: [['Abscisse : ', 4], ['Ordonnée : ', 11]], sign: { at: [9, 9], name: 'la plaque en braille' }, paper: { at: [5, 1] } },
         clue: "Sur la plaque en braille de la salle de lecture, au point (9 ; 9), quelqu'un a ajouté deux nombres en points. L'alphabet braille de la bibliothèque permet de les lire : il est posé au point (5 ; 1). Ramasse-le, lis la plaque, puis va au point que donnent les deux nombres.",
         hint: "Ouvre ta sacoche : le premier signe de chaque nombre veut seulement dire « nombre ». Ensuite, chaque case est un chiffre. L'ordonnée a deux cases : c'est un nombre à deux chiffres.",
-        found: "Le premier nombre est 4. Le second s'écrit avec deux fois le chiffre 1 : c'est 11. Le point (4 ; 11) ! Des miettes de papier, et un mot à moitié rongé : « Le voleur est dans la réserve : abscisse, 1,2 × 10 ; ordonnée, 120 ÷ 10. Mais pour y entrer, il faut trouver le livre secret ! »",
+        trace: 'miettes:#f8fafc+mot', found: "Le premier nombre est 4. Le second s'écrit avec deux fois le chiffre 1 : c'est 11. Le point (4 ; 11) ! Des miettes de papier, et un mot à moitié rongé : « Le voleur est dans la réserve : abscisse, 1,2 × 10 ; ordonnée, 120 ÷ 10. Mais pour y entrer, il faut trouver le livre secret ! »",
         quiz: { q: 'Une case de braille a deux colonnes de trois points. Combien de points au maximum dans une case ?', opts: ['6', '5', '8', '9'], ok: 0, why: 'Deux colonnes de trois points : 2 × 3 = 6.' },
         proof: [['pt', [4, 11], '(4 ; 11)']] },
       { lvl: '6e', title: 'Le voleur', at: [12, 12], who: { id: 'sourisvirgule', ...THIEF('La Souris Virgule', '#9ca3af', '#fda4af'), off: [0.5, 0.3] },

@@ -47,7 +47,7 @@ export default {
       { lvl: '6e', title: 'En taxi', at: [15, 3],
         clue: "Depuis (3 ; 3), le taxi a gardé la même ordonnée et l'abscisse a été multipliée par 5. Où le voleur est-il descendu ?",
         hint: "3 × 5 pour l'abscisse ; l'ordonnée reste 3.",
-        found: "Un ticket de taxi par terre ! 3 × 5 = 15 : le carrefour (15 ; 3).",
+        trace: 'ticket', found: "Un ticket de taxi par terre ! 3 × 5 = 15 : le carrefour (15 ; 3).",
         quiz: { q: "Le taxi a roulé 1 200 m en 4 minutes. Combien de mètres par minute ?", opts: ['300 m', '480 m', '4 800 m', '1 196 m'], ok: 0, why: '1 200 ÷ 4 = 300 m par minute.' },
         proof: [['vec', [3, 3], [15, 3]], ['pt', [3, 3], ''], ['pt', [15, 3], '(15 ; 3)']] },
       { lvl: '5e', title: 'Le cœur de la ville', at: [9, 9], who: { id: 'agente', name: "L'agente de circulation", look: 'cheffe', off: [0.63, 0.63] },

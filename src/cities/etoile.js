@@ -107,7 +107,7 @@ export default {
       { lvl: '5e', title: 'Triangle équilatéral', at: [12, 3.8],
         clue: "Le kiosquier : « Il parlait d'un triangle équilatéral. Ses sommets : l'Obélisque O, le point E (15 ; 9) du grand anneau… et sa prochaine étape, dont l'ordonnée est inférieure à 9. »",
         hint: "OE = 600 m. Dans un triangle équilatéral, les trois côtés sont égaux et les angles mesurent 60° : cherche sur le grand anneau, une avenue plus loin que E, du côté où l'ordonnée est inférieure à 9.",
-        found: "Une empreinte de patte ! O, E et ce point forment bien un triangle équilatéral de côté 600 m.",
+        trace: 'patte', found: "Une empreinte de patte ! O, E et ce point forment bien un triangle équilatéral de côté 600 m.",
         proof: [['poly', [[9, 9], [15, 9], [12, 3.8]]], ['pt', [9, 9], 'O'], ['pt', [15, 9], 'E'], ['pt', [12, 3.8], '']] },
       { lvl: '6e', title: 'Le chien du kiosquier', at: [3, 12], who: { id: 'livr', name: 'Le kiosquier', look: 'kiosquier', off: [0.5, 0] },
         deliver: { item: { name: 'le chien du kiosquier', kind: 'dog', col: '#b45309', col2: '#78350f' }, spots: [[7, 6], [4, 2], [6, 2]],

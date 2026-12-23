@@ -48,7 +48,7 @@ export default {
       { lvl: '5e', title: 'Les bons de réduction', at: [6, 9],
         clue: "Le lavage coûte 12 €. Son prix avec 50 % de réduction, en euros, est l'abscisse du lieu ; son prix avec 25 % de réduction est son ordonnée.",
         hint: '50 % de 12, c\'est la moitié : on enlève 6. 25 % de 12, c\'est le quart : on enlève 3.',
-        found: "De la mousse et des traces de pattes à la Station de Lavage ! 12 − 6 = 6 € et 12 − 3 = 9 € : (6 ; 9). Sur le sol, une étiquette : « Roue neuve : 2 m de tour. » Et, au feutre : « Nombre de tours pour avancer de 30 m = mon abscisse. Mon ordonnée ne change pas. »",
+        trace: 'mousse+pattes+etiquette', found: "De la mousse et des traces de pattes à la Station de Lavage ! 12 − 6 = 6 € et 12 − 3 = 9 € : (6 ; 9). Sur le sol, une étiquette : « Roue neuve : 2 m de tour. » Et, au feutre : « Nombre de tours pour avancer de 30 m = mon abscisse. Mon ordonnée ne change pas. »",
         quiz: { q: 'Une réduction de 25 % sur 12 €, c\'est une économie de…', opts: ['3 €', '9 €', '25 €', '4 €'], ok: 0, why: '25 % = 1/4, et le quart de 12 € est 3 €. Le nouveau prix est donc 12 − 3 = 9 €.' },
         proof: [['pt', [6, 9], '−50 % ; −25 %']] },
       { lvl: '6e', title: 'Les tours de roue', at: [15, 9], who: { id: 'vendeurauto', name: 'Le vendeur de pièces', look: 'vendeur', off: [-0.63, -0.63] },

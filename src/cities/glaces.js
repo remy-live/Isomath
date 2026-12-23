@@ -129,7 +129,7 @@ export default {
       { lvl: '6e', title: 'Des traces dans la neige', at: [4, 12],
         clue: "Une trace à inspecter. Son abscisse : le nombre à mettre dans la machine (la moitié, puis ajoute 1,5) pour qu'il sorte 3,5. Son ordonnée : 1,2 × 10.",
         hint: "On remonte la machine : 3,5 − 1,5 = 2, et le double de 2 est 4. Puis 1,2 × 10 = 12 : la virgule se décale d'un rang.",
-        found: "Des traces de pattes, et un glaçon gravé : « Lis le graphique des températures : la température à 4 h est mon abscisse, celle à 11 h est mon ordonnée. — Le gardien »",
+        trace: 'pattes:#64748b+glacon', found: "Des traces de pattes, et un glaçon gravé : « Lis le graphique des températures : la température à 4 h est mon abscisse, celle à 11 h est mon ordonnée. — Le gardien »",
         proof: [['pt', [4, 12], '(4 ; 12)']] },
       { lvl: '6e', title: 'Le gardien du château', at: [8, 2], who: { id: 'gardienglace', name: 'Le gardien du château', look: 'guide', off: [-0.45, 0.25] },
         clue: "Le gardien du château. Sur le graphique des températures : la température à 4 h est son abscisse, la température à 11 h est son ordonnée.",

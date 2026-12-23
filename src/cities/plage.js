@@ -156,7 +156,7 @@ export default {
         code: { kind: 'morse', msg: [['Abscisse : ', 11], ['Ordonnée : ', 5]], sign: { at: [8, 11], name: 'la lanterne du ponton' }, paper: { at: [14, 1] } },
         clue: "La lanterne du ponton, au point (8 ; 11), clignote un message en morse : des éclats courts et des éclats longs. La fiche du gardien de phare donne le code des chiffres : elle s'est envolée jusqu'au point (14 ; 1). Ramasse-la, observe la lanterne, puis va au point que donne le message.",
         hint: "Ouvre ta sacoche : chaque chiffre s'écrit avec cinq signaux. L'abscisse a deux groupes de cinq signaux : c'est un nombre à deux chiffres.",
-        found: "Court, long, long, long, long : 1. Deux fois de suite : 11. Puis cinq courts : 5. Le point (11 ; 5) ! Des traces de pinces dans le sable, et un mot coincé sous un galet : « Mon abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Mon ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »",
+        trace: 'pinces+galet', found: "Court, long, long, long, long : 1. Deux fois de suite : 11. Puis cinq courts : 5. Le point (11 ; 5) ! Des traces de pinces dans le sable, et un mot coincé sous un galet : « Mon abscisse : l'aire, en m², d'un rectangle de 7 m sur 2 m. Mon ordonnée : le périmètre, en mètres, d'un carré de 1,75 m de côté. »",
         quiz: { q: 'En morse, quel chiffre s\'écrit « long, long, court, court, court » ?', opts: ['7', '2', '3', '8'], ok: 0, why: 'Les chiffres de 6 à 9 commencent par des longs : un long pour 6, deux longs pour 7.' },
         proof: [['pt', [11, 5], '(11 ; 5)']] },
       { lvl: '5e', title: 'Le voleur', at: [14, 7], who: { id: 'crabedelta', ...THIEF('Le Crabe Delta', '#b91c1c', '#fecaca'), off: [0.5, 0.4] },

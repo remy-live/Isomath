@@ -147,7 +147,7 @@ export default {
       { lvl: '4e', title: 'Des écailles dans le sable', at: [4, 12],
         clue: "Une trace à inspecter. Son abscisse : le nombre dont l'image par f(x) = −2x + 8 est 0. Son ordonnée : l'image de −2 par f.",
         hint: "−2x + 8 = 0 : il faut que 2x = 8, donc x = 4. Et f(−2) = −2 × (−2) + 8 = 4 + 8 = 12.",
-        found: "Des écailles brillantes, et un galet gravé : « Lis le graphique des plongeurs : l'image de 4 par g est mon abscisse, l'antécédent de 9 est mon ordonnée. — Le scaphandrier »",
+        trace: 'ecailles+galet', found: "Des écailles brillantes, et un galet gravé : « Lis le graphique des plongeurs : l'image de 4 par g est mon abscisse, l'antécédent de 9 est mon ordonnée. — Le scaphandrier »",
         proof: [['pt', [4, 12], '(4 ; 12)']] },
       { lvl: '4e', title: 'Le scaphandrier', at: [8, 2], who: { id: 'scaphandrier', name: 'Le scaphandrier', look: 'cosmonaute', off: [-0.45, 0.25] },
         clue: "Le scaphandrier. Sur le graphique des plongeurs : l'image de 4 par g est son abscisse, l'antécédent de 9 par g est son ordonnée.",

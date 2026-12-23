@@ -156,6 +156,7 @@ body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-tex
   #draftCv { width: min(62vh, 92vw); height: min(62vh, 92vw); align-self: center; }
   .draft-side { width: auto; max-height: none; }
 }
+.dlg-trace { display: block; width: 150px; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-strong); }   /* la trace trouvée, agrandie (game/traces.js) */
 .dlg-fig-box { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 2px 0 6px; }
 .joy { position: fixed; left: 18px; bottom: 60px; z-index: 21; width: 112px; height: 112px; border-radius: 999px; background: rgba(255, 255, 255, 0.55); border: 1px solid var(--border-strong); box-shadow: var(--shadow-sm); touch-action: none; display: none; }
 .joy.show { display: block; }

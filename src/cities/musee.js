@@ -138,7 +138,7 @@ export default {
         code: { kind: 'egypte', msg: [['Abscisse : ', 12, ' − ', 16], ['Ordonnée : ', 14, ' − ', 15]], sign: { at: [-3, 3], name: 'le papyrus de la vitrine' }, paper: { at: [2, -4] } },
         clue: "Sur le papyrus de la vitrine, au point (−3 ; 3), quelqu'un a peint deux soustractions avec des signes égyptiens. Le cartel qui explique ces signes s'est décroché : il est au point (2 ; −4). Ramasse-le, lis le papyrus, puis va au point que donnent les calculs.",
         hint: "Ouvre ta sacoche : sur le cartel, un bâton vaut 1 et une anse vaut 10. Traduis les quatre nombres. Attention : dans chaque soustraction, on enlève plus que ce qu'on a, le résultat est négatif.",
-        found: "12 − 16 = −4 et 14 − 15 = −1 : le point (−4 ; −1). Des traces de pattes vernies partent de là… Elles mènent à la salle du ciel. Le voleur y est : abscisse, 20 % de 20 ; ordonnée, 25 % de 20.",
+        trace: 'pattes:#7c2d12', found: "12 − 16 = −4 et 14 − 15 = −1 : le point (−4 ; −1). Des traces de pattes vernies partent de là… Elles mènent à la salle du ciel. Le voleur y est : abscisse, 20 % de 20 ; ordonnée, 25 % de 20.",
         quiz: { q: 'Sur un papyrus : 3 anses et 2 bâtons. Quel nombre est-ce ?', opts: ['32', '23', '5', '302'], ok: 0, why: '3 anses valent 30 et 2 bâtons valent 2 : 30 + 2 = 32.' },
         proof: [['pt', [-4, -1], '(−4 ; −1)']] },
       { lvl: '5e', title: 'Le voleur', at: [4, 5], who: { id: 'chatvernis', ...THIEF('Le Chat Vernis', '#44403c', '#facc15'), off: [0.5, 0.4] },

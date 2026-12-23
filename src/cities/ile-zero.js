@@ -64,7 +64,7 @@ export default {
       { lvl: '5e', title: "Miroir sur l'axe des abscisses", at: [3, -3],
         clue: "Trouve le symétrique du point (3 ; 3) par rapport à l'axe des abscisses (la promenade horizontale).",
         hint: "Cette fois l'abscisse ne change pas ; l'ordonnée devient son opposé.",
-        found: "Un papier froissé devant le Théâtre : « J'ajoute −9 à mon abscisse et +6 à mon ordonnée. »",
+        trace: 'papier', found: "Un papier froissé devant le Théâtre : « J'ajoute −9 à mon abscisse et +6 à mon ordonnée. »",
         proof: [['axis', [-8.5, 0], [8.5, 0]], ['seg', [3, 3], [3, -3]], ['pt', [3, 3], '(3 ; 3)'], ['pt', [3, -3], '(3 ; −3)']] },
       { lvl: '5e', title: 'Additionner des relatifs', at: [-6, 3], who: { id: 'arbitre', name: "L'arbitre du Stade", look: 'arbitre', off: [-0.63, 0.63] },
         clue: "Le voleur était au point (3 ; −3). Il ajoute −9 à son abscisse et +6 à son ordonnée. Près de quel point est-il maintenant ?",

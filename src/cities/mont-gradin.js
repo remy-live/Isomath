@@ -87,7 +87,7 @@ export default {
       { lvl: '5e', title: 'Tout en bas', at: [15, 3],
         clue: "Le voleur est redescendu sur la terrasse du bas : il s'est arrêté au symétrique du point (3 ; 15) par rapport au centre de la ville, (9 ; 9).",
         hint: "De (3 ; 15) à (9 ; 9) : +6 en abscisse, −6 en ordonnée. Refais le même déplacement à partir de (9 ; 9).",
-        found: "Une vis dorée est tombée ici ! (3 ; 15) → (9 ; 9) → (15 ; 3) : deux fois le même déplacement.",
+        trace: 'vis', found: "Une vis dorée est tombée ici ! (3 ; 15) → (9 ; 9) → (15 ; 3) : deux fois le même déplacement.",
         quiz: { q: "Le voleur est passé de la terrasse du haut (24 m) à celle du bas (0 m). De combien son altitude a-t-elle changé ?", opts: ['−24 m', '+24 m', '−12 m', '0 m'], ok: 0, why: "Il descend : 0 − 24 = −24 m." },
         proof: [['seg', [3, 15], [15, 3]], ['pt', [3, 15], ''], ['pt', [9, 9], 'centre'], ['pt', [15, 3], 'symétrique']] },
       { lvl: '5e', title: 'Entre deux escaliers', at: [9, 14], who: { id: 'chatgradin', ...THIEF('Le Chat Perché', '#44403c', '#1c1917'), off: [0.6, 0.6] },

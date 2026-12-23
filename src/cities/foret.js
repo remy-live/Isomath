@@ -140,7 +140,7 @@ export default {
       { lvl: '3e', title: 'Des paillettes dans la mousse', at: [5, 10],
         clue: "Une trace à inspecter. Son abscisse : l'antécédent de 11 par f(x) = 2x + 1. Son ordonnée : l'image de 4,5 par f.",
         hint: "2x + 1 = 11 donne x = 5. Et f(4,5) = 2 × 4,5 + 1 = 10. Les défis de la machine à nombres font retrouver ces deux résultats.",
-        found: "Des paillettes d'or dans la mousse, et un mot : « Lis le grand graphique des fées : l'image de 2 par g est mon abscisse, l'antécédent de 4 est mon ordonnée. — Maître Hibou »",
+        trace: 'paillettes+mot', found: "Des paillettes d'or dans la mousse, et un mot : « Lis le grand graphique des fées : l'image de 2 par g est mon abscisse, l'antécédent de 4 est mon ordonnée. — Maître Hibou »",
         proof: [['pt', [5, 10], '(5 ; 10)']] },
       { lvl: '3e', title: 'Maître Hibou', at: [10, 8], who: { id: 'hibou', name: 'Maître Hibou', look: 'magicien', off: [0.4, -0.3] },
         clue: "Maître Hibou. Sur le grand graphique des fées : l'image de 2 par g est son abscisse, l'antécédent de 4 par g est son ordonnée.",

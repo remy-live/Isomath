@@ -2,7 +2,7 @@
    Les énigmes elles-mêmes sont dans express-cases.js. */
 import { CITY_ORDER } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { angDiff, fmtCoord, mulberry32 } from '../core/util.js';
+import { angDiff, fmtCoord, hashStr, mulberry32 } from '../core/util.js';
 import { advGoto, leaveAdventure, onAdvCity } from './adventure.js';
 import { SFX } from './audio.js';
 import { CFG } from './config.js';
@@ -13,6 +13,7 @@ import { burstConfetti, tableCell, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
+import { startReveal } from './reveal.js';
 import { earnPov, povUnlockPage } from './reward.js';
 import { SAVE, saveGame } from './save.js';
 import { GRADES, MASTER, recordSkill } from './skills.js';
@@ -43,7 +44,6 @@ export const fmtT = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).pad
 
 export const todayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-const hashStr = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 /* Points où l'on peut cacher un suspect : coordonnées entières, praticables et atteignables depuis le départ
    (les chaussées sont admises : dans une ville quadrillée, les rues passent justement par les points entiers) */
@@ -115,7 +115,8 @@ function spawnSuspect(sp, at) {
   if (!best) return;
   const [x, y] = best, yaw = Math.atan2(P.y - y, P.x - x);
   W.npcs.push({ kind: 'npc', express: true, id: 'express', name: sp.name, cat: true, col: sp.col, col2: sp.col2, mask: true, sit: true, sc: 1.25,
-    x, y, z: W.C.zAt(x, y), yaw, yaw0: yaw, seed: x * 3 + y, phase: 0, mv: 0, step: -1, hidden: false });
+    x, y, z: W.C.zAt(x, y), yaw, yaw0: yaw, seed: x * 3 + y, phase: 0, mv: 0, step: -1, hidden: false, shown: W.time });
+  startReveal(x, y);   /* le suspect sort de sa cachette sous les yeux du détective */
 }
 
 function begin(c) {

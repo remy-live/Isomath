@@ -8,6 +8,7 @@ import { EXPRESS } from '../game/express.js';
 import { gadgetMarks } from '../game/gadgets.js';
 import { knownNpc } from '../game/investigation.js';
 import { NAV } from '../game/nav.js';
+import { REV } from '../game/reveal.js';
 import { codeMarks } from '../game/sacoche.js';
 import { prog } from '../game/save.js';
 import { SIDE } from '../game/sidequests.js';
@@ -179,7 +180,7 @@ export function drawOverlay(cam, vis, dt) {
     }
   }
   /* tracé de preuve (se dessine progressivement) */
-  if (S.proof) {
+  if (S.proof && !REV.cur) {   /* la preuve se trace après la découverte : son point et son étiquette tomberaient pile sur la trace qu'on vient de trouver */
     S.proof.t = Math.min(1, S.proof.t + dt * 0.9); const k = S.proof.t;
     c.lineCap = 'round';
     for (const pm of S.proof.prims) {

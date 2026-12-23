@@ -81,7 +81,7 @@ export default {
       { lvl: '5e', title: "De l'autre côté de l'escalier", at: [16, 2],
         clue: "Le voleur a couru jusqu'au symétrique du point (2 ; 2) par rapport à la droite d'abscisse 9.",
         hint: "(2 ; 2) est à 7 carreaux de la droite d'abscisse 9. Son symétrique est à 7 carreaux de l'autre côté, avec la même ordonnée.",
-        found: "Une trace de craie ! 9 + 7 = 16 : le point (16 ; 2).",
+        trace: 'craie', found: "Une trace de craie ! 9 + 7 = 16 : le point (16 ; 2).",
         quiz: { q: "Le premier étage est un carré de 10 carreaux de côté. Rappel : 1 carreau = 100 m. Quel est son périmètre ?", opts: ['4 000 m', '1 000 m', '400 m', '10 000 m'], ok: 0, why: 'Un côté : 10 × 100 m = 1 000 m. Périmètre : 4 × 1 000 m = 4 000 m.' },
         proof: [['axis', [9, 0], [9, 18]], ['seg', [2, 2], [16, 2], 1], ['pt', [2, 2], ''], ['pt', [16, 2], 'symétrique']] },
       { lvl: '5e', title: 'Au premier étage', at: [12, 12], who: { id: 'jardiniere', name: 'La jardinière', look: 'fleuriste', off: [0.6, -0.6] },

@@ -24,6 +24,9 @@ export const fmtFr = (v, d = 1) => Number(v).toFixed(d).replace('.', ',').replac
 
 export const fmtCoord = v => (Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : Number(v).toFixed(1).replace('.', ',')).replace('-', '−');
 
+/* un nombre entier tiré d'un texte, toujours le même pour le même texte (graine d'un tirage reproductible) */
+export const hashStr = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+
 export function mulberry32(a) {
   return function () {
     a |= 0; a = a + 0x6D2B79F5 | 0;

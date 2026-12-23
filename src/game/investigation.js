@@ -14,11 +14,13 @@ import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
+import { startReveal } from './reveal.js';
 import { earnPov, povUnlockPage } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
 import { S, seeAll } from './state.js';
+import { traceHeading, traceSvg } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { doVisitAction, visitAction } from './visit.js';
@@ -26,7 +28,7 @@ import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
 import { foldCardOnSmall, renderProgress, updateCard } from '../ui/hud.js';
-import { setPov } from '../ui/input.js';
+import { inputVec, setPov } from '../ui/input.js';
 import { toast } from '../ui/toast.js';
 
 export const curStep = () => {
@@ -81,9 +83,10 @@ export function solveStep() {
   const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
   S.proof = st.proof ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
-  if (n) { n.hidden = false; n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }
+  if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
   SFX.ok(); burstConfetti(t[0], t[1]);
-  const pages = [{ who: st.who ? '💬 ' + st.who.name : '🔍 Indice trouvé — ' + fmtPt(t[0], t[1]), text: st.found }];
+  if (n) startReveal(n.x, n.y); else startReveal(t[0], t[1], st.trace ? traceHeading(q, p.step) : null);   /* la caméra plonge sur ce qu'on vient de trouver : le témoin, le voleur, ou la trace qu'il a laissée */
+  const pages = [{ who: st.who ? '💬 ' + st.who.name : '🔍 Indice trouvé — ' + fmtPt(t[0], t[1]), text: st.found, html: st.trace ? traceSvg(st.trace) : null }];
   if (st.quiz) pages.push({ who: st.who ? '❓ ' + st.who.name : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
   openDlg(pages, () => {
     if (n) n.talking = false;
@@ -193,6 +196,22 @@ export function talkWalker(w) {
     const text = w.quiz ? '« On a déjà parlé, détective ! Une question, pas plus. Bonne enquête ! »' : CHATS[Math.floor(Math.random() * CHATS.length)];
     openDlg([{ who: '💬 Un passant', text }], done);
   }
+}
+
+/* Cliquer sur un passant, c'est le héler : il s'arrête et attend (game/world.js) pendant que le détective le rejoint, et la conversation commence à l'arrivée.
+   Il repart si le détective prend une autre direction, ou s'il n'arrive pas à le rejoindre. */
+export function hailWalker(w) { W.hailed = { w, tries: 0 }; }
+function releaseHail() { const h = W.hailed; W.hailed = null; if (h) h.w.wait = 0.5; }
+export function tickHail() {
+  const h = W.hailed; if (!h) return;
+  const P = W.player, w = h.w, d = Math.hypot(w.x - P.x, w.y - P.y);
+  if (S.dlg || !W.walkers.includes(w) || inputVec().mag > 0) { releaseHail(); return; }   /* le joueur reprend la main au clavier ou à la manette */
+  if (d < 0.6) { W.hailed = null; P.path = null; talkWalker(w); return; }
+  if (P.path) return;
+  /* au départ, ou arrivé là où le passant était quand il traversait encore : on (re)part vers lui */
+  const a = Math.atan2(P.y - w.y, P.x - w.x), path = h.tries++ < 3 ? NAV.path(P.x, P.y, w.x + Math.cos(a) * 0.4, w.y + Math.sin(a) * 0.4) : null;
+  if (!path) { releaseHail(); return; }
+  P.path = path; P.pi = 0; P.onArrive = null; S.follow = true; S.dest = path[path.length - 1];
 }
 
 /* forceInspect : true = fouiller le sol même si quelque chose est à portée ; un objet { kind, o } = faire cette action-là (tests) */

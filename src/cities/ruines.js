@@ -154,7 +154,7 @@ export default {
         code: { kind: 'romains', msg: [['Abscisse : ', 27, ' ÷ ', 3], ['Ordonnée : ', 14, ' − ', 5]], sign: { at: [11, 12], name: 'la stèle du temple' }, paper: { at: [4, 11] } },
         clue: "Le voleur a gravé un message sur la stèle du temple, au point (11 ; 12) : deux calculs en chiffres romains. Une tablette de cire d'écolier donne la valeur de ces chiffres : elle traîne au point (4 ; 11). Ramasse-la, lis la stèle, puis va au point que donnent les calculs.",
         hint: "Ouvre ta sacoche : la tablette dit que I vaut 1, V vaut 5 et X vaut 10. Un petit signe placé avant un plus grand se retranche : XIV, c'est 10 + (5 − 1). Traduis chaque nombre, puis calcule.",
-        found: "XXVII ÷ III, c'est 27 ÷ 3 = 9. XIV − V, c'est 14 − 5 = 9. Le point (9 ; 9) ! Une plume bleue est restée là, avec quelques mots tracés dans la poussière : « Mon abscisse : la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8. Mon ordonnée : le nombre XIII. »",
+        trace: 'plume:#1d4ed8', found: "XXVII ÷ III, c'est 27 ÷ 3 = 9. XIV − V, c'est 14 − 5 = 9. Le point (9 ; 9) ! Une plume bleue est restée là, avec quelques mots tracés dans la poussière : « Mon abscisse : la longueur de l'hypoténuse d'un triangle rectangle dont les côtés de l'angle droit mesurent 6 et 8. Mon ordonnée : le nombre XIII. »",
         quiz: { q: 'Comment écrit-on 19 en chiffres romains ?', opts: ['XIX', 'IXX', 'XVIV', 'XXI'], ok: 0, why: '19 = 10 + 9, et 9 s\'écrit IX (10 − 1) : XIX.' },
         proof: [['pt', [9, 9], '(9 ; 9)']] },
       { lvl: '4e', title: 'Le voleur', at: [10, 13], who: { id: 'geaicesar', ...THIEF('Le Geai César', '#2563eb', '#f8fafc'), off: [0.5, -0.3] },

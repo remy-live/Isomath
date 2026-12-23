@@ -129,7 +129,7 @@ export default {
         code: { kind: 'mots', msg: [['Abscisse : N + 🥚'], ["Ordonnée : une demi-douzaine d'œufs"]], sign: { at: [5, 11], name: "l'ardoise du marchand d'œufs", read: "Quelqu'un a écrit à la craie sur l'ardoise. Tu recopies le rébus." } },
         clue: "Sur l'ardoise du marchand d'œufs, au point (5 ; 11), quelqu'un a laissé un rébus à la craie. Lis-le à voix haute pour trouver deux nombres, puis va à ce point.",
         hint: "Un rébus se lit avec les sons : la lettre N, puis un œuf… dis-le vite ! Et une douzaine, c'est 12 : combien pour la moitié ?",
-        found: "« N » puis « œuf » : NEUF. Une demi-douzaine : 12 ÷ 2 = 6. Le point (9 ; 6) ! Une plume noire et blanche, et un bout de papier : « Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »",
+        trace: 'plume:#1f2937+mot', found: "« N » puis « œuf » : NEUF. Une demi-douzaine : 12 ÷ 2 = 6. Le point (9 ; 6) ! Une plume noire et blanche, et un bout de papier : « Le voleur : abscisse, le nombre de pièces de 50 centimes qu'il faut pour faire 6 € ; ordonnée, le nombre de billets de 5 € qu'il faut pour faire 15 €. »",
         quiz: { q: 'Le marchand range ses œufs par douzaines. Combien d\'œufs dans 3 douzaines et demie ?', opts: ['42', '36', '38', '45'], ok: 0, why: '3 × 12 = 36, et une demi-douzaine, c\'est 6 : 36 + 6 = 42.' },
         proof: [['pt', [9, 6], '(9 ; 6)']] },
       { lvl: '6e', title: 'Le voleur', at: [12, 3], who: { id: 'piemonnaie', ...THIEF('La Pie Monnaie', '#111827', '#f8fafc'), off: [0.5, -0.4] },

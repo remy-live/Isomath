@@ -99,7 +99,7 @@ export default {
       { lvl: '4e', title: 'Un kilomètre tout rond', at: [4, 8],
         clue: "Le gardien du phare : « Il a caché son sac sur la plage, à exactement 1 km du phare (12 ; 2), à l'endroit où l'abscisse vaut 4. »",
         hint: "1 km = 10 carreaux. Écart d'abscisse : 12 − 4 = 8. Cherche l'écart d'ordonnée d tel que 8² + d² = 10².",
-        found: "Le sac est là, sous un parasol ! 8² + 6² = 64 + 36 = 100 = 10² : le point (4 ; 8) est bien à 1 km du phare.",
+        trace: 'sac', found: "Le sac est là, sous un parasol ! 8² + 6² = 64 + 36 = 100 = 10² : le point (4 ; 8) est bien à 1 km du phare.",
         proof: [['seg', [12, 2], [4, 8]], ['seg', [12, 2], [4, 2], 1], ['seg', [4, 2], [4, 8], 1], ['pt', [12, 2], 'phare'], ['pt', [4, 8], '1 km']] },
       { lvl: '6e', title: 'Le ticket du glacier', at: [6, 10], r: 0.7, who: { id: 'glacier', name: 'Le glacier', look: 'glacier', off: [0.2, 0.75] },
         clue: "Dans le sac, un ticket du Glacier des Vagues. Sa boutique donne sur la corniche, tout près du point (6 ; 10). Va l'interroger.",

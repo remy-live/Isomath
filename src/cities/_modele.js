@@ -65,6 +65,8 @@ export default {
         hint: "L'indice, montré à la demande ou après deux erreurs.",
         found: "Ce que dit le témoin quand on trouve le bon endroit."
       },
+      /* Une étape sans témoin peut nommer la trace que le voleur a laissée (`trace`, les sortes sont dans game/traces.js ; plusieurs se réunissent par « + »,
+         une couleur se précise après « : », par exemple 'plume:#1d4ed8+mot'). Elle n'apparaît qu'au moment où l'on trouve le point, puis reste au sol. */
       {
         lvl: '6e', title: 'Au milieu', at: [9, 9], r: 0.6,     // r : rayon de tolérance (0,55 par défaut)
         who: { id: 'voleur', ...THIEF('Le Chat Modèle', '#1f2937', '#111827'), off: [0.63, 0.63] },

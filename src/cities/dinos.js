@@ -136,7 +136,7 @@ export default {
       { lvl: '6e', title: 'Une empreinte à trois doigts', at: [4, 12],
         clue: "Une trace à inspecter. À l'échelle « 1 cm pour 3 m », son abscisse est la longueur, en centimètres, d'un dinosaure de 12 m. Son ordonnée : 12 000 ÷ 1 000.",
         hint: "12 m, c'est 4 fois 3 m : 4 cm sur la carte. Et 12 000 ÷ 1 000 = 12 : on enlève trois zéros.",
-        found: "Une empreinte à trois doigts, et un bout d'écorce gravé : « Lis le graphique de croissance : la taille à 4 mois est mon abscisse ; l'âge où le bébé mesure 4 dm est mon ordonnée. — Le guide »",
+        trace: 'dino+ecorce', found: "Une empreinte à trois doigts, et un bout d'écorce gravé : « Lis le graphique de croissance : la taille à 4 mois est mon abscisse ; l'âge où le bébé mesure 4 dm est mon ordonnée. — Le guide »",
         proof: [['pt', [4, 12], '(4 ; 12)']] },
       { lvl: '5e', title: 'Le guide', at: [8, 2], who: { id: 'guidedino', name: 'Le guide', look: 'guide', off: [-0.45, 0.25] },
         clue: "Le guide. Sur le graphique de croissance : la taille du bébé à 4 mois est son abscisse ; l'âge où il mesure 4 dm est son ordonnée.",

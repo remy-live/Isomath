@@ -160,6 +160,7 @@ function endChat(w) { const o = w.chat; w.chat = null; w.chatCd = 25; if (o) o.c
   if (o && o.chat === w) { o.chat = null; o.wait = Math.min(o.wait, 0.4); } }
 
 export function spawnActors(C) {
+  W.hailed = null;
   const rnd = mulberry32(C.id.length * 97 + 5);
   W.walkers = []; W.vehicles = []; W.boats = []; W.npcs = []; W.pets = [];
   const nW = C.nWalkers ?? 12;
@@ -205,6 +206,13 @@ export function updateSim(dt, input) {
     if (w.talking) {
       if (w.chat) endChat(w);
       w.anim = 'talk';
+      w.yaw += angDiff(Math.atan2(P.y - w.y, P.x - w.x), w.yaw) * Math.min(1, dt * 6); w.mv += (0 - w.mv) * Math.min(1, dt * 10);
+      continue;
+    }
+    /* hélé par le détective (W.hailed : on a cliqué sur lui, game/investigation.js) : s'il traverse, il finit de traverser ; puis il s'arrête, se tourne vers lui et l'attend */
+    if (W.hailed && W.hailed.w === w && !w.onRoad) {
+      if (w.chat) endChat(w);
+      w.path = null; w.wait = 0.6; w.anim = Math.hypot(P.x - w.x, P.y - w.y) > 0.9 ? 'wave' : '';
       w.yaw += angDiff(Math.atan2(P.y - w.y, P.x - w.x), w.yaw) * Math.min(1, dt * 6); w.mv += (0 - w.mv) * Math.min(1, dt * 10);
       continue;
     }

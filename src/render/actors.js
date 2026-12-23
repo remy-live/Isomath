@@ -11,6 +11,7 @@ import { pushPuddles } from '../game/puddles.js';
 import { blinkOn, codeFinds } from '../game/sacoche.js';
 import { SIDE } from '../game/sidequests.js';
 import { jugH, SC, spotOf, TABLE, TOP } from '../game/tabletop.js';
+import { pushTraces } from '../game/traces.js';
 import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
@@ -27,6 +28,7 @@ export function initMeshes() {
   MESH.dome = GLR.mesh([makeDomePart(0, 0, 0, 1, 1, 1, 10, 4, '#ffffff', { closeBottom: true })]);
   const disc = []; for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; disc.push([Math.cos(a), Math.sin(a), 0]); }
   MESH.disc = GLR.mesh([{ faces: [{ verts: disc, color: '#ffffff', n: [0, 0, 1], noEdge: true }] }]);
+  MESH.tile = GLR.mesh([{ faces: [{ verts: [[-0.5, -0.5, 0], [0.5, -0.5, 0], [0.5, 0.5, 0], [-0.5, 0.5, 0]], color: '#ffffff', n: [0, 0, 1], noEdge: true }] }]);   /* un carré à plat d'un carreau de côté (les traces : game/traces.js) */
   MESH.ring = GLR.mesh([{ faces: (() => { const f = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, b = (i + 1) / 28 * TAU;
     f.push({ verts: [[Math.cos(a), Math.sin(a), 0], [Math.cos(b), Math.sin(b), 0], [Math.cos(b) * 0.8, Math.sin(b) * 0.8, 0], [Math.cos(a) * 0.8, Math.sin(a) * 0.8, 0]], color: '#ffffff', n: [0, 0, 1], noEdge: true }); } return f; })() }]);
   MESH.ball = GLR.mesh([makeBallPart(0, 0, 0, 0.5, 10, 6, '#ffffff')]);   /* une boule d'un carreau de diamètre : pushBall l'étire en galet */
@@ -522,6 +524,16 @@ function pushCodes(I, t) {
   }
 }
 
+/* Le voleur caché qui se montre (n.shown : l'instant où on l'a trouvé) : rien pendant que la caméra arrive, puis il jaillit
+   de sa cachette d'un petit bond, dans un nuage de poussière qui s'élargit et s'efface. */
+const POP_WAIT = 0.3, POP_END = 1.0;
+function pushPop(I, n, t) {
+  const a = (t - n.shown - POP_WAIT) / (POP_END - POP_WAIT); if (a <= 0) return;
+  const grow = 1 + 0.25 * Math.sin(Math.PI * a) * (1 - a), s = Math.min(1, a * 2.2) * grow, o = { ...n, sc: (n.sc || 1) * s, z: n.z + 0.14 * Math.sin(Math.PI * a) };
+  if (n.cat) pushPet(I, o, t); else pushPerson(I, o, t);
+  for (let k = 0; k < 6; k++) { const g = k * 1.047 + (n.seed || 0), r = 0.06 + 0.2 * a; pushDisc(I, n.x + Math.cos(g) * r, n.y + Math.sin(g) * r, n.z + 0.04 + k * 0.0005, 0.05 + 0.04 * a, 0.035 + 0.03 * a, g, [0.93, 0.89, 0.8, 0.7 * (1 - a)]); }
+}
+
 export function collectInstances(I, cam, vis) {
   const C = W.C, t = W.time;
   /* à dessiner ? En vue de dessus, on teste le pied de l'objet à l'écran. En perspective, les pieds d'un personnage proche sont
@@ -549,7 +561,7 @@ export function collectInstances(I, cam, vis) {
     }
   }
   for (const w of W.walkers) if (on(w.x, w.y)) pushPerson(I, w, t);
-  for (const n of W.npcs) if (!n.hidden && on(n.x, n.y)) { if (n.cat) pushPet(I, n, t); else pushPerson(I, n, t); }
+  for (const n of W.npcs) if (!n.hidden && on(n.x, n.y)) { if (n.shown !== undefined && t - n.shown < POP_END) pushPop(I, n, t); else if (n.cat) pushPet(I, n, t); else pushPerson(I, n, t); }
   for (const d of W.pets) if (on(d.x, d.y)) pushPet(I, d, t);
   if (W.fauna) {
     const n0 = I.length; for (const b of W.fauna.birds) if (onAir(b.x, b.y, b.z)) pushBird(I, b, t);
@@ -562,7 +574,7 @@ export function collectInstances(I, cam, vis) {
   /* chasse de fête : les objets dorés tournent et flottent un peu */
   if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
   pushCodes(I, t); pushTable(I);
-  pushPuddles(I); pushSteps(I, t);   /* flaques sous la pluie, empreintes dans la neige */
+  pushPuddles(I); pushSteps(I, t); pushTraces(I);   /* flaques sous la pluie, empreintes dans la neige, traces laissées par le voleur */
   if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
