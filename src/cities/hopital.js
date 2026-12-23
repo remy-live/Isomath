@@ -8,7 +8,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD, gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { makeBallPart, makeBlobPart, makeBoxPart, makeCylPart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
 import { fxItem, fxShow } from '../world/lieu-fx.js';
 import { makeLieu, polyAt } from '../world/lieu.js';
 
@@ -22,7 +22,12 @@ export default {
   build() {
     const { C, L } = makeLieu('hopital', { half: 7, salle: true, bg: '#1e293b', seed: 607, walkers: 6, crowd: ['soigneur', 'veterinaire', 'elder', 'kid', 'soigneur', 'plain'] });
     const X = L.X, Y = L.Y;
-    const lit = (x, y, col) => { L.box(x, y, 1.6, 0.7, 0.3, BLANC, { top: col }); L.box(x - 0.62, y, 0.3, 0.5, 0.06, BLANC, { z: 0.3, ghost: true }); L.box(x - 0.82, y, 0.05, 0.7, 0.3, '#94a3b8', { z: 0.3, ghost: true }); };
+    const lit = (x, y, col) => {   /* un lit d'hôpital : sommier sur roulettes, matelas, oreiller rebondi, couverture bombée, tête et pied de lit en tubes */
+      L.box(x, y, 1.6, 0.7, 0.05, '#94a3b8', { z: 0.14, ghost: true }); L.box(x, y, 1.54, 0.64, 0.1, BLANC, { z: 0.19, top: BLANC, ghost: true }); L.solidRect(x, y, 1.6, 0.7);
+      for (const sx of [-0.72, 0.72]) for (const sy of [-0.28, 0.28]) { L.rod([x + sx, y + sy, 0.14], [x + sx, y + sy, 0.05], 0.014, '#64748b'); C.parts.push(makeBallPart(X(x + sx), Y(y + sy), 0.035, 0.035, 6, 4, '#1f2937')); }
+      C.parts.push(makeBlobPart(X(x - 0.58), Y(y), 0.32, 0.15, 0.24, 0.05, 8, 4, BLANC), makeVaultPart(X(x + 0.22), Y(y), 0.29, 1.02, 0.31, 0.09, 6, col, { endCol: col, endAlpha: 1 }));
+      for (const [ex, h] of [[-0.8, 0.62], [0.8, 0.44]]) { for (const sy of [-0.33, 0.33]) L.rod([x + ex, y + sy, 0.14], [x + ex, y + sy, h], 0.016, '#94a3b8'); L.rod([x + ex, y - 0.33, h], [x + ex, y + 0.33, h], 0.016, '#94a3b8'); L.rod([x + ex, y - 0.33, h * 0.62], [x + ex, y + 0.33, h * 0.62], 0.012, '#cbd5e1'); }
+    };
     /* ---------- les sols et les murs : l'accueil en bas, le couloir au milieu, quatre salles ---------- */
     L.rect(-7, -7, 7, 7, LINO); for (const [x0, y0, x1, y1, col, name] of SALLES) { L.rect(x0, y0, x1, y1, col); L.poi(name, (x0 + x1) / 2, y1 - 0.9, 0.8, `${name} de l'hôpital.`); }
     L.rect(-0.12, -3.4, 0.12, 6.9, VERT);

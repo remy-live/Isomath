@@ -6,7 +6,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD, gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeDomePart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { makeBallPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { fxItem, fxShow } from '../world/lieu-fx.js';
 import { makeLieu, trajetAt } from '../world/lieu.js';
 
@@ -91,7 +91,12 @@ export default {
     L.gadget({ id: 'manche', x: 15.2, y: 10.7, at: [15.2, 11.4, 1.5], r: 0.5, name: 'La manche à air', verb: 'Observer', icon: '🎏', dur: 1.5,
       text: "La manche à air indique le vent. Chacune de ses 5 bandes qui se gonfle signifie 5 nœuds de vent de plus. Aujourd'hui, 3 bandes sont gonflées, et un nœud vaut à peu près 2 km/h.",
       ask: { q: 'Quelle est la vitesse du vent, en km/h environ ?', answer: 30, hint: '3 bandes × 5 nœuds = 15 nœuds, et chaque nœud vaut 2 km/h.' }, again: 'Quinze nœuds : un bon vent de travers.' });
-    L.box(6.2, 8.6, 1.1, 0.5, 0.42, '#f59e0b', { top: '#fde047' }); L.box(6.95, 8.6, 0.35, 0.46, 0.34, '#f8fafc', { top: '#bae6fd' });
+    /* le camion-citerne : châssis, citerne ronde cerclée, cabine vitrée, six roues debout, le tuyau enroulé à l'arrière */
+    L.box(6.38, 8.6, 1.5, 0.4, 0.05, '#1f2937', { z: 0.12, ghost: true }); L.solidRect(6.38, 8.6, 1.55, 0.5);
+    C.parts.push(makeCylHorizX(X(6.14), Y(8.6), 0.36, 0.2, 0.96, 12, '#f59e0b', '#fbbf24', { smooth: true }), ...[5.8, 6.14, 6.48].map(x => makeCylHorizX(X(x), Y(8.6), 0.36, 0.206, 0.03, 12, '#b45309', '#b45309', { smooth: true })),
+      makeCylPart(X(6.14), Y(8.6), 0.54, 0.06, 0.04, 8, '#78350f', '#78350f', { smooth: true }), makeBoxPart(X(6.72), Y(8.38), 0.17, 0.36, 0.44, 0.2, '#f8fafc', '#f8fafc'), makeBoxPart(X(6.74), Y(8.39), 0.37, 0.3, 0.42, 0.15, '#bae6fd', '#e2e8f0'), makeBoxPart(X(6.72), Y(8.38), 0.52, 0.34, 0.44, 0.02, '#f8fafc', '#f8fafc'),
+      ...[5.82, 6.08, 6.86].flatMap(x => [8.4, 8.8].map(y => makeCylHorizY(X(x), Y(y), 0.09, 0.09, 0.07, 10, '#111827', '#9ca3af', { smooth: true }))), ...[8.46, 8.74].map(y => makeBallPart(X(7.08), Y(y), 0.24, 0.026, 6, 4, '#fde047')),
+      makeCylHorizY(X(5.6), Y(8.6), 0.3, 0.1, 0.1, 10, '#1f2937', '#475569', { smooth: true }));
     const citerne = L.gadget({ id: 'citerne', x: 6.2, y: 7.85, at: [6.2, 8.6, 1.0], r: 0.5, name: 'Le camion-citerne', verb: 'Brancher le tuyau du', icon: '⛽', dur: 3,
       text: "Le camion-citerne fait le plein de l'avion-école : 240 litres, à raison de 80 litres par minute.",
       ask: { q: 'Combien de minutes dure le plein ?', answer: 3, hint: 'Combien de fois 80 litres dans 240 litres ?' }, again: 'Glou, glou, glou : trois minutes de plein.' });

@@ -6,7 +6,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD, gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { makeBallPart, makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { fxFlames, fxItem, fxRise, fxShow } from '../world/lieu-fx.js';
 import { makeLieu, polyAt } from '../world/lieu.js';
 
@@ -25,7 +25,13 @@ export default {
     for (const [x0, y0, x1, y1] of [[0, 0, 6.2, 0], [7.8, 0, 14, 0], [0, 14, 14, 14], [0, 0, 0, 14], [14, 0, 14, 14], [0, 9, 4.4, 9], [5.6, 9, 6.6, 9], [8.2, 9, 14, 9], [10, 9, 10, 11], [10, 12, 10, 14]]) L.wall(x0, y0, x1, y1, MUR);
     L.poi('La salle', 8, 5.6, 0.8, 'La salle : douze tables… dont six dans cette moitié.'); L.poi('La cuisine', 5, 11.6, 0.8, 'La cuisine : fourneaux, four à pizza, plonge.'); L.poi('La chambre froide', 12, 13.2, 0.8, 'La chambre froide : −18 °C. Ferme bien la porte !');
     /* ---------- les tables, le bar ---------- */
-    TABLES.forEach(([x, y], i) => { L.cyl(x, y, 0.45, 0.34, '#92400e', { top: NAPPE, n: 14 }); L.cyl(x, y, 0.06, 0.12, ['#f472b6', '#facc15', '#f87171'][i % 3], { z: 0.34, ghost: true, n: 6 }); for (let k = 0; k < 4; k++) L.box(x + Math.cos(k * TAU / 4 + 0.785) * 0.66, y + Math.sin(k * TAU / 4 + 0.785) * 0.66, 0.2, 0.2, 0.2, '#7c2d12', { ghost: true }); });
+    TABLES.forEach(([x, y], i) => {   /* la table ronde sous sa nappe, le bouquet, quatre couverts et quatre chaises */
+      L.cyl(x, y, 0.07, 0.19, '#5b3a1e', { n: 8, ghost: true }); L.cyl(x, y, 0.45, 0.035, NAPPE, { z: 0.3, top: NAPPE, n: 16, ghost: true }); L.cyl(x, y, 0.455, 0.1, NAPPE, { z: 0.2, n: 16, ghost: true }); L.solidCirc(x, y, 0.45);
+      L.cyl(x, y, 0.035, 0.07, '#bae6fd', { z: 0.335, ghost: true, n: 8 }); for (const [dx, dy, c] of [[0, 0, 0], [0.03, 0.02, 1], [-0.03, 0.015, 2]]) C.parts.push(makeBallPart(X(x + dx), Y(y + dy), 0.44 + c * 0.012, 0.03, 6, 4, ['#f472b6', '#facc15', '#f87171'][(i + c) % 3]));
+      for (let k = 0; k < 4; k++) { const a = k * TAU / 4 + 0.785, c = Math.cos(a), s = Math.sin(a);
+        L.cyl(x + c * 0.29, y + s * 0.29, 0.085, 0.01, '#f8fafc', { z: 0.335, top: '#e2e8f0', n: 10, ghost: true }); L.cyl(x + c * 0.2 - s * 0.1, y + s * 0.2 + c * 0.1, 0.02, 0.05, '#e0f2fe', { z: 0.335, n: 6, ghost: true });
+        L.chair(x + c * 0.68, y + s * 0.68, a + Math.PI); }
+    });
     L.box(1.5, 3.2, 0.6, 2.6, 0.5, '#7c2d12', { top: '#fde68a' }); for (const y of [2.2, 2.8, 3.4, 4.0]) L.cyl(1.5, y, 0.05, 0.16, ['#16a34a', '#dc2626', '#f59e0b', '#0ea5e9'][Math.round(y * 2) % 4], { z: 0.5, ghost: true, n: 6 });
     L.poi('Le bar', 1.5, 3.2, 0.9, 'Le bar : jus de fruits, sirops et limonade.');
     /* ---------- l'addition ---------- */

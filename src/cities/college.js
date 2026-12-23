@@ -13,7 +13,11 @@ import { makeLieu } from '../world/lieu.js';
 const MUR = { h: 0.5, col: '#fef3c7', top: '#d6c9a4' }, LINO = '#e2e8f0';
 /* les cinq salles : [x0, y0, x1, y1, sol, nom, abscisse de la porte sur le couloir] */
 const SALLES = [[0, 0, 6, 6, '#dbeafe', 'La salle de maths', 3], [8, 0, 14, 6, '#fde68a', 'La cantine', 11], [0, 8, 5, 14, '#e9d5ff', 'Le CDI', 2.5], [5, 8, 9.5, 14, '#bbf7d0', 'La salle de sciences', 7.2], [9.5, 8, 14, 14, '#fed7aa', 'Le gymnase', 11.8]];
-const table = (L, x, y, w = 0.7, d = 0.45) => L.box(x, y, w, d, 0.28, '#b08968', { top: '#d6b98c' });
+const table = (L, x, y, w = 0.7, d = 0.45) => {   /* une table d'élèves : plateau sur pieds, chaises derrière, un cahier et une trousse */
+  L.desk(x, y, w, d); const n = Math.max(1, Math.round(w / 0.5));
+  for (let k = 0; k < n; k++) { const cx = x + (k - (n - 1) / 2) * (w / n); L.chair(cx, y + d / 2 + 0.16, -1.5708, k % 2 ? '#2563eb' : '#dc2626', '#475569');
+    L.box(cx - 0.05, y + 0.04, 0.14, 0.1, 0.012, ['#f8fafc', '#fde68a', '#bbf7d0'][k % 3], { z: 0.28, ghost: true }); L.cyl(cx + 0.1, y - 0.06, 0.02, 0.09, ['#ef4444', '#3b82f6', '#22c55e'][(k + 1) % 3], { z: 0.28, n: 6, ghost: true }); }
+};
 
 export default {
   id: 'college',

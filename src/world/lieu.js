@@ -203,6 +203,16 @@ export function makeLieu(id, o) {
     cone(x, y, r, hgt, col, o2 = {}) { C.parts.push(makeConePart(X(x), Y(y), o2.z || 0, r, hgt, o2.n || 12, col, { closeBottom: true })); if (!o2.ghost && (o2.z || 0) < 0.3) colCirc(C, X(x), Y(y), r); },
     dome(x, y, r, hgt, col, o2 = {}) { C.parts.push(makeDomePart(X(x), Y(y), o2.z || 0, r, r, hgt, 12, 5, col, { closeBottom: true })); if (!o2.ghost && (o2.z || 0) < 0.3) colCirc(C, X(x), Y(y), r); },
     rod(p, q, r, col) { C.parts.push(makeRodPart([X(p[0]), Y(p[1]), p[2]], [X(q[0]), Y(q[1]), q[2]], r, col)); },
+    /* une chaise (on passe au travers, comme les tabourets d'une salle où l'on circule) : assise ronde, quatre pieds, dossier ; ang : vers où elle regarde */
+    chair(x, y, ang = 0, col = '#7c2d12', bois = '#5b3a1e') {
+      put([makeCylPart(0, 0, 0.17, 0.095, 0.03, 9, col, col, { smooth: true, closeBottom: true }), ...[[-0.06, -0.06], [0.06, -0.06], [-0.06, 0.06], [0.06, 0.06]].map(q => makeRodPart([q[0], q[1], 0.17], [q[0] * 1.25, q[1] * 1.25, 0], 0.011, bois)),
+        ...[-0.065, 0.065].map(d => makeRodPart([-0.075, d, 0.19], [-0.095, d, 0.4], 0.011, bois)), makeBlobPart(-0.09, 0, 0.36, 0.022, 0.095, 0.06, 7, 3, col)], x, y, ang);
+    },
+    /* une table de classe ou de cantine : un plateau sur quatre pieds (obstacle), et ce qui traîne dessus */
+    desk(x, y, w, d, col = '#d6b98c', pied = '#64748b') {
+      L.box(x, y, w, d, 0.03, col, { z: 0.25, top: col, ghost: true }); for (const sx of [-1, 1]) for (const sy of [-1, 1]) L.rod([x + sx * (w / 2 - 0.05), y + sy * (d / 2 - 0.05), 0], [x + sx * (w / 2 - 0.05), y + sy * (d / 2 - 0.05), 0.25], 0.014, pied);
+      L.solidRect(x, y, w, d);
+    },
     /* un monument de world/landmarks.js, posé où l'on veut, tourné et mis à l'échelle (o.s) */
     lm(key, x, y, ang = 0, name, o2 = {}) {
       const def = placeLM(C, key, X(x), Y(y), ang, name, { ...o2, ax: X(o2.at ? o2.at[0] : Math.round(x)), ay: Y(o2.at ? o2.at[1] : Math.round(y)) });
