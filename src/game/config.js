@@ -14,6 +14,7 @@
      debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
      fete    'noel' | 'halloween' | 'paques' | 'aucune' : impose la fête (sinon : réglage de l'élève, par défaut selon la date)
      meteo   'beau' | 'pluie' | 'neige' | 'brouillard' | 'orage' | 'vent' | 'petales'
+     calcul  'jamais' | 'parfois' | 'souvent' | 'toujours' : coordonnées à calculer (game/calc.js) ; calculs : les sortes permises (P1,P2,D1…)
      valeurs 1 : valeurs des cases de Pythagoria affichées (par défaut, l'élève ne voit que le calcul sous ses pieds) */
 export const CFG = readConfig();
 
@@ -42,6 +43,8 @@ function readConfig() {
     table: Number(get('table')) || null,   /* mode Aventure : table imposée pour les multiples (2, 3, 5, 6, 9 ou 10) */
     fete: ['noel', 'halloween', 'paques', 'aucune'].includes(low(get('fete'))) ? low(get('fete')) : null,
     meteo: ['beau', 'pluie', 'neige', 'brouillard', 'orage', 'vent', 'petales'].includes(low(get('meteo'))) ? low(get('meteo')) : null,
+    calcul: ['jamais', 'parfois', 'souvent', 'toujours'].includes(low(get('calcul'))) ? low(get('calcul')) : null,
+    calculs: get('calculs') ? (Array.isArray(g.calculs) ? g.calculs : String(get('calculs')).split(',')).map(v => String(v).trim().toUpperCase()).filter(Boolean) : null,
     valeurs: get('valeurs') === null || get('valeurs') === undefined ? null : yes(get('valeurs'))
   };
 }

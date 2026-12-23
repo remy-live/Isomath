@@ -20,6 +20,7 @@ import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
 import { GLR, makeCamera } from '../render/gl.js';
 import { openMethod, toggleBag } from './bag.js';
+import { renderCalcPanel } from './calc-panel.js';
 import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
@@ -163,6 +164,8 @@ export function bindEvents() {
   document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', ev => { if (ev.target.closest('#expLvls')) return; SFX.click(); playMode(c.dataset.mode); }));
   $('btnDesign').addEventListener('click', () => { closePopups(); renderWardrobe(); $('designPanel').classList.toggle('show'); SFX.click(); });
   $('btnCloseDesign').addEventListener('click', () => { $('designPanel').classList.remove('show'); });
+  $('btnCalc').addEventListener('click', () => { closePopups(); renderCalcPanel(); $('designPanel').classList.remove('show'); $('calcPanel').classList.add('show'); SFX.click(); });
+  $('btnCloseCalc').addEventListener('click', () => { $('calcPanel').classList.remove('show'); });
   $('sldTilt').addEventListener('input', e => { setPov(false); S.tPitch = clamp(Number(e.target.value) * Math.PI / 180, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); });
   $('sldYaw').addEventListener('input', e => { const v = Number(e.target.value) * Math.PI / 180; S.tYaw = S.yaw + angDiff(v, S.yaw); });
   $('btnFoldCase').addEventListener('click', () => { const cc = $('caseCard'); cc.classList.toggle('collapsed'); $('btnFoldCase').textContent = cc.classList.contains('collapsed') ? '+' : '−'; });

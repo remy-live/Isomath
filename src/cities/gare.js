@@ -7,7 +7,7 @@ import { M4 } from '../core/math3d.js';
 import { fmtCoord } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { GAD, gadgetU } from '../game/gadgets.js';
-import { makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { makeBallPart, makeBoxPart, makeCylHorizY, makeCylPart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
 import { fxItem, fxMove, fxRise, fxShow } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 
@@ -15,8 +15,20 @@ const HERBE = '#c3dfa8', QUAI = '#d6d3d1', BALLAST = '#78716c';
 const VOIES = [[6, 7.4], [9.4, 10.8]];   /* les deux voies : entre ces ordonnées, on ne passe que sur les passages */
 const PASSAGES = [[3, 4.2], [12, 13.2]];   /* les passages planchéiés, entre ces abscisses */
 const surVoie = y => VOIES.some(([a, b]) => y > a && y < b), surPassage = x => PASSAGES.some(([a, b]) => x > a && x < b);
-/* une voiture de train, centrée, longue de `len` */
-const voiture = (d, len, col) => [makeBoxPart(d - len / 2, -0.42, 0.08, len, 0.84, 0.05, '#334155', '#475569', { includeBottom: true }), makeBoxPart(d - len / 2, -0.4, 0.13, len, 0.8, 0.42, col, '#e2e8f0')];
+/* une voiture de train, centrée en d, longue de `len` : châssis et bogies à roues, caisse à bande de fenêtres et portes, toit bombé ;
+   nez : -1 ou 1 pour une voiture de tête (pare-brise et phares de ce côté), 0 pour une voiture du milieu */
+const voiture = (d, len, col, nez = 0) => {
+  const x0 = d - len / 2, P = [makeBoxPart(x0 + 0.04, -0.36, 0.1, len - 0.08, 0.72, 0.05, '#334155', '#475569', { includeBottom: true }), makeBoxPart(x0, -0.4, 0.15, len, 0.8, 0.36, col, col),
+    makeVaultPart(d, 0, 0.51, len, 0.4, 0.1, 6, '#e2e8f0', { endCol: '#cbd5e1', endAlpha: 1 }), makeBoxPart(x0 + 0.2, -0.12, 0.6, len - 0.4, 0.24, 0.025, '#94a3b8', '#cbd5e1')];
+  for (const side of [-1, 1]) {
+    const y = side > 0 ? 0.4 : -0.407;
+    P.push(makeBoxPart(x0 + 0.1, y, 0.33, len - 0.2, 0.007, 0.13, '#1e3a5f', '#1e3a5f', { includeBottom: true }), makeBoxPart(x0 + 0.1, y, 0.2, len - 0.2, 0.007, 0.025, '#facc15', '#facc15', { includeBottom: true }));   /* les fenêtres, le filet jaune */
+    for (const dx of [-len * 0.28, len * 0.28]) P.push(makeBoxPart(d + dx - 0.09, side > 0 ? 0.404 : -0.414, 0.16, 0.18, 0.01, 0.32, '#f1f5f9', '#f1f5f9', { includeBottom: true }), makeBoxPart(d + dx - 0.06, side > 0 ? 0.41 : -0.422, 0.33, 0.12, 0.012, 0.12, '#1e3a5f', '#1e3a5f', { includeBottom: true }));   /* deux portes */
+  }
+  for (const bx of [-len * 0.3, len * 0.3]) { P.push(makeBoxPart(d + bx - 0.2, -0.3, 0.05, 0.4, 0.6, 0.05, '#1f2937', '#1f2937', { includeBottom: true })); for (const wx of [-0.11, 0.11]) for (const wy of [-0.33, 0.33]) P.push(makeCylHorizY(d + bx + wx, wy, 0.075, 0.075, 0.05, 10, '#111827', '#9ca3af', { smooth: true })); }
+  if (nez) { const xf = nez > 0 ? x0 + len : x0 - 0.008; P.push(makeBoxPart(xf, -0.3, 0.32, 0.008, 0.6, 0.15, '#1e3a5f', '#1e3a5f', { includeBottom: true }), ...[-0.27, 0.27].map(y => makeBallPart(xf + (nez > 0 ? 0.008 : 0), y, 0.21, 0.03, 6, 4, '#fde047'))); }
+  return P;
+};
 
 export default {
   id: 'gare',
@@ -53,7 +65,7 @@ export default {
       ask: { q: 'Combien de minutes dure le trajet jusqu\'à la prochaine gare ?', answer: 20, hint: '90 km en 60 minutes : 30 km, c\'est le tiers, donc le tiers de 60 minutes.' },
       ride: { dur: 10, ease: false, at: u => { const x = 7.4 + 1.6 * roule(); return [X(x), Y(u < 0.15 ? 5.6 + (VA - 5.6) * u / 0.15 : u > 0.85 ? VA + (7.8 - VA) * (u - 0.85) / 0.15 : VA), 0.13 * Math.min(1, u / 0.15, (1 - u) / 0.15), 1.57]; } },
       sfx: [[700, 0.2, 'square', 0.05, 1.2], [100, 3, 'sawtooth', 0.04, 1.6]], landed: 'Tu descends de l\'autre côté, sur le quai 2 : pratique pour traverser la voie.' });
-    L.anim([...voiture(-1.6, 1.5, '#dc2626'), ...voiture(0, 1.5, '#f8fafc'), ...voiture(1.6, 1.5, '#dc2626')], () => M4.T(X(7.4 + 1.6 * roule()), Y(VA), 0));
+    L.anim([...voiture(-1.6, 1.5, '#dc2626', -1), ...voiture(0, 1.5, '#f8fafc'), ...voiture(1.6, 1.5, '#dc2626', 1), ...[-0.8, 0.8].map(x => makeBoxPart(x - 0.06, -0.3, 0.2, 0.12, 0.6, 0.28, '#1f2937', '#1f2937'))], () => M4.T(X(7.4 + 1.6 * roule()), Y(VA), 0));
     /* ---------- voie 2 : la locomotive à vapeur et son sifflet, la draisine ---------- */
     const VB = 10.1;
     L.put([makeBoxPart(-0.9, -0.4, 0.08, 1.8, 0.8, 0.06, '#1f2937', '#1f2937', { includeBottom: true }), makeRodPart([-0.3, 0, 0.42], [0.85, 0, 0.42], 0.3, '#111827'), makeBoxPart(-0.9, -0.38, 0.14, 0.6, 0.76, 0.62, '#7f1d1d', '#450a0a'), makeCylPart(0.6, 0, 0.7, 0.09, 0.26, 8, '#111827', '#111827'),

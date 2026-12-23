@@ -2,9 +2,11 @@
    Le contenu vient de game/sacoche.js. */
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
+import { stepCalc } from '../game/calc.js';
 import { EXPRESS } from '../game/express.js';
 import { curStep } from '../game/investigation.js';
 import { bagItems, usesBag } from '../game/sacoche.js';
+import { prog } from '../game/save.js';
 import { W } from '../game/world.js';
 import { renderBook } from './hud.js';
 
@@ -25,14 +27,15 @@ export function syncBag() {
   const story = EXPRESS.mode === 'story' && W.id, on = story && usesBag(W.id), n = on ? bagItems().length : 0, st = story ? curStep() : null;
   $('btnBag').style.display = on ? '' : 'none'; $('bagN').textContent = n || ''; $('bagN').style.display = n ? '' : 'none';
   if (!on) $('bagPanel').classList.remove('show');
-  $('btnMethod').style.display = st && st.code ? '' : 'none';
+  $('btnMethod').style.display = st && (st.code || stepCalc(W.id, prog(W.id).step)) ? '' : 'none';
   renderBag();
 }
 export function flashBag() { const b = $('btnBag'); b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); }
 
 /* la fiche « Méthode » de l'étape en cours, dans le Carnet : la consulter est gratuit */
 export function openMethod() {
-  const st = curStep(); if (!st || !st.code) return;
+  const st = curStep(), calc = st && stepCalc(W.id, prog(W.id).step); if (!st || (!st.code && !calc)) return;
   SFX.click(); renderBook(); $('bookModal').classList.add('show');
-  const d = $('met-' + st.code.kind); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
+  if (calc) for (const k of calc.kinds.slice(1)) { const o = $('met-calc-' + k); if (o) o.open = true; }
+  const d = $(st.code ? 'met-' + st.code.kind : 'met-calc-' + calc.kinds[0]); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); }
 }

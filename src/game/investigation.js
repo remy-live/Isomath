@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, TAU } from '../core/util.js';
 import { advAction, doAdvAction } from './adventure.js';
 import { SFX } from './audio.js';
+import { stepCalc } from './calc.js';
 import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
 import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
@@ -235,8 +236,8 @@ export function doAction(forceInspect) {
   P.anim = 'inspect'; P.animT = 0.8;
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn(); emote(P, 'think');
-    const cell = tableCell();
-    toast(cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
+    const cell = tableCell(), calc = EXPRESS.mode === 'story' ? stepCalc(W.id, prog(W.id).step) : null, trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
+    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
     if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();
     else if (EXPRESS.mode === 'tuto') { /* le tutoriel ne compte pas les essais */ }
     else { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); }

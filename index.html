@@ -45,6 +45,7 @@
     <button class="menu-row tog" id="btnAudio" role="menuitemcheckbox">Son<i></i></button>
     <div class="menu-sec">Pour l'enseignant</div>
     <button class="menu-row tog" id="btnClasse" role="menuitemcheckbox">🏫 Mode classe (vidéoprojecteur)<i></i></button>
+    <button class="menu-row" id="btnCalc" role="menuitem">🧮 Coordonnées à calculer</button>
     <button class="menu-row" id="btnExport" role="menuitem">📤 Résultats des élèves</button>
   </div>
 
@@ -95,6 +96,10 @@
 
   <div class="act-wrap"><button class="free-btn" id="btnFree" title="L'animal qui te suit retourne à sa place (touche L)">↩️ Laisser repartir l'animal</button><button class="act-btn" id="btnAct"><span class="act-key">Espace</span><span id="actLbl">🔍 Inspecter ici</span></button></div>
 
+  <aside class="side-panel" id="calcPanel">
+    <div class="panel-head"><span>🧮 Coordonnées à calculer</span><button class="pbtn" id="btnCloseCalc" style="padding:3px 9px">✕</button></div>
+    <div class="side-body" id="calcBody"></div>
+  </aside>
   <aside class="side-panel" id="designPanel">
     <div class="panel-head"><span>🎨 Design</span><button class="pbtn" id="btnCloseDesign" style="padding:3px 9px">✕</button></div>
     <div class="side-body">

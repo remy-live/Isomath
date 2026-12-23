@@ -4,6 +4,7 @@ import { $ } from '../core/dom.js';
 import { hm, typo } from '../core/util.js';
 import { advCard, advChapters, advClock, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
+import { CALCS, calcSetting, stepClue } from '../game/calc.js';
 import { CODES } from '../game/codes.js';
 import { CFG } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
@@ -164,7 +165,7 @@ export function updateCard() {
   $('caseHint').classList.remove('show'); $('caseBody').scrollTop = 0;
   if (st) {
     $('caseLvl').textContent = st.lvl; $('caseTitle').textContent = `${p.step + 1}/${q.steps.length} • ${st.title}`;
-    $('caseClue').textContent = typo(st.clue); $('caseHint').textContent = typo('💡 ' + st.hint); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
+    $('caseClue').textContent = typo(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + st.hint); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
     $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : Menu, puis « Changer de mode ».`;
@@ -199,6 +200,7 @@ export function renderBook() {
   /* les méthodes : une fiche par sorte d'énigme, à relire quand on veut (le bouton « Méthode » de la fiche ouvre la bonne) */
   html += '<div class="book-city"><span>📖 Méthodes</span><span>à relire quand tu veux</span></div>';
   for (const [id, K] of Object.entries(CODES)) html += `<details class="method" id="met-${id}"><summary>${K.icon} ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`;
+  if (calcSetting().freq !== 'jamais') for (const id of calcSetting().types) { const K = CALCS[id]; html += `<details class="method" id="met-calc-${id}"><summary>🧮 ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`; }
   if (here) {
     const n = here.items.filter(g => g.done).length;
     html += `<div class="book-city"><span>🖐 Carnet du lieu — ${CITY_DEFS[W.id].label}</span><span>${n}/${here.items.length} essayé${n > 1 ? 's' : ''}${here.traps === null ? '' : ` • pièges déclenchés : ${here.traps}`}</span></div><div class="pieces">`;
