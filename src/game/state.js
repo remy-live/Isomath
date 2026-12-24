@@ -12,3 +12,6 @@ export const seeAll = () => !!S.debug && !S.vueEleve;
 
 /* le zoom de départ d'un lieu */
 export const baseZoom = def => def.zoom || 3;
+
+/* joue-t-on au doigt ? (dès le premier toucher, ou d'emblée sur un écran tactile) : les consignes ne parlent alors pas du clavier */
+export const fingers = () => !!S.touch || window.matchMedia('(pointer: coarse)').matches;

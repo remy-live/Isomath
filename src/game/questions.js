@@ -28,6 +28,8 @@ export const QGEN = [
   () => { const h = rint(8, 16), mn = rint(2, 11) * 5, d = rint(4, 9) * 5, tot = h * 60 + mn + d; return mkQ(`Mon film commence à ${h} h ${String(mn).padStart(2, '0')} et dure ${d} min. Combien de minutes après ${h} h finit-il ?`, (tot - h * 60), [mn + d + 40, mn + d - 10, d], `${mn} + ${d} = ${mn + d} minutes après ${h} h, soit ${Math.floor(tot / 60)} h ${String(tot % 60).padStart(2, '0')}.`, ' min'); }
 ];
 
+/* les plus simples : tables, périmètre, aire, horaire */
+export const QEASY = [0, 1, 2, 12].map(i => QGEN[i]);
 export const ASK_INTROS = ['« Excuse-moi, détective ! Tu es fort en maths ? »', '« Ah, un détective ! Aide-moi, je bloque sur un calcul… »', '« Dis, toi qui résous des énigmes… »', '« Une petite question, si tu as une minute ! »'];
 
 export const CHATS = ['« Belle journée pour une enquête ! »', '« On dit que le voleur avait une longue queue… bizarre, non ? »', '« Tu as essayé la règle ? Elle mesure les distances à vol d\'oiseau. »', '« Je me suis perdu… heureusement que les rues ont des coordonnées ! »', '« Bonne chance pour ton enquête, détective ! »'];

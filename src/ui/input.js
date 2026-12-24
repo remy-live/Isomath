@@ -17,7 +17,7 @@ import { REV, revealLift } from '../game/reveal.js';
 import { POV_GAIN, povAvailable, tickPov } from '../game/reward.js';
 import { codeAction, codeAt, doCodeAction, emptyBag } from '../game/sacoche.js';
 import { prog, saveGame } from '../game/save.js';
-import { baseZoom, S } from '../game/state.js';
+import { baseZoom, fingers, S } from '../game/state.js';
 import { closeTable, resetTable, TABLE, tableAt, tableTap, tableTargets } from '../game/tabletop.js';
 import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
@@ -56,13 +56,13 @@ export function inputVec() {
 
 export const curCam = () => {
   const { W: w, H: h } = GLR.size;
-  return POV.on ? povCamera(w, h) : makeCamera(S.yaw, S.pitch, S.cx, S.cy, S.cz || 0, BASE_SCALE * S.zoom, w / 2, h * 0.52 - revealLift(h), w, h);
+  return POV.on ? povCamera(w, h) : makeCamera(S.yaw, S.pitch, S.cx, S.cy, S.cz || 0, BASE_SCALE * S.zoom, w / 2, h * 0.52 + (S.cardPush || 0) - revealLift(h), w, h);
 };
 
 /* Bascule entre la vue du dessus et la vue derrière le détective */
 export function setPov(on) {
   if (on === POV.on) return;
-  if (on) { if (S.is2D) S.is2D = false; S.ruler = false; enterPov(); toast('Vue derrière le détective : ↑ ↓ pour avancer, ← → pour tourner'); }
+  if (on) { if (S.is2D) S.is2D = false; S.ruler = false; enterPov(); toast(fingers() ? 'Vue derrière le détective : la manette le fait avancer et tourner.' : 'Vue derrière le détective : ↑ ↓ pour avancer, ← → pour tourner'); }
   else { leavePov(); S.follow = true; S.tPitch = CITY_DEFS[W.id].pitch; saveGame(); }
   syncToggles();
 }
@@ -96,6 +96,7 @@ export function cameraMoved() {
 
 export function snapPt(w) { const m = toMath(w.x, w.y), rx = Math.round(m[0]), ry = Math.round(m[1]); if (Math.hypot(m[0] - rx, m[1] - ry) < 0.3) { const q = toWorld([rx, ry]); return { x: q[0], y: q[1] }; } return { x: Math.round(w.x * 10) / 10, y: Math.round(w.y * 10) / 10 }; }
 
+const rulerHelp = () => `Règle : ${fingers() ? 'touche' : 'clique'} un premier point, puis un second`;
 export function onTap(sx, sy) {
   SFX.ensure();
   const cam = curCam(), C = W.C;
@@ -111,7 +112,7 @@ export function onTap(sx, sy) {
   if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
   { const t = advTap(sx, sy, cam); if (t) { walkTo(t.x, t.y, doAction); return; } }   /* aventure : un clic sur un objet à utiliser (les pièces de la boulangerie) y mène et s'en sert */
   if (atMaison() && maisonTap(sx, sy, cam, doMaison)) return;
-  for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
+  for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { const st = curStep(), risky = !!(st && st.who); walkTo(n.x, n.y, () => { if (!risky && nearNpc(1.0)) doAction(); }); return; } }   /* quand l'étape cherche un témoin, se tromper coûte une étoile : on s'approche, et c'est le bouton d'action qui parle */
   W.hailed = null;   /* un clic ailleurs : le passant qu'on avait hélé repart */
   for (const k of W.walkers) { const q = cam.proj(k.x, k.y, k.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { hailWalker(k); return; } }   /* un passant : il s'arrête et attend le détective */
   { const f = codeAt(sx, sy, cam); if (f) { walkTo(f.sx, f.sy, () => { const a = codeAction(); if (a && a.o === f) doCodeAction(f); }); return; } }   /* un message codé ou un papier : on y va et on s'en sert */
@@ -158,12 +159,12 @@ export function bindEvents() {
   $('btnGrid').addEventListener('click', () => { S.showGrid = !S.showGrid; syncToggles(); SFX.click(); });
   $('btnLabels').addEventListener('click', () => { S.showLabels = !S.showLabels; syncToggles(); SFX.click(); });
   $('btnGps').addEventListener('click', () => { S.gps = !S.gps; syncToggles(); SFX.click(); });
-  $('btnRuler').addEventListener('click', () => { closePopups(); S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; syncToggles(); SFX.click(); });
+  $('btnRuler').addEventListener('click', () => { closePopups(); S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = rulerHelp(); syncToggles(); SFX.click(); });
   bindDraft();
   bindCalc(CFG.calculatrice);
   bindDebug();
   $('btnCloseRuler').addEventListener('click', () => $('btnRuler').click());
-  $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });
+  $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = rulerHelp(); });
   $('btnDraft').addEventListener('click', () => { closePopups(); openDraft(); });
   /* les trois points de vue : de biais (iso), de dessus, dans le dos du détective */
   $('btnVille').addEventListener('click', () => { if (viewLocked()) return; SFX.click(); set2D(false); });

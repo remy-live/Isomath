@@ -95,7 +95,7 @@ export function render(dt) {
   /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
   const T0 = THEMES[S.theme], T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
   /* W.C.bg : un lieu impose la couleur de ce qui l'entoure (le noir de l'espace, l'ombre d'une galerie souterraine) */
-  GLR.frame(cam, { T: { ...T, ...(W.C.indoor ? { snow: 0, autumn: 0, spring: 0 } : {}), ...(W.C.bg ? { bg: W.C.bg, sky: [W.C.bg, W.C.bg] } : {}) }, mode: S.mode, clip: W.C.clip, hole: revealHole(cam), time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
+  GLR.frame(cam, { T: { ...T, ...(W.C.indoor ? { snow: 0, autumn: 0, spring: 0 } : W.C.noSnow ? { snow: 0 } : {}), ...(W.C.bg ? { bg: W.C.bg, sky: [W.C.bg, W.C.bg] } : {}) }, mode: S.mode, clip: W.C.clip, hole: revealHole(cam), time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
   drawOverlay(cam, vis, dt);
   updateMiniMap(performance.now()); updateDebug(); tickClock(); tickCard();
   TELE.inst = inst.length;

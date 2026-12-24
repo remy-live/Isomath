@@ -39,7 +39,7 @@ function render() {
   if (yes) yes.addEventListener('click', () => { deleteProfile(ask.id); adding = false; question(null); });
   box.querySelectorAll('[data-icon]').forEach(b => b.addEventListener('click', () => { icon = b.dataset.icon; box.querySelectorAll('[data-icon]').forEach(o => { o.classList.toggle('on', o === b); o.setAttribute('aria-checked', o === b); }); }));
   const add = $('profilAdd'); if (add) add.addEventListener('click', () => { SFX.click(); adding = true; render(); $('profilName').focus(); });
-  const f = $('profilForm'); if (f) f.addEventListener('submit', e => { e.preventDefault(); const n = $('profilName').value.trim(); if (!n) { $('profilName').focus(); return; } adding = false; pick(createProfile(n, icon).id); });
+  const f = $('profilForm'); if (f) f.addEventListener('submit', e => { e.preventDefault(); const n = $('profilName').value.trim(); if (!n) { $('profilName').placeholder = 'Écris d\'abord ton prénom'; $('profilName').focus(); return; } adding = false; pick(createProfile(n, icon).id); });
 }
 
 export function openProfiles() { adding = false; ask = null; $('homeModal').classList.remove('show'); render(); $('profilModal').classList.add('show'); }

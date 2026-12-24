@@ -12,7 +12,7 @@ import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
 import { profileSeen } from './profiles.js';
-import { S } from './state.js';
+import { fingers, S } from './state.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { openHome, updateCard } from '../ui/hud.js';
@@ -25,21 +25,21 @@ const fnc = v => String(v).replace('-', '−');
 /* ★ Les étapes. text(c) : consigne ; guide(c) : tracés d'aide sur le plan ; done(c) : l'étape est-elle réussie ? ; at(c) : point à inspecter ;
    ui : l'élément de l'écran dont parle la consigne, qui clignote pendant l'étape */
 export const TUTO_STEPS = [
-  { title: 'Se déplacer', text: () => 'Bienvenue, détective ! Déplace-toi avec les flèches ou les touches Z Q S D (Maj pour courir). Sur tablette, touche le sol : le détective y va tout seul.',
+  { title: 'Se déplacer', text: () => (fingers() ? 'Bienvenue, détective ! Touche le sol : le détective y va tout seul. Tu peux aussi le guider avec la manette ronde.' : 'Bienvenue, détective ! Déplace-toi avec les flèches du clavier (Maj pour courir), ou clique sur le sol : le détective y va tout seul.'),
     done: c => Math.hypot(W.player.x - c.start[0], W.player.y - c.start[1]) > 1.2 },
   { title: 'L\'abscisse', ui: 'coordPill', text: c => `Le plan a deux axes : celui des abscisses (rouge) et celui des ordonnées (bleu). En bas à gauche, ton GPS affiche tes coordonnées (abscisse ; ordonnée).\nPlace-toi sur la ligne verte, là où l'abscisse vaut ${fnc(c.T[0])}.`,
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]]], done: c => Math.abs(toMath(W.player.x, W.player.y)[0] - c.T[0]) < 0.3 },
   { title: 'L\'ordonnée', ui: 'coordPill', text: c => `Parfait ! Maintenant, rejoins la ligne verte où l'ordonnée vaut ${fnc(c.T[1])}.`,
     guide: c => [['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]]], done: c => Math.abs(toMath(W.player.x, W.player.y)[1] - c.T[1]) < 0.3 },
-  { title: 'Un point', ui: 'btnAct', text: c => `Les deux à la fois : va au point (${fnc(c.T[0])} ; ${fnc(c.T[1])}), là où les deux lignes se croisent, puis appuie sur Espace (ou sur le gros bouton d’action, en bas à droite) pour fouiller.`,
+  { title: 'Un point', ui: 'btnAct', text: c => `Les deux à la fois : va au point (${fnc(c.T[0])} ; ${fnc(c.T[1])}), là où les deux lignes se croisent, puis appuie sur ${fingers() ? 'le gros bouton d’action, en bas à droite,' : 'Espace (ou sur le gros bouton d’action, en bas à droite)'} pour fouiller.`,
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]], ['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]], ['pt', c.T, '?']], at: c => c.T, done: () => TUTO.ev.inspected },
-  { title: 'Un lieu', text: c => `Les étiquettes des lieux indiquent leurs coordonnées. Rends-toi à : ${c.poi.name}.`,
-    guide: c => [['pt', c.poiM, c.poi.name]], done: c => Math.hypot(W.player.x - c.poi.x, W.player.y - c.poi.y) < 1.35 },
-  { title: 'Un passant', ui: 'btnAct', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 💰. Approche-toi de l\'un d\'eux et parle-lui avec E.',
+  { title: 'Un lieu', text: c => `Les étiquettes des lieux indiquent leurs coordonnées. Rends-toi devant : ${c.poi.name}.`,
+    guide: c => [['pt', c.poiM, c.poi.name]], done: c => Math.hypot(W.player.x - c.poi.x, W.player.y - c.poi.y) < 1.35 || Math.hypot(W.player.x - toWorld(c.poiM)[0], W.player.y - toWorld(c.poiM)[1]) < 0.6 },   /* devant le lieu, ou au point que donne son étiquette */
+  { title: 'Un passant', ui: 'btnAct', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 💰. Approche-toi de l\'un d\'eux, puis ' + (fingers() ? 'touche le bouton d\'action.' : 'parle-lui avec E.'),
     done: () => TUTO.ev.walker },
-  { title: 'La règle', ui: 'btnTools', text: () => 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou ouvre « Outils » en haut, puis « Règle »), puis clique deux points du plan.',
+  { title: 'La règle', ui: 'btnTools', text: () => (fingers() ? 'La règle 📏 mesure les distances à vol d\'oiseau : ouvre « Outils » en haut, choisis « Règle », puis touche deux points du plan. La croix ✕ la range.' : 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou ouvre « Outils » en haut, puis « Règle »), puis clique deux points du plan.'),
     done: () => !!(S.rulerA && S.rulerB) },
-  { title: 'Le point de vue', ui: 'btnPas', skip: () => viewLocked(), text: () => 'Glisse sur la ville pour la faire tourner (molette ou deux doigts : zoomer). Le bouton « Recentrer » remet tout en place.\nEn bas, la vue « Dans ses pas » suit le détective de dos. D\'habitude elle se gagne avec les affaires à 3 étoiles : ici, essaie-la gratuitement !',
+  { title: 'Le point de vue', ui: 'btnPas', skip: () => viewLocked(), text: () => 'Glisse sur la ville pour la faire tourner (molette ou deux doigts : zoomer). Le bouton « Recentrer » remet tout en place.\nLa vue « Dans ses pas » suit le détective de dos. D\'habitude elle se gagne avec les affaires à 3 étoiles : ici, essaie-la gratuitement !',
     done: c => Math.abs(S.tYaw - c.yaw) > 0.4 || Math.abs(S.tPitch - c.pitch) > 0.25 || POV.on },
   { title: 'Le carnet', ui: 'btnBook', text: () => 'Ton carnet 📓 garde tes affaires résolues, tes étoiles et les suspects attrapés. Ouvre-le avec le bouton « Carnet » en haut.',
     done: () => TUTO.ev.book }

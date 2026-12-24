@@ -8,7 +8,7 @@ import { SFX } from './audio.js';
 import { stepCalc } from './calc.js';
 import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
-import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
+import { catAction, countError, doCatAction, explainMiss, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { EXTRA_LINES } from './extras.js';
 import { figAction } from './figprops.js';
 import { figPage } from './figures.js';
@@ -17,7 +17,7 @@ import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { atMaison, maisonAction, maisonAllowed } from './maison.js';
 import { NAV } from './nav.js';
-import { ASK_INTROS, CHATS, QGEN } from './questions.js';
+import { ASK_INTROS, CHATS, QEASY, QGEN } from './questions.js';
 import { startReveal } from './reveal.js';
 import { earnPov, povUnlockPage } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
@@ -203,7 +203,7 @@ export function talkWalker(w) {
   w.talking = true; w.path = null; P.yaw = Math.atan2(w.y - P.y, w.x - P.x); TUTO.ev.walker = true;
   const done = () => { w.talking = false; w.wait = 1.2; };
   if (w.quiz && !p.asked.includes(w.idx)) {
-    const Q = QGEN[Math.floor(Math.random() * QGEN.length)]();
+    const pool = EXPRESS.mode === 'tuto' ? QEASY : QGEN, Q = pool[Math.floor(Math.random() * pool.length)]();   /* pendant l'entraînement : des questions de début de 6e */
     p.asked.push(w.idx); saveGame();       /* la question est « consommée » dès qu'elle est posée */
     Q.onAnswer = good => { if (good) { p.coins++; saveGame(); renderProgress(); } };
     openDlg([{ who: '🙋 Un passant', text: ASK_INTROS[Math.floor(Math.random() * ASK_INTROS.length)] + ' ' + Q.q, quiz: Q }], done);
@@ -257,7 +257,7 @@ export function doAction(forceInspect) {
     if (EXPRESS.mode === 'story' && st && st.who && !st.deliver && n.step > p.step) {
       n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
       const first = n.wrongAt !== p.step; n.wrongAt = p.step;
-      if (first) { p.fails++; SFX.warn(); emote(P, 'think'); if (p.fails >= 2) $('caseHint').classList.add('show'); }
+      if (first) { p.fails++; saveGame(); SFX.warn(); emote(P, 'think'); if (p.fails >= 2) $('caseHint').classList.add('show'); }
       openDlg([{ who: '💬 Mauvais témoin', text: `« Bonjour, détective ! Ce n'est pas moi que tu cherches. »\n\n${first ? 'Ce n\'est pas le bon témoin : une erreur coûte une étoile.' : 'Tu lui as déjà parlé.'} Le témoin t'attend au point que donne l'indice : calcule ses coordonnées.` }], () => { n.talking = false; });
       return;
     }
@@ -289,10 +289,10 @@ export function doAction(forceInspect) {
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn(); emote(P, 'think');
     const cell = tableCell(), calc = EXPRESS.mode === 'story' ? stepCalc(W.id, prog(W.id).step) : null, trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
-    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Une erreur coûte une étoile : relis bien l'indice.`, 'warn');
+    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `${(EXPRESS.mode === 'story' && st.at && explainMiss({ at: st.at }, toMath(P.x, P.y))) || `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis bien l'indice.`} Une erreur coûte une étoile.`, 'warn');
     if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();
     else if (EXPRESS.mode === 'tuto') { /* le tutoriel ne compte pas les essais */ }
-    else { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); }
+    else { const p = prog(W.id); p.fails++; saveGame(); if (p.fails >= 2) $('caseHint').classList.add('show'); }
   } else toast('Rien de spécial ici.');
 }
 

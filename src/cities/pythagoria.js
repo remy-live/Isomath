@@ -73,6 +73,7 @@ export default {
       { x: 1.3, y: 2.6, z: 0.2, icon: '🏛️', title: 'Statue de Pythagore', desc: 'Le savant grec a donné son nom à la table de multiplication… et à un célèbre théorème.' }
     ];
     C.spawn = { x: 2.45, y: 2.45, yaw: 0.78 };
+    C.noSnow = true;   /* les nombres des cases sont clairs : sous la neige, on ne les lirait plus */
     return C;
   },
   quest: {

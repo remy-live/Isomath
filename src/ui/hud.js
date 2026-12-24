@@ -115,7 +115,7 @@ function updateTutoCard() {
   const dots = $('caseDots'); dots.innerHTML = '';
   TUTO_STEPS.forEach((_, i) => { const d = document.createElement('span'); d.className = 'dot' + (i < TUTO.i ? ' done' : i === TUTO.i ? ' cur' : ''); dots.appendChild(d); });
   $('caseLvl').textContent = '🎓'; $('caseChapter').textContent = st ? `Tutoriel • étape ${TUTO.i + 1}/${n}` : 'Tutoriel terminé';
-  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? typo(st.text(TUTO.ctx)) : 'Tu connais tous les outils. Choisis un mode : Menu, puis « Changer de mode ».';
+  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? typo(st.text(TUTO.ctx)) : 'Tu connais tous les outils. Pour choisir un mode de jeu : le bouton Menu, puis « Changer de mode ».';
   $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', !!st);
   $('btnNextCase').textContent = 'Passer cette étape →'; $('caseMeta').textContent = 'Chaque étape se valide toute seule.';
@@ -174,7 +174,7 @@ export function updateCard() {
     $('caseClue').textContent = typo(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + st.hint); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
-    $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : Menu, puis « Changer de mode ».`;
+    $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : touche sa pastille dans la frise, en haut.`;
     $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '↺ Rejouer';
   }
 }
@@ -184,6 +184,8 @@ export function updateCard() {
    de l'énoncé bouge sans cesse : seul un nouveau titre compte. */
 let seenClue = '';
 export function tickCard() {
+  { const w = window.innerWidth, h = window.innerHeight, c = $('caseCard'), small = w < 700 && h > w && !c.classList.contains('collapsed') && c.checkVisibility(), low = small ? c.getBoundingClientRect().bottom : 0;
+    const want = small ? Math.max(0, low + (h - 120 - low) / 2 - h * 0.52) : 0; S.cardPush = (S.cardPush || 0) + (want - (S.cardPush || 0)) * 0.12; }   /* la vue se centre dans la place libre sous la fiche (ui/input.js, curCam) */
   const title = $('caseTitle').textContent, key = EXPRESS.mode + W.id + title + (EXPRESS.mode === 'aventure' ? '' : $('caseClue').textContent);
   if (key === seenClue || S.dlg || document.querySelector('.modal-backdrop.show')) return;
   seenClue = key;
@@ -204,19 +206,16 @@ export function foldCardOnSmall() { if (atMaison()) return;   /* chez soi, la fi
 
 export function renderBook() {
   const body = $('bookBody'), here = gadgetBook(); let html = '';
-  /* les méthodes : une fiche par sorte d'énigme, à relire quand on veut (le bouton « Méthode » de la fiche ouvre la bonne) */
-  html += '<div class="book-city"><span>📖 Méthodes</span><span>à relire quand tu veux</span></div>';
-  for (const [id, K] of Object.entries(CODES)) html += `<details class="method" id="met-${id}"><summary>${K.icon} ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`;
-  if (calcSetting().freq !== 'jamais') for (const id of calcSetting().types) { const K = CALCS[id]; html += `<details class="method" id="met-calc-${id}"><summary>🔢 ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`; }
   if (here) {
     const n = here.items.filter(g => g.done).length;
     html += `<div class="book-city"><span>🖐 Carnet du lieu — ${CITY_DEFS[W.id].label}</span><span>${n}/${here.items.length} essayé${n > 1 ? 's' : ''}${here.traps === null ? '' : ` • pièges déclenchés : ${here.traps}`}</span></div><div class="pieces">`;
     for (const g of here.items) html += g.done ? `<span class="piece got">${g.icon} ${g.name}</span>` : '<span class="piece">❔ ???</span>';
     html += `</div><p style="font-size:12px;color:var(--muted)">${n < here.items.length ? 'Chaque « ??? » est quelque chose à actionner, à regarder ou à ramasser dans ce lieu. Tout essayer rapporte 3 💰.' : 'Tu as tout essayé dans ce lieu !'}</p>`;
   }
-  html += '<div class="pieces">';
+  /* les morceaux du Compas : repliés, pour que les résultats du joueur viennent tout de suite */
+  html += `<details class="method"><summary>📐 Le Compas d'Or : ${CITY_ORDER.filter(isDone).length} morceau(x) sur ${CITY_ORDER.length}</summary><div class="pieces">`;
   CITY_ORDER.forEach(id => { html += `<span class="piece ${isDone(id) ? 'got' : ''}">${isDone(id) ? '✔' : '○'} ${QUESTS[id].piece}</span>`; });
-  html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 💰 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p>`;
+  html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 💰 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p></details>`;
   CITY_ORDER.forEach(id => {
     const q = QUESTS[id], p = prog(id), C = CITY_DEFS[id];
     html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${Math.min(p.step, q.steps.length)}/${q.steps.length} • ${p.coins} 💰 • curiosités ${p.spots.length}</span></div>`;
@@ -242,6 +241,10 @@ export function renderBook() {
   html += `<div class="export-row"><input id="pupilName" maxlength="40" placeholder="Prénom et classe (ex. : Léo 5e B)" value="${e.name.replace(/"/g, '&quot;')}"><button class="pbtn" id="btnCopyRes">📋 Copier</button><button class="pbtn" id="btnDlRes">⬇ Fichier CSV</button></div>`;
   html += `<p style="font-size:11.5px;color:var(--muted)">${e.log.length} affaire${e.log.length > 1 ? 's' : ''} enregistrée${e.log.length > 1 ? 's' : ''} (date, ville, niveau, temps, étoiles). Le fichier s'ouvre dans un tableur.</p>`;
   html += '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="pbtn red" id="btnResetAll">Tout recommencer</button></div>';
+  /* les méthodes, à la fin : une fiche par sorte d'énigme, à relire quand on veut (le bouton « Méthode » de la fiche ouvre la bonne) */
+  html += '<div class="book-city"><span>📖 Méthodes</span><span>à relire quand tu veux</span></div>';
+  for (const [id, K] of Object.entries(CODES)) html += `<details class="method" id="met-${id}"><summary>${K.icon} ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`;
+  if (calcSetting().freq !== 'jamais') for (const id of calcSetting().types) { const K = CALCS[id]; html += `<details class="method" id="met-calc-${id}"><summary>🔢 ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`; }
   body.innerHTML = html;
   $('pupilName').addEventListener('input', ev => { e.name = ev.target.value; saveGame(); });
   $('btnCopyRes').addEventListener('click', () => copyText(resultsCsv()));

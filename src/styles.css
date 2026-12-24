@@ -518,3 +518,8 @@ body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; 
   #dlgFoot .pbtn { min-height: 40px; } .maison-tabs .seg-btn { min-height: 36px; padding: 6px 11px; font-size: 12.5px; } .profil-tools button { min-width: 38px; min-height: 38px; }
   .pet-row .pbtn, #btnCloseMaison, #btnCloseLivres, #btnLivresBack, #btnMaison, #btnProfil { min-height: 38px; } .pet-row input { min-height: 38px; } #btnFoldCase { min-width: 40px; min-height: 34px; }
 }
+/* les réglages de l'enseignant, repliés : un enfant ne les ouvre pas par mégarde */
+.menu-fold > summary { cursor: pointer; list-style: none; } .menu-fold > summary::-webkit-details-marker { display: none; } .menu-fold > summary::after { content: ' ▸'; } .menu-fold[open] > summary::after { content: ' ▾'; }
+/* au doigt, pas de touches du clavier sur les boutons ; dans la vue « Dans ses pas », pas de flèches pour tourner la ville */
+@media (pointer: coarse) { .act-key { display: none; } .tool-key { font-size: 0; } .tool-key::before { font-size: 18px; } #btnRuler .tool-key::before { content: '📏'; } #btnCalc .tool-key::before { content: '🔢'; } #btnDraft .tool-key::before { content: '✏️'; } }
+.view-wrap:has(#btnPas[aria-pressed="true"]) .view-rot { display: none; }
