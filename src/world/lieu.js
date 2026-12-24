@@ -15,6 +15,7 @@ import { placeParts } from '../render/gl.js';
 import { addLook, colCirc, colRect, G, newCity, PAL, PROP } from './kit.js';
 import { placeLM } from './landmarks.js';
 import { animAnimals } from './rides.js';
+import { buildStairs, stairZ } from './terraces.js';
 
 const SKIRT = -0.88, WALL_H = 0.42, WALL_T = 0.14;
 
@@ -144,6 +145,7 @@ export function makeLieu(id, o) {
     const side = (ax, ay, bx, by, col) => G.quad(C, [ax, ay, 0], [bx, by, 0], [bx, by, SKIRT], [ax, ay, SKIRT], col);
     side(a, a, b, a, PAL.skirtA); side(b, b, a, b, PAL.skirtA); side(a, b, a, a, PAL.skirtB); side(b, a, b, b, PAL.skirtB);
   }
+  const terrain = C.ground.length;   /* ce qui précède est le terrain lui-même, qui ne bouge pas quand le lieu prend du relief (L.relief) */
   const X = x => x + ox, Y = y => y + oy, pt = p => [p[0] + ox, p[1] + oy];
   const put = (parts, x, y, ang = 0, s = 1, z = 0) => C.parts.push(makeGroupPart(placeParts(parts, X(x), Y(y), ang, s, z)));
   const L = {
@@ -386,6 +388,53 @@ export function makeLieu(id, o) {
     /* un passage vers un autre lieu : name (affiché), to (identifiant du lieu), face (orientation de la porte, pour le battant) */
     passage(x, y, name, to, text) { C.passages.push({ x: X(x), y: Y(y), name, to, text }); },
     spawn(x, y, yaw = 1.57) { C.spawn = { x: X(x), y: Y(y), yaw }; },
+    /* ---------- du relief : des terrasses reliées par des escaliers ----------
+       terrasses : [[x0, y0, x1, y1, n], …], des rectangles à l'étage n (1, 2…), une terrasse plus haute pouvant être posée sur une plus basse ;
+       stairs : [{ x, y, L, up, name }] comme dans world/terraces.js (une emprise de 1 × 1 à l'étage L, qui monte dans le sens `up` jusqu'au bord de l'étage L + 1) ;
+       H : la hauteur d'un étage ; col : le dessus des terrasses ; wall : leurs murs.
+       À appeler quand le lieu est bâti mais avant L.dress et L.details (qui évitent ainsi les bords et les marches). Le lieu se construit à plat, comme les autres :
+       L.relief rend la fonction qui, appelée tout à la fin, soulève ce qui se trouve sur une terrasse (objets, sols peints, repères, manipulations).
+       Ce qui est à cheval sur un bord n'est pas soulevé proprement, ni ce qui bouge (L.anim, L.animals) : on les laisse en bas. */
+    relief({ terrasses, stairs, H = 0.5, col = o.ground || PAL.grass, wall = '#b9ad98' }) {
+      const T = terrasses.map(t => ({ x0: X(t[0]), y0: Y(t[1]), x1: X(t[2]), y1: Y(t[3]), n: t[4] })).sort((p, q) => p.n - q.n);
+      const S = stairs.map(st => ({ ...st, x: X(st.x), y: Y(st.y) }));
+      const lvl = (x, y) => T.reduce((m, t) => (x >= t.x0 && x <= t.x1 && y >= t.y0 && y <= t.y1 ? Math.max(m, t.n) : m), 0);
+      const fixed = new Set(), mark = (list, from) => { for (let i = from; i < list.length; i++) fixed.add(list[i]); };
+      const p0 = C.parts.length, g0 = C.ground.length;
+      C.terraced = true;
+      C.zAt = (x, y) => { for (const st of S) { const z = stairZ(st, x, y, H); if (z !== null) return z; } return lvl(x, y) * H; };
+      for (const t of T) {
+        G.rect(C, t.x0, t.y0, t.x1, t.y1, t.n * H, col);
+        for (const [ax, ay, bx, by] of [[t.x0, t.y0, t.x1, t.y0], [t.x1, t.y0, t.x1, t.y1], [t.x1, t.y1, t.x0, t.y1], [t.x0, t.y1, t.x0, t.y0]]) {
+          G.quad(C, [ax, ay, 0], [bx, by, 0], [bx, by, t.n * H], [ax, ay, t.n * H], wall);
+          /* le bord : on ne le franchit que par un escalier. Par bouts d'un demi-carreau, là où l'étage change vraiment et où aucun escalier n'arrive. */
+          const len = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / len, uy = (by - ay) / len, n = Math.round(len / 0.5);
+          for (let k = 0; k < n; k++) {
+            const mx = ax + ux * (k + 0.5) * len / n, my = ay + uy * (k + 0.5) * len / n, ex = mx + uy * 0.2, ey = my - ux * 0.2;   /* un point juste dehors */
+            if (!C.inside(ex, ey) || lvl(ex, ey) >= t.n || S.some(st => stairZ(st, ex, ey, H) !== null)) continue;
+            colRect(C, mx, my, len / n, 0.12, Math.atan2(uy, ux)); C.col[C.col.length - 1].wall = true;
+          }
+        }
+      }
+      buildStairs(C, S, H);
+      for (const st of S) decals.push({ b: [st.x - ox - 0.6, st.y - oy - 0.6, st.x - ox + 0.6, st.y - oy + 0.6], col: 'escalier', k: 0 });   /* rien ne se sème sur les marches */
+      mark(C.parts, p0); mark(C.ground, g0);
+      const seen = new Set(), lift = (p, dz) => {
+        if (p.subParts) for (const q of p.subParts) lift(q, dz);
+        else for (const f of p.faces) { for (const v of f.verts) if (!seen.has(v)) { seen.add(v); v[2] += dz; } if (f.c && !seen.has(f.c)) { seen.add(f.c); f.c[2] += dz; } }
+        p.minZ += dz; p.maxZ += dz; if (p.cz !== undefined) p.cz += dz;
+      };
+      return () => {
+        for (const p of C.parts) { if (fixed.has(p)) continue; const dz = lvl((p.minX + p.maxX) / 2, (p.minY + p.maxY) / 2) * H; if (dz) lift(p, dz); }
+        for (let i = terrain; i < C.ground.length; i++) {
+          const f = C.ground[i]; if (fixed.has(f)) continue;
+          const dz = lvl(f.verts.reduce((m, v) => m + v[0], 0) / f.verts.length, f.verts.reduce((m, v) => m + v[1], 0) / f.verts.length) * H;
+          if (dz) for (const v of f.verts) v[2] += dz;
+        }
+        for (const q of [...C.pois, ...C.spots, ...C.glows]) q.z += lvl(q.x, q.y) * H;
+        for (const g of C.gadgets) g.mark[2] += lvl(g.mark[0], g.mark[1]) * H;
+      };
+    },
     /* ---------- les petits détails du sol : touffes, fleurs, cailloux… ----------
        À appeler à la fin, quand tout est posé : semés sur le sol nu seulement (ni allée, ni dalle, ni eau, ni objet, ni manipulation), et jamais solides.
        mix : [[sorte (DETAILS), poids, couleurs], …] ; step : la trame ; on : couleurs de sols peints où l'on sème quand même ; keep(x, y) : un tri de plus. */

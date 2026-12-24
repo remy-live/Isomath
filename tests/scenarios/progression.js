@@ -193,6 +193,18 @@
     if (G.REV.cur) issues.push('découverte : elle continue après une fenêtre fermée');
     p.step = 0; p.stars = [];
   }
+  { /* interroger le témoin d'une étape à venir quand on en cherche un autre : il ne dit rien, garde son nom, et l'essai compte une fois */
+    const id = 'village', p = G.prog(id); p.intro = true; p.step = 0; p.fails = 0; p.met = []; G.loadCity(id, { quiet: true, snap: true }); G.closeDlgForTest();
+    const q = G.QUESTS[id], cur = q.steps[0], later = G.W.npcs.find(n => n.step > 0 && !n.hidden && !n.cat), P = G.W.player;
+    if (cur.who && later) {
+      const talk = () => { P.x = later.x + 0.45; P.y = later.y; P.path = null; for (let i = 0; i < 3; i++) G.step(1 / 30); G.doAction(); const d = G.S.dlg; G.closeDlgForTest(); return d; };
+      const d = talk();
+      if (!d || !/Mauvais témoin/.test(d.pages[0].who) || p.fails !== 1) issues.push(`mauvais témoin : devrait compter une erreur (${p.fails}) sans donner son nom`);
+      if (p.met.length) issues.push('mauvais témoin : son nom ne doit pas être révélé');
+      talk(); if (p.fails !== 1) issues.push('mauvais témoin : le même ne compte qu\'une fois par étape');
+    } else issues.push('mauvais témoin : pas de cas à tester dans le Village');
+    p.fails = 0; p.step = 0;
+  }
   { /* héler un passant : il s'arrête et attend, le détective le rejoint, la conversation commence */
     G.loadCity('grid', { quiet: true, snap: true }); G.closeDlgForTest();
     const run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, P = G.W.player;

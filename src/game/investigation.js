@@ -9,6 +9,8 @@ import { fmtPt, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
 import { catAction, countError, doCatAction, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { EXTRA_LINES } from './extras.js';
+import { figAction } from './figprops.js';
+import { figPage } from './figures.js';
 import { doPassage, gadgetAction, gadgetBeside, passageAction, useGadget } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
@@ -169,6 +171,7 @@ export function findInteract() {
   for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
   if (bg) return { kind: 'giver', o: bg, label: bg.done || SIDE.active === bg ? `💬 Parler : ${bg.name}` : `🤝 ${bg.name} a besoin d'aide` };
   const pa = passageAction(); if (pa) return pa;   /* la porte d'un autre lieu (du campement au chapiteau) */
+  const fa = figAction(); if (fa) return fa;   /* la figure de l'énoncé, dressée sur son chevalet (game/figprops.js) */
   const co = codeAction(); if (co) return co;   /* un message codé à relever, un papier à ramasser (game/sacoche.js) */
   const ga = gadgetAction(); if (ga) return ga;   /* une manipulation du lieu : canon, levier, tyrolienne… */
   const va = visitAction(); if (va) return va;   /* visite libre : entrer dans un magasin, y acheter, en sortir (après les personnes à qui parler) */
@@ -224,6 +227,7 @@ export function doAction(forceInspect) {
   if (it.kind === 'visit') { doVisitAction(it); return; }
   if (it.kind === 'gadget') { useGadget(it.o); return; }
   if (it.kind === 'code') { doCodeAction(it.o); return; }
+  if (it.kind === 'fig') { P.yaw = Math.atan2(it.o.y - P.y, it.o.x - P.x); SFX.click(); openDlg([figPage(it.o.fig)]); return; }
   if (it.kind === 'passage') { doPassage(it.o); return; }
   if (it.kind === 'solve') { reachWitness(solveStep); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
@@ -235,6 +239,15 @@ export function doAction(forceInspect) {
   if (it.kind === 'npc') {
     const n = it.o, q = QUESTS[W.id], p = prog(W.id), own = q.steps[n.step];
     if (n.act) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); n.act(n); return; }   /* un figurant qui propose une épreuve : moniteur d'orientation, chapardeur à poursuivre */
+    /* On cherche un témoin et l'on s'adresse à celui d'une étape à venir : interroger tout le monde n'est pas calculer.
+       Il ne dit rien, garde son nom, et l'essai compte comme une erreur (une fois par personne et par étape). */
+    if (EXPRESS.mode === 'story' && st && st.who && !st.deliver && n.step > p.step) {
+      n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
+      const first = n.wrongAt !== p.step; n.wrongAt = p.step;
+      if (first) { p.fails++; SFX.warn(); emote(P, 'think'); if (p.fails >= 2) $('caseHint').classList.add('show'); }
+      openDlg([{ who: '💬 Mauvais témoin', text: `« Bonjour, détective ! Ce n'est pas moi que tu cherches. »\n\n${first ? 'Ce n\'est pas le bon témoin : une erreur coûte une étoile.' : 'Tu lui as déjà parlé.'} Le témoin t'attend au point que donne l'indice : calcule ses coordonnées.` }], () => { n.talking = false; });
+      return;
+    }
     meet(n);
     if (n.extra) { n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: n.text || EXTRA_LINES[n.line] }], () => { n.talking = false; }); return; }
     if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }

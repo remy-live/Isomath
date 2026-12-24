@@ -5,6 +5,7 @@ import { pushAdv } from '../game/adventure.js';
 import { PERSON_K } from '../game/characters.js';
 import { COURSE } from '../game/course.js';
 import { pushDoor } from '../game/door.js';
+import { figProps } from '../game/figprops.js';
 import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
 import { pushPuddles } from '../game/puddles.js';
@@ -498,6 +499,17 @@ function pushTable(I) {
   }
 }
 
+/* les figures de l'énoncé sur leur chevalet (game/figprops.js) : trois pieds de bois, une planche claire tournée vers l'endroit d'où l'on vient */
+function pushFigProps(I) {
+  for (const f of figProps()) {
+    const M = M4.mul(M4.T(f.x, f.y, f.z), M4.RZ(f.yaw));
+    pushShadow(I, f.x, f.y, f.z, 0.2);
+    for (const y of [-0.16, 0.16]) pushBox(I, M, 0.03, 0.03, 0.62, '#8a5a34', 0.02, y, 0.31);
+    pushBox(I, M, 0.03, 0.03, 0.56, '#8a5a34', -0.16, 0, 0.28); pushBox(I, M, 0.05, 0.4, 0.03, '#6b4f35', 0.03, 0, 0.3);
+    pushBox(I, M, 0.03, 0.44, 0.34, '#fffdf5', 0.04, 0, 0.5); pushBox(I, M, 0.034, 0.36, 0.05, '#dc2626', 0.044, 0, 0.6, true); for (const z of [0.5, 0.43]) pushBox(I, M, 0.034, 0.3, 0.018, '#94a3b8', 0.044, 0, z, true);
+  }
+}
+
 function pushCodes(I, t) {
   for (const f of codeFinds()) {
     if (f.paper) {
@@ -574,7 +586,7 @@ export function collectInstances(I, cam, vis) {
   /* chasse de fête : les objets dorés tournent et flottent un peu */
   if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
   pushCodes(I, t); pushTable(I);
-  pushPuddles(I); pushSteps(I, t); pushTraces(I);   /* flaques sous la pluie, empreintes dans la neige, traces laissées par le voleur */
+  pushPuddles(I); pushSteps(I, t); pushTraces(I); pushFigProps(I);   /* flaques sous la pluie, empreintes dans la neige, traces laissées par le voleur */
   if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */

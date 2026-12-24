@@ -99,7 +99,7 @@ export default {
       { lvl: '5e', title: 'Au sommet', at: [9, 9],
         clue: "Le voleur s'est arrêté au point situé à égale distance des quatre coins du premier étage : (4 ; 4), (14 ; 4), (14 ; 14) et (4 ; 14).",
         hint: "C'est le centre du carré : le milieu d'une diagonale. (4 + 14) ÷ 2 pour l'abscisse comme pour l'ordonnée.",
-        found: "Te voilà au sommet, devant l'Observatoire : (4 + 14) ÷ 2 = 9, le point (9 ; 9). Mais le voleur est déjà reparti…",
+        trace: 'pattes', found: "Te voilà au sommet, devant l'Observatoire : (4 + 14) ÷ 2 = 9, le point (9 ; 9). Mais le voleur est déjà reparti : il ne reste que des traces de pattes…",
         quiz: { q: "Tu es au sommet, à l'altitude 24 m. Le voleur a une cachette dans une cave, à l'altitude −6 m. Quel est l'écart d'altitude ?", opts: ['30 m', '18 m', '24 m', '−30 m'], ok: 0, why: '24 − (−6) = 24 + 6 = 30 m.' },
         proof: [['seg', [4, 4], [14, 14], 1], ['seg', [14, 4], [4, 14], 1], ['pt', [4, 4], ''], ['pt', [14, 14], ''], ['pt', [9, 9], 'centre']] },
       { lvl: '5e', title: 'Tout en bas', at: [2, 16], who: { id: 'chatbutte', ...THIEF('Le Chat Sommet', '#57534e', '#292524'), off: [-0.6, 0.6] },

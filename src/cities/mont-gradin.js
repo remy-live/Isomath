@@ -69,7 +69,7 @@ export default {
       { lvl: '5e', title: 'Au milieu de la ville', at: [9, 9],
         clue: "La Bibliothèque est devant le milieu du segment qui relie (3 ; 3) et (15 ; 15). Va à ce milieu : il faudra monter un escalier.",
         hint: "Milieu : (3 + 15) ÷ 2 pour l'abscisse, (3 + 15) ÷ 2 pour l'ordonnée. Les escaliers vers la terrasse du milieu sont aux abscisses 3, 9 et 15.",
-        found: "Te voilà devant la Bibliothèque, sur la terrasse du milieu : ((3 + 15) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9).",
+        trace: 'pattes', found: "Te voilà devant la Bibliothèque, sur la terrasse du milieu : ((3 + 15) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9). Sur les pavés, des traces de pattes.",
         quiz: { q: "Tu viens de monter un escalier de 60 marches de 20 cm chacune. De combien de mètres es-tu monté ?", opts: ['12 m', '120 m', '1,2 m', '80 m'], ok: 0, why: '60 × 20 cm = 1 200 cm, soit 12 m.' },
         proof: [['seg', [3, 3], [15, 15]], ['pt', [3, 3], ''], ['pt', [15, 15], ''], ['pt', [9, 9], 'milieu']] },
       { lvl: '6e', title: "L'horloger", at: [14, 9], who: { id: 'horloger', name: "L'horloger", look: 'maitre', off: [0.6, -0.6] },

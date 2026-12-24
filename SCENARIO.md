@@ -577,7 +577,7 @@ Identifiant : `gradin` • pièce à retrouver : la vis du pivot • 1 carreau =
 - **Énoncé** : La Bibliothèque est devant le milieu du segment qui relie (3 ; 3) et (15 ; 15). Va à ce milieu : il faudra monter un escalier.
 - **Réponse** : aller en **(9 ; 9)** et inspecter.
 - **Indice** : Milieu : (3 + 15) ÷ 2 pour l'abscisse, (3 + 15) ÷ 2 pour l'ordonnée. Les escaliers vers la terrasse du milieu sont aux abscisses 3, 9 et 15.
-- **Ce qu'on apprend** : Te voilà devant la Bibliothèque, sur la terrasse du milieu : ((3 + 15) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9).
+- **Ce qu'on apprend** : Te voilà devant la Bibliothèque, sur la terrasse du milieu : ((3 + 15) ÷ 2 ; (3 + 15) ÷ 2) = (9 ; 9). Sur les pavés, des traces de pattes.
 - **Question** : Tu viens de monter un escalier de 60 marches de 20 cm chacune. De combien de mètres es-tu monté ? → **12 m** (60 × 20 cm = 1 200 cm, soit 12 m.)
 
 ### Étape 3 — L'horloger (6e)
@@ -651,7 +651,7 @@ Identifiant : `butte` • pièce à retrouver : la bague striée • 1 carreau =
 - **Énoncé** : Le voleur s'est arrêté au point situé à égale distance des quatre coins du premier étage : (4 ; 4), (14 ; 4), (14 ; 14) et (4 ; 14).
 - **Réponse** : aller en **(9 ; 9)** et inspecter.
 - **Indice** : C'est le centre du carré : le milieu d'une diagonale. (4 + 14) ÷ 2 pour l'abscisse comme pour l'ordonnée.
-- **Ce qu'on apprend** : Te voilà au sommet, devant l'Observatoire : (4 + 14) ÷ 2 = 9, le point (9 ; 9). Mais le voleur est déjà reparti…
+- **Ce qu'on apprend** : Te voilà au sommet, devant l'Observatoire : (4 + 14) ÷ 2 = 9, le point (9 ; 9). Mais le voleur est déjà reparti : il ne reste que des traces de pattes…
 - **Question** : Tu es au sommet, à l'altitude 24 m. Le voleur a une cachette dans une cave, à l'altitude −6 m. Quel est l'écart d'altitude ? → **30 m** (24 − (−6) = 24 + 6 = 30 m.)
 
 ### Étape 6 — Tout en bas (5e)
@@ -702,7 +702,7 @@ Identifiant : `mega` • pièce à retrouver : l'écrou • 1 carreau = 100 m �
 - **Énoncé** : Depuis le carrefour (12 ; 6), le voleur a fait ce déplacement : abscisse −6, ordonnée +9. Où est-il arrivé ?
 - **Réponse** : aller en **(6 ; 15)** et inspecter.
 - **Indice** : Abscisse : 12 − 6. Ordonnée : 6 + 9.
-- **Ce qu'on apprend** : Te voilà devant le Théâtre : 12 − 6 = 6 et 6 + 9 = 15, le carrefour (6 ; 15). Sur l'affiche, un mot griffonné…
+- **Ce qu'on apprend** : Te voilà devant le Théâtre : 12 − 6 = 6 et 6 + 9 = 15, le carrefour (6 ; 15). Par terre, des traces de pattes ; sur l'affiche, un mot griffonné…
 
 ### Étape 6 — Le carrefour secret (5e)
 
@@ -3726,51 +3726,51 @@ Identifiant : `abysses` • pièce à retrouver : le trident • 1 carreau = 2 m
 
 Identifiant : `glaces` • pièce à retrouver : le sceptre • 1 carreau = 2 m • origine dans le coin de la banquise
 
-> Bienvenue au château des glaces, sous l'aurore boréale ! Igloos, patinoire, manchots… L'origine du repère est dans le coin de la banquise, et 1 carreau = 2 m. La machine à flocons suit un programme de calcul : « prends la moitié, puis ajoute 1,5 ». Essaie-la !
+> Bienvenue au château des glaces, sous l'aurore boréale ! Igloos, patinoire, manchots… Le château se dresse sur une terrasse de glace : on y monte par les escaliers. L'origine du repère est dans le coin de la banquise, et 1 carreau = 2 m. La machine à flocons suit un programme de calcul : « prends la moitié, puis ajoute 1,5 ». Essaie-la !
 
 ### Étape 1 — La reine des neiges (6e)
 
-- **Énoncé** : La reine des neiges t'attend sur le sentier damé, au point (7 ; 4).
-- **Réponse** : aller en **(7 ; 4)** et inspecter (témoin : La reine des neiges).
-- **Indice** : Abscisse 7, ordonnée 4 : là où le sentier se sépare.
-- **Ce qu'on apprend** : « Mon sceptre a disparu pendant la veillée ! Va voir le pêcheur. La machine à flocons prend la moitié, puis ajoute 1,5 : mets-y 17 pour trouver son abscisse, mets-y 9 pour son ordonnée. »
+- **Énoncé** : La reine des neiges t'attend sur le sentier damé, au point (7 ; 3).
+- **Réponse** : aller en **(7 ; 3)** et inspecter (témoin : La reine des neiges).
+- **Indice** : Abscisse 7, ordonnée 3 : sur le sentier qui monte tout droit depuis l'entrée.
+- **Ce qu'on apprend** : « Mon sceptre a disparu pendant la veillée ! Va voir le pêcheur. La machine à flocons prend la moitié, puis ajoute 1,5 : mets-y 7 pour trouver son abscisse, mets-y 5 pour son ordonnée. »
 
 ### Étape 2 — Le pêcheur (6e)
 
-- **Énoncé** : Le pêcheur. La machine à flocons prend la moitié, puis ajoute 1,5. Son abscisse : ce qui sort quand on met 17. Son ordonnée : ce qui sort quand on met 9.
-- **Réponse** : aller en **(10 ; 6)** et inspecter (témoin : Le pêcheur).
-- **Indice** : Avec 17 : la moitié est 8,5, et 8,5 + 1,5 = 10. Avec 9 : la moitié est 4,5, et 4,5 + 1,5 = 6.
-- **Ce qu'on apprend** : « Quelqu'un s'est servi de ma machine : il en est sorti 3,5. Le nombre qu'il y avait mis est l'abscisse de sa trace. Son ordonnée : 1,2 × 10. »
-- **Question** : La machine prend la moitié, puis ajoute 1,5. Il sort 3,5. Quel nombre avait-on mis ? → **4** (On remonte le programme : 3,5 − 1,5 = 2, puis le double de 2 est 4. Vérification : 4 ÷ 2 + 1,5 = 3,5.)
+- **Énoncé** : Le pêcheur. La machine à flocons prend la moitié, puis ajoute 1,5. Son abscisse : ce qui sort quand on met 7. Son ordonnée : ce qui sort quand on met 5.
+- **Réponse** : aller en **(5 ; 4)** et inspecter (témoin : Le pêcheur).
+- **Indice** : Avec 7 : la moitié est 3,5, et 3,5 + 1,5 = 5. Avec 5 : la moitié est 2,5, et 2,5 + 1,5 = 4.
+- **Ce qu'on apprend** : « Quelqu'un s'est servi de ma machine : il en est sorti 2,5. Le nombre qu'il y avait mis est l'abscisse de sa trace. Son ordonnée : 0,1 × 100. »
+- **Question** : La machine prend la moitié, puis ajoute 1,5. Il sort 2,5. Quel nombre avait-on mis ? → **2** (On remonte le programme : 2,5 − 1,5 = 1, puis le double de 1 est 2. Vérification : 2 ÷ 2 + 1,5 = 2,5.)
 
 ### Étape 3 — Des traces dans la neige (6e)
 
-- **Énoncé** : Une trace à inspecter. Son abscisse : le nombre à mettre dans la machine (la moitié, puis ajoute 1,5) pour qu'il sorte 3,5. Son ordonnée : 1,2 × 10.
-- **Réponse** : aller en **(4 ; 12)** et inspecter.
-- **Indice** : On remonte la machine : 3,5 − 1,5 = 2, et le double de 2 est 4. Puis 1,2 × 10 = 12 : la virgule se décale d'un rang.
-- **Ce qu'on apprend** : Des traces de pattes, et un glaçon gravé : « Lis le graphique des températures : la température à 4 h est mon abscisse, celle à 11 h est mon ordonnée. — Le gardien »
+- **Énoncé** : Une trace à inspecter. Son abscisse : le nombre à mettre dans la machine (la moitié, puis ajoute 1,5) pour qu'il sorte 2,5. Son ordonnée : 0,1 × 100.
+- **Réponse** : aller en **(2 ; 10)** et inspecter.
+- **Indice** : On remonte la machine : 2,5 − 1,5 = 1, et le double de 1 est 2. Puis 0,1 × 100 = 10 : la virgule se décale de deux rangs.
+- **Ce qu'on apprend** : Des traces de pattes, et un glaçon gravé : « Lis le graphique des températures : la température à 5 h est mon abscisse, celle à 6 h est mon ordonnée. Je suis là-haut, sur la terrasse. — Le gardien »
 
 ### Étape 4 — Le gardien du château (6e)
 
-- **Énoncé** : Le gardien du château. Sur le graphique des températures : la température à 4 h est son abscisse, la température à 11 h est son ordonnée.
-- **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : Le gardien du château).
-- **Indice** : Va lire le graphique. À 4 h : on part de 4 en bas, on monte jusqu'à la ligne, on lit 8. À 11 h : on part de 11, on monte, on lit 2.
-- **Ce qu'on apprend** : « Du haut de ma tour, j'ai vu filer une ombre blanche. La patineuse l'a croisée. Son abscisse : 4,5 + 7,5. Son ordonnée : l'abscisse du reflet du point d'abscisse 3 dans un miroir dressé sur la droite d'abscisse 5. »
-- **Question** : Un point d'abscisse 3 se reflète dans un miroir dressé sur la droite d'abscisse 5. Quelle est l'abscisse du reflet ? → **7** (Le point est à 2 carreaux du miroir (5 − 3). Son reflet est à 2 carreaux de l'autre côté : 5 + 2 = 7.)
+- **Énoncé** : Le gardien du château, sur la terrasse. Sur le graphique des températures : la température à 5 h est son abscisse, la température à 6 h est son ordonnée.
+- **Réponse** : aller en **(9 ; 9)** et inspecter (témoin : Le gardien du château).
+- **Indice** : Va lire le graphique. À 5 h : on part de 5 en bas, on monte jusqu'à la ligne, on lit 9. À 6 h, la ligne est restée à la même hauteur : 9 aussi. Puis monte par un escalier.
+- **Ce qu'on apprend** : « Du haut de ma terrasse, j'ai vu filer une ombre blanche. La patineuse l'a croisée, en bas. Son abscisse : 4,5 + 6,5. Son ordonnée : l'abscisse du reflet du point d'abscisse 4 dans un miroir dressé sur la droite d'abscisse 5. »
+- **Question** : Un point d'abscisse 4 se reflète dans un miroir dressé sur la droite d'abscisse 5. Quelle est l'abscisse du reflet ? → **6** (Le point est à 1 carreau du miroir (5 − 4). Son reflet est à 1 carreau de l'autre côté : 5 + 1 = 6.)
 
 ### Étape 5 — Le chien de traîneau (6e)
 
-- **Énoncé** : La patineuse : abscisse, 4,5 + 7,5 ; ordonnée, l'abscisse du reflet du point d'abscisse 3 dans un miroir dressé sur la droite d'abscisse 5. Son chien : abscisse, le nombre d'heures dans 180 minutes ; ordonnée, 0,9 × 10. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
-- **Livraison** : le chien de traîneau. Bon animal en **(3 ; 9)** ; leurres en (3 ; 7), (5 ; 9).
-- **Destinataire** : La patineuse, en (12 ; 7).
-- **Indice** : La patineuse : 4,5 + 7,5 = 12 ; le reflet est en 5 + 2 = 7. Elle est en (12 ; 7). Son chien : 180 minutes, c'est 3 fois 60 minutes, donc 3 heures ; 0,9 × 10 = 9. Il est en (3 ; 9).
-- **Ce qu'on apprend** : « Flocon ! » Il était en (3 ; 9). « L'ombre blanche se cache derrière le graphique. Son abscisse : 2,4 + 3,6. Son ordonnée : le nombre de minutes entre 8 h 55 et 9 h 05. »
+- **Énoncé** : La patineuse : abscisse, 4,5 + 6,5 ; ordonnée, l'abscisse du reflet du point d'abscisse 4 dans un miroir dressé sur la droite d'abscisse 5. Son chien : abscisse, le nombre d'heures dans 240 minutes ; ordonnée, 0,7 × 10. Trois chiens se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le chien de traîneau. Bon animal en **(4 ; 7)** ; leurres en (2 ; 7), (4 ; 9).
+- **Destinataire** : La patineuse, en (11 ; 6).
+- **Indice** : La patineuse : 4,5 + 6,5 = 11 ; le reflet est en 5 + 1 = 6. Elle est en (11 ; 6). Son chien : 240 minutes, c'est 4 fois 60 minutes, donc 4 heures ; 0,7 × 10 = 7. Il est en (4 ; 7).
+- **Ce qu'on apprend** : « Flocon ! » Il était en (4 ; 7). « L'ombre blanche se cache derrière le château, sur la terrasse. Son abscisse : 6,4 + 6,6. Son ordonnée : le nombre de minutes entre 8 h 55 et 9 h 05. »
 
 ### Étape 6 — Le voleur (6e)
 
-- **Énoncé** : Le voleur. Son abscisse : 2,4 + 3,6. Son ordonnée : le nombre de minutes entre 8 h 55 et 9 h 05.
-- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : Le Yéti Frileux).
-- **Indice** : 2,4 + 3,6 = 6 : 4 dixièmes et 6 dixièmes font une unité. De 8 h 55 à 9 h, 5 minutes ; de 9 h à 9 h 05, encore 5 : 10 minutes.
+- **Énoncé** : Le voleur, sur la terrasse du château. Son abscisse : 6,4 + 6,6. Son ordonnée : le nombre de minutes entre 8 h 55 et 9 h 05.
+- **Réponse** : aller en **(13 ; 10)** et inspecter (témoin : Le Yéti Frileux).
+- **Indice** : 6,4 + 6,6 = 13 : 4 dixièmes et 6 dixièmes font une unité, et 6 + 6 + 1 = 13. De 8 h 55 à 9 h, 5 minutes ; de 9 h à 9 h 05, encore 5 : 10 minutes.
 - **Ce qu'on apprend** : Le Yéti Frileux, le sceptre serré contre lui ! « Je croyais qu'il réchauffait… Il fait encore plus froid quand on le tient ! Reprends-le, et dis à la reine que je voulais juste une écharpe. »
 
 ### Manipulations
@@ -3790,51 +3790,51 @@ Identifiant : `glaces` • pièce à retrouver : le sceptre • 1 carreau = 2 m 
 
 Identifiant : `robots` • pièce à retrouver : la puce • 1 carreau = 2 m • origine dans le coin de la base
 
-> Bienvenue sur la planète des robots ! Usine à coupole, fusée, capsules… L'origine du repère est dans le coin de la base, et 1 carreau = 2 m. Ici, on compte en puissances et l'on parle avec des lettres : essaie la machine à boulons, f(x) = 3(x + 2) !
+> Bienvenue sur la planète des robots ! Usine à coupole, fusée, capsules, deux pistes qui se croisent… L'origine du repère est dans le coin de la base, et 1 carreau = 2 m. Ici, on compte en puissances et l'on parle avec des lettres : essaie la machine à boulons, f(x) = 3(x + 2) !
 
 ### Étape 1 — Le robot-chef (4e)
 
-- **Énoncé** : Le robot-chef t'attend sur la piste claire, au point (7 ; 4).
-- **Réponse** : aller en **(7 ; 4)** et inspecter (témoin : Le robot-chef).
-- **Indice** : Abscisse 7, ordonnée 4 : là où la piste se sépare.
-- **Ce qu'on apprend** : « Bip… Ma puce mémoire a disparu. Je ne sais plus compter ! Va voir l'ingénieure. Son abscisse : 10³ ÷ 10². Son ordonnée : f(0), avec f(x) = 3(x + 2). »
+- **Énoncé** : Le robot-chef t'attend au croisement des deux pistes claires, au point (7 ; 5).
+- **Réponse** : aller en **(7 ; 5)** et inspecter (témoin : Le robot-chef).
+- **Indice** : Abscisse 7, ordonnée 5 : là où les pistes se croisent.
+- **Ce qu'on apprend** : « Bip… Ma puce mémoire a disparu. Je ne sais plus compter ! Va voir l'ingénieure. Son abscisse : 10⁴ ÷ 10³. Son ordonnée : le nombre x pour lequel f(x) = 21, avec f(x) = 3(x + 2). »
 
 ### Étape 2 — L'ingénieure (4e)
 
-- **Énoncé** : L'ingénieure. Son abscisse : 10³ ÷ 10². Son ordonnée : f(0), avec la machine à boulons f(x) = 3(x + 2).
-- **Réponse** : aller en **(10 ; 6)** et inspecter (témoin : L'ingénieure).
-- **Indice** : 10³ ÷ 10² = 1 000 ÷ 100 = 10. Et f(0) = 3 × (0 + 2) = 3 × 2 = 6.
-- **Ce qu'on apprend** : « Le voleur a laissé une trace d'huile. Son abscisse : 2². Son ordonnée : f(2), avec f(x) = 3(x + 2). »
+- **Énoncé** : L'ingénieure. Son abscisse : 10⁴ ÷ 10³. Son ordonnée : le nombre x pour lequel f(x) = 21, avec la machine à boulons f(x) = 3(x + 2).
+- **Réponse** : aller en **(10 ; 5)** et inspecter (témoin : L'ingénieure).
+- **Indice** : 10⁴ ÷ 10³ = 10 000 ÷ 1 000 = 10. Pour f(x) = 21, on remonte la machine : 21 ÷ 3 = 7, puis 7 − 2 = 5.
+- **Ce qu'on apprend** : « Le voleur a laissé une trace d'huile. Son abscisse : f(−1). Son ordonnée : f(2), avec f(x) = 3(x + 2). »
 - **Question** : Quelle expression est égale à 3(x + 2) pour tous les nombres x ? → **3x + 6** (On distribue : 3 × x + 3 × 2 = 3x + 6. Oublier de multiplier le 2 par 3 donne 3x + 2, qui est faux.)
 
 ### Étape 3 — Une flaque d'huile (4e)
 
-- **Énoncé** : Une trace à inspecter. Son abscisse : 2². Son ordonnée : f(2), avec f(x) = 3(x + 2).
-- **Réponse** : aller en **(4 ; 12)** et inspecter.
-- **Indice** : 2² = 2 × 2 = 4. Et f(2) = 3 × (2 + 2) = 3 × 4 = 12.
-- **Ce qu'on apprend** : Une flaque d'huile, et un boulon gravé : « Lis le graphique du saut : l'image de 4 par p est mon abscisse ; le nombre positif dont l'image est 2 est mon ordonnée. — Le mécano »
+- **Énoncé** : Une trace à inspecter. Son abscisse : f(−1). Son ordonnée : f(2), avec f(x) = 3(x + 2).
+- **Réponse** : aller en **(3 ; 12)** et inspecter.
+- **Indice** : f(−1) = 3 × (−1 + 2) = 3 × 1 = 3. Et f(2) = 3 × (2 + 2) = 3 × 4 = 12.
+- **Ce qu'on apprend** : Une flaque d'huile, et un boulon gravé : « Lis le graphique du saut : l'image de 2 par p est mon abscisse ; l'image de 4 par p est mon ordonnée. — Le mécano »
 
 ### Étape 4 — Le mécano (3e)
 
-- **Énoncé** : Le mécano. Sur le graphique du saut : l'image de 4 par p est son abscisse ; le nombre positif dont l'image est 2 est son ordonnée.
-- **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : Le mécano).
-- **Indice** : Va lire le graphique. Image de 4 : on part de 4 en bas, on monte jusqu'à la courbe, on lit 8. Antécédent de 2 : on part de la hauteur 2, on rejoint la courbe, on descend lire 2.
-- **Ce qu'on apprend** : « J'ai vu un petit robot filer avec la puce. L'opératrice l'a suivi sur ses écrans. Son abscisse : la valeur de 5x − 3 pour x = 3. Son ordonnée : 2³ − 1. »
+- **Énoncé** : Le mécano. Sur le graphique du saut : l'image de 2 par p est son abscisse ; l'image de 4 par p est son ordonnée.
+- **Réponse** : aller en **(2 ; 8)** et inspecter (témoin : Le mécano).
+- **Indice** : Va lire le graphique. Image de 2 : on part de 2 en bas, on monte jusqu'à la courbe, on lit 2. Image de 4 : on part de 4, on monte, on lit 8.
+- **Ce qu'on apprend** : « J'ai vu un petit robot filer avec la puce. L'opératrice l'a suivi sur ses écrans. Son abscisse : la valeur de 5x − 4 pour x = 3. Son ordonnée : 2³ + 2. »
 - **Question** : Combien vaut 2³ ? → **8** (2³ = 2 × 2 × 2 = 8. (6, c'est 2 × 3 : l'exposant ne se multiplie pas.))
 
 ### Étape 5 — Le robot-chien de l'opératrice (4e)
 
-- **Énoncé** : L'opératrice : abscisse, la valeur de 5x − 3 pour x = 3 ; ordonnée, 2³ − 1. Son robot-chien : abscisse, la solution de 4x − 5 = 7 ; ordonnée, 3². Trois se ressemblent : prends le bon (Espace) et ramène-le.
-- **Livraison** : le robot-chien de l'opératrice. Bon animal en **(3 ; 9)** ; leurres en (3 ; 7), (5 ; 9).
-- **Destinataire** : L'opératrice, en (12 ; 7).
-- **Indice** : L'opératrice : 5 × 3 − 3 = 12 ; 2³ − 1 = 8 − 1 = 7. Elle est en (12 ; 7). Son robot-chien : 4x = 12, donc x = 3 ; 3² = 9. Il est en (3 ; 9).
-- **Ce qu'on apprend** : « Octet ! » Il était en (3 ; 9). « Le voleur se cache derrière le graphique. Son abscisse : la valeur de x² − 3x + 2 pour x = 4. Son ordonnée : 10⁵ ÷ 10⁴. »
+- **Énoncé** : L'opératrice : abscisse, la valeur de 5x − 4 pour x = 3 ; ordonnée, 2³ + 2. Son robot-chien : abscisse, la solution de 4x − 5 = 15 ; ordonnée, 2² − 1. Trois se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le robot-chien de l'opératrice. Bon animal en **(5 ; 3)** ; leurres en (3 ; 5), (5 ; 7).
+- **Destinataire** : L'opératrice, en (11 ; 10).
+- **Indice** : L'opératrice : 5 × 3 − 4 = 11 ; 2³ + 2 = 8 + 2 = 10. Elle est en (11 ; 10). Son robot-chien : 4x = 20, donc x = 5 ; 2² − 1 = 4 − 1 = 3. Il est en (5 ; 3).
+- **Ce qu'on apprend** : « Octet ! » Il était en (5 ; 3). « Le voleur se cache derrière l'usine. Son abscisse : la valeur de x² − 3x − 1 pour x = 5. Son ordonnée : 2⁴ − 3. »
 
 ### Étape 6 — Le voleur (3e)
 
-- **Énoncé** : Le voleur. Son abscisse : la valeur de x² − 3x + 2 pour x = 4. Son ordonnée : 10⁵ ÷ 10⁴.
-- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : Court-Circuit).
-- **Indice** : 4² − 3 × 4 + 2 = 16 − 12 + 2 = 6. Et 10⁵ ÷ 10⁴ = 100 000 ÷ 10 000 = 10.
+- **Énoncé** : Le voleur. Son abscisse : la valeur de x² − 3x − 1 pour x = 5. Son ordonnée : 2⁴ − 3.
+- **Réponse** : aller en **(9 ; 13)** et inspecter (témoin : Court-Circuit).
+- **Indice** : 5² − 3 × 5 − 1 = 25 − 15 − 1 = 9. Et 2⁴ − 3 = 16 − 3 = 13.
 - **Ce qu'on apprend** : Court-Circuit, la puce collée sur le front ! « Je voulais devenir aussi malin que le chef… Mais avec sa puce, je sais seulement compter jusqu'à 2¹⁰, et ça ne sert à rien pour danser. Reprends-la. »
 
 ### Manipulations
@@ -3858,47 +3858,47 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 
 ### Étape 1 — L'archéologue (6e)
 
-- **Énoncé** : L'archéologue t'attend sur la piste de terre, au point (7 ; 4).
-- **Réponse** : aller en **(7 ; 4)** et inspecter (témoin : L'archéologue).
-- **Indice** : Abscisse 7, ordonnée 4 : là où la piste se sépare.
-- **Ce qu'on apprend** : « L'œuf doré a disparu du nid ! Va voir la botaniste. Son abscisse : le nombre de milliers dans 10 400. Son ordonnée : le chiffre des centaines de 23 648. »
+- **Énoncé** : L'archéologue t'attend au début de la piste de terre, au point (2 ; 2).
+- **Réponse** : aller en **(2 ; 2)** et inspecter (témoin : L'archéologue).
+- **Indice** : Abscisse 2, ordonnée 2 : tout près de l'entrée de la vallée.
+- **Ce qu'on apprend** : « L'œuf doré a disparu du nid ! Va voir la botaniste. Son abscisse : le nombre de milliers dans 11 400. Son ordonnée : le chiffre des centaines de 23 468. »
 
 ### Étape 2 — La botaniste (6e)
 
-- **Énoncé** : La botaniste. Son abscisse : le nombre de milliers dans 10 400. Son ordonnée : le chiffre des centaines de 23 648.
-- **Réponse** : aller en **(10 ; 6)** et inspecter (témoin : La botaniste).
-- **Indice** : 10 400, c'est 10 milliers et 400 unités : 10. Dans 23 648, le chiffre des centaines est 6 (celui des milliers est 3).
-- **Ce qu'on apprend** : « Le voleur a laissé une empreinte. Sur ma carte, 1 cm représente 3 m : son abscisse est la longueur, en centimètres, d'un dinosaure de 12 m. Son ordonnée : 12 000 ÷ 1 000. »
-- **Question** : Dans 10 400, quel est le nombre de milliers ? → **10** (10 400 = 10 milliers + 400. Le chiffre des milliers est 0, mais le nombre de milliers est 10.)
+- **Énoncé** : La botaniste. Son abscisse : le nombre de milliers dans 11 400. Son ordonnée : le chiffre des centaines de 23 468.
+- **Réponse** : aller en **(11 ; 4)** et inspecter (témoin : La botaniste).
+- **Indice** : 11 400, c'est 11 milliers et 400 unités : 11. Dans 23 468, le chiffre des centaines est 4 (celui des milliers est 3).
+- **Ce qu'on apprend** : « Le voleur a laissé une empreinte. Sur ma carte, 1 cm représente 3 m : son abscisse est la longueur, en centimètres, d'un dinosaure de 15 m. Son ordonnée : 8 000 ÷ 1 000. »
+- **Question** : Dans 11 400, quel est le nombre de milliers ? → **11** (11 400 = 11 milliers + 400. Le chiffre des milliers est 1, mais le nombre de milliers est 11.)
 
 ### Étape 3 — Une empreinte à trois doigts (6e)
 
-- **Énoncé** : Une trace à inspecter. À l'échelle « 1 cm pour 3 m », son abscisse est la longueur, en centimètres, d'un dinosaure de 12 m. Son ordonnée : 12 000 ÷ 1 000.
-- **Réponse** : aller en **(4 ; 12)** et inspecter.
-- **Indice** : 12 m, c'est 4 fois 3 m : 4 cm sur la carte. Et 12 000 ÷ 1 000 = 12 : on enlève trois zéros.
-- **Ce qu'on apprend** : Une empreinte à trois doigts, et un bout d'écorce gravé : « Lis le graphique de croissance : la taille à 4 mois est mon abscisse ; l'âge où le bébé mesure 4 dm est mon ordonnée. — Le guide »
+- **Énoncé** : Une trace à inspecter. À l'échelle « 1 cm pour 3 m », son abscisse est la longueur, en centimètres, d'un dinosaure de 15 m. Son ordonnée : 8 000 ÷ 1 000.
+- **Réponse** : aller en **(5 ; 8)** et inspecter.
+- **Indice** : 15 m, c'est 5 fois 3 m : 5 cm sur la carte. Et 8 000 ÷ 1 000 = 8 : on enlève trois zéros.
+- **Ce qu'on apprend** : Une empreinte à trois doigts, et un bout d'écorce gravé : « Lis le graphique de croissance : la taille à 3 mois est mon abscisse ; l'âge où le bébé mesure 10 dm est mon ordonnée. — Le guide »
 
 ### Étape 4 — Le guide (5e)
 
-- **Énoncé** : Le guide. Sur le graphique de croissance : la taille du bébé à 4 mois est son abscisse ; l'âge où il mesure 4 dm est son ordonnée.
-- **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : Le guide).
-- **Indice** : Va lire le graphique. À 4 mois : on part de 4 en bas, on monte jusqu'à la droite, on lit 8. Pour 4 dm : on part de la hauteur 4, on rejoint la droite, on descend lire 2.
-- **Ce qu'on apprend** : « J'ai vu une ombre filer vers le volcan, un œuf sous le bras. La chamane l'a aperçue. Son abscisse : 1 200 ÷ 100. Son ordonnée : le chiffre des dizaines de mille de 371 205. »
-- **Question** : Dans 371 205, quel est le chiffre des dizaines de mille ? → **7** (371 205 : 3 centaines de mille, 7 dizaines de mille, 1 unité de mille, puis 2 centaines, 0 dizaine, 5 unités.)
+- **Énoncé** : Le guide. Sur le graphique de croissance : la taille du bébé à 3 mois est son abscisse ; l'âge où il mesure 10 dm est son ordonnée.
+- **Réponse** : aller en **(6 ; 5)** et inspecter (témoin : Le guide).
+- **Indice** : Va lire le graphique. À 3 mois : on part de 3 en bas, on monte jusqu'à la droite, on lit 6. Pour 10 dm : on part de la hauteur 10, on rejoint la droite, on descend lire 5.
+- **Ce qu'on apprend** : « J'ai vu une ombre filer vers la mare, un œuf sous le bras. La chamane l'a aperçue. Son abscisse : 800 ÷ 100. Son ordonnée : le nombre de centaines dans 1 100. »
+- **Question** : Combien vaut 800 ÷ 100 ? → **8** (Diviser par 100, c'est faire reculer chaque chiffre de deux rangs : 800 ÷ 100 = 8.)
 
 ### Étape 5 — Le bébé tricératops (6e)
 
-- **Énoncé** : La chamane : abscisse, 1 200 ÷ 100 ; ordonnée, le chiffre des dizaines de mille de 371 205. Son bébé tricératops : abscisse, le nombre de millions dans 3 000 000 ; ordonnée, le nombre de centaines dans 90 dizaines. Trois se ressemblent : prends le bon (Espace) et ramène-le.
-- **Livraison** : le bébé tricératops. Bon animal en **(3 ; 9)** ; leurres en (3 ; 7), (5 ; 9).
-- **Destinataire** : La chamane, en (12 ; 7).
-- **Indice** : La chamane : 1 200 ÷ 100 = 12 ; dans 371 205, le 7 est le chiffre des dizaines de mille. Elle est en (12 ; 7). Son tricératops : 3 000 000, c'est 3 millions ; 90 dizaines font 900, soit 9 centaines. Il est en (3 ; 9).
-- **Ce qu'on apprend** : « Tricot ! » Il était en (3 ; 9). « L'ombre se cache derrière le graphique. À l'échelle « 2 cm pour 5 m », son abscisse est la longueur, en centimètres, d'un tyrannosaure de 15 m. Son ordonnée : le nombre de dizaines dans une centaine. »
+- **Énoncé** : La chamane : abscisse, 800 ÷ 100 ; ordonnée, le nombre de centaines dans 1 100. Son bébé tricératops : abscisse, le nombre de millions dans 9 000 000 ; ordonnée, le nombre de centaines dans 50 dizaines. Trois se ressemblent : prends le bon (Espace) et ramène-le.
+- **Livraison** : le bébé tricératops. Bon animal en **(9 ; 5)** ; leurres en (11 ; 7), (3 ; 9).
+- **Destinataire** : La chamane, en (8 ; 11).
+- **Indice** : La chamane : 800 ÷ 100 = 8 ; 1 100, c'est 11 centaines. Elle est en (8 ; 11). Son tricératops : 9 000 000, c'est 9 millions ; 50 dizaines font 500, soit 5 centaines. Il est en (9 ; 5).
+- **Ce qu'on apprend** : « Tricot ! » Il était en (9 ; 5). « L'ombre se cache au bord de la mare. À l'échelle « 1 cm pour 2 m », son abscisse est la longueur, en centimètres, d'un diplodocus de 26 m. Son ordonnée : le nombre de dizaines dans 110. »
 
 ### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : Le voleur. À l'échelle « 2 cm pour 5 m », son abscisse est la longueur, en centimètres, d'un tyrannosaure de 15 m. Son ordonnée : le nombre de dizaines dans une centaine.
-- **Réponse** : aller en **(6 ; 10)** et inspecter (témoin : L'Oviraptor Masqué).
-- **Indice** : 15 m, c'est 3 fois 5 m : 3 fois 2 cm, soit 6 cm. Une centaine, c'est 10 dizaines.
+- **Énoncé** : Le voleur. À l'échelle « 1 cm pour 2 m », son abscisse est la longueur, en centimètres, d'un diplodocus de 26 m. Son ordonnée : le nombre de dizaines dans 110.
+- **Réponse** : aller en **(13 ; 11)** et inspecter (témoin : L'Oviraptor Masqué).
+- **Indice** : 26 m, c'est 13 fois 2 m : 13 cm sur la carte. Et 110, c'est 11 dizaines.
 - **Ce qu'on apprend** : L'Oviraptor Masqué, l'œuf doré dans les bras ! « Mon nom veut dire voleur d'œufs, alors j'ai cru que c'était mon métier… Mais celui-ci est en or : impossible de le couver. Reprends-le. »
 
 ### Manipulations

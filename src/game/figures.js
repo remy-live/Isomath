@@ -27,5 +27,6 @@ const FIGS = {
     html: f => `<table class="dlg-table"><tr><th>×</th>${f.cols.map(c => `<th>${c ?? '?'}</th>`).join('')}</tr><tr><th>?</th>${f.cells.map(c => `<td>${c}</td>`).join('')}</tr></table>` }
 };
 export const figIcon = f => FIGS[f.kind].icon;
+export const figTitle = f => FIGS[f.kind].title;
 /* la page de dialogue d'une figure */
 export const figPage = f => ({ who: `${FIGS[f.kind].icon} ${FIGS[f.kind].title}`, text: FIGS[f.kind].how, html: FIGS[f.kind].html(f) });

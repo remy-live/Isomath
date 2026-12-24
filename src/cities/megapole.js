@@ -65,7 +65,7 @@ export default {
       { lvl: '5e', title: 'Vers le Théâtre', at: [6, 15],
         clue: "Depuis le carrefour (12 ; 6), le voleur a fait ce déplacement : abscisse −6, ordonnée +9. Où est-il arrivé ?",
         hint: "Abscisse : 12 − 6. Ordonnée : 6 + 9.",
-        found: "Te voilà devant le Théâtre : 12 − 6 = 6 et 6 + 9 = 15, le carrefour (6 ; 15). Sur l'affiche, un mot griffonné…",
+        trace: 'pattes', found: "Te voilà devant le Théâtre : 12 − 6 = 6 et 6 + 9 = 15, le carrefour (6 ; 15). Par terre, des traces de pattes ; sur l'affiche, un mot griffonné…",
         proof: [['vec', [12, 6], [6, 6]], ['vec', [6, 6], [6, 15]], ['pt', [12, 6], 'départ'], ['pt', [6, 15], 'arrivée']] },
       { lvl: '5e', title: 'Le carrefour secret', at: [12, 12], who: { id: 'chatmega', ...THIEF('Le Chat Gratte-Ciel', '#475569', '#1e293b'), off: [0.63, 0.63] },
         clue: "Le mot : « Je me cache tout près du carrefour dont l'abscisse et l'ordonnée sont égales, et ont pour somme 24. »",

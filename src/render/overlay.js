@@ -5,6 +5,7 @@ import { advLabels } from '../game/adventure.js';
 import { AMB } from '../game/ambiance.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
+import { figProps } from '../game/figprops.js';
 import { gadgetMarks } from '../game/gadgets.js';
 import { knownNpc } from '../game/investigation.js';
 import { NAV } from '../game/nav.js';
@@ -275,6 +276,12 @@ export function drawOverlay(cam, vis, dt) {
     c.globalAlpha = done ? 0.5 : 1; c.fillStyle = done ? 'rgba(255,255,255,0.9)' : '#fb923c'; c.strokeStyle = done ? '#94a3b8' : '#9a3412'; c.lineWidth = 1.6;
     c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 12);
     c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(g.icon, q.x, q.y + 0.5); c.globalAlpha = 1;
+  }
+  /* la figure de l'énoncé sur son chevalet (game/figprops.js) : la même pastille */
+  for (const f of figProps()) {
+    const q = pr(f.x, f.y, f.z + 0.86 + Math.sin(t * 3 + f.x) * 0.04);
+    c.fillStyle = '#fb923c'; c.strokeStyle = '#9a3412'; c.lineWidth = 1.6; c.beginPath(); c.arc(q.x, q.y, 11.5, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 12);
+    c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(f.icon, q.x, q.y + 0.5);
   }
   /* messages codés et papiers à ramasser (game/sacoche.js) : la même pastille */
   for (const f of codeMarks()) {
