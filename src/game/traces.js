@@ -90,9 +90,9 @@ export function traceHeading(q, i) {
 }
 
 const SIZE = 1.2, Z0 = 0.036;   /* Z0 : au-dessus du sol, du quadrillage et des axes (0,03) */
-/* peint une trace au sol en (x ; y), tournée de a ; k de 0 à 1 : son apparition */
-function paint(I, name, x, y, a, k) {
-  const ca = Math.cos(a), sa = Math.sin(a), z = W.C.zAt(x, y) + Z0, g = SIZE * (0.35 + 0.65 * k);
+/* peint une trace au sol en (x ; y), tournée de a ; k de 0 à 1 : son apparition ; s : son agrandissement */
+function paint(I, name, x, y, a, k, s = 1) {
+  const ca = Math.cos(a), sa = Math.sin(a), z = W.C.zAt(x, y) + Z0, g = SIZE * s * (0.35 + 0.65 * k);
   drawn(name).forEach(([kind, lx, ly, rx, ry, deg, col, o, h], n) => {
     const wx = x + (lx * ca - ly * sa) * g, wy = y + (lx * sa + ly * ca) * g, yaw = a + deg * Math.PI / 180, c = hexToRgb(col), tint = [c[0] / 255, c[1] / 255, c[2] / 255, o * k], zz = z + n * 0.0004;
     if (kind === 'e') I.push({ mesh: MESH.disc, M: M4.mul(M4.T(wx, wy, zz), M4.RZ(yaw), M4.S(rx * g, ry * g, 1)), tint, alpha: true, flat: true, noLine: true });
@@ -102,7 +102,7 @@ function paint(I, name, x, y, a, k) {
 }
 
 export function pushTraces(I) {
-  for (const d of W.C.decoys || []) paint(I, d.trace, d.x, d.y, d.a, 1);
+  for (const d of W.C.decoys || []) paint(I, d.trace, d.x, d.y, d.a, 1, d.s);
   if (EXPRESS.mode !== 'story') return;
   const q = QUESTS[W.id], p = prog(W.id);
   q.steps.forEach((st, i) => {

@@ -39,6 +39,7 @@
     <button class="menu-row" id="btnMaisonMenu" role="menuitem">🏡 Ma maison</button>
     <button class="menu-row" id="btnDesign" role="menuitem">🎨 Ambiance, tenue, garde-robe</button>
     <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
+    <button class="menu-row" id="btnFullUi" role="menuitem">Interface complète</button>
     <div class="menu-sec">Affichage</div>
     <button class="menu-row tog" id="btnAxes" role="menuitemcheckbox">Axes gradués<i></i></button>
     <button class="menu-row tog" id="btnGrid" role="menuitemcheckbox">Quadrillage<i></i></button>
@@ -79,6 +80,10 @@
       </div>
     </div>
   </aside>
+
+  <div class="guide" id="guide"><p id="guideText" role="status"></p><div class="guide-row"><button class="guide-alt" id="btnGuideAlt"></button><button class="guide-btn" id="btnGuide"></button></div></div>
+  <div class="guide-hand" id="guideHand" aria-hidden="true"><svg viewBox="0 0 48 60" width="58" height="72"><path d="M19 6a5 5 0 0 1 10 0v20l11 3a6 6 0 0 1 4.5 6.6L42 50a7 7 0 0 1-7 6H23a8 8 0 0 1-6.5-3.4L6.3 38a4.6 4.6 0 0 1 7-5.8L19 37z" fill="#fff" stroke="#17202a" stroke-width="2.6" stroke-linejoin="round"/></svg><i></i><i></i></div>
+  <div class="guide-zoom" id="guideZoom" role="group" aria-label="Grossir ou réduire la vue"><button id="btnZoomIn" aria-label="Se rapprocher">+</button><button id="btnZoomOut" aria-label="S'éloigner">−</button></div>
 
   <div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>
 

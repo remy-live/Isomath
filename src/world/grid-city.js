@@ -326,8 +326,9 @@ export function gridCity(cfg) {
   if (cfg.island) {
     G.rect(C, -9, -9, GRID + 9, GRID + 9, WATER_Z, '#38bdf8');
     const e = 1.5, zb = -0.66, S = pal.sand;
-    G.quad(C, [LA, LA, 0], [LB, LA, 0], [LB + e, LA - e, zb], [LA - e, LA - e, zb], S); G.quad(C, [LB, LA, 0], [LB, LB, 0], [LB + e, LB + e, zb], [LB + e, LA - e, zb], S);
-    G.quad(C, [LB, LB, 0], [LA, LB, 0], [LA - e, LB + e, zb], [LB + e, LB + e, zb], S); G.quad(C, [LA, LB, 0], [LA, LA, 0], [LA - e, LA - e, zb], [LA - e, LB + e, zb], S);
+    /* la plage, en pente vers l'eau : sommets tournés vers le ciel (dans l'autre sens, elle serait éclairée par en dessous) */
+    G.quad(C, [LA - e, LA - e, zb], [LB + e, LA - e, zb], [LB, LA, 0], [LA, LA, 0], S); G.quad(C, [LB + e, LA - e, zb], [LB + e, LB + e, zb], [LB, LB, 0], [LB, LA, 0], S);
+    G.quad(C, [LB + e, LB + e, zb], [LA - e, LB + e, zb], [LA, LB, 0], [LB, LB, 0], S); G.quad(C, [LA - e, LB + e, zb], [LA - e, LA - e, zb], [LA, LA, 0], [LA, LB, 0], S);
     G.rect(C, LA, LA, LB, LB, 0, pal.base);
   } else {
     const zs = -0.88, side = (ax, ay, bx2, by2, col, zt = 0) => G.quad(C, [ax, ay, zt], [bx2, by2, zt], [bx2, by2, zs], [ax, ay, zs], col);

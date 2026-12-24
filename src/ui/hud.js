@@ -26,6 +26,7 @@ import { visitCard, visiting } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
+import { guidePush } from './guide.js';
 import { updateMaisonCard } from './maison-panel.js';
 import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
@@ -185,7 +186,7 @@ export function updateCard() {
 let seenClue = '';
 export function tickCard() {
   { const w = window.innerWidth, h = window.innerHeight, c = $('caseCard'), small = w < 700 && h > w && !c.classList.contains('collapsed') && c.checkVisibility(), low = small ? c.getBoundingClientRect().bottom : 0;
-    const want = small ? Math.max(0, low + (h - 120 - low) / 2 - h * 0.52) : 0; S.cardPush = (S.cardPush || 0) + (want - (S.cardPush || 0)) * 0.12; }   /* la vue se centre dans la place libre sous la fiche (ui/input.js, curCam) */
+    const want = small ? Math.max(0, low + (h - 120 - low) / 2 - h * 0.52) : guidePush(); S.cardPush = (S.cardPush || 0) + (want - (S.cardPush || 0)) * 0.12; }   /* la vue se centre dans la place libre sous la fiche (ui/input.js, curCam) */
   const title = $('caseTitle').textContent, key = EXPRESS.mode + W.id + title + (EXPRESS.mode === 'aventure' ? '' : $('caseClue').textContent);
   if (key === seenClue || S.dlg || document.querySelector('.modal-backdrop.show')) return;
   seenClue = key;

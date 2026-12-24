@@ -23,6 +23,7 @@ import { earnPov, povUnlockPage } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
+import { SIMPLE, stepText } from './simple.js';
 import { S, seeAll } from './state.js';
 import { traceHeading, traceSvg } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
@@ -86,7 +87,7 @@ export function tickAutoSteps() {
 export function solveStep() {
   if (EXPRESS.mode === 'tuto') { tutoSolved(); return; }
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }
-  const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
+  const q = QUESTS[W.id], p = prog(W.id), st = stepText(q.steps[p.step]), last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
   S.proof = st.proof ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
@@ -96,7 +97,7 @@ export function solveStep() {
   if (st.quiz) pages.push({ who: st.who ? '❓ ' + st.who.name : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
   openDlg(pages, () => {
     if (n) n.talking = false;
-    const stars = clamp(3 - p.fails - S.quizFails, 1, 3), pov = earnPov(stars);
+    const stars = clamp(3 - p.fails - S.quizFails, 1, 3), pov = SIMPLE.on ? null : earnPov(stars);
     p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderProgress();
     if (last) chapterDone(pov); else {
       toast(pov ? pov.text : 'Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';

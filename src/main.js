@@ -18,6 +18,7 @@ import { toMath, toWorld } from './game/coords.js';
 import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { COURSE, courseTalk, startCourse, tickCourse } from './game/course.js';
 import { DELIV, followDelivery, releaseDelivery, syncDelivery, tickHome } from './game/delivery.js';
+import { DEPART, departTap, inSight, startDepart, strollTo, tickDepart } from './game/depart.js';
 import { PASS, tickDoor } from './game/door.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
@@ -42,6 +43,7 @@ import { bagItems, codeAction, codeFinds, doCodeAction, emptyBag, hasItem, SAC, 
 import { lastCity, prog, SAVE, saveGame } from './game/save.js';
 import { SHOP_COINS, SHOP_ROOM } from './game/shop-core.js';
 import { SIDE, sideAction } from './game/sidequests.js';
+import { SIMPLE, startSimple, tickSimple } from './game/simple.js';
 import { recordSkill } from './game/skills.js';
 import { SOKO_LEVELS, solveSoko } from './game/sokoban-core.js';
 import { SOKO, sokoDone } from './game/sokoban.js';
@@ -56,12 +58,14 @@ import { VISIT, visitAction, visitShops } from './game/visit.js';
 import { SPEED, updateSim, W } from './game/world.js';
 import { collectInstances, initMeshes } from './render/actors.js';
 import { GLR } from './render/gl.js';
+import { MARKS } from './render/guide-marks.js';
 import { drawOverlay, resizeOverlay } from './render/overlay.js';
 import { evaluate } from './ui/calc.js';
 import { updateDebug } from './ui/debug.js';
 import { applyDesign, applyFete, buildDesignPanel, dressPlayer } from './ui/design.js';
 import { closeDlg, openDlg } from './ui/dialog.js';
 import { beacons, clearDraft, closeDraft, DRAFT, openDraft, placeBeacon, questionFigure, updateMiniMap } from './ui/draft.js';
+import { guidePress, tickGuide } from './ui/guide.js';
 import { cityClock, cityUnlocked, openHome, playMode, storyCity, syncPas, tickCard, tickClock, updateCard } from './ui/hud.js';
 import { bindEvents, cameraMoved, curCam, enforceView, inputRaw, inputVec, onTap, recenter, set2D, setPov, tickPas, togglePas } from './ui/input.js';
 import { TROUSSE } from './ui/instruments.js';
@@ -78,7 +82,7 @@ export function step(dt) {
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt, raw.stick) : inputVec()));
   if (POV.on) updatePov(dt);
   trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickReveal(dt); tickHail(); tickMaison(dt);
-  tickExpress(dt); tickTuto(dt); tickPas(dt); enforceView();
+  tickExpress(dt); tickTuto(dt); tickDepart(dt); tickSimple(dt); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.mode === 'tuto' ? null : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt); tickHome(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow && !W.C.fixedView) { S.tCx = P.x; S.tCy = P.y; }   /* fixedView (l'Entrepôt) : la caméra reste sur toute la salle */
@@ -96,7 +100,7 @@ export function render(dt) {
   const T0 = THEMES[S.theme], T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
   /* W.C.bg : un lieu impose la couleur de ce qui l'entoure (le noir de l'espace, l'ombre d'une galerie souterraine) */
   GLR.frame(cam, { T: { ...T, ...(W.C.indoor ? { snow: 0, autumn: 0, spring: 0 } : W.C.noSnow ? { snow: 0 } : {}), ...(W.C.bg ? { bg: W.C.bg, sky: [W.C.bg, W.C.bg] } : {}) }, mode: S.mode, clip: W.C.clip, hole: revealHole(cam), time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
-  drawOverlay(cam, vis, dt);
+  drawOverlay(cam, vis, dt); tickGuide(cam, dt);
   updateMiniMap(performance.now()); updateDebug(); tickClock(); tickCard();
   TELE.inst = inst.length;
   if (POV.on || TELE.pasT !== Math.ceil(povReserve().sec)) { TELE.pasT = Math.ceil(povReserve().sec); syncPas(); }
@@ -141,10 +145,11 @@ export function boot() {
   if (CFG.classe) $('btnClasse').click();
   $('homeIntro').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? '' : `Le Compas d'Or a été volé au Musée des Sciences et démonté en morceaux, cachés de ville en ville (${NB_TXT} villes à explorer). Incarne le détective : chaque indice est un petit problème de géométrie.`;
   /* avec des profils : « Qui joue ? » d'abord, sauf si l'on vient de le choisir (la page s'est rechargée avec sa partie) ou s'il n'y a qu'un joueur */
-  if (profilesOn()) { const one = profiles().length === 1 && curProfile(); if (takePicked() || (one && one.seen)) enterGame(); else openProfiles(); }
+  if (CFG.depart) startDepart();   /* la maquette du départ : ni profils, ni menu */
+  else if (profilesOn()) { const one = profiles().length === 1 && curProfile(); if (takePicked() || (one && one.seen)) enterGame(); else openProfiles(); }
   else if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { parseFen, chessMoves, chessCheck, BOOKS, PUZZLES, bookSave, openLivres, enterMaison, goMaison, putFurniture, whyNot, maisonSave, petSave, petMet, adoptPet, leavePet, walkPet, startPlacing, PLACING, placingKey, maisonTargets, doMaison, solvedCount, roomOpen, TROPHIES, FURNITURE, ANIMALS, trophyParts, saveGame, tutoSkip, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, updateCard, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { DEPART, SIMPLE, MARKS, startDepart, startSimple, departTap, strollTo, guidePress, inSight, parseFen, chessMoves, chessCheck, BOOKS, PUZZLES, bookSave, openLivres, enterMaison, goMaison, putFurniture, whyNot, maisonSave, petSave, petMet, adoptPet, leavePet, walkPet, startPlacing, PLACING, placingKey, maisonTargets, doMaison, solvedCount, roomOpen, TROPHIES, FURNITURE, ANIMALS, trophyParts, saveGame, tutoSkip, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, updateCard, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

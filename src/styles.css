@@ -523,3 +523,37 @@ body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; 
 /* au doigt, pas de touches du clavier sur les boutons ; dans la vue « Dans ses pas », pas de flèches pour tourner la ville */
 @media (pointer: coarse) { .act-key { display: none; } .tool-key { font-size: 0; } .tool-key::before { font-size: 18px; } #btnRuler .tool-key::before { content: '📏'; } #btnCalc .tool-key::before { content: '🔢'; } #btnDraft .tool-key::before { content: '✏️'; } }
 .view-wrap:has(#btnPas[aria-pressed="true"]) .view-rot { display: none; }
+
+/* ---------- le guide : une phrase, un bouton (ui/guide.js), pour le départ (game/depart.js) et l'interface simple (game/simple.js) ---------- */
+.guide { display: none; position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(520px, calc(100vw - 24px)); background: #fff; border-radius: 24px; padding: 16px 18px; box-shadow: 0 14px 40px rgba(15, 23, 42, 0.28); flex-direction: column; gap: 12px; }
+body.guided .guide.show { display: flex; }
+body.guided:has(.dlg.show) .guide { display: none; }
+.guide p { font-size: 21px; line-height: 1.32; font-weight: 700; text-align: center; text-wrap: balance; }
+.guide .g-x { color: #c81e3a; } .guide .g-y { color: #1558d6; } .guide .g-pt { white-space: nowrap; font-weight: 800; }
+.guide-row { display: flex; gap: 10px; } .guide-row:not(:has(button:not([style*="none"]))) { display: none; }
+.guide-btn { flex: 2; min-height: 58px; border: none; border-radius: 18px; background: #15803d; color: #fff; font-family: inherit; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #0f5f2d; }
+.guide-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f5f2d; }
+.guide-alt { flex: 1; min-height: 58px; border: 2px solid var(--border-strong); border-radius: 18px; background: #fff; color: var(--ink); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.guide.ok { background: #ecfdf5; }
+.guide.pop { animation: guide-pop 0.32s ease-out; }
+@keyframes guide-pop { 0% { transform: translate(-50%, 26px); opacity: 0; } }
+/* pendant le départ, rien d'autre à l'écran ; dans l'interface simple, il reste le bouton Menu */
+body.guided .case-card, body.guided .joy, body.guided .bottom-left, body.guided .view-seg, body.guided .view-rot, body.guided .act-wrap, body.guided .toast, body.guided .topbar .bar-group:first-child, body.guided #btnTools, body.depart .topbar { display: none !important; }
+body.guided .topbar { justify-content: flex-end; } #btnFullUi { display: none; } body.simple #btnFullUi { display: block; }
+body.guided .view-wrap { top: 60px; bottom: auto; left: auto; right: 10px; transform: none; } body.guided .view-recenter { min-height: 46px; font-size: 15px; } body.guided .view-recenter .lbl { display: inline; }
+body.guided .dlg { bottom: max(14px, env(safe-area-inset-bottom)); border-radius: 24px; overflow: hidden; } body.guided .dlg-who { font-size: 16px; padding: 10px 18px; } body.guided .dlg-text { font-size: 20px; font-weight: 700; line-height: 1.35; } body.guided .dlg-opt { font-size: 22px; padding: 14px; } body.guided .dlg-why { font-size: 17px; }
+body.guided .dlg-foot .pbtn { flex: 1; min-height: 56px; font-size: 19px; border-radius: 18px; }
+/* la main qui montre le geste : le bout de son doigt est au point (0 ; 0) de la boîte */
+.guide-hand { display: none; position: fixed; left: 0; top: 0; z-index: 28; pointer-events: none; width: 0; height: 0; } .guide-hand.show { display: block; }
+.guide-hand svg { position: absolute; left: -29px; top: 0; filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.35)); transform-origin: 29px 0; }
+.guide-hand.tap svg { animation: main-tape 1.3s ease-in-out infinite; } .guide-hand.swipe svg { animation: main-glisse 2s ease-in-out infinite; }
+@keyframes main-tape { 0%, 100% { transform: translate(12px, 22px) rotate(-8deg); } 45%, 60% { transform: translate(0, 3px) rotate(-8deg) scale(0.92); } }
+@keyframes main-glisse { 0% { transform: translate(90px, 0); opacity: 0; } 15% { opacity: 1; } 80% { transform: translate(-90px, 0); opacity: 1; } 100% { transform: translate(-90px, 0); opacity: 0; } }
+.guide-hand i { display: none; position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); border: 3px solid #17202a; }
+.guide-hand.pinch svg { display: none; } .guide-hand.pinch i { display: block; animation: main-ecarte 1.8s ease-in-out infinite; } .guide-hand.pinch i + i { animation-name: main-ecarte2; }
+@keyframes main-ecarte { 0% { transform: translate(-22px, 22px); opacity: 0; } 20% { opacity: 1; } 80%, 100% { transform: translate(-82px, 82px); } 100% { opacity: 0; } }
+@keyframes main-ecarte2 { 0% { transform: translate(22px, -22px); opacity: 0; } 20% { opacity: 1; } 80%, 100% { transform: translate(82px, -82px); } 100% { opacity: 0; } }
+.guide-zoom { display: none; position: fixed; right: 12px; top: 40%; z-index: 26; flex-direction: column; gap: 10px; } .guide-zoom.show, body.simple .guide-zoom { display: flex; } body.guided:has(.dlg.show) .guide-zoom { display: none; }
+.guide-zoom button { width: 56px; height: 56px; border-radius: 50%; border: none; background: #fff; color: var(--ink); font-family: inherit; font-size: 30px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
+/* téléphone couché : la bulle à droite, la ville à gauche */
+@media (max-height: 560px) and (orientation: landscape) { .guide { left: auto; right: 14px; bottom: 50%; transform: translateY(50%); width: min(300px, 40vw); } .guide-row { flex-direction: column-reverse; } .guide-btn, .guide-alt { flex: none; } .guide.pop { animation: none; } .guide-zoom { right: auto; left: 12px; } }

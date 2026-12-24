@@ -11,6 +11,7 @@
      leger   1 : affichage léger                               classe 1 : mode classe (vidéoprojecteur)
      intro   0 : pas d'écran d'accueil (« Comment veux-tu jouer ? »), on joue tout de suite
      profils 0 : pas de profils de joueurs (une seule partie sur l'appareil, comme quand le jeu est intégré sans écran d'accueil)
+     depart  1 : commence tout de suite par le départ guidé d'un nouveau joueur (game/depart.js)
      calculatrice 0 : pas de calculatrice pour l'élève
      debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
      fete    'noel' | 'halloween' | 'paques' | 'aucune' : impose la fête (sinon : réglage de l'élève, par défaut selon la date)
@@ -42,6 +43,7 @@ function readConfig() {
     profils: low(get('profils')) !== '0',
     calculatrice: low(get('calculatrice')) !== '0',
     debug: yes(get('debug')),
+    depart: yes(get('depart')),
     table: Number(get('table')) || null,   /* mode Aventure : table imposée pour les multiples (2, 3, 5, 6, 9 ou 10) */
     fete: ['noel', 'halloween', 'paques', 'aucune'].includes(low(get('fete'))) ? low(get('fete')) : null,
     meteo: ['beau', 'pluie', 'neige', 'brouillard', 'orage', 'vent', 'petales'].includes(low(get('meteo'))) ? low(get('meteo')) : null,

@@ -19,6 +19,7 @@ import { tableTargets } from '../game/tabletop.js';
 import { THEMES } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
+import { drawGuideMarks, MARKS } from './guide-marks.js';
 import { drawWeather } from './weather.js';
 import { beacons } from '../ui/draft.js';
 import { PLACING } from '../ui/maison-panel.js';
@@ -306,7 +307,7 @@ export function drawOverlay(cam, vis, dt) {
   }
   /* témoins proches */
   for (const n of W.npcs) {
-    if (n.hidden) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d > 2.6) continue;
+    if (n.hidden || S.calm) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d > 2.6) continue;   /* interface simple : le gros bouton dit déjà « Parler » */
     const q = pr(n.x, n.y, n.z + (n.cat ? 0.3 : 0.52)); if (q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
     const known = knownNpc(n); if (!known && d >= 0.8) continue;   /* un inconnu : pas de nom, seulement la bulle quand on est assez près pour lui parler */
     label(n, known ? (d < 0.8 ? '💬 ' : '') + n.name : '💬', q.x, q.y, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 40 - d, d < 0.8);
@@ -333,9 +334,9 @@ export function drawOverlay(cam, vis, dt) {
       c.fillStyle = '#fff'; c.font = '900 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SIDE.active === g ? '…' : '!', q.x, q.y - 3.5); }
     if (d < 2.2) label(g, g.name, q.x, q.y + 15, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 38 - d);
   }
-  placeLabels(c, vis, t);
-  /* repère du détective (visible même derrière un bâtiment) */
-  { const q = pr(P.x, P.y, P.z + 0.62), b = Math.sin(t * 4) * 2.5; c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x - 7, q.y - 9 + b); c.lineTo(q.x + 7, q.y - 9 + b); c.lineTo(q.x, q.y + 1 + b); c.closePath(); c.stroke(); c.fill(); }
+  placeLabels(c, vis, t); drawGuideMarks(c, cam, vis, t);
+  /* repère du détective (visible même derrière un bâtiment) ; vu de dessus au départ, son portrait le remplace */
+  if (!MARKS.faces) { const q = pr(P.x, P.y, P.z + 0.62), b = Math.sin(t * 4) * 2.5; c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x - 7, q.y - 9 + b); c.lineTo(q.x + 7, q.y - 9 + b); c.lineTo(q.x, q.y + 1 + b); c.closePath(); c.stroke(); c.fill(); }
   /* mouettes */
   if (C.gulls) { c.strokeStyle = '#ffffff'; c.lineWidth = 2; for (const g of C.gulls) { g.a += g.spd * dt; const q = pr(g.cx + Math.cos(g.a) * g.r, g.cy + Math.sin(g.a) * g.r * 0.58, g.z + Math.sin(t * 3 + g.a) * 0.12), fl = Math.sin(t * 7 + g.a * 2) * 4;
     c.beginPath(); c.moveTo(q.x - 7, q.y - fl); c.quadraticCurveTo(q.x - 2, q.y - 4, q.x, q.y); c.quadraticCurveTo(q.x + 2, q.y - 4, q.x + 7, q.y - fl); c.stroke(); } }
