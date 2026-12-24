@@ -1,7 +1,10 @@
 /* Cherche, dans chaque ville, les faces qui clignoteraient à l'écran : deux dessus horizontaux de couleurs différentes, dans le même plan, qui se recouvrent.
    (Deux faces coplanaires se disputent chaque pixel : l'image scintille dès que la caméra bouge.) Lancé par npm test ; seul : node tools/coplanar.mjs [ville…]
    Ne sont pas vues : les faces verticales, et les pièces animées (C.anim). */
-import { CITIES, PLACES } from '../src/cities/index.js';
+import { CITIES, CITY_ORDER, PLACES, QUESTS } from '../src/cities/index.js';
+import { FURNITURE } from '../src/game/furniture.js';
+import { maisonSave, whyNot } from '../src/game/maison.js';
+import { prog } from '../src/game/save.js';
 
 const only = process.argv.slice(2), EPS = 3e-4, MARGE = 0.02;
 /* deux polygones convexes se recouvrent-ils de plus que la marge ? (axes séparateurs) */
@@ -15,8 +18,18 @@ const overlap = (A, B) => {
   }
   return true;
 };
+/* la maison est bâtie deux fois : telle qu'un nouveau joueur la reçoit, puis toutes les enquêtes résolues, avec tous ses meubles */
+const full = m => {
+  for (const id of CITY_ORDER) prog(id).step = QUESTS[id].steps.length;
+  const put = maisonSave().put = [];
+  for (const f of FURNITURE) search: for (let y = 1; y < 14; y++) for (let x = 1; x < 14; x++) if ((f.rug || (x + y) % 2) && !whyNot(f.id, x, y)) { put.push({ id: f.id, x, y, r: put.length % 4 }); break search; }
+  if (put.length !== FURNITURE.length) { bad++; console.error(`maison : ${FURNITURE.length - put.length} meuble(s) sans place`); }
+  return m.build();
+};
 let bad = 0;
-for (const c of [...CITIES, ...PLACES].filter(c => !only.length || only.includes(c.id))) {
+const all = [...CITIES, ...PLACES].filter(c => !only.length || only.includes(c.id)).map(c => ({ id: c.id, build: () => c.build() })), home = PLACES.find(c => c.id === 'maison');
+if (all.some(c => c.id === 'maison')) all.push({ id: 'maison complète', build: () => full(home) });
+for (const c of all) {
   const C = c.build(), F = [];
   const add = (f, src) => {
     const zs = f.verts.map(v => v[2]);

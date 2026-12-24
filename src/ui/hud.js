@@ -13,9 +13,10 @@ import { EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/ex
 import { gadgetBook } from '../game/gadgets.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
+import { atMaison, maisonAllowed } from '../game/maison.js';
 import { POV } from '../game/pov.js';
 import { fmtReserve, povFree, povReserve } from '../game/reward.js';
-import { isDone, prog, resetSave, SAVE, saveGame } from '../game/save.js';
+import { isDone, lastCity, prog, resetSave, SAVE, saveGame } from '../game/save.js';
 import { sideLineText } from '../game/sidequests.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { S } from '../game/state.js';
@@ -25,6 +26,7 @@ import { visitCard, visiting } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
+import { updateMaisonCard } from './maison-panel.js';
 import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
 
@@ -56,8 +58,9 @@ export function cityUnlocked(id) {
 /* Ville où reprendre la grande enquête : la ville actuelle si elle est en cours, sinon la première non terminée */
 export function storyCity() {
   if (CFG.lock.has('ville')) return W.id;
-  if (!isDone(W.id) && cityUnlocked(W.id)) return W.id;
-  return CITY_ORDER.find(id => !isDone(id)) || W.id;
+  const here = CITY_DEFS[W.id].place ? lastCity() : W.id;   /* depuis la maison, on repart d'où l'on venait */
+  if (!isDone(here) && cityUnlocked(here)) return here;
+  return CITY_ORDER.find(id => !isDone(id)) || here;
 }
 
 const totalStars = () => CITY_ORDER.reduce((a, id) => a + prog(id).stars.reduce((x, y) => x + (y || 0), 0), 0);
@@ -73,7 +76,7 @@ export function renderProgress() {
 export function renderHome() {
   const g = GRADES[currentGrade()], e = exSave(), sc = storyCity(), q = QUESTS[sc], p = prog(sc), d = e.daily[todayKey()];
   $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
-  renderProfileChip();
+  renderProfileChip(); $('btnMaison').style.display = maisonAllowed() ? '' : 'none';
   $('storyMeta').textContent = isDone(sc) ? 'Toutes les villes sont résolues : rejoue celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
   $('btnStart').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? 'Continuer' : 'Commencer';
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
@@ -153,11 +156,12 @@ function updateAdvCard() {
 
 export function updateCard() {
   syncBag();
-  showBtn('btnAdvUndo', false); showBtn('btnAdvReset', false);
+  showBtn('btnAdvUndo', false); showBtn('btnAdvReset', false); $('maisonActs').classList.remove('show');
   if (EXPRESS.mode === 'aventure') { updateAdvCard(); return; }
   if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
   if (visiting()) { updateVisitCard(); return; }
+  if (atMaison()) { updateMaisonCard(); return; }
   $('caseDots').style.display = '';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
   const q = QUESTS[W.id], p = prog(W.id), st = curStep(), def = CITY_DEFS[W.id];

@@ -442,3 +442,56 @@ body.at-table .act-wrap, body.at-table #caseCard, body.at-table .viewbar { displ
 .note-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border-strong); padding-top: 10px; }
 .note-list { display: flex; flex-direction: column; gap: 6px; } .note-row { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; font-size: 12.5px; background: #f8fafc; border-radius: 8px; padding: 6px 8px; }
 .note-row span { overflow-wrap: anywhere; }
+
+/* --- la maison du détective (ui/maison-panel.js) --- */
+.maison-acts { display: none; grid-template-columns: repeat(4, 1fr); gap: 6px; } .maison-acts.show { display: grid; } .maison-acts .pbtn { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; font-size: 12px; padding: 7px 2px; min-width: 0; } .maison-acts i { font-style: normal; font-size: 18px; line-height: 1; }
+.maison-box { width: min(760px, 100%); max-height: calc(100dvh - 28px); }
+.maison-tabs { display: flex; gap: 4px; flex-wrap: wrap; } .maison-box .panel-head { gap: 8px; } #maisonCoins { font-size: 14px; white-space: nowrap; margin-left: auto; }
+.maison-note { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+.maison-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 9px; }
+.maison-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 13px; background: #fff; font: inherit; color: var(--ink); text-align: center; cursor: pointer; }
+.maison-item:hover:not(:disabled), .maison-item:focus-visible { border-color: var(--teal); } .maison-item:disabled { opacity: 0.55; cursor: default; }
+.maison-item i { font-style: normal; font-size: 30px; line-height: 1.15; } .maison-item b { font-size: 13px; line-height: 1.2; } .maison-item small { font-size: 12px; font-weight: 700; color: var(--muted); } .maison-item.have { border-color: #86efac; background: #f0fdf4; } .maison-item.have small { color: #15803d; }
+.pet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 10px; border: 1.5px solid var(--border); border-radius: 13px; background: #fff; } .pet-row.home { border-color: #86efac; background: #f0fdf4; } .pet-row.off { opacity: 0.62; }
+.pet-row i { font-style: normal; font-size: 30px; line-height: 1; } .pet-row > span { flex: 1 1 170px; min-width: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .pet-row b { display: block; font-size: 14px; color: var(--ink); } .pet-row .pbtn { padding: 9px 10px; }
+.pet-row input { font: inherit; font-size: 14px; font-weight: 700; padding: 6px 8px; border: 1.5px solid var(--border-strong); border-radius: 8px; width: 130px; } .pet-row > .pet-btns { flex: 0 0 auto; margin-left: auto; display: flex; flex-wrap: wrap; gap: 5px; } .pet-name { display: block; margin-bottom: 4px; }
+.place-bar { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; display: none; flex-direction: column; gap: 7px; align-items: center; width: min(520px, calc(100vw - 16px)); padding: 10px 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.97); box-shadow: 0 8px 28px rgba(15, 23, 42, 0.28); color: var(--ink); }
+.place-bar.show { display: flex; } .place-bar b { font-size: 14.5px; }
+.place-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; font-size: 18px; font-weight: 800; }
+.place-in { min-width: 52px; height: 42px; border-radius: 10px; border: 2px solid var(--border-strong); background: #fff; font: inherit; font-size: 21px; font-weight: 800; cursor: pointer; } #placeX { color: #b91c1c; } #placeY { color: #1d4ed8; } .place-in.on { border-color: #fb923c; box-shadow: 0 0 0 3px rgba(251, 146, 60, 0.35); }
+#placeMsg { flex-basis: 100%; text-align: center; font-size: 13px; font-weight: 700; min-height: 1.4em; color: #475569; } #placeMsg.bad { color: #b91c1c; } #placeMsg.good { color: #15803d; }
+.place-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: min(360px, 100%); } .place-keys .num-key { height: 38px; }
+.place-bar .pbtn { font-size: 13.5px; padding: 9px 13px; }
+body.placing .act-wrap, body.placing #caseCard, body.placing .view-wrap, body.placing .joy, body.placing .topbar { display: none !important; }
+@media (max-width: 760px), (max-height: 560px) { body.placing .bottom-left { display: none !important; } }
+@media (max-width: 520px) { .maison-box .panel-head { flex-wrap: wrap; } .maison-tabs { order: 3; flex: 1 0 100%; } .maison-tabs .seg-btn { flex: 1; } }
+@media (max-height: 500px) { .place-bar { left: auto; right: 8px; transform: none; bottom: 8px; width: 300px; } .place-bar .table-btns { flex-wrap: wrap; justify-content: center; gap: 5px; } .place-bar .pbtn { font-size: 12.5px; padding: 7px 9px; } .place-keys .num-key { height: 32px; } }
+.profil-ask { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; margin-top: 6px; max-width: 170px; font-size: 12.5px; line-height: 1.35; text-align: center; } .profil-ask input { font: inherit; font-size: 15px; font-weight: 700; width: 108px; padding: 7px 8px; border: 1.5px solid var(--border-strong); border-radius: 9px; } .profil-ask .pbtn { padding: 7px 10px; font-size: 12.5px; } .pbtn.danger { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+
+/* --- les livres d'énigmes (ui/livres-panel.js, game/puzzles.js) --- */
+.livres-box { width: min(620px, 100%); } .livres-box .panel-head b { flex: 1; min-width: 0; font-size: 15px; line-height: 1.2; } #livresCoins { font-size: 14px; white-space: nowrap; }
+.livre-cat { font-size: 13px; font-weight: 800; color: var(--muted); margin: 12px 0 6px; }
+.livre-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; }
+.livre { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 112px; padding: 11px 10px 10px 17px; border: 0; border-radius: 5px 12px 12px 5px; background: linear-gradient(90deg, rgba(0, 0, 0, 0.28) 0 7px, transparent 7px), var(--c); color: #fff; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 3px 0 rgba(15, 23, 42, 0.25); }
+.livre:hover:not(:disabled), .livre:focus-visible { transform: translateY(-2px); } .livre:disabled { filter: grayscale(0.8); opacity: 0.55; cursor: default; }
+.livre i { font-style: normal; font-size: 27px; line-height: 1.1; } .livre b { font-size: 14px; line-height: 1.2; flex: 1; } .livre small { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.24); } .livre.fini small { background: #fff; color: #15803d; }
+.livre-nums { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.livre-nums button { width: 31px; height: 31px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: #fff; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.livre-nums .done { background: #dcfce7; border-color: #86efac; color: #15803d; } .livre-nums .cur { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3); color: var(--ink); }
+.livre-ask { font-size: 14.5px; font-weight: 600; line-height: 1.45; margin: 0 0 9px; }
+.livre-fig { display: flex; justify-content: center; } .livre-fig svg { display: block; width: 100%; max-height: 50vh; touch-action: manipulation; user-select: none; }
+.k-mat svg { max-width: 400px; } .k-cubes svg { max-width: 250px; max-height: 38vh; } .k-balance svg { max-width: 380px; } .k-pyramide svg { max-width: 290px; } .k-allumettes svg { max-width: 440px; } .k-sudoku svg { max-width: 290px; }
+.livre-msg { min-height: 1.45em; margin: 8px 0 4px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.4; color: #475569; } .livre-msg.good { color: #15803d; } .livre-msg.bad { color: #b91c1c; }
+.livre-hint { margin: 4px 0; padding: 8px 11px; border-radius: 10px; background: #fef9c3; font-size: 13.5px; line-height: 1.4; }
+.livre-num { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 4px 0; } .livre-val { min-width: 76px; height: 42px; display: grid; place-items: center; border: 2px solid #fb923c; border-radius: 10px; font-size: 22px; font-weight: 800; }
+.livre-num .num-key.ok { background: #15803d; border-color: #166534; color: #fff; }
+.livre-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 9px 0 2px; } .livre-btns .pbtn { font-size: 13.5px; padding: 9px 14px; }
+.echecs rect[data-k], .livre-fig .cell { cursor: pointer; } .echecs .coord { font: 700 11px sans-serif; fill: #64748b; }
+.echecs .wp * { fill: #fff; stroke: #1f2937; stroke-width: 1.5; stroke-linejoin: round; } .echecs .bp * { fill: #1f2937; stroke: #f1f5f9; stroke-width: 1; stroke-linejoin: round; }
+.echecs .wp .eye { fill: #1f2937; stroke: none; } .echecs .bp .eye { fill: #f1f5f9; stroke: none; } .echecs .cut { fill: none !important; stroke-width: 1.7 !important; }
+.allumettes .wood { stroke: #d9a35b; stroke-width: 6.5; stroke-linecap: round; } .allumettes .head { fill: #dc2626; } .allumettes .hit { stroke: transparent; stroke-width: 22; stroke-linecap: round; }
+.allumettes .match, .allumettes .slot { cursor: pointer; } .allumettes .fix { pointer-events: none; } .allumettes .slot .wood { stroke: #cbd5e1; stroke-width: 4.5; stroke-dasharray: 3 7; } .allumettes .slot .head { display: none; } .allumettes .slot.from .wood { stroke: #fca5a5; }
+body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; font-size: 64px; background: #0b1026; animation: dodo 2.4s ease both; }
+@keyframes dodo { 0% { opacity: 0; } 25%, 75% { opacity: 0.96; } 100% { opacity: 0; } }
+/* téléphone étroit : les trois vues, les deux flèches et « Recentrer » tiennent sur une ligne, même quand la réserve « Dans ses pas » affiche ses minutes */
+@media (max-width: 420px) { .view-wrap { gap: 4px; right: 6px; } .view-btn { padding: 0 8px; font-size: 13px; } }

@@ -1,0 +1,83 @@
+/* La bibliothèque à l'écran : les livres rangés par catégorie, puis les énigmes d'un livre, l'une après l'autre (game/books.js, game/puzzles.js).
+   Une énigme se résout en touchant son dessin (data-k) ou en écrivant un nombre ; on peut demander un indice, recommencer, sauter à une autre. */
+import { $ } from '../core/dom.js';
+import { typo } from '../core/util.js';
+import { SFX } from '../game/audio.js';
+import { bookDone, bookOpen, BOOKS, puzzleSolved } from '../game/books.js';
+import { coinsLeft } from '../game/cosmetics.js';
+import { PUZZLES } from '../game/puzzles.js';
+import { renderProgress, updateCard } from './hud.js';
+import { furnitureDlg } from './maison-panel.js';
+
+/* p : le meuble où on lit ; b, i : le livre ouvert et son énigme ; st : l'état d'un dessin qu'on touche ; val : le nombre écrit ; ok : résolue */
+const V = { p: null, b: null, i: 0, st: null, val: '', msg: '', cls: '', hint: false, ok: false };
+export const livresOpen = () => $('livresModal').classList.contains('show');
+export function openLivres(p) { V.p = p || null; V.b = null; render(); $('livresModal').classList.add('show'); }
+const closeLivres = () => { $('livresModal').classList.remove('show'); updateCard(); };
+
+function openPuzzle(b, i) { const K = PUZZLES[b.kind]; Object.assign(V, { b, i, st: K.start ? K.start(b.puzzles[i]) : null, val: '', msg: '', cls: '', hint: false, ok: false }); render(); $('livresBody').scrollTop = 0; }
+/* la première énigme pas encore résolue après la i-ième (ou -1 : le livre est fini) */
+const nextOf = (b, i) => { const d = bookDone(b), n = b.puzzles.length; for (let k = 1; k <= n; k++) if (!d.includes((i + k) % n)) return (i + k) % n; return -1; };
+
+function shelf() {
+  const cats = [...new Set(BOOKS.map(b => b.cat))];
+  return `<p class="maison-note">Une énigme résolue rapporte 1 🪙 la première fois, et un livre terminé 3 🪙 de plus. D'autres livres arrivent quand tu résous des enquêtes.</p>${cats.map(c => `<h3 class="livre-cat">${c}</h3><div class="livre-shelf">${BOOKS.filter(b => b.cat === c).map(b => {
+    const n = bookDone(b).length, N = b.puzzles.length, open = bookOpen(b);
+    return `<button class="livre${n === N ? ' fini' : ''}" style="--c:${b.col}" data-book="${b.id}"${open ? '' : ' disabled'}><i>${open ? b.icon : '🔒'}</i><b>${b.title}</b><small>${!open ? `après ${b.need} enquête${b.need > 1 ? 's' : ''}` : n === N ? '✔ terminé' : `${n} / ${N}`}</small></button>`; }).join('')}</div>`).join('')}${V.p ? '<p class="livre-btns"><button class="pbtn" data-act="meuble">🪑 Déplacer ou tourner ce meuble</button></p>' : ''}`;
+}
+const KEYS = ['1', '2', '3', '4', '5', '⌫', '6', '7', '8', '9', '0', 'OK'];
+function page() {
+  const { b, i } = V, K = PUZZLES[b.kind], q = b.puzzles[i], done = bookDone(b);
+  return `<div class="livre-nums">${b.puzzles.map((_, k) => `<button data-go="${k}" class="${k === i ? 'cur' : ''}${done.includes(k) ? ' done' : ''}" aria-label="Énigme ${k + 1}">${done.includes(k) ? '✓' : k + 1}</button>`).join('')}</div>
+    <p class="livre-ask">${typo(K.ask(q))}</p><div class="livre-fig k-${b.kind}">${K.svg(q, V.st)}</div>
+    <p class="livre-msg ${V.cls}" role="status">${typo(V.msg)}</p>${V.hint && !V.ok ? `<p class="livre-hint">💡 ${typo(K.hint(q))}</p>` : ''}
+    ${K.answer && !V.ok ? `<div class="livre-num"><span class="livre-val">${V.val || '?'}</span><div class="place-keys">${KEYS.map(k => `<button class="num-key${k === 'OK' ? ' ok' : ''}" data-key="${k}"${k === '⌫' ? ' aria-label="Effacer"' : ''}>${k}</button>`).join('')}</div></div>` : ''}
+    <div class="livre-btns">${V.ok ? `<button class="pbtn green" data-act="next">${nextOf(b, i) < 0 ? '📚 Retour aux livres' : 'Énigme suivante →'}</button>` : `${V.hint ? '' : '<button class="pbtn" data-act="hint">💡 Indice</button>'}${K.start ? '<button class="pbtn" data-act="reset">↺ Recommencer</button>' : ''}`}</div>`;
+}
+function render() {
+  $('livresTitle').textContent = V.b ? `${V.b.icon} ${V.b.title}` : '📚 Ma bibliothèque'; $('btnLivresBack').style.display = V.b ? '' : 'none'; $('livresCoins').textContent = `${coinsLeft()} 🪙`;
+  $('livresBody').innerHTML = V.b ? page() : shelf();
+}
+
+function win(msg) {
+  const q = V.b.puzzles[V.i], gain = puzzleSolved(V.b, V.i);
+  V.ok = true; V.cls = 'good'; V.msg = `✔ ${msg}${q.after ? ' ' + q.after : ''}${gain ? ` +${gain} 🪙${gain > 1 ? ' : le livre est terminé !' : ''}` : ''}`; SFX.ok(); renderProgress();
+}
+function typeKey(k) {
+  if (!V.b || V.ok || !PUZZLES[V.b.kind].answer) return;
+  if (k === '⌫') V.val = V.val.slice(0, -1);
+  else if (k !== 'OK') { if (V.val.length < 3) V.val = V.val === '0' ? k : V.val + k; }
+  else if (V.val !== '') { if (+V.val === PUZZLES[V.b.kind].answer(V.b.puzzles[V.i])) win(`${V.val} : c'est ça !`); else { V.msg = `${V.val} : ce n'est pas ça. Regarde encore.`; V.cls = 'bad'; V.val = ''; SFX.warn(); } }
+  render();
+}
+function tap(k) {
+  const K = PUZZLES[V.b.kind]; if (!V.st || V.ok) return;
+  const msg = K.tap(V.b.puzzles[V.i], V.st, k);
+  if (V.st.done) win(msg); else { V.msg = msg; V.cls = V.st.fail || V.st.moved ? 'bad' : ''; if (V.cls) SFX.warn(); else SFX.click(); }
+  render();
+}
+function act(a) {
+  SFX.click();
+  if (a === 'hint') V.hint = true;
+  else if (a === 'reset') { openPuzzle(V.b, V.i); return; }
+  else if (a === 'next') { const n = nextOf(V.b, V.i); if (n < 0) V.b = null; else { openPuzzle(V.b, n); return; } }
+  else if (a === 'meuble') { closeLivres(); furnitureDlg(V.p); return; }
+  render();
+}
+/* au clavier : les chiffres, Entrée, Effacer ; Échap referme le livre, puis la bibliothèque */
+export function livresKey(e) {
+  if (/^[0-9]$/.test(e.key)) typeKey(e.key); else if (e.key === 'Backspace') typeKey('⌫'); else if (e.key === 'Enter') { e.preventDefault(); if (V.ok) act('next'); else typeKey('OK'); }
+  else if (e.key === 'Escape') { if (V.b) { V.b = null; render(); } else closeLivres(); }
+}
+
+export function bindLivres() {
+  $('livresBody').addEventListener('click', e => {
+    const t = e.target.closest('[data-k],[data-go],[data-act],[data-book],[data-key]'); if (!t) return;
+    const d = t.dataset;
+    if (d.k !== undefined) tap(d.k); else if (d.key) { SFX.click(); typeKey(d.key); } else if (d.go) { SFX.click(); openPuzzle(V.b, +d.go); } else if (d.act) act(d.act);
+    else if (d.book) { SFX.click(); const b = BOOKS.find(q => q.id === d.book), n = nextOf(b, -1); openPuzzle(b, n < 0 ? 0 : n); }
+  });
+  $('btnLivresBack').addEventListener('click', () => { SFX.click(); V.b = null; render(); });
+  $('btnCloseLivres').addEventListener('click', closeLivres);
+  $('livresModal').addEventListener('click', e => { if (e.target === $('livresModal')) closeLivres(); });
+}

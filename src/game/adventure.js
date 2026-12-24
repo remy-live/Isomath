@@ -17,7 +17,7 @@ import { burstConfetti, fireworks, tableCell } from './investigation.js';
 import { inCab, LIFT, liftZ } from './lift-core.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
-import { SAVE, saveGame } from './save.js';
+import { lastCity, SAVE, saveGame } from './save.js';
 import { coinLabel, fewestCoins, SHOP_COINS, SHOP_PLACE, SHOP_ROOM } from './shop-core.js';
 import { initSoko, pushSoko, setSokoLevel, SOKO, sokoAtExit, sokoDeadEnd, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
@@ -63,7 +63,7 @@ export function leaveAdventure() {
   ADV.inTuto = false;
   if (EXPRESS.mode !== 'aventure') return;
   clearChapter(); EXPRESS.mode = 'story';
-  if (!CITY_ORDER.includes(W.id)) loadCity(CITY_ORDER.includes(SAVE.last) ? SAVE.last : CITY_ORDER[0], { quiet: true });
+  if (!CITY_ORDER.includes(W.id)) loadCity(lastCity(), { quiet: true });
 }
 
 function clearChapter() {

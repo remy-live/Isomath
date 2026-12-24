@@ -3,6 +3,7 @@ import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, TAU } from '../core/util.js';
 import { advAction, doAdvAction } from './adventure.js';
+import { petFrom, petName, petSave } from './animals.js';
 import { SFX } from './audio.js';
 import { stepCalc } from './calc.js';
 import { fmtPt, toMath, toWorld } from './coords.js';
@@ -14,6 +15,7 @@ import { figPage } from './figures.js';
 import { doPassage, gadgetAction, gadgetBeside, passageAction, useGadget } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
+import { atMaison, maisonAction, maisonAllowed } from './maison.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QGEN } from './questions.js';
 import { startReveal } from './reveal.js';
@@ -24,6 +26,7 @@ import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sid
 import { S, seeAll } from './state.js';
 import { traceHeading, traceSvg } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
+import { TROPHIES } from './trophies.js';
 import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { doVisitAction, visitAction } from './visit.js';
 import { emote, W } from './world.js';
@@ -31,6 +34,7 @@ import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
 import { foldCardOnSmall, renderProgress, updateCard } from '../ui/hud.js';
 import { inputVec, setPov } from '../ui/input.js';
+import { doMaison, enterMaison } from '../ui/maison-panel.js';
 import { toast } from '../ui/toast.js';
 
 export const curStep = () => {
@@ -126,9 +130,10 @@ export function chapterDone(pov) {
   burstConfetti(W.player.x, W.player.y);
   const text = all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est entièrement reconstitué ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective : ${got} étoiles sur ${max} dans cette ville.`
     : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or : ${got} étoiles sur ${max}. La piste continue dans une autre ville…`;
-  const buttons = [{ label: 'Rester ici', cls: '' }];
-  if (next) buttons.push({ label: `Aller à ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
-  const res = { who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text: pov ? `${text}\n${pov.text}` : text, buttons };
+  const buttons = [...(maisonAllowed() ? [{ label: '🏡 Voir chez moi', cls: '', fn: () => enterMaison() }] : []), { label: 'Rester ici', cls: '' }];   /* « Rester ici » ou la ville suivante en dernier : c'est le bouton mis en avant */
+  if (next) buttons.push({ label: `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
+  const pet = petFrom(W.id), gain = maisonAllowed() ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
+  const res = { who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
   /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */
   fireworks(); emote(W.player, 'cheer', 4); for (const w of W.walkers) if (Math.hypot(w.x - W.player.x, w.y - W.player.y) < 5) emote(w, 'cheer', 4);
   openDlg([...reviewPages(q, p), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);
@@ -149,6 +154,12 @@ export function nearNpc(r = 0.8) {
   return best;
 }
 
+/* le simple objet à regarder dont on est le plus près (ou null) */
+function homeLook() {
+  const P = W.player, l = W.C.looks.find(q => Math.hypot(q.x - P.x, q.y - P.y) < q.r);
+  return l ? { kind: 'look', o: l, label: `👁 Regarder : ${l.name}` } : null;
+}
+
 /* Ce que le bouton d'action fera ici (même ordre de priorité que doAction) */
 /* Le nom d'un personnage ne s'affiche que si on le connaît : un témoin déjà trouvé, quelqu'un à qui l'on a parlé, ou quelqu'un qui propose une épreuve.
    Sinon il suffirait de lire les étiquettes pour trouver le témoin, sans calculer ses coordonnées. */
@@ -157,6 +168,7 @@ export const knownNpc = n => seeAll() || !!n.act || !!n.express || (n.step !== u
 const meet = n => { const m = prog(W.id).met; if (!m.includes(npcKey(n))) { m.push(npcKey(n)); saveGame(); } };
 
 export function findInteract() {
+  if (atMaison()) return maisonAction() || homeLook() || { kind: 'inspect' };   /* chez soi : les meubles, les animaux, les trophées (game/maison.js) */
   const aa = advAction(); if (aa) return aa;   /* aventure : ramasser un objet, pousser une caisse, taper un code */
   const da = deliveryAction(); if (da) return da;   /* livraison : prendre, échanger, donner */
   const ca = catAction(); if (ca) return ca;   /* Pythagoria : poser ou reprendre un chat */
@@ -223,6 +235,7 @@ export function doAction(forceInspect) {
   if (S.dlg) { nextDlg(); return; }
   let it = forceInspect && forceInspect.kind ? forceInspect : findInteract(); const P = W.player, st = curStep();
   if (forceInspect === true && it.kind !== 'solve') it = { kind: 'inspect' };
+  if (it.kind === 'maison') { doMaison(it); return; }
   if (it.kind === 'adv') { doAdvAction(it); return; }
   if (it.kind === 'visit') { doVisitAction(it); return; }
   if (it.kind === 'gadget') { useGadget(it.o); return; }

@@ -11,12 +11,13 @@ import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setTier } 
 import { gadgetAt, useGadget } from '../game/gadgets.js';
 import { curStep, doAction, hailWalker, nearNpc, walkTo } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
+import { atMaison, maisonTap } from '../game/maison.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
 import { REV, revealLift } from '../game/reveal.js';
 import { POV_GAIN, povAvailable, tickPov } from '../game/reward.js';
 import { codeAction, codeAt, doCodeAction, emptyBag } from '../game/sacoche.js';
 import { prog, saveGame } from '../game/save.js';
-import { S } from '../game/state.js';
+import { baseZoom, S } from '../game/state.js';
 import { closeTable, resetTable, TABLE, tableAt, tableTap, tableTargets } from '../game/tabletop.js';
 import { TUTO, tutoSkip } from '../game/tuto.js';
 import { W } from '../game/world.js';
@@ -28,6 +29,8 @@ import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
+import { livresKey, livresOpen } from './livres-panel.js';
+import { bindMaison, doMaison, PLACING, placingKey, placingTap } from './maison-panel.js';
 import { openProfiles, profilesOpen } from './profiles-panel.js';
 import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
 import { toast } from './toast.js';
@@ -72,7 +75,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || remarksOpen() || profilesOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || livresOpen() || $('maisonModal').classList.contains('show') || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -80,14 +83,14 @@ export function tickPas(dt) {
 export function recenter() {
   if (POV.on) setPov(false);
   const d = CITY_DEFS[W.id];
-  S.follow = true; S.tYaw = S.yaw + angDiff(d.yaw, S.yaw); S.tPitch = d.pitch; S.tZoom = 3.0; S.is2D = false; syncToggles();
+  S.follow = true; S.tYaw = S.yaw + angDiff(d.yaw, S.yaw); S.tPitch = d.pitch; S.tZoom = baseZoom(d); S.is2D = false; syncToggles();
 }
 
 /* Le bouton « Recentrer » n'apparaît que si la caméra a été déplacée */
 export function cameraMoved() {
   if (POV.on || viewLocked() || REV.cur) return false;   /* pendant une découverte, c'est le jeu qui tient la caméra */
   const d = CITY_DEFS[W.id];
-  return !S.follow || Math.abs(angDiff(S.tYaw, d.yaw)) > 0.05 || Math.abs(S.tPitch - d.pitch) > 0.05 || Math.abs(S.tZoom - 3.0) > 0.25;
+  return !S.follow || Math.abs(angDiff(S.tYaw, d.yaw)) > 0.05 || Math.abs(S.tPitch - d.pitch) > 0.05 || Math.abs(S.tZoom - baseZoom(d)) > 0.25;
 }
 
 export function snapPt(w) { const m = toMath(w.x, w.y), rx = Math.round(m[0]), ry = Math.round(m[1]); if (Math.hypot(m[0] - rx, m[1] - ry) < 0.3) { const q = toWorld([rx, ry]); return { x: q[0], y: q[1] }; } return { x: Math.round(w.x * 10) / 10, y: Math.round(w.y * 10) / 10 }; }
@@ -102,9 +105,11 @@ export function onTap(sx, sy) {
   const w = cam.unproj(sx, sy, 0);
   if (S.ruler) { const pt = snapPt(w); if (!S.rulerA || S.rulerB) { S.rulerA = pt; S.rulerB = null; SFX.click(); } else { S.rulerB = pt; SFX.talk(); } return; }
   if (S.dlg) return;
+  if (PLACING.id) { placingTap(); return; }   /* on pose un meuble : c'est par ses coordonnées, pas au doigt (ui/maison-panel.js) */
   if (TABLE.g) { const t = tableAt(sx, sy, cam); if (t) tableTap(t.i); return; }   /* casse-tête sur la table : on touche d'où l'on prend, puis où l'on pose */
   if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
   { const t = advTap(sx, sy, cam); if (t) { walkTo(t.x, t.y, doAction); return; } }   /* aventure : un clic sur un objet à utiliser (les pièces de la boulangerie) y mène et s'en sert */
+  if (atMaison() && maisonTap(sx, sy, cam, doMaison)) return;
   for (const n of W.npcs) { if (n.hidden) continue; const q = cam.proj(n.x, n.y, n.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { walkTo(n.x, n.y, () => { if (nearNpc(1.0)) doAction(); }); return; } }
   W.hailed = null;   /* un clic ailleurs : le passant qu'on avait hélé repart */
   for (const k of W.walkers) { const q = cam.proj(k.x, k.y, k.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { hailWalker(k); return; } }   /* un passant : il s'arrête et attend le détective */
@@ -168,6 +173,7 @@ export function bindEvents() {
   $('btnGrade').addEventListener('click', () => { $('btnBook').click(); });
   $('gadLine').addEventListener('click', () => { $('btnBook').click(); });
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
+  bindMaison();
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
   $('btnProfil').addEventListener('click', () => { SFX.click(); openProfiles(); });
   $('btnExport').addEventListener('click', () => { closePopups(); $('btnBook').click(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });
@@ -175,8 +181,8 @@ export function bindEvents() {
   $('btnDesign').addEventListener('click', () => { closePopups(); renderWardrobe(); $('designPanel').classList.toggle('show'); SFX.click(); });
   $('btnCloseDesign').addEventListener('click', () => { $('designPanel').classList.remove('show'); });
   $('btnTableReset').addEventListener('click', () => { resetTable(); SFX.click(); }); $('btnTableQuit').addEventListener('click', () => { closeTable(); SFX.click(); });
-  $('btnCalc').addEventListener('click', () => { closePopups(); renderCalcPanel(); $('designPanel').classList.remove('show'); $('calcPanel').classList.add('show'); SFX.click(); });
-  $('btnCloseCalc').addEventListener('click', () => { $('calcPanel').classList.remove('show'); });
+  $('btnCoords').addEventListener('click', () => { closePopups(); renderCalcPanel(); $('designPanel').classList.remove('show'); $('coordsPanel').classList.add('show'); SFX.click(); });
+  $('btnCloseCoords').addEventListener('click', () => { $('coordsPanel').classList.remove('show'); });
   $('sldTilt').addEventListener('input', e => { setPov(false); S.tPitch = clamp(Number(e.target.value) * Math.PI / 180, PITCH_MIN, PITCH_MAX); S.is2D = false; syncToggles(); });
   $('sldYaw').addEventListener('input', e => { const v = Number(e.target.value) * Math.PI / 180; S.tYaw = S.yaw + angDiff(v, S.yaw); });
   $('btnFoldCase').addEventListener('click', () => { const cc = $('caseCard'); cc.classList.toggle('collapsed'); $('btnFoldCase').textContent = cc.classList.contains('collapsed') ? '+' : '−'; });
@@ -253,6 +259,8 @@ export function bindEvents() {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
+    if (livresOpen()) { livresKey(e); return; }
+    if (PLACING.id) { placingKey(e); return; }
     if (TABLE.g && !S.dlg) { if (e.code === 'Escape') closeTable(); else if (/^(Digit|Numpad)[1-4]$/.test(e.code)) { const i = +e.code.slice(-1) - 1; if (i < tableTargets().length) tableTap(i); } return; }   /* à la table : 1, 2, 3 (4) pour les emplacements, Échap pour sortir */
     if ($('helpModal').classList.contains('show')) { if (['Enter', 'Space', 'Escape'].includes(e.code)) $('helpModal').classList.remove('show'); return; }
     if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { if (!e.repeat) doAction(); return; }

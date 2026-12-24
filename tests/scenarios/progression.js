@@ -109,7 +109,7 @@
   if (!/acheté/.test(m1) || G.coinsLeft() !== 16) issues.push('achat : ' + m1 + ' / reste ' + G.coinsLeft());
   if (JSON.stringify(G.W.player.look) === before) issues.push('apparence inchangée après achat');
   if (!/Réservé/.test(G.useItem('chief'))) issues.push('objet réservé à un grade achetable trop tôt');
-  G.useItem('dog'); G.dressPlayer(); for (let i = 0; i < 30; i++) G.step(1 / 30);
+  G.SAVE.pets = { home: ['filou'], walk: 'filou', names: {} }; G.dressPlayer(); for (let i = 0; i < 30; i++) G.step(1 / 30);
   if (!G.W.pets.some(p => p.ofPlayer)) issues.push('le compagnon ne suit pas le détective');
   /* chats de Pythagoria : refus d'une case hors de sa table, accord trop grand, puis bonne solution */
   G.loadCity('pytha', { quiet: true, snap: true }); G.setMode('express');

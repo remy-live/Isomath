@@ -1,12 +1,13 @@
 /* ★ Garde-robe du détective : objets achetés avec les pièces 🪙, certains réservés à un grade.
    Pièces : une par question de passant réussie (grande enquête) et une par étoile gagnée en affaire express.
    Un objet = { id, slot, label, price, grade (indice dans GRADES, facultatif), set (champs de l'apparence) }.
+   Les compagnons ne s'achètent pas : on les adopte (game/animals.js).
    Souvenir d'un lieu = { id, slot, label, lieu, set } : il ne s'achète pas, on le gagne en essayant toutes les manipulations de ce lieu. */
 import { CITY_DEFS, CITY_ORDER } from '../cities/index.js';
 import { prog, SAVE, saveGame } from './save.js';
 import { gradeIndex, GRADES } from './skills.js';
 
-export const SLOTS = [['hat', 'Chapeaux'], ['face', 'Visage'], ['coat', 'Manteaux'], ['acc', 'Accessoires'], ['pet', 'Compagnon']];
+export const SLOTS = [['hat', 'Chapeaux'], ['face', 'Visage'], ['coat', 'Manteaux'], ['acc', 'Accessoires']];
 
 export const ITEMS = [
   { id: 'cap', slot: 'hat', label: '🧢 Casquette', price: 4, set: { hat: 'cap', hatCol: '#1d4ed8' } },
@@ -74,10 +75,7 @@ export const ITEMS = [
   { id: 'zephyr', slot: 'hat', label: '☁️ Couronne des vents', lieu: 'nuages', set: { hat: 'crown', hatCol: '#7dd3fc' } },
   { id: 'praline', slot: 'coat', label: '🍭 Tablier de confiseur', lieu: 'bonbons', set: { coat: '#f472b6', collar: '#fff7ed', pant: '#7b4a2b' } },
   { id: 'scaphandre', slot: 'hat', label: '🤿 Casque de scaphandrier', lieu: 'abysses', set: { hat: 'helmet', hatCol: '#b45309' } },
-  { id: 'shopbag', slot: 'acc', label: '🛍️ Sac des Galeries', lieu: 'galeries', set: { acc: 'bag', accCol: '#ec4899' } },
-  { id: 'dog', slot: 'pet', label: '🐕 Chien pisteur', price: 15, grade: 1, set: { kind: 'dog', col: '#b45309', col2: '#92400e' } },
-  { id: 'cat', slot: 'pet', label: '🐈 Chat complice', price: 15, grade: 1, set: { kind: 'cat', col: '#f8fafc', col2: '#94a3b8' } },
-  { id: 'goldpet', slot: 'pet', label: '🦊 Renard doré', price: 30, grade: 5, set: { kind: 'dog', col: '#f59e0b', col2: '#fde68a' } }
+  { id: 'shopbag', slot: 'acc', label: '🛍️ Sac des Galeries', lieu: 'galeries', set: { acc: 'bag', accCol: '#ec4899' } }
 ];
 
 export function wardrobe() {
@@ -89,7 +87,7 @@ export function wardrobe() {
 /* Pièces gagnées partout, moins celles dépensées */
 export function coinsEarned() {
   let n = 0; for (const id of CITY_ORDER) n += prog(id).coins;
-  return n + ((SAVE.express && SAVE.express.coins) || 0);
+  return n + ((SAVE.express && SAVE.express.coins) || 0) + ((SAVE.livres && SAVE.livres.coins) || 0);   /* les affaires express, et les énigmes des livres (game/books.js) */
 }
 export const coinsLeft = () => coinsEarned() - wardrobe().spent;
 
@@ -121,8 +119,6 @@ export function dressLook(base) {
   for (const slot of ['hat', 'face', 'coat', 'acc']) { const it = ITEMS.find(i => i.id === w.worn[slot]); if (it) Object.assign(L, it.set); }
   return L;
 }
-
-export const wornPet = () => { const it = ITEMS.find(i => i.id === wardrobe().worn.pet); return it ? it.set : null; };
 
 /* objets débloqués par un grade (pour le message de promotion) */
 export const unlockedBy = g => ITEMS.filter(i => i.grade === g).map(i => i.label);

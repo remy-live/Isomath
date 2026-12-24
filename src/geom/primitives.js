@@ -1,5 +1,5 @@
 /* Briques de géométrie : boîtes, cylindres, cônes, dômes, voûtes, toits, tiges, constructeur local pivoté. */
-import { adjustHex } from '../core/util.js';
+import { adjustHex, TAU } from '../core/util.js';
 
 export function faceNormal(verts) {
   const a = verts[0], b = verts[1], c = verts[2];
@@ -184,6 +184,16 @@ export function makeArcBlockPart(cx, cy, r0, r1, a0, a1, z0, h, wallCol, topCol,
     [P(r1, a1, z0), P(r0, a1, z0), P(r0, a1, z1), P(r1, a1, z1)], [P(r0, a1, z0), P(r0, a0, z0), P(r0, a0, z1), P(r0, a1, z1)]].map(verts => ({ verts, color: wallCol }));
   faces.push({ verts: [P(r0, a0, z1), P(r1, a0, z1), P(r1, a1, z1), P(r0, a1, z1)], color: topCol ?? wallCol });
   return finalizePart(faces, { center: P((r0 + r1) / 2, (a0 + a1) / 2, (z0 + z1) / 2), ...opts });
+}
+
+/* Un anneau entier, posé à plat (margelle, bouée, bord de panier), en n pans jointifs ; cols : ses couleurs, l'une après l'autre (une seule en général) */
+export function makeRingPart(cx, cy, r0, r1, z0, h, cols, topCol = null, n = 16) {
+  const faces = [], z1 = z0 + h, P = (r, i, z) => { const a = i / n * TAU; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]; };
+  for (let i = 0; i < n; i++) {
+    const color = cols[i % cols.length];
+    faces.push({ verts: [P(r1, i, z0), P(r1, i + 1, z0), P(r1, i + 1, z1), P(r1, i, z1)], color, smooth: true }, { verts: [P(r0, i + 1, z0), P(r0, i, z0), P(r0, i, z1), P(r0, i + 1, z1)], color, smooth: true }, { verts: [P(r0, i, z1), P(r1, i, z1), P(r1, i + 1, z1), P(r0, i + 1, z1)], color: topCol || color, smooth: true });
+  }
+  return finalizePart(faces, { center: [cx, cy, z0 + h / 2] });
 }
 
 /* Une boule entière (ballon, boule d'équilibre, planète) centrée en (cx, cy, cz) ; o.band : couleur d'une bande à l'équateur */

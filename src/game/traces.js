@@ -127,7 +127,7 @@ const DECOYS = [
 ];
 export function plantDecoys(C, keep) {
   C.decoys = [];
-  if (C.fixedView || C.autoSteps || !C.view) return;   /* pas dans une salle cadrée en entier ni dans un parcours d'épreuves */
+  if (C.fixedView || C.autoSteps || C.home || !C.view) return;   /* pas dans une salle cadrée en entier ni dans un parcours d'épreuves */
   const rnd = mulberry32(hashStr('parasites-' + C.id)), [x0, y0, size] = C.view, seen = NAV.reachable(C.spawn.x, C.spawn.y), kinds = DECOYS.filter(d => !(d.out && C.indoor)), want = C.mini ? 2 : 4;
   const far = (list, x, y, d) => list.every(o => Math.hypot((o.x ?? o[0]) - x, (o.y ?? o[1]) - y) > d);
   for (let t = 0; t < 3000 && C.decoys.length < want; t++) {

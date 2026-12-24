@@ -5,7 +5,7 @@ import { saveGame } from '../game/save.js';
 import { updateCard } from './hud.js';
 
 export function renderCalcPanel() {
-  const set = calcSetting(), body = $('calcBody'), dis = set.locked ? ' disabled' : '';
+  const set = calcSetting(), body = $('coordsBody'), dis = set.locked ? ' disabled' : '';
   let html = set.locked ? '<p class="calc-note">Réglage imposé par la page qui accueille le jeu.</p>' : '<p class="calc-note">De temps en temps, une étape qui donnait son point en clair le donne par deux calculs. Chaque sorte ne sert qu\'à partir de son niveau ; sa fiche « Méthode » est dans le Carnet.</p>';
   html += '<div class="sec-lbl">Fréquence</div>' + CALC_FREQS.map(f => `<label class="calc-row"><input type="radio" name="calcFreq" value="${f[0]}"${f[0] === set.freq ? ' checked' : ''}${dis}> ${f[1]}</label>`).join('');
   for (const lv of ['6e', '5e', '4e', '3e']) {

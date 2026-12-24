@@ -79,10 +79,18 @@
   }
   /* les panneaux et les autres modes, une fois */
   issues = []; seen.clear(); localStorage.clear(); G.setMode('story'); G.loadCity('grid', { quiet: true, snap: true }); if (G.S.dlg) G.closeDlgForTest(); await frame();
-  for (const [btn, panel, close] of [['btnMenu', 'menuPanel', 'btnMenu'], ['btnTools', 'toolsPanel', 'btnTools'], ['btnBook', 'bookModal', 'btnCloseBook'], ['btnHelp', 'helpModal', 'btnCloseHelp'], ['btnDesign', 'designPanel', 'btnCloseDesign'], ['btnCalc', 'calcPanel', 'btnCalcClose'], ['btnDraft', 'draftModal', 'btnDraftClose'], ['btnHome', 'homeModal', 'btnCloseHome']]) {
+  for (const [btn, panel, close] of [['btnMenu', 'menuPanel', 'btnMenu'], ['btnTools', 'toolsPanel', 'btnTools'], ['btnBook', 'bookModal', 'btnCloseBook'], ['btnHelp', 'helpModal', 'btnCloseHelp'], ['btnDesign', 'designPanel', 'btnCloseDesign'], ['btnCalc', 'calcPanel', 'btnCalcClose'], ['btnCoords', 'coordsPanel', 'btnCloseCoords'], ['btnDraft', 'draftModal', 'btnDraftClose'], ['btnHome', 'homeModal', 'btnCloseHome']]) {
     $(btn).click(); await frame(); if (!$(panel).checkVisibility()) { add(panel, 'ne s\'ouvre pas'); continue; } check(panel, $(panel)); $(close).click(); await frame();
   }
   out.push({ city: 'panneaux', issues });
+  /* la maison : sa fiche, ses trois onglets, la barre où l'on écrit des coordonnées, la bibliothèque et une énigme de chaque livre, avec son indice */
+  issues = []; seen.clear(); G.S.debug = true; G.maisonSave().intro = true; G.enterMaison(); if (G.S.dlg) G.closeDlgForTest(); await frame(); card(); hud('maison');
+  for (const t of ['meubles', 'animaux', 'trophees']) { document.querySelector(`#maisonActs [data-tab="${t}"]`).click(); await frame(); check(`maison, ${t}`, $('maisonModal')); $('btnCloseMaison').click(); }
+  G.startPlacing('fauteuil'); for (const k of '4;8') G.placingKey({ key: k, preventDefault() {} }); await frame(); check('maison, pose d\'un meuble', $('placeBar')); $('btnPlaceView').click(); await frame(); check('maison, pose vue de dessus', $('placeBar')); $('btnPlaceNo').click();
+  G.openLivres(); await frame(); check('bibliothèque', $('livresModal'));
+  for (const b of G.BOOKS) { document.querySelector(`[data-book="${b.id}"]`).click(); document.querySelector('[data-act="hint"]').click(); await frame(); check(`livre ${b.id}`, $('livresModal')); document.querySelector(`[data-go="${b.puzzles.length - 1}"]`).click(); await frame(); check(`livre ${b.id}, dernière énigme`, $('livresModal')); $('btnLivresBack').click(); }
+  $('btnCloseLivres').click(); G.S.debug = false; G.setMode('story'); G.loadCity('grid', { quiet: true, snap: true }); if (G.S.dlg) G.closeDlgForTest();
+  out.push({ city: 'maison', issues });
   issues = []; seen.clear(); G.setMode('express'); await frame(); card(); hud('affaire express');
   if (G.S.dlg) G.closeDlgForTest(); for (let k = 0; k < 12; k++) { card(); G.EXPRESS.cur && hud(`express ${G.EXPRESS.cur.id}`); $('btnCaseHint').click(); hud(`express ${G.EXPRESS.cur && G.EXPRESS.cur.id}, indice`); $('caseHint').classList.remove('show'); if (G.nextCase) G.nextCase(); else break; await frame(); }
   G.setMode('story'); out.push({ city: 'express', issues });

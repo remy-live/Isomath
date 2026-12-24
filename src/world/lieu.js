@@ -10,7 +10,7 @@ import { chaseTalk } from '../game/chase.js';
 import { courseTalk } from '../game/course.js';
 import { TABLE } from '../game/tabletop.js';
 import { W } from '../game/world.js';
-import { makeArcBlockPart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makeGroupPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { makeArcBlockPart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makeGroupPart, makeRingPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 import { placeParts } from '../render/gl.js';
 import { addLook, colCirc, colRect, G, newCity, PAL, PROP } from './kit.js';
 import { placeLM } from './landmarks.js';
@@ -75,12 +75,12 @@ const DETAILS = {
   brindille: (x, y, r, col) => { const a = r() * TAU; return [makeRodPart([x - Math.cos(a) * 0.09, y - Math.sin(a) * 0.09, 0.012], [x + Math.cos(a) * 0.09, y + Math.sin(a) * 0.09, 0.012], 0.01, col), makeRodPart([x, y, 0.012], [x + Math.cos(a + 0.8) * 0.06, y + Math.sin(a + 0.8) * 0.06, 0.012], 0.008, col)]; },
   gravats: (x, y, r, col) => [0, 1, 2].map(() => makeRotZBox(x + (r() - 0.5) * 0.14, y + (r() - 0.5) * 0.14, 0, 0.04 + r() * 0.05, 0.03 + r() * 0.03, 0.02 + r() * 0.025, r() * TAU, col, col)),
   herbier: (x, y, r, col) => [0, 1, 2, 3, 4].map(() => makeConePart(x + (r() - 0.5) * 0.12, y + (r() - 0.5) * 0.12, 0, 0.012, 0.12 + r() * 0.1, 4, col, { closeBottom: false, smooth: true })),   /* de hautes herbes, des roseaux */
-  cratere: (x, y, r, col) => { const s = 0.07 + r() * 0.08; return [makeArcBlockPart(x, y, s, s * 1.35, 0, TAU, 0, 0.018, col, col)]; }
+  cratere: (x, y, r, col) => { const s = 0.07 + r() * 0.08; return [makeRingPart(x, y, s, s * 1.35, 0, 0.018, [col])]; }
 };
 
 /* Le petit mobilier semé par L.dress : des formes rondes, solides, que l'on contourne. Chacun rend ses morceaux autour de (0 ; 0) et son rayon au sol. */
 const DOME = (x, y, z, rx, ry, rz, col, n = 7) => makeDomePart(x, y, z, rx, ry, rz, n, 3, col, { closeBottom: true });
-const MEUBLES = {
+export const MEUBLES = {
   rocher: (r, col = '#a8a29e', col2 = '#8d877c') => ({ r: 0.24, parts: [DOME(0, 0, 0, 0.2, 0.16, 0.17 + r() * 0.06, col, 6), DOME(0.15, 0.08, 0, 0.11, 0.1, 0.1, col2, 5), DOME(-0.12, -0.1, 0, 0.08, 0.09, 0.07, col2, 5)] }),
   buisson: (r, col = '#4f9a4a', fleur) => ({ r: 0.24, parts: [DOME(0, 0, 0, 0.2, 0.18, 0.2, col), DOME(0.13, 0.07, 0, 0.13, 0.12, 0.15, col), DOME(-0.1, -0.09, 0, 0.12, 0.12, 0.13, col),
     ...(fleur ? [[0.05, -0.14, 0.12], [-0.15, 0.02, 0.13], [0.16, 0.12, 0.13], [0, 0.05, 0.2], [-0.08, 0.14, 0.1]].map(q => makeBallPart(q[0], q[1], q[2], 0.028, 5, 3, fleur)) : [])] }),
@@ -111,7 +111,7 @@ const MEUBLES = {
   conserves: (r, col = '#dc2626', col2 = '#facc15') => ({ r: 0.2, parts: [[-0.1, 0, 0], [0, 0, 0], [0.1, 0, 0], [-0.05, 0, 0.1], [0.05, 0, 0.1], [0, 0, 0.2]].map((q, i) => makeCylPart(q[0], q[1], q[2], 0.048, 0.1, 8, i % 2 ? col2 : col, '#cbd5e1', { smooth: true, closeBottom: true })) }),
   bonbonne: (r, col = '#0ea5e9') => ({ r: 0.15, parts: [[-0.06, 0, col], [0.07, 0.03, '#f59e0b']].flatMap(q => [makeCylPart(q[0], q[1], 0, 0.06, 0.4, 9, q[2], q[2], { smooth: true }), makeBallPart(q[0], q[1], 0.4, 0.06, 8, 4, q[2]), makeCylPart(q[0], q[1], 0.45, 0.02, 0.05, 6, '#475569', '#475569')]) }),
   jarre: (r, col = '#c2703d') => ({ r: 0.17, parts: [makeBlobPart(0, 0, 0.17, 0.14, 0.14, 0.17, 9, 5, col), makeCylPart(0, 0, 0.31, 0.06, 0.07, 8, col, '#3b1d0c', { smooth: true }), makeCylPart(0, 0, 0.38, 0.075, 0.018, 8, '#a85a2c', '#3b1d0c', { smooth: true, closeBottom: true }), ...[-1, 1].map(s => makeRodPart([s * 0.07, 0, 0.36], [s * 0.15, 0, 0.26], 0.014, '#a85a2c'))] }),
-  bouee: (r, col = '#ef4444') => ({ r: 0.18, parts: [makeArcBlockPart(0, 0, 0.08, 0.16, 0, TAU, 0.0, 0.07, col, col), ...[0, 1, 2, 3].map(k => makeArcBlockPart(0, 0, 0.078, 0.162, k * 1.5708 + 0.2, k * 1.5708 + 0.55, 0.0, 0.072, '#f8fafc', '#f8fafc'))] }),
+  bouee: (r, col = '#ef4444') => ({ r: 0.18, parts: [makeRingPart(0, 0, 0.08, 0.16, 0, 0.07, ['#f8fafc', col, col, col])] }),
   projecteur: () => ({ r: 0.16, parts: [...[0, 1, 2].map(k => makeRodPart([0, 0, 0.36], [Math.cos(k * 2.094) * 0.13, Math.sin(k * 2.094) * 0.13, 0], 0.012, '#1f2937')), makeCylPart(0, 0, 0.36, 0.014, 0.18, 6, '#1f2937', '#1f2937'), makeCylHorizX(0.02, 0, 0.6, 0.07, 0.16, 9, '#111827', '#fde68a', { smooth: true })] }),
   massif: (r, col = '#f472b6', col2 = '#facc15') => ({ r: 0.26, parts: [makeCylPart(0, 0, 0, 0.24, 0.05, 12, '#a8a29e', '#6b4a34', { smooth: true }), ...Array.from({ length: 9 }, (_, k) => { const a = k / 9 * TAU, d = k % 3 ? 0.15 : 0.05; return [makeConePart(Math.cos(a) * d, Math.sin(a) * d, 0.05, 0.03, 0.08, 4, '#4d8a45', { smooth: true }), makeBallPart(Math.cos(a) * d, Math.sin(a) * d, 0.14, 0.035, 5, 3, k % 2 ? col : col2)]; }).flat()] })   /* un massif de fleurs dans sa bordure de pierre */
 };

@@ -36,6 +36,7 @@
   <div class="pop-panel menu-panel" id="menuPanel" role="menu" aria-label="Menu">
     <div class="menu-sec">Jouer</div>
     <button class="menu-row" id="btnHome" role="menuitem">🏠 Changer de mode</button>
+    <button class="menu-row" id="btnMaisonMenu" role="menuitem">🏡 Ma maison</button>
     <button class="menu-row" id="btnDesign" role="menuitem">🎨 Ambiance, tenue, garde-robe</button>
     <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
     <div class="menu-sec">Affichage</div>
@@ -46,7 +47,7 @@
     <button class="menu-row tog" id="btnAudio" role="menuitemcheckbox">Son<i></i></button>
     <div class="menu-sec">Pour l'enseignant</div>
     <button class="menu-row tog" id="btnClasse" role="menuitemcheckbox">🏫 Mode classe (vidéoprojecteur)<i></i></button>
-    <button class="menu-row" id="btnCalc" role="menuitem">🧮 Coordonnées à calculer</button>
+    <button class="menu-row" id="btnCoords" role="menuitem">🧮 Coordonnées à calculer</button>
     <button class="menu-row" id="btnExport" role="menuitem">📤 Résultats des élèves</button>
   </div>
 
@@ -63,6 +64,7 @@
       <div class="side-line hunt" id="huntLine"></div>
       <div class="side-line hunt" id="gadLine"></div>
       <div class="side-line course" id="courseLine"></div>
+      <div class="maison-acts" id="maisonActs"><button class="pbtn green" data-tab="meubles"><i>🪑</i>Meubles</button><button class="pbtn" data-tab="animaux"><i>🐾</i>Animaux</button><button class="pbtn" data-tab="trophees"><i>🏆</i>Trophées</button><button class="pbtn blue" id="btnQuitMaison"><i>🔎</i>Enquêter</button></div>
       <div class="exp-actions" id="expActions">
         <button class="pbtn blue" id="btnAnswer">✍️ Répondre</button>
         <button class="pbtn classe-only" id="btnReveal" title="Montrer la solution à toute la classe">👁 Révéler</button>
@@ -96,12 +98,18 @@
     <button class="view-recenter" id="btnRecenter" aria-label="Recentrer" title="Revenir derrière le détective, vue normale">⌖<span class="lbl"> Recentrer</span></button>
   </div>
 
+  <div class="place-bar" id="placeBar" role="group" aria-label="Poser un meuble">
+    <b id="placeName"></b>
+    <div class="place-row"><span>au point (</span><button class="place-in" id="placeX" aria-label="Abscisse"></button><span>;</span><button class="place-in" id="placeY" aria-label="Ordonnée"></button><span>)</span><span id="placeMsg" role="status"></span></div>
+    <div class="place-keys" id="placeKeys"></div>
+    <div class="table-btns"><button class="pbtn" id="btnPlaceNo">✕ Annuler</button><button class="pbtn" id="btnPlaceView">▦ Dessus</button><button class="pbtn" id="btnPlaceTurn">⟳ Tourner</button><button class="pbtn green" id="btnPlaceOk">✔ Poser</button></div>
+  </div>
   <div class="table-bar" id="tableBar" role="group" aria-label="Casse-tête"><b id="tableGoal"></b><span id="tableInfo"></span><span id="tableMsg"></span><div class="table-btns"><button class="pbtn" id="btnTableReset">↺ Recommencer</button><button class="pbtn blue" id="btnTableQuit">✕ Plus tard</button></div></div>
   <div class="act-wrap"><button class="free-btn" id="btnFree" title="L'animal qui te suit retourne à sa place (touche L)">↩️ Laisser repartir l'animal</button><button class="act-btn" id="btnAct"><span class="act-key">Espace</span><span id="actLbl">🔍 Inspecter ici</span></button></div>
 
-  <aside class="side-panel" id="calcPanel">
-    <div class="panel-head"><span>🧮 Coordonnées à calculer</span><button class="pbtn" id="btnCloseCalc" style="padding:3px 9px">✕</button></div>
-    <div class="side-body" id="calcBody"></div>
+  <aside class="side-panel" id="coordsPanel">
+    <div class="panel-head"><span>🧮 Coordonnées à calculer</span><button class="pbtn" id="btnCloseCoords" style="padding:3px 9px">✕</button></div>
+    <div class="side-body" id="coordsBody"></div>
   </aside>
   <aside class="side-panel" id="designPanel">
     <div class="panel-head"><span>🎨 Design</span><button class="pbtn" id="btnCloseDesign" style="padding:3px 9px">✕</button></div>
@@ -180,6 +188,20 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="maisonModal">
+    <div class="modal-box maison-box" role="dialog" aria-label="Ma maison">
+      <div class="panel-head"><span class="maison-tabs" id="maisonTabs"><button class="seg-btn" data-tab="meubles">🪑 Meubles</button><button class="seg-btn" data-tab="animaux">🐾 Animaux</button><button class="seg-btn" data-tab="trophees">🏆 Trophées</button></span><span id="maisonCoins"></span><button class="pbtn" id="btnCloseMaison" aria-label="Fermer">✕</button></div>
+      <div class="modal-body" id="maisonBody"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="livresModal">
+    <div class="modal-box maison-box livres-box" role="dialog" aria-label="Ma bibliothèque">
+      <div class="panel-head"><button class="pbtn" id="btnLivresBack">← Livres</button><b id="livresTitle"></b><span id="livresCoins"></span><button class="pbtn" id="btnCloseLivres" aria-label="Fermer">✕</button></div>
+      <div class="modal-body" id="livresBody"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop home-backdrop" id="profilModal">
     <div class="profil-box" role="dialog" aria-labelledby="profilTitle">
       <div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div>
@@ -192,7 +214,7 @@
     <div class="home-box" role="dialog" aria-labelledby="homeTitle">
       <header class="home-head">
         <div><div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div><h1 id="homeTitle">Comment veux-tu jouer ?</h1></div>
-        <span class="home-who"><button class="pbtn" id="btnProfil" style="display:none"></button><span class="home-grade" id="homeGrade"></span></span>
+        <span class="home-who"><button class="pbtn" id="btnMaison">🏡 Ma maison</button><button class="pbtn" id="btnProfil" style="display:none"></button><span class="home-grade" id="homeGrade"></span></span>
       </header>
       <p class="home-intro" id="homeIntro"></p>
       <div class="mode-cards">

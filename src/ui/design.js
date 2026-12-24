@@ -4,9 +4,10 @@ import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { OUTFITS } from '../game/characters.js';
 import { CFG } from '../game/config.js';
-import { coinsLeft, currentGrade, dressLook, ITEMS, itemState, SLOTS, useItem, wornPet } from '../game/cosmetics.js';
+import { coinsLeft, currentGrade, dressLook, ITEMS, itemState, SLOTS, useItem } from '../game/cosmetics.js';
 import { currentFete, FETES } from '../game/fetes.js';
 import { loadCity } from '../game/loader.js';
+import { outdoorPet } from '../game/maison.js';
 import { SAVE, saveGame } from '../game/save.js';
 import { GRADES } from '../game/skills.js';
 import { S } from '../game/state.js';
@@ -48,7 +49,7 @@ export function dressPlayer() {
   const P = W.player; if (!P) return;
   P.look = dressLook(OUTFITS[S.outfit].look);
   W.pets = W.pets.filter(d => !d.ofPlayer);
-  const pet = wornPet();
+  const pet = outdoorPet();   /* celui qui sort avec lui (game/animals.js) ; à la maison, il est avec les autres */
   if (pet) { P.pet = { ...pet, ofPlayer: true, x: P.x - 0.2, y: P.y, z: P.z, yaw: P.yaw, phase: 0, mv: 0, seed: 7, sc: 0.9 }; W.pets.push(P.pet); } else P.pet = null;
 }
 

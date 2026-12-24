@@ -5,6 +5,8 @@ import { clamp, fmtCoord, fmtFr } from './core/util.js';
 import { CHAPTERS } from './game/adventure-chapters.js';
 import { ADV, advAction, advGoto, advSave, advSkip, advTap, advUndo, tickAdv } from './game/adventure.js';
 import { tickAmbiance } from './game/ambiance.js';
+import { adoptPet, ANIMALS, leavePet, petMet, petSave, walkPet } from './game/animals.js';
+import { BOOKS, bookSave } from './game/books.js';
 import { calcable, CALCS, calcSetting, setCalc, stepCalc, stepClue } from './game/calc.js';
 import { OUTFITS } from './game/characters.js';
 import { CHASE, chaseMoves, chaseTalk, tickChase } from './game/chase.js';
@@ -21,19 +23,22 @@ import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT,
 import { updateFauna } from './game/fauna.js';
 import { figProps } from './game/figprops.js';
 import { trackSteps } from './game/footprints.js';
+import { FURNITURE } from './game/furniture.js';
 import { doGadget, fireGadget, GAD, gadgetAction, gadgetAt, gadgetBeside, onTrack, passageAction, tickGadgets, useGadget } from './game/gadgets.js';
 import { HAZ, tickHazards } from './game/hazards.js';
 import { HUNT, huntAction, updateHuntLine } from './game/hunt.js';
 import { curStep, doAction, findInteract, hailWalker, tickAutoSteps, tickHail, tickMeet, walkTo } from './game/investigation.js';
 import { LIFT } from './game/lift-core.js';
 import { loadCity } from './game/loader.js';
+import { goMaison, maisonSave, maisonTargets, putFurniture, roomOpen, solvedCount, tickMaison, whyNot } from './game/maison.js';
 import { NAV } from './game/nav.js';
 import { POV, povCamera, povInput, updatePov } from './game/pov.js';
 import { curProfile, profiles, profilesOn, takePicked } from './game/profiles.js';
+import { PUZZLES } from './game/puzzles.js';
 import { REV, revealHole, tickReveal } from './game/reveal.js';
 import { earnPov, povReserve } from './game/reward.js';
 import { bagItems, codeAction, codeFinds, doCodeAction, emptyBag, hasItem, SAC, usesBag } from './game/sacoche.js';
-import { prog, SAVE, saveGame } from './game/save.js';
+import { lastCity, prog, SAVE, saveGame } from './game/save.js';
 import { SHOP_COINS, SHOP_ROOM } from './game/shop-core.js';
 import { SIDE, sideAction } from './game/sidequests.js';
 import { recordSkill } from './game/skills.js';
@@ -44,6 +49,7 @@ import { closeTable, resetTable, solveTable, TABLE, tableTap, tableTargets } fro
 import { cycleTheme, THEMES } from './game/themes.js';
 import { pushTraces, traceKnown } from './game/traces.js';
 import { doorAction, trialBest, TRIALS } from './game/trials.js';
+import { TROPHIES, trophyParts } from './game/trophies.js';
 import { tickTuto, TUTO, TUTO_STEPS, tutoSkip } from './game/tuto.js';
 import { VISIT, visitAction, visitShops } from './game/visit.js';
 import { SPEED, updateSim, W } from './game/world.js';
@@ -58,6 +64,8 @@ import { beacons, clearDraft, closeDraft, DRAFT, openDraft, placeBeacon, questio
 import { cityClock, cityUnlocked, openHome, playMode, storyCity, syncPas, tickCard, tickClock, updateCard } from './ui/hud.js';
 import { bindEvents, cameraMoved, curCam, enforceView, inputRaw, inputVec, onTap, recenter, set2D, setPov, tickPas, togglePas } from './ui/input.js';
 import { TROUSSE } from './ui/instruments.js';
+import { openLivres } from './ui/livres-panel.js';
+import { doMaison, enterMaison, PLACING, placingKey, startPlacing } from './ui/maison-panel.js';
 import { enterGame, openProfiles } from './ui/profiles-panel.js';
 import { colDist } from './world/kit.js';
 
@@ -68,7 +76,7 @@ export function step(dt) {
   const raw = inputRaw();
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt, raw.stick) : inputVec()));
   if (POV.on) updatePov(dt);
-  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickReveal(dt); tickHail();
+  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickReveal(dt); tickHail(); tickMaison(dt);
   tickExpress(dt); tickTuto(dt); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.mode === 'tuto' ? null : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt); tickHome(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
@@ -125,7 +133,7 @@ export function boot() {
   for (const k of ['ville', 'mode', 'design']) document.body.classList.toggle('lock-' + k, CFG.lock.has(k));
   document.body.classList.toggle('lock-vue', viewLocked()); document.body.classList.toggle('lock-2d', viewLocked() && CFG.vue === '2d');
   GLR.resize(); initMeshes(); buildDesignPanel(); bindEvents();
-  const first = CITY_ORDER.includes(CFG.ville) ? CFG.ville : CITY_ORDER.includes(SAVE.last) ? SAVE.last : CITY_ORDER[0];
+  const first = CITY_ORDER.includes(CFG.ville) ? CFG.ville : lastCity();
   loadCity(first, { quiet: true, snap: true }); applyDesign();
   if (CFG.vue === '2d') set2D(true); else if (CFG.vue === 'derriere') setPov(true);
   if (CFG.niveau) setTier(CFG.niveau);
@@ -135,7 +143,7 @@ export function boot() {
   if (profilesOn()) { const one = profiles().length === 1 && curProfile(); if (takePicked() || (one && one.seen)) enterGame(); else openProfiles(); }
   else if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { saveGame, tutoSkip, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, updateCard, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { BOOKS, PUZZLES, bookSave, openLivres, enterMaison, goMaison, putFurniture, whyNot, maisonSave, petSave, petMet, adoptPet, leavePet, walkPet, startPlacing, PLACING, placingKey, maisonTargets, doMaison, solvedCount, roomOpen, TROPHIES, FURNITURE, ANIMALS, trophyParts, saveGame, tutoSkip, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, updateCard, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, TUTO, TUTO_STEPS, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

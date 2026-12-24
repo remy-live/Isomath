@@ -17,10 +17,12 @@ import { pushVisit } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { finalizePart, makeArcBlockPart, makeBallPart, makeBoxPart, makeConePart, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart, makeVaultPart } from '../geom/primitives.js';
 import { makeVehBox, makeVehPrismY, makeWheelPartPro } from '../geom/vehicles.js';
+import { pushGhost } from './ghost.js';
 import { GLR, placeParts } from './gl.js';
 import { pushPlates } from './plates.js';
 import { beacons } from '../ui/draft.js';
 import { pathAt } from '../world/paths.js';
+import { isSmallPet, smallPetParts } from '../world/rides.js';
 
 export const MESH = {};
 
@@ -352,7 +354,18 @@ export function pushPerson(I, p, time) {
 }
 
 /* chien / chat */
+/* une petite bête (tortue, lapin, manchot…) : une seule pièce, qui se dandine, sautille ou rampe selon l'espèce */
+const _smallMesh = new Map(), SMALL_SC = { tortue: 0.8, singe: 0.85, mouton: 0.85, triceratops: 0.8 };   /* les plus grosses sont ramenées à la taille d'un chien */
+function pushSmallPet(I, d, time) {
+  if (!_smallMesh.has(d.kind)) _smallMesh.set(d.kind, GLR.mesh(smallPetParts(d.kind)));
+  const sc = (d.sc || 1) * (SMALL_SC[d.kind] || 1.05), mv = d.mv || 0, ph = (d.phase || 0) * 0.55, hops = d.kind === 'lapin' || d.kind === 'singe', breathe = 1 + 0.02 * Math.sin(time * 2.2 + (d.seed || 0));
+  const up = d.kind === 'perroquet' ? 0.02 + mv * (0.22 + 0.03 * Math.sin(time * 9)) : hops ? Math.abs(Math.sin(ph)) * 0.07 * mv : Math.abs(Math.sin(ph)) * 0.01 * mv;
+  pushShadow(I, d.x, d.y, d.z, 0.1 * sc, 0.07 * sc, d.yaw);
+  I.push({ mesh: _smallMesh.get(d.kind), M: M4.mul(M4.T(d.x, d.y, d.z + up), M4.RZ(d.yaw), M4.RX(hops ? 0 : 0.16 * mv * Math.sin(ph)), M4.RY(hops ? -0.2 * mv * Math.cos(ph) : 0), M4.S(sc, sc, sc * breathe * (d.nap ? 0.9 : 1))) });
+}
+
 export function pushPet(I, d, time) {
+  if (isSmallPet(d.kind)) { pushSmallPet(I, d, time); return; }
   const cat = d.kind === 'cat', sc = (d.sc || 1) * PERSON_K * (d.breed === 'small' ? 0.72 : 1), mv = d.mv || 0, ph = (d.phase || 0) * 1.6;
   const lg = d.breed === 'long' ? 1.45 : 1, lh = d.breed === 'long' ? 0.6 : 1;   /* teckel : long et bas sur pattes */
   const R = M4.mul(M4.T(d.x, d.y, d.z), M4.RZ(d.yaw), M4.S(sc));
@@ -586,7 +599,7 @@ export function collectInstances(I, cam, vis) {
   /* chasse de fête : les objets dorés tournent et flottent un peu */
   if (HUNT.mesh) for (const it of HUNT.items) if (!it.found && on(it.x, it.y)) { pushShadow(I, it.x, it.y, it.z, 0.09); I.push({ mesh: HUNT.mesh, M: M4.mul(M4.T(it.x, it.y, it.z + 0.06 + 0.04 * Math.sin(t * 2.5 + it.seed)), M4.RZ(t * 1.6 + it.seed)) }); }
   pushCodes(I, t); pushTable(I);
-  pushPuddles(I); pushSteps(I, t); pushTraces(I); pushFigProps(I);   /* flaques sous la pluie, empreintes dans la neige, traces laissées par le voleur */
+  pushPuddles(I); pushSteps(I, t); pushTraces(I); pushFigProps(I); pushGhost(I, t);   /* flaques sous la pluie, empreintes dans la neige, traces laissées par le voleur */
   if (W.C.draw) W.C.draw(I, t);   /* ce qu'une ville dessine elle-même à chaque image (le toit du Manoir) */
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
