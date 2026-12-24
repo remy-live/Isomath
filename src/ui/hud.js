@@ -18,10 +18,10 @@ import { POV } from '../game/pov.js';
 import { fmtReserve, povFree, povReserve } from '../game/reward.js';
 import { isDone, lastCity, prog, resetSave, SAVE, saveGame } from '../game/save.js';
 import { sideLineText } from '../game/sidequests.js';
+import { SIMPLE, wantsSimple } from '../game/simple.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
-import { TUTO, TUTO_STEPS } from '../game/tuto.js';
 import { visitCard, visiting } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { syncBag } from './bag.js';
@@ -35,7 +35,7 @@ const setOn = (id, on) => { const b = $(id); b.classList.toggle('active', !!on);
 
 export function syncToggles() {
   setOn('btnAxes', S.showAxes); setOn('btnGrid', S.showGrid); setOn('btnLabels', S.showLabels); setOn('btnGps', S.gps);
-  setOn('btnAudio', !S.muted); setOn('btnClasse', S.classe); setOn('btnRuler', S.ruler);
+  setOn('btnAudio', !S.muted); setOn('btnTop', S.is2D); setOn('btnSimple', SIMPLE.on); setOn('btnClasse', S.classe); setOn('btnRuler', S.ruler);
   $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
   $('btnVille').setAttribute('aria-pressed', String(!POV.on && !S.is2D)); $('btnDessus').setAttribute('aria-pressed', String(!POV.on && !!S.is2D)); $('btnPas').setAttribute('aria-pressed', String(POV.on));
@@ -73,13 +73,17 @@ export function renderProgress() {
   if ($('homeModal').classList.contains('show')) renderHome();
 }
 
-/* Accueil « Comment veux-tu jouer ? » : méta des cartes, niveau des affaires express, frise des villes */
+/* a-t-on déjà commencé la grande enquête ? */
+export const started = () => Object.values(SAVE.cities).some(c => c.step > 0 || c.intro);
+
+/* L'accueil : continuer la grande enquête, en grand ; les autres jeux et le choix d'une ville, repliés. Méta des cartes, niveau des affaires express, frise des villes */
 export function renderHome() {
   const g = GRADES[currentGrade()], e = exSave(), sc = storyCity(), q = QUESTS[sc], p = prog(sc), d = e.daily[todayKey()];
   $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
+  $('homeIntro').textContent = started() ? '' : `Le Compas d'Or a été volé, morceau par morceau. À toi de le retrouver, dans ${NB_TXT} villes !`;
   renderProfileChip(); $('btnMaison').style.display = maisonAllowed() ? '' : 'none';
   $('storyMeta').textContent = isDone(sc) ? 'Toutes les villes sont résolues : rejoue celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
-  $('btnStart').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? 'Continuer' : 'Commencer';
+  $('btnStart').textContent = started() ? 'Continuer' : 'Commencer';
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
   document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('imposed', c.dataset.mode === CFG.mode));
@@ -101,6 +105,7 @@ export function openHome() { closeDlg(true); renderHome(); $('homeModal').classL
 export function playMode(mode, city) {
   SFX.ensure(); $('homeModal').classList.remove('show'); document.body.classList.add('started'); closeDlg(true);
   if (mode !== 'story') { setMode(mode); return; }
+  if (!city && wantsSimple() && !started()) { setMode('depart'); return; }   /* toute première partie : le départ guidé */
   const id = city || storyCity();
   if (EXPRESS.mode !== 'story') setMode('story');
   if (id !== W.id) { loadCity(id); return; }   /* le chargement ouvre l'introduction de la ville */
@@ -109,18 +114,6 @@ export function playMode(mode, city) {
 }
 
 const showBtn = (id, on) => $(id).classList.toggle('show', !!on);
-
-function updateTutoCard() {
-  const st = TUTO_STEPS[TUTO.i], n = TUTO_STEPS.length;
-  $('caseDots').style.display = '';
-  const dots = $('caseDots'); dots.innerHTML = '';
-  TUTO_STEPS.forEach((_, i) => { const d = document.createElement('span'); d.className = 'dot' + (i < TUTO.i ? ' done' : i === TUTO.i ? ' cur' : ''); dots.appendChild(d); });
-  $('caseLvl').textContent = '🎓'; $('caseChapter').textContent = st ? `Tutoriel • étape ${TUTO.i + 1}/${n}` : 'Tutoriel terminé';
-  $('caseTitle').textContent = st ? st.title : 'Bravo !'; $('caseClue').textContent = st && TUTO.ctx ? typo(st.text(TUTO.ctx)) : 'Tu connais tous les outils. Pour choisir un mode de jeu : le bouton Menu, puis « Changer de mode ».';
-  $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
-  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', !!st);
-  $('btnNextCase').textContent = 'Passer cette étape →'; $('caseMeta').textContent = 'Chaque étape se valide toute seule.';
-}
 
 function updateExpressCard() {
   const c = EXPRESS.cur, e = exSave(), d = EXPRESS.daily, live = EXPRESS.running && c;
@@ -159,7 +152,7 @@ export function updateCard() {
   syncBag();
   showBtn('btnAdvUndo', false); showBtn('btnAdvReset', false); $('maisonActs').classList.remove('show');
   if (EXPRESS.mode === 'aventure') { updateAdvCard(); return; }
-  if (EXPRESS.mode === 'tuto') { updateTutoCard(); return; }
+  if (EXPRESS.mode === 'depart') return;
   if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
   if (visiting()) { updateVisitCard(); return; }
   if (atMaison()) { updateMaisonCard(); return; }
@@ -201,6 +194,11 @@ export function tickClock() { const el = $('hudClock'), txt = `🕑 ${hm(cityClo
 
 /* ce que la fiche affiche en ce moment, pour le rappeler ailleurs (panneau du brouillon) */
 export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); return { title: $('caseTitle').textContent, clue: $('caseClue').textContent, hint: h.textContent, shown: h.classList.contains('show'), can: b.style.display !== 'none' && b.textContent.includes('Indice') }; };
+
+/* les boutons que la fiche propose en ce moment : l'interface simple les montre dans sa bulle */
+const ACTS = { btnAnswer: 'Répondre', btnReveal: 'Révéler', btnNextCase: 'Affaire suivante', btnAdvUndo: 'Annuler le coup', btnAdvReset: 'Recommencer' };
+export const cardActs = () => [...Object.entries(ACTS).filter(([id]) => $(id).classList.contains('show')).map(([id, label]) => ({ label, fn: () => $(id).click() })),
+  ...($('maisonActs').classList.contains('show') ? [...$('maisonActs').children].map(b => ({ label: b.lastChild.textContent.trim(), fn: () => b.click() })) : [])];
 
 export function foldCardOnSmall() { if (atMaison()) return;   /* chez soi, la fiche porte les boutons Meubles, Animaux, Trophées : elle reste ouverte */
   if ((window.innerWidth < 700 || window.innerHeight < 560) && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }

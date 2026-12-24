@@ -22,6 +22,7 @@ import { W } from '../game/world.js';
 import { drawGuideMarks, MARKS } from './guide-marks.js';
 import { drawWeather } from './weather.js';
 import { beacons } from '../ui/draft.js';
+import { guideTells } from '../ui/guide.js';
 import { PLACING } from '../ui/maison-panel.js';
 
 /* Calque 2D (canvas #ov) posé sur la scène WebGL : noms, repères, règle, tracés de preuve, effets */
@@ -248,11 +249,13 @@ export function drawOverlay(cam, vis, dt) {
   /* noms des lieux */
   if (S.showLabels) {
     for (const lm of C.pois) {
+      if (S.calm && !guideTells(lm.name)) continue;   /* interface simple : seulement les lieux dont la phrase parle */
       if (tooFar(lm) || (C.lieu && !seeAll() && Math.hypot(lm.x - P.x, lm.y - P.y) > LABEL_R)) continue;   /* dans un lieu, les noms n'apparaissent qu'en s'approchant */
       const q = pr(lm.x, lm.y, lm.z + 0.3); if (q.x < -60 || q.y < -20 || q.x > vis.W + 60 || q.y > vis.H + 20) continue;
       label(lm, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y, {}, 20 - Math.hypot(lm.x - P.x, lm.y - P.y) / 10);
     }
     for (const lb of C.labels) {
+      if (S.calm && !guideTells(lb.name)) continue;
       if (lb.axis ? false : (!cam.persp && S.zoom < 1.25)) continue;
       if (tooFar(lb)) continue;
       const q = pr(lb.x, lb.y, lb.z + 0.2); if (q.x < -40 || q.y < -20 || q.x > vis.W + 40 || q.y > vis.H + 20) continue; label(lb, lb.name, q.x, q.y, { bg: lb.axis ? 'rgba(15,118,110,0.92)' : 'rgba(255,255,255,0.78)', fg: lb.axis ? '#fff' : '#334155', font: '700 10px sans-serif', h: 16, noStroke: true }, 10);

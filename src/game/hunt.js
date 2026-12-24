@@ -31,8 +31,8 @@ const state = () => { const p = prog(W.id); if (!p.hunt || p.hunt.fete !== HUNT.
 export function spawnHunt(C, keep) {
   if (HUNT.mesh) { GLR.free(HUNT.mesh); HUNT.mesh = null; }
   HUNT.items = []; HUNT.fete = C.fete || null;
-  /* pas de chasse dans une mini-ville, ni pendant l'aventure (ses objets numérotés suffisent) */
-  if (!HUNT.fete || C.mini || EXPRESS.mode === 'aventure') { HUNT.fete = null; updateHuntLine(); return; }
+  /* pas de chasse dans une mini-ville, ni dans les premières villes de l'interface simple (C.life), ni pendant l'aventure (ses objets numérotés suffisent) */
+  if (!HUNT.fete || C.mini || C.life < 3 || EXPRESS.mode === 'aventure') { HUNT.fete = null; updateHuntLine(); return; }
   const rnd = mulberry32(C.id.length * 313 + HUNT.fete.id.length * 29 + 1), { ox, oy } = C.math;
   /* cachettes : atteignables à pied, jamais sur une chaussée, à l'écart des points entiers (où se jouent les énigmes) */
   const seen = NAV.reachable(C.spawn.x, C.spawn.y), offRoad = (x, y) => [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].every(([dx, dy]) => C.roadAt(x + dx, y + dy) === 0);
@@ -88,7 +88,7 @@ export function collectHunt(it) {
 /* Ligne sous l'objectif : nombre trouvé et distance (en carreaux) du plus proche ; appelée régulièrement (le détective bouge) */
 export function updateHuntLine() {
   const el = $('huntLine'), rest = left(); let t = '';
-  if (HUNT.fete && rest.length && W.player && EXPRESS.mode !== 'tuto') {   /* pas pendant l'entraînement : la fiche n'y parle que de la consigne */
+  if (HUNT.fete && rest.length && W.player) {
     const P = W.player, d = Math.min(...rest.map(q => Math.hypot(q.x - P.x, q.y - P.y))), n = HUNT.items.length - rest.length;
     t = `${HUNT.fete.item.icon} Chasse : ${n}/${HUNT.items.length} ${NAME[HUNT.fete.id][1]}. Le plus proche est ${d < 1 ? 'tout près : cherche bien !' : `à environ ${Math.round(d)} carreau${Math.round(d) > 1 ? 'x' : ''} (à vol d'oiseau).`}`;
   }

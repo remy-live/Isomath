@@ -168,7 +168,7 @@ export function spawnActors(C) {
     const sp = C.wander[Math.floor(rnd() * C.wander.length)], k = C.crowd ? crowdLook(C.crowd, i, rnd) : randomLook(i, rnd);
     const w = { kind: 'walker', idx: i, x: sp.x, y: sp.y, z: C.zAt(sp.x, sp.y), yaw: rnd() * TAU, look: k.look, sc: k.sc * 1.15, role: k.role, seed: i * 1.7, phase: rnd() * 6, mv: 0, wait: rnd() * 2,
       speed: (WALK_SPEED[k.role] ?? 0.4) + rnd() * 0.1, run: k.role === 'jogger', path: null, pi: 0 };
-    if (i % 3 === 1) w.quiz = true;
+    if (i % 3 === 1 && C.life >= 3) w.quiz = true;
     if (C.fete && i % 3 === 0 && k.role !== 'umbrella') w.look.hat = FETES.find(f => f.id === C.fete.id).hat;   /* un passant sur trois est costumé pour la fête */
     if (k.pet) { w.pet = { ...k.pet, x: w.x, y: w.y, z: w.z, yaw: w.yaw, phase: 0, mv: 0, seed: i, sc: 0.9 }; W.pets.push(w.pet); }
     W.walkers.push(w);

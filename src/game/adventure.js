@@ -17,7 +17,7 @@ import { burstConfetti, fireworks, tableCell } from './investigation.js';
 import { inCab, LIFT, liftZ } from './lift-core.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
-import { lastCity, SAVE, saveGame } from './save.js';
+import { isDone, lastCity, SAVE, saveGame } from './save.js';
 import { coinLabel, fewestCoins, SHOP_COINS, SHOP_PLACE, SHOP_ROOM } from './shop-core.js';
 import { initSoko, pushSoko, setSokoLevel, SOKO, sokoAtExit, sokoDeadEnd, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
@@ -28,7 +28,7 @@ import { renderProgress, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 import { colCirc, colDist } from '../world/kit.js';
 
-export const ADV = { i: 0, st: null, inTuto: false, seed: 1 };
+export const ADV = { i: 0, st: null, inDepart: false, seed: 1 };
 
 export const advSave = () => SAVE.adv || (SAVE.adv = { cur: 0, done: {}, table: 2 });
 export const advTable = () => (TABLES.includes(CFG.table) ? CFG.table : advSave().table || 2);
@@ -39,28 +39,29 @@ const COLORS = ['#dc2626', '#2563eb', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2'
 /* ---------- entrer dans l'aventure, changer de chapitre ---------- */
 export function startAdventure(i) {
   EXPRESS.mode = 'aventure'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null;
-  ADV.i = Math.max(0, Math.min(CHAPTERS.length - 1, i ?? advSave().cur));
+  const a = advSave(); if (i === undefined && !a.cur && !a.done[CHAPTERS[0].id] && isDone('hameau')) { a.done[CHAPTERS[0].id] = 3; a.cur = 1; }   /* le premier chapitre est le départ guidé : on ne le rejoue pas à qui vient de le faire */
+  ADV.i = Math.max(0, Math.min(CHAPTERS.length - 1, i ?? a.cur));
   enterChapter();
 }
 export function advGoto(i) { clearChapter(); startAdventure(i); }
 
 function enterChapter(silent) {
   const ch = chapter(); ADV.st = null; ADV.keep = null; ADV.silent = !!silent; ADV.seed = (Date.now() % 100000) + ADV.i * 7919;
-  if (ch.type === 'tuto') { setMode('tuto'); ADV.inTuto = true; openDlg([{ who: `${ch.icon} ${ch.title}`, text: ch.intro }]); return; }
+  if (ch.type === 'depart') { setMode('depart'); ADV.inDepart = true; return; }
   if (ch.type === 'soko') setSokoLevel(ch.level);
   if (W.id !== ch.city || ch.type === 'soko') loadCity(ch.city, { quiet: true }); else onAdvCity();
 }
 
-/* Appelé par le tutoriel quand il se termine : s'il était un chapitre de l'aventure, on la reprend (et on renvoie true) */
-export function endTutoChapter() {
-  if (!ADV.inTuto) return false;
-  ADV.inTuto = false; EXPRESS.mode = 'aventure'; completeChapter(0);
+/* Appelé par le départ (game/depart.js) quand il se termine : s'il était un chapitre de l'aventure, on la reprend (et on renvoie true) */
+export function endDepartChapter() {
+  if (!ADV.inDepart) return false;
+  ADV.inDepart = false; EXPRESS.mode = 'aventure'; completeChapter(0);
   return true;
 }
 
 /* Quitter l'aventure pour un autre mode : on retire ses objets, et on sort de l'Entrepôt (qui n'est pas une ville d'enquête) */
 export function leaveAdventure() {
-  ADV.inTuto = false;
+  ADV.inDepart = false;
   if (EXPRESS.mode !== 'aventure') return;
   clearChapter(); EXPRESS.mode = 'story';
   if (!CITY_ORDER.includes(W.id)) loadCity(lastCity(), { quiet: true });
@@ -369,7 +370,7 @@ export function doAdvAction(a) {
 export function advUndo() { if (chapter().type === 'soko' && ADV.st && !ADV.st.done && sokoUndo()) updateCard(); }
 export function advReset() { if (EXPRESS.mode === 'aventure') { clearChapter(); enterChapter(true); } }
 /* debug : valider le chapitre sans le jouer */
-export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inTuto) { ADV.inTuto = false; EXPRESS.mode = 'aventure'; if (!ADV.st) ADV.st = { errors: 0 }; completeChapter(0); } }
+export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inDepart) { ADV.inDepart = false; EXPRESS.mode = 'aventure'; if (!ADV.st) ADV.st = { errors: 0 }; completeChapter(0); } }
 
 /* À chaque image : dans le labyrinthe, entrer dans une impasse compte une erreur (une seule fois par impasse) */
 export function tickAdv() {

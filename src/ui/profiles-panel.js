@@ -3,13 +3,13 @@
 import { $, escHtml } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { createProfile, curProfile, deleteProfile, PROFILE_ICONS, profiles, profileStars, renameProfile, selectProfile } from '../game/profiles.js';
-import { startWelcome } from '../game/welcome.js';
-import { openHome } from './hud.js';
+import { wantsSimple } from '../game/simple.js';
+import { openHome, playMode } from './hud.js';
 
 let icon = PROFILE_ICONS[0], adding = false, ask = null;   /* ask : le joueur qu'on renomme ('ren') ou qu'on supprime ('del'), avec sa question dans sa propre carte */
 
 /* le joueur est choisi : la présentation s'il ne l'a jamais vue, sinon le menu */
-export function enterGame() { const p = curProfile(); $('profilModal').classList.remove('show'); if (p && !p.seen) startWelcome(p.name); else openHome(); }
+export function enterGame() { const p = curProfile(); $('profilModal').classList.remove('show'); if (p && !p.seen && wantsSimple()) playMode('depart'); else openHome(); }
 
 function pick(id) { SFX.click(); if (selectProfile(id)) enterGame(); }
 

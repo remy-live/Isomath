@@ -13,7 +13,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { who
 const write = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* stockage indisponible : la remarque reste dans la page jusqu'à sa fermeture */ } };
 const R = read();
 
-const MODE = { story: 'Enquête', express: 'Express', daily: 'Défi du jour', aventure: 'Aventure', tuto: 'Tutoriel' };   /* le nom du mode, dans le rapport */
+const MODE = { story: 'Enquête', express: 'Express', daily: 'Défi du jour', aventure: 'Aventure', depart: 'Le départ' };   /* le nom du mode, dans le rapport */
 /* où en est le joueur, en une ligne */
 export function remarkContext() {
   const C = W.C, P = W.player, q = QUESTS[W.id], p = prog(W.id), st = EXPRESS.mode === 'story' && q ? q.steps[p.step] : null, c = EXPRESS.cur;

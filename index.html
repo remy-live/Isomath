@@ -35,17 +35,22 @@
 
   <div class="pop-panel menu-panel" id="menuPanel" role="menu" aria-label="Menu">
     <div class="menu-sec">Jouer</div>
-    <button class="menu-row" id="btnHome" role="menuitem">🏠 Changer de mode</button>
+    <button class="menu-row" id="btnHome" role="menuitem">🏠 Accueil</button>
     <button class="menu-row" id="btnMaisonMenu" role="menuitem">🏡 Ma maison</button>
-    <button class="menu-row" id="btnDesign" role="menuitem">🎨 Ambiance, tenue, garde-robe</button>
-    <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
-    <button class="menu-row" id="btnFullUi" role="menuitem">Interface complète</button>
+    <button class="menu-row" id="btnBookMenu" role="menuitem">📓 Mon carnet</button>
+    <button class="menu-row" id="btnDesign" role="menuitem">🎨 Ambiance et tenue</button>
     <div class="menu-sec">Affichage</div>
+    <button class="menu-row tog" id="btnTop" role="menuitemcheckbox">Vue de dessus<i></i></button>
+    <button class="menu-row tog" id="btnAudio" role="menuitemcheckbox">Son<i></i></button>
+    <button class="menu-row tog" id="btnSimple" role="menuitemcheckbox">Interface simple<i></i></button>
+    <details class="menu-fold"><summary class="menu-sec">Autres réglages</summary>
     <button class="menu-row tog" id="btnAxes" role="menuitemcheckbox">Axes gradués<i></i></button>
     <button class="menu-row tog" id="btnGrid" role="menuitemcheckbox">Quadrillage<i></i></button>
     <button class="menu-row tog" id="btnLabels" role="menuitemcheckbox">Noms des lieux<i></i></button>
     <button class="menu-row tog" id="btnGps" role="menuitemcheckbox">Coordonnées du détective<i></i></button>
-    <button class="menu-row tog" id="btnAudio" role="menuitemcheckbox">Son<i></i></button>
+    <button class="menu-row" id="btnNoteMenu" role="menuitem">💬 Écrire une remarque</button>
+    <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
+    </details>
     <details class="menu-fold"><summary class="menu-sec">Pour l'enseignant</summary>
     <button class="menu-row tog" id="btnClasse" role="menuitemcheckbox">🏫 Mode classe (vidéoprojecteur)<i></i></button>
     <button class="menu-row" id="btnCoords" role="menuitem">🔢 Coordonnées à calculer</button>
@@ -81,7 +86,9 @@
     </div>
   </aside>
 
-  <div class="guide" id="guide"><p id="guideText" role="status"></p><div class="guide-row"><button class="guide-alt" id="btnGuideAlt"></button><button class="guide-btn" id="btnGuide"></button></div></div>
+  <div class="guide" id="guide"><div class="guide-dots" id="guideDots" hidden></div><p id="guideText" role="status"></p><small id="guideSub" hidden></small><div class="guide-acts" id="guideActs" hidden></div>
+    <div class="guide-row" id="guideRow"><button class="guide-alt" id="btnGuideAlt"></button><button class="guide-btn" id="btnGuide"></button></div></div>
+  <button class="guide-skip" id="btnGuideSkip">Passer</button>
   <div class="guide-hand" id="guideHand" aria-hidden="true"><svg viewBox="0 0 48 60" width="58" height="72"><path d="M19 6a5 5 0 0 1 10 0v20l11 3a6 6 0 0 1 4.5 6.6L42 50a7 7 0 0 1-7 6H23a8 8 0 0 1-6.5-3.4L6.3 38a4.6 4.6 0 0 1 7-5.8L19 37z" fill="#fff" stroke="#17202a" stroke-width="2.6" stroke-linejoin="round"/></svg><i></i><i></i></div>
   <div class="guide-zoom" id="guideZoom" role="group" aria-label="Grossir ou réduire la vue"><button id="btnZoomIn" aria-label="Se rapprocher">+</button><button id="btnZoomOut" aria-label="S'éloigner">−</button></div>
 
@@ -219,23 +226,20 @@
   <div class="modal-backdrop home-backdrop" id="homeModal">
     <div class="home-box" role="dialog" aria-labelledby="homeTitle">
       <header class="home-head">
-        <div><div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div><h1 id="homeTitle">Comment veux-tu jouer ?</h1></div>
+        <div><div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div><h1 id="homeTitle">Prêt, détective ?</h1></div>
         <span class="home-who"><button class="pbtn" id="btnMaison">🏡 Ma maison</button><button class="pbtn" id="btnProfil" style="display:none"></button><span class="home-grade" id="homeGrade"></span></span>
       </header>
       <p class="home-intro" id="homeIntro"></p>
-      <div class="mode-cards">
-        <div class="mode-card" data-mode="tuto"><span class="mode-tag green">Pour commencer</span><b>Apprendre</b><p>Un parcours guidé : se repérer avec l'abscisse et l'ordonnée, utiliser le plan, parler aux passants.</p><span class="mode-meta">5 minutes</span><button class="pbtn" id="btnTuto">Commencer</button></div>
-        <div class="mode-card main" data-mode="story"><span class="mode-tag teal">L'aventure</span><b>La grande enquête</b><p>Suis la piste du Compas d'Or de ville en ville : témoins, énigmes, livraisons.</p><span class="mode-meta" id="storyMeta"></span><button class="pbtn green" id="btnStart">Continuer</button></div>
-        <div class="mode-card" data-mode="aventure"><span class="mode-tag violet">Calcul</span><b>L'aventure des nombres</b><p>Un scénario en chapitres : tables, multiples, compléments, monnaie… et des caisses à pousser dans l'Entrepôt.</p><span class="mode-meta" id="advMeta"></span></div>
-        <div class="mode-card" data-mode="express"><span class="mode-tag orange">Vite fait</span><b>Affaire express</b><p>Une affaire courte et chronométrée, à ton niveau. 3 étoiles à gagner.</p>
+      <div class="home-main"><div class="mode-card main" data-mode="story"><b>La grande enquête</b><span class="mode-meta" id="storyMeta"></span><button class="pbtn green" id="btnStart">Continuer</button></div></div>
+      <details class="home-fold" id="homeModes"><summary>Autres jeux</summary><div class="mode-cards">
+        <div class="mode-card" data-mode="express"><b>Affaire express</b><p>Une énigme courte, à ton niveau.</p>
           <span class="seg-group lvl-seg" id="expLvls" aria-label="Niveau"><button class="seg-btn" data-tier="auto" title="Le niveau s'adapte à tes réussites">Auto</button><button class="seg-btn" data-tier="1">6e</button><button class="seg-btn" data-tier="2">5e</button><button class="seg-btn" data-tier="3">4e</button></span>
           <button class="pbtn" id="btnExpress">Jouer</button></div>
-        <div class="mode-card" data-mode="daily"><span class="mode-tag violet">Aujourd'hui</span><b>Défi du jour</b><p>Les mêmes affaires pour toute la classe. Qui fera le meilleur temps ?</p><span class="mode-meta" id="dailyMeta"></span><button class="pbtn" id="btnDaily">Jouer</button></div>
-      </div>
-      <section class="home-cities" id="homeCities" aria-label="Les villes">
-        <div class="home-cities-head"><b>La grande enquête, ville après ville</b><span>La ville suivante s'ouvre quand on a fini la précédente.</span></div>
-        <div class="city-row" id="cityRow"></div>
-      </section>
+        <div class="mode-card" data-mode="aventure"><b>L'aventure des nombres</b><p>Du calcul, chapitre après chapitre.</p><span class="mode-meta" id="advMeta"></span><button class="pbtn" id="btnAventure">Jouer</button></div>
+        <div class="mode-card" data-mode="daily"><b>Défi du jour</b><p>Les mêmes énigmes pour toute la classe.</p><span class="mode-meta" id="dailyMeta"></span><button class="pbtn" id="btnDaily">Jouer</button></div>
+        <div class="mode-card" data-mode="depart"><b>Le départ</b><p>Revoir comment on joue, en deux minutes.</p><button class="pbtn" id="btnDepart">Jouer</button></div>
+      </div></details>
+      <details class="home-fold home-cities" id="homeCities"><summary>Choisir une ville</summary><div class="city-row" id="cityRow"></div></details>
       <div class="home-foot"><button class="pbtn" id="btnCloseHome">Retour au jeu</button></div>
     </div>
   </div>

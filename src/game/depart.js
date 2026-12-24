@@ -1,24 +1,28 @@
-/* Le départ d'un nouveau joueur : deux minutes, au Hameau, sans menu ni fiche. On poursuit un chat qui a volé un croissant.
+/* Le départ d'un nouveau joueur (mode 'depart') : deux minutes, au Hameau, sans menu ni fiche. On poursuit un chat qui a volé un croissant ;
+   le Hameau est alors résolu, et la grande enquête continue dans la ville suivante.
    Une seule chose à la fois, et chaque commande arrive quand l'histoire en a besoin :
      vu de dessus, on marche, on suit le nombre rouge, puis le bleu, puis un point ; on fouille ;
      puis la ville se relève en 3D : on tourne autour d'une maison pour voir derrière, on s'approche pour lire de tout près, et l'on finit seul.
    Une scène : text (la phrase), hand (le geste montré), done() (réussie ?), bravo (la phrase d'après, avec « Continuer ») ; ou bien btn, un bouton qui la termine.
    walk : on peut marcher ; turn, zoom : la vue se laisse tourner, grossir (sinon le départ la tient). */
+import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp } from '../core/util.js';
+import { endDepartChapter } from './adventure.js';
 import { SFX } from './audio.js';
 import { toMath, toWorld } from './coords.js';
-import { EXPRESS } from './express.js';
-import { burstConfetti, fireworks } from './investigation.js';
+import { EXPRESS, setMode } from './express.js';
+import { burstConfetti, fireworks, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
-import { SIDE } from './sidequests.js';
-import { startSimple } from './simple.js';
+import { profileSeen } from './profiles.js';
+import { isDone, prog, saveGame } from './save.js';
+import { setSimple, wantsSimple } from './simple.js';
 import { fingers, S } from './state.js';
 import { emote, W } from './world.js';
 import { clearMarks, MARKS } from '../render/guide-marks.js';
 import { guideHand, guideHide, guideRoom, guideSay } from '../ui/guide.js';
-import { curCam } from '../ui/input.js';
+import { curCam, setPov } from '../ui/input.js';
 import { colDist } from '../world/kit.js';
 
 export const DEPART = { on: false, i: 0, won: false, t: 0, ok: 0, cat: null, run: null, view: null, move: null };
@@ -89,7 +93,9 @@ const SCENES = [
     done: () => S.zoom > 2.75, hold: 0.2, show: () => { S.tZoom = 3.2; }, won: () => showMedal(), bravo: 'On lit (2 ; 3). C\'est sa cachette !' },
   { view: 'relief', dur: 1.2, walk: true, turn: true, me: true, text: 'Le chat file ! Rattrape-le au point (2 ; 3).', goal: [2, 3], help: true,
     enter: () => { const p = NAV.path(2.9, 5.2, DEN[0], DEN[1]) || [DEN]; catGo([[2.6, 5.35], [2.95, 5.1], ...p, DEN], 2.4, () => { DEPART.cat.sit = true; }); },
-    done: () => still() && !DEPART.run && Math.hypot(W.player.x - DEPART.cat.x, W.player.y - DEPART.cat.y) < 0.6, won: () => { fireworks(); emote(W.player, 'cheer', 4); }, bravo: 'Attrapé ! Tu as résolu ta première enquête.' }
+    done: () => still() && !DEPART.run && Math.hypot(W.player.x - DEPART.cat.x, W.player.y - DEPART.cat.y) < 0.6, won: () => { fireworks(); emote(W.player, 'cheer', 4); }, bravo: 'Attrapé ! Tu as résolu ta première enquête.' },
+  { view: 'relief', turn: true, text: 'Le chat cachait aussi ceci : un morceau du Compas d\'Or, volé au musée !', btn: 'Continuer' },
+  { view: 'relief', turn: true, text: 'Les autres morceaux sont cachés de ville en ville. En route, détective !', btn: 'C\'est parti' }
 ];
 /* la médaille, à la hauteur de la tête du chat */
 const showMedal = () => { const k = DEPART.cat; MARKS.medal = { x: k.x, y: k.y, z: 0.98, text: '(2 ; 3)' }; };
@@ -97,14 +103,12 @@ const say = v => (typeof v === 'function' ? v() : v);
 
 export function startDepart() {
   $('homeModal').classList.remove('show'); document.body.classList.add('started', 'guided', 'depart');
-  EXPRESS.mode = 'story'; EXPRESS.running = false; S.calm = true; loadCity('hameau', { quiet: true, snap: true });
-  calmTown(); W.npcs = []; W.C.decoys = [];
+  EXPRESS.mode = 'depart'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.calm = true; setPov(false); loadCity('hameau', { quiet: true, snap: true });
+  W.walkers = []; W.npcs = []; W.C.spots = []; W.C.decoys = []; S.showLabels = false;   /* rien que ce dont on parle */
   Object.assign(DEPART, { on: true, i: 0, won: false, cat: null, run: null }); S.yaw = S.tYaw = 0; S.pitch = S.tPitch = FLAT;
   enterScene(); DEPART.move = null;
 }
 
-/* Une ville tranquille : ni questions des passants, ni services, ni pastilles, ni étiquettes. Rien que ce dont on parle. */
-export function calmTown() { W.walkers = []; W.C.spots = []; SIDE.givers = []; S.showLabels = false; }
 
 function enterScene() {
   const sc = SCENES[DEPART.i]; DEPART.won = false; DEPART.ok = 0; DEPART.t = 0; clearMarks(); W.player.path = null;
@@ -117,7 +121,7 @@ function enterScene() {
 function showHand() { const sc = SCENES[DEPART.i], p = sc.goal || sc.ring; guideHand(sc.hand || null, sc.hand === 'tap' ? toWorld(p) : null); }
 
 /* « Montre-moi » : proposé à qui reste bloqué sur un geste, le jeu le fait pour lui */
-function showIt() { const sc = SCENES[DEPART.i]; SFX.click(); if (sc.show) sc.show(); else strollTo(...toWorld(sc.goal || sc.ring)); }
+function showIt() { const sc = SCENES[DEPART.i]; SFX.click(); if (sc.show) sc.show(); else walkTo(...toWorld(sc.goal || sc.ring)); }
 /* « Aide-moi » : les deux lignes apparaissent, et la main montre où toucher */
 function showWay() { const [a, b] = SCENES[DEPART.i].goal; Object.assign(MARKS, { red: a, blue: b, ring: [a, b] }); guideHand('tap', toWorld([a, b])); SFX.click(); }
 
@@ -134,18 +138,24 @@ function press() {
   enterScene();
 }
 
-export function endDepart() { DEPART.on = false; clearMarks(); MARKS.me = false; guideHide(); showCat(false); document.body.classList.remove('depart'); $('guideZoom').classList.remove('show'); startSimple(); }
+/* On quitte le départ : par un autre mode, par « Passer », ou parce qu'il est fini */
+export function leaveDepart() {
+  if (!DEPART.on) return;
+  DEPART.on = false; S.showLabels = true; guideHide(); showCat(false); document.body.classList.remove('depart'); $('guideZoom').classList.remove('show'); setSimple(wantsSimple());
+}
+export function skipDepart() { SFX.click(); profileSeen(); setMode('story'); loadCity('hameau'); }
+/* Fini : le Hameau est résolu (sauf s'il l'était déjà), et l'on part pour la première ville qui ne l'est pas. Chapitre de l'Aventure : c'est elle qui reprend. */
+function endDepart() {
+  profileSeen(); leaveDepart(); if (endDepartChapter()) return;
+  if (!isDone('hameau')) { const p = prog('hameau'), n = QUESTS.hameau.steps.length; Object.assign(p, { step: n, stars: Array(n).fill(3), fails: 0, intro: true }); saveGame(); }
+  setMode('story'); loadCity(CITY_ORDER.find(id => !isDone(id)) || 'hameau');
+}
 
 /* Toucher la ville : le détective y va. Près du point demandé, il se pose pile dessus ; sur une maison, il va juste à côté : on n'est jamais refusé. */
 export function departTap(x, y) {
   const sc = SCENES[DEPART.i]; if (!sc.walk || DEPART.won) return;
   const g = sc.goal || sc.ring, w = g && toWorld(g); if (w && Math.hypot(x - w[0], y - w[1]) < 0.75) [x, y] = w;
-  strollTo(x, y);
-}
-export function strollTo(x, y) {
-  const P = W.player; if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c < 0) return; [x, y] = NAV.pos(c); }
-  const path = NAV.path(P.x, P.y, x, y); if (!path) return;
-  P.path = path; P.pi = 0; P.onArrive = null; S.follow = true; S.dest = path[path.length - 1]; SFX.click();
+  walkTo(x, y); SFX.click();
 }
 
 export function tickDepart(dt) {

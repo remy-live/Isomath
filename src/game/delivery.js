@@ -43,10 +43,11 @@ export function syncDelivery(goal) {
   });
 }
 
-/* le destinataire de la livraison, s'il est tout près */
+/* le destinataire de la livraison, s'il est tout près, ou si l'on est au point où l'énigme dit qu'il attend */
 function nearReceiver() {
   const n = DELIV.npc; if (!n) return null;
-  return Math.hypot(W.player.x - n.x, W.player.y - n.y) < 0.9 ? receiverOf(DELIV.obj) : null;
+  const r = receiverOf(DELIV.obj), P = W.player, [x, y] = toWorld(r.at);
+  return Math.hypot(P.x - n.x, P.y - n.y) < 0.9 || Math.hypot(P.x - x, P.y - y) < 0.55 ? r : null;
 }
 
 /* ce que la touche Espace fera ici (null : rien à voir avec la livraison) */

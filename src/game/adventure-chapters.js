@@ -1,6 +1,6 @@
 /* Chapitres du mode Aventure (game/adventure.js) : un scénario à côté de la grande enquête, tourné vers le calcul.
    Types de chapitre :
-     tuto    : le tutoriel du jeu ;
+     depart  : le départ guidé d'un nouveau joueur ;
      table   : retrouver des cases de la table de Pythagoria — make(rnd) → { rounds: [{ v }] } ;
      collect : des objets numérotés posés dans une ville, à ramasser — make(rnd, table) → { items: [{ label, v, u? }], rounds } ;
                une manche : { text, ok(objet, restants) → bon objet ?, why(objet) → explication d'une erreur } ;
@@ -26,8 +26,7 @@ const shuffle = (a, rnd) => { const b = a.slice(); for (let i = b.length - 1; i 
 const soko = (level, icon, title, intro, hint) => ({ id: level, icon, title, type: 'soko', city: 'entrepot', level, intro, hint });
 
 export const CHAPTERS = [
-  { id: 'tuto', icon: '🎓', title: 'Le tutoriel', type: 'tuto',
-    intro: "Avant de partir à l'aventure, apprends à te déplacer, à tourner la caméra et à inspecter. Le tutoriel te guide pas à pas.", hint: '' },
+  { id: 'tuto', icon: '🎓', title: 'Le départ', type: 'depart', intro: 'Apprends à marcher, à lire un point et à tourner la ville.', hint: '' },
 
   { id: 'table', icon: '✖️', title: 'La place des tables', type: 'table', city: 'pytha',
     intro: "Sur cette place, chaque case vaut le produit de son abscisse par son ordonnée. Je te donne un nombre : trouve une case qui vaut ce nombre, place-toi dessus et vérifie.",

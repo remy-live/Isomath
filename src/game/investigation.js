@@ -23,12 +23,11 @@ import { earnPov, povUnlockPage } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
-import { SIMPLE, stepText } from './simple.js';
+import { SIMPLE } from './simple.js';
 import { S, seeAll } from './state.js';
 import { traceHeading, traceSvg } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TROPHIES } from './trophies.js';
-import { TUTO, tutoSolved, tutoStep } from './tuto.js';
 import { doVisitAction, visitAction } from './visit.js';
 import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
@@ -39,8 +38,7 @@ import { doMaison, enterMaison } from '../ui/maison-panel.js';
 import { toast } from '../ui/toast.js';
 
 export const curStep = () => {
-  if (EXPRESS.mode === 'tuto') return tutoStep();
-  if (EXPRESS.mode === 'aventure') return null;   /* l'aventure a ses propres objectifs (game/adventure.js) */
+  if (EXPRESS.mode === 'aventure' || EXPRESS.mode === 'depart') return null;   /* l'aventure et le départ ont leurs propres objectifs */
   if (EXPRESS.mode !== 'story') return expressStep();
   const q = QUESTS[W.id], p = prog(W.id); return p.step < q.steps.length ? q.steps[p.step] : null;
 };
@@ -85,9 +83,8 @@ export function tickAutoSteps() {
 }
 
 export function solveStep() {
-  if (EXPRESS.mode === 'tuto') { tutoSolved(); return; }
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }
-  const q = QUESTS[W.id], p = prog(W.id), st = stepText(q.steps[p.step]), last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
+  const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
   S.proof = st.proof ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
@@ -97,10 +94,10 @@ export function solveStep() {
   if (st.quiz) pages.push({ who: st.who ? '❓ ' + st.who.name : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
   openDlg(pages, () => {
     if (n) n.talking = false;
-    const stars = clamp(3 - p.fails - S.quizFails, 1, 3), pov = SIMPLE.on ? null : earnPov(stars);
+    const stars = clamp(3 - (SIMPLE.on ? (SIMPLE.help === 2 ? 1 : 0) : p.fails) - S.quizFails, 1, 3), pov = SIMPLE.on ? null : earnPov(stars);   /* interface simple : se tromper ne coûte rien, se faire accompagner jusqu'au bout coûte une étoile */
     p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderProgress();
     if (last) chapterDone(pov); else {
-      toast(pov ? pov.text : 'Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
+      if (!SIMPLE.on) toast(pov ? pov.text : 'Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
       if (pov && pov.first) openDlg([povUnlockPage(null, () => setPov(true))]);
     }
   });
@@ -129,15 +126,15 @@ export function chapterDone(pov) {
   const q = QUESTS[W.id], p = prog(W.id), got = p.stars.reduce((a, b) => a + (b || 0), 0), max = q.steps.length * 3;
   const next = CITY_ORDER.find(id => !isDone(id)), all = !next;
   burstConfetti(W.player.x, W.player.y);
-  const text = all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est entièrement reconstitué ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective : ${got} étoiles sur ${max} dans cette ville.`
-    : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or : ${got} étoiles sur ${max}. La piste continue dans une autre ville…`;
+  const text = all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est complet ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective !\n${got} ★ sur ${max}`
+    : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or.\n${got} ★ sur ${max}`;
   const buttons = [...(maisonAllowed() ? [{ label: '🏡 Voir chez moi', cls: '', fn: () => enterMaison() }] : []), { label: 'Rester ici', cls: '' }];   /* « Rester ici » ou la ville suivante en dernier : c'est le bouton mis en avant */
   if (next) buttons.push({ label: `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
   const pet = petFrom(W.id), gain = maisonAllowed() ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
   const res = { who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
   /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */
   fireworks(); emote(W.player, 'cheer', 4); for (const w of W.walkers) if (Math.hypot(w.x - W.player.x, w.y - W.player.y) < 5) emote(w, 'cheer', 4);
-  openDlg([...reviewPages(q, p), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);
+  openDlg([...reviewPages(q, p).slice(SIMPLE.on ? 1 : 0), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);
 }
 
 /* Message caché sur une affiche pour l'objectif en cours (étape d'enquête, affaire express), ou null */
@@ -201,10 +198,10 @@ export function findInteract() {
 
 export function talkWalker(w) {
   const P = W.player, p = prog(W.id);
-  w.talking = true; w.path = null; P.yaw = Math.atan2(w.y - P.y, w.x - P.x); TUTO.ev.walker = true;
+  w.talking = true; w.path = null; P.yaw = Math.atan2(w.y - P.y, w.x - P.x);
   const done = () => { w.talking = false; w.wait = 1.2; };
   if (w.quiz && !p.asked.includes(w.idx)) {
-    const pool = EXPRESS.mode === 'tuto' ? QEASY : QGEN, Q = pool[Math.floor(Math.random() * pool.length)]();   /* pendant l'entraînement : des questions de début de 6e */
+    const pool = W.C.life <= 6 ? QEASY : QGEN, Q = pool[Math.floor(Math.random() * pool.length)]();   /* dans les premières villes : des questions de début de 6e */
     p.asked.push(w.idx); saveGame();       /* la question est « consommée » dès qu'elle est posée */
     Q.onAnswer = good => { if (good) { p.coins++; saveGame(); renderProgress(); } };
     openDlg([{ who: '🙋 Un passant', text: ASK_INTROS[Math.floor(Math.random() * ASK_INTROS.length)] + ' ' + Q.q, quiz: Q }], done);
@@ -259,7 +256,7 @@ export function doAction(forceInspect) {
       n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
       const first = n.wrongAt !== p.step; n.wrongAt = p.step;
       if (first) { p.fails++; saveGame(); SFX.warn(); emote(P, 'think'); if (p.fails >= 2) $('caseHint').classList.add('show'); }
-      openDlg([{ who: '💬 Mauvais témoin', text: `« Bonjour, détective ! Ce n'est pas moi que tu cherches. »\n\n${first ? 'Ce n\'est pas le bon témoin : une erreur coûte une étoile.' : 'Tu lui as déjà parlé.'} Le témoin t'attend au point que donne l'indice : calcule ses coordonnées.` }], () => { n.talking = false; });
+      openDlg([{ who: '💬 Mauvais témoin', text: SIMPLE.on ? '« Bonjour ! Ce n\'est pas moi que tu cherches. Regarde bien les deux nombres de l\'indice. »' : `« Bonjour, détective ! Ce n'est pas moi que tu cherches. »\n\n${first ? 'Ce n\'est pas le bon témoin : une erreur coûte une étoile.' : 'Tu lui as déjà parlé.'} Le témoin t'attend au point que donne l'indice : calcule ses coordonnées.` }], () => { n.talking = false; });
       return;
     }
     meet(n);
@@ -289,10 +286,9 @@ export function doAction(forceInspect) {
   P.anim = 'inspect'; P.animT = 0.8;
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn(); emote(P, 'think');
-    const cell = tableCell(), calc = EXPRESS.mode === 'story' ? stepCalc(W.id, prog(W.id).step) : null, trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
-    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `${(EXPRESS.mode === 'story' && st.at && explainMiss({ at: st.at }, toMath(P.x, P.y))) || `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis bien l'indice.`} Une erreur coûte une étoile.`, 'warn');
+    const cost = SIMPLE.on ? '' : ' Une erreur coûte une étoile.', cell = tableCell(), calc = EXPRESS.mode === 'story' ? stepCalc(W.id, prog(W.id).step) : null, trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
+    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne.${cost}` : `${(EXPRESS.mode === 'story' && st.at && explainMiss({ at: st.at }, toMath(P.x, P.y))) || `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis bien l'indice.`}${cost}`, 'warn');
     if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();
-    else if (EXPRESS.mode === 'tuto') { /* le tutoriel ne compte pas les essais */ }
     else { const p = prog(W.id); p.fails++; saveGame(); if (p.fails >= 2) $('caseHint').classList.add('show'); }
   } else toast('Rien de spécial ici.');
 }
@@ -305,7 +301,8 @@ export function tableCell() {
 }
 
 export function walkTo(x, y, cb) {
-  const P = W.player, path = NAV.pathAmong(W.npcs.filter(n => !n.hidden), P.x, P.y, x, y);
+  const P = W.player, go = (u, v) => NAV.pathAmong(W.npcs.filter(n => !n.hidden), P.x, P.y, u, v); let path = go(x, y);
+  if (!path) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) path = go(...NAV.pos(c)); }   /* on a touché un bâtiment ou un arbre : il va juste à côté */
   if (!path) { toast('Le détective ne peut pas aller là.', 'warn'); return; }
   P.path = path; P.pi = 0; P.onArrive = cb || null; S.follow = true; S.dest = path[path.length - 1];
   foldCardOnSmall();
