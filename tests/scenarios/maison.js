@@ -17,14 +17,14 @@
   end('catalogue');
 
   /* 1 bis. les livres : chaque énigme est saine, a une réponse, et son dessin l'accepte */
-  for (const b of G.BOOKS) { const K = G.PUZZLES[b.kind]; b.puzzles.forEach((q, i) => { const name = `${b.title}, énigme ${i + 1}`;
+  for (const b of G.BOOKS) { b.puzzles.forEach((q, i) => { const K = G.PUZZLES[q.kind || b.kind], name = `${b.title}, énigme ${i + 1}`;
     try {
       if (K.sound && !K.sound(q)) issues.push(`${name} : mal posée`);
       if (!K.ask(q) || !K.hint(q) || !/^<svg/.test(K.svg(q, K.start ? K.start(q) : null))) issues.push(`${name} : question, indice ou dessin manquant`);
       if (K.answer) { const v = K.answer(q); ok(Number.isInteger(v) && v >= 0 && v < 1000, `${name} : pas de réponse unique (${v})`); }
       else { const st = K.start(q), keys = K.solve(q); ok(keys && keys.length, `${name} : pas de solution`); for (const k of keys || []) K.tap(q, st, k); ok(st.done, `${name} : la solution n'est pas acceptée`); }
     } catch (e) { issues.push(`${name} : ${e.message}`); } }); }
-  ok(G.BOOKS.filter(b => !b.need).length >= 3 && new Set(G.BOOKS.map(b => b.id)).size === G.BOOKS.length, 'il faut au moins trois livres dès le début');
+  ok(G.BOOKS.every(b => !b.need) && new Set(G.BOOKS.map(b => b.id)).size === G.BOOKS.length, 'tous les livres doivent être ouverts dès le début');
   end('livres');
 
   /* 2. un nouveau joueur arrive chez lui */
@@ -48,7 +48,7 @@
   { const c0 = G.coinsLeft(), b = G.BOOKS.find(q => q.id === 'cubes'); document.querySelector('[data-book="cubes"]').click(); const press = k => document.querySelector(`#livresBody [data-key="${k}"]`).click();
     press('9'); press('OK'); ok(G.coinsLeft() === c0 && !G.bookSave().done.cubes, 'une réponse fausse est acceptée'); for (const k of String(G.PUZZLES.cubes.answer(b.puzzles[0]))) press(k); press('OK'); ok(G.coinsLeft() === c0 + 1, 'une énigme résolue ne rapporte pas sa pièce');
     document.querySelector('[data-go="0"]').click(); for (const k of String(G.PUZZLES.cubes.answer(b.puzzles[0]))) press(k); press('OK'); ok(G.coinsLeft() === c0 + 1, 'une énigme rapporte deux fois'); $('btnLivresBack').click();
-    document.querySelector('[data-book="mat1"]').click(); for (const k of G.PUZZLES.mat.solve(G.BOOKS[0].puzzles[0])) document.querySelector(`#livresBody [data-k="${k}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true })); ok(G.bookSave().done.mat1 && G.coinsLeft() === c0 + 2, 'le mat joué sur l\'échiquier n\'est pas compté'); $('btnCloseLivres').click(); }
+    document.querySelector('[data-book="mat1"]').click(); for (const k of G.PUZZLES.mat.solve(G.BOOKS.find(q => q.id === 'mat1').puzzles[0])) document.querySelector(`#livresBody [data-k="${k}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true })); ok(G.bookSave().done.mat1 && G.coinsLeft() === c0 + 2, 'le mat joué sur l\'échiquier n\'est pas compté'); $('btnCloseLivres').click(); }
   go(5.5, 9.1); a = G.findInteract(); ok(a.what === 'trophees', `pas d'étagère (${a.what})`); G.doMaison(a); ok(visible('maisonModal'), 'le panneau des trophées ne s\'ouvre pas'); $('btnCloseMaison').click();
   go(2.6, 8.6); a = G.findInteract(); ok(a.what === 'compas', `pas de vitrine (${a.what})`); if (a.what) G.doMaison(a); talk();
   end('emménager');

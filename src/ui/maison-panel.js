@@ -29,7 +29,7 @@ export function enterMaison() {
   if (!m.intro) {
     m.intro = true; saveGame();
     openDlg([{ who: `🏡 Bienvenue chez toi${p ? ', ' + p.name : ''} !`, text: 'C\'est ta maison de détective. Chaque enquête résolue y pose un trophée, et ajoute un morceau au Compas d\'Or sous sa cloche.' },
-      { who: '📚 Ton lit et ta bibliothèque', text: 'Ils sont déjà là. Les livres de la bibliothèque sont pleins d\'énigmes : échecs, cubes, allumettes… Chaque énigme résolue rapporte une pièce.' },
+      { who: '📚 Ton lit et ta bibliothèque', text: 'Ils sont déjà là. Les livres de la bibliothèque sont pleins de casse-tête à manipuler : allumettes, pièces, grenouilles, échecs… Chaque énigme résolue rapporte une pièce.' },
       { who: '🪑 À toi de la meubler', text: 'Le sol est quadrillé, comme en ville. Pour poser un meuble, tu donnes ses coordonnées : l\'abscisse, puis l\'ordonnée.\nUn tapis et un fauteuil te sont offerts. Les autres meubles s\'achètent avec tes pièces.' },
       { who: '🐾 Et des animaux', text: `Des animaux rencontrés pendant tes enquêtes voudront vivre ici : ${MAX_PETS} au plus. L'un d'eux peut t'accompagner en ville.`, buttons: [{ label: 'Plus tard', cls: '', fn: () => {} }, { label: '🪑 Poser un meuble →', cls: 'green', fn: () => openMaison('meubles') }] }]);
   } else if (rooms.length) openDlg([{ who: '🔨 La maison a grandi !', text: `Tes enquêtes portent leurs fruits : ${rooms.map(r => r.name).join(' et ')} ${rooms.length > 1 ? 'sont ouverts' : 'est ouvert'}. Va voir !` }]);
