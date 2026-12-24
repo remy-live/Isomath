@@ -231,7 +231,10 @@ export function drawOverlay(cam, vis, dt) {
   /* règle */
   if (S.ruler && S.rulerA) {
     const B = S.rulerB || S.hover;
-    if (B) {
+    if (!B) {   /* au doigt, rien ne survole le plan : le premier point se montre seul, en attendant le second */
+      const A = S.rulerA, q = pr(A.x, A.y, 0.06); c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(q.x, q.y, 6, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+      $('rulerText').textContent = `Premier point : ${fmtPt(A.x, A.y)}. Touche le second.`;
+    } else {
       const A = S.rulerA, pA = pr(A.x, A.y, 0.06), pB = pr(B.x, B.y, 0.06), A3 = [A.x, A.y, 0.06], B3 = [B.x, B.y, 0.06], C3 = [B.x, A.y, 0.06];
       c.strokeStyle = '#f59e0b'; c.lineWidth = 2.2; c.setLineDash([5, 4]); polyline(c, cam, [A3, C3, B3], false); c.stroke(); c.setLineDash([]);
       c.strokeStyle = '#1f6feb'; c.lineWidth = 3; polyline(c, cam, [A3, B3], false); c.stroke();

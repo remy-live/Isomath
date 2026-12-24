@@ -37,13 +37,15 @@ import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
+/* manette poussée à fond : les trois quarts de la vitesse de marche (1,2 carreau par seconde) */
+const JOY_MAX = 0.75;
 
 /* Commandes brutes : ix (gauche −1 … droite +1), iy (arrière −1 … avant +1), course */
 export function inputRaw() {
   let ix = joy.x, iy = joy.y;
   if (keys.has('KeyD') || keys.has('ArrowRight')) ix += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) ix -= 1;
   if (keys.has('KeyW') || keys.has('ArrowUp')) iy += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) iy -= 1;
-  return { ix: clamp(ix, -1, 1), iy: clamp(iy, -1, 1), run: keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.92, stick: joy.id !== null };   /* stick : la manette tactile est tenue */
+  return { ix: clamp(ix, -1, 1), iy: clamp(iy, -1, 1), run: keys.has('ShiftLeft') || keys.has('ShiftRight'), stick: joy.id !== null };   /* la manette ne fait jamais courir : au doigt, on a besoin de s'arrêter pile sur un point ; stick : la manette tactile est tenue */
 }
 
 /* Vue du dessus : déplacement relatif à l'écran (haut de l'écran = avant) */
@@ -256,7 +258,8 @@ export function bindEvents() {
 
   const jz = $('joy'), knob = $('joyKnob');
   const jset = e => { const r = jz.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * 0.75), y = -(e.clientY - r.top - R) / (R * 0.75); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
-    foldCardOnSmall(); joy.x = x; joy.y = y; knob.style.transform = `translate(${x * R * 0.6}px, ${-y * R * 0.6}px)`; S.follow = true; };
+    const k = JOY_MAX * Math.sqrt(Math.min(1, l));   /* progressif : à mi-course, un bon tiers de cette vitesse, pour se poser pile sur un point */
+    foldCardOnSmall(); joy.x = x * k; joy.y = y * k; knob.style.transform = `translate(${x * R * 0.6}px, ${-y * R * 0.6}px)`; S.follow = true; };
   jz.addEventListener('pointerdown', e => { joy.id = e.pointerId; try { jz.setPointerCapture(e.pointerId); } catch (err) { /* */ } jset(e); e.preventDefault(); });
   jz.addEventListener('pointermove', e => { if (e.pointerId === joy.id) jset(e); });
   const jend = e => { if (e.pointerId !== joy.id) return; joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; };

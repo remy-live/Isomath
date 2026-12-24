@@ -33,8 +33,8 @@ export const TUTO_STEPS = [
     guide: c => [['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]]], done: c => Math.abs(toMath(W.player.x, W.player.y)[1] - c.T[1]) < 0.3 },
   { title: 'Un point', ui: 'btnAct', text: c => `Les deux à la fois : va au point (${fnc(c.T[0])} ; ${fnc(c.T[1])}), là où les deux lignes se croisent, puis appuie sur ${fingers() ? 'le gros bouton d’action, en bas à droite,' : 'Espace (ou sur le gros bouton d’action, en bas à droite)'} pour fouiller.`,
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]], ['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]], ['pt', c.T, '?']], at: c => c.T, done: () => TUTO.ev.inspected },
-  { title: 'Un lieu', text: c => `Les étiquettes des lieux indiquent leurs coordonnées. Rends-toi devant : ${c.poi.name}.`,
-    guide: c => [['pt', c.poiM, c.poi.name]], done: c => Math.hypot(W.player.x - c.poi.x, W.player.y - c.poi.y) < 1.35 || Math.hypot(W.player.x - toWorld(c.poiM)[0], W.player.y - toWorld(c.poiM)[1]) < 0.6 },   /* devant le lieu, ou au point que donne son étiquette */
+  { title: 'Un lieu', text: c => `Chaque lieu a une adresse : le point écrit sur son étiquette, au croisement juste à côté. Rends-toi à l'adresse de « ${c.poi.name} » : le point (${fnc(c.poiM[0])} ; ${fnc(c.poiM[1])}).`,
+    guide: c => [['pt', c.poiM, c.poi.name]], done: c => Math.hypot(W.player.x - c.poiAt[0], W.player.y - c.poiAt[1]) < 0.6 || Math.hypot(W.player.x - c.poi.x, W.player.y - c.poi.y) < 1.35 },   /* à son adresse (le point de l'étiquette), ou tout contre le lieu */
   { title: 'Un passant', ui: 'btnAct', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 💰. Approche-toi de l\'un d\'eux, puis ' + (fingers() ? 'touche le bouton d\'action.' : 'parle-lui avec E.'),
     done: () => TUTO.ev.walker },
   { title: 'La règle', ui: 'btnTools', text: () => (fingers() ? 'La règle 📏 mesure les distances à vol d\'oiseau : ouvre « Outils » en haut, choisis « Règle », puis touche deux points du plan. La croix ✕ la range.' : 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou ouvre « Outils » en haut, puis « Règle »), puis clique deux points du plan.'),
@@ -49,9 +49,9 @@ export const TUTO_STEPS = [
 function buildCtx() {
   const X = caseContext(), P = W.player, C = W.C;
   const T = X.K.reduce((b, p) => (Math.hypot(p[0] - 6, p[1] - 6) < Math.hypot(b[0] - 6, b[1] - 6) ? p : b), X.K[0]);
-  const pois = C.pois.filter(p => p.name && NAV.path(P.x, P.y, p.x, p.y));
-  const poi = pois.sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[Math.min(1, pois.length - 1)] || { name: 'la place', x: P.x + 2, y: P.y };
-  return { T, poi, poiM: toMath(poi.x, poi.y), start: [P.x, P.y], yaw: S.tYaw, pitch: S.tPitch, xmin: X.xmin, xmax: X.xmax, ymin: X.ymin, ymax: X.ymax };
+  const pois = C.pois.filter(p => p.name && p.ax != null && p.ay != null && NAV.path(P.x, P.y, p.ax, p.ay));   /* ceux qui ont une adresse où l'on peut aller */
+  const poi = pois.sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y))[Math.min(1, pois.length - 1)] || { name: 'la place', x: P.x + 2, y: P.y, ax: P.x + 2, ay: P.y };
+  return { T, poi, poiAt: [poi.ax, poi.ay], poiM: toMath(poi.ax, poi.ay), start: [P.x, P.y], yaw: S.tYaw, pitch: S.tPitch, xmin: X.xmin, xmax: X.xmax, ymin: X.ymin, ymax: X.ymax };
 }
 
 const tutoCity = () => (CFG.lock.has('ville') && CFG.ville && CITY_ORDER.includes(CFG.ville) ? CFG.ville : 'grid');

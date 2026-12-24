@@ -9,7 +9,7 @@
     else if (st.title === "L'abscisse") tp(w[0], W.player.y);
     else if (st.title === "L'ordonnée") tp(w[0], w[1]);
     else if (st.title === 'Un point') { tp(w[0], w[1]); G.doAction(); }
-    else if (st.title === 'Un lieu') tp(c.poi.x + 0.6, c.poi.y);
+    else if (st.title === 'Un lieu') tp(c.poiAt[0], c.poiAt[1]);   /* à l'adresse écrite sur l'étiquette */
     else if (st.title === 'Un passant') { const wk = W.walkers[0]; tp(wk.x + 0.3, wk.y); G.doAction(); document.querySelector('#dlgFoot .pbtn, #dlgOpts .dlg-opt')?.click(); document.querySelector('#dlgFoot .pbtn')?.click(); }
     else if (st.title === 'La règle') { S.rulerA = { x: 2, y: 2 }; S.rulerB = { x: 5, y: 6 }; }
     else if (st.title === 'Le point de vue') S.tYaw += 1;
