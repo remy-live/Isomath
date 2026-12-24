@@ -60,7 +60,7 @@ export default {
     rayon(0.3, 5.5, 9.5, 0.3); rayon(13.7, 5.5, 9.5, 0.3);
     /* ---------- l'échelle roulante, le long du mur ---------- */
     const glisse = () => (GAD.ride === echelle ? Math.sin(Math.min(1, Math.max(0, (echelle.t / echelle.ride.dur - 0.12) / 0.76)) * Math.PI) : 0);
-    const echelle = L.gadget({ id: 'echelle', x: 1.3, y: 5.6, at: [0.7, 5.9, 0.9], r: 0.5, name: "L'échelle roulante", verb: 'Grimper sur', icon: '🪜', dur: 9,
+    const echelle = L.gadget({ id: 'echelle', x: 1.3, y: 5.6, at: [0.7, 5.9, 0.9], r: 0.5, name: "L'échelle roulante", verb: 'Grimper sur', icon: '🧗', dur: 9,
       text: "L'échelle roulante des grands rayonnages : on grimpe, et elle glisse le long des livres. Le livre que tu cherches a pour cote 4,7.",
       ask: { q: 'Combien de dixièmes y a-t-il, en tout, dans 4,7 ?', answer: 47, hint: 'Une unité, c\'est 10 dixièmes. 4 unités : 40 dixièmes, et encore 7.' },
       ride: { dur: 9, ease: false, pose: 'hang', at: u => { const on = Math.min(1, u / 0.12, (1 - u) / 0.12); return [X(0.74 + 0.56 * (1 - on)), Y(5.9 + 3.2 * glisse() - 0.3 * (1 - on)), 0.5 * on, Math.PI]; } }, landed: 'D\'un bout à l\'autre du rayon, sans poser le pied par terre !' });

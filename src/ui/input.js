@@ -27,10 +27,11 @@ import { renderCalcPanel } from './calc-panel.js';
 import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
+import { openDlg } from './dialog.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
 import { livresKey, livresOpen } from './livres-panel.js';
-import { bindMaison, doMaison, PLACING, placingKey, placingTap } from './maison-panel.js';
+import { bindMaison, doMaison, maisonKey, maisonOpen, PLACING, placingKey, placingTap, sleeping } from './maison-panel.js';
 import { openProfiles, profilesOpen } from './profiles-panel.js';
 import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
 import { toast } from './toast.js';
@@ -75,7 +76,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || livresOpen() || $('maisonModal').classList.contains('show') || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || livresOpen() || maisonOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -161,6 +162,7 @@ export function bindEvents() {
   bindDraft();
   bindCalc(CFG.calculatrice);
   bindDebug();
+  $('btnCloseRuler').addEventListener('click', () => $('btnRuler').click());
   $('btnClearRuler').addEventListener('click', () => { S.rulerA = S.rulerB = null; $('rulerText').textContent = 'Règle : clique un premier point, puis un second'; });
   $('btnDraft').addEventListener('click', () => { closePopups(); openDraft(); });
   /* les trois points de vue : de biais (iso), de dessus, dans le dos du détective */
@@ -190,7 +192,11 @@ export function bindEvents() {
     if (EXPRESS.mode === 'tuto') return;
     if (EXPRESS.mode === 'aventure') { $('caseHint').classList.toggle('show'); SFX.click(); return; }
     if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
-    if (!curStep()) { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; emptyBag(W.id); saveGame(); loadCity(W.id); return; }
+    if (!curStep()) {   /* « Rejouer » est à la place du bouton Indice : on demande avant d'effacer les étoiles d'une enquête résolue */
+      const replay = () => { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; emptyBag(W.id); saveGame(); loadCity(W.id); };
+      openDlg([{ who: '↺ Rejouer cette enquête ?', text: 'Tu la recommenceras depuis le début : ses étoiles, son trophée et son morceau du Compas d\'Or seront à regagner.', buttons: [{ label: 'Oui, rejouer', cls: '', fn: replay }, { label: 'Non, je garde mes étoiles', cls: 'green' }] }]);
+      return;
+    }
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); if ($('caseHint').classList.contains('show')) $('caseHint').scrollIntoView({ block: 'nearest' }); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
@@ -259,7 +265,9 @@ export function bindEvents() {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
+    if (sleeping()) return;
     if (livresOpen()) { livresKey(e); return; }
+    if (maisonOpen()) { maisonKey(e); return; }
     if (PLACING.id) { placingKey(e); return; }
     if (TABLE.g && !S.dlg) { if (e.code === 'Escape') closeTable(); else if (/^(Digit|Numpad)[1-4]$/.test(e.code)) { const i = +e.code.slice(-1) - 1; if (i < tableTargets().length) tableTap(i); } return; }   /* à la table : 1, 2, 3 (4) pour les emplacements, Échap pour sortir */
     if ($('helpModal').classList.contains('show')) { if (['Enter', 'Space', 'Escape'].includes(e.code)) $('helpModal').classList.remove('show'); return; }

@@ -51,7 +51,7 @@ export default {
       ask: { q: 'Combien de coups de pouce faut-il pour le remettre droit ?', answer: 4, hint: 'Combien de fois 3° dans 12° ?' }, again: 'Le tableau se redresse… ou repenche.' });
     fxMove(L, penche, [makeBoxPart(-0.36, -0.02, -0.26, 0.72, 0.04, 0.52, '#facc15', '#fde047', { includeBottom: true }), makeBoxPart(-0.3, -0.03, -0.2, 0.6, 0.02, 0.4, '#0ea5e9', '#0ea5e9', { includeBottom: true })], -5.9, -6.12, 0.62, u => M4.RY(0.21 * (1 - u)));
     L.box(-6.86, 0.9, 0.08, 1.2, 0.8, '#bae6fd', { z: 0.05, top: '#e0f2fe', ghost: true });
-    L.gadget({ id: 'miroir', x: -6.1, y: 0.9, at: [-6.8, 0.9, 1.2], r: 0.5, name: 'Le grand miroir', verb: 'Se regarder dans', icon: '🪞', dur: 1.5,
+    L.gadget({ id: 'miroir', x: -6.1, y: 0.9, at: [-6.8, 0.9, 1.2], r: 0.5, name: 'Le grand miroir', verb: 'Se regarder dans', icon: '👀', dur: 1.5,
       text: "Un grand miroir. Ton reflet est ton symétrique par rapport au miroir : il semble aussi loin derrière la glace que tu es loin devant.",
       ask: { q: 'Tu te tiens à 120 cm du miroir. À combien de centimètres de toi ton reflet semble-t-il être ?', answer: 240, hint: '120 cm jusqu\'au miroir, et encore 120 cm derrière.' }, again: 'Ton reflet lève la main gauche quand tu lèves la droite.' });
     /* ---------- la salle des machines : les engrenages, le pendule ---------- */
@@ -93,7 +93,7 @@ export default {
     L.anim([makeBallPart(0, 0, 0, 0.24, 10, 7, '#fde047')], () => M4.T(X(5.2), Y(4.5), 1.4)); L.glow(5.2, 4.5, 1.4, 1.2, '255,230,120', () => 0.8);
     /* ---------- cinq pièces antiques tombées d'une vitrine ---------- */
     [[-1.2, 1.2], [6.3, -6.3], [-6.2, -0.6], [-0.8, 6.2], [6.2, 6.3]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'piece' + i, group: 'pieces', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les pièces antiques' : 'Une pièce antique', verb: 'Ramasser', icon: '🪙',
+      const q = L.gadget({ id: 'piece' + i, group: 'pieces', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les pièces antiques' : 'Une pièce antique', verb: 'Ramasser', icon: '💰',
         done: 'Cinq pièces antiques : chacune pèse 8 g d\'argent. 40 g remis en vitrine !' });
       fxItem(L, q, [makeCylPart(0, 0, 0, 0.06, 0.014, 10, '#cbd5e1', '#f1f5f9', { closeBottom: true })]);
     });

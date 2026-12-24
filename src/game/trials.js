@@ -69,6 +69,6 @@ export function enterDoor(door) {
   openDlg(pages, () => {
     const p = prog(W.id), best = trialBest(door), gain = Math.max(0, good - best);
     if (gain) { (p.trials || (p.trials = {}))[door.trial] = good; p.coins += gain; saveGame(); renderProgress(); }
-    openDlg([{ who: `${T.icon} ${T.title}`, text: `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur 3 : ${'★'.repeat(good)}${'☆'.repeat(3 - good)}${gain ? `\n+${gain} 🪙` : good < 3 ? '\nReviens tenter les 3 étoiles : les questions changent à chaque fois.' : ''}` }]);
+    openDlg([{ who: `${T.icon} ${T.title}`, text: `${good} bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur 3 : ${'★'.repeat(good)}${'☆'.repeat(3 - good)}${gain ? `\n+${gain} 💰` : good < 3 ? '\nReviens tenter les 3 étoiles : les questions changent à chaque fois.' : ''}` }]);
   });
 }

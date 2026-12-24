@@ -62,7 +62,7 @@ function finish() {
   if (first) p.coins += COINS;
   saveGame(); renderProgress(); updateCourseLine(); emote(W.player, 'cheer', 2);
   const sol = COURSE.legs.map((l, i) => `Balise ${i + 1} : ${l.cx} = ${fmtFr(l.mx, 0)} et ${l.cy} = ${fmtFr(l.my, 0)}, donc ${fmtPt(l.x, l.y)}.`).join('\n');
-  openDlg([{ who: '🏃 ' + W.C.course.name, text: `« Les trois balises en ${clock(T)} ! ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${best && !first ? ' Nouveau record !' : ''}${first ? ` +${COINS} 🪙` : ''} »\n\n${sol}` }]);
+  openDlg([{ who: '🏃 ' + W.C.course.name, text: `« Les trois balises en ${clock(T)} ! ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${best && !first ? ' Nouveau record !' : ''}${first ? ` +${COINS} 💰` : ''} »\n\n${sol}` }]);
 }
 
 const clock = t => `${Math.floor(t / 60)} min ${String(Math.floor(t % 60)).padStart(2, '0')} s`;

@@ -81,14 +81,14 @@ export function collectHunt(it) {
   const st = state(); it.found = true; st.found.push(it.i); SFX.ok(); solid(it, false);
   const n = HUNT.items.length - left().length;
   if (left().length) toast(`${HUNT.fete.item.icon} ${n}/${HUNT.items.length} ${NAME[HUNT.fete.id][1]} !`, 'ok');
-  else { prog(W.id).coins += HUNT_COINS; openDlg([{ who: `${HUNT.fete.item.icon} Chasse terminée !`, text: `Tu as trouvé les ${HUNT.items.length} ${NAME[HUNT.fete.id][1]} de la ville. Voici ${HUNT_COINS} pièces ! (+${HUNT_COINS} 🪙)` }]); }
+  else { prog(W.id).coins += HUNT_COINS; openDlg([{ who: `${HUNT.fete.item.icon} Chasse terminée !`, text: `Tu as trouvé les ${HUNT.items.length} ${NAME[HUNT.fete.id][1]} de la ville. Voici ${HUNT_COINS} pièces ! (+${HUNT_COINS} 💰)` }]); }
   saveGame(); renderProgress(); updateHuntLine();
 }
 
 /* Ligne sous l'objectif : nombre trouvé et distance (en carreaux) du plus proche ; appelée régulièrement (le détective bouge) */
 export function updateHuntLine() {
   const el = $('huntLine'), rest = left(); let t = '';
-  if (HUNT.fete && rest.length && W.player) {
+  if (HUNT.fete && rest.length && W.player && EXPRESS.mode !== 'tuto') {   /* pas pendant l'entraînement : la fiche n'y parle que de la consigne */
     const P = W.player, d = Math.min(...rest.map(q => Math.hypot(q.x - P.x, q.y - P.y))), n = HUNT.items.length - rest.length;
     t = `${HUNT.fete.item.icon} Chasse : ${n}/${HUNT.items.length} ${NAME[HUNT.fete.id][1]}. Le plus proche est ${d < 1 ? 'tout près : cherche bien !' : `à environ ${Math.round(d)} carreau${Math.round(d) > 1 ? 'x' : ''} (à vol d'oiseau).`}`;
   }

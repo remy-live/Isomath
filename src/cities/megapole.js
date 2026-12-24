@@ -31,7 +31,7 @@ export default {
     ];
     C.boats = []; C.nWalkers = 18;
     C.spots = [
-      { x: 6.9, y: 13.2, z: 2.6, icon: '🪟', title: 'Laveur de vitres', desc: "Suspendu au 20e étage de la Tour Pi. À 3 m par étage, il est à 60 m du sol." },
+      { x: 6.9, y: 13.2, z: 2.6, icon: '🏢', title: 'Laveur de vitres', desc: "Suspendu au 20e étage de la Tour Pi. À 3 m par étage, il est à 60 m du sol." },
       { x: 10.5, y: 7.6, z: 0.4, icon: '⛲', title: 'Fontaine du square', desc: 'Le seul coin de verdure du quartier : un carré entouré de quatre avenues.' }
     ];
     return C;

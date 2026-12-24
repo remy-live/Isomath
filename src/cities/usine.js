@@ -96,7 +96,7 @@ export default {
     L.lm('grue', 16.4, 10.0, 0, 'La Grue', { at: [15, 9] }); animCrane(C, { x: X(16.4), y: Y(10.0) }); L.lm('grue', 16.2, 16.4, 0); animCrane(C, { x: X(16.2), y: Y(16.4) });
     L.lm('silo', 16.6, 13.7, 0, 'Les Silos', { at: [15, 12], text: 'Les Silos : 45 tonnes de granulés, de quoi tenir 18 jours.' });
     for (const d of [-0.1, 0.1]) L.rod([16.6 + d, 13.4, 0], [16.6 + d, 13.42, 1.2], 0.014, ACIER2); for (let k = 1; k < 6; k++) L.rod([16.5, 13.41, k * 0.2], [16.7, 13.41, k * 0.2], 0.01, ACIER2);
-    L.gadget({ id: 'silo', x: 16.6, y: 12.7, at: [16.6, 13.7, 1.5], r: 0.55, name: "L'échelle du silo", verb: 'Grimper à', icon: '🪜', dur: 7,
+    L.gadget({ id: 'silo', x: 16.6, y: 12.7, at: [16.6, 13.7, 1.5], r: 0.55, name: "L'échelle du silo", verb: 'Grimper à', icon: '🧗', dur: 7,
       text: "L'échelle du grand silo. Il contient 45 tonnes de granulés de plastique, et l'usine en consomme 2,5 tonnes par jour.",
       ask: { q: 'Pendant combien de jours le silo suffit-il ?', answer: 18, hint: '45 ÷ 2,5 : c\'est 450 ÷ 25.' },
       ride: { dur: 7, pose: 'hang', at: u => { const k = Math.min(1, u / 0.4, (1 - u) / 0.4); return [X(16.6), Y(12.7 + 0.55 * Math.min(1, k * 4)), 1.0 * k, 1.57]; } }, landed: 'Tout en haut du silo : on voit les deux grues tourner, et les cheminées fumer.' });

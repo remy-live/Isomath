@@ -4,14 +4,14 @@
 import { CITY_ORDER } from './index.js';
 import { TAU } from '../core/util.js';
 import { furnitureOf } from '../game/furniture.js';
-import { COMPAS_AT, maisonSave, roomOpen, SHELF } from '../game/maison.js';
+import { areaAt, COMPAS_AT, maisonSave, roomOpen, SHELF, STAIRS_AT } from '../game/maison.js';
 import { isDone } from '../game/save.js';
 import { trophyParts } from '../game/trophies.js';
 import { makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { makeLieu } from '../world/lieu.js';
 
 const MUR = '#f3e7d3', MUR2 = '#dcc6a4', BOIS = '#8a5a33', BOIS2 = '#a8703d', PARQUET = '#e3c79b', PARQUET2 = '#d9b985', HERBE = '#a8cf8e', DALLE = '#dcd6c8', ETAGE = 0.5;
-const COLS = 17, STEP = (SHELF.x1 - SHELF.x0 - 0.24) / (COLS - 1), LEVELS = [[1.02, 9.86], [0.72, 9.76], [0.42, 9.66], [0.12, 9.56]], CLAIR = '#fdf1da';   /* l'étagère, en gradins : quatre planches de dix-sept places [hauteur, ordonnée], de plus en plus avancées pour qu'aucune ne cache la suivante */
+const COLS = 17, LEVELS = [[1.02, 9.86], [0.72, 9.76], [0.42, 9.66], [0.12, 9.56]], CLAIR = '#fdf1da';   /* l'étagère, en gradins : quatre planches de dix-sept places, soit 68 trophées au plus (tests/scenarios/maison.js y veille) [hauteur, ordonnée], de plus en plus avancées pour qu'aucune ne cache la suivante */
 
 export default {
   id: 'maison', place: true, mini: true,
@@ -41,10 +41,10 @@ export default {
     for (const x of [4, 5]) L.box(x, 5, 0.12, 0.2, 0.62, BOIS);
     if (bureau) { L.wall(8, 5, 8, 7, W1); L.wall(8, 8, 8, 10, W1); } else L.wall(8, 5, 8, 10, W1);
     /* --- le bureau --- */
-    if (bureau) { parquet(8, 5, 13, 10); L.wall(8, 5, 13, 5, W1); L.wall(13, 5, 13, 10, W1); if (!grenier) { L.wall(8, 10, 13, 10, W1); chantier(8.4, 10.5, 12.8, 12.8, '🪜', 'Le futur grenier'); } }
+    if (bureau) { parquet(8, 5, 13, 10); L.wall(8, 5, 13, 5, W1); L.wall(13, 5, 13, 10, W1); if (!grenier) { L.wall(8, 10, 13, 10, W1); chantier(8.4, 10.5, 12.8, 12.8, '📦', 'Le futur grenier'); } }
     else chantier(8.6, 5.2, 12.8, 9.8, '🖋️', 'Le futur bureau');
     /* --- l'étagère des trophées, contre le mur du fond --- */
-    const sx = (SHELF.x0 + SHELF.x1) / 2, sw = SHELF.x1 - SHELF.x0;
+    const sx = (SHELF.x0 + SHELF.x1) / 2, sw = SHELF.x1 - SHELF.x0, STEP = (sw - 0.24) / (COLS - 1);
     for (const [z, y] of LEVELS) L.box(sx, y, sw, 0.27, 0.03, CLAIR, { z: z - 0.03, ghost: true });
     for (const x of [SHELF.x0 - 0.02, SHELF.x1 + 0.02]) for (const [z, y] of LEVELS) L.box(x, y, 0.04, 0.29, z + 0.03, BOIS2, { ghost: true });
     L.solidRect(sx, 9.7, sw, 0.58);
@@ -66,14 +66,14 @@ export default {
     L.put([makeCylPart(0, 0, 0.24, 0.3, 1.14, 18, '#e2f1fb', '#e2f1fb', { smooth: true, alpha: 0.16 })], cx, cy);
     if (N === CITY_ORDER.filter(isDone).length) L.glow(cx, cy, 0.9, 0.9, '255,220,90', () => 0.7);
     /* --- ce que le joueur a posé : les tapis d'abord, puis les meubles --- */
-    const put = maisonSave().put.filter(p => roomOpen(p.x > 8 ? (p.y > 10 ? 'grenier' : p.y > 5 ? 'bureau' : 'jardin') : p.y > 5 ? 'salon' : 'jardin'));
+    const put = maisonSave().put.filter(p => roomOpen(areaAt(p.x, p.y)));
     for (const p of put) { const f = furnitureOf(p.id); if (f && f.rug) { L.disc(p.x, p.y, 0.74, f.rug[0]); L.disc(p.x, p.y, 0.5, f.rug[1]); L.disc(p.x, p.y, 0.24, f.rug[0]); } }
     for (const p of put) { const f = furnitureOf(p.id); if (f && f.make) { L.put(f.make(), p.x, p.y, (p.r || 0) * TAU / 4, 1, p.y > 10 ? ETAGE : 0); if (f.r) L.solidCirc(p.x, p.y, f.r); } }
     L.spawn(5.5, 8.3);   /* devant ses trophées : on les voit en arrivant */
     /* --- le grenier : un étage au-dessus, au fond du bureau --- */
     if (grenier) {
       L.wall(8, 10.1, 8, 13, W1); L.wall(13, 10.1, 13, 13, W1); L.wall(8, 13, 13, 13, W1);
-      L.relief({ terrasses: [[8, 10, 13, 13, 1]], stairs: [{ x: 12, y: 9.5, L: 0, up: [0, 1], name: 'Escalier du grenier' }], H: ETAGE, col: PARQUET2, wall: BOIS2 })();
+      L.relief({ terrasses: [[8, 10, 13, 13, 1]], stairs: [{ x: STAIRS_AT[0], y: STAIRS_AT[1] + 0.5, L: 0, up: [0, 1], name: 'Escalier du grenier' }], H: ETAGE, col: PARQUET2, wall: BOIS2 })();
     }
     return C;
   },

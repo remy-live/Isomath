@@ -53,7 +53,7 @@ export default {
       ride: { dur: 4, ease: false, at: u => { const on = Math.min(1, u / 0.12, (1 - u) / 0.12), k = Math.min(1, Math.max(0, (u - 0.12) / 0.76)); return [X(CX - DROIT - 0.2 + (2 * DROIT + 0.4) * k), Y(CY - R - 0.95 + 0.95 * on), 0, 0]; }, walk: () => 1 }, landed: 'Cinquante mètres avalés ! Tu reviendras en marchant.' });
     /* ---------- le sautoir en longueur ---------- */
     L.rect(1.0, 2.0, 4.0, 2.5, TARTAN); L.rect(4.0, 1.75, 5.6, 2.75, SABLE); L.line(3.9, 2.0, 3.9, 2.5, '#f8fafc', 0.08);
-    const saut = L.gadget({ id: 'saut', x: 1.2, y: 2.25, at: [4.8, 2.25, 0.8], r: 0.5, name: 'Le sautoir en longueur', verb: 'Sauter au', icon: '🦘', dur: 4.5,
+    const saut = L.gadget({ id: 'saut', x: 1.2, y: 2.25, at: [4.8, 2.25, 0.8], r: 0.5, name: 'Le sautoir en longueur', verb: 'Sauter au', icon: '🤸', dur: 4.5,
       text: "Le sautoir : 30 m d'élan, une planche d'appel, un bac à sable. Ton saut : 3,85 m. Le record de la classe : 4,10 m.",
       ask: { q: 'Combien de centimètres te manque-t-il pour égaler le record ?', answer: 25, hint: '4,10 m = 410 cm et 3,85 m = 385 cm.' },
       ride: { dur: 4.5, ease: false, pose: 'fly', pts: [[1.2, 2.25, 0], [3.9, 2.25, 0], ...arcPts([3.9, 2.25, 0], [5.0, 2.25, 0], 0.55, 8), [5.9, 2.25, 0]], walk: u => (u < 0.6 ? 1 : 0) }, landed: '3,85 m ! Encore 25 cm et tu tiens le record.' });

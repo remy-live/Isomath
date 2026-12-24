@@ -1,4 +1,4 @@
-/* ★ Garde-robe du détective : objets achetés avec les pièces 🪙, certains réservés à un grade.
+/* ★ Garde-robe du détective : objets achetés avec les pièces 💰, certains réservés à un grade.
    Pièces : une par question de passant réussie (grande enquête) et une par étoile gagnée en affaire express.
    Un objet = { id, slot, label, price, grade (indice dans GRADES, facultatif), set (champs de l'apparence) }.
    Les compagnons ne s'achètent pas : on les adopte (game/animals.js).
@@ -13,7 +13,7 @@ export const ITEMS = [
   { id: 'cap', slot: 'hat', label: '🧢 Casquette', price: 4, set: { hat: 'cap', hatCol: '#1d4ed8' } },
   { id: 'beret', slot: 'hat', label: '🎨 Béret rouge', price: 5, set: { hat: 'beret', hatCol: '#b91c1c' } },
   { id: 'straw', slot: 'hat', label: '👒 Chapeau de paille', price: 8, set: { hat: 'straw' } },
-  { id: 'toque', slot: 'hat', label: '👨‍🍳 Toque', price: 10, set: { hat: 'toque' } },
+  { id: 'toque', slot: 'hat', label: '🍳 Toque', price: 10, set: { hat: 'toque' } },
   { id: 'helmet', slot: 'hat', label: '⛑️ Casque de chantier', price: 12, set: { hat: 'helmet', hatCol: '#facc15' } },
   { id: 'loyal', slot: 'hat', label: '🎩 Haut-de-forme de Monsieur Loyal', lieu: 'chapiteau', set: { hat: 'top', hatCol: '#18181b' } },
   { id: 'explorer', slot: 'hat', label: '🤠 Chapeau d\'exploratrice', lieu: 'jungle', set: { hat: 'fedora', hatCol: '#a16207' } },
@@ -23,8 +23,8 @@ export const ITEMS = [
   { id: 'goldhat', slot: 'hat', label: '🎩 Feutre doré', price: 20, grade: 3, set: { hat: 'fedora', hatCol: '#ca8a04' } },
   { id: 'blue', slot: 'coat', label: '🔵 Imper bleu', price: 6, set: { coat: '#1d4ed8', collar: '#bfdbfe' } },
   { id: 'red', slot: 'coat', label: '🔴 Imper rouge', price: 6, set: { coat: '#b91c1c', collar: '#fecaca' } },
-  { id: 'green', slot: 'coat', label: '🟢 Veste forêt', price: 6, set: { coat: '#15803d', collar: '#bbf7d0' } },
-  { id: 'violet', slot: 'coat', label: '🟣 Cape violette', price: 9, set: { coat: '#6d28d9', collar: '#ddd6fe', long: true } },
+  { id: 'green', slot: 'coat', label: '🌲 Veste forêt', price: 6, set: { coat: '#15803d', collar: '#bbf7d0' } },
+  { id: 'violet', slot: 'coat', label: '💜 Cape violette', price: 9, set: { coat: '#6d28d9', collar: '#ddd6fe', long: true } },
   { id: 'safari', slot: 'coat', label: '🦁 Veste de soigneur', lieu: 'zoo', set: { coat: '#4d7c0f', collar: '#fde68a', pant: '#a16207' } },
   { id: 'sauveteur', slot: 'coat', label: '🏖️ Tenue de sauveteur', lieu: 'plage', set: { coat: '#dc2626', collar: '#fde047', pant: '#fde047' } },
   { id: 'black', slot: 'coat', label: '⚫ Trench noir', price: 12, grade: 2, set: { coat: '#18181b', collar: '#e4e4e7', pant: '#27272a' } },
@@ -50,13 +50,13 @@ export const ITEMS = [
   { id: 's_jardin', slot: 'coat', label: '🌷 Tablier de jardinier', lieu: 'jardin', set: { coat: '#65a30d', collar: '#fef9c3', pant: '#78350f' } },
   { id: 's_labo', slot: 'coat', label: '🔬 Blouse de laborantin', lieu: 'labo', set: { coat: '#f8fafc', collar: '#a3e635' } },
   { id: 's_lune', slot: 'hat', label: '🌙 Casque de cosmonaute', lieu: 'lune', set: { hat: 'helmet', hatCol: '#f8fafc' } },
-  { id: 's_marche', slot: 'acc', label: '🧺 Panier du marché', lieu: 'marche', set: { acc: 'bag', accCol: '#16a34a' } },
+  { id: 's_marche', slot: 'acc', label: '🛒 Panier du marché', lieu: 'marche', set: { acc: 'bag', accCol: '#16a34a' } },
   { id: 's_metro', slot: 'hat', label: '🚇 Casquette du métro', lieu: 'metro', set: { hat: 'cap', hatCol: '#7c3aed' } },
   { id: 's_minigolf', slot: 'hat', label: '⛳ Casquette de golfeur', lieu: 'minigolf', set: { hat: 'cap', hatCol: '#f8fafc' } },
   { id: 's_montagne', slot: 'hat', label: '🏔️ Bonnet de skieur', lieu: 'montagne', set: { hat: 'beret', hatCol: '#0ea5e9' } },
   { id: 's_musee', slot: 'coat', label: '🏛️ Veste de gardien de musée', lieu: 'musee', set: { coat: '#7f1d1d', collar: '#facc15' } },
   { id: 's_parc', slot: 'hat', label: '🎢 Casquette de Géoland', lieu: 'parc', set: { hat: 'cap', hatCol: '#ec4899' } },
-  { id: 's_pirate', slot: 'hat', label: '🏴‍☠️ Chapeau de pirate', lieu: 'pirate', set: { hat: 'fedora', hatCol: '#111827' } },
+  { id: 's_pirate', slot: 'hat', label: '☠️ Chapeau de pirate', lieu: 'pirate', set: { hat: 'fedora', hatCol: '#111827' } },
   { id: 's_piscine', slot: 'coat', label: '🏊 Tenue de maître-nageur', lieu: 'piscine', set: { coat: '#06b6d4', collar: '#fef08a', pant: '#0e7490' } },
   { id: 's_restaurant', slot: 'coat', label: '🍽️ Veste de chef', lieu: 'restaurant', set: { coat: '#ffffff', collar: '#dc2626', pant: '#111827' } },
   { id: 's_ruines', slot: 'hat', label: '🏛️ Casque de légionnaire', lieu: 'ruines', set: { hat: 'helmet', hatCol: '#a16207' } },
@@ -74,7 +74,7 @@ export const ITEMS = [
   { id: 'lutin', slot: 'hat', label: '🍄 Chapeau de lutin', lieu: 'foret', set: { hat: 'fedora', hatCol: '#dc2626' } },
   { id: 'zephyr', slot: 'hat', label: '☁️ Couronne des vents', lieu: 'nuages', set: { hat: 'crown', hatCol: '#7dd3fc' } },
   { id: 'praline', slot: 'coat', label: '🍭 Tablier de confiseur', lieu: 'bonbons', set: { coat: '#f472b6', collar: '#fff7ed', pant: '#7b4a2b' } },
-  { id: 'scaphandre', slot: 'hat', label: '🤿 Casque de scaphandrier', lieu: 'abysses', set: { hat: 'helmet', hatCol: '#b45309' } },
+  { id: 'scaphandre', slot: 'hat', label: '🏊 Casque de scaphandrier', lieu: 'abysses', set: { hat: 'helmet', hatCol: '#b45309' } },
   { id: 'shopbag', slot: 'acc', label: '🛍️ Sac des Galeries', lieu: 'galeries', set: { acc: 'bag', accCol: '#ec4899' } }
 ];
 
@@ -107,7 +107,7 @@ export function useItem(id) {
   const it = ITEMS.find(i => i.id === id), w = wardrobe(); if (!it) return '';
   const st = itemState(it);
   if (st === 'locked') return it.lieu ? `🔒 Un souvenir à gagner : essaie tout ce qui s'actionne dans « ${CITY_DEFS[it.lieu].label} ».` : `🔒 Réservé au grade ${GRADES[it.grade].label}.`;
-  if (st === 'expensive') return `Il te manque ${it.price - coinsLeft()} 🪙.`;
+  if (st === 'expensive') return `Il te manque ${it.price - coinsLeft()} 💰.`;
   if (st === 'buyable') { w.owned.push(it.id); w.spent += it.price; w.worn[it.slot] = it.id; saveGame(); return `${it.label} : acheté et porté !`; }
   if (st === 'worn') { delete w.worn[it.slot]; saveGame(); return `${it.label} rangé.`; }
   w.worn[it.slot] = it.id; saveGame(); return `${it.label} porté.`;

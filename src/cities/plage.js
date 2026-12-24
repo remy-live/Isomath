@@ -26,7 +26,7 @@ export default {
     L.rect(0.3, 0.3, 15.7, 2.2, '#e7d7a8');   /* la promenade de planches, côté dune */
     /* ---------- le plongeoir, au bout du ponton ---------- */
     L.box(8, 14.55, 0.3, 0.7, 0.05, '#38bdf8', { z: 0.32, ghost: true }); for (const dx of [-0.12, 0.12]) L.cyl(8 + dx, 14.3, 0.02, 0.32, '#94a3b8', { ghost: true });
-    const plongeon = L.gadget({ id: 'plongeoir', x: 8, y: 14.0, at: [8, 14.5, 1.0], r: 0.5, name: 'Le plongeoir', verb: 'Plonger du', icon: '🤿', dur: 6,
+    const plongeon = L.gadget({ id: 'plongeoir', x: 8, y: 14.0, at: [8, 14.5, 1.0], r: 0.5, name: 'Le plongeoir', verb: 'Plonger du', icon: '🏊', dur: 6,
       text: "Le plongeoir du ponton. La planche est à 3 m au-dessus de l'eau, et un bon plongeur descend encore à 150 cm sous la surface.",
       ask: { q: 'Du plongeoir au point le plus bas, combien de centimètres descend-il ?', answer: 450, hint: '3 m = 300 cm au-dessus de l\'eau, plus 150 cm sous la surface.' },
       ride: { dur: 6, ease: false, pose: 'fly', pts: [[8, 14.0, 0.05], [8, 14.3, 0.37], [8, 14.85, 0.37], ...arcPts([8, 14.85, 0.37], [8, 15.6, -0.12], 0.5, 8), [8.6, 15.4, -0.1], [8.75, 14.3, -0.1], [8.6, 13.6, -0.1], [8.2, 13.5, 0.05]] },
@@ -81,7 +81,7 @@ export default {
     fxShow(L, volley, [makeBallPart(0, 0, 0, 0.08, 8, 6, '#fef08a', { band: '#2563eb' })], 5.75, 6.0, 0.35, u => M4.T(1.9 * u, 0, 1.5 * u * (1 - u) * 2));
     /* ---------- le cerf-volant ---------- */
     L.cyl(12.6, 3.0, 0.03, 0.18, '#78350f', { ghost: true });
-    const volant = L.gadget({ id: 'cerfvolant', x: 12.0, y: 3.0, at: [12.6, 3.0, 0.8], r: 0.5, name: 'Le cerf-volant', verb: 'Lâcher', icon: '🪁', toggle: true, dur: 1.5,
+    const volant = L.gadget({ id: 'cerfvolant', x: 12.0, y: 3.0, at: [12.6, 3.0, 0.8], r: 0.5, name: 'Le cerf-volant', verb: 'Lâcher', icon: '🎏', toggle: true, dur: 1.5,
       text: "Un cerf-volant en losange, attaché à un piquet. Son fil mesure 30 m ; pour bien voler, il faut en dérouler les deux tiers.",
       ask: { q: 'Combien de mètres de fil faut-il dérouler ?', answer: 20, hint: 'Un tiers de 30 m, c\'est 10 m. Deux tiers, c\'est le double.' }, again: 'Le cerf-volant monte ou revient au piquet.' });
     L.anim([makeBoxPart(-0.16, -0.012, -0.2, 0.32, 0.024, 0.4, '#ec4899', '#f9a8d4', { includeBottom: true }), makeBoxPart(-0.03, -0.014, -0.42, 0.06, 0.028, 0.22, '#facc15', '#facc15', { includeBottom: true })], t => {

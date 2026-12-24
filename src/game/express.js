@@ -320,7 +320,7 @@ export function expressSolve() {
   const score = `⏱ ${fmtT(t)} (objectif ${fmtT(EXPRESS.par)}) • ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${pen ? ` • ${pen} erreur${pen > 1 ? 's' : ''} ou indice${pen > 1 ? 's' : ''}` : ''}`;
   const skMsg = !sk ? '' : sk.mastered ? `\n✔ Compétence maîtrisée : ${sk.skill.label} !` : `\n🧠 ${sk.skill.label} : ${Math.min(sk.count, MASTER)}/${MASTER}${stars < 2 ? ' (il faut au moins 2 ★ pour progresser)' : ''}`;
   const promo = sk && sk.promoted ? `\n\n🎉 Promotion : tu deviens ${sk.promoted.icon} ${sk.promoted.label} !${unlockedBy(GRADES.indexOf(sk.promoted)).length ? ' Nouveau dans la garde-robe : ' + unlockedBy(GRADES.indexOf(sk.promoted)).join(', ') + '.' : ''}` : '';
-  const text = `${c.found}\n\n${score} • +${stars} 🪙${pov ? '\n' + pov.text : ''}${skMsg}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}${promo}`;
+  const text = `${c.found}\n\n${score} • +${stars} 💰${pov ? '\n' + pov.text : ''}${skMsg}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}${promo}`;
   let buttons;
   if (d) {
     d.total += t; d.stars.push(stars);

@@ -97,7 +97,7 @@ function placePicker() {
   const shops = W.C ? visitShops() : [];
   group('Entrer dans un magasin d\'ici', shops.map((p, i) => ['s:' + i, '🚪 ' + p.name]));
   group('Intérieur d\'un magasin, par type', visitKinds().map(([k, l]) => ['k:' + k, '🛍️ ' + l]));
-  group('Lieux de l\'aventure', [['a:soko', '📦 L\'Entrepôt'], ['a:lift', '🛗 La Tour']]);
+  group('Lieux de l\'aventure', [['a:soko', '📦 L\'Entrepôt'], ['a:lift', '🔼 La Tour']]);
   s.onchange = () => {
     const kind = s.value[0], v = s.value.slice(2); s.value = ''; if (!kind) return;
     $('homeModal').classList.remove('show'); document.body.classList.add('started');
@@ -113,7 +113,7 @@ function placePicker() {
 
 /* La fenêtre : un bandeau (déplacer, réduire, fermer), une ligne « où suis-je » avec le saut direct, puis cinq onglets.
    Un seul onglet est affiché à la fois : on ne voit que les commandes de ce que l'on est en train de faire. */
-const TABS = [['aller', '🧭 Aller'], ['enquete', '🔎 Enquête'], ['aventure', '🎒 Aventure'], ['vue', '🎥 Vue'], ['divers', '🧰 Divers']];
+const TABS = [['aller', '🗺️ Aller'], ['enquete', '🔎 Enquête'], ['aventure', '🎒 Aventure'], ['vue', '🎥 Vue'], ['divers', '🔧 Divers']];
 const MODES = { story: 'Grande enquête', express: 'Affaires express', daily: 'Défi du jour', aventure: 'Aventure', tuto: 'Tutoriel' };
 
 function tabRows(tab) {
@@ -139,7 +139,7 @@ function tabRows(tab) {
     row('Afficher', check('vue de l\'élève (noms et pastilles comme lui)', 'vueEleve'), check('valeurs Pythagoria', 'tableShow'), check('zones bloquées', 'debugCol'))];
   return [
     row('Tester', btn('📋 Tableau de test', openTestTable), el('span', { className: 'dbg-note', textContent: 'tout le jeu en un tableau cliquable (Ctrl+Maj+E)' })),
-    row('Gains', btn('+50 🪙', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }))];
+    row('Gains', btn('+50 💰', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }))];
 }
 
 function build() {

@@ -68,7 +68,7 @@ export default {
       ask: { q: 'Combien de spectateurs peuvent s\'asseoir en tout ?', answer: 180, hint: '48, puis 60, puis 72 places.' }, sfx: [[392, 0.2, 'square', 0.04, 0], [523, 0.2, 'square', 0.04, 0.25], [659, 0.5, 'square', 0.04, 0.5]], again: 'Ave ! Cent quatre-vingts spectateurs imaginaires t\'acclament.' });
     /* ---------- la borne milliaire, le cadran solaire, la mosaïque ---------- */
     L.cyl(8.0, 2.6, 0.14, 0.55, PIERRE2, { top: PIERRE });
-    L.gadget({ id: 'borne', x: 8.0, y: 1.9, at: [8.0, 2.6, 1.0], r: 0.45, name: 'La borne milliaire', verb: 'Déchiffrer', icon: '🪨', dur: 1.5,
+    L.gadget({ id: 'borne', x: 8.0, y: 1.9, at: [8.0, 2.6, 1.0], r: 0.45, name: 'La borne milliaire', verb: 'Déchiffrer', icon: '🗿', dur: 1.5,
       text: "Une borne au bord de la voie : elle indique la distance jusqu'à Rome, en milles, gravée en chiffres romains. I = 1, V = 5, X = 10, L = 50, C = 100. Un petit chiffre placé avant un plus grand se soustrait.",
       ask: [{ q: 'La borne indique « XLII ». Écris ce nombre en chiffres.', answer: 42, hint: 'XL, c\'est 50 − 10 = 40. Puis II : 2.' }, { q: 'Sur la borne suivante : « CXLIV ».', answer: 144, hint: 'C = 100, XL = 40, IV = 5 − 1 = 4.' }], again: 'XLII milles jusqu\'à Rome : 42. Et 144, c\'est 12².' });
     L.ring(CADRAN[0], CADRAN[1], 0.5, 0.6, '#a8a29e', 28); for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI; L.line(CADRAN[0] + Math.cos(a) * 0.34, CADRAN[1] + Math.sin(a) * 0.34, CADRAN[0] + Math.cos(a) * 0.5, CADRAN[1] + Math.sin(a) * 0.5, '#78716c', 0.03); }

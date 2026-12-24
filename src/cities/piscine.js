@@ -44,7 +44,7 @@ export default {
     for (let i = 0; i < GLISSE.length - 3; i++) { const a = GLISSE[i], b = GLISSE[i + 1]; L.rod([a[0], a[1], Math.max(0.02, a[2])], [b[0], b[1], Math.max(0.02, b[2])], 0.09, i % 2 ? '#0ea5e9' : '#38bdf8'); }
     for (let k = 1; k < 9; k++) L.rod([TOB[0] + 1.02, TOB[1] - 0.14, k * 0.2], [TOB[0] + 1.02, TOB[1] + 0.14, k * 0.2], 0.012, '#94a3b8'); for (const d of [-0.14, 0.14]) L.rod([TOB[0] + 1.04, TOB[1] + d, 0], [TOB[0] + 0.98, TOB[1] + d, HT], 0.016, '#94a3b8');
     L.poi('Le toboggan', TOB[0], TOB[1], 2.2, 'Le toboggan : un tour un quart de spirale, et plouf dans le grand bassin.');
-    const toboggan = L.gadget({ id: 'toboggan', x: 13.45, y: TOB[1], at: [TOB[0], TOB[1], 2.0], r: 0.6, name: 'Le toboggan', verb: 'Dévaler', icon: '🛝', dur: 9,
+    const toboggan = L.gadget({ id: 'toboggan', x: 13.45, y: TOB[1], at: [TOB[0], TOB[1], 2.0], r: 0.6, name: 'Le toboggan', verb: 'Dévaler', icon: '🎢', dur: 9,
       text: "Le grand toboggan bleu. Sa glissière mesure 18 m, et l'on y descend à 3 mètres par seconde.",
       ask: { q: 'Combien de secondes dure la descente ?', answer: 6, hint: '18 ÷ 3.' },
       ride: { dur: 9, ease: false, pose: 'fly', walk: u => (u < 0.3 ? 0.5 : 0), at: u => { if (u < 0.3) { const k = u / 0.3; return [X(13.45 - 0.35 * k), Y(TOB[1]), HT * k, Math.PI]; } const q = le(GLISSE, (u - 0.3) / 0.7); return [X(q[0]), Y(q[1]), q[2] + 0.08, q[3]]; } },
@@ -53,13 +53,13 @@ export default {
     /* ---------- la chaise du maître-nageur ---------- */
     for (const [dx, dy] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) L.rod([13.0 + dx * 1.4, 7.5 + dy * 1.4, 0], [13.0 + dx, 7.5 + dy, 1.2], 0.02, BLANC);
     L.box(13.0, 7.5, 0.5, 0.5, 0.05, '#ef4444', { z: 1.2, ghost: true }); L.solidCirc(13.0, 7.5, 0.3);
-    L.gadget({ id: 'chaise', x: 13.0, y: 6.75, at: [13.0, 7.5, 1.6], r: 0.5, name: 'La chaise du maître-nageur', verb: 'Grimper sur', icon: '🪑', dur: 6,
+    L.gadget({ id: 'chaise', x: 13.0, y: 6.75, at: [13.0, 7.5, 1.6], r: 0.5, name: 'La chaise du maître-nageur', verb: 'Grimper sur', icon: '💺', dur: 6,
       text: "La chaise haute du maître-nageur : de là-haut, on voit tout le bassin, 25 m de long sur 10 m de large.",
       ask: { q: 'Quelle distance parcourt-on en faisant le tour du bassin, en mètres ?', answer: 70, hint: 'Le périmètre du rectangle : 2 × (25 + 10).' },
       ride: { dur: 6, pose: 'cheer', at: u => { const k = Math.min(1, u / 0.3, (1 - u) / 0.3); return [X(13.0), Y(6.75 + 0.75 * Math.min(1, k * 2)), 1.25 * k, Math.PI]; } }, landed: 'Rien à signaler : personne ne court au bord du bassin.' });
     /* ---------- le bain à bulles, la pataugeoire ---------- */
     L.rect(4.95, 11.65, 6.05, 12.75, '#cfe8f3'); L.pool(5.1, 11.8, 5.9, 12.6, '#5eead4');
-    const bulles = L.gadget({ id: 'bulles', x: 5.5, y: 11.2, at: [5.5, 12.2, 0.6], r: 0.5, name: 'Le bain à bulles', verb: 'Mettre en route', icon: '🫧', toggle: true, dur: 1,
+    const bulles = L.gadget({ id: 'bulles', x: 5.5, y: 11.2, at: [5.5, 12.2, 0.6], r: 0.5, name: 'Le bain à bulles', verb: 'Mettre en route', icon: '💦', toggle: true, dur: 1,
       text: "Le bain à bulles : un petit bassin carré de 2 m de côté, rempli sur 0,50 m de hauteur d'une eau à 34 °C.",
       ask: [{ q: 'Quel volume d\'eau contient-il, en mètres cubes ?', answer: 2, hint: '2 × 2 × 0,5.' }, { q: 'Combien de litres cela fait-il ?', answer: 2000, hint: '1 m³, c\'est 1 000 litres.' }], again: 'Les bulles démarrent ou s\'arrêtent : glouglouglou.' });
     fxRise(L, bulles, 5.5, 12.2, 0.02, 9, [BLANC, '#ccfbf1'], 0.35, { size: 0.05, spread: 0.3, rate: 1.4 });
@@ -75,7 +75,7 @@ export default {
     for (const y of [1.0, 1.8, 2.6]) fxSpray(L, douches, 13.3, y, 1.1, 5, ['#bae6fd', '#e0f2fe'], 0.12, 0.02, { rate: 1.8, size: 0.03 });
     /* ---------- le panneau du bassin, le chronomètre mural, les casiers ---------- */
     for (const d of [-0.3, 0.3]) L.cyl(7 + d, 4.6, 0.03, 0.9, '#0ea5e9'); L.box(7, 4.6, 0.7, 0.05, 0.42, BLANC, { z: 0.44, ghost: true });
-    L.gadget({ id: 'panneau', x: 7, y: 3.9, at: [7, 4.6, 1.1], r: 0.5, name: 'Le panneau du bassin', verb: 'Lire', icon: '🪧', dur: 1.5,
+    L.gadget({ id: 'panneau', x: 7, y: 3.9, at: [7, 4.6, 1.1], r: 0.5, name: 'Le panneau du bassin', verb: 'Lire', icon: '📋', dur: 1.5,
       text: "« Grand bassin : longueur 25 m, largeur 10 m, profondeur 2 m partout. » C'est un pavé droit rempli d'eau.",
       ask: [{ q: 'Quel est son volume, en mètres cubes ?', answer: 500, hint: '25 × 10 = 250, et 250 × 2 = 500.' }, { q: 'Combien de litres d\'eau contient-il ?', answer: 500000, hint: '1 m³ = 1 000 L : on multiplie par 1 000.' }], again: 'Cinq cents mètres cubes : un demi-million de litres.' });
     L.box(7, 13.9, 0.7, 0.04, 0.7, BLANC, { z: 0.45, top: '#0ea5e9', ghost: true });

@@ -281,7 +281,7 @@ export function drawOverlay(cam, vis, dt) {
   }
   /* la maison : une pastille sur ce qui est à portée, et les cœurs d'un animal qu'on caresse */
   { const a = !S.dlg && !PLACING.id && maisonAction(); if (a) { const q = pr(a.x, a.y, a.z + Math.sin(t * 3) * 0.03); c.font = '17px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,0.94)'; c.strokeStyle = '#94a3b8'; c.lineWidth = 1.4; c.beginPath(); c.arc(q.x, q.y, 14, 0, TAU); c.fill(); c.stroke(); mark(q.x, q.y, 14); c.fillStyle = '#000'; c.fillText(a.icon, q.x, q.y + 1); } }
-  if (atMaison()) C.sparkles.forEach((k, i) => { const q = pr(k.x, k.y, k.z); c.globalAlpha = 0.65 + 0.35 * Math.sin(t * 4 + i); c.font = `${(20 + 5 * Math.sin(t * 4 + i)).toFixed(1)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✨', q.x, q.y); c.globalAlpha = 1; });
+  if (atMaison()) C.sparkles.forEach((k, i) => { const q = pr(k.x, k.y, k.z); c.globalAlpha = 0.65 + 0.35 * Math.sin(t * 4 + i); c.font = `${(11 + 3 * Math.sin(t * 4 + i)).toFixed(1)}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('✨', q.x, q.y); c.globalAlpha = 1; });
   for (const h of W.hearts || []) if (h.t > 0) { const q = pr(h.x, h.y, h.z + h.t * 0.35); c.globalAlpha = Math.min(1, 1.4 - h.t); c.font = '20px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('❤️', q.x, q.y); c.globalAlpha = 1; }
   /* la figure de l'énoncé sur son chevalet (game/figprops.js) : la même pastille */
   for (const f of figProps()) {

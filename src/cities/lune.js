@@ -72,7 +72,7 @@ export default {
       ask: { q: 'Qu\'affiche la balance sur la Lune, en kilogrammes ?', answer: 25, hint: 'Six fois moins : 150 ÷ 6.' }, again: 'Vingt-cinq « kilos » : léger comme une plume, ici.' });
     fxMove(L, balance, [makeBoxPart(-0.2, -0.2, 0, 0.4, 0.4, 0.04, '#f59e0b', '#fde68a', { includeBottom: true })], 3.4, -4.2, 0.2, u => M4.T(0, 0, -0.05 * Math.sin(u * Math.PI)));
     L.lm('serres', 0.2, -4.6, 0, 'La serre', { s: 1.0, at: [0, -5], text: 'La serre lunaire : salades, radis et tomates sous lampes.' });
-    L.gadget({ id: 'serre', x: 0.2, y: -3.65, at: [0.2, -4.6, 1.5], r: 0.5, name: 'La serre', verb: 'Arroser', icon: '🥬', dur: 2,
+    L.gadget({ id: 'serre', x: 0.2, y: -3.65, at: [0.2, -4.6, 1.5], r: 0.5, name: 'La serre', verb: 'Arroser', icon: '🌱', dur: 2,
       text: "La serre de la base. Elle a 8 bacs de 15 salades. Aujourd'hui, 20 % des salades sont bonnes à cueillir.",
       ask: { q: 'Combien de salades peut-on cueillir ?', answer: 24, hint: '8 × 15 = 120 salades. 20 %, c\'est un cinquième.' }, again: 'Pschitt : chaque goutte d\'eau est comptée, sur la Lune.' });
     L.cyl(-1.4, -3.4, 0.02, 0.9, '#e5e7eb', { ghost: true });
@@ -82,7 +82,7 @@ export default {
     fxShow(L, drapeau, [makeBoxPart(0.02, -0.01, 0, 0.42, 0.02, 0.26, '#2563eb', '#f8fafc', { includeBottom: true })], -1.4, -3.4, 0.6, u => M4.S(Math.max(0.05, u), 1, 1));
     /* ---------- cinq échantillons de roche ---------- */
     [[-6.2, 5.8], [6.2, 5.6], [3.6, -5.6], [-2.2, -5.2], [-3.6, 0.6]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'roche' + i, group: 'roches', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les échantillons de roche' : 'Un échantillon de roche', verb: 'Ramasser', icon: '🪨',
+      const q = L.gadget({ id: 'roche' + i, group: 'roches', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les échantillons de roche' : 'Un échantillon de roche', verb: 'Ramasser', icon: '🌑',
         done: 'Cinq échantillons de 600 g sur Terre : 3 kg de Lune à rapporter… qui ne pèsent ici que 500 g !' });
       fxItem(L, q, [makeBoxPart(-0.06, -0.05, 0, 0.12, 0.1, 0.08, '#6b7280', '#9ca3af', { includeBottom: true })]);
     });

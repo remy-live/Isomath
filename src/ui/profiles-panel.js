@@ -1,12 +1,11 @@
 /* L'écran « Qui joue ? » : choisir son profil, en créer un, le renommer ou le supprimer (game/profiles.js).
    Il s'ouvre au lancement, et depuis l'accueil pour changer de joueur. Un nouveau joueur commence par la présentation du jeu (game/welcome.js). */
-import { $ } from '../core/dom.js';
+import { $, escHtml } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { createProfile, curProfile, deleteProfile, PROFILE_ICONS, profiles, profileStars, renameProfile, selectProfile } from '../game/profiles.js';
 import { startWelcome } from '../game/welcome.js';
 import { openHome } from './hud.js';
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let icon = PROFILE_ICONS[0], adding = false, ask = null;   /* ask : le joueur qu'on renomme ('ren') ou qu'on supprime ('del'), avec sa question dans sa propre carte */
 
 /* le joueur est choisi : la présentation s'il ne l'a jamais vue, sinon le menu */
@@ -16,15 +15,15 @@ function pick(id) { SFX.click(); if (selectProfile(id)) enterGame(); }
 
 function tools(p) {
   if (ask && ask.id === p.id) return ask.kind === 'ren'
-    ? `<form class="profil-ask" id="profilRen"><input id="profilNew" maxlength="14" autocomplete="off" aria-label="Nouveau prénom" value="${esc(p.name)}"><button class="pbtn green" type="submit">OK</button></form>`
+    ? `<form class="profil-ask" id="profilRen"><input id="profilNew" maxlength="14" autocomplete="off" aria-label="Nouveau prénom" value="${escHtml(p.name)}"><button class="pbtn green" type="submit">OK</button></form>`
     : '<div class="profil-ask"><span>Effacer toute sa partie ? On ne pourra pas revenir en arrière.</span><button class="pbtn" data-no>Non</button><button class="pbtn danger" data-yes>Oui, effacer</button></div>';
-  return `<span class="profil-tools"><button data-ren="${p.id}" aria-label="Renommer ${esc(p.name)}" title="Renommer">✏️</button><button data-del="${p.id}" aria-label="Supprimer ${esc(p.name)}" title="Supprimer">🗑️</button></span>`;
+  return `<span class="profil-tools"><button data-ren="${p.id}" aria-label="Renommer ${escHtml(p.name)}" title="Renommer">✏️</button><button data-del="${p.id}" aria-label="Supprimer ${escHtml(p.name)}" title="Supprimer">🗑️</button></span>`;
 }
 
 function render() {
   const list = profiles(), form = adding || !list.length, box = $('profilBody');
   icon = PROFILE_ICONS.find(i => !list.some(p => p.icon === i)) || icon;
-  box.innerHTML = `${list.length ? `<div class="profil-list">${list.map(p => `<div class="profil-card"><button class="profil-go" data-id="${p.id}"><span class="profil-icon">${p.icon}</span><b>${esc(p.name)}</b><small>${profileStars(p)} ★</small></button>
+  box.innerHTML = `${list.length ? `<div class="profil-list">${list.map(p => `<div class="profil-card"><button class="profil-go" data-id="${p.id}"><span class="profil-icon">${p.icon}</span><b>${escHtml(p.name)}</b><small>${profileStars(p)} ★</small></button>
       ${tools(p)}</div>`).join('')}</div>` : ''}
     ${form ? `<form class="profil-form" id="profilForm"><label for="profilName">${list.length ? 'Nouveau joueur : ton prénom' : 'Écris ton prénom'}</label>
       <input id="profilName" maxlength="14" autocomplete="off" placeholder="Prénom">

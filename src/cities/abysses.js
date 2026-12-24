@@ -69,7 +69,7 @@ export default {
     for (let j = 0; j < 4; j++) L.anim(Array.from({ length: 7 }, (_, k) => makeBallPart(X(1 + ((k * 5.3 + j * 3.1) % 12)), Y(1 + ((k * 3.7 + j * 4.3) % 12)), 0, 0.03 + (k % 3) * 0.012, 5, 3, '#e0f7ff')), t => M4.T(Math.sin(t + j) * 0.06, 0, ((t * 0.35 + j * 0.8) % 3.2)));
     L.anim([makeBlobPart(0, 0, 0, 0.2, 0.26, 0.09, 9, 4, '#4d7c0f'), makeBallPart(0, 0.3, 0, 0.07, 6, 4, '#84cc16'), ...[[0.2, 0.14], [-0.2, 0.14], [0.17, -0.16], [-0.17, -0.16]].map(([dx, dy]) => makeBlobPart(dx, dy, -0.02, 0.09, 0.06, 0.02, 5, 3, '#84cc16'))], t => M4.mul(M4.T(X(7) + Math.cos(t * 0.16) * 4.6, Y(7.4) + Math.sin(t * 0.16) * 4.2, 2.5 + Math.sin(t * 0.5) * 0.2), M4.RZ(t * 0.16)));
     /* ---------- la machine à bulles : f(x) = −2x + 8 ; le graphique des plongeurs : g(x) = 10 − 0,5x ---------- */
-    machineANombres(C, L, { x: 9.6, y: 3.4, name: 'La machine à bulles', icon: '🫧', who: 'La gardienne des bulles', f: F, calc: x => `f(${nbFr(x)}) = −2 × ${x < 0 ? `(${nbFr(x)})` : nbFr(x)} + 8`, undo: 'enlève 8, puis divise par −2',
+    machineANombres(C, L, { x: 9.6, y: 3.4, name: 'La machine à bulles', icon: '💦', who: 'La gardienne des bulles', f: F, calc: x => `f(${nbFr(x)}) = −2 × ${x < 0 ? `(${nbFr(x)})` : nbFr(x)} + 8`, undo: 'enlève 8, puis divise par −2',
       intro: "La machine à bulles. On y verse un nombre : elle le multiplie par −2, puis ajoute 8. C'est la fonction f(x) = −2x + 8. La gardienne te lance un défi : faire sortir le nombre de bulles qu'elle demande. Attention aux signes !",
       poi: 'La machine à bulles : f(x) = −2x + 8. Plus le nombre versé est grand, plus le résultat est petit.',
       voeux: [[1, [1, 3, -4, 7]], [-1, [5, -1, 1, -12]], [4, [0, 8, 4, -4]], [5, [-2, 5, 3, 9]], [-2, [2, -2, 12, 6]], [2.5, [3, 5.5, 2.5, 1.5]]],
@@ -93,7 +93,7 @@ export default {
     const [dx0, dy0] = [12.4, 5.4];
     L.cyl(dx0, dy0, 0.18, 0.08, PIERRE2, { n: 9 }); L.cyl(dx0, dy0, 0.04, 0.8, '#b45309', { n: 7, ghost: true });
     P(makeBlobPart(X(dx0), Y(dy0), 0.98, 0.24, 0.07, 0.24, 12, 6, '#b45309'), makeBlobPart(X(dx0), Y(dy0 - 0.05), 0.98, 0.19, 0.03, 0.19, 12, 6, '#f0fdfa')); L.rod([dx0, dy0 - 0.085, 0.98], [dx0 + 0.1, dy0 - 0.085, 0.86], 0.012, '#dc2626');
-    L.gadget({ id: 'profondeur', x: dx0, y: dy0 - 0.9, at: [dx0, dy0, 1.2], r: 0.5, name: 'Le profondimètre', verb: 'Lire', icon: '🧭', dur: 1.2,
+    L.gadget({ id: 'profondeur', x: dx0, y: dy0 - 0.9, at: [dx0, dy0, 1.2], r: 0.5, name: 'Le profondimètre', verb: 'Lire', icon: '🗺️', dur: 1.2,
       text: "Le profondimètre indique l'altitude : la surface est à 0 m, la cité à −40 m. Chaque montée s'ajoute, chaque descente se retranche.",
       ask: [{ q: 'Un plongeur part de la cité (−40 m) et monte de 15 m. À quelle altitude est-il ?', answer: -25, signed: true, hint: '−40 + 15 : on se rapproche de 0.' }, { q: 'De −25 m, il redescend de 30 m. Quelle est son altitude ?', answer: -55, signed: true, hint: '−25 − 30 : on s\'éloigne encore de 0.' },
         { q: 'La fosse est à −120 m. Combien de mètres sous la cité (−40 m) se trouve-t-elle ?', answer: 80, hint: 'L\'écart entre −40 et −120 : −40 − (−120).' }], again: 'Sur l\'axe des altitudes, monter c\'est ajouter, descendre c\'est soustraire.' });
@@ -105,11 +105,11 @@ export default {
       ask: [{ q: 'Quelle note joue le tuyau numéro 3 ?', answer: -1, signed: true, hint: '2 × 3 − 7 = 6 − 7.' }, { q: 'Quel tuyau joue la note 9 ?', answer: 8, hint: '2n − 7 = 9 : il faut que 2n = 16.' }], again: 'Du grave à l\'aigu : −5, −3, −1, 1, 3, 5… on ajoute 2 à chaque tuyau.',
       sfx: [[196, 0.25, 'sine', 0.06, 0], [262, 0.25, 'sine', 0.06, 0.3], [330, 0.25, 'sine', 0.06, 0.6], [392, 0.5, 'sine', 0.06, 0.9]] });
     /* ---------- deux casse-tête : les bonbonnes d'air, les anneaux de corail ---------- */
-    L.gadget({ id: 'bonbonnes', x: 7.4, y: 11.5, at: [7.4, 12.4, 0.8], r: 0.5, name: "Les bonbonnes d'air", verb: 'Transvaser', icon: '🤿', dur: 2,
+    L.gadget({ id: 'bonbonnes', x: 7.4, y: 11.5, at: [7.4, 12.4, 0.8], r: 0.5, name: "Les bonbonnes d'air", verb: 'Transvaser', icon: '🏊', dur: 2,
       text: "Pour remonter à la surface, le scaphandrier a besoin d'exactement 4 litres d'air. Il n'a que deux bonbonnes sans cadran : une de 7 litres et une de 5 litres.",
       prop() { for (const [d, h] of [[-0.17, 0.4], [0.17, 0.3]]) { L.cyl(7.4 + d, 12.4, 0.12, h, '#facc15', { n: 10, top: '#eab308' }); P(makeBlobPart(X(7.4 + d), Y(12.4), h, 0.12, 0.12, 0.08, 9, 3, '#facc15'), makeCylPart(X(7.4 + d), Y(12.4), h + 0.06, 0.03, 0.07, 6, PIERRE2, PIERRE2)); } },
       game: { kind: 'jugs', a: 7, b: 5, goal: 4, names: ['la bonbonne de 7 L', 'la bonbonne de 5 L'] }, done: 'Quatre litres tout rond : 7 + 7 − 5 − 5 = 4.' });
-    L.gadget({ id: 'anneauxcorail', x: 2.3, y: 8.0, at: [1.4, 8.0, 0.8], r: 0.5, name: 'Les anneaux de corail', verb: 'Empiler', icon: '🪸', dur: 2,
+    L.gadget({ id: 'anneauxcorail', x: 2.3, y: 8.0, at: [1.4, 8.0, 0.8], r: 0.5, name: 'Les anneaux de corail', verb: 'Empiler', icon: '🐚', dur: 2,
       text: "Quatre anneaux de corail, du plus grand au plus petit, à porter sur le piquet de droite. Un seul à la fois, et jamais un grand sur un petit !",
       prop() { for (let k = 0; k < 4; k++) P(makeCylPart(X(1.4), Y(8.0), k * 0.07, 0.3 - k * 0.055, 0.07, 12, CORAUX[k], CORAUX[k], { smooth: true, closeBottom: k > 0 })); L.solidCirc(1.4, 8.0, 0.3); },
       game: { kind: 'hanoi', n: 4, skin: { nom: ['anneau', 'anneaux'], cols: CORAUX.slice(0, 4).reverse() } }, done: 'Quinze coups, le minimum : 2 × 2 × 2 × 2 − 1.' });

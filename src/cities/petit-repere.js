@@ -35,7 +35,7 @@ export default {
   },
   quest: {
     title: "L'Étui disparu", piece: "l'étui",
-    intro: "Bienvenue à Petit-Repère, détective stagiaire ! Première affaire, toute simple : l'étui du Compas d'Or a disparu de l'école. Pour retrouver le voleur, il suffit de bien lire les coordonnées : l'abscisse d'abord, l'ordonnée ensuite.",
+    intro: "Bienvenue à Petit-Repère, détective stagiaire ! Une affaire toute simple : l'étui du Compas d'Or a disparu de l'école. Pour retrouver le voleur, il suffit de bien lire les coordonnées : l'abscisse d'abord, l'ordonnée ensuite.",
     steps: [
       { lvl: '6e', title: 'La maîtresse', at: [4, 4], who: { id: 'maitresse', name: 'La maîtresse', look: 'biblio', off: [-0.63, -0.63] },
         clue: "La maîtresse t'attend tout près du carrefour de coordonnées (4 ; 4) : abscisse 4, ordonnée 4. Va la voir !",

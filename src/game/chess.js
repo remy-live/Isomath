@@ -19,7 +19,7 @@ function attacked(b, sq, w) {
   return false;
 }
 /* le roi du camp w (par défaut, celui qui a le trait) est-il en échec ? */
-export const chessCheck = (pos, w = pos.w) => attacked(pos.b, pos.b.indexOf(w ? 'K' : 'k'), !w);
+export const chessCheck = (pos, w = pos.w) => { const k = pos.b.indexOf(w ? 'K' : 'k'); return k >= 0 && attacked(pos.b, k, !w); };
 export function chessPlay(pos, m) { const b = pos.b.slice(); b[m.to] = m.promo || b[m.from]; b[m.from] = null; return { b, w: !pos.w }; }
 
 export function chessMoves(pos) {

@@ -35,7 +35,7 @@ export const TUTO_STEPS = [
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]], ['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]], ['pt', c.T, '?']], at: c => c.T, done: () => TUTO.ev.inspected },
   { title: 'Un lieu', text: c => `Les étiquettes des lieux indiquent leurs coordonnées. Rends-toi à : ${c.poi.name}.`,
     guide: c => [['pt', c.poiM, c.poi.name]], done: c => Math.hypot(W.player.x - c.poi.x, W.player.y - c.poi.y) < 1.35 },
-  { title: 'Un passant', ui: 'btnAct', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 🪙. Approche-toi de l\'un d\'eux et parle-lui avec E.',
+  { title: 'Un passant', ui: 'btnAct', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 💰. Approche-toi de l\'un d\'eux et parle-lui avec E.',
     done: () => TUTO.ev.walker },
   { title: 'La règle', ui: 'btnTools', text: () => 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou ouvre « Outils » en haut, puis « Règle »), puis clique deux points du plan.',
     done: () => !!(S.rulerA && S.rulerB) },

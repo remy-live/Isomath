@@ -44,7 +44,7 @@ export default {
     for (const [x, y, col] of [[4.2, 9.2, '#7c2d12'], [3.0, 10.4, '#1e3a8a'], [5.0, 11.0, '#7c2d12']]) { L.cone(x, y, 0.7, 0.75, col, { n: 6 }); L.box(x, y - 0.55, 0.3, 0.06, 0.4, '#1c1917', { ghost: true }); }
     L.rect(3.7, 9.9, 4.7, 10.5, '#b91c1c'); L.poi('Le campement', 4.0, 10.2, 0.9, 'Le campement des caravaniers : trois tentes et un tapis pour le thé.');
     L.prop('well', 6.2, 6.6);
-    const puits = L.gadget({ id: 'puits', x: 6.2, y: 5.9, at: [6.2, 6.6, 1.0], r: 0.5, name: 'Le puits', verb: 'Tirer l\'eau du', icon: '🪣', dur: 3,
+    const puits = L.gadget({ id: 'puits', x: 6.2, y: 5.9, at: [6.2, 6.6, 1.0], r: 0.5, name: 'Le puits', verb: 'Tirer l\'eau du', icon: '💧', dur: 3,
       text: "Le puits du campement. Un dromadaire assoiffé peut boire 100 litres d'eau en 10 minutes ! Le seau contient 8 litres.",
       ask: { q: 'Combien de seaux faut-il au moins tirer pour lui donner ses 100 litres ?', answer: 13, hint: '12 seaux : 96 litres, pas assez. Il en faut un treizième.' }, again: 'Encore un seau : le dromadaire a soif.' });
     fxShow(L, puits, [makeCylPart(0, 0, 0, 0.06, 0.09, 8, '#78350f', '#38bdf8')], 6.2, 6.6, 0.3, u => M4.T(0, 0, 0.3 * Math.sin(u * Math.PI)));

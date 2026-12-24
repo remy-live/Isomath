@@ -61,7 +61,7 @@ function arrive(n) {
   CHASE.run = null; n.moving = false; n.mv = 0; n.sit = true; W.frozen = false;
   if (hit) {
     const first = !p.chase; n.caught = true; n.yaw0 = n.yaw; p.chase = true; if (first) p.coins += COINS; saveGame(); renderProgress(); SFX.ok(); emote(W.player, 'cheer', 2); emote(n, 'think', 3);
-    openDlg([{ who, text: `« Aïe ! Une balise, pile là où j'arrive ! Comment as-tu su ? »\n\n${sum}. Pris la main dans le sac !${first ? ` +${COINS} 🪙` : ''}` }]);
+    openDlg([{ who, text: `« Aïe ! Une balise, pile là où j'arrive ! Comment as-tu su ? »\n\n${sum}. Pris la main dans le sac !${first ? ` +${COINS} 💰` : ''}` }]);
   } else {
     openDlg([{ who, text: `« Raté ! Aucune balise à l'arrivée… »\n\n${sum}. Il retourne à son point de départ et prépare un nouveau trajet.` }], () => { n.x = n.home[0]; n.y = n.home[1]; n.moves = null; });
     SFX.warn();

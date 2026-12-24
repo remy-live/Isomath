@@ -32,7 +32,7 @@ export function earnPov(stars) {
 export function povUnlockPage(buttons, tryIt) {
   const main = (buttons || []).find(b => b.cls === 'green'), rest = (buttons || [{ label: 'Plus tard' }]).map(b => ({ ...b, cls: '' }));
   return { who: '👁 Nouvelle vue débloquée : Dans les pas du détective',
-    text: `Trois étoiles ! Tu gagnes ${POV_GAIN / 60} minutes de vue « Dans ses pas » : la caméra suit le détective de dos, comme dans un jeu vidéo.\n\nChaque affaire à 3 étoiles en rapporte ${POV_GAIN / 60} de plus (jusqu'à ${POV_MAX / 60} minutes en réserve). Le bouton « Dans ses pas » est en bas de l'écran, ou touche V.`,
+    text: `Trois étoiles ! Tu gagnes ${POV_GAIN / 60} minutes de vue « Dans ses pas » : la caméra suit le détective de dos, comme dans un jeu vidéo.\n\nChaque affaire à 3 étoiles en rapporte ${POV_GAIN / 60} de plus (jusqu'à ${POV_MAX / 60} minutes en réserve). Le bouton « Dans ses pas » est à côté des vues « iso » et « dessus ».`,
     buttons: [...rest, { label: '👁 Essayer maintenant', cls: 'green', fn: () => { tryIt(); if (main && main.fn) main.fn(); } }] };
 }
 

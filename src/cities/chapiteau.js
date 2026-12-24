@@ -66,7 +66,7 @@ export default {
       if (u > 0.9) { const k = (u - 0.9) / 0.1; return [0, -0.9 * k, 0.12 * (1 - k) + 0.25 * Math.sin(k * Math.PI), -1.57]; }
       const s = (u - 0.1) / 0.8 * 4, i = Math.min(3, Math.floor(s)), k = s - i; return [0, 0, 0.12 + 4 * BOND[i] * k * (1 - k), 1.57 + s * 1.57];
     };
-    const trampo = L.gadget({ id: 'trampoline', x: 0, y: -0.9, at: [0, 0, 0.9], r: 0.6, name: 'Le trampoline', verb: 'Sauter', icon: '🦘', dur: 7,
+    const trampo = L.gadget({ id: 'trampoline', x: 0, y: -0.9, at: [0, 0, 0.9], r: 0.6, name: 'Le trampoline', verb: 'Sauter', icon: '🤸', dur: 7,
       text: 'Le trampoline des acrobates, au centre exact de la piste. À chaque rebond, on monte 2 fois plus haut qu\'au rebond précédent. Le premier rebond monte à 25 cm.',
       ask: { q: 'À quelle hauteur monte le 4e rebond, en centimètres ?', answer: 200, hint: 'Double à chaque rebond : 25, puis 50, puis…' },
       ride: { dur: 7, pose: 'cheer', at: u => { const q = trampoAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: '25 cm, 50 cm, 1 m, 2 m : quatre rebonds, chacun le double du précédent.' });

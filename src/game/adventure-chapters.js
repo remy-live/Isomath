@@ -68,9 +68,9 @@ export const CHAPTERS = [
   soko('soko2', '📦', "L'Entrepôt : deux caisses", 'Deux caisses, deux dalles : amène une caisse sur chaque dalle.', 'Pour faire tourner une caisse, contourne-la : pousse-la d\'abord dans un sens, puis place-toi sur un autre côté.'),
   soko('soko3', '📦', "L'Entrepôt : le passage étroit", "Un mur coupe l'entrepôt en deux : les caisses doivent passer par les ouvertures.", 'Aligne d\'abord la caisse avec l\'ouverture, puis pousse-la tout droit.'),
 
-  soko('prod1', '🧮', 'Les caisses : produit 24, somme 10', "Quatre caisses numérotées, deux dalles. Pose sur les dalles les deux caisses dont le produit est 24 et dont la somme est 10. Attention : plusieurs paires ont pour produit 24, une seule a aussi pour somme 10.", 'Cherche toutes les paires dont le produit est 24, puis calcule la somme de chacune.'),
-  soko('prod2', '🧮', 'Les caisses : produit 36, somme 13', 'Cinq caisses cette fois. Pose sur les dalles les deux caisses dont le produit est 36 et dont la somme est 13.', 'Les paires de produit 36 parmi ces caisses : calcule leur somme, une seule fait 13.'),
-  soko('prod3', '🧮', 'Les caisses : produit 40, somme 13', 'Pose sur les dalles les deux caisses dont le produit est 40 et dont la somme est 13. Les caisses doivent passer par les ouvertures du mur.', 'Deux nombres de produit 40 : 4 et 10, 5 et 8, 2 et 20… Lesquels ont pour somme 13 ?'),
+  soko('prod1', '🔢', 'Les caisses : produit 24, somme 10', "Quatre caisses numérotées, deux dalles. Pose sur les dalles les deux caisses dont le produit est 24 et dont la somme est 10. Attention : plusieurs paires ont pour produit 24, une seule a aussi pour somme 10.", 'Cherche toutes les paires dont le produit est 24, puis calcule la somme de chacune.'),
+  soko('prod2', '🔢', 'Les caisses : produit 36, somme 13', 'Cinq caisses cette fois. Pose sur les dalles les deux caisses dont le produit est 36 et dont la somme est 13.', 'Les paires de produit 36 parmi ces caisses : calcule leur somme, une seule fait 13.'),
+  soko('prod3', '🔢', 'Les caisses : produit 40, somme 13', 'Pose sur les dalles les deux caisses dont le produit est 40 et dont la somme est 13. Les caisses doivent passer par les ouvertures du mur.', 'Deux nombres de produit 40 : 4 et 10, 5 et 8, 2 et 20… Lesquels ont pour somme 13 ?'),
 
   soko('egal1', '⚖️', 'Les égalités à trous', "Chaque dalle porte une égalité où il manque un nombre. Pousse sur chaque dalle la caisse qui la rend vraie.", 'Pour 8 + ? = 15, cherche ce qu\'il faut ajouter à 8. Pour 3 × ? = 27, cherche dans la table de 3.'),
   soko('egal2', '⚖️', 'Les égalités jusqu\'à 100', 'Encore des égalités à trous, avec de plus grands nombres.', 'Pour ? − 12 = 30, le nombre cherché est plus grand que 30 : c\'est 30 + 12.'),
@@ -78,7 +78,7 @@ export const CHAPTERS = [
   soko('dur1', '🏗️', "L'Entrepôt : dans le bon ordre", "Les niveaux se corsent : ici, l'ordre dans lequel tu pousses les caisses compte. Essaie de réussir en peu de coups.", 'Commence par la caisse qui gêne l\'autre.'),
   soko('dur2', '🏗️', "L'Entrepôt : le recoin", 'Une caisse est coincée dans un recoin. Trouve par quel côté la sortir.', 'Une caisse contre un mur ne peut plus s\'en éloigner : garde-la au milieu des couloirs.'),
   soko('dur3', '🏗️', "L'Entrepôt : trois caisses", 'Trois caisses, trois dalles, et peu de place pour tourner.', 'Remplis d\'abord la dalle du fond, sinon une caisse te barrera le chemin.'),
-  soko('prod4', '🧮', 'Les caisses : produit 48, somme 14', 'Pose sur les dalles les deux caisses dont le produit est 48 et dont la somme est 14. Les murs compliquent les trajets.', 'Les paires de produit 48 : 4 et 12, 6 et 8, 3 et 16… Laquelle a pour somme 14 ?'),
+  soko('prod4', '🔢', 'Les caisses : produit 48, somme 14', 'Pose sur les dalles les deux caisses dont le produit est 48 et dont la somme est 14. Les murs compliquent les trajets.', 'Les paires de produit 48 : 4 et 12, 6 et 8, 3 et 16… Laquelle a pour somme 14 ?'),
 
   { id: 'monnaie', icon: '🥖', title: 'À la caisse de la boulangerie', type: 'shop', shop: 'bakery', city: 'grid', poi: 'Boulangerie',
     intro: "La boulangère a besoin d'aide à la caisse ! Va jusqu'à la porte de la Boulangerie, près du carrefour (3 ; 6), et entre.",
@@ -134,7 +134,7 @@ export const CHAPTERS = [
         rounds: R.map(r => ({ text: r.t + ' Ramasse le bon panier.', ok: it => it.u === r.u && it.v === r.v, why: () => `Ce n'est pas la bonne quantité. ${r.w}` })) };
     } },
 
-  { id: 'ascenseur', icon: '🛗', title: "L'ascenseur de la Butte", type: 'collect', city: 'butte',
+  { id: 'ascenseur', icon: '🔼', title: "L'ascenseur de la Butte", type: 'collect', city: 'butte',
     intro: "La Butte a des étages au-dessus du sol… et des sous-sols, numérotés avec des nombres négatifs. À chaque trajet de l'ascenseur, ramasse le badge de l'étage où il arrive.",
     hint: 'Monter, c\'est ajouter ; descendre, c\'est soustraire. De l\'étage 2, descendre de 5 : 2 − 5 = −3.',
     make(rnd) {
@@ -198,7 +198,7 @@ export const CHAPTERS = [
     } },
 
   soko('double1', '✖️', "L'Entrepôt : la dalle qui double", "Nouvelle dalle, violette : « × 2 ». Une caisse poussée dessus voit son nombre doubler. Fais passer chaque caisse par la dalle violette, puis range-la sur la dalle jaune dont elle rend l'égalité vraie.", 'La caisse 6 doit devenir 12 : fais-la passer une seule fois sur la dalle violette.'),
-  soko('maze1', '🧭', 'Le labyrinthe des priorités', "À chaque carrefour, une pancarte pose un calcul, et chaque couloir porte un résultat. Le bon résultat mène au carrefour suivant, l'autre à une impasse. Trouve la sortie sans te tromper !", 'Sans parenthèses, la multiplication et la division passent avant l\'addition et la soustraction.'),
+  soko('maze1', '🗺️', 'Le labyrinthe des priorités', "À chaque carrefour, une pancarte pose un calcul, et chaque couloir porte un résultat. Le bon résultat mène au carrefour suivant, l'autre à une impasse. Trouve la sortie sans te tromper !", 'Sans parenthèses, la multiplication et la division passent avant l\'addition et la soustraction.'),
 
   { id: 'mystere', icon: '❓', title: 'Le point mystère', type: 'mystery', city: 'village',
     intro: "Un trésor est caché sur un point du quadrillage. Avec le bouton d'action, pose des questions fermées (« l'abscisse est-elle supérieure à 9 ? ») : chaque réponse élimine la moitié des points. Quand tu sais où il est, va te placer dessus et annonce-le. À deux, l'un peut lire les réponses et l'autre chercher.",
@@ -310,7 +310,7 @@ export const CHAPTERS = [
     } },
 
   /* ---------- la Tour : l'ascenseur, pour les nombres relatifs ---------- */
-  { id: 'tour', icon: '🛗', title: "L'ascenseur de la Tour", type: 'lift', city: 'grid', at: [9, 15],
+  { id: 'tour', icon: '🔼', title: "L'ascenseur de la Tour", type: 'lift', city: 'grid', at: [9, 15],
     intro: "Le gardien de la Tour de l'Horloge est débordé : livreurs, locataires, plombier… tout le monde veut l'ascenseur. Va à la Tour, au carrefour (9 ; 15), et entre.",
     inside: "Te voilà dans le hall, au rez-de-chaussée : c'est l'étage 0. Au-dessus, les étages 1 à 6 ; en dessous, les parkings −1, −2 et −3. Entre dans la cabine, ouvre le panneau (Espace) et tape l'étage où aller : la cabine t'y emmène.",
     hint: 'Monter, c\'est ajouter ; descendre, c\'est soustraire. En descendant sous le rez-de-chaussée (étage 0), on arrive aux étages négatifs.',

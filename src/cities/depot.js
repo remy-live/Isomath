@@ -76,7 +76,7 @@ export default {
     const [lx, ly] = LAVAGE;
     for (const d of [-0.75, 0.75]) L.box(lx + d, ly, 0.16, 0.5, 1.5, '#0ea5e9', { top: '#38bdf8' }); L.box(lx, ly, 1.66, 0.5, 0.14, '#0ea5e9', { z: 1.5, top: '#38bdf8', ghost: true });
     L.rect(lx - 0.6, ly - 1.4, lx + 0.6, ly + 1.4, '#b7c4cc'); L.poi('Le portique de lavage', lx, ly, 1.9, 'Le portique de lavage : deux gros rouleaux, de la mousse, et un bus tout propre en 4 minutes 30.');
-    const lave = L.gadget({ id: 'lavage', x: lx, y: ly - 1.5, at: [lx, ly, 1.0], r: 0.55, name: 'Le portique de lavage', verb: 'Passer sous', icon: '🧽', dur: 7,
+    const lave = L.gadget({ id: 'lavage', x: lx, y: ly - 1.5, at: [lx, ly, 1.0], r: 0.55, name: 'Le portique de lavage', verb: 'Passer sous', icon: '🚿', dur: 7,
       text: "Le portique de lavage. Laver un bus prend 4 minutes 30 secondes. Ce soir, il y aura 20 bus à laver, l'un après l'autre.",
       ask: { q: 'Combien de minutes faudra-t-il en tout ?', answer: 90, hint: 'Deux bus : 9 minutes. Vingt bus : dix fois plus.' },
       ride: { dur: 7, ease: false, pose: 'cheer', at: u => [X(lx), Y(ly - 1.5 + 2.9 * Math.sin(Math.min(1, Math.max(0, u)) * Math.PI)), 0, u < 0.5 ? 1.57 : -1.57] }, landed: 'Savonné, brossé, rincé… et trempé jusqu\'aux chaussettes !' });
@@ -90,7 +90,7 @@ export default {
     fxSpray(L, pompe, 12.6, 10.4, 0.3, 4, ['#fde047', '#facc15'], 0.15, 0.04, { rate: 1.8 });
     /* ---------- les pneus à empiler : des tours de Hanoï ---------- */
     L.box(5.6, 9.0, 1.7, 0.6, 0.05, TOLE2, { top: TOLE }); const pile = { fait: false };
-    const jeuPneus = L.gadget({ id: 'pneus', x: 5.6, y: 8.2, at: [5.6, 9.0, 0.9], r: 0.55, name: 'Les pneus', verb: 'Empiler', icon: '🛞', dur: 1.5,
+    const jeuPneus = L.gadget({ id: 'pneus', x: 5.6, y: 8.2, at: [5.6, 9.0, 0.9], r: 0.55, name: 'Les pneus', verb: 'Empiler', icon: '⭕', dur: 1.5,
       text: "Trois pneus empilés, du plus gros (un pneu de bus) au plus petit (un pneu de trottinette). Il faut déplacer la pile sur l'emplacement de droite, un pneu à la fois, sans jamais poser un gros sur un petit.",
       game: { kind: 'hanoi', n: 3, skin: { nom: ['pneu', 'pneus'], cols: ['#4b5563', '#374151', '#1f2937'] }, rule: 'Amène les trois pneus sur l\'emplacement de droite. Touche un emplacement pour prendre le pneu du dessus, puis un autre pour le poser. Jamais un gros sur un petit.' },
       fire: () => { pile.fait = true; }, again: 'Sept coups, pas un de moins : 2 × 2 × 2 − 1.' });

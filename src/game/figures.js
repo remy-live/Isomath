@@ -23,7 +23,7 @@ const FIGS = {
     html: f => SVG(300, 170, affiche(0, 'A', f.A) + affiche(156, 'B', f.B)) },
   cadenas: { icon: '🔒', title: 'Le cadenas', how: 'L\'égalité gravée est fausse telle quelle : il manque des parenthèses.',
     html: f => SVG(240, 190, `<path d="M70 90 V60 a50 50 0 0 1 100 0 V90" fill="none" stroke="#64748b" stroke-width="16"/><rect x="20" y="86" width="200" height="98" rx="14" fill="#facc15" stroke="#a16207" stroke-width="4"/><text x="120" y="143" text-anchor="middle" fill="#0f172a" font-size="${f.expr.length > 14 ? 17 : 20}">${f.expr}</text>`) },
-  table: { icon: '🧽', title: 'La table effacée', how: 'Chaque case est le produit du nombre de sa ligne par celui de sa colonne.',
+  table: { icon: '❔', title: 'La table effacée', how: 'Chaque case est le produit du nombre de sa ligne par celui de sa colonne.',
     html: f => `<table class="dlg-table"><tr><th>×</th>${f.cols.map(c => `<th>${c ?? '?'}</th>`).join('')}</tr><tr><th>?</th>${f.cells.map(c => `<td>${c}</td>`).join('')}</tr></table>` }
 };
 export const figIcon = f => FIGS[f.kind].icon;

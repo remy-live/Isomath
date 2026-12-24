@@ -35,8 +35,8 @@ export default {
     C.boats = [{ type: 'peniche', path: laneX(8.45, 1), s: 3, v: 0.6 }, { type: 'vedette', path: laneX(9.6, -1), s: 8, v: 1.1 }, { type: 'mouche', path: laneX(9.55, -1), s: 16, v: 0.75 }];
     C.spots = [
       { x: 2.3, y: 7.2, z: 0.1, icon: '➡️', title: 'Flèche gravée', desc: 'Une translation fait glisser chaque point dans la même direction, de la même longueur.' },
-      { x: 16.4, y: 11.0, z: 0.1, icon: '🪞', title: 'Ville miroir', desc: 'Les deux rives se ressemblent : un bel axe de symétrie.' },
-      { x: 5.2, y: 11.0, z: 0.1, icon: '🧮', title: 'Boulier géant', desc: '3² + 4² = 5² : le triplet préféré des détectives.' },
+      { x: 16.4, y: 11.0, z: 0.1, icon: '↔️', title: 'Ville miroir', desc: 'Les deux rives se ressemblent : un bel axe de symétrie.' },
+      { x: 5.2, y: 11.0, z: 0.1, icon: '🔢', title: 'Boulier géant', desc: '3² + 4² = 5² : le triplet préféré des détectives.' },
       { x: 12.6, y: 7.2, z: 0.1, icon: '🚤', title: 'Batelier', desc: 'Sa péniche suit une droite parallèle aux quais.' }
     ];
     transposeCity(C);

@@ -3,7 +3,7 @@
    - chien : son chien s'est sauvé ; on va le chercher au point indiqué (Espace pour le prendre), puis on le ramène ;
    - affiche : il a oublié ses lunettes ; on va lire une affiche, puis on revient répondre à sa question ;
    - chemin : il cherche un lieu ; on lui donne ses coordonnées.
-   Récompense : des pièces 🪙. Une quête réussie ne se refait pas (sauvegardée par ville dans prog(id).side). */
+   Récompense : des pièces 💰. Une quête réussie ne se refait pas (sauvegardée par ville dans prog(id).side). */
 import { QUESTS } from '../cities/index.js';
 import { fmtCoord, mulberry32 } from '../core/util.js';
 import { crowdLook, randomLook } from './characters.js';
@@ -133,7 +133,7 @@ export function doSideAction(a) {
   }
   W.pets.splice(W.pets.indexOf(d), 1); SIDE.dog = null;
   reward(g, 2);
-  openDlg([{ who: '🐶 ' + g.name, text: `« ${d.name} ! Merci, détective ! Voici 2 pièces pour ta peine. » (+2 🪙)` }]);
+  openDlg([{ who: '🐶 ' + g.name, text: `« ${d.name} ! Merci, détective ! Voici 2 pièces pour ta peine. » (+2 💰)` }]);
 }
 
 /* Le chien suit le détective ; les habitants se tournent vers lui quand il approche */

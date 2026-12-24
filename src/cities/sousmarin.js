@@ -22,7 +22,7 @@ const fmt = v => String(v).replace('-', '−');
 
 export default {
   id: 'sousmarin',
-  label: 'Le sous-marin', icon: '🤿', meta: '1 carreau = 3 m • origine au milieu du poste de commandement', yaw: 0.7, pitch: 0.86, showGrid: true, showAxes: true,
+  label: 'Le sous-marin', icon: '🏊', meta: '1 carreau = 3 m • origine au milieu du poste de commandement', yaw: 0.7, pitch: 0.86, showGrid: true, showAxes: true,
   build() {
     const { C, L } = makeLieu('sousmarin', { half: 7, salle: true, bg: '#0c3a52', seed: 643, walkers: 4, crowd: ['marin', 'ingenieure', 'marin', 'mecano'], shape: dansCoque });
     const X = L.X, Y = L.Y;
@@ -67,7 +67,7 @@ export default {
     fxMove(L, barre, [makeRodPart([0, 0, 0], [0.2, 0, 0], 0.014, '#f87171')], 0.6, 2.17, 0.66, u => M4.RY(-1.2 + 2.4 * (u > 0 && u < 1 ? u : 0)));
     /* ---------- le sas de plongée : on sort nager le long de la coque ---------- */
     L.cyl(-5.3, -1.0, 0.32, 0.05, JAUNE, { top: '#1f2937', ghost: true, n: 12 });
-    const sas = L.gadget({ id: 'sas', x: -4.8, y: -0.35, at: [-5.3, -1.0, 0.6], r: 0.5, name: 'Le sas de plongée', verb: 'Sortir par', icon: '🤿', dur: 12,
+    const sas = L.gadget({ id: 'sas', x: -4.8, y: -0.35, at: [-5.3, -1.0, 0.6], r: 0.5, name: 'Le sas de plongée', verb: 'Sortir par', icon: '🏊', dur: 12,
       text: "Le sas de plongée. À la surface, la pression est de 1 bar ; elle augmente de 1 bar chaque fois que l'on descend de 10 m.",
       ask: { q: 'Quelle est la pression, en bars, à 60 m de profondeur ?', answer: 7, hint: '60 m, c\'est 6 fois 10 m : 6 bars de plus que le bar de la surface.' },
       ride: { dur: 12, ease: false, pose: 'fly', at: u => { if (u < 0.08) return [X(-4.8 - 0.5 * u / 0.08), Y(-0.35 - 0.65 * u / 0.08), 0, -2.2]; if (u > 0.92) { const k = (1 - u) / 0.08; return [X(-4.8 - 0.5 * k), Y(-0.35 - 0.65 * k), 0, 0.9]; }

@@ -47,7 +47,7 @@ export default {
       again: 'Médiane 12, moyenne 18 : une seule très longue attente suffit à tirer la moyenne vers le haut.' });
     /* ---------- le fauteuil roulant ---------- */
     const roule = () => (GAD.ride === fauteuil ? Math.min(1, Math.max(0, (fauteuil.t / fauteuil.ride.dur - 0.08) / 0.84)) : 0);
-    const fauteuil = L.gadget({ id: 'fauteuil', x: -6.55, y: -5.7, at: [RONDE[0][0], RONDE[0][1], 0.8], r: 0.5, name: 'Le fauteuil roulant', verb: "S'asseoir dans", icon: '🦽', dur: 10,
+    const fauteuil = L.gadget({ id: 'fauteuil', x: -6.55, y: -5.7, at: [RONDE[0][0], RONDE[0][1], 0.8], r: 0.5, name: 'Le fauteuil roulant', verb: "S'asseoir dans", icon: '♿', dur: 10,
       text: "Un fauteuil roulant de l'hôpital. Un brancardier le pousse à 1,5 mètre par seconde, de l'accueil à l'autre bout de l'hôpital et avec un détour : un trajet de 45 m.",
       ask: { q: 'Combien de secondes lui faut-il pour faire ce trajet ?', answer: 30, hint: '45 ÷ 1,5 : c\'est 450 ÷ 15.' },
       ride: { dur: 10, ease: false, at: u => { const on = Math.min(1, u / 0.08, (1 - u) / 0.08), q = polyAt(RONDE, roule()); return [X(q[0] - 0.35 * (1 - on)), Y(q[1] + 0.7 * (1 - on)), 0.16 * on, u < 0.08 || u > 0.92 ? 0 : q[2]]; } }, landed: 'Un tour de la salle d\'attente en fauteuil : les patients applaudissent.' });
@@ -66,7 +66,7 @@ export default {
     /* ---------- la radiologie ---------- */
     L.box(-4.6, -1.7, 1.6, 0.6, 0.4, '#64748b', { top: '#cbd5e1' }); L.cyl(-3.6, -1.7, 0.05, 1.2, '#475569'); L.box(-4.2, -1.7, 1.1, 0.3, 0.1, '#475569', { z: 1.1, ghost: true }); L.box(-4.6, -1.7, 0.4, 0.3, 0.14, '#334155', { z: 0.96, ghost: true });
     L.box(-6.88, -0.6, 0.04, 1.2, 0.7, '#0f172a', { z: 0.25, ghost: true });
-    const radio = L.gadget({ id: 'radio', x: -4.6, y: -0.85, at: [-4.6, -1.7, 1.5], r: 0.5, name: "L'appareil de radio", verb: 'Faire une radio avec', icon: '🩻', toggle: true, dur: 1,
+    const radio = L.gadget({ id: 'radio', x: -4.6, y: -0.85, at: [-4.6, -1.7, 1.5], r: 0.5, name: "L'appareil de radio", verb: 'Faire une radio avec', icon: '📷', toggle: true, dur: 1,
       text: "L'appareil de radiographie. Sur l'écran, l'image est agrandie : toutes les longueurs sont multipliées par 1,5. L'os de l'avant-bras y mesure 36 cm.",
       ask: { q: 'Quelle est sa longueur réelle, en centimètres ?', answer: 24, hint: 'On divise par 1,5 : 36 ÷ 1,5 = 24. (Vérifie : 24 × 1,5 = 36.)' }, sfx: [[1800, 0.3, 'sine', 0.03, 0.1]], again: 'Clic : la radio s\'affiche ou s\'éteint sur le grand écran.' });
     fxShow(L, radio, [makeBoxPart(0, -0.5, 0, 0.012, 1.0, 0.56, '#1e3a8a', '#1e3a8a', { includeBottom: true }), makeRodPart([-0.01, -0.3, 0.1], [-0.01, 0.25, 0.44], 0.03, '#e0f2fe'), makeRodPart([-0.01, -0.24, 0.06], [-0.01, 0.3, 0.38], 0.022, '#e0f2fe'), ...[0, 1, 2, 3].map(k => makeRodPart([-0.01, 0.27, 0.42], [-0.01, 0.4, 0.5 - k * 0.05], 0.01, '#e0f2fe'))], -6.84, -0.6, 0.32);
@@ -86,7 +86,7 @@ export default {
     /* ---------- la pharmacie : les étagères, le doseur ---------- */
     L.box(-6.7, 4.5, 0.3, 4.2, 0.9, BLANC, { top: '#cbd5e1' }); for (let k = 0; k < 13; k++) for (const z of [0.12, 0.5]) L.box(-6.544, 2.6 + k * 0.32, 0.012, 0.26, 0.26, ['#f87171', '#60a5fa', '#34d399', '#fbbf24', '#c084fc'][(k + (z > 0.3 ? 2 : 0)) % 5], { z, ghost: true });
     L.box(-3.0, 6.3, 1.4, 0.5, 0.45, '#a78bfa', { top: '#ede9fe' });
-    L.gadget({ id: 'doseur', x: -3.0, y: 5.55, at: [-3.0, 6.3, 1.0], r: 0.5, name: 'Le doseur de sirop', verb: 'Doser avec', icon: '🧪', dur: 2,
+    L.gadget({ id: 'doseur', x: -3.0, y: 5.55, at: [-3.0, 6.3, 1.0], r: 0.5, name: 'Le doseur de sirop', verb: 'Doser avec', icon: '⚗️', dur: 2,
       text: "La pharmacienne doit préparer exactement 5 mL de sirop. Elle n'a que deux petits gobelets sans graduation : un de 7 mL et un de 3 mL, et un grand flacon pour les remplir.",
       prop() { L.cyl(-3.3, 6.3, 0.07, 0.2, '#fca5a5', { z: 0.45, ghost: true }); L.cyl(-2.8, 6.3, 0.05, 0.14, '#93c5fd', { z: 0.45, ghost: true }); },
       game: { kind: 'jugs', a: 7, b: 3, goal: 5, unit: ['millilitres', 'mL'], names: ['le gobelet de 7 mL', 'le gobelet de 3 mL'], rule: 'Obtiens exactement 5 mL dans le grand gobelet. Tu peux remplir un gobelet au flacon, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
@@ -101,7 +101,7 @@ export default {
     L.rect(2.0, 2.6, 4.0, 4.2, '#fbcfe8'); for (const [x, y, col] of [[2.5, 3.0, '#60a5fa'], [3.4, 3.7, '#facc15'], [2.6, 3.8, '#4ade80']]) L.box(x, y, 0.2, 0.2, 0.2, col, { ghost: true });
     /* ---------- cinq pansements ---------- */
     [[6.4, -4.0], [-6.3, -2.8], [6.3, -3.0], [-1.6, 6.4], [0, 6.5]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'pansement' + i, group: 'pansements', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les pansements' : 'Un pansement', verb: 'Ramasser', icon: '🩹',
+      const q = L.gadget({ id: 'pansement' + i, group: 'pansements', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les pansements' : 'Un pansement', verb: 'Ramasser', icon: '💊',
         done: 'Cinq boîtes de 24 pansements : 120 pansements rendus à la pharmacie.' });
       fxItem(L, q, [makeBoxPart(-0.07, -0.03, 0.03, 0.14, 0.06, 0.01, '#fcd9b6', '#fde8d0', { includeBottom: true })]);
     });

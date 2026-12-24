@@ -17,7 +17,7 @@ export default {
       ]
     });
     C.traffic = []; C.boats = []; C.nWalkers = 3; C.seagulls = 2;
-    C.spots = [{ x: 3, y: 5.6, z: 0.2, icon: '🧭', title: 'Le bout du chemin', desc: "Sur ce chemin, l'abscisse vaut toujours 3 : seule l'ordonnée change quand on avance." }];
+    C.spots = [{ x: 3, y: 5.6, z: 0.2, icon: '🗺️', title: 'Le bout du chemin', desc: "Sur ce chemin, l'abscisse vaut toujours 3 : seule l'ordonnée change quand on avance." }];
     return C;
   },
   quest: {

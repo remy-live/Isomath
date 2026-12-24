@@ -51,7 +51,7 @@ export default {
     C.wander = [[2, 2], [7, 3], [11, 3], [16, 3], [3, 4.2], [15, 4.4], [2, 8], [7, 8.5], [11, 8.5], [16, 8.6], [9, 7.2], [6, 10], [12, 9.6], [2, 14], [7, 14], [11, 14], [16, 15.5], [5, 13], [13, 13]].map(([x, y]) => ({ x, y }));
     C.nWalkers = 10;
     C.spots = [
-      { x: 9, y: 5.5, z: H + 0.6, icon: '🧮', title: 'Le compteur de marches', desc: 'Un enfant compte : « 58, 59, 60 ! » Soixante marches de 20 cm : 12 m de montée.' },
+      { x: 9, y: 5.5, z: H + 0.6, icon: '🔢', title: 'Le compteur de marches', desc: 'Un enfant compte : « 58, 59, 60 ! » Soixante marches de 20 cm : 12 m de montée.' },
       { x: 5, y: 8, z: H + 0.9, icon: '⛲', title: 'La fontaine de la terrasse', desc: "L'eau tombe de la terrasse du haut : 12 m de chute." },
       { x: 16.5, y: 16.9, z: 2 * H + 0.4, icon: '🔭', title: 'Le belvédère', desc: 'De la terrasse du haut, à 24 m, on voit toute la ville… et les deux étages du dessous.' }
     ];

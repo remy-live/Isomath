@@ -58,7 +58,7 @@ export default {
     /* ---------- le ptérodactyle qui plane au-dessus de la vallée ---------- */
     L.anim([makeBlobPart(0, 0, 0, 0.09, 0.2, 0.06, 7, 4, '#a16207'), makeConePart(0, 0.3, -0.03, 0.04, 0.16, 4, '#ca8a04', { closeBottom: true }), ...[-1, 1].map(s => makeBoxPart(s > 0 ? 0.06 : -0.56, -0.1, 0, 0.5, 0.22, 0.015, '#ca8a04', '#eab308', { includeBottom: true }))], t => M4.mul(M4.T(X(7) + Math.cos(t * 0.3) * 4.4, Y(7) + Math.sin(t * 0.3) * 4.0, 3.2 + Math.sin(t * 0.7) * 0.2), M4.mul(M4.RZ(t * 0.3), M4.RY(Math.sin(t * 2.4) * 0.12))));
     /* ---------- la machine à compter les siècles : × 1 000 ; le graphique de croissance : 2 dm par mois ---------- */
-    machineANombres(C, L, { x: 5.6, y: 2.6, name: 'La machine à compter les siècles', icon: '🦴', who: "L'archéologue", f: F, calc: x => `${nbFr(x)} × 1 000`, undo: 'divise par 1 000 (la virgule recule de trois rangs)',
+    machineANombres(C, L, { x: 5.6, y: 2.6, name: 'La machine à compter les siècles', icon: '🦕', who: "L'archéologue", f: F, calc: x => `${nbFr(x)} × 1 000`, undo: 'divise par 1 000 (la virgule recule de trois rangs)',
       intro: "La machine à compter les siècles multiplie par 1 000 tout nombre qu'on y verse : chaque chiffre gagne trois rangs. L'archéologue te lance un défi : faire sortir le nombre d'années qu'il demande.",
       poi: 'La machine à compter les siècles : elle multiplie par 1 000. Avec elle, 66 devient 66 000.',
       voeux: [[4, [4, 40, 400, 0.4]], [12, [1.2, 120, 12, 1200]], [4.5, [45, 4.5, 450, 0.45]], [0.3, [3, 30, 0.3, 0.03]], [66, [6.6, 660, 66, 6600]], [2.05, [205, 20.5, 2.05, 2.5]]],
@@ -98,13 +98,13 @@ export default {
       prop() { for (const [d, r] of [[-0.18, 0.17], [0.17, 0.14]]) { L.solidCirc(12.0 + d, 12.8, r * 0.8); P(makeBlobPart(X(12.0 + d), Y(12.8), r * 0.9, r, r, r * 0.9, 9, 5, '#b45309'), makeCylPart(X(12.0 + d), Y(12.8), r * 1.7, r * 0.3, 0.06, 6, '#92400e', '#78350f')); } },
       game: { kind: 'jugs', a: 4, b: 3, goal: 2, names: ['la calebasse de 4 L', 'la calebasse de 3 L'] }, done: 'Deux litres tout rond : 3 + 3 − 4 = 2.' });
     L.solidCirc(6.4, 12.9, 0.3);
-    L.gadget({ id: 'vertebres', x: 6.4, y: 12.0, at: [6.4, 12.9, 0.8], r: 0.5, name: 'Les vertèbres', verb: 'Empiler', icon: '🦴', dur: 2,
+    L.gadget({ id: 'vertebres', x: 6.4, y: 12.0, at: [6.4, 12.9, 0.8], r: 0.5, name: 'Les vertèbres', verb: 'Empiler', icon: '🦕', dur: 2,
       text: "Trois vertèbres de diplodocus, de la plus grande à la plus petite, à porter sur la tour de droite. Une seule à la fois, et jamais une grande sur une petite : elle la casserait !",
       prop() { for (let k = 0; k < 3; k++) P(makeCylPart(X(6.4), Y(12.9), k * 0.1, 0.3 - k * 0.07, 0.1, 9, k % 2 ? OS2 : OS, OS, { smooth: true, closeBottom: k > 0 })); },
       game: { kind: 'hanoi', n: 3, skin: { nom: ['vertèbre', 'vertèbres'], fem: true, cols: [OS, OS2, '#c4b894'] } }, done: 'Sept voyages, pas un de plus : le squelette est bientôt remonté.' });
     /* ---------- cinq dents de dinosaure à ramasser ---------- */
     [[0.9, 2.6], [7.0, 4.6], [11.4, 6.0], [10.4, 12.0], [5.0, 13.1]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'dent' + i, group: 'dents', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? 'Les dents de dinosaure' : 'Une dent de dinosaure', verb: 'Ramasser', icon: '🦷',
+      const q = L.gadget({ id: 'dent' + i, group: 'dents', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? 'Les dents de dinosaure' : 'Une dent de dinosaure', verb: 'Ramasser', icon: '🦖',
         done: 'Cinq dents de tyrannosaure de 15 cm chacune : 75 cm en tout, soit 7,5 dm.' });
       fxItem(L, q, [makeConePart(0, 0, 0.02, 0.045, 0.16, 6, '#fdf6e3', { closeBottom: true })]);
     });

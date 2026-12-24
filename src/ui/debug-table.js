@@ -96,7 +96,7 @@ function build() {
     chips(el('b', { textContent: 'Vue' }), cell('v:iso', 'Ville', 'Vue de dessus inclinée', () => { setPov(false); set2D(false); S.tPitch = 0.62; }), cell('v:2d', 'Plan 2D', 'Vue en plan', () => { setPov(false); set2D(true); }),
       cell('v:pov', 'Dans ses pas', 'Vue de derrière (libre tant que le debug est ouvert)', () => { setPov(true); }), cell('v:top', 'Dessus', 'Vue verticale', () => { setPov(false); S.tPitch = PITCH_MAX - 0.02; })),
     chips(el('b', { textContent: 'Mode' }), cell('m:tuto', '🎓 Tutoriel', 'Le parcours guidé', () => setMode('tuto')), cell('m:daily', '📅 Défi du jour', 'Les affaires du jour', () => setMode('daily')),
-      cell('m:express', '⚡ Express', 'Une affaire au hasard', () => { if (CITY_DEFS[W.id].place) setMode('story'); setMode('express'); }), cell('m:story', '🧭 Grande enquête', 'Reprendre l\'enquête', () => setMode('story')))));
+      cell('m:express', '⚡ Express', 'Une affaire au hasard', () => { if (CITY_DEFS[W.id].place) setMode('story'); setMode('express'); }), cell('m:story', '🗺️ Grande enquête', 'Reprendre l\'enquête', () => setMode('story')))));
   $('testCount').textContent = `${body.querySelectorAll('.tt-cell.seen').length} / ${body.querySelectorAll('.tt-cell').length} cases essayées`;
 }
 

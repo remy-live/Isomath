@@ -53,13 +53,13 @@ export default {
     L.gadget({ id: 'horloge', x: 6.6, y: 6.0, at: [6.6, 5.35, 1.6], r: 0.5, name: "L'horloge du quai", verb: 'Lire', icon: '🕓', dur: 1.5,
       text: "L'horloge du quai indique 8 h 52. L'écran annonce : « Prochaine rame dans 4 minutes, la suivante 7 minutes après. »",
       ask: { q: 'La deuxième rame arrivera après 9 h. Combien de minutes après 9 h ?', answer: 3, hint: '8 h 52 + 4 min = 8 h 56. Puis 7 minutes de plus : 9 h 03.' }, again: 'Tic, tac : la prochaine rame approche.' });
-    const accordeon = L.gadget({ id: 'accordeon', x: 12.6, y: 6.4, at: [13.2, 6.4, 0.9], r: 0.5, name: "L'accordéon du musicien", verb: 'Écouter', icon: '🪗', dur: 3,
+    const accordeon = L.gadget({ id: 'accordeon', x: 12.6, y: 6.4, at: [13.2, 6.4, 0.9], r: 0.5, name: "L'accordéon du musicien", verb: 'Écouter', icon: '🎵', dur: 3,
       text: "L'accordéoniste du quai 1. Il joue une valse : 3 temps par mesure. Son morceau dure 2 minutes, à 90 temps par minute.",
       ask: { q: 'Combien de mesures compte le morceau ?', answer: 60, hint: '2 minutes × 90 temps = 180 temps, groupés par 3.' },
       sfx: [[392, 0.3, 'sawtooth', 0.05, 0], [494, 0.2, 'sawtooth', 0.04, 0.35], [494, 0.2, 'sawtooth', 0.04, 0.6], [440, 0.3, 'sawtooth', 0.05, 0.9], [523, 0.2, 'sawtooth', 0.04, 1.25], [523, 0.2, 'sawtooth', 0.04, 1.5]], again: 'Un, deux, trois… un, deux, trois…' });
     fxRise(L, accordeon, 13.2, 6.4, 0.7, 4, ['#1f2937', '#dc2626'], 0.8, { size: 0.05 });
     L.box(13.4, 10.8, 0.5, 1.4, 0.8, '#475569', { top: '#64748b' });
-    L.gadget({ id: 'consigne', x: 12.7, y: 10.8, at: [13.4, 10.8, 1.2], r: 0.5, name: 'La consigne à bagages', verb: 'Ouvrir un casier de', icon: '🧳', dur: 2,
+    L.gadget({ id: 'consigne', x: 12.7, y: 10.8, at: [13.4, 10.8, 1.2], r: 0.5, name: 'La consigne à bagages', verb: 'Ouvrir un casier de', icon: '💼', dur: 2,
       text: "La consigne automatique. Le code du casier 7 est écrit sur un ticket : « le nombre de secondes dans 7 minutes et demie ».",
       ask: { q: 'Quel est le code du casier ?', answer: 450, hint: '7 minutes = 420 secondes, et une demi-minute = 30 secondes.' }, again: 'Clac ! Le casier 7 s\'ouvre : une valise et un parapluie.' });
     /* ---------- la rame : elle attend au quai 1 ; on monte, elle avance, on descend sur le quai 2 ---------- */

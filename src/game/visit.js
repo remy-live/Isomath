@@ -120,14 +120,14 @@ function buy() {
     if (solved < q.pages.length) return;
     const first = !(p.shops || (p.shops = [])).includes(f.name);
     if (first) { p.shops.push(f.name); p.coins++; saveGame(); renderProgress(); }
-    openDlg([{ who, text: `« Merci, et bonne journée ! »${tries ? '' : ' Sans une seule erreur !'}${first ? '\n+1 🪙 pour ton premier achat ici.' : '\nTu peux racheter autre chose : les articles changent à chaque fois.'}` }]);
+    openDlg([{ who, text: `« Merci, et bonne journée ! »${tries ? '' : ' Sans une seule erreur !'}${first ? '\n+1 💰 pour ton premier achat ici.' : '\nTu peux racheter autre chose : les articles changent à chaque fois.'}` }]);
     updateCard();
   });
 }
 
 export function visitCard() {
   const f = VISIT.from, done = (prog(f.city).shops || []).includes(f.name);
-  return { chapter: 'Visite', title: f.name, meta: done ? '✔ Premier achat fait' : 'Premier achat : +1 🪙',
+  return { chapter: 'Visite', title: f.name, meta: done ? '✔ Premier achat fait' : 'Premier achat : +1 💰',
     clue: f.kind === 'bank' ? 'Avance jusqu\'au guichet pour changer des billets (Espace). Pour repartir, retourne à la porte.' : 'Avance jusqu\'au comptoir pour acheter (Espace) : calcule le prix, puis la monnaie. Pour repartir, retourne à la porte.' };
 }
 

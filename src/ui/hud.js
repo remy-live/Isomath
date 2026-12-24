@@ -68,7 +68,7 @@ const totalStars = () => CITY_ORDER.reduce((a, id) => a + prog(id).stars.reduce(
 /* Étoiles, pièces et grade (barre du haut), et l'accueil s'il est ouvert */
 export function renderProgress() {
   const g = GRADES[currentGrade()];
-  $('starCount').textContent = `${totalStars()}★ ${coinsLeft()}🪙 ${SAVE.xp || 0} XP`; $('gradeLbl').textContent = `${g.icon} ${g.label}`;
+  $('starCount').textContent = `${totalStars()}★ ${coinsLeft()}💰 ${SAVE.xp || 0} XP`; $('gradeLbl').textContent = `${g.icon} ${g.label}`;
   if ($('homeModal').classList.contains('show')) renderHome();
 }
 
@@ -199,26 +199,27 @@ export function tickClock() { const el = $('hudClock'), txt = `🕑 ${hm(cityClo
 /* ce que la fiche affiche en ce moment, pour le rappeler ailleurs (panneau du brouillon) */
 export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); return { title: $('caseTitle').textContent, clue: $('caseClue').textContent, hint: h.textContent, shown: h.classList.contains('show'), can: b.style.display !== 'none' && b.textContent.includes('Indice') }; };
 
-export function foldCardOnSmall() { if ((window.innerWidth < 700 || window.innerHeight < 560) && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }
+export function foldCardOnSmall() { if (atMaison()) return;   /* chez soi, la fiche porte les boutons Meubles, Animaux, Trophées : elle reste ouverte */
+  if ((window.innerWidth < 700 || window.innerHeight < 560) && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }
 
 export function renderBook() {
   const body = $('bookBody'), here = gadgetBook(); let html = '';
   /* les méthodes : une fiche par sorte d'énigme, à relire quand on veut (le bouton « Méthode » de la fiche ouvre la bonne) */
   html += '<div class="book-city"><span>📖 Méthodes</span><span>à relire quand tu veux</span></div>';
   for (const [id, K] of Object.entries(CODES)) html += `<details class="method" id="met-${id}"><summary>${K.icon} ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`;
-  if (calcSetting().freq !== 'jamais') for (const id of calcSetting().types) { const K = CALCS[id]; html += `<details class="method" id="met-calc-${id}"><summary>🧮 ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`; }
+  if (calcSetting().freq !== 'jamais') for (const id of calcSetting().types) { const K = CALCS[id]; html += `<details class="method" id="met-calc-${id}"><summary>🔢 ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`; }
   if (here) {
     const n = here.items.filter(g => g.done).length;
     html += `<div class="book-city"><span>🖐 Carnet du lieu — ${CITY_DEFS[W.id].label}</span><span>${n}/${here.items.length} essayé${n > 1 ? 's' : ''}${here.traps === null ? '' : ` • pièges déclenchés : ${here.traps}`}</span></div><div class="pieces">`;
     for (const g of here.items) html += g.done ? `<span class="piece got">${g.icon} ${g.name}</span>` : '<span class="piece">❔ ???</span>';
-    html += `</div><p style="font-size:12px;color:var(--muted)">${n < here.items.length ? 'Chaque « ??? » est quelque chose à actionner, à regarder ou à ramasser dans ce lieu. Tout essayer rapporte 3 🪙.' : 'Tu as tout essayé dans ce lieu !'}</p>`;
+    html += `</div><p style="font-size:12px;color:var(--muted)">${n < here.items.length ? 'Chaque « ??? » est quelque chose à actionner, à regarder ou à ramasser dans ce lieu. Tout essayer rapporte 3 💰.' : 'Tu as tout essayé dans ce lieu !'}</p>`;
   }
   html += '<div class="pieces">';
   CITY_ORDER.forEach(id => { html += `<span class="piece ${isDone(id) ? 'got' : ''}">${isDone(id) ? '✔' : '○'} ${QUESTS[id].piece}</span>`; });
-  html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 🪙 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p>`;
+  html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 💰 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p>`;
   CITY_ORDER.forEach(id => {
     const q = QUESTS[id], p = prog(id), C = CITY_DEFS[id];
-    html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${Math.min(p.step, q.steps.length)}/${q.steps.length} • ${p.coins} 🪙 • curiosités ${p.spots.length}</span></div>`;
+    html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${Math.min(p.step, q.steps.length)}/${q.steps.length} • ${p.coins} 💰 • curiosités ${p.spots.length}</span></div>`;
     for (let i = 0; i < Math.min(p.step, q.steps.length); i++) { const st = q.steps[i]; html += `<div class="book-item"><b>${'★'.repeat(p.stars[i] || 1)}${'☆'.repeat(3 - (p.stars[i] || 1))} ${st.title} <span>(${st.lvl})</span></b><span>${st.found}</span></div>`; }
   });
   const e = exSave(), gi = currentGrade(), next = GRADES[gi + 1], nm = masteredCount(e.skills);

@@ -13,8 +13,8 @@ export function startWelcome(name) {
   openDlg([
     { who: '🕵️ Bienvenue, ' + name + ' !', text: 'Tu es détective à Géomé-Ville.\nLe Compas d\'Or a été volé, morceau par morceau ! Pour le retrouver, tu vas suivre la piste du voleur de ville en ville.' },
     { who: '🗺️ Le secret des détectives', text: 'Dans chaque ville, le sol est quadrillé. Chaque point a deux nombres : son abscisse, puis son ordonnée.\nLes indices te donnent ces deux nombres. À toi de trouver le bon point !' },
-    { who: '⭐ Les étoiles', text: 'Chaque étape rapporte jusqu\'à 3 étoiles. Une erreur ou un indice demandé en coûte une.\nRien ne presse : mieux vaut calculer que chercher au hasard.' },
-    { who: '🎓 D\'abord, l\'entraînement', text: 'Je te montre tout, pas à pas. Lis la consigne sur la fiche jaune, en haut à gauche : ce qu\'il faut toucher clignote en orange.',
+    { who: '⭐ Les étoiles', text: 'Chaque étape rapporte jusqu\'à 3 étoiles. Une erreur en coûte une.\nRien ne presse : mieux vaut calculer que chercher au hasard.' },
+    { who: '🎓 D\'abord, l\'entraînement', text: 'Je te montre tout, pas à pas. Lis la consigne sur la fiche, en haut à gauche : ce qu\'il faut toucher clignote en orange.',
       buttons: [{ label: 'Passer', cls: '', fn: () => { TUTO.first = false; profileSeen(); openHome(); } }, { label: 'C\'est parti →', cls: 'green', fn: () => {} }] }
   ]);
 }

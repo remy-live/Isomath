@@ -58,14 +58,14 @@ export default {
       ask: { q: 'Combien de bûches faut-il pour toute la nuit ?', answer: 24, hint: '3 bûches chaque heure, pendant 8 heures.' }, again: 'Le feu s\'allume ou s\'éteint.' });
     fxFlames(L, feu, 2.0, -4.0, 0.05, 4, 0.06, 0.3);
     L.box(-0.5, -4.3, 0.44, 0.3, 0.22, '#92400e', { top: '#b45309' });
-    const coffre = L.gadget({ id: 'coffre', x: -0.5, y: -3.7, at: [-0.5, -4.3, 0.75], r: 0.5, name: "Le coffre de l'exploratrice", verb: 'Ouvrir', icon: '🧰', dur: 3,
+    const coffre = L.gadget({ id: 'coffre', x: -0.5, y: -3.7, at: [-0.5, -4.3, 0.75], r: 0.5, name: "Le coffre de l'exploratrice", verb: 'Ouvrir', icon: '🔧', dur: 3,
       text: "Le coffre de l'exploratrice, fermé par un cadenas à code. Sur l'étiquette : « Mon code est le plus grand multiple de 7 qui reste plus petit que 50. »",
       ask: { q: 'Quel est le code du cadenas ?', answer: 49, hint: 'Récite la table de 7 : 35, 42, … et arrête-toi avant 50.' }, again: 'Dans le coffre : une boussole, une carte et une longue-vue.' });
     fxMove(L, coffre, [makeBoxPart(-0.22, -0.15, 0, 0.44, 0.3, 0.05, '#78350f', '#b45309', { includeBottom: true })], -0.5, -4.45, 0.22, u => M4.RX(-Math.sin(u * Math.PI) * 1.2));
     fxShow(L, coffre, [makeCylPart(0, 0, 0, 0.07, 0.02, 10, '#facc15', '#fef3c7', { closeBottom: true })], -0.5, -4.3, 0.24, u => M4.T(0, 0, Math.sin(u * Math.PI) * 0.25));
     /* ---------- le totem et le tam-tam ---------- */
     L.lm('totem', -5.6, -2.6, 0, 'Le totem', { at: [-6, -3], text: 'Un totem : quatre visages peints empilés, rouge, jaune, vert et bleu.' });
-    const tam = L.gadget({ id: 'tamtam', x: -5.3, y: -3.6, at: [-5.9, -3.6, 0.7], r: 0.5, name: 'Le tam-tam', verb: 'Frapper', icon: '🪘', dur: 1.8,
+    const tam = L.gadget({ id: 'tamtam', x: -5.3, y: -3.6, at: [-5.9, -3.6, 0.7], r: 0.5, name: 'Le tam-tam', verb: 'Frapper', icon: '🥁', dur: 1.8,
       text: 'Un tam-tam au pied du totem. Pour appeler le village, on frappe 5 séries de 3 coups.',
       ask: { q: 'Combien de coups frappe-t-on en tout ?', answer: 15, hint: '5 séries de 3 coups.' }, again: 'Boum-boum-boum… L\'écho répond dans la forêt.',
       sfx: [[110, 0.2, 'sine', 0.11, 0], [110, 0.2, 'sine', 0.11, 0.22], [147, 0.3, 'sine', 0.11, 0.44]] });
@@ -153,7 +153,7 @@ export default {
     L.cast(4.6, -4.0, 'La botaniste', 'botaniste', "« Un bambou pousse de 4 cm par jour. En une semaine, il a grandi de 28 cm ! »");
     L.cast(4.2, 3.8, "L'archéologue", 'archeologue', "« Le temple a cinq degrés de 3 marches chacun : 15 marches à gravir jusqu'au sanctuaire. »");
     L.cast(-4.2, 5.7, 'Le pêcheur de la cascade', 'pecheur', "« La cascade débite 3 litres par seconde. En une minute, cela fait 180 litres ! »");
-    L.spot(3, 6, 2.5, '🛕', 'Au sommet du temple', 'Cinq degrés de 3 marches chacun : 15 marches à gravir.');
+    L.spot(3, 6, 2.5, '🏛️', 'Au sommet du temple', 'Cinq degrés de 3 marches chacun : 15 marches à gravir.');
     L.spot(-3, 1.8, 0.7, '🌿', 'Le pont de lianes', 'Sur la carte, le pont mesure un peu plus de 2 carreaux : environ 120 m, puisque 1 carreau = 50 m.');
     /* ---------- la course d'orientation de la jungle, et Ouistiti, le chat chapardeur du campement ---------- */
     L.course(-6, -5, 'La monitrice d\'orientation', 'exploratrice');

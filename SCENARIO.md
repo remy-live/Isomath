@@ -70,7 +70,7 @@ Identifiant : `chemins` • pièce à retrouver : la deuxième vis • 1 carreau
 
 Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m • Rues : 4, 9 et 14
 
-> Bienvenue à Petit-Repère, détective stagiaire ! Première affaire, toute simple : l'étui du Compas d'Or a disparu de l'école. Pour retrouver le voleur, il suffit de bien lire les coordonnées : l'abscisse d'abord, l'ordonnée ensuite.
+> Bienvenue à Petit-Repère, détective stagiaire ! Une affaire toute simple : l'étui du Compas d'Or a disparu de l'école. Pour retrouver le voleur, il suffit de bien lire les coordonnées : l'abscisse d'abord, l'ordonnée ensuite.
 
 ### Étape 1 — La maîtresse (6e)
 
@@ -856,12 +856,12 @@ Identifiant : `college` • pièce à retrouver : la mine • 1 carreau = 4 m �
 
 - 🔐 **Le casier 12** (composer le code de) : Quel est le code du cadenas ? → **457** (Dans 4,57 : 4 unités, 5 dixièmes, 7 centièmes.)
 - 🔔 **La sonnerie** (déclencher) : Combien de minutes dure la matinée ? → **235** (4 × 55 = 220 minutes de cours, plus 15 minutes de récréation.)
-- 🪑 **La chaise à roulettes** (s'élancer sur) : Combien de secondes met-elle pour parcourir ces 30 m ? → **12** (30 ÷ 2,5 : en 2 secondes elle fait 5 m, donc 30 m en 12 secondes.)
+- 💺 **La chaise à roulettes** (s'élancer sur) : Combien de secondes met-elle pour parcourir ces 30 m ? → **12** (30 ÷ 2,5 : en 2 secondes elle fait 5 m, donc 30 m en 12 secondes.)
 - 📐 **Le tableau** (résoudre le calcul du) : Quel est le bon résultat de 3 + 4 × 5 ? → **23** (La multiplication est prioritaire : 4 × 5 d'abord, puis on ajoute 3.)
 - 📽️ **Le vidéoprojecteur** (allumer) : À 5 m du tableau, quelle est la largeur de l'image, en centimètres ? → **300** (À 1 m : 60 cm de large. À 5 m : 5 fois plus.)
 - 🍽️ **La rampe des plateaux** (prendre un plateau à) : Combien de menus différents peut-on composer ? → **24** (Pour chaque entrée, 2 plats possibles ; pour chaque couple, 4 desserts : 3 × 2 × 4.)
 - 🌍 **Le globe terrestre** (faire tourner) : De combien de degrés tourne-t-elle en une heure ? → **15** (360° à partager en 24 heures.)
-- 🧪 **Les éprouvettes** (mesurer avec) : casse-tête (obtenir 3 dL avec le bécher de 7 dL et le bécher de 5 dL)
+- ⚗️ **Les éprouvettes** (mesurer avec) : casse-tête (obtenir 3 dL avec le bécher de 7 dL et le bécher de 5 dL)
 - 🧗 **La corde à grimper** (grimper à) : À cette allure, combien de centimètres le champion monte-t-il en 4 secondes ? → **250** (En 8 secondes : 500 cm. En 4 secondes, la moitié.)
 - 🖍️ **Les craies tombées** (ramasser) : 5 objets à ramasser. Cinq craies : une boîte en contient 12. Il t'en manque sept pour qu'elle soit pleine.
 - 🐾 **Poursuite** (Buvard le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -928,13 +928,13 @@ Identifiant : `plage` • pièce à retrouver : la vis • 1 carreau = 10 m • 
 
 ### Manipulations
 
-- 🤿 **Le plongeoir** (plonger du) : Du plongeoir au point le plus bas, combien de centimètres descend-il ? → **450** (3 m = 300 cm au-dessus de l'eau, plus 150 cm sous la surface.)
+- 🏊 **Le plongeoir** (plonger du) : Du plongeoir au point le plus bas, combien de centimètres descend-il ? → **450** (3 m = 300 cm au-dessus de l'eau, plus 150 cm sous la surface.)
 - 🚤 **Le pédalo** (embarquer sur) : Combien coûte une heure de pédalo, en euros ? → **16** (Une heure, c'est 4 quarts d'heure.)
 - 🚩 **Le drapeau de baignade** (hisser) : Combien d'heures de surveillance cela fait-il ? → **8** (De 10 h à 18 h 30, il y a 8 h 30 min. Retire la demi-heure de pause.)
 - 💡 **Le phare** (allumer) : Combien d'éclats lance-t-il en 1 minute ? → **12** (Une minute, c'est 60 secondes : combien de fois 5 secondes ?)
 - 🏰 **Le château de sable** (bâtir ou raser) : Combien de seaux de sable faut-il en tout ? → **20** (4 × 3 seaux pour les tours, plus 8 pour les murs.)
 - 🏐 **Le filet de beach-volley** (servir par-dessus) : Combien de points manque-t-il à l'équipe qui mène pour gagner le set ? → **4** (Elle a 17 points et doit en avoir 21.)
-- 🪁 **Le cerf-volant** (lâcher) : Combien de mètres de fil faut-il dérouler ? → **20** (Un tiers de 30 m, c'est 10 m. Deux tiers, c'est le double.)
+- 🎏 **Le cerf-volant** (lâcher) : Combien de mètres de fil faut-il dérouler ? → **20** (Un tiers de 30 m, c'est 10 m. Deux tiers, c'est le double.)
 - 🍦 **Le chariot de glaces** (commander au) : Combien coûtent 4 cornets de deux boules, en euros ? → **14** (4 × 3,50 € : calcule 4 × 3 €, puis 4 × 0,50 €.)
 - 🚿 **La douche de plage** (se rincer sous) : Combien de litres coulent en 20 secondes ? → **3** (20 secondes, c'est le tiers d'une minute : le tiers de 9 litres.)
 - 🐚 **Les coquillages** (ramasser) : 5 objets à ramasser. Cinq coquillages ! En spirale, en éventail, en cône : la géométrie de la mer.
@@ -1059,7 +1059,7 @@ Identifiant : `chateau` • pièce à retrouver : la charnière • 1 carreau = 
 
 ### Manipulations
 
-- 🪣 **Le puits** (descendre le seau dans) : En combien de secondes le seau touche-t-il l'eau ? → **8** (Combien de fois 3 m dans 24 m ?)
+- 💧 **Le puits** (descendre le seau dans) : En combien de secondes le seau touche-t-il l'eau ? → **8** (Combien de fois 3 m dans 24 m ?)
 - 🏰 **L'escalier du donjon** (monter) : Quelle est la hauteur du donjon, en mètres ? → **30** (150 × 20 cm = 3 000 cm. Convertis en mètres.)
 - 🛡️ **Le chemin de ronde** (monter sur) : Quelle distance un garde parcourt-il en faisant tout le tour du chemin de ronde, en mètres ? → **400** (Le périmètre d'un carré : 4 fois le côté.)
 - 🔨 **Le soufflet de la forge** (actionner) : Combien de fers doit-il forger ? → **60** (15 × 4 : calcule 10 × 4, puis 5 × 4.)
@@ -1068,7 +1068,7 @@ Identifiant : `chateau` • pièce à retrouver : la charnière • 1 carreau = 
 - ☄️ **La catapulte** (charger) : un réglage à choisir, différent à chaque essai. Aujourd'hui, chaque sac de contrepoids ajoute 10 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **4 sacs** Aujourd'hui, chaque sac de contrepoids ajoute 8 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **5 sacs** Aujourd'hui, chaque sac de contrepoids ajoute 20 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **2 sacs** Aujourd'hui, chaque sac de contrepoids ajoute 5 m de portée. La botte de paille est à 40 m. Combien de sacs accrocher ? → **8 sacs**
 - ⛓️ **Le treuil de la herse** (tourner) : Combien de tours de manivelle faut-il ? → **12** (1,80 m = 180 cm. Combien de fois 15 cm dans 180 cm ?)
 - 💰 **Le coffre du trésor** (ouvrir) : Combien d'écus reviennent au seigneur ? → **100** (Un quart de 240 : 60. Un tiers de 240 : 80. Retire-les de 240.)
-- 🪙 **Les écus perdus** (ramasser) : 5 objets à ramasser. Cinq écus retrouvés ! Avec les 240 du coffre, cela ferait 245… mais ceux-là étaient déjà comptés.
+- 💰 **Les écus perdus** (ramasser) : 5 objets à ramasser. Cinq écus retrouvés ! Avec les 240 du coffre, cela ferait 245… mais ceux-là étaient déjà comptés.
 - 🏃 **Course d'orientation** (Le héraut du château) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Hermine la chapardeuse) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
@@ -1175,7 +1175,7 @@ Identifiant : `galeries` • pièce à retrouver : le crayon • 1 carreau = 5 m
 ### Manipulations
 
 - ⛲ **La fontaine aux pièces** (lancer une pièce) : Combien de centimes y a-t-il au fond de la fontaine ? → **100** (20 pièces de 5 centimes.)
-- 🛗 **L'escalator** (monter) : En combien de secondes une marche va-t-elle du bas jusqu'en haut ? → **15** (30 marches, 2 marches chaque seconde.)
+- 🔼 **L'escalator** (monter) : En combien de secondes une marche va-t-elle du bas jusqu'en haut ? → **15** (30 marches, 2 marches chaque seconde.)
 - 📸 **Le photomaton** (se faire photographier) : Combien coûtent 12 photos, en euros ? → **15** (12 photos, c'est 3 fois 4 photos.)
 - 🥤 **Le distributeur de boissons** (acheter une boisson) : Combien de centimes la machine te rend-elle ? → **40** (2 € = 200 centimes, 1,60 € = 160 centimes.)
 - 🎠 **Le cheval à pièces** (monter dessus) : Combien de minutes se balance-t-il pour 5 € ? → **10** (5 fois 2 minutes.)
@@ -1184,7 +1184,7 @@ Identifiant : `galeries` • pièce à retrouver : le crayon • 1 carreau = 5 m
 - 🚂 **Le train électrique** (mettre en marche) : Combien de tours fait-il en 1 minute ? → **10** (Une minute, c'est 60 secondes : combien de fois 6 secondes ?)
 - 🍬 **La machine à bonbons** (tourner la poignée) : Combien de bonbons rouges contient-elle ? → **12** (Un cinquième de 60 : partage 60 en 5 parts égales.)
 - 🏀 **Le panier de basket** (tirer) : Combien de points rapportent 7 tirs réussis ? → **21** (7 fois 3 points.)
-- 🧺 **Les paniers oubliés** (ranger) : 5 objets à ramasser. Les cinq paniers sont rangés ! Chacun contenait 4 articles oubliés : 20 articles retournent en rayon.
+- 🛒 **Les paniers oubliés** (ranger) : 5 objets à ramasser. Les cinq paniers sont rangés ! Chacun contenait 4 articles oubliés : 20 articles retournent en rayon.
 - 🐾 **Poursuite** (Caddie le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🦁 Le Zoo de Géomé — « Évasion au Zoo de Géomé »
@@ -1246,12 +1246,12 @@ Identifiant : `zoo` • pièce à retrouver : la rondelle • 1 carreau = 20 m �
 - 🌿 **La mangeoire des girafes** (hisser) : Combien de centimètres manque-t-il au girafon pour atteindre la mangeoire à 5 m ? → **300** (5 m − 2 m = 3 m, à convertir en centimètres.)
 - 🔭 **Le mirador des lions** (grimper sur) : Combien de barreaux faut-il monter pour arriver à 4 m ? → **16** (4 m = 400 cm. Combien de fois 25 cm dans 400 cm ?)
 - 🐟 **Le seau de poissons** (lancer) : Combien de poissons faut-il pour un repas ? → **108** (36 × 3 : calcule 30 × 3, puis 6 × 3.)
-- 🦜 **La trappe de la volière** (ouvrir) : Combien de perroquets rouges y a-t-il ? → **6** (Un quart de 24 : partage 24 en 4 parts égales.)
+- 🐦 **La trappe de la volière** (ouvrir) : Combien de perroquets rouges y a-t-il ? → **6** (Un quart de 24 : partage 24 en 4 parts égales.)
 - ⚖️ **La balance de la nurserie** (peser le lionceau sur) : Combien pèsera-t-il dans 4 semaines, en kilogrammes ? → **5** (4 × 500 g = 2 000 g, soit 2 kg de plus que ses 3 kg.)
 - 🍼 **Le biberon de l'éléphanteau** (préparer) : casse-tête (obtenir 4 L avec le seau de 5 L et le seau de 3 L)
 - 🔭 **La longue-vue** (regarder dans) : Combien de centimètres mesure-t-il en vrai ? → **5** (Il paraît 8 fois plus grand : divise 40 par 8.)
 - 🔥 **Le brasero du goûter** (allumer) : Combien de brochettes peut-on faire avec un paquet ? → **6** (Combien de fois 5 dans 30 ?)
-- 🪶 **Les plumes de perroquet** (ramasser) : 5 objets à ramasser. Cinq plumes : deux rouges, deux bleues, une jaune. Deux cinquièmes de rouges, deux cinquièmes de bleues, un cinquième de jaune.
+- 🕊️ **Les plumes de perroquet** (ramasser) : 5 objets à ramasser. Cinq plumes : deux rouges, deux bleues, une jaune. Deux cinquièmes de rouges, deux cinquièmes de bleues, un cinquième de jaune.
 - 🏃 **Course d'orientation** (L'animatrice du zoo) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Pistache la chapardeuse) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
@@ -1368,7 +1368,7 @@ Identifiant : `chapiteau` • pièce à retrouver : l'écrou doré • 1 carreau
 ### Manipulations
 
 - 🤸 **Le fil du funambule** (traverser) : Combien de pas faut-il pour traverser le fil ? → **22** (50 cm, c'est la moitié d'un mètre : 2 pas par mètre.)
-- 🦘 **Le trampoline** (sauter) : À quelle hauteur monte le 4e rebond, en centimètres ? → **200** (Double à chaque rebond : 25, puis 50, puis…)
+- 🤸 **Le trampoline** (sauter) : À quelle hauteur monte le 4e rebond, en centimètres ? → **200** (Double à chaque rebond : 25, puis 50, puis…)
 - 🔥 **Le cerceau de feu** (allumer) : Quel est le diamètre du cerceau, en centimètres ? → **120** (Le diamètre est le double du rayon.)
 - 🔵 **La boule d'équilibre** (pousser) : Combien de tours fait la boule pour traverser la piste ? → **4** (Combien de fois 3 m dans 12 m ?)
 - 🔦 **La régie des projecteurs** (allumer) : Combien de tours de piste un rond de lumière fait-il en 1 minute ? → **5** (Une minute, c'est 60 secondes : combien de fois 12 secondes ?)
@@ -1548,7 +1548,7 @@ Identifiant : `stade` • pièce à retrouver : la vis de blocage • 1 carreau 
 - 📟 **Le tableau d'affichage** (lire) : Quelle est la moyenne de ses trois sauts, en centimètres ? → **450** (Additionne : 420 + 450 + 480 = 1 350 cm. Divise par 3.)
 - 🏃 **Le tour de piste** (courir) : En 1 minute 20, quelle est ta vitesse, en mètres par seconde ? → **5** (1 min 20 s = 80 secondes. 400 ÷ 80.)
 - ⚡ **La ligne droite** (sprinter sur) : À cette vitesse, combien de secondes faudrait-il pour 100 m ? → **16** (100 m, c'est deux fois 50 m : deux fois plus de temps.)
-- 🦘 **Le sautoir en longueur** (sauter au) : Combien de centimètres te manque-t-il pour égaler le record ? → **25** (4,10 m = 410 cm et 3,85 m = 385 cm.)
+- 🤸 **Le sautoir en longueur** (sauter au) : Combien de centimètres te manque-t-il pour égaler le record ? → **25** (4,10 m = 410 cm et 3,85 m = 385 cm.)
 - 🥇 **Le podium** (monter sur) : Combien de points cela fait-il en tout ? → **27** (12 + 9 + 6.)
 - ⚽ **Le point de penalty** (tirer depuis) : Quel pourcentage de ses penalties a-t-il marqué ? → **75** (15 sur 20, c'est trois quarts. Trois quarts, c'est combien pour cent ?)
 - 🥤 **La buvette** (commander à) : Combien coûtent 2 gourdes et 5 barres, en euros ? → **7** (2 × 1,50 = 3 €, et 5 × 0,80 = 4 €.)
@@ -1662,10 +1662,10 @@ Identifiant : `aeroport` • pièce à retrouver : la branche brisée • 1 carr
 - 🗼 **L'ascenseur de la tour** (prendre) : Combien de secondes dure la montée ? → **16** (40 ÷ 2,5 : en 2 secondes on monte de 5 m, donc 40 m en 16 secondes.)
 - 🛩️ **L'avion-école** (embarquer dans) : Combien de mètres de piste lui faut-il pour décoller ? → **500** (Un tiers de 750 m, c'est 250 m. Deux tiers, le double.)
 - 🚁 **L'hélicoptère** (monter dans) : Combien de tours fait le rotor pendant qu'il monte de 100 m ? → **150** (100 m à 4 m par seconde : 25 secondes. Et 25 × 6 tours.)
-- 🧳 **Le tapis à bagages** (mettre en route) : Combien de valises rouges y a-t-il ? → **6** (10 % de 120, c'est 12. Et 5 %, c'est la moitié.)
+- 💼 **Le tapis à bagages** (mettre en route) : Combien de valises rouges y a-t-il ? → **6** (10 % de 120, c'est 12. Et 5 %, c'est la moitié.)
 - 🎏 **La manche à air** (observer) : Quelle est la vitesse du vent, en km/h environ ? → **30** (3 bandes × 5 nœuds = 15 nœuds, et chaque nœud vaut 2 km/h.)
 - ⛽ **Le camion-citerne** (brancher le tuyau du) : Combien de minutes dure le plein ? → **3** (Combien de fois 80 litres dans 240 litres ?)
-- 🧳 **Les valises égarées** (ramasser) : 5 objets à ramasser. Cinq valises de 18 kg chacune : 90 kg de bagages rendus à leurs propriétaires !
+- 💼 **Les valises égarées** (ramasser) : 5 objets à ramasser. Cinq valises de 18 kg chacune : 90 kg de bagages rendus à leurs propriétaires !
 - 🏃 **Course d'orientation** (Le chef d'escale) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Kérosène le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
@@ -1714,14 +1714,14 @@ Identifiant : `tresor` • pièce à retrouver : la pointe d'or • 1 carreau = 
 
 ### Manipulations
 
-- 🛟 **Le radeau** (embarquer sur) : Combien de secondes dure le tour de l'île ? → **400** (800 ÷ 2 = 400 secondes, soit 6 minutes 40.)
-- 🧭 **La boussole des pirates** (tourner la flèche de) : Tourne la flèche de 90° dans le sens direct, puis de 30° dans le sens indirect. Sur quelle graduation est-elle ? → **60** (Sens direct : on ajoute. Sens indirect : on retire. 90 − 30.) : Puis encore 120° dans le sens direct : sur quelle graduation s'arrête-t-elle ? → **180** (60 + 120.)
+- 🚣 **Le radeau** (embarquer sur) : Combien de secondes dure le tour de l'île ? → **400** (800 ÷ 2 = 400 secondes, soit 6 minutes 40.)
+- 🗺️ **La boussole des pirates** (tourner la flèche de) : Tourne la flèche de 90° dans le sens direct, puis de 30° dans le sens indirect. Sur quelle graduation est-elle ? → **60** (Sens direct : on ajoute. Sens indirect : on retire. 90 − 30.) : Puis encore 120° dans le sens direct : sur quelle graduation s'arrête-t-elle ? → **180** (60 + 120.)
 - ⛏️ **La croix rouge** (creuser sous) : Combien de doublons contient le coffre ? → **180** (3 × 40 = 120 et 5 × 12 = 60.)
 - 🥥 **Le cocotier** (secouer) : Combien de noix faut-il pour remplir une gourde de 2 litres ? → **8** (2 litres = 2 000 mL. Combien de fois 250 mL ?)
 - 🔭 **La longue-vue** (regarder dans) : Quelle est sa vitesse, en mètres par seconde ? → **5** (Une minute, c'est 60 secondes : 300 ÷ 60.)
 - 🔥 **Le feu de détresse** (allumer) : Pendant combien d'heures entières peut-il brûler ? → **7** (7 × 6 = 42 bûches. Pour une huitième heure, il n'en resterait que 3.)
 - 🍾 **La bouteille à la mer** (déboucher) : Quel jour d'avril la bouteille a-t-elle été jetée ? → **6** (Du 12 au 31 mars : 19 jours. Il en reste 6 à compter en avril.)
-- 🪙 **Les doublons égarés** (ramasser) : 5 objets à ramasser. Cinq doublons de 7 g d'or chacun : 35 g d'or dans ta poche !
+- 💰 **Les doublons égarés** (ramasser) : 5 objets à ramasser. Cinq doublons de 7 g d'or chacun : 35 g d'or dans ta poche !
 - 🏃 **Course d'orientation** (La capitaine) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Vendredi le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
@@ -1771,7 +1771,7 @@ Identifiant : `desert` • pièce à retrouver : la goupille d'argent • 1 carr
 ### Manipulations
 
 - 🐪 **Le dromadaire** (monter sur) : Combien de jours de marche faut-il pour l'atteindre ? → **7** (Combien de fois 30 km dans 210 km ?)
-- 🪣 **Le puits** (tirer l'eau du) : Combien de seaux faut-il au moins tirer pour lui donner ses 100 litres ? → **13** (12 seaux : 96 litres, pas assez. Il en faut un treizième.)
+- 💧 **Le puits** (tirer l'eau du) : Combien de seaux faut-il au moins tirer pour lui donner ses 100 litres ? → **13** (12 seaux : 96 litres, pas assez. Il en faut un treizième.)
 - 💧 **Les outres** (remplir) : casse-tête (obtenir 4 L avec l'outre de 8 L et l'outre de 5 L)
 - 🏯 **La tour de guet** (monter à) : Combien de marches faut-il monter ? → **68** (17 m = 1 700 cm. Quatre marches par mètre : 17 × 4.)
 - 🏄 **La planche de sable** (grimper avec) : Combien de secondes dure la montée ? → **260** (130 ÷ 0,5 : monter d'un demi-mètre par seconde, c'est 2 secondes par mètre.)
@@ -1831,13 +1831,13 @@ Identifiant : `lune` • pièce à retrouver : la vis sans fin • 1 carreau = 1
 - 🚀 **La fusée** (essayer le moteur de) : De combien de mètres par seconde la vitesse à atteindre est-elle plus petite sur la Lune ? → **8800** (11,2 − 2,4 = 8,8 km par seconde, à convertir en mètres.)
 - 📡 **L'antenne** (orienter) : Tourne l'antenne de 150° dans le sens direct, puis de 60° dans le sens indirect. Vers quelle graduation pointe-t-elle ? → **90** (Sens direct : on ajoute. Sens indirect : on retire. 150 − 60.) : Encore 45° dans le sens direct : vers quelle graduation pointe-t-elle ? → **135** (90 + 45.)
 - ⚖️ **La balance lunaire** (monter sur) : Qu'affiche la balance sur la Lune, en kilogrammes ? → **25** (Six fois moins : 150 ÷ 6.)
-- 🥬 **La serre** (arroser) : Combien de salades peut-on cueillir ? → **24** (8 × 15 = 120 salades. 20 %, c'est un cinquième.)
+- 🌱 **La serre** (arroser) : Combien de salades peut-on cueillir ? → **24** (8 × 15 = 120 salades. 20 %, c'est un cinquième.)
 - 🚩 **Le drapeau** (déployer) : Combien d'heures dure un jour lunaire (sans la nuit) ? → **336** (14 jours de 24 heures : 14 × 24 = 280 + 56.)
-- 🪨 **Les échantillons de roche** (ramasser) : 5 objets à ramasser. Cinq échantillons de 600 g sur Terre : 3 kg de Lune à rapporter… qui ne pèsent ici que 500 g !
+- 🌑 **Les échantillons de roche** (ramasser) : 5 objets à ramasser. Cinq échantillons de 600 g sur Terre : 3 kg de Lune à rapporter… qui ne pèsent ici que 500 g !
 - 🏃 **Course d'orientation** (La commandante) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Cratère le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
-## 🧺 Le marché de Géomé — « La rondelle du marché »
+## 🛒 Le marché de Géomé — « La rondelle du marché »
 
 Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre • 1 carreau = 5 m • origine dans le coin de la place
 
@@ -2015,7 +2015,7 @@ Identifiant : `ruines` • pièce à retrouver : le fil à plomb • 1 carreau =
 - 💧 **La vanne de l'aqueduc** (ouvrir) : De combien de mètres descend-il en tout ? → **12** (48 × 25 cm = 1 200 cm. Convertis en mètres.)
 - 🐎 **Le char** (monter sur) : Quelle distance parcourt-on en sept tours, en mètres ? → **280** (7 × 40.)
 - 🏟️ **L'arène** (saluer le public de) : Combien de spectateurs peuvent s'asseoir en tout ? → **180** (48, puis 60, puis 72 places.)
-- 🪨 **La borne milliaire** (déchiffrer) : La borne indique « XLII ». Écris ce nombre en chiffres. → **42** (XL, c'est 50 − 10 = 40. Puis II : 2.) : Sur la borne suivante : « CXLIV ». → **144** (C = 100, XL = 40, IV = 5 − 1 = 4.)
+- 🗿 **La borne milliaire** (déchiffrer) : La borne indique « XLII ». Écris ce nombre en chiffres. → **42** (XL, c'est 50 − 10 = 40. Puis II : 2.) : Sur la borne suivante : « CXLIV ». → **144** (C = 100, XL = 40, IV = 5 − 1 = 4.)
 - ☀️ **Le cadran solaire** (lire) : De combien de degrés le Soleil semble-t-il avancer en une heure ? → **15** (360° à partager en 24 heures.) : Et en 4 heures ? → **60** (4 × 15°.)
 - 🔶 **La mosaïque** (compter les tesselles de) : Combien de tesselles y a-t-il en tout ? → **1728** (36 × 50 = 1 800 ; retire 36 × 2 = 72.)
 - 📐 **La corde à treize nœuds** (tendre) : Vérifie avec Pythagore : combien vaut 3² + 4² ? → **25** (9 + 16. Et 5² = 25 : le triangle est bien rectangle.) : Avec une grande corde, les côtés de l'angle droit mesurent 9 m et 12 m. Combien mesure le troisième côté, en mètres ? → **15** (9² + 12² = 81 + 144 = 225, et 225 = 15².)
@@ -2133,9 +2133,9 @@ Identifiant : `volcan` • pièce à retrouver : le niveau à bulle • 1 carrea
 - ♨️ **Les sources chaudes** (tremper la main dans) : Combien de litres cela fait-il ? → **2500** (1 m³, c'est 1 000 litres.)
 - 📈 **Le sismographe** (lire) : Un séisme de magnitude 5 a des secousses combien de fois plus amples qu'un séisme de magnitude 3 ? → **100** (Deux degrés de plus : 10 × 10 = 10².)
 - 🌡️ **La sonde thermique** (relever) : Quel est l'écart entre ces deux températures, en degrés ? → **1105** (1 100 − (−5) : soustraire −5, c'est ajouter 5.)
-- 🪧 **Le panneau de la coulée** (lire) : Combien de camions faudrait-il pour emporter toute cette lave ? (Écris le nombre en entier.) → **300000** (3 × 10⁶ ÷ 10 = 3 × 10⁵.)
+- 📋 **Le panneau de la coulée** (lire) : Combien de camions faudrait-il pour emporter toute cette lave ? (Écris le nombre en entier.) → **300000** (3 × 10⁶ ÷ 10 = 3 × 10⁵.)
 - 🚨 **La sirène d'alerte** (tester) : À quelle distance d'ici se trouve le village, en mètres ? → **1700** (340 × 5.)
-- 🪨 **Les bombes volcaniques** (ramasser) : 5 objets à ramasser. Cinq bombes volcaniques de 2,4 kg chacune : 12 kg de roche pour le laboratoire.
+- 🗿 **Les bombes volcaniques** (ramasser) : 5 objets à ramasser. Cinq bombes volcaniques de 2,4 kg chacune : 12 kg de roche pour le laboratoire.
 - 🏃 **Course d'orientation** (La cheffe de station) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Scorie le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
@@ -2186,11 +2186,11 @@ Identifiant : `vignoble` • pièce à retrouver : le mètre pliant • 1 carrea
 
 - 🚰 **Le robinet de la cuve** (ouvrir) : Combien de litres la cuve contient-elle ? → **1200** (12 × 100.)
 - 🍇 **Le pressoir** (tourner la vis du) : Combien de litres de jus obtient-on avec 250 kg de raisin ? → **175** (200 kg donnent 140 L, et 50 kg donnent 35 L.)
-- 🦶 **Le fouloir** (sauter dans) : Combien de kilogrammes de raisin contient-il ? → **150** (Un quart de 200 kg, c'est 50 kg. Trois quarts : 3 × 50.)
+- 👣 **Le fouloir** (sauter dans) : Combien de kilogrammes de raisin contient-il ? → **150** (Un quart de 200 kg, c'est 50 kg. Trois quarts : 3 × 50.)
 - 🍾 **La mise en bouteilles** (lancer) : Combien de bouteilles remplit-on avec un tonneau ? → **300** (Avec 3 litres, on remplit 4 bouteilles. Et 225 litres, c'est 75 fois 3 litres.)
 - 🎃 **L'épouvantail** (agiter) : Combien d'étourneaux restent dans la vigne ? → **20** (Un tiers de 60, c'est 20. Deux tiers s'envolent : il reste un tiers.)
-- 🪜 **L'échelle du pigeonnier** (grimper à) : À quelle hauteur est le dernier barreau, en mètres ? (Le premier est à 25 cm du sol.) → **6** (24 × 25 cm = 600 cm.)
-- 🫙 **Les bonbonnes** (transvaser) : casse-tête (obtenir 6 L avec la bonbonne de 8 L et le broc de 5 L)
+- 🧗 **L'échelle du pigeonnier** (grimper à) : À quelle hauteur est le dernier barreau, en mètres ? (Le premier est à 25 cm du sol.) → **6** (24 × 25 cm = 600 cm.)
+- 🍾 **Les bonbonnes** (transvaser) : casse-tête (obtenir 6 L avec la bonbonne de 8 L et le broc de 5 L)
 - 🚜 **Le tracteur** (conduire) : Quelle masse de raisin transporte-t-elle, en kilogrammes ? → **180** (12 × 15 : 10 caisses pèsent 150 kg, 2 caisses 30 kg.)
 - 🍇 **Les grappes oubliées** (cueillir) : 5 objets à ramasser. Cinq grappes de 300 g : un kilo et demi de raisin. De quoi faire un litre de jus, à peu près.
 - 🏃 **Course d'orientation** (Le chef de culture) : trois balises données par des calculs, tirées au hasard à chaque course
@@ -2244,9 +2244,9 @@ Identifiant : `minigolf` • pièce à retrouver : le rapporteur de bronze • 1
 - ⛳ **Le trou n° 1** (jouer) : un réglage à choisir, différent à chaque essai. Aujourd'hui, chaque cran de force fait rouler la balle de 1,5 m. Le trou est à 6 m. Combien de crans choisir ? → **4 crans** Aujourd'hui, chaque cran de force fait rouler la balle de 2 m. Le trou est à 6 m. Combien de crans choisir ? → **3 crans** Aujourd'hui, chaque cran de force fait rouler la balle de 1,2 m. Le trou est à 6 m. Combien de crans choisir ? → **5 crans** Aujourd'hui, chaque cran de force fait rouler la balle de 0,75 m. Le trou est à 6 m. Combien de crans choisir ? → **8 crans**
 - 📐 **Le trou n° 2** (jouer par la bande) : La balle arrive en faisant un angle de 45° avec la bande, et repart avec le même angle. Quel angle forment le trajet d'arrivée et le trajet de départ ? → **90** (Les trois angles autour du point de rebond font un angle plat : 180 − 45 − 45.) : Et si elle arrivait en faisant un angle de 35° avec la bande ? → **110** (180 − 35 − 35.)
 - 🌀 **Le moulin du trou n° 3** (observer) : Quel angle forment deux ailes voisines, en degrés ? → **90** (Un tour complet, 360°, partagé en 4 angles égaux.) : Le moulin fait un tour complet en 8 secondes. De combien de degrés tourne-t-il chaque seconde ? → **45** (360 ÷ 8.)
-- 🧭 **Le viseur du trou n° 4** (régler) : Tourne la flèche de 60° dans le sens direct, puis de 15° dans le sens indirect. Sur quelle graduation est-elle ? → **45** (Sens direct : on ajoute. Sens indirect : on retire. 60 − 15.) : Puis encore un angle droit dans le sens direct : sur quelle graduation s'arrête-t-elle ? → **135** (Un angle droit mesure 90°. 45 + 90.)
+- 🗺️ **Le viseur du trou n° 4** (régler) : Tourne la flèche de 60° dans le sens direct, puis de 15° dans le sens indirect. Sur quelle graduation est-elle ? → **45** (Sens direct : on ajoute. Sens indirect : on retire. 60 − 15.) : Puis encore un angle droit dans le sens direct : sur quelle graduation s'arrête-t-elle ? → **135** (Un angle droit mesure 90°. 45 + 90.)
 - 🐸 **Les nénuphars** (traverser sur) : Quelle est la largeur de la mare, en mètres ? → **4** (5 × 80 cm = 400 cm.)
-- 🛺 **La voiturette** (conduire) : Combien de secondes dure un tour ? → **30** (60 ÷ 2.)
+- 🚙 **La voiturette** (conduire) : Combien de secondes dure un tour ? → **30** (60 ÷ 2.)
 - 📋 **Le tableau des scores** (lire) : Combien de coups Zoé a-t-elle joués en tout ? → **19** (2 + 4 + 3 + 5 + 3 + 2.) : Combien de coups au-dessus du par cela fait-il ? → **1** (19 − 18.)
 - 🎟️ **La caisse du minigolf** (payer à) : Combien paie-t-elle, en euros ? → **18** (4 × 4 € = 16 €, et 4 × 0,50 € = 2 €.)
 - ⚪ **Les balles perdues** (ramasser) : 5 objets à ramasser. Cinq balles de 46 g rendues à la cabane : 230 g de golf dans les poches.
@@ -2299,13 +2299,13 @@ Identifiant : `chantier` • pièce à retrouver : l'équerre de maçon • 1 ca
 ### Manipulations
 
 - 📐 **Le plan de l'architecte** (lire) : Sur le plan, la façade mesure 20 cm. Combien mesure-t-elle en vrai, en mètres ? → **20** (20 cm × 100 = 2 000 cm.) : Une pièce mesure 4 m de long en vrai. Combien mesure-t-elle sur le plan, en centimètres ? → **4** (4 m = 400 cm, et 400 ÷ 100 = 4.)
-- 🪜 **L'échafaudage** (grimper sur) : À quelle hauteur sera le quatrième plancher, en mètres ? → **10** (4 × 2,5.)
+- 🧗 **L'échafaudage** (grimper sur) : À quelle hauteur sera le quatrième plancher, en mètres ? → **10** (4 × 2,5.)
 - 🏗️ **La nacelle de la grue** (monter dans) : Combien de parpaings peut-elle soulever d'un coup, au maximum ? → **125** (2,5 t = 2 500 kg, et 2 500 ÷ 20 = 125.)
 - 🚜 **La pelleteuse** (manœuvrer) : Quel est le volume de la fouille, en mètres cubes ? → **168** (14 × 8 = 112, et 112 × 1,5 = 168.) : Combien de coups de godet faut-il pour la creuser ? → **336** (Deux coups de godet enlèvent 1 m³ : 168 × 2.)
 - 🚛 **Le camion toupie** (faire tourner) : Quel volume de béton faut-il, en mètres cubes ? → **60** (20 × 15 = 300 m², et 300 × 0,2 = 60.)
-- 🧱 **Le mur de briques** (mesurer) : Quelle est l'aire du mur, en mètres carrés ? → **10** (5 × 2.) : Combien de briques lui faut-il ? → **500** (10 × 50.)
+- 🏗️ **Le mur de briques** (mesurer) : Quelle est l'aire du mur, en mètres carrés ? → **10** (5 × 2.) : Combien de briques lui faut-il ? → **500** (10 × 50.)
 - 🚚 **Le camion-benne** (lever la benne du) : Combien de kilogrammes cela fait-il ? → **3500** (1 tonne, c'est 1 000 kg.)
-- 🧩 **Les dalles de béton** (déplacer) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
+- 🎲 **Les dalles de béton** (déplacer) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
 - ⛑️ **Les casques oubliés** (ramasser) : 5 objets à ramasser. Cinq casques de 350 g rapportés au bureau : 1,75 kg de sécurité.
 - 🏃 **Course d'orientation** (Le conducteur de travaux) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Boulon le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -2359,9 +2359,9 @@ Identifiant : `depot` • pièce à retrouver : l'aiguille des minutes • 1 car
 - 🔢 **La girouette du bus bleu** (lire) : Combien de minutes dure le trajet ? → **35** (De 7 h 48 à 8 h : 12 minutes. Puis 23 minutes de plus.)
 - 🕗 **Le tableau des horaires** (consulter) : Dans combien de minutes les deux lignes partiront-elles de nouveau ensemble ? → **36** (Cherche le premier nombre qui est à la fois dans la table de 12 et dans celle de 18 : 12, 24, 36… et 18, 36…) : Combien de bus de la ligne A partent de 8 h à 9 h, ces deux départs compris ? → **6** (8 h, 8 h 12, 8 h 24, 8 h 36, 8 h 48 et 9 h.)
 - 🔧 **Le pont élévateur** (monter sur) : Combien d'heures faudra-t-il en tout ? → **4** (6 × 40 = 240 minutes, et 240 ÷ 60 = 4.)
-- 🧽 **Le portique de lavage** (passer sous) : Combien de minutes faudra-t-il en tout ? → **90** (Deux bus : 9 minutes. Vingt bus : dix fois plus.)
+- 🚿 **Le portique de lavage** (passer sous) : Combien de minutes faudra-t-il en tout ? → **90** (Deux bus : 9 minutes. Vingt bus : dix fois plus.)
 - ⛽ **La pompe** (faire le plein à) : Combien de minutes faut-il pour remplir un réservoir vide ? → **6** (240 ÷ 40.)
-- 🛞 **Les pneus** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
+- ⭕ **Les pneus** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
 - 🛢️ **Les bidons d'huile** (transvaser) : casse-tête (obtenir 6 L avec le bidon de 9 L et le bidon de 4 L)
 - 🎫 **Les tickets perdus** (ramasser) : 5 objets à ramasser. Cinq tickets à 1,60 € : 8 € de trajets retrouvés.
 - 🏃 **Course d'orientation** (La régulatrice) : trois balises données par des calculs, tirées au hasard à chaque course
@@ -2424,7 +2424,7 @@ Identifiant : `biblio` • pièce à retrouver : la réglette des dixièmes • 
 - 📅 **Le tampon dateur** (tamponner avec) : Quel jour d'avril faut-il le rendre ? → **2** (Du 12 au 31 mars : 19 jours. Il en reste 2 à compter en avril.)
 - 🗂️ **Le fichier à tiroirs** (ranger une fiche dans) : un réglage à choisir, différent à chaque essai. Ce livre porte la cote 512,38. Dans quel tiroir ranger sa fiche ? → **Tiroir « de 512,3 à 512,5 »** Ce livre porte la cote 7,09. Dans quel tiroir ranger sa fiche ? → **Tiroir « de 7 à 7,1 »** Ce livre porte la cote 94,6. Dans quel tiroir ranger sa fiche ? → **Tiroir « de 94,5 à 95 »** Ce livre porte la cote 30,205. Dans quel tiroir ranger sa fiche ? → **Tiroir « de 30,2 à 30,21 »**
 - 🖨️ **La photocopieuse** (lancer) : Combien paie-t-elle, en centimes ? → **180** (10 copies : 1,50 €. 2 copies : 0,30 €. En tout 1,80 €.)
-- 🪜 **L'échelle roulante** (grimper sur) : Combien de dixièmes y a-t-il, en tout, dans 4,7 ? → **47** (Une unité, c'est 10 dixièmes. 4 unités : 40 dixièmes, et encore 7.)
+- 🧗 **L'échelle roulante** (grimper sur) : Combien de dixièmes y a-t-il, en tout, dans 4,7 ? → **47** (Une unité, c'est 10 dixièmes. 4 unités : 40 dixièmes, et encore 7.)
 - 🛒 **Le chariot de livres** (pousser) : Quelle masse de livres porte-t-il, en kilogrammes ? → **9** (10 livres pèsent 4,5 kg ; 20 livres, le double.)
 - 💡 **La lampe de lecture** (allumer) : Combien de minutes reste-t-elle ouverte chaque jour ? → **510** (De 9 h 30 à 18 h : 8 heures et demie. 8 × 60 + 30.)
 - 🌍 **Le globe** (faire tourner) : Quelle distance sépare les deux villes, en kilomètres ? → **3200** (8 × 400.)
@@ -2477,16 +2477,16 @@ Identifiant : `supermarche` • pièce à retrouver : le poids étalon • 1 car
 
 ### Manipulations
 
-- 🧾 **La caisse** (scanner à) : Quel est le total du ticket, en euros ? → **16** (3 × 2,50 = 7,50 et 2 × 4,25 = 8,50.)
+- 📃 **La caisse** (scanner à) : Quel est le total du ticket, en euros ? → **16** (3 × 2,50 = 7,50 et 2 × 4,25 = 8,50.)
 - 🛒 **Le caddie** (grimper dans) : Combien vaut ce prix, en euros, pour x = 6 ? → **15** (On remplace x par 6 : 2 × 6 + 3.)
 - ⚖️ **La balance** (peser sur) : Quel prix l'étiquette affiche-t-elle, en centimes ? → **450** (750 g, c'est les trois quarts d'un kilo : les trois quarts de 6 €, soit 4,50 €.)
 - 🥫 **La pyramide de conserves** (compter les boîtes de) : Combien de boîtes y a-t-il en tout ? → **30** (4² + 3² + 2² + 1² = 16 + 9 + 4 + 1.)
 - 🏷️ **La promo « −20 % »** (lire) : Quel est son nouveau prix, en euros ? → **36** (10 % de 45 €, c'est 4,50 €. 20 %, c'est 9 €. On les retire.)
 - 🎁 **L'offre « 3 pour 2 »** (lire) : Combien paie-t-on pour les 3 paquets, en centimes ? → **480** (On ne paie que 2 paquets : 2 × 2,40 €.) : À combien revient alors chaque paquet, en centimes ? → **160** (4,80 € partagés en 3.)
-- 🧊 **Le congélateur** (lire le thermomètre de) : Quel est l'écart entre ces deux températures, en degrés ? → **22** (4 − (−18) = 4 + 18.)
+- ❄️ **Le congélateur** (lire le thermomètre de) : Quel est l'écart entre ces deux températures, en degrés ? → **22** (4 − (−18) = 4 + 18.)
 - 🥖 **Le four de la boulangerie** (allumer) : Combien de baguettes cuit-il en 3 heures ? → **432** (3 heures, c'est 9 fois 20 minutes : 9 fournées de 48 baguettes.)
 - 📦 **Le transpalette** (monter sur) : Quelle masse porte-t-il, en kilogrammes ? → **600** (4 cartons pèsent 50 kg. Et 48, c'est 12 fois 4.)
-- 🪙 **Les jetons de caddie** (ramasser) : 5 objets à ramasser. Cinq jetons rendus à l'accueil : cinq caddies de plus pour les clients.
+- 💰 **Les jetons de caddie** (ramasser) : 5 objets à ramasser. Cinq jetons rendus à l'accueil : cinq caddies de plus pour les clients.
 - 🐾 **Poursuite** (Ticket le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🏥 L'hôpital des Chiffres — « Le pied à coulisse du docteur »
@@ -2535,14 +2535,14 @@ Identifiant : `hopital` • pièce à retrouver : le pied à coulisse • 1 carr
 ### Manipulations
 
 - 📊 **Le tableau des attentes** (lire) : Quelle est la médiane de cette série ? → **12** (La série est rangée : la médiane est la valeur du milieu, la troisième des cinq.) : Quelle est sa moyenne ? → **18** (5 + 8 + 12 + 20 + 45 = 90, à partager en 5.) : Et son étendue ? → **40** (La plus grande valeur moins la plus petite : 45 − 5.)
-- 🦽 **Le fauteuil roulant** (s'asseoir dans) : Combien de secondes lui faut-il pour faire ce trajet ? → **30** (45 ÷ 1,5 : c'est 450 ÷ 15.)
+- ♿ **Le fauteuil roulant** (s'asseoir dans) : Combien de secondes lui faut-il pour faire ce trajet ? → **30** (45 ÷ 1,5 : c'est 450 ÷ 15.)
 - 🛏️ **Le brancard** (s'allonger sur) : Avec le brancard, combien de personnes au plus peuvent monter dans l'ascenseur ? → **8** (630 − 30 = 600 kg pour les personnes, et 600 ÷ 75 = 8.)
-- 🩻 **L'appareil de radio** (faire une radio avec) : Quelle est sa longueur réelle, en centimètres ? → **24** (On divise par 1,5 : 36 ÷ 1,5 = 24. (Vérifie : 24 × 1,5 = 36.))
+- 📷 **L'appareil de radio** (faire une radio avec) : Quelle est sa longueur réelle, en centimètres ? → **24** (On divise par 1,5 : 36 ÷ 1,5 = 24. (Vérifie : 24 × 1,5 = 36.))
 - 💓 **Le moniteur cardiaque** (écouter) : Combien de battements cela fait-il par minute ? → **72** (Une minute, c'est 4 fois 15 secondes : 4 × 18.)
 - 💧 **La perfusion** (régler) : En combien de minutes la poche sera-t-elle vide ? → **100** (500 mL, c'est 500 × 20 = 10 000 gouttes. À 100 gouttes par minute : 10 000 ÷ 100.)
-- 🧪 **Le doseur de sirop** (doser avec) : casse-tête (obtenir 5 mL avec le gobelet de 7 mL et le gobelet de 3 mL)
+- ⚗️ **Le doseur de sirop** (doser avec) : casse-tête (obtenir 5 mL avec le gobelet de 7 mL et le gobelet de 3 mL)
 - 👶 **Le pèse-bébé** (lire) : Quelle est leur masse moyenne, en grammes ? → **3500** (3 200 + 3 400 + 3 500 + 3 900 = 14 000, à partager en 4.)
-- 🩹 **Les pansements** (ramasser) : 5 objets à ramasser. Cinq boîtes de 24 pansements : 120 pansements rendus à la pharmacie.
+- 💊 **Les pansements** (ramasser) : 5 objets à ramasser. Cinq boîtes de 24 pansements : 120 pansements rendus à la pharmacie.
 - 🐾 **Poursuite** (Sparadrap le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🏊 La piscine — « Le décamètre du bassin »
@@ -2591,11 +2591,11 @@ Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban • 1 
 ### Manipulations
 
 - 🏊 **La ligne d'eau n° 1** (nager dans) : Quelle distance cela fait-il, en mètres ? → **200** (8 × 25 : 4 longueurs font 100 m.)
-- 🛝 **Le toboggan** (dévaler) : Combien de secondes dure la descente ? → **6** (18 ÷ 3.)
-- 🪑 **La chaise du maître-nageur** (grimper sur) : Quelle distance parcourt-on en faisant le tour du bassin, en mètres ? → **70** (Le périmètre du rectangle : 2 × (25 + 10).)
-- 🫧 **Le bain à bulles** (mettre en route) : Quel volume d'eau contient-il, en mètres cubes ? → **2** (2 × 2 × 0,5.) : Combien de litres cela fait-il ? → **2000** (1 m³, c'est 1 000 litres.)
+- 🎢 **Le toboggan** (dévaler) : Combien de secondes dure la descente ? → **6** (18 ÷ 3.)
+- 💺 **La chaise du maître-nageur** (grimper sur) : Quelle distance parcourt-on en faisant le tour du bassin, en mètres ? → **70** (Le périmètre du rectangle : 2 × (25 + 10).)
+- 💦 **Le bain à bulles** (mettre en route) : Quel volume d'eau contient-il, en mètres cubes ? → **2** (2 × 2 × 0,5.) : Combien de litres cela fait-il ? → **2000** (1 m³, c'est 1 000 litres.)
 - 🚿 **Les douches** (ouvrir) : Combien de litres consomme une douche de 5 minutes ? → **60** (12 × 5.)
-- 🪧 **Le panneau du bassin** (lire) : Quel est son volume, en mètres cubes ? → **500** (25 × 10 = 250, et 250 × 2 = 500.) : Combien de litres d'eau contient-il ? → **500000** (1 m³ = 1 000 L : on multiplie par 1 000.)
+- 📋 **Le panneau du bassin** (lire) : Quel est son volume, en mètres cubes ? → **500** (25 × 10 = 250, et 250 × 2 = 500.) : Combien de litres d'eau contient-il ? → **500000** (1 m³ = 1 000 L : on multiplie par 1 000.)
 - ⏱️ **Le chronomètre mural** (regarder) : Combien de secondes a-t-elle mis en tout pour ses 200 m ? → **185** (1 min 12 s = 72 s et 1 min 53 s = 113 s.)
 - 🔑 **Les casiers** (chercher dans) : Dans quelle rangée se trouve ton casier ? → **4** (3 × 12 = 36 et 4 × 12 = 48 : la rangée 4 va du casier 37 au casier 48.)
 - ⭕ **Les anneaux lestés** (ramasser) : 5 objets à ramasser. Cinq anneaux de 250 g : 1,25 kg à remettre au fond du bassin pour le prochain cours.
@@ -2651,7 +2651,7 @@ Identifiant : `gymnase` • pièce à retrouver : le sifflet du Compas • 1 car
 - 🧗 **Le mur d'escalade** (grimper sur) : À quelle hauteur s'arrête la voie jaune, en mètres ? → **6** (Un tiers de 9 m, c'est 3 m. Deux tiers : 6 m.)
 - 🤸 **Le trampoline** (sauter sur) : À ce rythme, combien de sauts fait-il en 2 minutes ? → **60** (2 minutes, c'est 120 secondes : 4 fois 30 secondes.)
 - 🤸 **La poutre** (traverser) : Combien de pas faut-il pour la traverser ? → **20** (5 m = 500 cm, et 500 ÷ 25 = 20.)
-- 🪢 **La corde à grimper** (grimper à) : Combien de nœuds compte-t-elle ? → **8** (6 m = 600 cm, et 600 ÷ 75 = 8.)
+- 🧗 **La corde à grimper** (grimper à) : Combien de nœuds compte-t-elle ? → **8** (6 m = 600 cm, et 600 ÷ 75 = 8.)
 - 🏃 **La course navette** (courir) : Quelle distance court-on pendant le test, en mètres ? → **600** (10 × 60.)
 - 🏸 **Les volants perdus** (ramasser) : 5 objets à ramasser. Cinq volants de 5 g : 25 g de plumes, de quoi finir le match de badminton.
 - 🐾 **Poursuite** (Dribble le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -2708,7 +2708,7 @@ Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches �
 - 🎭 **Le rideau** (tirer la corde du) : Combien de minutes s'écoulent entre le lever et le baisser du rideau ? → **135** (3 × 35 = 105 et 2 × 15 = 30.)
 - 🕳️ **La trappe de la scène** (descendre par) : La première trappe est au point (−2 ; 3,5). Quelle est l'abscisse de la seconde ? → **2** (Par rapport à l'axe des ordonnées, l'abscisse devient son opposé et l'ordonnée ne change pas.)
 - 🎩 **Le chapeau des rôles** (tirer un papier dans) : Quelle est la probabilité de tirer « pirate », en pourcentage ? → **40** (2 chances sur 5 : 2/5 = 4/10 = 40/100.)
-- 🪢 **Le monte-décor** (monter sur) : Le décor du château pèse 120 kg. C'est comme si le machiniste en soulevait combien, en kilogrammes ? → **30** (120 ÷ 4.)
+- 🧗 **Le monte-décor** (monter sur) : Le décor du château pèse 120 kg. C'est comme si le machiniste en soulevait combien, en kilogrammes ? → **30** (120 ÷ 4.)
 - 🎭 **Les masques** (ramasser) : 5 objets à ramasser. Cinq masques retrouvés : deux qui rient, trois qui pleurent. Probabilité d'en tirer un qui rit : 2 sur 5.
 - 🐾 **Poursuite** (Tirade le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
@@ -2757,18 +2757,18 @@ Identifiant : `restaurant` • pièce à retrouver : le verre doseur • 1 carre
 
 ### Manipulations
 
-- 🧾 **L'addition** (calculer) : Quel est le montant du pourboire, en centimes ? → **640** (10 %, c'est le dixième : 64 € ÷ 10 = 6,40 €.) : Combien la table paie-t-elle en tout, en centimes ? → **7040** (64 € + 6,40 € = 70,40 €.)
+- 📃 **L'addition** (calculer) : Quel est le montant du pourboire, en centimes ? → **640** (10 %, c'est le dixième : 64 € ÷ 10 = 6,40 €.) : Combien la table paie-t-elle en tout, en centimes ? → **7040** (64 € + 6,40 € = 70,40 €.)
 - 🍰 **Le chariot de desserts** (pousser) : Combien de parts restera-t-il ? → **2** (Le quart de 12 parts, c'est 3 parts. 12 − 7 − 3.)
 - 🛎️ **Le passe-plat** (sonner au) : Quel est le prix des quatre menus, en euros ? → **58** (4 × 14 = 56, et 4 × 0,50 = 2.)
 - 🍳 **Les fourneaux** (allumer) : Combien de grammes de riz faut-il ? → **750** (Pour 2 personnes : 150 g. Pour 10 personnes : 5 fois plus.)
 - 🍕 **Le four à pizza** (enfourner dans) : Combien de parts faut-il lui servir ? → **6** (Un quart de 8 parts, c'est 2 parts. Trois quarts : 6 parts.)
-- 🫧 **La plonge** (faire la vaisselle à) : Combien de paniers faut-il passer ? → **8** (120 ÷ 15 : 15 × 8 = 120.)
+- 💦 **La plonge** (faire la vaisselle à) : Combien de paniers faut-il passer ? → **8** (120 ÷ 15 : 15 × 8 = 120.)
 - ⏳ **Le sablier** (retourner) : À combien de minutes après 13 h l'œuf sera-t-il prêt ? → **3** (De 12 h 53 à 13 h : 7 minutes. Il en reste 3.)
 - 🌡️ **Le thermomètre de la chambre froide** (lire) : Quel est l'écart de température entre la cuisine et la chambre froide, en degrés ? → **39** (21 − (−18) = 21 + 18.)
 - 🥄 **Les petites cuillères** (ramasser) : 5 objets à ramasser. Cinq petites cuillères de 5 mL : de quoi doser 25 mL de vanille pour la crème.
 - 🐾 **Poursuite** (Mirliton le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
-## 🏴‍☠️ Le bateau pirate — « Le compas de marine »
+## ☠️ Le bateau pirate — « Le compas de marine »
 
 Identifiant : `pirate` • pièce à retrouver : le compas de marine • 1 carreau = 2 m • origine au milieu du pont
 
@@ -2821,10 +2821,10 @@ Identifiant : `pirate` • pièce à retrouver : le compas de marine • 1 carre
 - 💰 **Le coffre du butin** (partager) : Combien de pièces chaque pirate reçoit-il ? → **28** (12 × 28 = 336, et 12 × 29 = 348 : trop.) : Combien de pièces reste-t-il pour le perroquet ? → **11** (347 − 336.)
 - 🗺️ **La carte au trésor** (étudier) : Combien de lieues le perroquet parcourt-il, à vol d'oiseau ? → **5** (Les deux trajets forment un angle droit : 3² + 4² = 9 + 16 = 25 = 5².) : Sur une autre carte : 8 lieues, puis 15 lieues à angle droit. Et à vol d'oiseau ? → **17** (8² + 15² = 64 + 225 = 289, et 289 = 17².)
 - 🔔 **La cloche du bord** (piquer) : Combien de coups pique-t-on à la fin du quart ? → **8** (4 heures, c'est 8 demi-heures.)
-- 🪙 **Les doublons** (ramasser) : 5 objets à ramasser. Cinq doublons de 27 g : 135 g d'or. Avec les 347 du coffre, le butin compte 352 pièces : 29 chacun, et 4 pour le perroquet.
+- 💰 **Les doublons** (ramasser) : 5 objets à ramasser. Cinq doublons de 27 g : 135 g d'or. Avec les 347 du coffre, le butin compte 352 pièces : 29 chacun, et 4 pour le perroquet.
 - 🐾 **Poursuite** (Mousse le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
-## 🤿 Le sous-marin — « Le profondimètre »
+## 🏊 Le sous-marin — « Le profondimètre »
 
 Identifiant : `sousmarin` • pièce à retrouver : l'aiguille des profondeurs • 1 carreau = 3 m • origine au milieu du poste de commandement
 
@@ -2872,7 +2872,7 @@ Identifiant : `sousmarin` • pièce à retrouver : l'aiguille des profondeurs �
 - 🔭 **Le périscope** (hisser) : À combien de mètres sous la surface se trouve encore sa lentille ? → **3** (−14 + 11 = −3 : elle est encore 3 m sous l'eau. Il faut remonter un peu !)
 - 📡 **Le sonar** (écouter) : À quelle distance se trouve le rocher, en mètres ? → **3000** (En 4 s, le son parcourt 6 000 m… mais c'est un aller et un retour.)
 - 🎚️ **La barre de plongée** (manœuvrer) : un réglage à choisir, différent à chaque essai. Profondeur actuelle : −40 m. Ordre de la commandante : atteindre −100 m. Chaque cran fait descendre de 15 m. Combien de crans ? → **4 crans** Profondeur actuelle : −20 m. Ordre de la commandante : atteindre −110 m. Chaque cran fait descendre de 30 m. Combien de crans ? → **3 crans** Profondeur actuelle : −150 m. Ordre de la commandante : atteindre −60 m. Chaque cran fait remonter de 18 m. Combien de crans ? → **5 crans** Profondeur actuelle : −75 m. Ordre de la commandante : atteindre −15 m. Chaque cran fait remonter de 12 m. Combien de crans ? → **5 crans**
-- 🤿 **Le sas de plongée** (sortir par) : Quelle est la pression, en bars, à 60 m de profondeur ? → **7** (60 m, c'est 6 fois 10 m : 6 bars de plus que le bar de la surface.)
+- 🏊 **Le sas de plongée** (sortir par) : Quelle est la pression, en bars, à 60 m de profondeur ? → **7** (60 m, c'est 6 fois 10 m : 6 bars de plus que le bar de la surface.)
 - 🛏️ **Les couchettes** (s'allonger sur) : Combien de couchettes suffisent ? → **12** (La moitié de 24.)
 - ⚙️ **Le moteur** (lancer) : À quelle distance se trouve la base, en kilomètres ? → **70** (3 h : 60 km. Une demi-heure : 10 km.)
 - 🐟 **Le hublot** (regarder par) : Combien de sardines restent devant le hublot ? → **160** (Un tiers de 240, c'est 80. Il en reste les deux tiers.)
@@ -2925,12 +2925,12 @@ Identifiant : `aquarium` • pièce à retrouver : le fil de sonde • 1 carreau
 ### Manipulations
 
 - 🦈 **Le repas des requins** (donner) : Combien de kilogrammes de poisson lui faut-il aujourd'hui ? → **3** (1 % de 150 kg, c'est 1,5 kg. 2 %, c'est le double.)
-- 🤿 **Le scaphandre** (plonger avec) : Combien d'heures peut-il rester sous l'eau ? → **2** (2 400 ÷ 20 = 120 minutes.)
+- 🏊 **Le scaphandre** (plonger avec) : Combien d'heures peut-il rester sous l'eau ? → **2** (2 400 ÷ 20 = 120 minutes.)
 - 🐧 **Le toboggan de glace** (glisser sur) : Quelle est cette vitesse, en mètres par seconde ? → **10** (36 km en 1 h, c'est 36 000 m en 3 600 s.)
-- 🪼 **Les méduses** (éclairer) : Combien de grammes de matière autre que l'eau contient-elle ? → **100** (Il reste 5 % : 5 % de 2 000 g.)
+- 🐙 **Les méduses** (éclairer) : Combien de grammes de matière autre que l'eau contient-elle ? → **100** (Il reste 5 % : 5 % de 2 000 g.)
 - ⭐ **Le bassin tactile** (plonger la main dans) : Quelle est la probabilité de toucher une étoile de mer, en pourcentage ? → **60** (12 chances sur 20 : 12/20 = 6/10 = 60/100.)
 - 🐋 **La maquette de la baleine** (examiner) : Par combien faut-il multiplier l'aire de la peau de la maquette pour obtenir celle de la vraie baleine ? → **100** (Quand les longueurs sont multipliées par k, les aires le sont par k² : 10².) : Et par combien faut-il multiplier le volume de la maquette ? → **1000** (Les volumes sont multipliés par k³ : 10³.)
-- 🫧 **La pompe de filtration** (lancer) : Quel est le volume du grand bassin, en mètres cubes ? → **504** (30 × 8,4 = 252, et 252 × 2 = 504.) : En combien d'heures toute l'eau est-elle filtrée une fois ? → **4** (504 ÷ 126 : 126 × 4 = 504.)
+- 💦 **La pompe de filtration** (lancer) : Quel est le volume du grand bassin, en mètres cubes ? → **504** (30 × 8,4 = 252, et 252 × 2 = 504.) : En combien d'heures toute l'eau est-elle filtrée une fois ? → **4** (504 ÷ 126 : 126 × 4 = 504.)
 - 🌊 **La borne des abysses** (lire) : Combien de kilomètres cela fait-il ? → **11** (1,1 × 10⁴ = 11 000 m, et 1 km = 1 000 m.) : La lumière du soleil ne descend pas plus bas que 10³ m. Combien de kilomètres de nuit complète reste-t-il jusqu'au fond ? → **10** (10³ m = 1 km. Et 11 − 1 = 10.)
 - 🐚 **Les coquillages** (ramasser) : 5 objets à ramasser. Cinq coquillages pour le bassin tactile : avec eux, 25 choses à toucher, et la probabilité de tomber sur une étoile passe à 12 sur 25, soit 48 %.
 - 🐾 **Poursuite** (Bigorneau le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -2998,14 +2998,14 @@ Identifiant : `labo` • pièce à retrouver : la loupe graduée • 1 carreau =
 ### Manipulations
 
 - 🔬 **Le microscope** (regarder dans) : Quelle longueur semble-t-elle avoir dans l'oculaire, en millimètres ? → **8** (0,02 × 400 : c'est 2 × 4.)
-- 🧪 **Les éprouvettes** (doser avec) : casse-tête (obtenir 3 mL avec l'éprouvette de 5 mL et l'éprouvette de 4 mL)
+- ⚗️ **Les éprouvettes** (doser avec) : casse-tête (obtenir 3 mL avec l'éprouvette de 5 mL et l'éprouvette de 4 mL)
 - 🌀 **La centrifugeuse** (lancer) : Combien de tours fait-elle chaque seconde ? → **100** (6 000 ÷ 60.)
-- 🧊 **Le congélateur à échantillons** (ouvrir) : De combien de degrés sa température baisse-t-elle ? → **100** (20 − (−80) = 20 + 80.)
+- ❄️ **Le congélateur à échantillons** (ouvrir) : De combien de degrés sa température baisse-t-elle ? → **100** (20 − (−80) = 20 + 80.)
 - 💻 **L'ordinateur** (lire) : Combien de bactéries y aura-t-il dans 20 minutes ? (Écris le nombre en entier.) → **640000** (3,2 × 10⁵ = 320 000, et le double de 320 000…) : En écriture scientifique, ce nombre s'écrit 6,4 × 10ⁿ. Combien vaut n ? → **5** (640 000 = 6,4 × 100 000.)
 - 🔴 **Le banc laser** (allumer) : Quel angle forment le rayon qui arrive et le rayon qui repart ? → **60** (30° d'un côté de la perpendiculaire, 30° de l'autre.) : Et quel angle le rayon qui arrive fait-il avec le miroir lui-même ? → **60** (La perpendiculaire fait 90° avec le miroir : 90 − 30.)
 - ⚡ **La machine à éclairs** (poser la main sur) : En écriture scientifique, 200 000 s'écrit 2 × 10ⁿ. Combien vaut n ? → **5** (200 000 = 2 × 100 000, et 100 000 = 10⁵.)
 - 🌬️ **La soufflerie** (entrer dans) : Quelle est cette vitesse, en mètres par seconde ? → **50** (180 km en 1 h, c'est 180 000 m en 3 600 s. Ou bien : 180 ÷ 3,6.)
-- 🥽 **Les lunettes de protection** (ramasser) : 5 objets à ramasser. Cinq paires de lunettes rangées : au laboratoire, on protège ses yeux avant toute expérience.
+- 👓 **Les lunettes de protection** (ramasser) : 5 objets à ramasser. Cinq paires de lunettes rangées : au laboratoire, on protège ses yeux avant toute expérience.
 - 🐾 **Poursuite** (Pipette le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🚇 Le Métro — « Le fantôme du Métro »
@@ -3056,8 +3056,8 @@ Identifiant : `metro` • pièce à retrouver : la goupille • 1 carreau = 5 m 
 - 🎫 **Le distributeur de tickets** (acheter un ticket au) : Avec un carnet, combien de centimes coûte chaque ticket ? → **160** (16 € = 1 600 centimes, à partager en 10.)
 - 🚪 **Les portillons** (valider son ticket aux) : Combien de voyageurs passent en 10 minutes ? → **900** (3 portillons × 30 voyageurs = 90 par minute, pendant 10 minutes.)
 - 🕓 **L'horloge du quai** (lire) : La deuxième rame arrivera après 9 h. Combien de minutes après 9 h ? → **3** (8 h 52 + 4 min = 8 h 56. Puis 7 minutes de plus : 9 h 03.)
-- 🪗 **L'accordéon du musicien** (écouter) : Combien de mesures compte le morceau ? → **60** (2 minutes × 90 temps = 180 temps, groupés par 3.)
-- 🧳 **La consigne à bagages** (ouvrir un casier de) : Quel est le code du casier ? → **450** (7 minutes = 420 secondes, et une demi-minute = 30 secondes.)
+- 🎵 **L'accordéon du musicien** (écouter) : Combien de mesures compte le morceau ? → **60** (2 minutes × 90 temps = 180 temps, groupés par 3.)
+- 💼 **La consigne à bagages** (ouvrir un casier de) : Quel est le code du casier ? → **450** (7 minutes = 420 secondes, et une demi-minute = 30 secondes.)
 - 🚇 **La rame** (monter dans) : Combien de secondes dure le trajet jusqu'à la station suivante ? → **90** (Combien de fois 10 m dans 900 m ?)
 - 🎫 **Les tickets tombés** (ramasser) : 5 objets à ramasser. Cinq tickets à 1,90 € : 9,50 € retrouvés par terre !
 - 🐾 **Poursuite** (Strapontin le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -3119,13 +3119,13 @@ Identifiant : `musee` • pièce à retrouver : le rapporteur doré • 1 carrea
 - 🦕 **Le squelette du diplodocus** (grimper voir) : Quelle est la longueur de la maquette, en centimètres ? → **60** (24 m = 2 400 cm. À l'échelle 1/40, on divise par 40.)
 - 🗼 **Le jeu des quatre disques** (jouer au) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
 - 🖼️ **Le tableau penché** (redresser) : Combien de coups de pouce faut-il pour le remettre droit ? → **4** (Combien de fois 3° dans 12° ?)
-- 🪞 **Le grand miroir** (se regarder dans) : Tu te tiens à 120 cm du miroir. À combien de centimètres de toi ton reflet semble-t-il être ? → **240** (120 cm jusqu'au miroir, et encore 120 cm derrière.)
+- 👀 **Le grand miroir** (se regarder dans) : Tu te tiens à 120 cm du miroir. À combien de centimètres de toi ton reflet semble-t-il être ? → **240** (120 cm jusqu'au miroir, et encore 120 cm derrière.)
 - ⚙️ **Les engrenages** (tourner la manivelle de) : Quand la grande roue fait 5 tours, combien de tours fait la petite ? → **15** (À chaque tour de la grande, 36 dents passent : la petite, qui n'en a que 12, fait 3 tours.)
 - 🕰️ **Le pendule** (lancer) : Combien d'allers-retours fait-il en 2 minutes ? → **15** (2 minutes = 120 secondes. Combien de fois 8 secondes ?)
 - 🔺 **La maquette de la pyramide** (mesurer) : Quelle distance parcourt-on en faisant le tour de la vraie pyramide, en mètres ? → **920** (Le périmètre d'un carré : 4 fois le côté.)
 - ⚱️ **Le sarcophage** (soulever le couvercle du) : Quel âge avait-il, en années, quand on l'a découvert ? → **3180** (3 300 − 120.)
 - 🔭 **La lunette astronomique** (orienter) : Tourne la lunette de 120° dans le sens direct, puis de 45° dans le sens indirect. Vers quelle graduation pointe-t-elle ? → **75** (Sens direct : on ajoute. Sens indirect : on retire. 120 − 45.) : Encore 15° dans le sens direct : vers quelle graduation pointe-t-elle maintenant ? → **90** (75 + 15.)
-- 🪙 **Les pièces antiques** (ramasser) : 5 objets à ramasser. Cinq pièces antiques : chacune pèse 8 g d'argent. 40 g remis en vitrine !
+- 💰 **Les pièces antiques** (ramasser) : 5 objets à ramasser. Cinq pièces antiques : chacune pèse 8 g d'argent. 40 g remis en vitrine !
 - 🐾 **Poursuite** (Vernis la chapardeuse) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
 ## 🌴 La jungle — « Le trésor de la jungle »
@@ -3183,8 +3183,8 @@ Identifiant : `jungle` • pièce à retrouver : le miroir de visée • 1 carre
 
 - 🗿 **La dalle gravée** (déchiffrer) : Quel nombre faut-il graver dans la dernière case ? → **32** (Double le dernier nombre connu : 16 × 2.)
 - 🔥 **Le feu de camp** (allumer) : Combien de bûches faut-il pour toute la nuit ? → **24** (3 bûches chaque heure, pendant 8 heures.)
-- 🧰 **Le coffre de l'exploratrice** (ouvrir) : Quel est le code du cadenas ? → **49** (Récite la table de 7 : 35, 42, … et arrête-toi avant 50.)
-- 🪘 **Le tam-tam** (frapper) : Combien de coups frappe-t-on en tout ? → **15** (5 séries de 3 coups.)
+- 🔧 **Le coffre de l'exploratrice** (ouvrir) : Quel est le code du cadenas ? → **49** (Récite la table de 7 : 35, 42, … et arrête-toi avant 50.)
+- 🥁 **Le tam-tam** (frapper) : Combien de coups frappe-t-on en tout ? → **15** (5 séries de 3 coups.)
 - 🧗 **La tyrolienne** (s'élancer) : Combien de secondes dure la descente ? → **50** (Chaque seconde, on avance de 8 m. Combien de fois 8 m dans 400 m ?)
 - 🐊 **Les crocodiles** (lancer un poisson) : Combien de dents a-t-il en bas ? → **32** (Enlève les 34 dents du haut des 66 dents.)
 - 🌿 **La liane** (se balancer) : Quelle distance parcourt-on en 1 seconde, en mètres ? → **20** (Partage 120 m en 6 parts égales.)
@@ -3194,7 +3194,7 @@ Identifiant : `jungle` • pièce à retrouver : le miroir de visée • 1 carre
 - 🏃 **Course d'orientation** (La monitrice d'orientation) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Ouistiti le chapardeur) : 4 déplacements annoncés, une balise à poser au point d'arrivée
 
-## 🛕 Le temple perdu — « Les dalles du temple perdu »
+## 🏛️ Le temple perdu — « Les dalles du temple perdu »
 
 Identifiant : `temple` • pièce à retrouver : la clé de serrage • 1 carreau = 2 m • dalles aux points entiers
 
@@ -3254,7 +3254,7 @@ Identifiant : `temple` • pièce à retrouver : la clé de serrage • 1 carrea
 - 🌞 **Le calendrier de pierre** (faire tourner) : Combien de jours compte cette année ? → **360** (18 × 20 : calcule 18 × 2, puis multiplie par 10.)
 - 🏺 **Le bassin sacré** (verser les jarres) : Combien de litres d'eau y aura-t-il dans le bassin quand les 3 jarres seront versées ? → **45** (3 jarres de 15 litres.)
 - 💎 **Le coffre du trésor** (ouvrir) : Combien de perles d'or y a-t-il dans le coffre ? → **300** (12 × 25 : 4 fois 25 font 100.)
-- 🪨 **Le levier** (tirer) : En combien de secondes la boule atteint-elle la porte ? → **4** (Combien de fois 4 m dans 16 m ?)
+- 🗿 **Le levier** (tirer) : En combien de secondes la boule atteint-elle la porte ? → **4** (Combien de fois 4 m dans 16 m ?)
 - 💚 **Les pierres de jade** (ramasser) : 5 objets à ramasser. Les cinq pierres de jade ! Chacune pèse 120 g : cela fait 600 g de jade dans ton sac.
 - 🗼 **Les disques du soleil** (déplacer) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
 - 🗿 **Dalles** : marche sur le seul multiple de 7 → dalle **28**
@@ -3397,7 +3397,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon • 1 carreau = 10 m �
 - 🔨 **La presse** (faire frapper) : Combien de pièces emboutit-elle en une heure ? → **2400** (40 × 60.) : Combien de ces pièces seront à refaire ? → **48** (1 % de 2 400, c'est 24. 2 %, c'est le double.)
 - 🚜 **Le chariot élévateur** (conduire) : Combien de palettes entières peut-il porter d'un coup ? → **2** (2 t = 2 000 kg. Deux palettes : 1 600 kg. Trois palettes : 2 400 kg, c'est trop.)
 - 🚰 **La vanne des Cuves** (ouvrir) : En combien de minutes la cuve est-elle vide ? → **15** (1 200 ÷ 80 : c'est 120 ÷ 8.)
-- 🪜 **L'échelle du silo** (grimper à) : Pendant combien de jours le silo suffit-il ? → **18** (45 ÷ 2,5 : c'est 450 ÷ 25.)
+- 🧗 **L'échelle du silo** (grimper à) : Pendant combien de jours le silo suffit-il ? → **18** (45 ÷ 2,5 : c'est 450 ÷ 25.)
 - 🔩 **Les boulons perdus** (ramasser) : 5 objets à ramasser. Cinq boulons de 40 g : 200 g d'acier rendus à l'atelier.
 - 🏃 **Course d'orientation** (Le chef de la sécurité) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Rivet le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -3522,9 +3522,9 @@ Identifiant : `foret` • pièce à retrouver : la baguette • 1 carreau = 2 m 
 - ⚙️ **La machine à nombres** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. Le meunier : « Je veux qu'il sorte 7. » Quel nombre verses-tu dans l'entonnoir ? → **3** Le meunier : « Je veux qu'il sorte 11. » Quel nombre verses-tu dans l'entonnoir ? → **5** Le meunier : « Je veux qu'il sorte 17. » Quel nombre verses-tu dans l'entonnoir ? → **8** Le meunier : « Je veux qu'il sorte 3. » Quel nombre verses-tu dans l'entonnoir ? → **1**
 - 📈 **Le grand graphique** (lire) : Sur le graphique, quelle est l'image de 2 par g ? → **10** (Pars de 2 sur l'axe horizontal, monte jusqu'à la droite rouge, et lis la hauteur sur l'axe vertical.) : Et quel nombre a pour image 4 ? (C'est l'antécédent de 4.) → **8** (Pars de 4 sur l'axe vertical, va jusqu'à la droite rouge, et descends lire le nombre sur l'axe horizontal.)
 - 📖 **Le grimoire** (lire) : Quel nombre manque dans le tableau ? → **14** (D'une colonne à la suivante, x augmente de 1 et h(x) augmente de 3 : h(x) = 3x + 2.)
-- 🪙 **Le puits aux vœux** (jeter une pièce dans) : On y jette 7 pièces. Combien en rend-il ? → **49** (7² = 7 × 7.) : Il a rendu 81 pièces. Combien en avait-on jeté ? → **9** (Quel nombre positif, multiplié par lui-même, donne 81 ?)
+- 💰 **Le puits aux vœux** (jeter une pièce dans) : On y jette 7 pièces. Combien en rend-il ? → **49** (7² = 7 × 7.) : Il a rendu 81 pièces. Combien en avait-on jeté ? → **9** (Quel nombre positif, multiplié par lui-même, donne 81 ?)
 - 🎶 **La harpe des lucioles** (pincer) : Combien de lucioles sur la corde numéro 10 ? → **39** (4 × 10 − 1.)
-- 🧪 **Les fioles de rosée** (transvaser) : casse-tête (obtenir 4 gt avec la fiole de 5 gouttes et la fiole de 3 gouttes)
+- ⚗️ **Les fioles de rosée** (transvaser) : casse-tête (obtenir 4 gt avec la fiole de 5 gouttes et la fiole de 3 gouttes)
 - 🍄 **Les chapeaux de champignon** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
 - 🌙 **Les pierres de lune** (ramasser) : 5 objets à ramasser. Cinq pierres de lune. Chacune vaut le double de la précédente : 1, 2, 4, 8, 16 écus… 31 écus en tout.
 - 🏃 **Course d'orientation** (La fée messagère) : trois balises données par des calculs, tirées au hasard à chaque course
@@ -3587,10 +3587,10 @@ Identifiant : `nuages` • pièce à retrouver : la couronne • 1 carreau = 2 m
 - 🌡️ **La tour des vents** (consulter) : Quelle température fait-il à l'étage 7 ? → **6** (20 − 2 × 7 = 20 − 14.) : À quel étage fait-il 0 degré ? → **10** (20 − 2x = 0 : il faut que 2x = 20.)
 - 🌀 **La machine à vent** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. L'allumeur d'étoiles : « Je veux qu'il sorte 4. » Quel nombre verses-tu dans l'entonnoir ? → **2** L'allumeur d'étoiles : « Je veux qu'il sorte 13. » Quel nombre verses-tu dans l'entonnoir ? → **5** L'allumeur d'étoiles : « Je veux qu'il sorte 10. » Quel nombre verses-tu dans l'entonnoir ? → **4** L'allumeur d'étoiles : « Je veux qu'il sorte −2. » Quel nombre verses-tu dans l'entonnoir ? → **0**
 - 📈 **Le graphique du météorologue** (lire) : Sur le graphique, quelle est l'image de 8 par g ? → **6** (Pars de 8 sur l'axe horizontal, monte jusqu'à la droite bleue, et lis la hauteur sur l'axe vertical.) : Quel est l'antécédent de 7 par g ? → **10** (Pars de 7 sur l'axe vertical, va jusqu'à la droite bleue, et descends lire le nombre sur l'axe horizontal.) : La droite coupe l'axe vertical à quelle hauteur ? (C'est g(0).) → **2** (Regarde le point de la droite qui est sur l'axe vertical.)
-- 🧮 **L'ardoise du météorologue** (lire) : Quel nombre manque dans le tableau ? → **20** (On passe de la première ligne à la seconde en multipliant par 2,5 : p(x) = 2,5x.)
+- 🔢 **L'ardoise du météorologue** (lire) : Quel nombre manque dans le tableau ? → **20** (On passe de la première ligne à la seconde en multipliant par 2,5 : p(x) = 2,5x.)
 - 🚿 **Les arrosoirs de pluie** (transvaser) : casse-tête (obtenir 5 L avec l'arrosoir de 7 L et l'arrosoir de 4 L)
 - 🌈 **Les anneaux d'arc-en-ciel** (empiler) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
-- 🪶 **Les plumes d'or** (ramasser) : 5 objets à ramasser. Cinq plumes d'or. L'oiseau-tonnerre en perd 3 par jour : en x jours, 3x plumes. Une fonction linéaire de plus !
+- 🕊️ **Les plumes d'or** (ramasser) : 5 objets à ramasser. Cinq plumes d'or. L'oiseau-tonnerre en perd 3 par jour : en x jours, 3x plumes. Une fonction linéaire de plus !
 - 🏃 **Course d'orientation** (La fée messagère) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Zéphyr le courant d'air) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
@@ -3711,13 +3711,13 @@ Identifiant : `abysses` • pièce à retrouver : le trident • 1 carreau = 2 m
 
 ### Manipulations
 
-- 🫧 **La machine à bulles** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. La gardienne des bulles : « Je veux qu'il sorte 6. » Quel nombre verses-tu dans l'entonnoir ? → **1** La gardienne des bulles : « Je veux qu'il sorte 10. » Quel nombre verses-tu dans l'entonnoir ? → **−1** La gardienne des bulles : « Je veux qu'il sorte 0. » Quel nombre verses-tu dans l'entonnoir ? → **4** La gardienne des bulles : « Je veux qu'il sorte −2. » Quel nombre verses-tu dans l'entonnoir ? → **5**
+- 💦 **La machine à bulles** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. La gardienne des bulles : « Je veux qu'il sorte 6. » Quel nombre verses-tu dans l'entonnoir ? → **1** La gardienne des bulles : « Je veux qu'il sorte 10. » Quel nombre verses-tu dans l'entonnoir ? → **−1** La gardienne des bulles : « Je veux qu'il sorte 0. » Quel nombre verses-tu dans l'entonnoir ? → **4** La gardienne des bulles : « Je veux qu'il sorte −2. » Quel nombre verses-tu dans l'entonnoir ? → **5**
 - 📈 **Le graphique des plongeurs** (lire) : Sur le graphique, quelle est l'image de 4 par g ? → **8** (Pars de 4 sur l'axe horizontal, monte jusqu'à la droite verte, et lis la hauteur sur l'axe vertical.) : Quel est l'antécédent de 6 par g ? → **8** (Pars de 6 sur l'axe vertical, va jusqu'à la droite verte, et descends lire le nombre sur l'axe horizontal.) : Quand x augmente de 2, de combien g(x) diminue-t-il ? → **1** (Compare g(0) = 10 et g(2) = 9.)
 - 🗿 **La stèle gravée** (déchiffrer) : Quel nombre manque dans le tableau ? → **-9** (Chaque nombre de la seconde ligne est celui du dessus multiplié par −3 : h(x) = −3x.)
-- 🧭 **Le profondimètre** (lire) : Un plongeur part de la cité (−40 m) et monte de 15 m. À quelle altitude est-il ? → **-25** (−40 + 15 : on se rapproche de 0.) : De −25 m, il redescend de 30 m. Quelle est son altitude ? → **-55** (−25 − 30 : on s'éloigne encore de 0.) : La fosse est à −120 m. Combien de mètres sous la cité (−40 m) se trouve-t-elle ? → **80** (L'écart entre −40 et −120 : −40 − (−120).)
+- 🗺️ **Le profondimètre** (lire) : Un plongeur part de la cité (−40 m) et monte de 15 m. À quelle altitude est-il ? → **-25** (−40 + 15 : on se rapproche de 0.) : De −25 m, il redescend de 30 m. Quelle est son altitude ? → **-55** (−25 − 30 : on s'éloigne encore de 0.) : La fosse est à −120 m. Combien de mètres sous la cité (−40 m) se trouve-t-elle ? → **80** (L'écart entre −40 et −120 : −40 − (−120).)
 - 🎶 **L'orgue de coquillages** (jouer de) : Quelle note joue le tuyau numéro 3 ? → **-1** (2 × 3 − 7 = 6 − 7.) : Quel tuyau joue la note 9 ? → **8** (2n − 7 = 9 : il faut que 2n = 16.)
-- 🤿 **Les bonbonnes d'air** (transvaser) : casse-tête (obtenir 4 L avec la bonbonne de 7 L et la bonbonne de 5 L)
-- 🪸 **Les anneaux de corail** (empiler) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
+- 🏊 **Les bonbonnes d'air** (transvaser) : casse-tête (obtenir 4 L avec la bonbonne de 7 L et la bonbonne de 5 L)
+- 🐚 **Les anneaux de corail** (empiler) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
 - ⚪ **Les perles** (ramasser) : 5 objets à ramasser. Cinq perles. La première vaut −2 (elle est fêlée), puis chacune vaut 3 de plus : −2, 1, 4, 7, 10… 20 écus en tout.
 - 🏃 **Course d'orientation** (La petite messagère) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Bernard le crabe pressé) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -3779,9 +3779,9 @@ Identifiant : `glaces` • pièce à retrouver : le sceptre • 1 carreau = 2 m 
 - 📈 **Le graphique des températures** (lire) : Sur le graphique, quelle température fait-il à 4 h (en degrés) ? → **8** (Pars de 4 sur l'axe horizontal, monte jusqu'à la ligne bleue, et lis la hauteur sur l'axe vertical.) : Quelle est la température la plus haute de la matinée ? → **9** (Cherche le point le plus haut de la ligne, puis lis sa hauteur.) : À quelle heure la température atteint-elle 9 degrés pour la première fois ? → **5** (Pars de 9 sur l'axe vertical, va jusqu'à la ligne, et descends lire l'heure.)
 - ⛸️ **Les tarifs de la patinoire** (lire) : Combien coûtent 10 tours de piste (en écus) ? → **25** (Un tour coûte 2,5 écus. Pour 10 tours : 2,5 × 10, la virgule se décale d'un rang.)
 - ⏳ **Le sablier de glace** (retourner) : La veillée dure 1 h 45 min. Combien de minutes cela fait-il ? → **105** (60 + 45.) : Le conte dure 150 minutes : c'est 2 heures et combien de minutes ? → **30** (2 heures, c'est 120 minutes. Il reste 150 − 120.) : La pêche commence à 8 h 50 et finit à 9 h 20. Combien de minutes dure-t-elle ? → **30** (De 8 h 50 à 9 h : 10 minutes. Puis encore 20 minutes.)
-- 🪞 **Le miroir de glace** (se regarder dans) : Un flocon est au point d'abscisse 3. Quelle est l'abscisse de son reflet ? → **7** (Le flocon est à 2 carreaux du miroir. Son reflet aussi, de l'autre côté : 5 + 2.) : Un manchot voit son reflet au point d'abscisse 9. Quelle est son abscisse à lui ? → **1** (Le reflet est à 4 carreaux du miroir : le manchot aussi, de l'autre côté. 5 − 4.)
-- 🪣 **Les seaux d'eau glacée** (transvaser) : casse-tête (obtenir 1 L avec le seau de 5 L et le seau de 3 L)
-- 🧊 **Les blocs de l'igloo** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
+- 👀 **Le miroir de glace** (se regarder dans) : Un flocon est au point d'abscisse 3. Quelle est l'abscisse de son reflet ? → **7** (Le flocon est à 2 carreaux du miroir. Son reflet aussi, de l'autre côté : 5 + 2.) : Un manchot voit son reflet au point d'abscisse 9. Quelle est son abscisse à lui ? → **1** (Le reflet est à 4 carreaux du miroir : le manchot aussi, de l'autre côté. 5 − 4.)
+- 💧 **Les seaux d'eau glacée** (transvaser) : casse-tête (obtenir 1 L avec le seau de 5 L et le seau de 3 L)
+- ❄️ **Les blocs de l'igloo** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
 - ❄️ **Les flocons de cristal** (ramasser) : 5 objets à ramasser. Cinq flocons de cristal de 0,4 g chacun : 5 × 0,4 = 2 g tout juste.
 - 🏃 **Course d'orientation** (La petite patineuse) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Glaçon le renard blanc) : 3 déplacements annoncés, une balise à poser au point d'arrivée
@@ -3903,14 +3903,14 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 
 ### Manipulations
 
-- 🦴 **La machine à compter les siècles** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. L'archéologue : « Je veux qu'il sorte 4 000. » Quel nombre verses-tu dans l'entonnoir ? → **4** L'archéologue : « Je veux qu'il sorte 12 000. » Quel nombre verses-tu dans l'entonnoir ? → **12** L'archéologue : « Je veux qu'il sorte 4 500. » Quel nombre verses-tu dans l'entonnoir ? → **4,5** L'archéologue : « Je veux qu'il sorte 300. » Quel nombre verses-tu dans l'entonnoir ? → **0,3**
+- 🦕 **La machine à compter les siècles** (verser un nombre dans) : un réglage à choisir, différent à chaque essai. L'archéologue : « Je veux qu'il sorte 4 000. » Quel nombre verses-tu dans l'entonnoir ? → **4** L'archéologue : « Je veux qu'il sorte 12 000. » Quel nombre verses-tu dans l'entonnoir ? → **12** L'archéologue : « Je veux qu'il sorte 4 500. » Quel nombre verses-tu dans l'entonnoir ? → **4,5** L'archéologue : « Je veux qu'il sorte 300. » Quel nombre verses-tu dans l'entonnoir ? → **0,3**
 - 📈 **Le graphique de croissance** (lire) : Sur le graphique, quelle est la taille du bébé à 4 mois (en dm) ? → **8** (Pars de 4 sur l'axe horizontal, monte jusqu'à la droite verte, et lis la taille sur l'axe vertical.) : À quel âge (en mois) mesure-t-il 4 dm ? → **2** (Pars de 4 sur l'axe vertical, va jusqu'à la droite verte, et descends lire l'âge.) : De combien de décimètres grandit-il chaque mois ? → **2** (À 1 mois il mesure 2 dm, à 2 mois 4 dm, à 3 mois 6 dm…)
 - 📒 **Le carnet des nids** (lire) : Combien d'œufs dans 5 nids ? → **60** (Un nid contient 12 œufs. Cinq nids : 5 × 12, ou bien les œufs de 2 nids plus ceux de 3 nids.)
 - 📏 **La frise du temps** (lire) : Dans 66 000 000, combien y a-t-il de millions ? → **66** (Un million s'écrit 1 000 000 : on enlève les six derniers zéros.) : Pendant combien de millions d'années les dinosaures ont-ils vécu ? → **164** (230 millions − 66 millions.) : Dans le nombre 230 000 000, quel est le chiffre des dizaines de millions ? → **3** (Les classes : 230 millions, 000 mille, 000 unités. Dans 230, le chiffre des dizaines est 3.)
 - 🦖 **Le squelette à l'échelle** (mesurer) : La maquette mesure 3 cm de long. Quelle est la vraie longueur du tyrannosaure, en mètres ? → **12** (1 cm pour 4 m : 3 cm, c'est 3 × 4.) : Un diplodocus de 28 m : combien de centimètres sur une maquette à la même échelle ? → **7** (28 ÷ 4.)
 - 🥥 **Les calebasses** (transvaser) : casse-tête (obtenir 2 L avec la calebasse de 4 L et la calebasse de 3 L)
-- 🦴 **Les vertèbres** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
-- 🦷 **Les dents de dinosaure** (ramasser) : 5 objets à ramasser. Cinq dents de tyrannosaure de 15 cm chacune : 75 cm en tout, soit 7,5 dm.
+- 🦕 **Les vertèbres** (empiler) : casse-tête (tours de Hanoï à 3 disques, 7 coups au moins)
+- 🦖 **Les dents de dinosaure** (ramasser) : 5 objets à ramasser. Cinq dents de tyrannosaure de 15 cm chacune : 75 cm en tout, soit 7,5 dm.
 - 🏃 **Course d'orientation** (La jeune paléontologue) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Compso le petit dinosaure) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 

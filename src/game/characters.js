@@ -54,7 +54,7 @@ export const OUTFITS = [
   { id: 'cire', label: '🧥 Ciré jaune', look: { ...DETECTIVE_LOOK, coat: '#facc15', collar: '#ca8a04', hatCol: '#a16207', pant: '#1e3a8a' } },
   { id: 'agente', label: '👮 Agente', look: { coat: '#1e3a8a', pant: '#1e293b', skin: '#c68642', hair: '#1e293b', collar: '#e0f2fe', shoe: '#111827', hat: 'beret', hatCol: '#b91c1c', long: true, acc: 'magnifier', detective: true } },
   { id: 'savante', label: '🔬 Savante', look: { coat: '#f8fafc', pant: '#475569', skin: '#f6d5b0', hair: '#9a3412', collar: '#93c5fd', shoe: '#334155', long: true, acc: 'magnifier', detective: true } },
-  { id: 'explo', label: '🧭 Exploratrice', look: { coat: '#4d7c0f', pant: '#78350f', skin: '#8d5524', hair: '#1e293b', collar: '#fde68a', shoe: '#451a03', hat: 'straw', acc: 'magnifier', detective: true } }
+  { id: 'explo', label: '🗺️ Exploratrice', look: { coat: '#4d7c0f', pant: '#78350f', skin: '#8d5524', hair: '#1e293b', collar: '#fde68a', shoe: '#451a03', hat: 'straw', acc: 'magnifier', detective: true } }
 ];
 
 export const LOOKS = {

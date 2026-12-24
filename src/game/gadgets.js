@@ -105,11 +105,11 @@ function note(g) {
   const list = tried(), id = g.group || g.id;
   if (list.includes(id)) return;
   list.push(id);
-  if (g.bonus) { prog(W.id).coins += g.bonus; renderProgress(); toast(`${g.icon} ${g.name} : +${g.bonus} 🪙`, 'ok'); }
+  if (g.bonus) { prog(W.id).coins += g.bonus; renderProgress(); toast(`${g.icon} ${g.name} : +${g.bonus} 💰`, 'ok'); }
   const all = todo().every(q => list.includes(q.group || q.id));
   if (all) {   /* tout essayé : des pièces, et le souvenir du lieu à porter (garde-robe du menu Design) */
     const gift = souvenirOf(W.id); prog(W.id).coins += ALL_COINS; prog(W.id).gadAll = true;
-    toast(`🖐 Tu as tout essayé ici : +${ALL_COINS} 🪙${gift ? ` • souvenir gagné : ${gift.label} (dans ta garde-robe)` : ''}`, 'ok');
+    toast(`🖐 Tu as tout essayé ici : +${ALL_COINS} 💰${gift ? ` • souvenir gagné : ${gift.label} (dans ta garde-robe)` : ''}`, 'ok');
   }
   saveGame(); updateGadgetLine();
 }
@@ -165,7 +165,7 @@ export function doGadget(g) {
   }
   if (known) { trigger(g); if (g.again) toast(`${g.icon} ${g.again}`); return; }
   if (g.game) {   /* un casse-tête à résoudre pour l'actionner : il se joue dans le décor, sur une table (game/tabletop.js) */
-    openDlg([{ who, text: g.text }, { who: '🧩 ' + g.name, text: g.game.rule }], () => openTable(g, won => { if (won) { SAVE.xp = (SAVE.xp || 0) + 5; trigger(g); } }));
+    openDlg([{ who, text: g.text }, { who: '🎲 ' + g.name, text: g.game.rule }], () => openTable(g, won => { if (won) { SAVE.xp = (SAVE.xp || 0) + 5; trigger(g); } }));
   } else if (g.ask) {   /* il faut répondre juste pour l'actionner (ask : une question, ou plusieurs à la suite) : XP comme pour un objet à question (5, 3 ou 1) */
     const asks = [].concat(g.ask); let ok = 0;
     openDlg([{ who, text: g.text }, ...asks.map(a => ({ who: '❓ ' + g.name, text: a.q, html: a.html, num: {   /* html : une figure à lire (un graphique, un tableau) */ answer: a.answer, hint: a.hint, signed: a.signed,

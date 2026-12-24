@@ -119,7 +119,7 @@ function reviewPages(q, p) {
   for (const o of steps) add(P(o));
   add(`(${fmtCoord(st.at[0] + 1)} ; ${fmtCoord(st.at[1])})`); add(`(${fmtCoord(st.at[0])} ; ${fmtCoord(st.at[1] + 1)})`);
   const mixed = opts.map((t, i) => [t, (i * 7 + st.at[0] * 3 + st.at[1]) % opts.length + i / 10]).sort((a, b) => a[1] - b[1]).map(o => o[0]);
-  pages.push({ who: '❓ La question du bilan', text: `Dans cette enquête, à quel point as-tu résolu l'étape « ${st.title} » ?`,
+  pages.push({ who: '❓ La question du bilan', text: `Dans cette enquête, en quel point as-tu résolu l'étape « ${st.title} » ?`,
     quiz: { q: `À quel point as-tu résolu l'étape « ${st.title} » ?`, opts: mixed, ok: mixed.indexOf(good), why: `C'était au point ${good} : l'abscisse d'abord, l'ordonnée ensuite.` } });
   return pages;
 }
@@ -154,7 +154,7 @@ export function nearNpc(r = 0.8) {
   return best;
 }
 
-/* le simple objet à regarder dont on est le plus près (ou null) */
+/* un simple objet à regarder, à portée (ou null) */
 function homeLook() {
   const P = W.player, l = W.C.looks.find(q => Math.hypot(q.x - P.x, q.y - P.y) < q.r);
   return l ? { kind: 'look', o: l, label: `👁 Regarder : ${l.name}` } : null;
@@ -289,7 +289,7 @@ export function doAction(forceInspect) {
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn(); emote(P, 'think');
     const cell = tableCell(), calc = EXPRESS.mode === 'story' ? stepCalc(W.id, prog(W.id).step) : null, trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
-    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis l'indice.`, 'warn');
+    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne. Une erreur coûte une étoile.` : `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Une erreur coûte une étoile : relis bien l'indice.`, 'warn');
     if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();
     else if (EXPRESS.mode === 'tuto') { /* le tutoriel ne compte pas les essais */ }
     else { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); }

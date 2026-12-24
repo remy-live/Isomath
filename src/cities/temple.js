@@ -20,7 +20,7 @@ const PIERRE = '#b9a98a', MUR = { h: 0.55, t: 0.2, col: '#a8977a', top: '#8f8168
 
 export default {
   id: 'temple',
-  label: 'Le temple perdu', icon: '🛕', meta: '1 carreau = 2 m • dalles aux points entiers', yaw: 0.7, pitch: 0.88, showGrid: true, showAxes: true,
+  label: 'Le temple perdu', icon: '🏛️', meta: '1 carreau = 2 m • dalles aux points entiers', yaw: 0.7, pitch: 0.88, showGrid: true, showAxes: true,
   build() {
     const { C, L } = makeLieu('temple', { crowd: ['archeologue', 'exploratrice', 'tourist', 'guide'], half: 6, origin: 'coin', salle: true, bg: '#191c16', seed: 331, walkers: 3 });
     const X = L.X, Y = L.Y;
@@ -98,7 +98,7 @@ export default {
     fxSpray(L, tresor, 2.2, 10.6, 0.34, 14, ['#facc15', '#fde047', '#fef3c7'], 0.6, 0.5, { rate: 1.3, size: 0.03 });
     L.box(9.9, 10.9, 0.16, 0.16, 0.12, '#57534e', {});
     const BX = 6, B0 = 9.4, B1 = 1.4;   /* 8 carreaux : 16 m */
-    const boule = L.gadget({ id: 'boule', x: 9.9, y: 10.3, at: [9.9, 10.9, 0.8], r: 0.5, name: 'Le levier', verb: 'Tirer', icon: '🪨', dur: 7,
+    const boule = L.gadget({ id: 'boule', x: 9.9, y: 10.3, at: [9.9, 10.9, 0.8], r: 0.5, name: 'Le levier', verb: 'Tirer', icon: '🗿', dur: 7,
       text: "Un levier de bronze. Il libère une énorme boule de pierre, qui dévale l'allée centrale jusqu'à la porte du temple : 16 m, à 4 mètres par seconde. Mieux vaut ne pas être sur son chemin !",
       ask: { q: 'En combien de secondes la boule atteint-elle la porte ?', answer: 4, hint: 'Combien de fois 4 m dans 16 m ?' }, again: 'La boule dévale l\'allée, rebondit contre la porte et revient à sa place.' });
     fxMove(L, boule, [makeBoxPart(-0.03, -0.03, 0, 0.06, 0.06, 0.4, '#b45309', '#facc15')], 9.9, 10.9, 0.12, u => M4.RX(u > 0 ? -0.7 * Math.sin(Math.min(1, u * 6) * Math.PI / 2) : 0));

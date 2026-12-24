@@ -24,7 +24,15 @@
       if (K.answer) { const v = K.answer(q); ok(Number.isInteger(v) && v >= 0 && v < 1000, `${name} : pas de réponse unique (${v})`); }
       else { const st = K.start(q), keys = K.solve(q); ok(keys && keys.length, `${name} : pas de solution`); for (const k of keys || []) K.tap(q, st, k); ok(st.done, `${name} : la solution n'est pas acceptée`); }
     } catch (e) { issues.push(`${name} : ${e.message}`); } }); }
-  ok(G.BOOKS.every(b => !b.need) && new Set(G.BOOKS.map(b => b.id)).size === G.BOOKS.length, 'tous les livres doivent être ouverts dès le début');
+  ok(G.CITY_ORDER.length <= 68, 'l\'étagère des trophées n\'a que 68 places') ; ok( new Set(G.BOOKS.map(b => b.id)).size === G.BOOKS.length, 'deux livres portent le même nom');
+  /* ce que les solveurs ne jouent pas : un essai manqué puis une reprise, une autre solution valable, les messages, le moteur d'échecs */
+  { const Z = G.PUZZLES, tr = G.BOOKS.find(b => b.id === 'riviere').puzzles[1], st = Z.traversee.start(tr);
+    Z.traversee.tap(tr, st, 'b'); ok(st.fail, 'partir à vide devrait laisser le loup avec la chèvre'); ok(Z.traversee.tap(tr, st, 'b') === '' && !st.fail && st.boat === 0, 'après un drame, le premier toucher doit seulement tout remettre en place');
+    const ti = { total: 200, n: 7, vals: [100, 50, 20, 10, 5] }, s2 = Z.monnaie.start(ti); let msg = ''; for (const v of [100, 50, 20, 20, 5, 5, 5]) msg = Z.monnaie.tap(ti, s2, 't' + v); ok(/2,05 €/.test(msg), `montant mal écrit : ${msg}`);
+    const alt = { total: 100, n: 5, vals: [50, 20, 10, 5, 2, 1] }, s3 = Z.monnaie.start(alt); for (let i = 0; i < 5; i++) Z.monnaie.tap(alt, s3, 't20'); ok(s3.done, 'cinq pièces de 20 centimes font bien 1 €');
+    const pos = f => G.parseFen(f), names = p => G.chessMoves(p).length;
+    ok(names(pos('4r2k/8/8/8/8/8/4R3/4K3 w')) === 10, 'une tour clouée ne bouge que sur sa colonne'); ok(names(pos('7k/5Q2/6K1/8/8/8/8/8 b')) === 0 && !G.chessCheck(pos('7k/5Q2/6K1/8/8/8/8/8 b')), 'pat non reconnu');
+    ok(G.chessMoves(pos('1r5k/P7/8/8/8/8/8/K7 w')).filter(m => m.promo).length === 8, 'un pion doit pouvoir se changer en quatre pièces, en avançant ou en prenant'); ok(!G.chessCheck(pos('8/8/8/8/8/8/n7/7k w')), 'sans roi, pas d\'échec'); }
   end('livres');
 
   /* 2. un nouveau joueur arrive chez lui */
@@ -55,7 +63,11 @@
 
   /* 3. elle grandit, et reste praticable avec tous ses meubles */
   for (const [n, room] of [[2, 'jardin'], [6, 'bureau'], [12, 'grenier']]) { solve(n - 1); ok(!G.roomOpen(room), `${room} ouvert trop tôt`); solve(n); ok(G.roomOpen(room), `${room} fermé après ${n} enquêtes`); G.enterMaison(); G.loadCity('maison', { quiet: true, snap: true }); talk(); ok(reach(4.5, 3) && reach(5.5, 9), `après ${n} enquêtes, on ne circule plus`); }
+  ok(/escalier/.test(G.whyNot('piano', 12, 9)), 'la place de l\'escalier doit être gardée dès que le bureau existe');
+  solve(1); ok(G.roomOpen('grenier') && G.roomOpen('jardin'), 'une pièce gagnée doit rester ouverte quand on rejoue une enquête');
   solve(G.CITY_ORDER.length); G.CITY_ORDER.forEach(id => { G.prog(id).coins = 40; }); G.loadCity('maison', { quiet: true, snap: true });
+  { const c0 = G.coinsLeft(); ok(!G.putFurniture('plante', 3, 8, 0) && G.coinsLeft() < c0, 'une plante posée doit être payée'); const c1 = G.coinsLeft(), q = G.maisonSave().put.find(p => p.id === 'plante'); ok(!G.putFurniture('plante', 6, 8, 0, q) && G.coinsLeft() === c1, 'déplacer un meuble doit être gratuit'); G.maisonSave().put = G.maisonSave().put.filter(p => p !== q); ok(!G.putFurniture('plante', 3, 8, 0) && G.coinsLeft() === c1, 'reposer un meuble rangé doit être gratuit'); }
+  G.maisonSave().put.push({ id: 'meuble-disparu', x: 3, y: 7, r: 0 }); G.petSave().home.push('animal-disparu'); G.petSave().walk = 'animal-disparu'; G.loadCity('maison', { quiet: true, snap: true }); steps(3); ok(G.maisonTargets().length > 0 && G.W.id === 'maison' && G.petSave().walk === null, 'un identifiant inconnu dans la sauvegarde casse la maison');
   for (const [x, y, name] of [[7, 3, 'jardin'], [10.5, 7.5, 'bureau'], [10.5, 11.5, 'grenier']]) ok(reach(x, y), `${name} hors d'atteinte`);
   let blocked = 0; for (const [x, y] of [[4, 6], [5, 6], [3, 6], [6, 6]]) if (/passage/.test(G.putFurniture('bibliotheque', x, y, 0))) blocked++;
   ok(reach(4.5, 3) && reach(5.5, 9), 'des meubles barrent la porte'); G.maisonSave().put = [];
@@ -68,7 +80,7 @@
   ok(G.adoptPet(p1) && G.adoptPet(p2) && G.adoptPet(p3) && !G.adoptPet(p4), 'on doit pouvoir adopter trois animaux, pas quatre'); G.walkPet(p2); G.loadCity('maison', { quiet: true, snap: true });
   ok(G.W.pets.filter(d => d.petId).length === 3 && !G.W.player.pet, 'à la maison, les trois animaux sont chez eux et aucun ne suit'); steps(900);
   for (const d of G.W.pets) ok(d.x > 0 && G.NAV.free(d.x, d.y), `${d.petId} est dans un obstacle`);
-  { const d = G.W.pets[0], n = G.W.C.math; go(d.x - n.ox, d.y - n.oy + 0.2); const t = G.maisonTargets().find(q => q.o === d); G.doMaison(t); steps(3); ok((G.W.hearts || []).length > 0, 'pas de cœurs quand on caresse un animal'); }
+  { const d = G.W.pets[0], n = G.W.C.math; go(d.x - n.ox, d.y - n.oy + 0.2); const t = G.maisonTargets().find(q => q.o === d); G.doMaison(t); steps(3); ok((G.W.hearts || []).length > 0, 'pas de cœurs quand on caresse un animal'); G.loadCity('hameau', { quiet: true, snap: true }); steps(90); ok(!(G.W.hearts || []).length, 'les cœurs restent à l\'écran après la sortie'); G.loadCity('maison', { quiet: true, snap: true }); }
   G.leavePet(p1); ok(G.petSave().home.length === 2 && G.adoptPet(p4), 'après un départ au refuge, une place se libère');
   for (const an of G.ANIMALS) { G.petSave().home = [an.id]; G.petSave().walk = an.id; G.loadCity('hameau', { quiet: true, snap: true }); steps(4); ok(G.W.player.pet && G.W.player.pet.kind === an.kind, `${an.name} n'accompagne pas le détective`); }
   end('animaux');

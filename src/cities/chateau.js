@@ -32,7 +32,7 @@ export default {
     L.poi('La porte du château', 0, -M, 1.2, 'La porte du château, entre deux piliers : la seule entrée de la muraille.');
     /* ---------- le puits (l'origine), le donjon ---------- */
     L.prop('well', 0, 0);
-    const puits = L.gadget({ id: 'puits', x: 0, y: -0.75, at: [0, 0, 1.0], r: 0.5, name: 'Le puits', verb: 'Descendre le seau dans', icon: '🪣', dur: 3.2,
+    const puits = L.gadget({ id: 'puits', x: 0, y: -0.75, at: [0, 0, 1.0], r: 0.5, name: 'Le puits', verb: 'Descendre le seau dans', icon: '💧', dur: 3.2,
       text: "Le puits de la cour : son centre est l'origine du repère. Il est profond de 24 m, et le seau descend de 3 mètres par seconde.",
       ask: { q: 'En combien de secondes le seau touche-t-il l\'eau ?', answer: 8, hint: 'Combien de fois 3 m dans 24 m ?' }, again: 'Plouf ! Huit secondes de descente… en vrai.' });
     fxShow(L, puits, [makeCylPart(0, 0, 0, 0.06, 0.09, 8, '#78350f', '#451a03'), makeRodPart([0, 0, 0.09], [0, 0, 0.5], 0.006, '#d6d3d1')], 0, 0, 0.3, u => M4.T(0, 0, -0.28 * Math.sin(u * Math.PI)));
@@ -115,7 +115,7 @@ export default {
     fxShow(L, coffre, [makeCylPart(0, 0, 0, 0.06, 0.02, 10, '#facc15', '#fef3c7', { closeBottom: true })], 4.4, 4.55, 0.34, u => M4.T(0, 0, Math.sin(u * Math.PI) * 0.3));
     /* ---------- cinq écus tombés de la bourse du voleur ---------- */
     [[-2.2, -1.2], [2.8, 0.2], [-1.2, 4.3], [-4.3, 2.4], [3.2, -7.4]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'ecu' + i, group: 'ecus', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les écus perdus' : 'Un écu perdu', verb: 'Ramasser', icon: '🪙',
+      const q = L.gadget({ id: 'ecu' + i, group: 'ecus', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les écus perdus' : 'Un écu perdu', verb: 'Ramasser', icon: '💰',
         done: 'Cinq écus retrouvés ! Avec les 240 du coffre, cela ferait 245… mais ceux-là étaient déjà comptés.' });
       fxItem(L, q, [makeCylPart(0, 0, 0, 0.06, 0.016, 10, '#facc15', '#fde047', { closeBottom: true })]);
     });
@@ -128,7 +128,7 @@ export default {
     L.cast(1.0, -2.6, 'Une archère', 'garde', "« Sur la cible : 10 points au centre, puis 9, 8, 7… Mes trois flèches font 21 points. Peux-tu faire mieux ? »");
     L.cast(-1.0, -2.4, 'Un marchand ambulant', 'vendeur', "« Un écu vaut 12 deniers. Mon pain coûte 3 deniers : avec un écu, tu en as 4. »");
     L.cast(1.6, 4.4, 'Le trésorier', 'moine', "« Un quart, un tiers… et le reste. Sais-tu quelle fraction du trésor revient au seigneur ? Cinq douzièmes ! »");
-    L.spot(0, 0, 1.0, '🪣', 'Le puits', "Le puits est au centre exact de la cour : c'est l'origine du repère, le point (0 ; 0).");
+    L.spot(0, 0, 1.0, '💧', 'Le puits', "Le puits est au centre exact de la cour : c'est l'origine du repère, le point (0 ; 0).");
     L.course(1.6, -4.3, 'Le héraut du château', 'garde');
     L.chase(3, 1, 'Hermine la chapardeuse', { col: '#f8fafc', col2: '#1f2937', boast: 'J\'ai goûté le rôti du seigneur.' });
     L.spawn(0, -7.5);

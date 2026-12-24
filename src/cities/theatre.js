@@ -75,7 +75,7 @@ export default {
     fxShow(L, chapeau, [makeBoxPart(-0.05, -0.035, 0, 0.1, 0.07, 0.006, '#fef3c7', '#fef3c7', { includeBottom: true })], 3.6, 4.3, 0.6, u => M4.T(0, 0, 0.3 * Math.sin(u * Math.PI)));
     /* ---------- le monte-décor des cintres, dans la coulisse de droite ---------- */
     for (const d of [-0.4, 0.4]) L.rod([6.0 + d, 3.6, 0], [6.0 + d, 3.6, 2.2], 0.025, '#44403c'); L.rod([5.6, 3.6, 2.2], [6.4, 3.6, 2.2], 0.03, '#44403c'); L.solidRect(6.0, 3.6, 0.9, 0.5);
-    const monte = L.gadget({ id: 'cintres', x: 6.0, y: 2.85, at: [6.0, 3.6, 1.2], r: 0.5, name: 'Le monte-décor', verb: 'Monter sur', icon: '🪢', dur: 8,
+    const monte = L.gadget({ id: 'cintres', x: 6.0, y: 2.85, at: [6.0, 3.6, 1.2], r: 0.5, name: 'Le monte-décor', verb: 'Monter sur', icon: '🧗', dur: 8,
       text: "Le monte-décor des cintres : une plate-forme, des cordes et un palan à 4 brins. Avec ce palan, la force à fournir est divisée par 4.",
       ask: { q: 'Le décor du château pèse 120 kg. C\'est comme si le machiniste en soulevait combien, en kilogrammes ?', answer: 30, hint: '120 ÷ 4.' },
       ride: { dur: 8, pose: 'cheer', at: u => { const k = Math.min(1, u / 0.4, (1 - u) / 0.4); return [X(6.0), Y(2.85 + 0.75 * Math.min(1, k * 3)), 0.06 + 1.5 * Math.max(0, (k - 0.33) / 0.67), 3.14]; } }, landed: 'Tout en haut des cintres, au milieu des toiles peintes, puis retour sur le plancher.' });

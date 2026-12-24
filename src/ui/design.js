@@ -55,14 +55,14 @@ export function dressPlayer() {
 
 export function renderWardrobe() {
   const box = $('wardrobe'); box.innerHTML = '';
-  $('wardCoins').textContent = `${coinsLeft()} 🪙 • ${GRADES[currentGrade()].icon} ${GRADES[currentGrade()].label}`;
+  $('wardCoins').textContent = `${coinsLeft()} 💰 • ${GRADES[currentGrade()].icon} ${GRADES[currentGrade()].label}`;
   for (const [slot, name] of SLOTS) {
     const lbl = document.createElement('div'); lbl.className = 'ward-slot'; lbl.textContent = name; box.appendChild(lbl);
     const grid = document.createElement('div'); grid.className = 'ward-grid'; box.appendChild(grid);
     for (const it of ITEMS.filter(i => i.slot === slot)) {
       const st = itemState(it), b = document.createElement('button'), tag = document.createElement('small');
       b.className = 'ward-item ' + st; b.textContent = it.label;
-      tag.textContent = st === 'worn' ? 'porté' : st === 'owned' ? 'à toi' : st === 'locked' ? (it.lieu ? '🔒 ' + CITY_DEFS[it.lieu].label : '🔒 ' + GRADES[it.grade].label) : it.price + ' 🪙';
+      tag.textContent = st === 'worn' ? 'porté' : st === 'owned' ? 'à toi' : st === 'locked' ? (it.lieu ? '🔒 ' + CITY_DEFS[it.lieu].label : '🔒 ' + GRADES[it.grade].label) : it.price + ' 💰';
       b.appendChild(tag);
       b.addEventListener('click', () => { const msg = useItem(it.id); toast(msg, st === 'locked' || st === 'expensive' ? 'warn' : 'ok'); SFX.click(); dressPlayer(); renderWardrobe(); renderProgress(); });
       grid.appendChild(b);

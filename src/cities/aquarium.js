@@ -43,7 +43,7 @@ export default {
       L.anim(poisson(col, 1 + (i % 3) * 0.3), t => { const k = (t * v * 0.12 + ph) % 1, d = i % 2 ? -1 : 1; return M4.mul(M4.T(X(d * (-4.6 + 9.2 * k)), Y(y + 0.15 * Math.sin(t + i)), 0.03 + 0.05 * (i % 3)), M4.RZ(d > 0 ? 0 : Math.PI)); }));
     /* ---------- le scaphandre : on nage le long du tunnel ---------- */
     const nage = () => (GAD.ride === scaphandre ? Math.sin(Math.min(1, Math.max(0, (scaphandre.t / scaphandre.ride.dur - 0.1) / 0.8)) * Math.PI) : 0);
-    const scaphandre = L.gadget({ id: 'scaphandre', x: -5.9, y: 6.1, at: [-5.0, 6.1, 0.9], r: 0.55, name: 'Le scaphandre', verb: 'Plonger avec', icon: '🤿', dur: 12,
+    const scaphandre = L.gadget({ id: 'scaphandre', x: -5.9, y: 6.1, at: [-5.0, 6.1, 0.9], r: 0.55, name: 'Le scaphandre', verb: 'Plonger avec', icon: '🏊', dur: 12,
       text: "Le scaphandre des soigneurs, pour nettoyer les vitres de l'intérieur. La bouteille contient 2 400 litres d'air, et un plongeur en respire 20 litres par minute.",
       ask: { q: 'Combien d\'heures peut-il rester sous l\'eau ?', answer: 2, hint: '2 400 ÷ 20 = 120 minutes.' },
       ride: { dur: 12, ease: false, pose: 'fly', at: u => { const on = Math.min(1, u / 0.1, (1 - u) / 0.1); return [X(-5.9 + 1.3 * on + 9.0 * nage()), Y(6.1), -0.2 * on, u < 0.5 ? 0 : Math.PI]; } },
@@ -59,7 +59,7 @@ export default {
       ride: { dur: 7, ease: false, pose: 'fly', walk: u => (u < 0.4 ? 0.5 : 0), at: u => { if (u < 0.4) { const k = u / 0.4; return [X(-2.9 - 3.1 * k), Y(-2.0 + 0.9 * k), 0.55 * Math.max(0, (k - 0.6) / 0.4), Math.PI]; } if (u < 0.7) { const k = (u - 0.4) / 0.3; return [X(-6.0 + 1.7 * k), Y(-1.1 - 1.8 * k), 0.55 * (1 - k) * (1 - k), -0.8]; } const k = (u - 0.7) / 0.3; return [X(-4.3 + 1.4 * k), Y(-2.9 + 0.9 * k), 0, 0.6]; } },
       sfx: [[600, 0.5, 'sine', 0.04, 2.8], [180, 0.3, 'sawtooth', 0.05, 4.8]], landed: 'Sur le ventre, comme un manchot : la glace, ça glisse… et ça mouille.' });
     /* ---------- les colonnes à méduses ---------- */
-    const meduses = L.gadget({ id: 'meduses', x: 4.6, y: 1.6, at: [5.8, 1.6, 1.2], r: 0.6, name: 'Les méduses', verb: 'Éclairer', icon: '🪼', toggle: true, dur: 1,
+    const meduses = L.gadget({ id: 'meduses', x: 4.6, y: 1.6, at: [5.8, 1.6, 1.2], r: 0.6, name: 'Les méduses', verb: 'Éclairer', icon: '🐙', toggle: true, dur: 1,
       text: "Trois colonnes de verre où dansent des méduses. Une méduse est faite d'eau à 95 %. Celle-ci pèse 2 kg.",
       ask: { q: 'Combien de grammes de matière autre que l\'eau contient-elle ?', answer: 100, hint: 'Il reste 5 % : 5 % de 2 000 g.' }, again: 'Les colonnes s\'illuminent ou s\'éteignent : rose, violet, bleu.' });
     [[5.6, 0.8, '244,114,182'], [6.3, 1.7, '167,139,250'], [5.5, 2.5, '96,165,250']].forEach(([x, y, col], i) => {
@@ -80,7 +80,7 @@ export default {
       again: 'Longueurs × 10, aires × 100, volumes × 1 000 : faite de la même matière, la vraie baleine pèserait mille fois plus que la maquette.' });
     /* ---------- la pompe de filtration ---------- */
     L.box(6.3, -5.7, 0.8, 0.8, 0.7, '#475569', { top: '#64748b' }); L.cyl(6.3, -5.7, 0.2, 0.3, '#0ea5e9', { z: 0.7, ghost: true, n: 10 });
-    const pompe = L.gadget({ id: 'pompe', x: 5.4, y: -5.7, at: [6.3, -5.7, 1.2], r: 0.5, name: 'La pompe de filtration', verb: 'Lancer', icon: '🫧', toggle: true, dur: 1,
+    const pompe = L.gadget({ id: 'pompe', x: 5.4, y: -5.7, at: [6.3, -5.7, 1.2], r: 0.5, name: 'La pompe de filtration', verb: 'Lancer', icon: '💦', toggle: true, dur: 1,
       text: "La pompe qui filtre l'eau du grand bassin : un pavé droit de 30 m de long, 8,40 m de large et 2 m de profondeur. Elle filtre 126 m³ d'eau par heure.",
       ask: [{ q: 'Quel est le volume du grand bassin, en mètres cubes ?', answer: 504, hint: '30 × 8,4 = 252, et 252 × 2 = 504.' }, { q: 'En combien d\'heures toute l\'eau est-elle filtrée une fois ?', answer: 4, hint: '504 ÷ 126 : 126 × 4 = 504.' }], again: 'La pompe ronronne ou se tait.' });
     fxRise(L, pompe, 6.3, -5.7, 1.0, 5, ['#e0f2fe', '#f8fafc'], 0.6, { size: 0.05, rate: 0.9 });

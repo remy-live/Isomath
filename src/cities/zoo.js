@@ -94,7 +94,7 @@ export default {
     fxSpray(L, seau, 12.7, 4.2, 0.3, 8, ['#94a3b8', '#cbd5e1'], 1.3, 0.8, { dir: Math.PI / 2, fan: 0.7, rate: 1.4, size: 0.05 });
     /* ---------- la volière, au fond : on ouvre la trappe, les perroquets s'envolent ---------- */
     L.lm('voliere', 8, 13.4, 0, 'La volière', { s: 1.5, at: [8, 13], text: 'La grande volière : 24 perroquets y vivent, de quatre couleurs.' });
-    const voliere = L.gadget({ id: 'voliere', x: 8, y: 11.3, at: [8, 13.4, 1.9], r: 0.6, name: 'La trappe de la volière', verb: 'Ouvrir', icon: '🦜', toggle: true, dur: 1,
+    const voliere = L.gadget({ id: 'voliere', x: 8, y: 11.3, at: [8, 13.4, 1.9], r: 0.6, name: 'La trappe de la volière', verb: 'Ouvrir', icon: '🐦', toggle: true, dur: 1,
       text: 'La trappe du haut de la volière s\'ouvre avec une ficelle. Dedans : 24 perroquets, dont un quart sont rouges.',
       ask: { q: 'Combien de perroquets rouges y a-t-il ?', answer: 6, hint: 'Un quart de 24 : partage 24 en 4 parts égales.' }, again: 'La trappe s\'ouvre ou se referme : les perroquets font un petit tour.' });
     fxRise(L, voliere, 8, 13.4, 1.3, 6, ['#dc2626', '#16a34a', '#2563eb', '#facc15'], 1.6, { size: 0.06, spread: 0.7 });
@@ -123,7 +123,7 @@ export default {
     fxFlames(L, feu, 10.6, 1.6, 0.03, 4, 0.08, 0.32);
     /* ---------- cinq plumes de perroquet tombées dans les allées ---------- */
     [[7.2, 10.8], [1.2, 3.4], [11.4, 3.2], [9.4, 1.2], [6.5, 6.0]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'plume' + i, group: 'plumes', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les plumes de perroquet' : 'Une plume de perroquet', verb: 'Ramasser', icon: '🪶',
+      const q = L.gadget({ id: 'plume' + i, group: 'plumes', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les plumes de perroquet' : 'Une plume de perroquet', verb: 'Ramasser', icon: '🕊️',
         done: 'Cinq plumes : deux rouges, deux bleues, une jaune. Deux cinquièmes de rouges, deux cinquièmes de bleues, un cinquième de jaune.' });
       fxItem(L, q, [makeBoxPart(-0.012, -0.07, 0, 0.024, 0.14, 0.012, ['#dc2626', '#2563eb', '#dc2626', '#2563eb', '#facc15'][i], '#f8fafc', { includeBottom: true }), makeRodPart([0, -0.09, 0.006], [0, 0.07, 0.006], 0.004, '#f8fafc')]);
     });

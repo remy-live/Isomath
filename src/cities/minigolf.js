@@ -66,7 +66,7 @@ export default {
     L.ring(VX, VY, 0.7, 0.8, '#7c3aed', 30); for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, r0 = k % 2 ? 0.62 : 0.52; L.line(VX + Math.cos(a) * r0, VY + Math.sin(a) * r0, VX + Math.cos(a) * 0.69, VY + Math.sin(a) * 0.69, '#1e293b', k % 2 ? 0.02 : 0.04); }
     for (const deg of [0, 90, 180, 270]) C.floorText.push({ x: X(VX + Math.cos(deg * TAU / 360) * 1.02), y: Y(VY + Math.sin(deg * TAU / 360) * 1.02), txt: String(deg), col: '#4c1d95' });
     drapeau(HOLE[0], HOLE[1], 4);
-    const viseur = L.gadget({ id: 'viseur', x: VX, y: VY - 1.15, at: [VX, VY, 0.8], r: 0.55, name: 'Le viseur du trou n° 4', verb: 'Régler', icon: '🧭', dur: 7,
+    const viseur = L.gadget({ id: 'viseur', x: VX, y: VY - 1.15, at: [VX, VY, 0.8], r: 0.55, name: 'Le viseur du trou n° 4', verb: 'Régler', icon: '🗺️', dur: 7,
       text: "Le trou n° 4 se joue à l'aveugle : un viseur gradué en degrés, une flèche posée sur 0. Le règlement précise : « Le sens direct est le sens inverse des aiguilles d'une montre ; le sens indirect, celui des aiguilles. »",
       ask: [{ q: 'Tourne la flèche de 60° dans le sens direct, puis de 15° dans le sens indirect. Sur quelle graduation est-elle ?', answer: 45, hint: 'Sens direct : on ajoute. Sens indirect : on retire. 60 − 15.' },
         { q: 'Puis encore un angle droit dans le sens direct : sur quelle graduation s\'arrête-t-elle ?', answer: FIN, hint: 'Un angle droit mesure 90°. 45 + 90.' }],
@@ -83,7 +83,7 @@ export default {
       ride: { dur: 5, ease: false, pose: 'cheer', at: u => [X(5.75 + 2.5 * u), Y(12.2), 0.24 * Math.abs(Math.sin(u * 5 * Math.PI)), 0] }, landed: 'Cinq sauts de 80 cm, et les pieds au sec : 4 m de mare traversés.' });
     /* ---------- la voiturette ---------- */
     const roule = () => (GAD.ride === voiturette ? Math.min(1, Math.max(0, (voiturette.t / voiturette.ride.dur - 0.08) / 0.84)) : 0);
-    const voiturette = L.gadget({ id: 'voiturette', x: 0.5, y: 4.0, at: [TOUR[0][0], TOUR[0][1], 0.9], r: 0.55, name: 'La voiturette', verb: 'Conduire', icon: '🛺', dur: 12,
+    const voiturette = L.gadget({ id: 'voiturette', x: 0.5, y: 4.0, at: [TOUR[0][0], TOUR[0][1], 0.9], r: 0.55, name: 'La voiturette', verb: 'Conduire', icon: '🚙', dur: 12,
       text: "La voiturette du gardien. L'allée qui fait le tour des deux premiers trous mesure 60 m, et la voiturette roule à 2 mètres par seconde.",
       ask: { q: 'Combien de secondes dure un tour ?', answer: 30, hint: '60 ÷ 2.' },
       ride: { dur: 12, ease: false, at: u => { const on = Math.min(1, u / 0.08, (1 - u) / 0.08), q = polyAt(TOUR, roule()); return [X(q[0] - 0.5 * (1 - on)), Y(q[1] - 0.6 * (1 - on)), 0.2 * on, u < 0.08 || u > 0.92 ? 0 : q[2]]; } },

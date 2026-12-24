@@ -13,7 +13,7 @@ const tapis = (w, h) => `<rect width="${w}" height="${h}" rx="16" fill="url(#gTa
 /* ---------- combien de cubes ? h[y][x] : la hauteur de chaque pile ; fill : le côté du grand cube à compléter ---------- */
 const cubeSum = h => h.flat().reduce((a, v) => a + v, 0);
 const cubes = {
-  ask: p => (p.fill ? `Combien de cubes faut-il ajouter pour obtenir un grand cube plein de ${p.fill} sur ${p.fill} sur ${p.fill} ?` : 'Combien de cubes y a-t-il dans cette construction ? Chaque cube est posé sur le sol ou sur un autre cube, et rien n\'est caché derrière.'),
+  ask: p => (p.fill ? `Combien de cubes faut-il ajouter pour obtenir un grand cube plein de ${p.fill} sur ${p.fill} sur ${p.fill} ?` : 'Combien de cubes y a-t-il dans cette construction ? Chaque cube est posé sur le sol ou sur un autre cube. Certains sont cachés par les autres, mais il n\'y a aucun trou.'),
   answer: p => (p.fill ? p.fill ** 3 - cubeSum(p.h) : cubeSum(p.h)),
   hint: p => `Compte étage par étage : celui du bas a ${p.h.flat().filter(v => v > 0).length} cubes.${p.fill ? ` Un grand cube plein en a ${p.fill} × ${p.fill} × ${p.fill}.` : ''}`,
   /* vers l'œil, les piles ne montent jamais : on voit donc le dessus de chacune, aucun cube ne se devine */
@@ -79,7 +79,8 @@ const pyramide = {
 
 /* ---------- les allumettes : eq = '6+4=4', trois chiffres en bâtons. On déplace UNE allumette pour que l'égalité devienne vraie ---------- */
 const SEG = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg' };
-const DIGIT = Object.fromEntries(Object.entries(SEG).map(([d, s]) => [s, +d])), SEGS = [...'abcdefg'];
+/* à la lecture, on accepte aussi le 7 à crochet, le 6 et le 9 sans barre, comme sur certaines calculatrices */
+const DIGIT = { ...Object.fromEntries(Object.entries(SEG).map(([d, s]) => [s, +d])), abcf: 7, cdefg: 6, abcfg: 9 }, SEGS = [...'abcdefg'];
 const LINE = { a: [6, 2, 38, 2], g: [6, 42, 38, 42], d: [6, 82, 38, 82], f: [2, 6, 2, 38], b: [42, 6, 42, 38], e: [2, 46, 2, 78], c: [42, 46, 42, 78] }, DX = [12, 122, 232];
 const SLOTS = [0, 1, 2].flatMap(i => SEGS.map(s => i + s)).concat('op');   /* les places d'une allumette : sept par chiffre, et la barre verticale du signe + */
 const slotLine = k => (k === 'op' ? [90, 32, 90, 68] : LINE[k[1]].map((v, j) => v + (j % 2 ? 8 : DX[+k[0]])));
@@ -94,6 +95,7 @@ export function matchMoves(eq) {
   return out;
 }
 const stick = (L, k, cls) => `<g data-k="${k}" class="${cls}"><line x1="${L[0]}" y1="${L[1]}" x2="${L[2]}" y2="${L[3]}" class="hit"/><line x1="${L[0] + 1.5}" y1="${L[1] + 2.5}" x2="${L[2] + 1.5}" y2="${L[3] + 2.5}" class="shade"/><line x1="${L[0]}" y1="${L[1]}" x2="${L[2]}" y2="${L[3]}" class="wood"/><circle cx="${L[0]}" cy="${L[1]}" r="4.6" class="head"/><circle cx="${L[0] - 1.3}" cy="${L[1] - 1.5}" r="1.4" class="shine"/></g>`;
+const EN_MAIN = 'Allumette en main : touche la place où tu la poses. Sa place de départ est en rose.';
 const allumettes = {
   ask: () => 'Déplace une seule allumette pour que l\'égalité devienne vraie. Touche une allumette, puis la place où tu la poses.',
   hint(p) { const k = matchMoves(p.eq)[0][0]; return `L'allumette à prendre est dans ${k === 'op' ? 'le signe +' : ['le premier chiffre', 'le deuxième chiffre', 'le résultat'][+k[0]]}.`; },
@@ -102,8 +104,8 @@ const allumettes = {
   solve: p => matchMoves(p.eq)[0],
   tap(p, st, k) {
     if (st.moved) Object.assign(st, this.start(p));   /* une seule allumette : après un essai manqué, on repart de l'énoncé */
-    if (st.hand === null) { if (st.on.has(k)) { st.hand = k; st.on.delete(k); } return ''; }
-    if (st.on.has(k)) return '';
+    if (st.hand === null) { if (st.on.has(k)) { st.hand = k; st.on.delete(k); return EN_MAIN; } return ''; }
+    if (st.on.has(k)) return EN_MAIN;
     st.on.add(k); if (k === st.hand) { st.hand = null; return ''; }   /* reposée où elle était */
     st.hand = null; st.moved = true;
     const r = matchRead(st.on);
@@ -140,8 +142,11 @@ export function sudokuSolutions(g, max = 2) {
 }
 const sudoku = {
   ask: p => { const n = sideOf(gridOf(p)); return `Chaque ligne, chaque colonne et chaque bloc entouré d'un trait épais contient les ${n} formes, une fois chacune. Touche une case vide pour changer sa forme.`; },
-  hint(p) { const g = gridOf(p), n = sideOf(g), s = sudokuSolutions(g, 1)[0], i = g.map((v, k) => [k, g.filter((b, j) => b && sameUnit(n, k, j)).length]).filter(q => !g[q[0]]).sort((a, b) => b[1] - a[1])[0][0];
-    return `Regarde la case de la ligne ${Math.floor(i / n) + 1}, colonne ${i % n + 1} : une seule forme y est possible. C'est ${['', 'le disque', 'le triangle', 'le carré', 'l\'étoile', 'le losange', 'la croix'][s[i]]}.`; },
+  /* selon la grille en cours : une forme mal placée d'abord ; sinon une case où une seule forme est possible, s'il y en a une ; sinon la case la plus contrainte */
+  hint(p, st) { const g = gridOf(p), n = sideOf(g), s = sudokuSolutions(g, 1)[0], v = st ? st.v : g, at = i => `la case de la ligne ${Math.floor(i / n) + 1}, colonne ${i % n + 1}`, wrong = v.findIndex((a, i) => a && a !== s[i]);
+    if (wrong >= 0) return `Regarde ${at(wrong)} : ce n'est pas la bonne forme.`;
+    const options = k => { let c = 0; for (let a = 1; a <= n; a++) if (!v.some((b, j) => b === a && sameUnit(n, k, j))) c++; return c; }, i = v.map((a, k) => k).filter(k => !v[k]).sort((a, b) => options(a) - options(b))[0], what = ['', 'le disque', 'le triangle', 'le carré', 'l\'étoile', 'le losange', 'la croix'][s[i]];
+    return options(i) === 1 ? `Regarde ${at(i)} : une seule forme y est possible. C'est ${what}.` : `Dans ${at(i)}, il faut ${what}.`; },
   sound: p => !clashes(gridOf(p)).includes(true) && sudokuSolutions(gridOf(p)).length === 1,
   start: p => ({ v: gridOf(p) }),
   solve(p) { const g = gridOf(p), s = sudokuSolutions(g, 1)[0]; return g.flatMap((v, i) => (v ? [] : Array(s[i]).fill('c' + i))); },
@@ -178,8 +183,11 @@ const arrow = ([a, b], col) => { const [x1, y1] = cell(a), [x2, y2] = cell(b); r
 const queenFirst = L => L.filter(m => !m.promo || m.promo === 'Q').concat(L.filter(m => m.promo && m.promo !== 'Q'));
 const mat = {
   ask: p => (p.n > 1 ? `Les Blancs jouent et font mat en ${p.n} coups, quoi que répondent les Noirs. Touche une pièce blanche, puis la case où elle va.` : 'Les Blancs jouent et font échec et mat en un coup. Touche une pièce blanche, puis la case où elle va.'),
-  hint(p) { const pos = parseFen(p.fen), m = queenFirst(matesIn(pos, p.n))[0]; return `${p.n > 1 ? 'Le premier coup est joué par' : 'Le mat est donné par'} ${PIECE[pos.b[m.from].toUpperCase()]} en ${squareName(m.from)}.${m.promo && m.promo !== 'Q' ? ' Attention : une dame n\'est pas toujours le meilleur choix !' : ''}`; },
-  sound: p => { const pos = parseFen(p.fen); return pos.w && !chessCheck(pos, false) && matesIn(pos, p.n).length > 0 && (p.n === 1 || !matesIn(pos, p.n - 1).length); },
+  hint(p, st) {
+    const first = !st || st.left === p.n, pos = first ? parseFen(p.fen) : st.base, keys = first ? solutionOf(mat, p) : null, m = first ? null : queenFirst(matesIn(pos, st.left))[0], from = first ? +keys[0].slice(1) : m.from, under = first ? !!keys[2] && keys[2][0] === 'p' && keys[2][1] !== 'Q' : !!m.promo && m.promo !== 'Q';
+    return `${p.n > 1 && first ? 'Le premier coup est joué par' : 'Le mat est donné par'} ${PIECE[pos.b[from].toUpperCase()]} en ${squareName(from)}.${under ? ' Attention : une dame n\'est pas toujours le meilleur choix !' : ''}`;
+  },
+  sound: p => { const pos = parseFen(p.fen); return pos.b.includes('K') && pos.b.includes('k') && pos.w && !chessCheck(pos, false) && matesIn(pos, p.n).length > 0 && (p.n === 1 || !matesIn(pos, p.n - 1).length); },
   start(p) { const pos = parseFen(p.fen); return { pos, base: pos, left: p.n, sel: null, promo: null, arrows: [], fail: false }; },
   /* les cases à toucher, dans l'ordre, pour résoudre le problème (les Noirs répondent comme dans tap) */
   solve(p) {
@@ -195,16 +203,18 @@ const mat = {
     const sq = +k.slice(1), to = st.sel !== null ? moves.filter(q => q.from === st.sel && q.to === sq) : [];
     if (to.length > 1) { st.promo = to[0]; st.sel = null; return 'Ton pion arrive au bout : en quelle pièce le changes-tu ?'; }
     if (to.length) return this.move(st, to[0]);
-    st.promo = null; st.sel = moves.some(q => q.from === sq) ? sq : null; return '';
+    st.promo = null; st.sel = moves.some(q => q.from === sq) ? sq : null; const piece = st.pos.b[sq];
+    return st.sel !== null || !piece ? '' : isWhite(piece) ? 'Cette pièce ne peut pas bouger pour le moment.' : 'C\'est aux Blancs de jouer.';
   },
   move(st, m) {
     const name = chessMoveName(st.pos, m), q = chessPlay(st.pos, m), rep = chessMoves(q), lost = (r, why) => { st.pos = chessPlay(q, r); st.arrows.push([[r.from, r.to], '#0f172a']); st.fail = true; return why(chessMoveName(q, r)); };
     st.sel = null; st.arrows = [[[m.from, m.to], '#16a34a']];
-    if (!rep.length) { st.pos = q; if (chessCheck(q)) { st.done = true; return `${name} : échec et mat !`; } st.fail = true; return `${name} : pat ! Le roi noir n'est pas en échec, mais plus aucun coup n'est permis aux Noirs. Match nul… Touche l'échiquier pour réessayer.`; }
+    if (!rep.length) { st.pos = q; if (chessCheck(q)) { st.done = true; return `${name} : échec et mat !`; } st.fail = true; st.arrows[0][1] = '#dc2626'; return `${name} : pat ! Le roi noir n'est pas en échec, mais plus aucun coup n'est permis aux Noirs. Match nul… Touche l'échiquier pour réessayer.`; }
     st.arrows[0][1] = '#dc2626';
-    if (st.left === 1) return lost(rep[0], r => `${name} ne fait pas mat : les Noirs répondent ${r}. Touche l'échiquier pour réessayer.`);
-    const bad = rep.find(r => !matesIn(chessPlay(q, r), st.left - 1).length);
-    if (bad) return lost(bad, r => `Après ${name}, les Noirs répondent ${r} et il n'y a plus de mat au coup suivant. Touche l'échiquier pour réessayer.`);
+    const takes = L => L.find(r => q.b[r.to]) || L[0];   /* la réponse la plus parlante : une prise, s'il y en a une */
+    if (st.left === 1) return lost(takes(rep), r => `${name} ne fait pas mat : les Noirs répondent ${r}. Touche l'échiquier pour réessayer.`);
+    const bad = rep.filter(r => !matesIn(chessPlay(q, r), st.left - 1).length);
+    if (bad.length) return lost(takes(bad), r => `Après ${name}, les Noirs répondent ${r} et il n'y a plus de mat au coup suivant. Touche l'échiquier pour réessayer.`);
     const r = rep[0]; st.pos = st.base = chessPlay(q, r); st.left--; st.arrows = [[[m.from, m.to], '#16a34a'], [[r.from, r.to], '#0f172a']];
     return `Bien joué : ${name} ! Les Noirs répondent ${chessMoveName(q, r)}. À toi : mat en ${st.left > 1 ? st.left + ' coups' : 'un coup'}.`;
   },
@@ -216,7 +226,7 @@ const mat = {
     for (const a of st.arrows) out.push(arrow(...a));
     st.pos.b.forEach((q, sq) => { if (q) { const [x, y] = cell(sq); out.push(`<g pointer-events="none">${piece(q, x + 20, y + 21)}</g>`); } });
     for (const sq of goals) { const [x, y] = cell(sq); out.push(st.pos.b[sq] ? `<circle cx="${x + 20}" cy="${y + 20}" r="17" fill="none" stroke="#16a34a" stroke-width="3.5" pointer-events="none"/>` : `<circle cx="${x + 20}" cy="${y + 20}" r="6.5" fill="#16a34a" opacity="0.75" pointer-events="none"/>`); }
-    if (st.promo) { const [x] = cell(st.promo.to), x0 = Math.min(Math.max(x - 60, 18), 178); out.push(`<rect x="${x0 - 4}" y="36" width="168" height="48" rx="10" fill="#fff" stroke="#0f172a" stroke-width="2"/>`, ...[...'QRBN'].map((q, i) => `<rect data-k="p${q}" class="cell" x="${x0 + i * 40}" y="40" width="40" height="40" rx="8" fill="#fef9c3"/><g pointer-events="none">${piece(q, x0 + i * 40 + 20, 61)}</g>`)); }
+    if (st.promo) { const [x] = cell(st.promo.to), x0 = Math.min(Math.max(x - 60, 18), 178); out.push(`<rect x="${x0 - 4}" y="116" width="168" height="48" rx="10" fill="#fff" stroke="#0f172a" stroke-width="2"/>`, ...[...'QRBN'].map((q, i) => `<rect data-k="p${q}" class="cell" x="${x0 + i * 40}" y="120" width="40" height="40" rx="8" fill="#fef9c3"/><g pointer-events="none">${piece(q, x0 + i * 40 + 20, 141)}</g>`)); }   /* sous le pion, sans le cacher */
     return svg(340, 340, `<g class="echecs">${out.join('')}</g>`);
   }
 };
@@ -237,32 +247,37 @@ function countSquares(p, on) {
 const combos = (L, n, f, from = 0, cur = []) => { if (cur.length === n) return f(cur); for (let i = from; i < L.length; i++) { cur.push(L[i]); const r = combos(L, n, f, i + 1, cur); cur.pop(); if (r) return r; } return null; };
 const edgeLine = k => { const [x, y] = k.slice(1).split('_').map(Number), c = 58, m = 24; return k[0] === 'h' ? [x * c + m + 8, y * c + m, (x + 1) * c + m - 8, y * c + m] : [x * c + m, y * c + m + 8, x * c + m, (y + 1) * c + m - 8]; };
 const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+/* la solution trouvée garde-t-elle un grand carré ? */
+function carresBig(p) { const on = carresStart(p); solutionOf(carres, p).forEach((k, i) => (p.move && i % 2 ? on.add(k) : on.delete(k))); for (let s = 2; s <= Math.min(p.w, p.h); s++) for (let y = 0; y + s <= p.h; y++) for (let x = 0; x + s <= p.w; x++) if (sqEdges(x, y, s).every(e => on.has(e))) return true; return false; }
 const carres = {
-  ask: p => `${p.remove ? `Enlève ${plural(p.remove, 'allumette')}` : `Déplace ${plural(p.move, 'allumette')}`} pour qu'il reste exactement ${plural(p.goal, 'carré')}. Chaque allumette doit être le côté d'un carré ; les carrés peuvent être de tailles différentes.${p.move ? ' Touche une allumette, puis sa nouvelle place.' : ' Touche une allumette pour l\'enlever.'}`,
-  hint: p => `${p.goal > 1 && p.remove ? 'Pense aussi aux grands carrés. ' : ''}Une des allumettes à ${p.remove ? 'enlever' : 'prendre'} clignote.`,
+  ask: p => `${p.remove ? `Enlève ${plural(p.remove, 'allumette')}` : `Déplace ${plural(p.move, 'allumette')}`} pour qu'il reste exactement ${plural(p.goal, 'carré')}. Chaque allumette doit être le côté d'un carré${Math.min(p.w, p.h) > 1 ? ' ; les carrés peuvent être de tailles différentes' : ''}.${p.move ? ' Touche une allumette, puis sa nouvelle place.' : ' Touche une allumette pour l\'enlever.'}`,
+  hint: p => `${carresBig(p) ? 'Pense aussi aux grands carrés. ' : ''}Une des allumettes à ${p.remove ? 'enlever' : 'prendre'} clignote.`,
   sound: p => countSquares(p, carresStart(p)) !== p.goal && !!solutionOf(carres, p),
   start: p => ({ on: carresStart(p), orig: carresStart(p), hand: null }),
   solve(p) {
-    const orig = [...carresStart(p)], free = latEdges(p).filter(e => !orig.includes(e)), n = p.remove || p.move;
-    return combos(orig, n, out => { const on = new Set(orig.filter(e => !out.includes(e))); if (p.remove) return countSquares(p, on) === p.goal ? out.slice() : null;
-      return combos(free, n, add => { add.forEach(e => on.add(e)); const ok = countSquares(p, on) === p.goal; add.forEach(e => on.delete(e)); return ok ? out.flatMap((e, i) => [e, add[i]]) : null; }); });
+    /* on choisit les carrés qui resteront (peu de choix), pas les allumettes à enlever (des centaines de milliers) */
+    const orig = carresStart(p), n = p.remove || p.move, SQ = [];
+    for (let s = 1; s <= Math.min(p.w, p.h); s++) for (let y = 0; y + s <= p.h; y++) for (let x = 0; x + s <= p.w; x++) SQ.push(sqEdges(x, y, s));
+    return combos(SQ, p.goal, pick => { const U = new Set(pick.flat()); if (countSquares(p, U) !== p.goal) return null;
+      const out = [...orig].filter(e => !U.has(e)), add = [...U].filter(e => !orig.has(e)); if (out.length !== n || add.length !== (p.move ? n : 0)) return null;
+      return p.remove ? out : out.flatMap((e, i) => [e, add[i]]); });
   },
   tap(p, st, k) {
     const n = p.remove || p.move; st.bad = false;
     if (p.remove) { if (st.on.has(k)) st.on.delete(k); else if (st.orig.has(k)) st.on.add(k); else return ''; }
-    else if (st.hand === null) { if (st.on.has(k)) { st.on.delete(k); st.hand = k; } return ''; }
-    else { if (st.on.has(k)) return ''; st.on.add(k); st.hand = null; }
-    const out = [...st.orig].filter(e => !st.on.has(e)).length, verb = p.remove ? 'enlevé' : 'déplacé';
-    if (out < n) return out ? `${plural(out, 'allumette')} sur ${n}.` : '';
+    else if (st.hand === null) { if (st.on.has(k)) { st.on.delete(k); st.hand = k; return EN_MAIN; } return ''; }
+    else { if (st.on.has(k)) return EN_MAIN; st.on.add(k); st.hand = null; }
+    const out = [...st.orig].filter(e => !st.on.has(e)).length, verb = p.remove ? 'enlevé' : 'déplacé', c = countSquares(p, st.on);
+    if (out < n) return !out ? '' : c === p.goal ? `Il y a bien ${plural(p.goal, 'carré')}, mais il faut en ${p.remove ? 'enlever' : 'déplacer'} exactement ${n}.` : `${plural(out, 'allumette')} sur ${n}.`;
     if (out > n) { st.bad = true; return `Tu en as ${verb} ${out} : il n'en faut que ${n}. Remets-en une à sa place.`; }
-    const c = countSquares(p, st.on); if (c === p.goal) { st.done = true; return `Il reste bien ${plural(p.goal, 'carré')} !`; }
+    if (c === p.goal) { st.done = true; return `Il reste bien ${plural(p.goal, 'carré')} !`; }
     st.bad = true; return `${c < 0 ? 'Il reste une allumette qui n\'est le côté d\'aucun carré.' : `Cela fait ${plural(c, 'carré')}, pas ${p.goal}.`} Remets une allumette à sa place et essaie autrement.`;
   },
   svg(p, st) {
     const W = p.w * 58 + 48, H = p.h * 58 + 48, clue = st.hint && !st.done ? solutionOf(carres, p).find(k => st.on.has(k) && st.orig.has(k)) : null, out = [];
     for (const k of latEdges(p)) {
       if (st.on.has(k)) out.push(stick(edgeLine(k), k, st.done || (p.move && st.hand !== null) ? 'fix' : k === clue ? 'match clue' : 'match'));
-      else if (p.remove ? st.orig.has(k) : st.hand !== null) out.push(stick(edgeLine(k), k, k === st.hand ? 'slot from' : 'slot'));
+      else if (p.remove ? st.orig.has(k) : st.hand !== null) out.push(stick(edgeLine(k), k, st.orig.has(k) ? 'slot from' : 'slot'));
     }
     return svg(W, H, `${DEFS}${tapis(W, H)}<g class="allumettes">${out.join('')}</g>`);
   }
@@ -272,9 +287,11 @@ const carres = {
    pour former le modèle (goal), où que ce soit sur la table. reach : jusqu'où l'on peut poser une pièce autour des autres ---------- */
 const NB = { tri: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]], sq: [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]] };
 const ck = c => c[0] + '_' + c[1], cxy = (p, c) => (p.lat === 'tri' ? [c[0] + c[1] / 2, c[1] * 0.866] : c);
+/* où l'on peut poser une pièce : tout contre les autres, et partout où le modèle tiendrait en laissant assez de pièces en place */
 function pieceSlots(p) {
-  let S = new Map(p.coins.map(c => [ck(c), c]));
-  for (let r = 0; r < (p.reach || 1); r++) { const T = new Map(S); for (const c of S.values()) for (const d of NB[p.lat]) { const q = [c[0] + d[0], c[1] + d[1]]; T.set(ck(q), q); } S = T; }
+  const S = new Map(p.coins.map(c => [ck(c), c])), has = new Set(S.keys());
+  for (const c of p.coins) for (const d of NB[p.lat]) { const q = [c[0] + d[0], c[1] + d[1]]; S.set(ck(q), q); }
+  for (const c of p.coins) for (const g of p.goal) { const G = p.goal.map(q => [q[0] - g[0] + c[0], q[1] - g[1] + c[1]]); if (G.filter(q => has.has(ck(q))).length >= p.coins.length - p.moves) for (const q of G) S.set(ck(q), q); }
   return S;
 }
 /* la place du modèle qui laisse le moins de pièces à côté : [combien à côté, les cases du modèle] */
@@ -293,8 +310,9 @@ const pieces = {
   solve(p) { const at = new Set(p.coins.map(ck)), f = bestFit(p, at, pieceSlots(p)); if (!f || f[0] !== p.moves) return null; const from = [...at].filter(k => !f[1].includes(k)), to = f[1].filter(k => !at.has(k)); return from.flatMap((k, i) => ['c' + k, 'c' + to[i]]); },
   tap(p, st, key) {
     const k = key.slice(1); st.bad = false;
-    if (st.hand === null) { if (st.at.has(k)) { st.at.delete(k); st.hand = k; } return ''; }
-    if (st.at.has(k)) return ''; st.at.add(k); st.hand = null;
+    const held = 'Pièce en main : touche l\'endroit où tu la poses. Sa place de départ est en rose.';
+    if (st.hand === null) { if (st.at.has(k)) { st.at.delete(k); st.hand = k; return held; } return ''; }
+    if (st.at.has(k)) return held; st.at.add(k); st.hand = null;
     const out = p.coins.filter(c => !st.at.has(ck(c))).length;
     if (out > p.moves) { st.bad = true; return `Tu as déplacé ${out} pièces : il n'en faut que ${p.moves}. Remets-en une à sa place.`; }
     if (bestFit(p, st.at, pieceSlots(p))[0] === 0) { st.done = true; return `Bravo : c'est bien ${p.name} !`; }
@@ -307,19 +325,19 @@ const pieces = {
     const clue = st.hint && !st.done && st.hand === null ? (solutionOf(pieces, p).find((k, i) => i % 2 === 0 && st.at.has(k.slice(1))) || '').slice(1) : null, out = [];
     const M = p.goal.map(c => cxy(p, c)), mx = Math.min(...M.map(q => q[0])), mw = Math.max(...M.map(q => q[0])) - mx, my = Math.min(...M.map(q => q[1])), s = Math.min(13, 46 / (mw + 1));
     out.push(`<rect x="10" y="10" width="64" height="${H - 20}" rx="10" fill="#fff" fill-opacity="0.14"/><text x="42" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="sans-serif">modèle</text>`, ...M.map(q => `<circle cx="${42 + (q[0] - mx - mw / 2) * s}" cy="${44 + (q[1] - my) * s}" r="${s * 0.44}" fill="#fde68a"/>`));
-    if (st.hand !== null) for (const [k, c] of S) if (!st.at.has(k)) { const [x, y] = at(c); out.push(`<circle data-k="c${k}" class="trou${k === st.hand ? ' from' : ''}" cx="${x}" cy="${y}" r="${r - 3}"/>`); }
+    if (st.hand !== null) for (const [k, c] of S) if (!st.at.has(k)) { const [x, y] = at(c); out.push(`<circle data-k="c${k}" class="trou${p.coins.some(c => ck(c) === k) ? ' from' : ''}" cx="${x}" cy="${y}" r="${r - 3}"/>`); }
     for (const [k, c] of S) if (st.at.has(k)) { const [x, y] = at(c); out.push(coin(x, y, r, GOLD, '★', `data-k="c${k}" class="piece${st.done || st.hand !== null ? ' fix' : k === clue ? ' clue' : ''}"`)); }
     return svg(W, H, DEFS + tapis(W, H) + out.join(''));
   }
 };
 
 /* ---------- la tirelire : exactement n pièces qui font total (en centimes), choisies parmi vals ---------- */
-const sous = v => (v >= 100 ? `${String(v / 100).replace('.', ',')}${v % 100 ? '0' : ''} €`.replace(/,(\d)0 €$/, ',$10 €') : `${v} centime${v > 1 ? 's' : ''}`);
-const COIN = { 1: [13, COPPER], 2: [15, COPPER], 5: [17, COPPER], 10: [15.5, GOLD], 20: [17.5, GOLD], 50: [19.5, GOLD], 100: [19, SILVER], 200: [21, GOLD] };
-const euro = (v, x, y, attrs, s = 1) => { const [r, m] = COIN[v]; return `<g ${attrs}>${coin(x, y, r * s, m, v >= 100 ? '' : `${v}c`)}${v >= 100 ? `<circle cx="${x}" cy="${y}" r="${r * s * 0.7}" fill="url(#${v === 100 ? 'gOr' : 'gArgent'})" opacity="0.85"/><text x="${x}" y="${y + r * s * 0.26}" text-anchor="middle" font-size="${r * s * 0.72}" font-weight="800" fill="#3f2a06" font-family="sans-serif">${v / 100}€</text>` : ''}</g>`; };
+const sous = v => (v >= 100 ? `${(v / 100).toFixed(v % 100 ? 2 : 0).replace('.', ',')} €` : `${v} centime${v > 1 ? 's' : ''}`);
+const COIN = { 1: [13, COPPER], 2: [15, COPPER], 5: [17, COPPER], 10: [15.5, GOLD], 20: [17.5, GOLD], 50: [19.5, GOLD], 100: [19, GOLD], 200: [21, SILVER] };   /* 1 € : couronne dorée, cœur argenté ; 2 € : l'inverse */
+const euro = (v, x, y, attrs, s = 1) => { const [r, m] = COIN[v]; return `<g ${attrs}>${coin(x, y, r * s, m, v >= 100 ? '' : `${v}c`)}${v >= 100 ? `<circle cx="${x}" cy="${y}" r="${r * s * 0.7}" fill="url(#${v === 100 ? 'gArgent' : 'gOr'})" opacity="0.9"/><text x="${x}" y="${y + r * s * 0.26}" text-anchor="middle" font-size="${r * s * 0.72}" font-weight="800" fill="#3f2a06" font-family="sans-serif">${v / 100}€</text>` : ''}</g>`; };
 const monnaie = {
   ask: p => `Mets dans la tirelire exactement ${p.n} pièces qui font ${sous(p.total)} en tout. Touche une pièce pour l'ajouter ; touche-la dans la tirelire pour la reprendre.`,
-  hint: p => { const s = solutionOf(monnaie, p).map(k => +k.slice(1)), big = Math.max(...s); return `Il y a ${s.filter(v => v === big).length > 1 ? 'plusieurs pièces' : 'une pièce'} de ${sous(big)} dans la tirelire.`; },
+  hint: p => { const s = solutionOf(monnaie, p).map(k => +k.slice(1)), big = Math.max(...s); return `On peut y arriver avec ${s.filter(v => v === big).length > 1 ? 'plusieurs pièces' : 'une pièce'} de ${sous(big)}.`; },
   sound: p => !!solutionOf(monnaie, p),
   start: () => ({ purse: [] }),
   solve(p) { const V = p.vals.slice().sort((a, b) => b - a), go = (i, left, n, cur) => { if (!left && !n) return cur.slice(); if (i === V.length || n <= 0 || left <= 0 || left > V[i] * n) return null; if (V[i] <= left) { cur.push('t' + V[i]); const r = go(i, left - V[i], n - 1, cur); cur.pop(); if (r) return r; } return go(i + 1, left, n, cur); }; return go(0, p.total, p.n, []); },
@@ -353,9 +371,11 @@ const pileface = {
 
 /* ---------- d'un seul trait : pts = les points, edges = les traits [a, b]. On repasse sur tous les traits, une seule fois chacun, sans lever le crayon ---------- */
 const edgeAt = (p, a, b, used) => p.edges.findIndex((e, i) => !used.has(i) && ((e[0] === a && e[1] === b) || (e[0] === b && e[1] === a)));
+/* les points où arrive un nombre impair de traits */
+const oddNodes = p => p.pts.map((_, i) => i).filter(i => p.edges.filter(e => e[0] === i || e[1] === i).length % 2);
 const trait = {
   ask: () => 'Repasse sur tous les traits du dessin sans lever le crayon, et sans passer deux fois sur le même trait. Touche le point de départ, puis les points suivants, l\'un après l\'autre.',
-  hint: () => 'Compte les traits qui arrivent à chaque point. S\'il y a des points où ce nombre est impair, il faut partir de l\'un d\'eux : il clignote.',
+  hint: p => (oddNodes(p).length ? 'Compte les traits qui arrivent à chaque point. Là où ce nombre est impair, on ne peut que partir ou arriver : il faut donc partir d\'un de ces points. L\'un d\'eux clignote.' : 'Compte les traits qui arrivent à chaque point : ici, ce nombre est pair partout. Tu peux donc partir d\'où tu veux, et tu reviendras à ton point de départ.'),
   sound: p => !!solutionOf(trait, p),
   start: () => ({ at: null, used: new Set(), path: [] }),
   solve(p) {
@@ -370,10 +390,10 @@ const trait = {
     st.used.add(i); st.at = b; st.path.push(b);
     if (st.used.size === p.edges.length) { st.done = true; return 'Tout le dessin d\'un seul trait, sans lever le crayon !'; }
     if (!p.edges.some((e, j) => !st.used.has(j) && (e[0] === b || e[1] === b))) { st.bad = st.stuck = true; return `Bloqué : il reste ${plural(p.edges.length - st.used.size, 'trait')}, mais aucun ne part d'ici. Touche un point pour recommencer.`; }
-    return `${st.used.size} traits sur ${p.edges.length}.`;
+    return `${plural(st.used.size, 'trait')} sur ${p.edges.length}.`;
   },
   svg(p, st) {
-    const s = 62, m = 30, X = q => q[0] * s + m, Y = q => q[1] * s + m, W = Math.max(...p.pts.map(X)) + m, H = Math.max(...p.pts.map(Y)) + m, clue = st.hint && st.at === null ? +solutionOf(trait, p)[0].slice(1) : -1;
+    const s = 62, m = 30, X = q => q[0] * s + m, Y = q => q[1] * s + m, W = Math.max(...p.pts.map(X)) + m, H = Math.max(...p.pts.map(Y)) + m, clue = st.hint && st.at === null && oddNodes(p).length ? +solutionOf(trait, p)[0].slice(1) : -1;
     return svg(W, H, `<rect width="${W}" height="${H}" rx="14" fill="#fffdf5"/>${p.edges.map((e, i) => `<line x1="${X(p.pts[e[0]])}" y1="${Y(p.pts[e[0]])}" x2="${X(p.pts[e[1]])}" y2="${Y(p.pts[e[1]])}" stroke="${st.used.has(i) ? '#f97316' : '#cbd5e1'}" stroke-width="${st.used.has(i) ? 8 : 6}" stroke-linecap="round"/>`).join('')}${p.pts.map((q, i) => `<g data-k="n${i}" class="cell${i === clue ? ' clue' : ''}"><circle cx="${X(q)}" cy="${Y(q)}" r="21" fill="transparent"/><circle cx="${X(q)}" cy="${Y(q)}" r="${i === st.at ? 13 : 10}" fill="${i === st.at ? '#f97316' : i === clue ? '#fde047' : '#fff'}" stroke="#0f172a" stroke-width="2.6"/></g>`).join('')}`);
   }
 };
@@ -409,7 +429,7 @@ const grenouilles = {
 
 /* ---------- la traversée : le passeur emmène au plus cap passagers ; bad = [i, j, ce qui arrive] : ces deux-là ne restent pas seuls sur une rive ---------- */
 const traversee = {
-  ask: p => `Fais passer tout le monde sur l'autre rive. La barque n'a que ${p.cap > 1 ? `${p.cap} places` : 'une place'} à côté du passeur, et sans lui certains ne peuvent pas rester ensemble : ${p.rule} Touche un passager pour le faire monter ou descendre, puis la barque pour traverser.`,
+  ask: p => `Fais passer tout le monde sur l'autre rive. Le passeur n'emmène ${p.cap > 1 ? `que ${p.cap} passagers` : 'qu\'un passager'} à la fois. Mais sans lui, ${p.rule} Touche un passager pour qu'il monte ou descende, puis la flèche de la barque.`,
   hint: () => 'Demande-toi qui peut rester seul avec qui. Et rien n\'interdit de ramener un passager au retour !',
   sound: p => !!solutionOf(traversee, p),
   start: p => ({ side: p.items.map(() => 0), boat: 0, n: 0 }),
@@ -423,7 +443,8 @@ const traversee = {
     return null;
   },
   tap(p, st, k) {
-    if (st.fail) Object.assign(st, this.start(p), { fail: false }); st.bad = false;
+    if (st.fail) { Object.assign(st, this.start(p), { fail: false, bad: false }); return ''; }
+    st.bad = false;
     if (k === 'b') { const left = st.side.map((s, i) => (s === st.boat ? i : -1)).filter(i => i >= 0), drama = p.bad.find(([i, j]) => left.includes(i) && left.includes(j)); st.boat = 1 - st.boat; st.n++;
       if (drama) { st.bad = st.fail = true; return `${drama[2]} Touche le dessin pour recommencer.`; } return `${plural(st.n, 'traversée')}.`; }
     const i = +k.slice(1);
@@ -433,10 +454,11 @@ const traversee = {
     return '';
   },
   svg(p, st) {
-    const W = 340, H = 204, bx = st.boat ? 214 : 126, out = [`<rect width="${W}" height="${H}" rx="16" fill="url(#gEau)"/><path d="M0 16Q0 0 16 0H78Q98 60 84 110T92 ${H}H16Q0 ${H} 0 ${H - 16}Z" fill="#86c66b"/><path d="M${W} 16Q${W} 0 ${W - 16} 0H262Q244 70 258 120T250 ${H}H${W - 16}Q${W} ${H} ${W} ${H - 16}Z" fill="#86c66b"/><path d="M120 40q8 -6 16 0t16 0M186 172q8 -6 16 0t16 0M150 104q8 -6 16 0t16 0" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>`];
+    const W = 340, H = 204, bx = st.boat ? 214 : 126, dir = st.boat ? -1 : 1, out = [`<rect width="${W}" height="${H}" rx="16" fill="url(#gEau)"/><path d="M0 16Q0 0 16 0H78Q98 60 84 110T92 ${H}H16Q0 ${H} 0 ${H - 16}Z" fill="#86c66b"/><path d="M${W} 16Q${W} 0 ${W - 16} 0H262Q244 70 258 120T250 ${H}H${W - 16}Q${W} ${H} ${W} ${H - 16}Z" fill="#86c66b"/><path d="M120 40q8 -6 16 0t16 0M186 172q8 -6 16 0t16 0M150 104q8 -6 16 0t16 0" fill="none" stroke="#fff" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>`];
     let seat = 0; const item = (i, x, y) => `<g data-k="i${i}" class="cell"><circle cx="${x}" cy="${y}" r="19" fill="#fff" fill-opacity="0.72" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y + 9}" text-anchor="middle" font-size="25">${p.items[i][0]}</text></g>`;
-    out.push(`<g data-k="b" class="cell"><rect x="${bx - 58}" y="96" width="116" height="74" fill="transparent"/><path d="M${bx - 56} 136h112l-13 26h-86z" fill="#8a5a33" stroke="#5b3a1e" stroke-width="2" stroke-linejoin="round"/><path d="M${bx - 50} 142h100" stroke="#c98f45" stroke-width="3" stroke-linecap="round"/><text x="${bx - 36}" y="134" text-anchor="middle" font-size="27">🧑‍🌾</text></g>`);
-    p.items.forEach((it, i) => { const s = st.side[i]; out.push(s === 2 ? item(i, bx + 2 + 40 * seat++, 118) : item(i, s ? 298 : 42, 30 + i * 46)); });
+    out.push(`<g data-k="b" class="cell"><rect x="${bx - 60}" y="130" width="120" height="44" fill="transparent"/><path d="M${bx - 56} 136h112l-13 26h-86z" fill="#8a5a33" stroke="#5b3a1e" stroke-width="2" stroke-linejoin="round"/><path d="M${bx - 50} 142h100" stroke="#c98f45" stroke-width="3" stroke-linecap="round"/><path d="M${bx - 13 * dir} 152h${17 * dir}v-5l${9 * dir} 6.5l${-9 * dir} 6.5v-5h${-17 * dir}z" fill="#fff"/><text x="${bx - 36}" y="134" text-anchor="middle" font-size="27">🤠</text></g>`);
+    p.items.forEach((it, i) => { const s = st.side[i]; out.push(s === 2 ? item(i, bx + 2 + 40 * seat++, 112) : item(i, s ? 298 : 42, 30 + i * 46)); });
+    if (st.fail) out.push(`<rect data-k="b" class="cell" width="${W}" height="${H}" fill="transparent"/>`);   /* après un drame, tout le dessin sert à recommencer */
     return svg(W, H, DEFS + out.join(''));
   }
 };

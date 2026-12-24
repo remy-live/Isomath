@@ -80,7 +80,7 @@ export default {
     const [fx, fy] = FOULOIR;
     L.cyl(fx, fy, 0.6, 0.3, '#b45309', { top: RAISIN, n: 18 }); L.poi('Le fouloir', fx, fy, 0.7, 'Le fouloir : autrefois, on écrasait le raisin en dansant dessus.');
     for (const z of [0.06, 0.22]) L.cyl(fx, fy, 0.612, 0.03, '#44403c', { z, n: 18, ghost: true });
-    const fouloir = L.gadget({ id: 'fouloir', x: fx, y: fy - 1.0, at: [fx, fy, 0.9], r: 0.5, name: 'Le fouloir', verb: 'Sauter dans', icon: '🦶', dur: 6,
+    const fouloir = L.gadget({ id: 'fouloir', x: fx, y: fy - 1.0, at: [fx, fy, 0.9], r: 0.5, name: 'Le fouloir', verb: 'Sauter dans', icon: '👣', dur: 6,
       text: "Le grand baquet où l'on foule le raisin aux pieds. Plein, il contient 200 kg de raisin. Aujourd'hui, il est rempli aux trois quarts.",
       ask: { q: 'Combien de kilogrammes de raisin contient-il ?', answer: 150, hint: 'Un quart de 200 kg, c\'est 50 kg. Trois quarts : 3 × 50.' },
       ride: { dur: 6, pose: 'cheer', at: u => { const on = Math.min(1, u / 0.12, (1 - u) / 0.12); return [X(fx), Y(fy - 1.0 * (1 - on)), 0.26 * on + 0.16 * Math.abs(Math.sin(u * 26)) * on, u * TAU * 2]; } }, landed: 'Splitch, splatch ! Tes chaussures sont violettes pour un mois.' });
@@ -103,12 +103,12 @@ export default {
     const [gx, gy] = PIGEONNIER;
     L.lm('tourronde', gx, gy, 0, 'Le pigeonnier', { at: [2, 2], text: 'Le pigeonnier : une tour ronde, et une échelle pour monter voir tout le domaine.' });
     for (const d of [-0.1, 0.1]) L.rod([gx + 0.5, gy + d, 0], [gx + 0.46, gy + d, 1.6], 0.014, BOIS); for (let k = 1; k < 8; k++) L.rod([gx + 0.5, gy - 0.1, k * 0.2], [gx + 0.5, gy + 0.1, k * 0.2], 0.01, BOIS);
-    L.gadget({ id: 'echelle', x: gx + 0.95, y: gy, at: [gx + 0.5, gy, 1.2], r: 0.5, name: "L'échelle du pigeonnier", verb: 'Grimper à', icon: '🪜', dur: 7,
+    L.gadget({ id: 'echelle', x: gx + 0.95, y: gy, at: [gx + 0.5, gy, 1.2], r: 0.5, name: "L'échelle du pigeonnier", verb: 'Grimper à', icon: '🧗', dur: 7,
       text: "L'échelle du pigeonnier a 24 barreaux, espacés de 25 cm.",
       ask: { q: 'À quelle hauteur est le dernier barreau, en mètres ? (Le premier est à 25 cm du sol.)', answer: 6, hint: '24 × 25 cm = 600 cm.' },
       ride: { dur: 7, pose: 'hang', at: u => { const on = Math.min(1, u / 0.1, (1 - u) / 0.1), k = Math.sin(Math.min(1, Math.max(0, (u - 0.1) / 0.8)) * Math.PI); return [X(gx + 0.62 + 0.33 * (1 - on)), Y(gy), 1.35 * k, Math.PI]; } }, landed: 'De là-haut, on voit les dix rangs de vigne, bien parallèles.' });
     /* ---------- les bonbonnes à transvaser ---------- */
-    L.gadget({ id: 'bonbonnes', x: 5.8, y: 1.5, at: [5.85, 2.35, 0.8], r: 0.45, name: 'Les bonbonnes', verb: 'Transvaser', icon: '🫙', dur: 2,
+    L.gadget({ id: 'bonbonnes', x: 5.8, y: 1.5, at: [5.85, 2.35, 0.8], r: 0.45, name: 'Les bonbonnes', verb: 'Transvaser', icon: '🍾', dur: 2,
       text: "La cuisinière du mas a besoin d'exactement 6 litres de jus de raisin pour sa gelée. Près du puits, deux récipients sans graduation : une bonbonne de 8 litres et un broc de 5 litres.",
       prop() { L.cyl(5.75, 2.2, 0.13, 0.26, '#86efac', { top: '#4ade80' }); L.cyl(5.95, 2.55, 0.1, 0.2, '#93c5fd', { top: '#60a5fa' }); },
       game: { kind: 'jugs', a: 8, b: 5, goal: 6, names: ['la bonbonne de 8 L', 'le broc de 5 L'], rule: 'Obtiens exactement 6 litres dans la bonbonne. Tu peux remplir un récipient, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },

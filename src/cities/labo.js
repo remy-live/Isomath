@@ -34,7 +34,7 @@ export default {
       text: "Le microscope est réglé sur le grossissement × 400. Sur la lame, une cellule de peau d'oignon : en vrai, elle mesure 0,02 mm de long.",
       ask: { q: 'Quelle longueur semble-t-elle avoir dans l\'oculaire, en millimètres ?', answer: 8, hint: '0,02 × 400 : c\'est 2 × 4.' }, again: 'Des cellules bien rangées, comme les pavés d\'une rue.' });
     /* ---------- les éprouvettes : un transvasement ---------- */
-    L.gadget({ id: 'eprouvettes', x: 1.6, y: -2.0, at: [1.6, -1.2, 1.0], r: 0.5, name: 'Les éprouvettes', verb: 'Doser avec', icon: '🧪', dur: 2,
+    L.gadget({ id: 'eprouvettes', x: 1.6, y: -2.0, at: [1.6, -1.2, 1.0], r: 0.5, name: 'Les éprouvettes', verb: 'Doser avec', icon: '⚗️', dur: 2,
       text: "L'expérience demande exactement 3 mL de réactif bleu. Sur la paillasse, deux éprouvettes sans graduation : une de 5 mL et une de 4 mL, et un flacon pour les remplir.",
       game: { kind: 'jugs', a: 5, b: 4, goal: 3, unit: ['millilitres', 'mL'], names: ["l'éprouvette de 5 mL", "l'éprouvette de 4 mL"], rule: 'Obtiens exactement 3 mL dans une des deux éprouvettes. Tu peux en remplir une au flacon, la vider, ou la verser dans l\'autre (jusqu\'à ce que l\'une soit vide ou l\'autre pleine).' },
       again: 'Trois millilitres : 4 + 4 − 5 = 3.' });
@@ -46,7 +46,7 @@ export default {
     L.anim([0, 1, 2, 3].map(k => makeBoxPart(Math.cos(k * TAU / 4) * 0.16 - 0.03, Math.sin(k * TAU / 4) * 0.16 - 0.03, 0, 0.06, 0.06, 0.08, ['#f87171', '#60a5fa', '#4ade80', '#facc15'][k], '#f8fafc', { includeBottom: true })), t => M4.mul(M4.T(X(1.6), Y(1.0), 0.62), M4.RZ(gadgetU(centri) > 0 ? t * 14 : 0.3)));
     /* ---------- le congélateur ---------- */
     L.box(-6.5, -0.6, 0.7, 1.2, 1.0, '#e2e8f0', { top: '#cbd5e1' }); L.box(-6.14, -0.6, 0.012, 0.3, 0.14, '#0ea5e9', { z: 0.7, ghost: true });
-    const congel = L.gadget({ id: 'congelateur', x: -5.6, y: -0.6, at: [-6.5, -0.6, 1.3], r: 0.5, name: 'Le congélateur à échantillons', verb: 'Ouvrir', icon: '🧊', dur: 2.5,
+    const congel = L.gadget({ id: 'congelateur', x: -5.6, y: -0.6, at: [-6.5, -0.6, 1.3], r: 0.5, name: 'Le congélateur à échantillons', verb: 'Ouvrir', icon: '❄️', dur: 2.5,
       text: "Le congélateur des échantillons les plus précieux. On y range un tube qui sort de la pièce, à 20 °C ; il descend jusqu'à −80 °C.",
       ask: { q: 'De combien de degrés sa température baisse-t-elle ?', answer: 100, hint: '20 − (−80) = 20 + 80.' }, again: 'Un nuage de givre s\'échappe : moins quatre-vingts degrés !' });
     fxRise(L, congel, -6.0, -0.6, 0.3, 6, ['#f8fafc', '#e0f2fe'], 0.7, { size: 0.07, rate: 0.6, spread: 0.3 });
@@ -84,7 +84,7 @@ export default {
     L.box(-6.6, -3.4, 0.5, 1.4, 1.0, '#cbd5e1', { top: '#94a3b8' }); L.box(0, 6.88, 2.4, 0.04, 0.7, '#14532d', { z: 0.4, ghost: true }); for (const x of [-1.5, 0, 1.5]) L.cyl(x, -0.1, 0.12, 0.26, '#475569', { top: '#f59e0b', n: 8 });
     /* ---------- cinq paires de lunettes de protection ---------- */
     [[6.4, -6.3], [-6.4, 2.2], [0.4, 6.2], [-1.2, 3.8], [6.3, 2.2]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'lunettes' + i, group: 'lunettes', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les lunettes de protection' : 'Des lunettes de protection', verb: 'Ramasser', icon: '🥽',
+      const q = L.gadget({ id: 'lunettes' + i, group: 'lunettes', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les lunettes de protection' : 'Des lunettes de protection', verb: 'Ramasser', icon: '👓',
         done: 'Cinq paires de lunettes rangées : au laboratoire, on protège ses yeux avant toute expérience.' });
       fxItem(L, q, [makeBoxPart(-0.08, -0.02, 0.04, 0.16, 0.04, 0.05, VERRE, '#38bdf8', { includeBottom: true })]);
     });

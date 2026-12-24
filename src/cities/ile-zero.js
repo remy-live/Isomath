@@ -41,7 +41,7 @@ export default {
     C.clip = [-9, -9, 27, 27];
     C.spots = [
       { x: 9.6, y: 9.6, z: 0.2, icon: '0️⃣', title: 'Borne Zéro', desc: 'Ici, l’abscisse et l’ordonnée valent 0 : c’est l’origine du repère.' },
-      { x: 2.3, y: 2.3, z: 0.2, icon: '🧊', title: 'Quartier des négatifs', desc: 'Dans ce coin de l\'île, les deux coordonnées sont négatives.' },
+      { x: 2.3, y: 2.3, z: 0.2, icon: '❄️', title: 'Quartier des négatifs', desc: 'Dans ce coin de l\'île, les deux coordonnées sont négatives.' },
       { x: 15.7, y: 15.7, z: 0.2, icon: '☀️', title: 'Quartier des positifs', desc: 'Dans ce coin de l\'île, les deux coordonnées sont positives.' },
       { x: 9.7, y: 15.2, z: 0.2, icon: '📏', title: 'Axe des ordonnées', desc: 'Sur cette promenade, l’abscisse vaut toujours 0.' }
     ];

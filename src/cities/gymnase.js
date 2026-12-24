@@ -60,7 +60,7 @@ export default {
       ride: { dur: 8, ease: false, walk: () => 0.35, at: u => { const k = Math.min(1, Math.max(0, (u - 0.1) / 0.8)), on = Math.min(1, u / 0.1, (1 - u) / 0.1); return [X(0.1 + 0.4 * Math.min(1, u / 0.1) + 3.0 * k + 0.4 * Math.max(0, (u - 0.9) / 0.1)), Y(5.4 + 0.04 * Math.sin(u * 30) * on), 0.5 * on, 0]; } }, landed: 'Vingt petits pas, les bras en balancier, sans tomber !' });
     /* ---------- la corde à grimper, les espaliers ---------- */
     L.rod([-6.0, 0.5, 0], [-6.0, 0.5, 2.3], 0.03, '#d6b98c'); for (let k = 1; k <= 8; k++) L.box(-6.0, 0.5, 0.09, 0.09, 0.05, '#a16207', { z: k * 0.26, ghost: true }); L.rect(-6.6, -0.1, -5.4, 1.1, TAPIS);
-    L.gadget({ id: 'corde', x: -5.3, y: 0.5, at: [-6.0, 0.5, 1.4], r: 0.5, name: 'La corde à grimper', verb: 'Grimper à', icon: '🪢', dur: 8,
+    L.gadget({ id: 'corde', x: -5.3, y: 0.5, at: [-6.0, 0.5, 1.4], r: 0.5, name: 'La corde à grimper', verb: 'Grimper à', icon: '🧗', dur: 8,
       text: "La corde à nœuds mesure 6 m. Elle a un nœud tous les 75 cm, le premier à 75 cm du sol et le dernier tout en haut.",
       ask: { q: 'Combien de nœuds compte-t-elle ?', answer: 8, hint: '6 m = 600 cm, et 600 ÷ 75 = 8.' },
       ride: { dur: 8, pose: 'hang', at: u => { const k = Math.min(1, u / 0.42, (1 - u) / 0.42); return [X(-5.3 - 0.55 * Math.min(1, k * 4)), Y(0.5), 1.7 * k, Math.PI]; } }, landed: 'Huit nœuds à la force des bras, et la cloche du plafond a sonné.' });

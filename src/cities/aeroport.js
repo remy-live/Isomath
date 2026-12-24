@@ -78,7 +78,7 @@ export default {
     L.anim([makeBoxPart(-0.8, -0.03, 0, 1.6, 0.06, 0.015, '#1f2937', '#374151', { includeBottom: true }), makeBoxPart(-0.03, -0.8, 0, 0.06, 1.6, 0.015, '#1f2937', '#374151', { includeBottom: true })], t => M4.mul(M4.T(X(HELI[0]), Y(HELI[1]), 0.4 + heliZ(heliU())), M4.RZ(t * (GAD.ride === heli ? 30 : 0.4))));
     /* ---------- le tapis à bagages ---------- */
     L.ring(TAPIS[0], TAPIS[1], 0.5, 0.86, '#374151'); L.cyl(TAPIS[0], TAPIS[1], 0.5, 0.3, '#94a3b8', { top: '#cbd5e1', n: 14 });
-    const tapis = L.gadget({ id: 'tapis', x: TAPIS[0], y: TAPIS[1] - 1.2, at: [TAPIS[0], TAPIS[1], 1.0], r: 0.5, name: 'Le tapis à bagages', verb: 'Mettre en route', icon: '🧳', toggle: true, dur: 0.8,
+    const tapis = L.gadget({ id: 'tapis', x: TAPIS[0], y: TAPIS[1] - 1.2, at: [TAPIS[0], TAPIS[1], 1.0], r: 0.5, name: 'Le tapis à bagages', verb: 'Mettre en route', icon: '💼', toggle: true, dur: 0.8,
       text: "Le tapis à bagages fait un tour en 40 secondes. Sur le vol de Lisbonne, 120 valises ; 5 % sont rouges.",
       ask: { q: 'Combien de valises rouges y a-t-il ?', answer: 6, hint: '10 % de 120, c\'est 12. Et 5 %, c\'est la moitié.' }, again: 'Le tapis tourne ou s\'arrête.' });
     let tapA = 0, tapT = 0;
@@ -103,7 +103,7 @@ export default {
     fxShow(L, citerne, [makeRodPart([0, 0, 0.2], [0.2, -0.9, 0.05], 0.025, '#1f2937')], 6.2, 8.6, 0, () => M4.T(0, 0, 0));
     /* ---------- cinq valises égarées ---------- */
     [[9.4, 1.2], [1.2, 6.6], [14.2, 6.9], [10.2, 10.9], [5.2, 11.4]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'valise' + i, group: 'valises', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les valises égarées' : 'Une valise égarée', verb: 'Ramasser', icon: '🧳',
+      const q = L.gadget({ id: 'valise' + i, group: 'valises', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les valises égarées' : 'Une valise égarée', verb: 'Ramasser', icon: '💼',
         done: 'Cinq valises de 18 kg chacune : 90 kg de bagages rendus à leurs propriétaires !' });
       fxItem(L, q, [makeBoxPart(-0.09, -0.05, 0, 0.18, 0.1, 0.13, ['#dc2626', '#1d4ed8', '#16a34a', '#f59e0b', '#7c3aed'][i], '#f8fafc', { includeBottom: true }), makeRodPart([-0.04, 0, 0.13], [0.04, 0, 0.13], 0.01, '#1f2937')]);
     });

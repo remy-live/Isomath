@@ -41,7 +41,7 @@ export default {
     /* ---------- les trois caisses ---------- */
     for (const x of [-5.2, -3.4, -1.6]) { L.box(x, -4.6, 0.4, 1.4, 0.4, '#475569', { top: '#1f2937' }); L.box(x, -4.05, 0.3, 0.2, 0.3, '#e2e8f0', { z: 0.4, ghost: true }); L.cyl(x - 0.3, -5.5, 0.02, 0.9, METAL2, { ghost: true }); L.box(x - 0.3, -5.5, 0.2, 0.03, 0.14, '#22c55e', { z: 0.9, ghost: true }); }
     L.poi('Les caisses', -3.4, -4.6, 0.9, 'Les caisses : bip, bip, bip.');
-    const caisse = L.gadget({ id: 'caisse', x: -2.5, y: -4.6, at: [-3.4, -4.6, 1.0], r: 0.55, name: 'La caisse', verb: 'Scanner à', icon: '🧾', dur: 2.5,
+    const caisse = L.gadget({ id: 'caisse', x: -2.5, y: -4.6, at: [-3.4, -4.6, 1.0], r: 0.55, name: 'La caisse', verb: 'Scanner à', icon: '📃', dur: 2.5,
       text: "La caisse n° 2. Sur le tapis : 3 paquets de biscuits à 2,50 € pièce et 2 boîtes de thé à 4,25 € pièce.",
       ask: { q: 'Quel est le total du ticket, en euros ?', answer: 16, hint: '3 × 2,50 = 7,50 et 2 × 4,25 = 8,50.' }, sfx: [[1400, 0.06, 'square', 0.04, 0.2], [1400, 0.06, 'square', 0.04, 0.6], [1400, 0.06, 'square', 0.04, 1.0], [1400, 0.06, 'square', 0.04, 1.4], [1400, 0.06, 'square', 0.04, 1.8]], again: 'Bip, bip, bip, bip, bip : seize euros tout rond.' });
     fxShow(L, caisse, [makeBoxPart(-0.1, -0.08, 0, 0.2, 0.16, 0.14, '#f59e0b', '#fde68a', { includeBottom: true })], -3.4, -5.2, 0.4, u => M4.T(0, 1.1 * ((u * 5) % 1), 0));
@@ -88,7 +88,7 @@ export default {
     /* ---------- la poissonnerie, le rayon frais et son congélateur ---------- */
     L.box(-6.5, 0.6, 0.6, 2.2, 0.45, '#e0f2fe', { top: '#bae6fd' }); for (const y of [-0.1, 0.6, 1.3]) L.box(-6.5, y, 0.3, 0.14, 0.05, '#64748b', { z: 0.45, ghost: true });
     L.box(1.0, 6.6, 4.2, 0.5, 0.7, '#e0f2fe', { top: '#bae6fd' }); for (let k = 0; k < 7; k++) L.box(-0.8 + k * 0.6, 6.345, 0.5, 0.012, 0.5, PRODUITS[k], { z: 0.12, ghost: true, alpha: 0.9 });
-    L.gadget({ id: 'congelateur', x: 1.0, y: 5.8, at: [1.0, 6.6, 1.1], r: 0.5, name: 'Le congélateur', verb: 'Lire le thermomètre de', icon: '🧊', dur: 1.5,
+    L.gadget({ id: 'congelateur', x: 1.0, y: 5.8, at: [1.0, 6.6, 1.1], r: 0.5, name: 'Le congélateur', verb: 'Lire le thermomètre de', icon: '❄️', dur: 1.5,
       text: "Le thermomètre du congélateur indique −18 °C. Celui de la vitrine des yaourts, juste à côté, indique 4 °C.",
       ask: { q: 'Quel est l\'écart entre ces deux températures, en degrés ?', answer: 22, hint: '4 − (−18) = 4 + 18.' }, again: 'Brrr : vingt-deux degrés d\'écart entre deux vitrines voisines.' });
     /* ---------- la boulangerie et son four ---------- */
@@ -109,7 +109,7 @@ export default {
     for (const [x, y] of [[-6.2, 4.8], [-3.7, 6.3], [-4.4, 5.0]]) { L.box(x, y, 0.6, 0.5, 0.06, '#a16207', { top: '#ca8a04' }); L.box(x, y, 0.54, 0.44, 0.4, '#d6b98c', { z: 0.06, top: '#e7d3b0', ghost: true }); }
     /* ---------- cinq jetons de caddie ---------- */
     [[6.3, -6.2], [-6.4, -6.2], [-1.6, 5.6], [6.4, 3.3], [-6.3, 3.2]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'jeton' + i, group: 'jetons', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les jetons de caddie' : 'Un jeton de caddie', verb: 'Ramasser', icon: '🪙',
+      const q = L.gadget({ id: 'jeton' + i, group: 'jetons', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les jetons de caddie' : 'Un jeton de caddie', verb: 'Ramasser', icon: '💰',
         done: 'Cinq jetons rendus à l\'accueil : cinq caddies de plus pour les clients.' });
       fxItem(L, q, [makeCylPart(0, 0, 0.03, 0.05, 0.012, 10, PRODUITS[i], '#f8fafc', { closeBottom: true })]);
     });

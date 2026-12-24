@@ -462,8 +462,7 @@ body.at-table .act-wrap, body.at-table #caseCard, body.at-table .viewbar { displ
 #placeMsg { flex-basis: 100%; text-align: center; font-size: 13px; font-weight: 700; min-height: 1.4em; color: #475569; } #placeMsg.bad { color: #b91c1c; } #placeMsg.good { color: #15803d; }
 .place-keys { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; width: min(360px, 100%); } .place-keys .num-key { height: 38px; }
 .place-bar .pbtn { font-size: 13.5px; padding: 9px 13px; }
-body.placing .act-wrap, body.placing #caseCard, body.placing .view-wrap, body.placing .joy, body.placing .topbar { display: none !important; }
-@media (max-width: 760px), (max-height: 560px) { body.placing .bottom-left { display: none !important; } }
+body.placing .act-wrap, body.placing #caseCard, body.placing .view-wrap, body.placing .joy, body.placing .topbar, body.placing .bottom-left { display: none !important; }
 @media (max-width: 520px) { .maison-box .panel-head { flex-wrap: wrap; } .maison-tabs { order: 3; flex: 1 0 100%; } .maison-tabs .seg-btn { flex: 1; } }
 @media (max-height: 500px) { .place-bar { left: auto; right: 8px; transform: none; bottom: 8px; width: 300px; } .place-bar .table-btns { flex-wrap: wrap; justify-content: center; gap: 5px; } .place-bar .pbtn { font-size: 12.5px; padding: 7px 9px; } .place-keys .num-key { height: 32px; } }
 .profil-ask { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; margin-top: 6px; max-width: 170px; font-size: 12.5px; line-height: 1.35; text-align: center; } .profil-ask input { font: inherit; font-size: 15px; font-weight: 700; width: 108px; padding: 7px 8px; border: 1.5px solid var(--border-strong); border-radius: 9px; } .profil-ask .pbtn { padding: 7px 10px; font-size: 12.5px; } .pbtn.danger { background: #b91c1c; color: #fff; border-color: #b91c1c; }
@@ -477,8 +476,8 @@ body.placing .act-wrap, body.placing #caseCard, body.placing .view-wrap, body.pl
 .livre:hover:not(:disabled), .livre:focus-visible { transform: translateY(-5px) rotate(-1.5deg); } .livre:disabled { filter: grayscale(0.8); opacity: 0.55; cursor: default; }
 .livre i { font-style: normal; font-size: 30px; line-height: 1; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.2); box-shadow: inset 0 0 0 2px rgba(255, 247, 220, 0.55); }
 .livre b { font-family: Georgia, 'Times New Roman', serif; font-size: 13.5px; line-height: 1.2; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4); } .livre small { font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); } .livre.fini small { background: #fde047; color: #713f12; }
-.livre-nums { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
-.livre-nums button { width: 31px; height: 31px; border-radius: 50%; border: 1.5px solid var(--border-strong); background: #fff; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
+.livre-nums { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 9px; }
+.livre-nums button { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1.5px solid var(--border-strong); background: #fff; font: inherit; font-size: 12.5px; font-weight: 800; color: var(--muted); cursor: pointer; }
 .livre-nums .done { background: #dcfce7; border-color: #86efac; color: #15803d; } .livre-nums .cur { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3); color: var(--ink); }
 .livre-ask { font-size: 14.5px; font-weight: 600; line-height: 1.45; margin: 0 0 9px; }
 .livre-fig { position: relative; display: flex; justify-content: center; padding: 10px; border-radius: 16px; background: #fffaf0; border: 1px solid #eadfc8; box-shadow: inset 0 0 26px rgba(180, 140, 60, 0.14); }
@@ -488,15 +487,34 @@ body.placing .act-wrap, body.placing #caseCard, body.placing .view-wrap, body.pl
 .k-mat svg { max-width: 400px; } .k-cubes svg { max-width: 250px; max-height: 38vh; } .k-balance svg { max-width: 380px; } .k-pyramide svg { max-width: 290px; } .k-allumettes svg { max-width: 440px; } .k-sudoku svg { max-width: 290px; } .k-carres svg { max-width: 300px; } .k-pieces svg { max-width: 400px; } .k-monnaie svg { max-width: 420px; } .k-pileface svg { max-width: 400px; } .k-trait svg { max-width: 300px; } .k-grenouilles svg { max-width: 420px; } .k-traversee svg { max-width: 440px; } .k-lampes svg { max-width: 250px; } .k-triangles svg { max-width: 270px; }
 .livre-msg { min-height: 1.45em; margin: 8px 0 4px; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.4; color: #475569; } .livre-msg.good { color: #15803d; } .livre-msg.bad { color: #b91c1c; }
 .livre-hint { margin: 4px 0; padding: 8px 11px; border-radius: 10px; background: #fef9c3; font-size: 13.5px; line-height: 1.4; }
-.livre-num { display: flex; flex-direction: column; align-items: center; gap: 7px; margin: 4px 0; } .livre-val { min-width: 76px; height: 42px; display: grid; place-items: center; border: 2px solid #fb923c; border-radius: 10px; font-size: 22px; font-weight: 800; }
+.livre-num { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0; } .livre-num .place-keys { flex: 1; max-width: 300px; } .livre-val { min-width: 58px; height: 42px; display: grid; place-items: center; border: 2px solid #fb923c; border-radius: 10px; font-size: 22px; font-weight: 800; }
 .livre-num .num-key.ok { background: #15803d; border-color: #166534; color: #fff; }
 .livre-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; margin: 9px 0 2px; } .livre-btns .pbtn { font-size: 13.5px; padding: 9px 14px; }
 .echecs rect[data-k], .livre-fig .cell { cursor: pointer; } .echecs .coord { font: 700 11px sans-serif; fill: #64748b; }
 .echecs .wp * { fill: #fff; stroke: #1f2937; stroke-width: 1.5; stroke-linejoin: round; } .echecs .bp * { fill: #1f2937; stroke: #f1f5f9; stroke-width: 1; stroke-linejoin: round; }
 .echecs .wp .eye { fill: #1f2937; stroke: none; } .echecs .bp .eye { fill: #f1f5f9; stroke: none; } .echecs .cut { fill: none !important; stroke-width: 1.7 !important; }
-.allumettes .wood { stroke: #f3cf8e; stroke-width: 6.5; stroke-linecap: round; } .allumettes .shade { stroke: rgba(0, 0, 0, 0.32); stroke-width: 6.5; stroke-linecap: round; } .allumettes .head { fill: #dc2626; stroke: #7f1d1d; stroke-width: 0.8; } .allumettes .shine { fill: #fff; opacity: 0.6; } .allumettes .hit { stroke: transparent; stroke-width: 22; stroke-linecap: round; }
+.allumettes .wood { stroke: #f3cf8e; stroke-width: 6.5; stroke-linecap: round; } .allumettes .shade { stroke: rgba(0, 0, 0, 0.32); stroke-width: 6.5; stroke-linecap: round; } .allumettes .head { fill: #dc2626; stroke: #7f1d1d; stroke-width: 0.8; } .allumettes .shine { fill: #fff; opacity: 0.6; } .allumettes .hit { stroke: transparent; stroke-width: 34; stroke-linecap: round; }
 .allumettes .match, .allumettes .slot { cursor: pointer; } .allumettes .fix { pointer-events: none; } .allumettes .slot .wood { stroke: rgba(255, 255, 255, 0.5); stroke-width: 4.5; stroke-dasharray: 3 7; } .allumettes .slot .head, .allumettes .slot .shade, .allumettes .slot .shine { display: none; } .allumettes .slot.from .wood { stroke: #fca5a5; }
 body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; font-size: 64px; background: #0b1026; animation: dodo 2.4s ease both; }
 @keyframes dodo { 0% { opacity: 0; } 25%, 75% { opacity: 0.96; } 100% { opacity: 0; } }
 /* téléphone étroit : les trois vues, les deux flèches et « Recentrer » tiennent sur une ligne, même quand la réserve « Dans ses pas » affiche ses minutes */
 @media (max-width: 420px) { .view-wrap { gap: 4px; right: 6px; } .view-btn { padding: 0 8px; font-size: 13px; } }
+/* une énigme à réponse chiffrée garde son pavé à l'écran : la figure se contente de la place qui reste */
+.k-cubes svg, .k-triangles svg, .k-balance svg, .k-pyramide svg { max-height: 30vh; }
+@media (max-height: 700px) and (max-width: 599px) { .k-cubes svg, .k-triangles svg, .k-balance svg, .k-pyramide svg { max-height: 25vh; } .livre-msg { min-height: 0; margin: 4px 0 2px; } }
+/* téléphone couché : la figure à gauche, l'énoncé, le pavé et les boutons à droite */
+@media (max-height: 500px) and (min-width: 600px) {
+  .livres-box { width: min(820px, 100%); } #livresBody.page { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); column-gap: 12px; align-content: start; }
+  #livresBody.page > * { grid-column: 2; } #livresBody.page > .livre-fig { grid-column: 1; grid-row: 1 / span 8; align-self: start; } #livresBody.page .livre-fig svg { max-height: calc(100dvh - 120px); }
+  .livre-ask { font-size: 13.5px; margin-bottom: 4px; } .livre-nums { margin-bottom: 5px; } .livre-msg { margin: 3px 0; }
+}
+/* --- retours des essais (v63) --- */
+.maison-item.cher { opacity: 0.6; }
+.place-bar .table-btns { flex-wrap: wrap; justify-content: center; gap: 5px; } @media (max-width: 420px) { .place-bar .pbtn { padding: 8px 9px; font-size: 12.5px; } }
+/* très petit téléphone : la rangée des vues tient avec « Recentrer » et les minutes de la vue « Dans ses pas » */
+@media (max-width: 380px) { .view-wrap { gap: 3px; right: 4px; } .view-btn { padding: 0 6px; font-size: 12px; } .view-rot { width: 34px; } .view-recenter { padding: 0 9px; } }
+/* au doigt, des boutons d'au moins 38 à 40 px */
+@media (pointer: coarse) {
+  #dlgFoot .pbtn { min-height: 40px; } .maison-tabs .seg-btn { min-height: 36px; padding: 6px 11px; font-size: 12.5px; } .profil-tools button { min-width: 38px; min-height: 38px; }
+  .pet-row .pbtn, #btnCloseMaison, #btnCloseLivres, #btnLivresBack, #btnMaison, #btnProfil { min-height: 38px; } .pet-row input { min-height: 38px; } #btnFoldCase { min-width: 40px; min-height: 34px; }
+}

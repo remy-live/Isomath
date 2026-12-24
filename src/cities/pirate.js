@@ -19,7 +19,7 @@ const COQUE = [[-LARG, POUPE], [LARG, POUPE], ...ETRAVE];
 
 export default {
   id: 'pirate',
-  label: 'Le bateau pirate', icon: '🏴‍☠️', meta: '1 carreau = 2 m • origine au milieu du pont', yaw: 0.7, pitch: 0.86, showGrid: true, showAxes: true,
+  label: 'Le bateau pirate', icon: '☠️', meta: '1 carreau = 2 m • origine au milieu du pont', yaw: 0.7, pitch: 0.86, showGrid: true, showAxes: true,
   build() {
     const { C, L } = makeLieu('pirate', { half: 7, salle: true, bg: '#1d5f85', seed: 641, walkers: 5, crowd: ['marin', 'capitaine', 'marin', 'pecheur', 'marin'], shape: (x, y) => dansCoque(x, y) });
     const X = L.X, Y = L.Y;
@@ -109,7 +109,7 @@ export default {
     L.prop('barrels', 1.9, 4.4); L.prop('barrels', 2.6, -5.6, 1.57); L.cyl(-2.4, 2.2, 0.3, 0.12, '#d6b98c', { top: '#b98a4f', n: 12 });
     /* ---------- cinq doublons ---------- */
     [[-2.3, -1.9], [2.7, -4.2], [-1.2, 5.3], [2.6, 1.9], [-0.3, -3.0]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'doublon' + i, group: 'doublons', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les doublons' : 'Un doublon', verb: 'Ramasser', icon: '🪙',
+      const q = L.gadget({ id: 'doublon' + i, group: 'doublons', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les doublons' : 'Un doublon', verb: 'Ramasser', icon: '💰',
         done: 'Cinq doublons de 27 g : 135 g d\'or. Avec les 347 du coffre, le butin compte 352 pièces : 29 chacun, et 4 pour le perroquet.' });
       fxItem(L, q, [makeCylPart(0, 0, 0.03, 0.05, 0.012, 10, '#eab308', '#fde047', { closeBottom: true })]);
     });

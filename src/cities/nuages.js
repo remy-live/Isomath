@@ -92,7 +92,7 @@ export default {
     const [ax, ay] = [12.6, 6.0];
     for (const d of [-0.3, 0.3]) L.rod([ax + d, ay + 0.12, 0], [ax + d * 0.8, ay, 0.86], 0.025, BOIS2);
     L.box(ax, ay, 0.66, 0.05, 0.5, '#1f2937', { z: 0.36, top: BOIS, ghost: true }); L.box(ax, ay - 0.03, 0.5, 0.006, 0.012, '#f8fafc', { z: 0.6, ghost: true }); L.box(ax, ay - 0.03, 0.012, 0.006, 0.3, '#f8fafc', { z: 0.46, ghost: true }); L.solidRect(ax, ay + 0.05, 0.7, 0.3);
-    L.gadget({ id: 'ardoise', x: ax, y: ay - 0.9, at: [ax, ay, 1.0], r: 0.5, name: "L'ardoise du météorologue", verb: 'Lire', icon: '🧮', dur: 1.2,
+    L.gadget({ id: 'ardoise', x: ax, y: ay - 0.9, at: [ax, ay, 1.0], r: 0.5, name: "L'ardoise du météorologue", verb: 'Lire', icon: '🔢', dur: 1.2,
       text: "Sur l'ardoise, un tableau : la pluie tombée (en millimètres) selon la durée de l'averse (en heures). C'est un tableau de proportionnalité, mais une case est effacée.",
       ask: { q: 'Quel nombre manque dans le tableau ?', answer: 20, hint: 'On passe de la première ligne à la seconde en multipliant par 2,5 : p(x) = 2,5x.',
         html: '<table class="dlg-table"><tr><th>x (heures)</th><td>2</td><td>4</td><td>6</td><td>8</td></tr><tr><th>p(x) (mm)</th><td>5</td><td>10</td><td>15</td><td>?</td></tr></table>' },
@@ -108,7 +108,7 @@ export default {
       game: { kind: 'hanoi', n: 4, skin: { nom: ['anneau', 'anneaux'], cols: ARC.slice(1, 5).reverse() } }, done: 'Quinze coups : 2 × 2 × 2 × 2 − 1. Avec un anneau de plus, il en faudrait 31.' });
     /* ---------- cinq plumes d'or à ramasser ---------- */
     [[1.4, 1.4], [6.2, 4.8], [9.2, 11.4], [13.0, 12.4], [1.4, 9.6]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'plume' + i, group: 'plumes', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? "Les plumes d'or" : "Une plume d'or", verb: 'Ramasser', icon: '🪶',
+      const q = L.gadget({ id: 'plume' + i, group: 'plumes', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? "Les plumes d'or" : "Une plume d'or", verb: 'Ramasser', icon: '🕊️',
         done: "Cinq plumes d'or. L'oiseau-tonnerre en perd 3 par jour : en x jours, 3x plumes. Une fonction linéaire de plus !" });
       fxItem(L, q, [makeBlobPart(0, 0, 0.14, 0.035, 0.012, 0.12, 6, 4, '#facc15'), makeCylPart(0, 0, 0, 0.008, 0.06, 4, '#fef9c3', '#fef9c3')]);
     });

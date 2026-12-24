@@ -36,7 +36,7 @@ export default {
     L.poi('Le bar', 1.5, 3.2, 0.9, 'Le bar : jus de fruits, sirops et limonade.');
     /* ---------- l'addition ---------- */
     L.box(1.5, 1.5, 0.4, 0.3, 0.2, '#1f2937', { z: 0.5, ghost: true }); L.solidRect(1.5, 1.5, 0.5, 0.4);
-    L.gadget({ id: 'addition', x: 2.35, y: 1.6, at: [1.5, 1.5, 1.1], r: 0.5, name: "L'addition", verb: 'Calculer', icon: '🧾', dur: 1.5,
+    L.gadget({ id: 'addition', x: 2.35, y: 1.6, at: [1.5, 1.5, 1.1], r: 0.5, name: "L'addition", verb: 'Calculer', icon: '📃', dur: 1.5,
       text: "La caisse du bar. La table 4 a une addition de 64 €, et veut laisser un pourboire de 10 %.",
       ask: [{ q: 'Quel est le montant du pourboire, en centimes ?', answer: 640, hint: '10 %, c\'est le dixième : 64 € ÷ 10 = 6,40 €.' }, { q: 'Combien la table paie-t-elle en tout, en centimes ?', answer: 7040, hint: '64 € + 6,40 € = 70,40 €.' }], sfx: [[1200, 0.1, 'sine', 0.05, 0.2]], again: 'Ding ! Soixante-dix euros et quarante centimes, pourboire compris.' });
     /* ---------- le chariot de desserts ---------- */
@@ -67,7 +67,7 @@ export default {
     L.glow(1.4, 11.2, 0.3, 0.7, '251,146,60', () => 0.5 + 0.5 * (gadgetU(pizza) > 0 && gadgetU(pizza) < 1 ? 1 : 0));
     fxShow(L, pizza, [makeCylPart(0, 0, 0, 0.2, 0.025, 12, '#fbbf24', '#dc2626', { closeBottom: true }), makeRodPart([0.1, 0, 0.01], [0.7, 0, 0.06], 0.012, '#a16207')], 1.5, 11.2, 0.2, u => M4.T(-0.4 * Math.sin(u * Math.PI), 0, 0));
     L.box(6.6, 13.5, 1.6, 0.6, 0.5, INOX2, { top: '#7dd3fc' });
-    const plonge = L.gadget({ id: 'plonge', x: 6.6, y: 12.7, at: [6.6, 13.5, 1.0], r: 0.55, name: 'La plonge', verb: 'Faire la vaisselle à', icon: '🫧', toggle: true, dur: 1,
+    const plonge = L.gadget({ id: 'plonge', x: 6.6, y: 12.7, at: [6.6, 13.5, 1.0], r: 0.55, name: 'La plonge', verb: 'Faire la vaisselle à', icon: '💦', toggle: true, dur: 1,
       text: "La plonge. Après le service, il y a 120 assiettes à laver ; le lave-vaisselle en prend 15 par panier.",
       ask: { q: 'Combien de paniers faut-il passer ?', answer: 8, hint: '120 ÷ 15 : 15 × 8 = 120.' }, again: 'Ça mousse ou ça s\'arrête : huit paniers, pas un de moins.' });
     fxRise(L, plonge, 6.6, 13.5, 0.5, 6, ['#f8fafc', '#e0f2fe'], 0.5, { size: 0.05, spread: 0.4, rate: 1.0 });

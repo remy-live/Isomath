@@ -15,7 +15,7 @@ const TOURNEE = [[4.6, 5.2], [9.4, 5.2], [9.4, 10.0], [4.6, 10.0], [4.6, 5.2]]; 
 
 export default {
   id: 'marche',
-  label: 'Le marché de Géomé', icon: '🧺', meta: '1 carreau = 5 m • origine dans le coin de la place', yaw: 0.7, pitch: 0.84, showGrid: true, showAxes: true,
+  label: 'Le marché de Géomé', icon: '🛒', meta: '1 carreau = 5 m • origine dans le coin de la place', yaw: 0.7, pitch: 0.84, showGrid: true, showAxes: true,
   build() {
     const { C, L } = makeLieu('marche', { half: 7, origin: 'coin', ground: PAVE, seed: 541, walkers: 11, crowd: ['shopper', 'elder', 'kid', 'shopper', 'epicier', 'shopper', 'fleuriste', 'kid', 'plain', 'shopper', 'fromagere'] });
     const X = L.X, Y = L.Y;

@@ -239,7 +239,7 @@ export function advAction() {
     if (Math.hypot(P.x - LIFT.exit[0], P.y - LIFT.exit[1]) < 0.6) return { kind: 'adv', leave: true, label: '🚪 Sortir de la Tour' };
     /* sur un palier, devant sa porte : l'escalier ramène dehors, de n'importe quel étage */
     if (P.x < LIFT.cab[0] && Math.hypot(P.x - LIFT.stairs[0], P.y - LIFT.stairs[1]) < 0.55) return { kind: 'adv', leave: true, label: "🚪 Sortir par l'escalier" };
-    return inCab(P.x, P.y) && Math.abs(LIFT.z - liftZ(LIFT.floor)) < 0.02 ? { kind: 'adv', panel: true, label: "🛗 Ouvrir le panneau de l'ascenseur" } : null;
+    return inCab(P.x, P.y) && Math.abs(LIFT.z - liftZ(LIFT.floor)) < 0.02 ? { kind: 'adv', panel: true, label: "🔼 Ouvrir le panneau de l'ascenseur" } : null;
   }
   if (ch.type === 'tasks') { const t = st.steps[st.i]; return Math.hypot(P.x - t.x, P.y - t.y) < 0.8 ? { kind: 'adv', task: true, label: t.act } : null; }
   if (ch.type === 'speed') {
@@ -270,16 +270,16 @@ export function doAdvAction(a) {
   if (a.tower) { passDoor(() => { ADV.keep = st; loadCity('tour', { quiet: true }); }); return; }
   if (a.panel) {   /* l'étage à taper (touche + / −) : la cabine y va, puis on passe au trajet suivant */
     const r = curRound();
-    openDlg([{ who: "🛗 Le panneau de l'ascenseur", text: `${r.text}\nTape le numéro de cet étage.`, num: { answer: r.target, hint: r.hint, signed: true, onGood: tries => { st.errors += tries; r.ok = true; return 0; } } }], () => {
+    openDlg([{ who: "🔼 Le panneau de l'ascenseur", text: `${r.text}\nTape le numéro de cet étage.`, num: { answer: r.target, hint: r.hint, signed: true, onGood: tries => { st.errors += tries; r.ok = true; return 0; } } }], () => {
       if (!r.ok) return;
       LIFT.floor = r.target; st.round++; SFX.ok();
-      if (st.round >= st.rounds.length) completeChapter(st.errors, st.errors ? '' : 'Tous les étages trouvés du premier coup !'); else { toast('🛗 En route ! Lis la demande suivante pendant le trajet.', 'ok'); updateCard(); }
+      if (st.round >= st.rounds.length) completeChapter(st.errors, st.errors ? '' : 'Tous les étages trouvés du premier coup !'); else { toast('🔼 En route ! Lis la demande suivante pendant le trajet.', 'ok'); updateCard(); }
     });
     return;
   }
   if (a.till) {   /* la caisse enregistreuse : le prix à taper, l'énigme à côté du pavé */
     const c = st.clients[st.k];
-    openDlg([{ who: `🧾 ${ch.title}`, text: `${c.say}\n${c.q}`, table: c.table, num: { answer: c.answer, hint: c.hint, signed: c.signed, onGood: tries => { st.errors += tries; c.paid = true; return 0; } } }], () => { if (c.paid) nextClient(`✔ ${c.done}`); });
+    openDlg([{ who: `📃 ${ch.title}`, text: `${c.say}\n${c.q}`, table: c.table, num: { answer: c.answer, hint: c.hint, signed: c.signed, onGood: tries => { st.errors += tries; c.paid = true; return 0; } } }], () => { if (c.paid) nextClient(`✔ ${c.done}`); });
     return;
   }
   if (a.task) {
@@ -410,9 +410,9 @@ function giveChange() {
   nextClient(`✔ ${euros(c.price)} + ${euros(due)} = ${euros(c.pay)}.`);
 }
 /* ce qu'on peut utiliser sur le comptoir : [x, action] ; le détective s'en sert en se tenant derrière, à la même abscisse */
-const shopSpots = st => (chapter().shop !== 'bakery' ? [[SHOP_ROOM.tillX, { till: true, label: '🧾 Encaisser à la caisse' }]]
+const shopSpots = st => (chapter().shop !== 'bakery' ? [[SHOP_ROOM.tillX, { till: true, label: '📃 Encaisser à la caisse' }]]
   : [...(st.tray.length ? [[SHOP_ROOM.giveX, { give: true, label: '🤝 Rendre cette monnaie au client' }], [SHOP_ROOM.binX, { back: true, label: '↩ Tout remettre dans le tiroir' }]] : []),
-    ...SHOP_COINS.map((v, i) => [SHOP_ROOM.slotX(i), { coin: v, label: `🪙 Prendre ${v >= 500 ? 'un billet de' : 'une pièce de'} ${coinLabel(v)}` }])]);
+    ...SHOP_COINS.map((v, i) => [SHOP_ROOM.slotX(i), { coin: v, label: `💰 Prendre ${v >= 500 ? 'un billet de' : 'une pièce de'} ${coinLabel(v)}` }])]);
 /* un clic sur l'un d'eux : où aller se placer pour s'en servir (ui/input.js y mène le détective puis déclenche l'action) */
 export function advTap(sx, sy, cam) {
   const st = ADV.st; if (EXPRESS.mode !== 'aventure' || !st || !st.inside || st.done) return null;
@@ -536,7 +536,7 @@ export function advLabels() {
   if (ch.type === 'shop' && !st.done && !st.inside) out.push({ x: st.door[0], y: st.door[1], z: 0.55, text: `🚪 ${ch.poi}`, o });
   if (ch.type === 'shop' && st.inside && !st.done) {
     out.push({ x: SHOP_ROOM.door[0], y: SHOP_ROOM.door[1] - 0.3, z: 0.3, text: '🚪 Sortie', o });
-    if (ch.shop !== 'bakery') out.push({ x: SHOP_ROOM.tillX, y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.6, text: '🧾 Caisse', o });
+    if (ch.shop !== 'bakery') out.push({ x: SHOP_ROOM.tillX, y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.6, text: '📃 Caisse', o });
     else {   /* la valeur de chaque casier, et ce qu'il y a sur le plateau (sans le total : compter, c'est l'exercice) */
       SHOP_COINS.forEach((v, i) => out.push({ x: SHOP_ROOM.slotX(i), y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.32, text: coinLabel(v), o }));
       out.push({ x: SHOP_ROOM.giveX, y: SHOP_ROOM.rowY, z: SHOP_ROOM.top + 0.32, text: st.tray.length ? st.tray.map(coinLabel).join(' + ') : 'Plateau vide', o: { ...o, bg: '#fff', fg: '#17202a' } });

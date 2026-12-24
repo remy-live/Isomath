@@ -83,16 +83,16 @@ export default {
         { q: 'La pêche commence à 8 h 50 et finit à 9 h 20. Combien de minutes dure-t-elle ?', answer: 30, hint: 'De 8 h 50 à 9 h : 10 minutes. Puis encore 20 minutes.' }], again: 'Pour les durées, on passe par l\'heure ronde.' });
     const [ox, oy] = [12.6, 8.9];
     P(makeCylPart(X(ox), Y(oy), 0, 0.26, 0.08, 10, NEIGE2, '#ffffff', { smooth: true }), makeBlobPart(X(ox), Y(oy), 0.68, 0.07, 0.36, 0.6, 12, 6, GLACE2), makeBlobPart(X(ox - 0.05), Y(oy), 0.68, 0.03, 0.3, 0.52, 12, 6, '#e0f7ff')); L.solidRect(ox, oy, 0.2, 0.74);
-    L.gadget({ id: 'miroir', x: ox - 0.9, y: oy, at: [ox, oy, 1.4], r: 0.5, name: 'Le miroir de glace', verb: 'Se regarder dans', icon: '🪞', dur: 1.5,
+    L.gadget({ id: 'miroir', x: ox - 0.9, y: oy, at: [ox, oy, 1.4], r: 0.5, name: 'Le miroir de glace', verb: 'Se regarder dans', icon: '👀', dur: 1.5,
       text: "Le miroir de glace renvoie de chaque point son symétrique : aussi loin du miroir, mais de l'autre côté. Le miroir est dressé sur la droite d'abscisse 5.",
       ask: [{ q: 'Un flocon est au point d\'abscisse 3. Quelle est l\'abscisse de son reflet ?', answer: 7, hint: 'Le flocon est à 2 carreaux du miroir. Son reflet aussi, de l\'autre côté : 5 + 2.' }, { q: 'Un manchot voit son reflet au point d\'abscisse 9. Quelle est son abscisse à lui ?', answer: 1, hint: 'Le reflet est à 4 carreaux du miroir : le manchot aussi, de l\'autre côté. 5 − 4.' }], again: 'Symétrie : même distance au miroir, de l\'autre côté.' });
     /* ---------- deux casse-tête : les seaux d'eau glacée, les blocs de l'igloo ---------- */
-    L.gadget({ id: 'seauxglace', x: 7.4, y: 11.5, at: [7.4, 12.4, 0.8], r: 0.5, name: "Les seaux d'eau glacée", verb: 'Transvaser', icon: '🪣', dur: 2,
+    L.gadget({ id: 'seauxglace', x: 7.4, y: 11.5, at: [7.4, 12.4, 0.8], r: 0.5, name: "Les seaux d'eau glacée", verb: 'Transvaser', icon: '💧', dur: 2,
       text: "Pour souder deux blocs de glace, il faut exactement 1 litre d'eau. Le bâtisseur n'a que deux seaux sans graduation : un de 5 litres et un de 3 litres.",
       prop() { for (const [d, h] of [[-0.17, 0.34], [0.17, 0.24]]) { L.cyl(7.4 + d, 12.4, 0.12, h, '#94a3b8', { n: 10, top: '#7dd3fc' }); L.rod([7.4 + d - 0.12, 12.4, h], [7.4 + d + 0.12, 12.4, h + 0.1], 0.008, '#475569'); } },
       game: { kind: 'jugs', a: 5, b: 3, goal: 1, names: ['le seau de 5 L', 'le seau de 3 L'] }, done: 'Un litre tout rond : 3 + 3 − 5 = 1.' });
     L.solidCirc(1.4, 8.0, 0.3);
-    L.gadget({ id: 'blocs', x: 2.3, y: 8.0, at: [1.4, 8.0, 0.8], r: 0.5, name: "Les blocs de l'igloo", verb: 'Empiler', icon: '🧊', dur: 2,
+    L.gadget({ id: 'blocs', x: 2.3, y: 8.0, at: [1.4, 8.0, 0.8], r: 0.5, name: "Les blocs de l'igloo", verb: 'Empiler', icon: '❄️', dur: 2,
       text: "Trois blocs de glace, du plus grand au plus petit, à porter sur la tour de droite. Un seul à la fois, et jamais un grand sur un petit : il le fendrait !",
       prop() { for (let k = 0; k < 3; k++) P(makeCylPart(X(1.4), Y(8.0), k * 0.1, 0.3 - k * 0.07, 0.1, 6, k % 2 ? GLACE2 : GLACE, '#ffffff', { closeBottom: k > 0 })); },
       game: { kind: 'hanoi', n: 3, skin: { nom: ['bloc', 'blocs'], forme: 'glace', cols: ['#e0f2fe', GLACE, GLACE2] } }, done: 'Sept voyages, pas un de plus : l\'igloo peut être fini avant la nuit.' });

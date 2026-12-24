@@ -44,7 +44,7 @@ export default {
     for (const x of [EX - 0.7, EX, EX + 0.7]) for (const y of [EY - 0.2, EY + 0.2]) L.rod([x, y, 0], [x, y, 2.3], 0.018, '#64748b');
     for (const z of [0.75, 1.5, 2.25]) L.box(EX, EY, 1.5, 0.44, 0.03, '#b45309', { z, ghost: true });
     L.solidRect(EX, EY, 1.5, 0.5);
-    L.gadget({ id: 'echafaudage', x: EX - 1.15, y: EY - 0.5, at: [EX, EY, 1.6], r: 0.55, name: "L'échafaudage", verb: 'Grimper sur', icon: '🪜', dur: 8,
+    L.gadget({ id: 'echafaudage', x: EX - 1.15, y: EY - 0.5, at: [EX, EY, 1.6], r: 0.55, name: "L'échafaudage", verb: 'Grimper sur', icon: '🧗', dur: 8,
       text: "L'échafaudage de la façade : des planchers tous les 2,50 m. Pour poser les fenêtres du dernier étage, il faudra 4 planchers.",
       ask: { q: 'À quelle hauteur sera le quatrième plancher, en mètres ?', answer: 10, hint: '4 × 2,5.' },
       ride: { dur: 8, pose: 'hang', at: u => { const on = Math.min(1, u / 0.12, (1 - u) / 0.12), k = Math.sin(Math.min(1, Math.max(0, (u - 0.12) / 0.76)) * Math.PI); return [X(EX - 0.82 - 0.33 * (1 - on)), Y(EY - 0.5 * (1 - on)), 2.1 * k, 0]; } }, landed: 'Trois planchers grimpés, trois planchers redescendus : attention au vertige.' });
@@ -92,7 +92,7 @@ export default {
       t => M4.mul(M4.T(X(TX - 0.2), Y(TY), 0.46), M4.mul(M4.RY(Math.PI / 2 - 0.2), M4.RZ(gadgetU(toupie) > 0 ? t * 2 : 0.4))));
     /* ---------- le mur de briques ---------- */
     L.box(11.6, 5.7, 1.0, 0.22, 0.7, '#b45309', { top: '#c2410c' }); for (const z of [0.175, 0.35, 0.525]) L.box(11.6, 5.585, 1.0, 0.012, 0.014, '#fed7aa', { z, ghost: true });
-    L.gadget({ id: 'mur', x: 11.6, y: 4.95, at: [11.6, 5.7, 1.1], r: 0.55, name: 'Le mur de briques', verb: 'Mesurer', icon: '🧱', dur: 1.5,
+    L.gadget({ id: 'mur', x: 11.6, y: 4.95, at: [11.6, 5.7, 1.1], r: 0.55, name: 'Le mur de briques', verb: 'Mesurer', icon: '🏗️', dur: 1.5,
       text: "Le maçon monte un mur de 5 m de long sur 2 m de haut. Il lui faut 50 briques par mètre carré.",
       ask: [{ q: 'Quelle est l\'aire du mur, en mètres carrés ?', answer: 10, hint: '5 × 2.' }, { q: 'Combien de briques lui faut-il ?', answer: 500, hint: '10 × 50.' }], again: 'Cinq cents briques, posées une à une : un mur bien d\'aplomb.' });
     /* ---------- le camion-benne et son tas de gravier ---------- */
@@ -108,7 +108,7 @@ export default {
     fxSpray(L, benne, BX, BY + 0.7, 0.3, 8, ['#a8a29e', '#78716c'], 0.3, 0.1, { dir: 1.57, fan: 0.6, rate: 1.6 });
     /* ---------- les dalles à déplacer : des tours de Hanoï à quatre étages ---------- */
     L.box(10.6, 3.0, 1.9, 0.6, 0.05, '#a16207', { top: '#ca8a04' }); const pile = { fait: false };
-    const jeuDalles = L.gadget({ id: 'dalles', x: 10.6, y: 2.2, at: [10.6, 3.0, 0.9], r: 0.55, name: 'Les dalles de béton', verb: 'Déplacer', icon: '🧩', dur: 1.5, bonus: 3,
+    const jeuDalles = L.gadget({ id: 'dalles', x: 10.6, y: 2.2, at: [10.6, 3.0, 0.9], r: 0.55, name: 'Les dalles de béton', verb: 'Déplacer', icon: '🎲', dur: 1.5, bonus: 3,
       text: "Quatre dalles de béton empilées, de la plus grande à la plus petite. Il faut déplacer la pile sur l'emplacement de droite, une dalle à la fois, sans jamais poser une grande sur une petite : elle la briserait.",
       game: { kind: 'hanoi', n: 4, skin: { nom: ['dalle', 'dalles'], fem: true, cols: ['#cbd5e1', '#94a3b8', '#cbd5e1', '#94a3b8'] }, rule: 'Amène les quatre dalles sur l\'emplacement de droite. Touche un emplacement pour prendre la dalle du dessus, puis un autre pour la poser. Jamais une grande sur une petite.' },
       fire: () => { pile.fait = true; }, again: 'Quinze coups au minimum : 2 × 2 × 2 × 2 − 1.' });

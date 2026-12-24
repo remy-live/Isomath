@@ -63,7 +63,7 @@ export default {
     C.wander = [[2, 4], [7, 2], [11, 2.2], [16, 4], [2, 14], [7, 16], [11, 15.8], [16, 13], [2.2, 8], [15.8, 10.4], [5, 7], [5, 11], [8, 5], [10, 5.2], [13, 8], [13, 11.6], [8, 13], [10.4, 12.6], [8.2, 8], [9.8, 8.4]].map(([x, y]) => ({ x, y }));
     C.nWalkers = 10;
     C.spots = [
-      { x: 9, y: 3.5, z: H + 0.6, icon: '🧮', title: 'Le compteur de marches', desc: 'Soixante marches de 20 cm pour chaque étage : 12 m de montée à chaque fois.' },
+      { x: 9, y: 3.5, z: H + 0.6, icon: '🔢', title: 'Le compteur de marches', desc: 'Soixante marches de 20 cm pour chaque étage : 12 m de montée à chaque fois.' },
       { x: 9, y: 5.6, z: H + 0.9, icon: '⛲', title: 'Les deux fontaines', desc: "Elles sont symétriques l'une de l'autre par rapport au centre de la ville." },
       { x: 10.2, y: 7.8, z: 2 * H + 0.4, icon: '🔭', title: 'Le sommet', desc: 'À 24 m, on voit que la ville est faite de trois carrés : 18, 10 et 4 carreaux de côté.' }
     ];

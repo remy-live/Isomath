@@ -10,7 +10,7 @@ import { colRect, G, newCity } from '../world/kit.js';
 
 export default {
   id: 'tour', place: true,
-  label: 'La Tour', icon: '🛗', meta: "Prends l'ascenseur", yaw: 0.7, pitch: 0.9, showGrid: false, showAxes: false,
+  label: 'La Tour', icon: '🔼', meta: "Prends l'ascenseur", yaw: 0.7, pitch: 0.9, showGrid: false, showAxes: false,
   build() {
     LIFT.floor = 0; LIFT.z = liftZ(0);   /* la ville se construit cabine au niveau 0 : la grille de déplacement voit tous les passages ouverts */
     const C = newCity('tour'), z0 = liftZ(0), top = liftZ(LIFT.max) + 0.9, [cx0, cy0, cx1, cy1] = LIFT.cab, [lx0, ly0, lx1, ly1] = LIFT.ledge;

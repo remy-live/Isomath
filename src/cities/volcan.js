@@ -82,7 +82,7 @@ export default {
       text: "La sonde plongée dans la coulée affiche 1 100 °C. Le thermomètre de la station, lui, indiquait ce matin −5 °C dans l'air.",
       ask: { q: 'Quel est l\'écart entre ces deux températures, en degrés ?', answer: 1105, hint: '1 100 − (−5) : soustraire −5, c\'est ajouter 5.' }, again: 'Mille cent degrés : la roche coule comme du miel.' });
     for (const d of [-0.26, 0.26]) L.cyl(2.2 + d, -2.0, 0.03, 0.9, '#78350f'); L.box(2.2, -2.0, 0.6, 0.05, 0.4, '#fef3c7', { z: 0.4, ghost: true });
-    L.gadget({ id: 'panneau', x: 2.2, y: -2.7, at: [2.2, -2.0, 1.1], r: 0.5, name: 'Le panneau de la coulée', verb: 'Lire', icon: '🪧', dur: 1.5,
+    L.gadget({ id: 'panneau', x: 2.2, y: -2.7, at: [2.2, -2.0, 1.1], r: 0.5, name: 'Le panneau de la coulée', verb: 'Lire', icon: '📋', dur: 1.5,
       text: "« Depuis le début de l'éruption, le volcan a émis 3 × 10⁶ m³ de lave. » Un camion-benne transporte 10 m³.",
       ask: { q: 'Combien de camions faudrait-il pour emporter toute cette lave ? (Écris le nombre en entier.)', answer: 300000, hint: '3 × 10⁶ ÷ 10 = 3 × 10⁵.' }, again: 'Trois cent mille camions : 3 × 10⁵.' });
     L.cyl(-2.4, -4.2, 0.04, 1.4, '#64748b'); L.box(-2.4, -4.2, 0.26, 0.2, 0.16, '#dc2626', { z: 1.4, ghost: true });
@@ -92,7 +92,7 @@ export default {
     L.glow(-2.4, -4.2, 1.5, 0.8, '220,38,38', () => (gadgetU(sirene) > 0 && gadgetU(sirene) < 1 ? 1 : 0));
     /* ---------- cinq bombes volcaniques ---------- */
     [[-6.4, 6.4], [6.4, 6.2], [1.6, -4.4], [-6.6, -6.2], [3.4, 5.8]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'bombe' + i, group: 'bombes', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les bombes volcaniques' : 'Une bombe volcanique', verb: 'Ramasser', icon: '🪨',
+      const q = L.gadget({ id: 'bombe' + i, group: 'bombes', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les bombes volcaniques' : 'Une bombe volcanique', verb: 'Ramasser', icon: '🗿',
         done: 'Cinq bombes volcaniques de 2,4 kg chacune : 12 kg de roche pour le laboratoire.' });
       fxItem(L, q, [makeBallPart(0, 0, 0.07, 0.07, 6, 4, '#44403c'), makeBallPart(0.03, 0.02, 0.1, 0.03, 5, 3, '#f97316')]);
     });

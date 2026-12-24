@@ -42,7 +42,7 @@ export function renderDlg() {
           [...opts.children].forEach((x, j) => { x.disabled = true; if (j === pg.quiz.ok) x.classList.add('good'); });
           if (!good) b.classList.add('bad');
           why.className = 'dlg-why show' + (good ? '' : ' warn');
-          why.textContent = typo((good ? '✔ Bravo ! +1 🪙 — ' : '✘ Raté : la bonne réponse était ' + pg.quiz.opts[pg.quiz.ok] + '. ') + pg.quiz.why);
+          why.textContent = typo((good ? '✔ Bravo ! +1 💰 — ' : '✘ Raté : la bonne réponse était ' + pg.quiz.opts[pg.quiz.ok] + '. ') + pg.quiz.why);
           if (good) SFX.ok(); else SFX.warn();
           if (pg.quiz.onAnswer) pg.quiz.onAnswer(good);
           addNext(); return;

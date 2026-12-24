@@ -78,7 +78,7 @@ export default {
     ];
     C.spots = [
       { x: 10.6, y: 9.9, z: 0.2, icon: '☕', title: 'Terrasse animée', desc: 'Le serveur compte : 6 avenues, 6 angles de 60°… et 6 cafés à servir !' },
-      { x: 9, y: 7.3, z: 0.2, icon: '🧭', title: 'Rose des vents', desc: 'Gravée au sol : un tour complet mesure 360°.' },
+      { x: 9, y: 7.3, z: 0.2, icon: '🗺️', title: 'Rose des vents', desc: 'Gravée au sol : un tour complet mesure 360°.' },
       { x: 4.1, y: 11.8, z: 0.2, icon: '🌸', title: 'Kiosque aux fleurs', desc: 'Les tulipes sont plantées en cercle, à égale distance du centre.' },
       { x: 14.6, y: 12.2, z: 0.2, icon: '🎡', title: 'Souvenir de manège', desc: 'Un demi-tour = 180° : on se retrouve juste en face !' }
     ];

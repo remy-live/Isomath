@@ -68,7 +68,7 @@ export default {
     C.nWalkers = 11;
     C.zAt = () => 0; C.blocked = () => false; C.roadAt = () => 0;
     C.spots = [
-      { x: 2.4, y: 14.6, z: 0.2, icon: '🧮', title: 'Le boulier du maître', desc: '7 × 7 = 49 : un carré parfait, sur la grande diagonale de la table… là où coule la fontaine.' },
+      { x: 2.4, y: 14.6, z: 0.2, icon: '🔢', title: 'Le boulier du maître', desc: '7 × 7 = 49 : un carré parfait, sur la grande diagonale de la table… là où coule la fontaine.' },
       { x: 16.8, y: 15.4, z: 0.2, icon: '🦆', title: 'Canards comptables', desc: 'Ils nagent par 3… puis par 4. Combien sont-ils ? Un multiple de 12 !' },
       { x: 1.3, y: 2.6, z: 0.2, icon: '🏛️', title: 'Statue de Pythagore', desc: 'Le savant grec a donné son nom à la table de multiplication… et à un célèbre théorème.' }
     ];

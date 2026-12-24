@@ -1,12 +1,12 @@
 /* La maison à l'écran (game/maison.js) : sa fiche, son panneau (meubles, animaux, trophées) et la barre où l'on écrit les coordonnées d'un meuble à poser. */
 import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
-import { $ } from '../core/dom.js';
+import { $, escHtml } from '../core/dom.js';
 import { BASE_SCALE, typo } from '../core/util.js';
 import { adoptPet, ANIMALS, leavePet, MAX_PETS, petHow, petMet, petName, petSave, renamePet, walkPet } from '../game/animals.js';
 import { SFX } from '../game/audio.js';
 import { coinsLeft } from '../game/cosmetics.js';
 import { furnitureOf } from '../game/furniture.js';
-import { canStore, forSale, goMaison, maisonAllowed, maisonSave, newRooms, nextRoom, patPet, placeName, putFurniture, rebuildMaison, solvedCount, stockOf, storeFurniture, turnFurniture, whyNot } from '../game/maison.js';
+import { atMaison, CAM_KEYS, canStore, forSale, goMaison, maisonAllowed, maisonSave, newRooms, nextRoom, patPet, placeName, putFurniture, rebuildMaison, solvedCount, stockOf, storeFurniture, turnFurniture, whyNot } from '../game/maison.js';
 import { curProfile } from '../game/profiles.js';
 import { isDone, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
@@ -19,21 +19,20 @@ import { PITCH_MAX, setPov } from './input.js';
 import { bindLivres, openLivres } from './livres-panel.js';
 import { toast } from './toast.js';
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const s = n => (n > 1 ? 's' : '');
 
 /* ---------- entrer ---------- */
 export function enterMaison() {
-  closeDlg(true); $('homeModal').classList.remove('show'); document.body.classList.add('started'); goMaison();
+  const was = atMaison(); closeDlg(true); $('homeModal').classList.remove('show'); document.body.classList.add('started'); goMaison();
   const m = maisonSave(), rooms = newRooms(), p = curProfile();
   if (!m.intro) {
     m.intro = true; saveGame();
     openDlg([{ who: `🏡 Bienvenue chez toi${p ? ', ' + p.name : ''} !`, text: 'C\'est ta maison de détective. Chaque enquête résolue y pose un trophée, et ajoute un morceau au Compas d\'Or sous sa cloche.' },
       { who: '📚 Ton lit et ta bibliothèque', text: 'Ils sont déjà là. Les livres de la bibliothèque sont pleins de casse-tête à manipuler : allumettes, pièces, grenouilles, échecs… Chaque énigme résolue rapporte une pièce.' },
-      { who: '🪑 À toi de la meubler', text: 'Le sol est quadrillé, comme en ville. Pour poser un meuble, tu donnes ses coordonnées : l\'abscisse, puis l\'ordonnée.\nUn tapis et un fauteuil te sont offerts. Les autres meubles s\'achètent avec tes pièces.' },
-      { who: '🐾 Et des animaux', text: `Des animaux rencontrés pendant tes enquêtes voudront vivre ici : ${MAX_PETS} au plus. L'un d'eux peut t'accompagner en ville.`, buttons: [{ label: 'Plus tard', cls: '', fn: () => {} }, { label: '🪑 Poser un meuble →', cls: 'green', fn: () => openMaison('meubles') }] }]);
-  } else if (rooms.length) openDlg([{ who: '🔨 La maison a grandi !', text: `Tes enquêtes portent leurs fruits : ${rooms.map(r => r.name).join(' et ')} ${rooms.length > 1 ? 'sont ouverts' : 'est ouvert'}. Va voir !` }]);
-  else if (m.fresh.length) toast(m.fresh.length > 1 ? `🏆 ${m.fresh.length} nouveaux trophées sur l'étagère !` : `🏆 Nouveau trophée : ${TROPHIES[m.fresh[0]][0]} !`, 'ok');
+      { who: '🛋️ À toi de la meubler', text: 'Le sol est quadrillé, comme en ville. Pour poser un meuble, tu donnes ses coordonnées : l\'abscisse, puis l\'ordonnée.\nUn tapis et un fauteuil te sont offerts. Les autres meubles s\'achètent avec tes pièces.' },
+      { who: '🐾 Et des animaux', text: `Des animaux rencontrés pendant tes enquêtes voudront vivre ici : ${MAX_PETS} au plus. L'un d'eux peut t'accompagner en ville.`, buttons: [{ label: 'Plus tard', cls: '', fn: () => {} }, { label: '🛋️ Poser un meuble →', cls: 'green', fn: () => openMaison('meubles') }] }]);
+  } else if (rooms.length) openDlg([{ who: '🔨 La maison a grandi !', text: `Tes enquêtes portent leurs fruits : ${rooms.length > 1 ? `${rooms.slice(0, -1).map(r => r.name).join(', ')} et ${rooms[rooms.length - 1].name} sont ouverts` : `${rooms[0].name} est ouvert`}. Va voir !` }]);
+  else if (!was && m.fresh.length) toast(m.fresh.length > 1 ? `🏆 ${m.fresh.length} nouveaux trophées sur l'étagère !` : `🏆 Nouveau trophée : ${TROPHIES[m.fresh[0]][0]} !`, 'ok');
 }
 
 export function updateMaisonCard() {
@@ -42,7 +41,7 @@ export function updateMaisonCard() {
   for (const id of ['btnAnswer', 'btnReveal', 'btnNextCase']) $(id).classList.remove('show');
   $('caseLvl').textContent = '🏡'; $('caseChapter').textContent = 'Chez moi'; $('caseTitle').textContent = p ? `La maison de ${p.name}` : 'Ma maison';
   $('caseClue').textContent = typo(n ? `Encore ${left} enquête${s(left)} à résoudre pour ouvrir ${n.name}.` : 'Ta maison est complète : salon, jardin, bureau et grenier.');
-  $('caseMeta').textContent = `${coinsLeft()} 🪙 • ${k}/${CITY_ORDER.length} trophées • ${petSave().home.length}/${MAX_PETS} animaux`;
+  $('caseMeta').textContent = `${coinsLeft()} 💰 • ${k}/${CITY_ORDER.length} trophées • ${petSave().home.length}/${MAX_PETS} animaux`;
   $('maisonActs').classList.add('show');
 }
 
@@ -50,21 +49,26 @@ export function updateMaisonCard() {
 let tab = 'meubles';
 export function openMaison(t) { tab = t || tab; renderMaison(); $('maisonModal').classList.add('show'); }
 const closeMaison = () => $('maisonModal').classList.remove('show');
+export const maisonOpen = () => $('maisonModal').classList.contains('show');
+/* au clavier : Échap referme le panneau ; pendant la sieste, rien */
+export const sleeping = () => document.body.classList.contains('sleeping');
+export function maisonKey(e) { if (e.key === 'Escape') closeMaison(); }
 
 const PANES = {
   meubles() {
     const c = coinsLeft();
-    return `<p class="maison-note">Choisis un meuble, puis donne ses coordonnées. Les pièces 🪙 se gagnent en répondant aux passants et en essayant tout dans les villes.</p><div class="maison-grid">${forSale().map(f => {
-      const n = stockOf(f.id), full = f.max && !n && (maisonSave().own[f.id] || 0) >= f.max, ok = n > 0 || (c >= f.price && !full);
-      return `<button class="maison-item${n > 0 ? ' have' : ''}" data-put="${f.id}"${ok ? '' : ' disabled'}><i>${f.icon}</i><b>${f.label}</b><small>${n > 0 ? `à poser${n > 1 ? ' : ' + n : ''}` : full ? 'déjà posé' : f.price ? `${f.price} 🪙` : 'cadeau !'}${f.where === 'out' ? ' • jardin' : ''}</small></button>`;
+    return `<p class="maison-note">Choisis un meuble, puis donne ses coordonnées. Les pièces 💰 se gagnent en répondant aux passants et en essayant tout dans les villes.</p><div class="maison-grid">${forSale().map(f => {
+      const n = stockOf(f.id), full = f.max && !n && (maisonSave().own[f.id] || 0) >= f.max, ok = !full, dear = !n && c < f.price;
+      return `<button class="maison-item${n > 0 ? ' have' : dear ? ' cher' : ''}" data-put="${f.id}"${ok ? '' : ' disabled'}><i>${f.icon}</i><b>${f.label}</b><small>${n > 0 ? `à poser${n > 1 ? ' : ' + n : ''}` : full ? 'déjà posé' : f.price ? `${f.price} 💰` : 'cadeau !'}${f.where === 'out' ? ' • jardin' : ''}</small></button>`;
     }).join('')}</div>`;
   },
   animaux() {
     const p = petSave(), full = p.home.length >= MAX_PETS;
     const rank = a => (p.home.includes(a.id) ? 0 : petMet(a) ? 1 : 2);
-    return `<p class="maison-note">${full ? `Ta maison est pleine : ${MAX_PETS} animaux. Pour en adopter un autre, l'un d'eux peut retourner au refuge. Il y est très bien, et tu pourras le reprendre.` : `Il y a de la place pour ${MAX_PETS - p.home.length} animal${MAX_PETS - p.home.length > 1 ? '…' : ''}`.replace('animal…', 'animaux') + (full ? '' : '. On les rencontre en résolvant des enquêtes.')}</p>${ANIMALS.slice().sort((a, b) => rank(a) - rank(b)).map(a => {
+    const room = MAX_PETS - p.home.length;
+    return `<p class="maison-note">${full ? `Ta maison est pleine : ${MAX_PETS} animaux. Pour en adopter un autre, l'un d'eux peut retourner au refuge. Il y est très bien, et tu pourras le reprendre.` : `Il y a de la place pour ${room > 1 ? `${room} animaux` : 'un animal'}. On les rencontre en résolvant des enquêtes.`}</p>${ANIMALS.slice().sort((a, b) => rank(a) - rank(b)).map(a => {
       const home = p.home.includes(a.id), met = petMet(a);
-      return `<div class="pet-row${home ? ' home' : met ? '' : ' off'}"><i>${met ? a.icon : '❔'}</i><span>${home ? `<label class="pet-name">✏️ <input data-name="${a.id}" maxlength="14" autocomplete="off" aria-label="Son nom" value="${esc(petName(a.id))}"></label>` : `<b>${met ? esc(petName(a.id)) : '???'}</b>`}${met ? a.met : petHow(a)}</span>
+      return `<div class="pet-row${home ? ' home' : met ? '' : ' off'}"><i>${met ? a.icon : '❔'}</i><span>${home ? `<label class="pet-name">✏️ <input data-name="${a.id}" maxlength="14" autocomplete="off" aria-label="Son nom" value="${escHtml(petName(a.id))}"></label>` : `<b>${met ? escHtml(petName(a.id)) : '???'}</b>`}${met ? a.met : petHow(a)}</span>
         <span class="pet-btns">${home ? `<button class="pbtn${p.walk === a.id ? ' green' : ''}" data-walk="${a.id}" aria-pressed="${p.walk === a.id}">${p.walk === a.id ? '✔ M\'accompagne' : 'M\'accompagner'}</button><button class="pbtn" data-leave="${a.id}">Au refuge</button>` : met ? `<button class="pbtn green" data-adopt="${a.id}"${full ? ' disabled style="opacity:.5"' : ''}>Adopter</button>` : ''}</span></div>`;
     }).join('')}`;
   },
@@ -75,11 +79,11 @@ const PANES = {
 };
 
 export function renderMaison() {
-  const body = $('maisonBody'); body.innerHTML = PANES[tab](); $('maisonCoins').textContent = `${coinsLeft()} 🪙`;
+  const body = $('maisonBody'); body.innerHTML = PANES[tab](); $('maisonCoins').textContent = `${coinsLeft()} 💰`;
   document.querySelectorAll('#maisonTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   const on = (attr, f) => body.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => { SFX.click(); f(b.dataset[attr]); }));
   const redo = () => { rebuildMaison(); renderMaison(); updateCard(); };
-  on('put', id => { closeMaison(); startPlacing(id); });
+  on('put', id => { const f = furnitureOf(id), miss = stockOf(id) > 0 ? 0 : f.price - coinsLeft(); if (miss > 0) { SFX.warn(); toast(`Il te manque ${miss} 💰 pour : ${f.label}.`, 'warn'); return; } closeMaison(); startPlacing(id); });
   on('adopt', id => { if (adoptPet(id)) { SFX.ok(); toast(`${petName(id)} s'installe chez toi !`, 'ok'); redo(); } });
   on('leave', id => { leavePet(id); toast(`${petName(id)} retourne au refuge. Tu peux le reprendre quand tu veux.`); redo(); });
   on('walk', id => { walkPet(id); toast(petSave().walk === id ? `${petName(id)} t'accompagnera en ville.` : `${petName(id)} reste à la maison.`, 'ok'); renderMaison(); });
@@ -93,11 +97,12 @@ const point = () => (PLACING.v[0] !== '' && PLACING.v[1] !== '' ? PLACING.v.map(
 /* le point écrit et ce qu'il vaut, pour le fantôme (render/ghost.js) */
 export const placingGhost = () => { const p = PLACING.id && point(); return p ? { id: PLACING.id, x: p[0], y: p[1], r: PLACING.r, ok: !whyNot(PLACING.id, p[0], p[1], PLACING.move) } : null; };
 
-const CAM = ['yaw', 'pitch', 'zoom', 'cx', 'cy'].flatMap(k => [k, 't' + k[0].toUpperCase() + k.slice(1)]).concat('follow', 'is2D', 'showGrid', 'showAxes');
+/* sur un téléphone, droit ou couché, on pose vu de dessus : les nombres des axes y sont les plus grands */
+const smallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 600;
 export function startPlacing(id, move = null) {
   setPov(false);
-  PLACING.cam = PLACING.cam || Object.fromEntries(CAM.map(k => [k, S[k]]));
-  Object.assign(PLACING, { id, move, v: ['', ''], f: 0, r: move ? move.r || 0 : 0, top: window.innerWidth < 600 && window.innerHeight > window.innerWidth }); W.frozen = true; W.player.path = null;
+  PLACING.cam = PLACING.cam || Object.fromEntries(CAM_KEYS.map(k => [k, S[k]]));
+  Object.assign(PLACING, { id, move, v: ['', ''], f: 0, r: move ? move.r || 0 : 0, top: smallScreen() }); W.frozen = true; W.player.path = null;
   document.body.classList.add('placing'); $('placeBar').classList.add('show');
   renderPlacing(); fitView();
 }
@@ -110,23 +115,23 @@ function fitView() {
   S.tCx = c.x; S.tCy = c.y;
 }
 function stopPlacing() {
-  const { cx, cy, zoom, yaw, pitch } = S; Object.assign(S, PLACING.cam, { cx, cy, zoom, yaw, pitch }); PLACING.cam = null; PLACING.id = PLACING.move = null; W.frozen = false;   /* la caméra revient en douceur */
+  const { cx, cy, zoom, yaw, pitch } = S; Object.assign(S, PLACING.cam, { cx, cy, zoom, yaw, pitch }); PLACING.cam = null; PLACING.id = PLACING.move = null; W.frozen = !!S.dlg;   /* la caméra revient en douceur */
   document.body.classList.remove('placing'); $('placeBar').classList.remove('show');
   updateCard(); renderProgress();
 }
 
 function renderPlacing(err) {
   const f = furnitureOf(PLACING.id), p = point(), no = p ? whyNot(PLACING.id, p[0], p[1], PLACING.move) : '';
-  $('placeName').textContent = `${f.icon} ${f.label}${PLACING.move || stockOf(PLACING.id) > 0 || !f.price ? '' : ` (${f.price} 🪙)`}`;
+  $('placeName').textContent = `${f.icon} ${f.label}${PLACING.move || stockOf(PLACING.id) > 0 || !f.price ? '' : ` (${f.price} 💰)`}`;
   ['placeX', 'placeY'].forEach((id, i) => { $(id).textContent = PLACING.v[i] || '?'; $(id).classList.toggle('on', PLACING.f === i); });
   const m = $('placeMsg'); m.className = err || no ? 'bad' : p ? 'good' : '';
-  m.textContent = typo(err || no || (p ? 'Il va tomber là où brille l\'anneau vert.' : PLACING.f ? 'Écris l\'ordonnée : c\'est le nombre de l\'axe bleu.' : 'Écris l\'abscisse : c\'est le nombre de l\'axe rouge. Puis « ; ».'));
+  m.textContent = typo(err || no || (p ? 'C\'est le point de l\'anneau vert.' : PLACING.f ? 'Écris l\'ordonnée : c\'est le nombre de l\'axe bleu.' : 'Écris l\'abscisse : c\'est le nombre de l\'axe rouge. Puis « ; ».'));
   $('btnPlaceOk').disabled = !p || !!no; $('btnPlaceOk').style.opacity = !p || no ? 0.5 : 1; $('btnPlaceTurn').style.display = f.r ? '' : 'none'; $('btnPlaceView').textContent = PLACING.top ? '◆ Vue iso' : '▦ Dessus';
 }
 
 function typeKey(k) {
   const v = PLACING.v, i = PLACING.f;
-  if (k === '⌫') { if (v[i]) v[i] = v[i].slice(0, -1); else if (i) { PLACING.f = 0; v[0] = v[0].slice(0, -1); } }
+  if (k === '⌫') { if (v[i]) v[i] = v[i].slice(0, -1); else if (i) PLACING.f = 0; }
   else if (k === ';') PLACING.f = 1;
   else if (v[i].length < 2) v[i] = v[i] === '0' ? k : v[i] + k;
   SFX.click(); renderPlacing();
@@ -140,9 +145,9 @@ export function placingTap() { renderPlacing('Ici, on ne pose pas au doigt : éc
 
 function drop() {
   const p = point(); if (!p) return;
-  const id = PLACING.id, no = putFurniture(id, p[0], p[1], PLACING.r, PLACING.move); W.frozen = true;   /* la maison vient d'être rebâtie */
+  const id = PLACING.id, no = putFurniture(id, p[0], p[1], PLACING.r, PLACING.move);
   if (no) { SFX.warn(); renderPlacing(no); return; }
-  const was = PLACING.move; stopPlacing(); SFX.ok(); toast(`${furnitureOf(id).label} : ${was ? 'déplacé' : 'posé'} au point (${p[0]} ; ${p[1]}).`, 'ok');
+  stopPlacing(); SFX.ok(); toast(`${furnitureOf(id).label} : en place au point (${p[0]} ; ${p[1]}).`, 'ok');
 }
 
 /* ---------- ce qu'on fait d'un meuble, d'un animal, d'une vitrine ---------- */
@@ -152,7 +157,7 @@ export function doMaison(t) {
   if (t.what === 'trophees') { SFX.click(); openMaison('trophees'); return; }
   if (t.what === 'compas') {
     const k = solvedCount(), n = CITY_ORDER.length, last = CITY_ORDER.filter(isDone).pop();
-    openDlg([{ who: '🧭 Le Compas d\'Or', text: k === n ? 'Il est complet, et il brille ! Tous ses morceaux sont là.' : k ? `Tu as retrouvé ${k} morceau${k > 1 ? 'x' : ''} sur ${n} : il en manque ${n - k}. Le dernier de la file : ${QUESTS[last].piece}.` : `La cloche est vide : seul un fil gris dessine sa forme. Il faut retrouver ${n} morceaux, un par enquête.` }]); return;
+    openDlg([{ who: '📐 Le Compas d\'Or', text: k === n ? 'Il est complet, et il brille ! Tous ses morceaux sont là.' : k ? `Tu as retrouvé ${k} morceau${k > 1 ? 'x' : ''} sur ${n} : il en manque ${n - k}. Le dernier retrouvé : ${QUESTS[last].piece}.` : `La cloche est vide : seul un fil gris dessine sa forme. Il faut retrouver ${n} morceaux, un par enquête.` }]); return;
   }
   if (furnitureOf(t.o.id).books) { SFX.click(); openLivres(t.o); return; }
   furnitureDlg(t.o);
@@ -162,14 +167,14 @@ export function furnitureDlg(p) {
   const f = furnitureOf(p.id);
   if (f.notes) for (const [q, d, at] of f.notes) SFX.tone(q, d, p.id === 'batterie' ? 'square' : 'triangle', 0.06, at);
   openDlg([{ who: `${f.icon} ${f.label} — ${placeName(p)}`, text: f.txt, buttons: [
-    ...(canStore(p) ? [{ label: '📦 Ranger', cls: '', fn: () => { storeFurniture(p); toast(`${f.label} : rangé. Il t'attend dans les meubles à poser.`); } }] : []),
-    ...(f.r ? [{ label: '⟳ Tourner', cls: '', fn: () => turnFurniture(p) }] : []),
+    ...(canStore(p) ? [{ label: '📦 Ranger', cls: '', fn: () => { storeFurniture(p); toast(`${f.label} : c'est rangé, à retrouver dans les meubles à poser.`); } }] : []),
+    ...(f.r ? [{ label: '⟳ Tourner', cls: '', fn: () => { turnFurniture(p); furnitureDlg(p); } }] : []),   /* la fiche revient : on tourne autant de fois qu'on veut */
     { label: '📍 Déplacer', cls: '', fn: () => startPlacing(p.id, p) }, f.bed ? { label: '💤 Dormir', cls: 'green', fn: sleep } : { label: 'OK', cls: 'green' }] }]);
 }
 /* une petite sieste : l'écran s'éteint un instant */
 function sleep() {
   document.body.classList.add('sleeping'); W.frozen = true; SFX.tone(392, 0.5, 'sine', 0.04); SFX.tone(330, 0.7, 'sine', 0.04, 0.5);
-  setTimeout(() => { document.body.classList.remove('sleeping'); W.frozen = false; emote(W.player, 'cheer', 0.9); toast('Bien dormi ! Tu te réveilles en pleine forme.', 'ok'); }, 2400);
+  setTimeout(() => { document.body.classList.remove('sleeping'); W.frozen = !!S.dlg || !!PLACING.id; emote(W.player, 'cheer', 0.9); toast('Bien dormi ! Tu te réveilles en pleine forme.', 'ok'); }, 2400);
 }
 
 export function bindMaison() {
@@ -185,5 +190,6 @@ export function bindMaison() {
   $('placeX').addEventListener('click', () => { PLACING.f = 0; PLACING.v[0] = ''; renderPlacing(); }); $('placeY').addEventListener('click', () => { PLACING.f = 1; PLACING.v[1] = ''; renderPlacing(); });
   $('btnPlaceNo').addEventListener('click', () => { SFX.click(); stopPlacing(); }); $('btnPlaceOk').addEventListener('click', drop);
   $('btnPlaceView').addEventListener('click', () => { SFX.click(); PLACING.top = !PLACING.top; renderPlacing(); fitView(); });
+  window.addEventListener('resize', () => { if (PLACING.id) { PLACING.top = smallScreen(); renderPlacing(); fitView(); } });   /* on tourne le téléphone en pleine pose */
   $('btnPlaceTurn').addEventListener('click', () => { SFX.click(); PLACING.r = (PLACING.r + 1) % 4; renderPlacing(); });
 }

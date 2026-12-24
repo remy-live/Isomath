@@ -10,10 +10,11 @@
     "build": "node tools/build.mjs",
     "imports": "node tools/imports.mjs",
     "check": "node tools/imports.mjs --check",
-    "test": "node tools/imports.mjs --check && node tools/scenario.mjs && node tools/coplanar.mjs && node tools/build.mjs && node tests/run.mjs",
+    "test": "node tools/imports.mjs --check && node tools/emojis.mjs && node tools/scenario.mjs && node tools/coplanar.mjs && node tools/build.mjs && node tests/run.mjs",
     "livret": "node tools/livret.mjs",
     "scenario": "node tools/scenario.mjs",
-    "coplanar": "node tools/coplanar.mjs"
+    "coplanar": "node tools/coplanar.mjs",
+    "emojis": "node tools/emojis.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.24.0",

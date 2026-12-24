@@ -58,7 +58,7 @@ export default {
       if (u < 0.92) { const k = (u - 0.6) / 0.32; return [1.1, 6.25 - 1.4 * k, EZ * (1 - k), -1.57]; }
       return [1.1, 4.85 - 0.35 * (u - 0.92) / 0.08, 0, -1.57];
     };
-    L.gadget({ id: 'escalator', x: -1.1, y: 4.5, at: [0, 6.5, EZ + 0.9], r: 0.5, name: "L'escalator", verb: 'Monter', icon: '🛗', dur: 9,
+    L.gadget({ id: 'escalator', x: -1.1, y: 4.5, at: [0, 6.5, EZ + 0.9], r: 0.5, name: "L'escalator", verb: 'Monter', icon: '🔼', dur: 9,
       text: "Deux escalators et une passerelle, au bout de la grande allée. L'escalator a 30 marches ; il en défile 2 par seconde.",
       ask: { q: 'En combien de secondes une marche va-t-elle du bas jusqu\'en haut ?', answer: 15, hint: '30 marches, 2 marches chaque seconde.' },
       ride: { dur: 9, at: u => { const q = escAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; }, walk: u => (u < 0.08 || u > 0.92 || (u > 0.4 && u < 0.6) ? 0.7 : 0) }, landed: 'Un tour complet : en haut par un escalator, en bas par l\'autre.' });
@@ -133,7 +133,7 @@ export default {
     L.box(2.4, -6.2, 1.0, 0.4, 0.3, '#1e3a8a', { top: '#2563eb' });
     /* ---------- cinq paniers oubliés dans les allées ---------- */
     [[-3.4, -0.9], [0.6, 3.6], [4.6, 0.2], [-0.9, -3.6], [-2.2, 3.9]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'panier' + i, group: 'paniers', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les paniers oubliés' : 'Un panier oublié', verb: 'Ranger', icon: '🧺',
+      const q = L.gadget({ id: 'panier' + i, group: 'paniers', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les paniers oubliés' : 'Un panier oublié', verb: 'Ranger', icon: '🛒',
         done: 'Les cinq paniers sont rangés ! Chacun contenait 4 articles oubliés : 20 articles retournent en rayon.' });
       fxItem(L, q, [makeBoxPart(-0.09, -0.06, 0, 0.18, 0.12, 0.09, '#dc2626', '#fca5a5', { includeBottom: true }), makeRodPart([-0.07, 0, 0.09], [0.07, 0, 0.16], 0.008, '#1f2937')]);
     });

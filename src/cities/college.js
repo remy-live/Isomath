@@ -43,7 +43,7 @@ export default {
       text: "Le bouton de la sonnerie. Une heure de cours dure 55 minutes, et la matinée compte 4 heures de cours et une récréation de 15 minutes.",
       ask: { q: 'Combien de minutes dure la matinée ?', answer: 235, hint: '4 × 55 = 220 minutes de cours, plus 15 minutes de récréation.' }, sfx: [[880, 0.25, 'square', 0.06, 0], [880, 0.25, 'square', 0.06, 0.35], [880, 0.5, 'square', 0.06, 0.7]], again: 'Driiing ! Tout le monde en récréation.' });
     const glisse = () => (GAD.ride === chaise ? Math.min(1, Math.max(0, (chaise.t / chaise.ride.dur - 0.1) / 0.8)) : 0);
-    const chaise = L.gadget({ id: 'chaise', x: 3.6, y: 6.6, at: [3.6, 7, 0.9], r: 0.5, name: 'La chaise à roulettes', verb: 'S\'élancer sur', icon: '🪑', dur: 6,
+    const chaise = L.gadget({ id: 'chaise', x: 3.6, y: 6.6, at: [3.6, 7, 0.9], r: 0.5, name: 'La chaise à roulettes', verb: 'S\'élancer sur', icon: '💺', dur: 6,
       text: "La chaise à roulettes du surveillant, abandonnée dans le couloir. Bien lancée, elle roule 2,5 mètres par seconde… jusqu'à la porte du gymnase, 30 m plus loin.",
       ask: { q: 'Combien de secondes met-elle pour parcourir ces 30 m ?', answer: 12, hint: '30 ÷ 2,5 : en 2 secondes elle fait 5 m, donc 30 m en 12 secondes.' },
       ride: { dur: 6, ease: false, at: u => { const on = Math.min(1, u / 0.1, (1 - u) / 0.1), k = glisse(), e = 1 - (1 - k) ** 2; return [X(3.6 + 7.5 * e), Y(6.6 + 0.4 * on), 0.12 * on, e * TAU * 2]; } },
@@ -78,7 +78,7 @@ export default {
     /* ---------- la salle de sciences : la paillasse et ses éprouvettes ---------- */
     L.box(7.2, 13.3, 3.4, 0.6, 0.42, '#f8fafc', { top: '#0f766e' }); for (const [d, c, hgt] of [[-0.5, '#38bdf8', 0.3], [0, '#a3e635', 0.22], [0.5, '#f472b6', 0.16]]) L.cyl(7.2 + d, 13.3, 0.07, hgt, c, { z: 0.42, ghost: true });
     table(L, 6.2, 10.2); table(L, 8.2, 10.2);
-    L.gadget({ id: 'eprouvettes', x: 7.2, y: 12.55, at: [7.2, 13.3, 1.1], r: 0.55, name: 'Les éprouvettes', verb: 'Mesurer avec', icon: '🧪', dur: 2,
+    L.gadget({ id: 'eprouvettes', x: 7.2, y: 12.55, at: [7.2, 13.3, 1.1], r: 0.55, name: 'Les éprouvettes', verb: 'Mesurer avec', icon: '⚗️', dur: 2,
       text: "L'expérience du jour demande exactement 3 décilitres d'eau. Sur la paillasse : un robinet et deux béchers sans graduation, un de 7 dL et un de 5 dL.",
       game: { kind: 'jugs', a: 7, b: 5, goal: 3, unit: ['décilitres', 'dL'], names: ['le bécher de 7 dL', 'le bécher de 5 dL'], rule: 'Obtiens exactement 3 décilitres dans un des deux béchers. Tu peux en remplir un au robinet, le vider, ou le verser dans l\'autre (jusqu\'à ce que l\'un soit vide ou l\'autre plein).' },
       again: 'Trois décilitres : par exemple 5 + 5 − 7 = 3.' });

@@ -29,7 +29,7 @@ export default {
     L.dome(0, 0, 0.5, 0.5, '#9ca3af'); L.poi('Le grand rocher', 0, 0, 0.8, 'Le grand rocher : l\'origine du repère, le point (0 ; 0).');
     /* ---------- le radeau : un tour de l'île ---------- */
     const vogue = () => (GAD.ride === radeau ? Math.min(1, Math.max(0, (radeau.t / radeau.ride.dur - 0.08) / 0.84)) : 0);
-    const radeau = L.gadget({ id: 'radeau', x: 0, y: -6.9, at: [TOUR[0][0], TOUR[0][1], 0.7], r: 0.5, name: 'Le radeau', verb: 'Embarquer sur', icon: '🛟', dur: 16,
+    const radeau = L.gadget({ id: 'radeau', x: 0, y: -6.9, at: [TOUR[0][0], TOUR[0][1], 0.7], r: 0.5, name: 'Le radeau', verb: 'Embarquer sur', icon: '🚣', dur: 16,
       text: "Un radeau de bambou amarré au ponton. Le tour de l'île fait 800 m, et le radeau avance de 2 mètres par seconde.",
       ask: { q: 'Combien de secondes dure le tour de l\'île ?', answer: 400, hint: '800 ÷ 2 = 400 secondes, soit 6 minutes 40.' },
       ride: { dur: 16, ease: false, at: u => { const on = Math.min(1, u / 0.08, (1 - u) / 0.08), q = polyAt(TOUR, vogue()); return [X(q[0] * on), Y(q[1] * on - 6.9 * (1 - on)), 0.08 * on, u < 0.08 ? -1.57 : u > 0.92 ? 1.57 : q[2]]; } },
@@ -41,7 +41,7 @@ export default {
     L.ring(BX, BY, 0.8, 0.9, '#7c3aed', 32);   /* pas de fond sous le cadran : au plus quatre niveaux de sol peint */
     for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, r0 = k % 2 ? 0.72 : 0.6; L.line(BX + Math.cos(a) * r0, BY + Math.sin(a) * r0, BX + Math.cos(a) * 0.79, BY + Math.sin(a) * 0.79, '#1e293b', k % 2 ? 0.02 : 0.04); }
     C.floorText = C.floorText || []; for (const deg of [0, 90, 180, 270]) C.floorText.push({ x: X(BX + Math.cos(deg * TAU / 360) * 1.22), y: Y(BY + Math.sin(deg * TAU / 360) * 1.22), txt: String(deg), col: '#4c1d95' });
-    const boussole = L.gadget({ id: 'boussole', x: BX, y: BY - 1.2, at: [BX, BY, 0.9], r: 0.55, name: 'La boussole des pirates', verb: 'Tourner la flèche de', icon: '🧭', dur: 6,
+    const boussole = L.gadget({ id: 'boussole', x: BX, y: BY - 1.2, at: [BX, BY, 0.9], r: 0.55, name: 'La boussole des pirates', verb: 'Tourner la flèche de', icon: '🗺️', dur: 6,
       text: "Un grand cadran de pierre gradué en degrés, et une flèche de bronze posée sur 0. Gravé sur le bord : « Le sens direct est le sens inverse des aiguilles d'une montre ; le sens indirect, celui des aiguilles. La flèche montrera le trésor. »",
       ask: [{ q: 'Tourne la flèche de 90° dans le sens direct, puis de 30° dans le sens indirect. Sur quelle graduation est-elle ?', answer: 60, hint: 'Sens direct : on ajoute. Sens indirect : on retire. 90 − 30.' },
         { q: 'Puis encore 120° dans le sens direct : sur quelle graduation s\'arrête-t-elle ?', answer: FIN, hint: '60 + 120.' }],
@@ -80,7 +80,7 @@ export default {
     L.poi("L'épave", -2.6, 3.9, 0.8, "L'épave d'une barque : la coque est fendue, le mât penche.");
     for (const [x, y] of [[-4.6, 3.0], [-2.2, -3.6], [5.2, -0.4], [1.9, 4.3], [-5.3, -0.9]]) L.prop('palm', x, y);
     [[-1.9, -2.0], [5.2, 2.6], [-1.6, -4.3], [2.6, 0.6], [1.2, -4.0]].forEach(([x, y], i) => {
-      const q = L.gadget({ id: 'doublon' + i, group: 'doublons', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les doublons égarés' : 'Un doublon égaré', verb: 'Ramasser', icon: '🪙',
+      const q = L.gadget({ id: 'doublon' + i, group: 'doublons', first: i === 0, item: true, x, y, r: 0.5, name: i === 0 ? 'Les doublons égarés' : 'Un doublon égaré', verb: 'Ramasser', icon: '💰',
         done: 'Cinq doublons de 7 g d\'or chacun : 35 g d\'or dans ta poche !' });
       fxItem(L, q, [makeCylPart(0, 0, 0, 0.06, 0.016, 10, '#facc15', '#fde047', { closeBottom: true })]);
     });
@@ -88,7 +88,7 @@ export default {
     L.cast(1.6, -1.2, 'Un vieux marin', 'marin', "« L'île mesure 248 m de long et 208 m de large. J'en fais le tour à pied en dix minutes : 800 m de plage. »");
     L.cast(-1.6, 2.1, 'Une chercheuse de trésor', 'exploratrice', "« La boussole d'abord, la pelle ensuite ! Et retiens : le sens direct, c'est celui qui fait grandir les graduations. »");
     L.cast(1.4, 1.4, 'Un pêcheur', 'pecheur', "« J'ai pris 12 poissons ce matin. J'en garde le quart, je relâche les autres : 9 retournent à la mer. »");
-    L.spot(0, 0, 0.9, '🪨', 'Le grand rocher', "Le grand rocher est l'origine du repère : le point (0 ; 0), au milieu de l'île.");
+    L.spot(0, 0, 0.9, '🗿', 'Le grand rocher', "Le grand rocher est l'origine du repère : le point (0 ; 0), au milieu de l'île.");
     L.course(0.9, -4.2, 'La capitaine', 'capitaine');
     L.chase(-1, -3, 'Vendredi le chapardeur', { col: '#fb923c', col2: '#431407', boast: 'J\'ai déterré trois trésors… et je les ai enterrés ailleurs.' });
     L.spawn(0, -6.4);
