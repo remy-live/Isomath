@@ -242,6 +242,7 @@ body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-tex
 .profil-tools button:hover, .profil-tools button:focus-visible { opacity: 1; background: #f1f5f9; }
 .profil-form { width: 100%; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: #fff; border-radius: 18px; padding: 16px; box-shadow: var(--shadow-sm); }
 .profil-form label { font-weight: 800; }
+.profil-form button[type=submit] { width: 100%; min-height: 54px; font-size: 19px; font-weight: 800; border-radius: 16px; justify-content: center; }
 .profil-form input { width: min(280px, 100%); font: inherit; font-size: 20px; font-weight: 700; padding: 10px 12px; border: 2px solid var(--border-strong); border-radius: 12px; }
 .profil-icons { display: flex; flex-wrap: wrap; gap: 6px; }
 .profil-pick { font-size: 26px; line-height: 1; padding: 6px; min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid transparent; background: #f1f5f9; cursor: pointer; }

@@ -2,6 +2,7 @@
    glow : les vitres et les lumières s'allument (0 à 1) sans passer l'interface en mode nuit ; spring : végétation plus vive.
    Les trois dernières sont les ambiances des fêtes (game/fetes.js) : elles portent l'identifiant de leur fête. */
 import { hexToRgb } from '../core/util.js';
+import { S } from './state.js';
 
 export const THEMES = [
   { id: 'jour', label: '☀️ Jour', mode: 0, bg: [0.875, 0.918, 0.957], light: [0.46, 0.46, 0.72], tint: [1, 1, 1], sun: [0.3, -0.18], shadow: 0.15, shadowCol: [0.08, 0.1, 0.2], waterA: '#2f7fd0', waterB: '#62b4ef', glint: 1, glintCol: [1, 1, 1], lineCol: [0.06, 0.09, 0.16, 0.26] },
@@ -19,6 +20,9 @@ export const THEMES = [
 
 export const rgbf = h => hexToRgb(h).map(v => v / 255);
 THEMES.forEach(t => { t.waterA = rgbf(t.waterA); t.waterB = rgbf(t.waterB); });
+
+/* L'ambiance choisie ; le jour, tout simplement, pendant le départ guidé (S.plain) */
+export const curTheme = () => THEMES[S.plain ? 0 : S.theme];
 
 /* « Journée qui passe » : l'ambiance glisse du jour au coucher de soleil, puis à la nuit, et revient, en cinq minutes.
    cycleTheme(t) fabrique l'ambiance du moment en mélangeant deux ambiances ci-dessus, champ par champ. */

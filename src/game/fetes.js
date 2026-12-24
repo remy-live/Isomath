@@ -31,8 +31,9 @@ export function feteOfDate(d) {
   return days >= -10 && days <= 8 ? 'paques' : null;
 }
 
-/* La fête en cours (objet de FETES), ou null */
+/* La fête en cours (objet de FETES), ou null. S.plain : le départ guidé, sans fête ni neige, pour ne montrer que ce dont on parle */
 export function currentFete() {
+  if (S.plain) return null;
   const id = CFG.fete || S.fete || 'auto', real = id === 'auto' ? feteOfDate(new Date()) : id;
   return FETES.find(f => f.id === real && f.item) || null;
 }

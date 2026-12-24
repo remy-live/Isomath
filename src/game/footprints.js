@@ -1,8 +1,7 @@
 /* Traces de pas : quand il y a de la neige (ambiance Hiver ou Noël), le détective laisse derrière lui des empreintes
    qui restent une quarantaine de secondes. Rien à l'intérieur d'une maison. */
 import { M4 } from '../core/math3d.js';
-import { S } from './state.js';
-import { THEMES } from './themes.js';
+import { curTheme } from './themes.js';
 import { W } from './world.js';
 import { pushBox } from '../render/actors.js';
 
@@ -10,7 +9,7 @@ const STEPS = { list: [], city: '', lx: 0, ly: 0, side: 1 };
 
 export function trackSteps() {
   const P = W.player;
-  if (!THEMES[S.theme].snow || W.C.indoor) { STEPS.list.length = 0; return; }
+  if (!curTheme().snow || W.C.indoor) { STEPS.list.length = 0; return; }
   if (STEPS.city !== W.id) { STEPS.city = W.id; STEPS.list = []; STEPS.lx = P.x; STEPS.ly = P.y; }
   if (Math.hypot(P.x - STEPS.lx, P.y - STEPS.ly) < 0.11) return;
   STEPS.lx = P.x; STEPS.ly = P.y; STEPS.side = -STEPS.side;   /* un pied, puis l'autre, de part et d'autre du trajet */

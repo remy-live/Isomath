@@ -28,7 +28,7 @@ function render() {
     ${form ? `<form class="profil-form" id="profilForm"><label for="profilName">${list.length ? 'Nouveau joueur : ton prénom' : 'Écris ton prénom'}</label>
       <input id="profilName" maxlength="14" autocomplete="off" placeholder="Prénom">
       <div class="profil-icons" role="radiogroup" aria-label="Ton animal">${PROFILE_ICONS.map(i => `<button type="button" role="radio" aria-checked="${i === icon}" class="profil-pick${i === icon ? ' on' : ''}" data-icon="${i}">${i}</button>`).join('')}</div>
-      <button class="pbtn green" type="submit">C'est parti →</button></form>` : '<button class="pbtn" id="profilAdd">＋ Nouveau joueur</button>'}`;
+      <button class="pbtn green" type="submit">C'est parti</button></form>` : '<button class="pbtn" id="profilAdd">＋ Nouveau joueur</button>'}`;
   box.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => pick(b.dataset.id)));
   const question = (kind, id) => { SFX.click(); ask = kind && { kind, id }; render(); };
   box.querySelectorAll('[data-ren]').forEach(b => b.addEventListener('click', () => { question('ren', b.dataset.ren); $('profilNew').select(); }));

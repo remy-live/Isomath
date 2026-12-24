@@ -16,7 +16,7 @@ import { prog } from '../game/save.js';
 import { SIDE } from '../game/sidequests.js';
 import { S, seeAll } from '../game/state.js';
 import { tableTargets } from '../game/tabletop.js';
-import { THEMES } from '../game/themes.js';
+import { curTheme } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
 import { drawGuideMarks, MARKS } from './guide-marks.js';
@@ -99,10 +99,10 @@ export function drawOverlay(cam, vis, dt) {
   const tooFar = o => cam.persp && Math.hypot(o.x - W.player.x, o.y - W.player.y) > 8;
   const c = octx, C = W.C, P = W.player, t = W.time; LAB.taken = [];
   c.setTransform(vis.dpr, 0, 0, vis.dpr, 0, 0); c.clearRect(0, 0, vis.W, vis.H);
-  drawWeather(c, vis, dt, C.indoor ? 'beau' : S.weather);   /* sous les étiquettes, qui restent lisibles */
+  drawWeather(c, vis, dt, C.indoor || S.plain ? 'beau' : S.weather);   /* sous les étiquettes, qui restent lisibles */
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
   /* lumières de la nuit */
-  const T = S.T || THEMES[S.theme];   /* l'ambiance du moment (elle change avec l'heure en « Journée qui passe ») */
+  const T = S.T || curTheme();   /* l'ambiance du moment (elle change avec l'heure en « Journée qui passe ») */
   const glow = (x, y, rad, a, col) => { const g = c.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.beginPath(); c.arc(x, y, rad, 0, TAU); c.fill(); };
   if (T.lamps) {
     c.globalCompositeOperation = 'lighter';

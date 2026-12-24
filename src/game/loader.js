@@ -23,7 +23,7 @@ import { isDone, prog, SAVE, saveGame } from './save.js';
 import { spawnSideQuests } from './sidequests.js';
 import { lifeOf } from './simple.js';
 import { baseZoom, S } from './state.js';
-import { THEMES } from './themes.js';
+import { curTheme } from './themes.js';
 import { plantDecoys } from './traces.js';
 import { spawnActors, W } from './world.js';
 import { GLR } from '../render/gl.js';
@@ -106,7 +106,7 @@ export function loadCity(id, opts = {}) {
   spawnExtras(C, q.steps, st => toWorld(st.at));
   plantDecoys(C, keep);   /* quelques objets sans importance par terre : tout ce qui se voit n'est pas un indice (game/traces.js) */
   W.mesh = GLR.mesh([{ faces: C.ground }, ...C.parts]);
-  W.shadow = GLR.shadowMesh(buildShadows(C, THEMES[S.theme].sun)); W.shadowSun = THEMES[S.theme].sun;
+  W.shadowSun = curTheme().sun; W.shadow = GLR.shadowMesh(buildShadows(C, W.shadowSun));
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: p.text || poiText(p.name) }));
   const h = buildHelpers(C); W.gridMesh = h.grid; W.axesMesh = h.axes;
   W.anim = C.anim.map(a => ({ mesh: GLR.mesh(a.parts), fn: a.fn }));

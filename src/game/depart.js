@@ -103,7 +103,7 @@ const say = v => (typeof v === 'function' ? v() : v);
 
 export function startDepart() {
   $('homeModal').classList.remove('show'); document.body.classList.add('started', 'guided', 'depart');
-  EXPRESS.mode = 'depart'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.calm = true; setPov(false); loadCity('hameau', { quiet: true, snap: true });
+  EXPRESS.mode = 'depart'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.calm = S.plain = true; setPov(false); loadCity('hameau', { quiet: true, snap: true });
   W.walkers = []; W.npcs = []; W.C.spots = []; W.C.decoys = []; S.showLabels = false;   /* rien que ce dont on parle */
   Object.assign(DEPART, { on: true, i: 0, won: false, cat: null, run: null }); S.yaw = S.tYaw = 0; S.pitch = S.tPitch = FLAT;
   enterScene(); DEPART.move = null;
@@ -141,7 +141,7 @@ function press() {
 /* On quitte le départ : par un autre mode, par « Passer », ou parce qu'il est fini */
 export function leaveDepart() {
   if (!DEPART.on) return;
-  DEPART.on = false; S.showLabels = true; guideHide(); showCat(false); document.body.classList.remove('depart'); $('guideZoom').classList.remove('show'); setSimple(wantsSimple());
+  DEPART.on = S.plain = false; S.showLabels = true; guideHide(); showCat(false); document.body.classList.remove('depart'); $('guideZoom').classList.remove('show'); setSimple(wantsSimple());
 }
 export function skipDepart() { SFX.click(); profileSeen(); if (skipDepartChapter()) return; setMode('story'); loadCity('hameau'); }
 /* Fini : le Hameau est résolu (sauf s'il l'était déjà), et l'on part pour la première ville qui ne l'est pas. Chapitre de l'Aventure : c'est elle qui reprend. */
