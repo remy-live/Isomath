@@ -150,6 +150,7 @@ export default {
         trace: 'ecailles+galet', found: "Des écailles brillantes, et un galet gravé : « Lis le graphique des plongeurs. »",
         proof: [['pt', [4, 12], '(4 ; 12)']] },
       { lvl: '4e', title: 'Le scaphandrier', at: [8, 2], who: { id: 'scaphandrier', name: 'Le scaphandrier', look: 'cosmonaute', off: [-0.45, 0.25] },
+        see: 'graphique',
         clue: "Le scaphandrier. Sur le graphique : l'image de 4 est son abscisse, l'antécédent de 9 est son ordonnée.",
         hint: "Image de 4 : pars de 4 en bas, et monte jusqu'à la droite. Antécédent de 9 : pars de 9 à gauche.",
         found: "« Une ombre a filé entre les coraux ! Et la dresseuse cherche son poisson-chat. »",

@@ -139,6 +139,7 @@ export default {
         trace: 'dino+ecorce', found: "Une empreinte à trois doigts, et une écorce gravée : « Lis le graphique de croissance. »",
         proof: [['pt', [5, 8], '(5 ; 8)']] },
       { lvl: '5e', title: 'Le guide', at: [6, 5], who: { id: 'guidedino', name: 'Le guide', look: 'guide', off: [0.45, -0.25] },
+        see: 'graphique',
         clue: "Le guide. Sur le graphique : la taille du bébé à 3 mois, puis l'âge où il mesure 10 dm.",
         hint: "À 3 mois : pars de 3 en bas, et monte jusqu'à la droite. Pour 10 dm : pars de 10 à gauche.",
         found: "« Une ombre a filé vers la mare, un œuf sous le bras ! »",

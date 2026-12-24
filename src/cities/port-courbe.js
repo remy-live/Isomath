@@ -114,7 +114,7 @@ export default {
         found: "« Moussaillon ! Merci. Tiens, il a de la peinture dorée sur les moustaches… »",
         proof: [['pt', [8, 12], 'le bon'], ['pt', [14, 15], '']] },
       { lvl: '6e', title: 'À égale distance', at: [10, 8.3], r: 0.75, who: { id: 'loutre', ...THIEF('La Loutre Hypoténuse', '#92400e', '#fde68a', false), off: [0.1, -0.72] },
-        tool: 'brouillon', clue: "Il se cache sur la corniche, à la même distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13).",
+        tool: 'brouillon', clue: "Il se cache sur la corniche, près du point à la même distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13).",
         hint: "Tous ces points sont sur la médiatrice : ici, la droite d'abscisse 10. Où coupe-t-elle la corniche ?",
         found: "La Loutre Hypoténuse ! « Flûte, la médiatrice m'a trahie… Tiens, voilà la vis du Compas. »",
         quiz: { q: 'La médiatrice du segment [Mimosa – Azur] le coupe en son milieu. Quel angle forme-t-elle avec ce segment ?', opts: ['45°', '60°', '90°', '180°'], ok: 2, why: 'La médiatrice est perpendiculaire au segment : 90°.' },

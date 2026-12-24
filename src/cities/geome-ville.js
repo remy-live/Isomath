@@ -85,7 +85,7 @@ export default {
         found: "« Mon Pompon ! Merci, détective. Ce matin, il a vu filer quelqu'un avec un objet doré. »",
         proof: [['pt', [7, 15], 'le bon'], ['pt', [14, 12], '']] },
       { lvl: '6e', title: 'Deux cercles, une cachette', at: [9, 12], who: { id: 'chatpi', ...THIEF('Le Chat Pi', '#1f2937', '#111827'), off: [0.63, 0.63] },
-        tool: 'regle', clue: "Il se cache à 3 carreaux de l'Horloge (9 ; 15) ET à 3 carreaux du Kiosque (12 ; 12). Son ordonnée est plus petite que 15.",
+        tool: 'regle', clue: "Il est tout près du point à 3 carreaux de l'Horloge (9 ; 15) ET à 3 carreaux du Kiosque (12 ; 12). Son ordonnée est plus petite que 15.",
         hint: "Deux points sont à 3 carreaux de l'un et de l'autre. Un seul a une ordonnée plus petite que 15.",
         found: "Le Chat Pi ! « D'accord, je rends ce morceau. Mais mes complices ont emporté les autres… »",
         proof: [['circ', [9, 15], 3], ['circ', [12, 12], 3], ['pt', [9, 12], 'cachette'], ['pt', [12, 15], '']] }

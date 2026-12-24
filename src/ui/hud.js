@@ -2,7 +2,7 @@
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { hm, typo } from '../core/util.js';
-import { advCard, advChapters, advClock, advSave } from '../game/adventure.js';
+import { advCard, advChapters, advClock, advDirty, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { CALCS, calcSetting, stepClue } from '../game/calc.js';
 import { CODES } from '../game/codes.js';
@@ -196,8 +196,9 @@ export function tickClock() { const el = $('hudClock'), txt = `🕑 ${hm(cityClo
 export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); return { title: $('caseTitle').textContent, clue: $('caseClue').textContent, hint: h.textContent, shown: h.classList.contains('show'), can: b.style.display !== 'none' && b.textContent.includes('Indice') }; };
 
 /* les boutons que la fiche propose en ce moment : l'interface simple les montre dans sa bulle */
-const ACTS = { btnAnswer: 'Répondre', btnReveal: 'Révéler', btnNextCase: 'Affaire suivante', btnAdvUndo: 'Annuler le coup', btnAdvReset: 'Recommencer' };
-export const cardActs = () => [...Object.entries(ACTS).filter(([id]) => $(id).classList.contains('show')).map(([id, label]) => ({ label, fn: () => $(id).click() })),
+const ACTS = { btnAnswer: ['Répondre', true], btnReveal: ['Révéler'], btnNextCase: ['Affaire suivante', true], btnAdvUndo: ['Annuler le coup'], btnAdvReset: ['Recommencer'] };   /* true : c'est ce qui fait avancer, donc le gros bouton */
+const idle = id => id.startsWith('btnAdv') && !advDirty();   /* rien à annuler pour l'instant */
+export const cardActs = () => [...Object.entries(ACTS).filter(([id]) => $(id).classList.contains('show') && !idle(id)).map(([id, [label, main]]) => ({ label, main, fn: () => $(id).click() })),
   ...($('maisonActs').classList.contains('show') ? [...$('maisonActs').children].map(b => ({ label: b.lastChild.textContent.trim(), fn: () => b.click() })) : [])];
 
 export function foldCardOnSmall() { if (atMaison()) return;   /* chez soi, la fiche porte les boutons Meubles, Animaux, Trophées : elle reste ouverte */

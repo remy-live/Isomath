@@ -48,7 +48,7 @@ export function panneauGraphique(C, L, o) {
   for (let k = 1; k < pts.length; k++) L.rod(pts[k - 1], pts[k], 0.016, c.trait);
   L.rod([gx - 0.044, gu(0), gz(0)], [gx - 0.044, gu(12.6), gz(0)], 0.009, '#0f172a'); L.rod([gx - 0.044, gu(0), gz(0)], [gx - 0.044, gu(0), gz(12.6)], 0.009, '#0f172a');
   const html = graphSvg({ f, name: o.fname, col: c.trait });
-  return L.gadget({ id: o.id || 'graphique', x: gx - 0.95, y: gy, at: [gx, gy, 1.3], r: 0.55, name: o.name, verb: 'Lire', icon: '📈', dur: 1.2, text: o.intro, ask: o.ask.map(a => ({ ...a, html })), again: o.again });
+  return L.gadget({ id: o.id || 'graphique', x: gx - 0.95, y: gy, at: [gx, gy, 1.3], r: 0.55, name: o.name, verb: 'Lire', icon: '📈', dur: 1.2, text: o.intro, ask: o.ask.map(a => ({ ...a, html })), figure: html, again: o.again });
 }
 
 /* La façade d'une maison ronde de rayon r, au point (px ; py) du monde : la porte regarde la caméra (en biais), une fenêtre ronde de chaque côté, tournée elle aussi vers la caméra. */

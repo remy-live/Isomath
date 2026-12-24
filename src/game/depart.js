@@ -8,7 +8,7 @@
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp } from '../core/util.js';
-import { endDepartChapter } from './adventure.js';
+import { endDepartChapter, skipDepartChapter } from './adventure.js';
 import { SFX } from './audio.js';
 import { toMath, toWorld } from './coords.js';
 import { EXPRESS, setMode } from './express.js';
@@ -143,7 +143,7 @@ export function leaveDepart() {
   if (!DEPART.on) return;
   DEPART.on = false; S.showLabels = true; guideHide(); showCat(false); document.body.classList.remove('depart'); $('guideZoom').classList.remove('show'); setSimple(wantsSimple());
 }
-export function skipDepart() { SFX.click(); profileSeen(); setMode('story'); loadCity('hameau'); }
+export function skipDepart() { SFX.click(); profileSeen(); if (skipDepartChapter()) return; setMode('story'); loadCity('hameau'); }
 /* Fini : le Hameau est résolu (sauf s'il l'était déjà), et l'on part pour la première ville qui ne l'est pas. Chapitre de l'Aventure : c'est elle qui reprend. */
 function endDepart() {
   profileSeen(); leaveDepart(); if (endDepartChapter()) return;

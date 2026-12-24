@@ -30,7 +30,7 @@ const km = m => `${String(m / 1000).replace('.', ',')} km`;
 
 export const TIME_CHAPTERS = [
   { id: 'horaires', icon: '🚏', title: 'La fiche horaire', type: 'tasks', city: 'grid',
-    intro: "Un détective ne rate jamais son bus. Va à l'arrêt de la Mairie, au carrefour (9 ; 3), et apprends à lire la fiche horaire de la ligne 1.",
+    intro: "Un détective ne rate jamais son bus. Apprends à lire la fiche horaire !",
     hint: 'Une colonne = un bus, une ligne = un arrêt. Cherche la ligne de ton arrêt, puis le premier horaire qui vient après l\'heure qu\'il est.',
     make(rnd, api) {
       const deps = departures(rnd), k = 2, now = between(deps, k, rnd), next = deps[k] + MAIRIE, table = busTable(deps), who = '🚏 Arrêt Mairie';
@@ -43,7 +43,7 @@ export const TIME_CHAPTERS = [
     } },
 
   { id: 'busgare', icon: '🚌', title: 'Rendez-vous à la Gare', type: 'tasks', city: 'grid',
-    intro: "La commissaire te donne rendez-vous à la Gare. Trop loin pour y aller à pied à temps : va à l'arrêt de la Mairie, au carrefour (9 ; 3), et prends le bon bus.",
+    intro: "La commissaire t'attend à la gare. Choisis le bon bus pour être à l'heure.",
     hint: 'Deux conditions : le bus ne doit pas être déjà passé à la Mairie, et il doit arriver à la Gare avant l\'heure du rendez-vous.',
     make(rnd, api) {
       const deps = departures(rnd), k = 2, now = between(deps, k, rnd), rdv = deps[k] + GARE + 3 + Math.floor(rnd() * 4), table = busTable(deps);
@@ -61,7 +61,7 @@ export const TIME_CHAPTERS = [
     } },
 
   { id: 'correspondance', icon: '🚆', title: 'La correspondance', type: 'tasks', city: 'grid',
-    intro: "Demain, tu pars enquêter à Port-Courbe : le bus jusqu'à la Gare, puis le train. Va à la Gare, au carrefour (15 ; 6), préparer ton voyage avec les deux fiches horaires.",
+    intro: "Demain, tu prends le bus, puis le train. Prépare ton voyage avec les fiches horaires.",
     hint: 'Un train ne t\'attend pas : il faut être sur le quai avant son départ. Pour une durée qui change d\'heure, complète jusqu\'à l\'heure pile, puis ajoute le reste.',
     make(rnd, api) {
       const deps = departures(rnd), dep = deps[1] + MAIRIE, arr = deps[1] + GARE, quai = arr + 5, t2 = arr + 9 + Math.floor(rnd() * 6), dur = pick([48, 52, 55, 65], rnd);
@@ -77,7 +77,7 @@ export const TIME_CHAPTERS = [
     } },
 
   { id: 'vitesse', icon: '⏱️', title: 'Plus vite que le voleur', type: 'speed', city: 'grid',
-    intro: "Le voleur s'enfuit de carrefour en carrefour, toujours à la même vitesse sur chaque course. Calcule où il sera, et va l'y attendre. Trois courses !",
+    intro: "Le voleur s'enfuit, toujours à la même vitesse. Calcule où il sera, et va l'attendre !",
     hint: 'Trouve d\'abord la distance parcourue en une minute, puis multiplie par le nombre de minutes. Un carreau mesure 100 m.',
     make(rnd) {
       const xs = [3, 6, 9, 12, 15], ys = [3, 6, 12, 15], rounds = []; let A = [3, 3], t = 14 * 60 + 2 + Math.floor(rnd() * 8);
@@ -92,7 +92,7 @@ export const TIME_CHAPTERS = [
     } },
 
   { id: 'alibi', icon: '🕰️', title: "L'alibi impossible", type: 'tasks', city: 'grid',
-    intro: "Trois suspects racontent leur trajet du matin. L'un d'eux annonce un temps impossible à la vitesse qu'il donne. Va à la Mairie, au carrefour (9 ; 3), lire leurs déclarations.",
+    intro: "Trois suspects racontent leur trajet. L'un d'eux donne un temps impossible : lequel ?",
     hint: 'Pour chacun : calcule la distance parcourue en une minute à sa vitesse, puis le temps qu\'il faut pour son trajet. Compare avec ce qu\'il annonce.',
     make(rnd, api) {
       const names = ['Ada', 'Léon', 'Zoé'], liar = Math.floor(rnd() * 3), who = '🕰️ Les déclarations';
@@ -108,7 +108,7 @@ export const TIME_CHAPTERS = [
     } },
 
   { id: 'chefgare', icon: '🚉', title: 'Le chef de gare', type: 'tasks', city: 'grid',
-    intro: "Panne de signalisation à la Gare d'Euclide : des trains sont en retard et les voyageurs s'inquiètent. Va aider le chef de gare, au carrefour (15 ; 6).",
+    intro: "Des trains sont en retard à la gare. Aide le chef de gare à répondre aux voyageurs.",
     hint: 'Ajoute le retard à l\'heure prévue : si les minutes dépassent 60, cela fait une heure de plus. Fais de même pour la durée du trajet.',
     make(rnd, api) {
       const dep = 15 * 60 + 40 + Math.floor(rnd() * 15), late = pick([25, 35], rnd), dur = pick([95, 105, 110], rnd), real = dep + late, arr = real + dur, rdv = dep + dur + pick([10, 15], rnd), who = '🚉 Le chef de gare';
@@ -127,7 +127,7 @@ export const TIME_CHAPTERS = [
 
   /* ---------- périmètre et aire, pour de vrai : mesurer un terrain, puis acheter ce qu'il faut ---------- */
   { id: 'jardin', icon: '🌱', title: 'Le jardin à clôturer', type: 'tasks', city: 'grid',
-    intro: "La mairie veut transformer un terrain en jardin : une clôture tout autour, du gazon partout. Va à la Mairie, au carrefour (9 ; 3), étudier le plan. Le terrain est tracé dans la ville et sur ton plan.",
+    intro: "La mairie veut un jardin : une clôture autour, du gazon dedans. Calcule ce qu'il faut acheter.",
     hint: 'Le périmètre, c\'est le tour du terrain : 2 × (longueur + largeur). L\'aire, c\'est ce qu\'il y a dedans : longueur × largeur. Un carreau mesure 100 m.',
     make(rnd, api) {
       const a = pick([3, 4, 5], rnd), b = pick([1, 2], rnd), x0 = pick([4, 5, 10], rnd), y0 = pick([12, 13], rnd);

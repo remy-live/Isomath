@@ -12,9 +12,10 @@ import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { DELIV } from './delivery.js';
 import { DEPART } from './depart.js';
-import { EXPRESS } from './express.js';
+import { catWay, EXPRESS } from './express.js';
+import { unread } from './gadgets.js';
 import { HUNT } from './hunt.js';
-import { curStep, doAction, findInteract, posterNote } from './investigation.js';
+import { curStep, doAction, findInteract, posterNote, tableCell } from './investigation.js';
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
 import { NAV } from './nav.js';
@@ -55,8 +56,8 @@ const NEWS = [
 ];
 const seen = () => SAVE.seen || (SAVE.seen = []);
 const tell = n => { seen().push(n.id); SIMPLE.told = W.id; saveGame(); SFX.click(); };
-function news(st) {
-  const fresh = NEWS.find(n => !seen().includes(n.id) && (n.tool ? st && st.tool === n.id : EXPRESS.mode === 'story' && SIMPLE.told !== W.id && n.when()));   /* une nouveauté de la ville à la fois ; un outil, dès que l'étape s'en sert */
+function news(tool) {
+  const fresh = NEWS.find(n => !seen().includes(n.id) && (n.tool ? tool === n.id : EXPRESS.mode === 'story' && SIMPLE.told !== W.id && n.when()));   /* une nouveauté de la ville à la fois ; un outil, dès que l'étape s'en sert */
   if (!fresh) return false;
   guideSay({ text: fresh.text, btn: 'Continuer', fn: () => tell(fresh), ok: true }); return true;
 }
@@ -66,10 +67,11 @@ function goal() {
   if (EXPRESS.mode === 'story' && !visiting() && !atMaison() && QUESTS[W.id]) {
     const st = curStep(), n = prog(W.id).step, next = CITY_ORDER.find(id => !isDone(id));
     if (st) return { key: W.id + n, text: stepClue(W.id, n), hint: st.hint, st, dots: [n, QUESTS[W.id].steps.length], acts: [] };
-    return { key: W.id + 'fin', text: next ? 'Affaire résolue ! Promène-toi, ou pars pour la ville suivante.' : 'Tu as résolu toutes les enquêtes. Bravo, détective !', btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); }, acts: [] };
+    return { key: W.id + 'fin', text: next ? 'Affaire résolue ! Promène-toi, ou pars pour la ville suivante.' : 'Tu as résolu toutes les enquêtes. Bravo, détective !', btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); }, free: true, acts: [] };
   }
-  const v = cardView(), st = EXPRESS.running ? curStep() : null;
-  return { key: EXPRESS.mode + W.id + v.title, text: v.clue, hint: v.can ? v.hint.replace(/^\P{L}+/u, '') : '', st, acts: cardActs() };
+  const v = cardView(), st = !EXPRESS.running ? null : EXPRESS.cur.deliver ? EXPRESS.cur : curStep(), acts = cardActs(), main = acts.find(a => a.main), cats = catWay(), d = EXPRESS.daily;
+  return { key: EXPRESS.mode + W.id + v.title, text: v.clue, hint: v.can ? v.hint.replace(/^💡\s*/u, '') : '', st, tool: EXPRESS.running && EXPRESS.cur.tool, btn: main && main.label, fn: main && main.fn, acts: acts.filter(a => a !== main),
+    way: cats, sub: EXPRESS.mode === 'aventure' ? $('caseMeta').textContent : '', dots: d && d.cases.length ? [d.idx, d.cases.length] : null };
 }
 
 /* les points où aller pour cette étape, l'un après l'autre : le papier et le message codé, l'animal à ramener, puis le point de l'énigme */
@@ -82,7 +84,9 @@ const num = v => String(Math.round(v * 100) / 100).replace('.', ',').replace('-'
 const reach = p => { const [x, y] = toWorld(p), P = W.player; return NAV.free(x, y) && !!NAV.path(P.x, P.y, x, y); };
 
 /* Accompagner : d'abord l'abscisse, puis l'ordonnée. Quand on ne peut pas longer le quadrillage (une salle, une rivière), les deux lignes d'un coup. */
-function lead(st) {
+function lead(st, cat) {
+  if (cat) { MARKS.ring = cat; const p = tableCell(), here = p && p[0] === cat[0] && p[1] === cat[1]; return here ? 'C\'est cette case !' : `La case (${cat[0]} ; ${cat[1]}) : suis la flèche jaune.`; }
+  const r = unread(); if (r) { Object.assign(MARKS, { red: null, blue: null, ring: toMath(r.x, r.y) }); return 'Suis la flèche jaune, et lis le graphique.'; }
   const g = wayOf(st); if (W.C.coords === false) { MARKS.ring = g; return 'Suis la flèche jaune.'; }   /* un lieu où l'on ne se repère pas avec les axes */
   const m = toMath(W.player.x, W.player.y), [a, b] = g, k = g.join(), okX = Math.abs(m[0] - a) < 0.35, okY = Math.abs(m[1] - b) < 0.35;
   if (!SIMPLE.way || SIMPLE.way.k !== k) { const mid = [a, Math.round(m[1])]; SIMPLE.way = { k, mid: !okX && !okY && reach(mid) ? mid : null }; }   /* calculé une fois par point : chercher un chemin est long */
@@ -97,17 +101,23 @@ function ask(v, level) { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE
 /* ---------- le gros bouton ---------- */
 /* Il ne montre que ce qui fait avancer l'étape. Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
 const FORWARD = new Set(['give', 'adv', 'sidePick', 'sideGive']);
-const forward = (it, st, step) => FORWARD.has(it.kind) || (it.kind === 'take' && (SIMPLE.help === 2 ? it.item.good : !DELIV.carried)) || (it.kind === 'look' && !!posterNote(it.o))
+const forward = (it, st, step) => FORWARD.has(it.kind) || (it.kind === 'take' && (SIMPLE.help === 2 ? it.item.good : !DELIV.carried)) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'gadget' && it.o === unread())
   || (it.kind === 'code' && it.o.step === step && !(it.o.sign && hasItem('n:' + step))) || (it.kind === 'npc' && !!st.who && it.o.step > step && SIMPLE.help < 2);   /* un inconnu, quand l'étape cherche un témoin : c'est peut-être lui */
+/* Quand le jeu n'attend pas un point (une affaire à question, l'aventure…), ce qui n'est là que pour l'ambiance n'est qu'un petit bouton. */
+const AMBIENT = new Set(['walker', 'npc', 'giver', 'gadget', 'look', 'pick']);
+const useful = it => !it.leave && (atMaison() || visiting() || !AMBIENT.has(it.kind) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'pick' && SIMPLE.help === 2));   /* leave : la porte de sortie */
 const bare = label => label.replace(/^[^\p{L}«]+/u, '');
+/* le petit bouton de ce qui est à portée ; un objet à regarder, ou quelqu'un qui n'a rien de plus à dire : on peut le toucher, mais le jeu ne le propose pas */
+function chip(it) {
+  const p = prog(W.id), mute = (it.kind === 'npc' && it.o.step < p.step) || (it.kind === 'walker' && !(it.o.quiz && !p.asked.includes(it.o.idx))) || (it.kind === 'look' && !posterNote(it.o));
+  return it.label && !mute ? [{ label: it.kind === 'npc' ? 'Parler' : bare(it.label), fn: () => doAction() }] : [];
+}
 function actions(g) {
   const it = findInteract(), st = g.st, P = W.player, step = prog(W.id).step, fn = () => doAction();
   if (it.kind === 'solve') return { btn: st.who ? 'Parler' : 'Fouiller', fn, side: [] };
-  if (it.label && (!st || forward(it, st, step))) return { btn: it.kind === 'npc' ? 'Parler' : bare(it.label), fn, side: [] };
-  const old = (it.kind === 'npc' && it.o.step < step) || (it.kind === 'walker' && !(it.o.quiz && !prog(W.id).asked.includes(it.o.idx)));   /* quelqu'un qui n'a rien de plus à dire : on peut le toucher, le jeu ne le propose pas */
-  const side = it.label && !old ? [{ label: it.kind === 'npc' ? 'Parler' : bare(it.label), fn }] : [];
+  if (it.label && (st ? forward(it, st, step) : useful(it))) return { btn: it.kind === 'npc' ? 'Parler' : bare(it.label), fn, side: [] };
   const moved = Math.hypot(P.x - SIMPLE.from[0], P.y - SIMPLE.from[1]) > 0.4;
-  return { btn: st && st.at && !st.deliver && !P.path && moved && SIMPLE.help < 2 ? (st.who ? 'C\'est ici !' : 'Fouiller') : '', fn: miss, side };
+  return { btn: st && st.at && !st.deliver && !P.path && moved && SIMPLE.help < 2 ? (st.who ? 'C\'est ici !' : 'Fouiller') : '', fn: miss, side: chip(it) };
 }
 /* Se tromper ne coûte rien : le jeu dit où l'on est (sa réponse passe par la bulle), et l'on continue. */
 function miss() { SIMPLE.errs++; doAction(true); if (SIMPLE.errs >= 2) SIMPLE.offer = true; SIMPLE.from = [W.player.x, W.player.y]; }
@@ -120,16 +130,16 @@ export function tickSimple(dt) {
   tickNote(dt); const g = goal(), st = g.st, v = cardView();
   if (g.key !== SIMPLE.key) { Object.assign(SIMPLE, { key: g.key, t: 0, errs: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
   MARKS.me = !!st && !!st.at && W.C.coords !== false; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1;
-  if (news(st)) return;
-  const canLead = !!st && !!wayOf(st); SIMPLE.t += dt;
+  if (news(st ? st.tool : g.tool)) return;
+  const canLead = !!g.way || (!!st && !!wayOf(st)); SIMPLE.t += dt;
   if (canLead && SIMPLE.t > SLOW && SIMPLE.help < 2) SIMPLE.offer = true;
   if (SIMPLE.offer && !guideNoting()) {
     guideSay({ text: 'Tu veux qu\'on cherche ensemble ?', btn: 'Oui, montre-moi', fn: () => ask(v, 2), alt: 'Non merci', altFn: () => { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.errs = 0; }, dots: g.dots }); return;
   }
-  const { side, ...main } = g.btn ? { btn: g.btn, fn: g.fn, side: [] } : actions(g), acts = [...side, ...g.acts];
-  if (st && st.tool) { const n = NEWS.find(q => q.id === st.tool); acts.push({ label: n.name, fn: () => $(n.tool).click() }); }
+  const { side, ...main } = g.btn ? { btn: g.btn, fn: g.fn, side: g.free ? chip(findInteract()) : [] } : actions(g), acts = [...side, ...g.acts];
+  const tool = st ? st.tool : g.tool; if (tool) { const n = NEWS.find(q => q.id === tool); acts.push({ label: n.name, fn: () => $(n.tool).click() }); }
   if (st && st.code && bagItems().length) acts.push({ label: 'La sacoche', fn: () => $('btnBag').click() });
   if (DELIV.carried) acts.push({ label: 'Laisser l\'animal', fn: () => $('btnFree').click() });
   const help = SIMPLE.help === 0 && g.hint ? ['Aide-moi', 1] : SIMPLE.help < 2 && canLead ? [SIMPLE.help ? 'Montre-moi' : 'Aide-moi', 2] : null;
-  guideSay({ text: SIMPLE.help === 2 && canLead ? lead(st) : SIMPLE.help === 1 ? g.hint : g.text, ...main, alt: help ? help[0] : '', altFn: help && (() => ask(v, help[1])), acts, sub: sideLineText() || '', dots: g.dots });
+  guideSay({ text: SIMPLE.help === 2 && canLead ? lead(st, g.way) : SIMPLE.help === 1 ? g.hint : g.text, ...main, alt: help ? help[0] : '', altFn: help && (() => ask(v, help[1])), acts, sub: sideLineText() || g.sub || '', dots: g.dots });
 }

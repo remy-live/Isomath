@@ -12,7 +12,7 @@ import { catAction, countError, doCatAction, explainMiss, EXPRESS, expressSolve,
 import { EXTRA_LINES } from './extras.js';
 import { figAction } from './figprops.js';
 import { figPage } from './figures.js';
-import { doPassage, gadgetAction, gadgetBeside, passageAction, useGadget } from './gadgets.js';
+import { doPassage, gadgetAction, gadgetBeside, passageAction, unread, useGadget } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { atMaison, maisonAction, maisonAllowed } from './maison.js';
@@ -176,6 +176,7 @@ export function findInteract() {
   /* après l'objectif en cours (jamais masqué), avant les conversations : objet doré de la chasse de fête, porte d'un bâtiment */
   const ha = huntAction(); if (ha) return ha;
   const dr = doorAction(); if (dr) return dr;
+  const ga = gadgetAction(); if (ga && ga.o === unread()) return ga;   /* le graphique que l'étape demande de lire, même si quelqu'un se tient à côté */
   if (n) return { kind: 'npc', o: n, label: knownNpc(n) ? `💬 Parler : ${n.name}` : '💬 Parler' };
   let bg = null, bgd = 0.8;
   for (const g of SIDE.givers) { const d = Math.hypot(g.x - P.x, g.y - P.y); if (d < bgd) { bgd = d; bg = g; } }
@@ -183,7 +184,7 @@ export function findInteract() {
   const pa = passageAction(); if (pa) return pa;   /* la porte d'un autre lieu (du campement au chapiteau) */
   const fa = figAction(); if (fa) return fa;   /* la figure de l'énoncé, dressée sur son chevalet (game/figprops.js) */
   const co = codeAction(); if (co) return co;   /* un message codé à relever, un papier à ramasser (game/sacoche.js) */
-  const ga = gadgetAction(); if (ga) return ga;   /* une manipulation du lieu : canon, levier, tyrolienne… */
+  if (ga) return ga;   /* une manipulation du lieu : canon, levier, tyrolienne… */
   const va = visitAction(); if (va) return va;   /* visite libre : entrer dans un magasin, y acheter, en sortir (après les personnes à qui parler) */
   const sd = strayDogAction(); if (sd) return sd;   /* un chien perdu, pas encore réclamé */
   let bw = null, bd = 0.7;

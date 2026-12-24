@@ -6,7 +6,7 @@ import { AMB } from '../game/ambiance.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { figProps } from '../game/figprops.js';
-import { gadgetMarks } from '../game/gadgets.js';
+import { gadgetMarks, stepGadget } from '../game/gadgets.js';
 import { knownNpc } from '../game/investigation.js';
 import { atMaison, maisonAction } from '../game/maison.js';
 import { NAV } from '../game/nav.js';
@@ -212,8 +212,8 @@ export function drawOverlay(cam, vis, dt) {
     }
     for (const pm of S.proof.prims) if (pm[0] === 'pt') {
       const w = toWorld(pm[1]), q = pr(w[0], w[1], gz(w[0], w[1]) + 0.06);
-      c.fillStyle = '#15803d'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 6 * Math.min(1, k * 1.5), 0, TAU); c.fill(); c.stroke();
-      if (pm[2] && k > 0.6) pill(c, pm[2], q.x, q.y + 17, { bg: '#15803d', fg: '#fff', noStroke: true, h: 16, font: '700 10.4px sans-serif' });
+      c.fillStyle = '#15803d'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, (S.calm ? 8 : 6) * Math.min(1, k * 1.5), 0, TAU); c.fill(); c.stroke();
+      if (pm[2] && k > 0.6) pill(c, pm[2], q.x, q.y + (S.calm ? 24 : 17), { bg: '#15803d', fg: '#fff', noStroke: true, h: S.calm ? 24 : 16, font: S.calm ? '800 16px sans-serif' : '700 10.4px sans-serif' });
     }
   }
   /* debug : emprises des objets solides (rouge) et cases interdites de la grille de déplacement (points) */
@@ -254,6 +254,7 @@ export function drawOverlay(cam, vis, dt) {
       const q = pr(lm.x, lm.y, lm.z + 0.3); if (q.x < -60 || q.y < -20 || q.x > vis.W + 60 || q.y > vis.H + 20) continue;
       label(lm, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y, {}, 20 - Math.hypot(lm.x - P.x, lm.y - P.y) / 10);
     }
+    if (S.calm) { const g = stepGadget(); if (g) { const q = pr(g.mark[0], g.mark[1], g.mark[2] + 0.25); label(g, g.name, q.x, q.y, {}, 30); } }   /* le graphique que l'étape demande de lire */
     for (const lb of C.labels) {
       if (S.calm && !guideTells(lb.name)) continue;
       if (lb.axis ? false : (!cam.persp && S.zoom < 1.25)) continue;

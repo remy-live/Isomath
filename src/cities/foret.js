@@ -143,6 +143,7 @@ export default {
         trace: 'paillettes+mot', found: "Des paillettes d'or, et un mot : « Lis le grand graphique des fées. — Maître Hibou »",
         proof: [['pt', [5, 10], '(5 ; 10)']] },
       { lvl: '3e', title: 'Maître Hibou', at: [10, 8], who: { id: 'hibou', name: 'Maître Hibou', look: 'magicien', off: [0.4, -0.3] },
+        see: 'graphique',
         clue: "Maître Hibou. Sur le grand graphique : l'image de 2 est son abscisse, l'antécédent de 4 est son ordonnée.",
         hint: "Image de 2 : pars de 2 en bas, et monte jusqu'à la droite. Antécédent de 4 : pars de 4 à gauche.",
         found: "« Hou, hou ! Un farfadet a filé, la baguette sous le bras. La brodeuse l'a vu. »",

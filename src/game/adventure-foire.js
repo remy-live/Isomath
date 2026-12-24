@@ -6,7 +6,7 @@ const TICKETS = { at: [12, 3], label: '🎟️ Billetterie' }, WHEEL = { at: [6,
 
 export const FOIRE_CHAPTERS = [
   { id: 'tickets', icon: '🎟️', title: 'Les tickets de la fête', type: 'tasks', city: 'foire',
-    intro: "À la Fête foraine, tout se paie en tickets. Va à la Billetterie, au point (12 ; 3), et trouve comment payer le moins cher possible.",
+    intro: "À la fête foraine, on paie en tickets. Trouve comment payer le moins cher.",
     hint: 'Compare toujours plusieurs façons de payer : à l\'unité, avec un carnet, ou un carnet complété par quelques tickets.',
     make(rnd, api) {
       const p = pick([2, 3], rnd), c5 = 5 * p - 1, c10 = 10 * p - 4, friends = pick([3, 4], rnd), per = 3, queue = pick([38, 43, 50], rnd), seats = 4;
@@ -25,7 +25,7 @@ export const FOIRE_CHAPTERS = [
     } },
 
   { id: 'crepes', icon: '🥞', title: 'Des crêpes pour tout le monde', type: 'tasks', city: 'foire',
-    intro: "La crêpière attend une foule de gourmands et sa recette est prévue pour 12 crêpes seulement. Va à la Crêperie, au point (12 ; 12), l'aider à adapter les quantités.",
+    intro: "La recette est prévue pour 12 crêpes, mais il en faut plus ! Aide la crêpière.",
     hint: 'Si on fait 3 fois plus de crêpes, il faut 3 fois plus de chaque ingrédient : c\'est une situation de proportionnalité.',
     make(rnd, api) {
       const k = pick([2, 3, 4], rnd), n = 12 * k, kg = pick([1, 2], rnd), who = '🥞 La crêpière';
@@ -40,7 +40,7 @@ export const FOIRE_CHAPTERS = [
     } },
 
   { id: 'chapiteau', icon: '🎪', title: 'Complet au Chapiteau ?', type: 'tasks', city: 'foire',
-    intro: "Le spectacle commence bientôt et le directeur veut connaître sa recette. Va au Grand Chapiteau, au point (3 ; 12), compter les places avec lui.",
+    intro: "Le spectacle va commencer. Aide le directeur à compter les places et l'argent.",
     hint: 'Prendre les trois quarts d\'un nombre : on le partage en 4, puis on prend 3 parts.',
     make(rnd, api) {
       const rows = pick([12, 15, 20], rnd), seats = rows * 24, taken = seats * 3 / 4, kids = taken * 2 / 3, adults = taken - kids, who = '🎪 Le directeur du cirque';

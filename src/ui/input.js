@@ -1,5 +1,5 @@
 /* Commandes : clavier, souris, tactile, manette virtuelle, caméra. */
-import { CITY_DEFS } from '../cities/index.js';
+import { CITY_DEFS, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp, GRID } from '../core/util.js';
 import { advReset, advTap, advUndo } from '../game/adventure.js';
@@ -93,7 +93,7 @@ export function recenter() {
 
 /* Le bouton « Recentrer » n'apparaît que si la caméra a été déplacée */
 export function cameraMoved() {
-  if (POV.on || viewLocked() || REV.cur || DEPART.on) return false;   /* pendant une découverte, c'est le jeu qui tient la caméra */
+  if (POV.on || viewLocked() || REV.cur || DEPART.on || (S.calm && !QUESTS[W.id])) return false;   /* pendant une découverte, c'est le jeu qui tient la caméra ; une salle de l'aventure (l'Entrepôt, une boutique) a son propre cadrage */
   const d = CITY_DEFS[W.id];
   return !S.follow || Math.abs(angDiff(S.tYaw, d.yaw)) > 0.05 || Math.abs(S.tPitch - d.pitch) > 0.05 || Math.abs(S.tZoom - baseZoom(d)) > 0.25;
 }

@@ -139,6 +139,7 @@ export default {
         trace: 'miettes:#92400e+mot:#fbcfe8', found: "Des miettes de praline, et un papier collant : « Lis le graphique des prix. »",
         proof: [['pt', [5, 12], '(5 ; 12)']] },
       { lvl: '5e', title: 'La marchande de sucettes', at: [9, 2], who: { id: 'marchande', name: 'La marchande de sucettes', look: 'confiseuse', off: [-0.45, 0.2] },
+        see: 'graphique',
         clue: "La marchande. Sur le graphique : le prix de 6 sucettes, puis le nombre de sucettes pour 3 écus.",
         hint: "Pour 6 sucettes : pars de 6 en bas, et monte jusqu'à la droite. Pour 3 écus : pars de 3 à gauche.",
         found: "« Un gourmand masqué est passé, les poches pleines ! Et le pâtissier cherche son chat. »",

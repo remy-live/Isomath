@@ -18,7 +18,7 @@
   { const ids = G.CHAPTERS.map(c => c.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i); if (dup.length) out.push({ city: 'chapitres', issues: [`identifiants en double (clés de sauvegarde) : ${dup.join(', ')}`] }); }
   for (let i = 0; i < G.CHAPTERS.length; i++) {
     const ch = G.CHAPTERS[i], issues = [];
-    if (ch.type === 'tuto') { out.push({ city: ch.id, issues }); continue; }   /* le tutoriel a son propre scénario */
+    if (ch.type === 'depart') { out.push({ city: ch.id, issues }); continue; }   /* le départ guidé a son propre scénario (depart.js) */
     G.advGoto(i); G.closeDlgForTest();
     const st = G.ADV.st, W = G.W, C = W.C;
     if (!st) { out.push({ city: ch.id, issues: ['chapitre non mis en place'] }); continue; }

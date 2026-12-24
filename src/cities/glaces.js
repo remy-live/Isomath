@@ -136,6 +136,7 @@ export default {
         trace: 'pattes:#64748b+glacon', found: "Des traces de pattes, et un glaçon gravé : « Lis le graphique des températures. »",
         proof: [['pt', [2, 10], '(2 ; 10)']] },
       { lvl: '6e', title: 'Le gardien du château', at: [9, 9], who: { id: 'gardienglace', name: 'Le gardien du château', look: 'guide', off: [0.45, -0.2] },
+        see: 'graphique',
         clue: "Le gardien est sur la terrasse. Sur le graphique : la température à 5 h, puis la température à 6 h.",
         hint: "Pars de 5 en bas, et monte jusqu'à la ligne. Fais pareil avec 6. Puis monte un escalier.",
         found: "« Une ombre blanche a filé en bas ! Et la patineuse a perdu son chien. »",

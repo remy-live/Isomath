@@ -138,6 +138,7 @@ export default {
         trace: 'huile+boulon', found: "Une flaque d'huile, et un boulon gravé : « Lis le graphique du saut. »",
         proof: [['pt', [3, 12], '(3 ; 12)']] },
       { lvl: '3e', title: 'Le mécano', at: [2, 8], who: { id: 'mecano', name: 'Le mécano', look: 'mecano', off: [0.45, -0.2] },
+        see: 'graphique',
         clue: "Le mécano. Sur le graphique du saut : l'image de 2 est son abscisse, l'image de 4 est son ordonnée.",
         hint: "Pars de 2 en bas, et monte jusqu'à la courbe. Fais pareil avec 4.",
         found: "« Un petit robot a filé avec la puce ! L'opératrice l'a vu sur ses écrans. »",
