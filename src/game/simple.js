@@ -26,7 +26,7 @@ import { TABLE } from './tabletop.js';
 import { visiting } from './visit.js';
 import { W } from './world.js';
 import { clearMarks, MARKS } from '../render/guide-marks.js';
-import { guideHide, guideNote, guideNoting, guideSay } from '../ui/guide.js';
+import { guideHide, guideNote, guideNoting, guideSay, tickNote } from '../ui/guide.js';
 import { cardActs, cardView } from '../ui/hud.js';
 import { PLACING } from '../ui/maison-panel.js';
 
@@ -117,7 +117,7 @@ const busy = () => !!S.dlg || !!TABLE.g || !!PLACING.id;
 export function tickSimple(dt) {
   if (!SIMPLE.on || DEPART.on) return;
   if (busy()) { if (!S.dlg) guideHide(); return; }
-  const g = goal(), st = g.st, v = cardView();
+  tickNote(dt); const g = goal(), st = g.st, v = cardView();
   if (g.key !== SIMPLE.key) { Object.assign(SIMPLE, { key: g.key, t: 0, errs: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
   MARKS.me = !!st && !!st.at && W.C.coords !== false; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1;
   if (news(st)) return;

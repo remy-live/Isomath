@@ -32,6 +32,7 @@ export function guideSay({ text, btn = '', fn = null, alt = '', altFn = null, ac
 /* Un message éphémère, à la place de la phrase le temps de le lire ; '' : on l'efface */
 export function guideNote(msg, tone = '') { GUIDE.note = msg; GUIDE.tone = tone; GUIDE.left = msg ? Math.min(9, 2.2 + msg.length * 0.05) : 0; }
 export const guideNoting = () => !!GUIDE.note;
+export function tickNote(dt) { if (GUIDE.left > 0 && (GUIDE.left -= dt) <= 0) GUIDE.note = ''; }
 /* ce que la bulle dit en ce moment : le plan n'écrit que les noms de lieux dont elle parle (render/overlay.js) */
 export const guideTells = name => ($('guideText').dataset.txt || '').toLowerCase().includes(name.toLowerCase());
 
@@ -51,7 +52,6 @@ export function guideRoom() {
 /* À chaque image : la main suit son point quand la vue bouge */
 export function tickGuide(cam, dt) {
   $('guide').classList.toggle('off', !!S.dlg);   /* un dialogue prend la place de la bulle */
-  if (GUIDE.left > 0 && !S.dlg && (GUIDE.left -= dt) <= 0) GUIDE.note = '';
   const room = $('guide').classList.contains('show') || S.sidePush ? guideRoom() : null;
   S.sidePush = (S.sidePush || 0) + ((room ? GUIDE.side : 0) - (S.sidePush || 0)) * Math.min(1, dt * 6);
   const m = GUIDE.hand; if (!m) return;
