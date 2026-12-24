@@ -114,13 +114,13 @@ function placePicker() {
 /* La fenêtre : un bandeau (déplacer, réduire, fermer), une ligne « où suis-je » avec le saut direct, puis cinq onglets.
    Un seul onglet est affiché à la fois : on ne voit que les commandes de ce que l'on est en train de faire. */
 const TABS = [['aller', '🗺️ Aller'], ['enquete', '🔎 Enquête'], ['aventure', '🎒 Aventure'], ['vue', '🎥 Vue'], ['divers', '🔧 Divers']];
-const MODES = { story: 'Grande enquête', express: 'Affaires express', daily: 'Défi du jour', aventure: 'Aventure', tuto: 'Tutoriel' };
+const MODES = { story: 'Grande enquête', express: 'Affaires express', daily: 'Défi du jour', aventure: 'Aventure', depart: 'Départ' };
 
 function tabRows(tab) {
   const view = (yaw, pitch) => { if (POV.on) setPov(false); if (S.is2D) set2D(false); S.tYaw = yaw; S.tPitch = pitch; };
   const check = (label, key) => el('label', {}, el('input', { type: 'checkbox', checked: !!S[key], onchange: e => { S[key] = e.target.checked; } }), ' ' + label);
   if (tab === 'aller') return [
-    row('Mode', ...Object.entries(MODES).filter(([m]) => m !== 'daily' && m !== 'tuto').map(([m, l]) => { const b = btn(l, () => setMode(m)); if (m === EXPRESS.mode) b.classList.add('green'); return b; })),
+    row('Mode', ...Object.entries(MODES).filter(([m]) => m !== 'daily' && m !== 'depart').map(([m, l]) => { const b = btn(l, () => setMode(m)); if (m === EXPRESS.mode) b.classList.add('green'); return b; })),
     row('Réponse', btn('M\'y poser', () => { const a = answerPoint(); if (a) { const t = toWorld(a); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; } })),
     row('Libre', check('traverser les murs', 'noclip'), check('clic = téléportation', 'tapTeleport'))];
   if (tab === 'enquete') return [

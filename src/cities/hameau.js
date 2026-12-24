@@ -22,21 +22,21 @@ export default {
   },
   quest: {
     title: 'Premiers pas', piece: 'la première vis',
-    intro: "Bienvenue au Hameau, détective ! Deux chemins, quatre terrains : c'est tout petit, parfait pour apprendre. Chaque point a deux nombres : son abscisse (sur l'axe rouge) et son ordonnée (sur l'axe bleu).",
+    intro: "Bienvenue au Hameau, détective ! Chaque point a deux nombres : l'abscisse, sur l'axe rouge, puis l'ordonnée, sur l'axe bleu.",
     steps: [
       { lvl: '6e', title: 'Le croisement', at: [3, 3], who: { id: 'boulangere', name: 'La boulangère', look: 'boulangere', off: [-0.63, -0.63] },
-        clue: "La boulangère t'attend au croisement des deux chemins : le point (3 ; 3). Abscisse 3, ordonnée 3.",
-        hint: "Avance tout droit : tu es déjà sur le chemin d'abscisse 3. Arrête-toi quand l'ordonnée vaut 3.",
-        found: "« Bonjour ! Quelqu'un a pris ma recette secrète. Il est parti sur ce chemin : même ordonnée que moi, mais son abscisse vaut 5. »" },
+        clue: "La boulangère t'attend près du point (3 ; 3), là où les deux chemins se croisent.",
+        hint: "Le 3 rouge, et le 3 bleu : avance tout droit jusqu'au croisement.",
+        found: "« On a volé ma recette ! Le voleur est parti sur ce chemin, jusqu'à l'abscisse 5. »" },
       { lvl: '6e', title: "L'abscisse change", at: [5, 3],
-        clue: "Le voleur a gardé la même ordonnée que le croisement (3 ; 3), mais son abscisse vaut 5. Va à ce point.",
-        hint: "L'ordonnée reste 3 : tu restes sur le même chemin. L'abscisse 5 se lit sur l'axe rouge.",
-        trace: 'farine', found: "De la farine par terre ! Tu es au point (5 ; 3) : abscisse 5, ordonnée 3.",
+        clue: "Le voleur a la même ordonnée que le croisement (3 ; 3), mais son abscisse vaut 5. Où est-il allé ?",
+        hint: "L'ordonnée reste 3 : garde le même chemin. L'abscisse 5 se lit sur l'axe rouge.",
+        trace: 'farine', found: "De la farine par terre ! C'est bien le point (5 ; 3).",
         proof: [['vec', [3, 3], [5, 3]], ['pt', [3, 3], ''], ['pt', [5, 3], '(5 ; 3)']] },
       { lvl: '6e', title: "L'ordonnée change", at: [3, 5], who: { id: 'chathameau', ...THIEF('Le Chaton Farine', '#f5f5f4', '#a8a29e'), off: [0.63, 0.63] },
-        clue: "Les traces de farine repartent vers l'autre chemin. Le voleur se cache au point d'abscisse 3 et d'ordonnée 5.",
-        hint: "Reviens au croisement (3 ; 3), puis prends le chemin d'abscisse 3 jusqu'à l'ordonnée 5.",
-        found: "Le Chaton Farine ! « Miaou… Je voulais juste un croissant. Tiens, ta recette, et une vis du Compas d'Or en prime. »",
+        clue: "Le voleur se cache au point d'abscisse 3 et d'ordonnée 5.",
+        hint: "Reviens au croisement (3 ; 3), puis monte jusqu'au 5 bleu.",
+        found: "Le Chaton Farine ! « Je voulais juste un croissant. Tiens, ta recette, et une vis du Compas d'Or. »",
         proof: [['pt', [3, 5], '(3 ; 5)']] }
     ]
   }

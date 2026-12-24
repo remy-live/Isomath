@@ -59,7 +59,7 @@ function plateMesh(txt, col) {
 
 /* À chaque image : les plaques des deux axes (une graduation sur trois quand la ville est vue de loin, sauf si on y lit des coordonnées à écrire), l'origine, les nombres des dalles */
 export function pushPlates(I, cam) {
-  const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, big = PLACING.id ? 1.5 : 1, step = cam.persp || S.zoom >= 1.5 || PLACING.id ? 1 : 3, z = 0.036;   /* au-dessus des axes (0,03) et de leurs graduations ; big : on pose un meuble, il faut pouvoir lire chaque nombre de loin */
+  const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, big = PLACING.id || (S.calm && C.mini) ? 1.5 : S.calm ? 1.3 : 1, step = cam.persp || C.mini || S.zoom >= 1.5 || PLACING.id ? 1 : 3, z = 0.036;   /* au-dessus des axes (0,03) et de leurs graduations ; big : on pose un meuble ou l'on débute, il faut pouvoir lire chaque nombre de loin */
   /* le quart de tour qui fait lire le texte de gauche à droite à l'écran */
   const o = cam.proj(P.x, P.y, 0); let rot = 0, best = -Infinity;
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = cam.proj(P.x + Math.cos(a), P.y + Math.sin(a), 0), d = q.x - o.x; if (d > best) { best = d; rot = a; } }
@@ -68,12 +68,12 @@ export function pushPlates(I, cam) {
   const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z), R), alpha: true, noLine: true }); };
   /* Une plaque se pose contre son axe, juste après la graduation, sans jamais le recouvrir : son écart dépend du côté qu'elle lui présente
      (tournée d'un quart de tour, c'est sa longueur qui est en travers). spanX, spanY : ses demi-dimensions le long des abscisses et des ordonnées. */
-  const spanX = txt => (lying ? TALL : wide(txt)) * big / 2, spanY = txt => (lying ? wide(txt) : TALL) * big / 2, gap = TICK + 0.04;
+  const spanX = txt => (lying ? TALL : wide(txt)) * big / 2, spanY = txt => (lying ? wide(txt) : TALL) * big / 2, gap = TICK + 0.04, out = S.calm && C.mini ? -1 : 1;   /* out : sur la plage d'une mini-ville, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */
   for (let i = A0; S.showAxes && i <= A1; i++) {   /* sans les axes, il ne reste que les nombres peints du lieu (dalles, cadran) */
     if ((i - ox) % step !== 0) continue;
-    if (i !== ox) { const t = fmtCoord(i - ox); put(i, oy + gap + spanY(t), t, '#c81e3a'); }
-    if (i !== oy) { const t = fmtCoord(i - oy); put(ox + gap + spanX(t), i, t, '#1558d6'); }
+    if (i !== ox) { const t = fmtCoord(i - ox); put(i, oy + out * (gap + spanY(t)), t, '#c81e3a'); }
+    if (i !== oy) { const t = fmtCoord(i - oy); put(ox + out * (gap + spanX(t)), i, t, '#1558d6'); }
   }
-  if (S.showAxes) put(ox + gap + spanX('O'), oy + gap + spanY('O'), 'O', '#0f172a');
+  if (S.showAxes) put(ox + out * (gap + spanX('O')), oy + out * (gap + spanY('O')), 'O', '#0f172a');
   for (const ft of C.floorText || []) if (!(ft.off && ft.off())) put(ft.x, ft.y, ft.txt, ft.col);   /* off() : le nombre disparaît (dalle brisée) */
 }

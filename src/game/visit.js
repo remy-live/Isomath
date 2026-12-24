@@ -128,7 +128,7 @@ function buy() {
 export function visitCard() {
   const f = VISIT.from, done = (prog(f.city).shops || []).includes(f.name);
   return { chapter: 'Visite', title: f.name, meta: done ? '✔ Premier achat fait' : 'Premier achat : +1 💰',
-    clue: f.kind === 'bank' ? 'Avance jusqu\'au guichet pour changer des billets (Espace). Pour repartir, retourne à la porte.' : 'Avance jusqu\'au comptoir pour acheter (Espace) : calcule le prix, puis la monnaie. Pour repartir, retourne à la porte.' };
+    clue: f.kind === 'bank' ? 'Va au guichet pour changer tes billets. Pour sortir, retourne à la porte.' : 'Va au comptoir pour acheter. Pour sortir, retourne à la porte.' };
 }
 
 /* le commerçant, derrière son comptoir (render/actors.js) */

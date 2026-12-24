@@ -6,11 +6,12 @@
      vue     '2d' (plan vu de dessus) | 'iso' (perspective isométrique) | 'derriere' (caméra dans le dos du détective ;
              sinon cette vue se gagne avec les affaires à 3 étoiles, voir game/reward.js)
      verrou  liste parmi 'vue', 'ville', 'mode', 'design', ou 'tout' : l'élève ne peut plus changer ces réglages
-     mode    'enquete' | 'express' | 'defi' | 'tuto'          ville  identifiant de ville (grid, radial, coastal, medieval, zero, rives)
+     mode    'enquete' | 'express' | 'defi' | 'depart' | 'aventure'         ville  identifiant de ville (grid, radial, coastal, medieval, zero, rives)
      niveau  '6e' | '5e' | '4e' | 'auto' (affaires express)    theme  identifiant d'ambiance (jour, pastel, encre, soir, nuit, hiver, automne, ancien)
      leger   1 : affichage léger                               classe 1 : mode classe (vidéoprojecteur)
      intro   0 : pas d'écran d'accueil (« Comment veux-tu jouer ? »), on joue tout de suite
      profils 0 : pas de profils de joueurs (une seule partie sur l'appareil, comme quand le jeu est intégré sans écran d'accueil)
+     interface 'simple' | 'complete' : impose l'interface (game/simple.js ; sinon, celle que l'élève a choisie : simple au début)
      calculatrice 0 : pas de calculatrice pour l'élève
      debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
      fete    'noel' | 'halloween' | 'paques' | 'aucune' : impose la fête (sinon : réglage de l'élève, par défaut selon la date)
@@ -32,7 +33,7 @@ function readConfig() {
   return {
     vue: ['2d', 'iso', 'derriere'].includes(vue) ? vue : null,
     lock,
-    mode: { enquete: 'story', story: 'story', express: 'express', defi: 'daily', daily: 'daily', tuto: 'tuto', aventure: 'aventure' }[mode] || null,
+    mode: { enquete: 'story', story: 'story', express: 'express', defi: 'daily', daily: 'daily', tuto: 'depart', depart: 'depart', aventure: 'aventure' }[mode] || null,
     ville: low(get('ville')) || null,
     niveau: { '6e': 1, '5e': 2, '4e': 3, auto: 'auto' }[niveau] || null,
     theme: low(get('theme')) || null,
@@ -42,6 +43,7 @@ function readConfig() {
     profils: low(get('profils')) !== '0',
     calculatrice: low(get('calculatrice')) !== '0',
     debug: yes(get('debug')),
+    interface: ['simple', 'complete'].includes(low(get('interface'))) ? low(get('interface')) : null,
     table: Number(get('table')) || null,   /* mode Aventure : table imposée pour les multiples (2, 3, 5, 6, 9 ou 10) */
     fete: ['noel', 'halloween', 'paques', 'aucune'].includes(low(get('fete'))) ? low(get('fete')) : null,
     meteo: ['beau', 'pluie', 'neige', 'brouillard', 'orage', 'vent', 'petales'].includes(low(get('meteo'))) ? low(get('meteo')) : null,

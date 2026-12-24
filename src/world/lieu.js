@@ -132,7 +132,7 @@ export function makeLieu(id, o) {
   const inRect = (r, x, y) => { const dx = x - r.cx, dy = y - r.cy, lx = dx * r.c + dy * r.s, ly = -dx * r.s + dy * r.c; return Math.abs(lx) <= r.hw && Math.abs(ly) <= r.hd; };
   const shape = o.shape ? (x, y) => o.shape(x - ox, y - oy) : () => true;
   C.math = { ox, oy }; C.land = [a, b]; C.view = [a - 0.5, a - 0.5, 2 * h + 1]; C.clip = [a - 0.6, a - 0.6, b + 0.6, b + 0.6];
-  C.lieu = o.salle ? 'salle' : 'site'; C.noDecor = true; C.noExtras = true; C.crowd = o.crowd || null; C.dust = o.dust || null; C.leaves = o.leaves || 0; C.autoSteps = !!o.autoSteps; C.nWalkers = o.walkers ?? (o.salle ? 5 : 9); C.pigeonGroups = o.salle ? 0 : 1;
+  C.lieu = o.salle ? 'salle' : 'site'; C.noDecor = true; C.noExtras = true; C.crowd = o.crowd || null; C.dust = o.dust || null; C.leaves = o.leaves || 0; C.autoSteps = !!o.autoSteps; C.coords = o.coords !== false; C.nWalkers = o.walkers ?? (o.salle ? 5 : 9); C.pigeonGroups = o.salle ? 0 : 1;
   if (o.salle) C.indoor = true;
   if (o.salle || o.bg) C.bg = tintOf(o.bg || '#1f2430').slice(0, 3);   /* un site aussi peut imposer la couleur de ce qui l'entoure (le ciel autour d'une île volante) */
   C.inside = (x, y) => x >= a && x <= b && y >= a && y <= b && shape(x, y);

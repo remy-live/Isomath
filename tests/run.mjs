@@ -31,10 +31,9 @@ const LIMITS = {
     [r.solved === 3, `affaires résolues : ${r.solved}/3`],
     [r.models >= 5, `trop peu de modèles d'affaires utilisés : ${r.models}`]
   ],
-  tuto: r => [
-    [r.issues.length === 0, r.issues.join(' ; ')],
-    [r.end, 'fin du tutoriel non atteinte']
-  ],
+  depart: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  simple: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  bulle: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   progression: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   livraisons: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   services: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -60,15 +59,14 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 let failures = 0;
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['tuto', 'tuto.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) {
-  const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
-  const errors = [];
+async function play(name, file, { width = 900, height = 600, url = '?profils=0&interface=complete', title = file } = {}) {
+  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(GAME + '?profils=0');
+  await page.goto(GAME + url);
   await page.waitForFunction(() => window.IsoMacro);
   await page.evaluate(() => { localStorage.clear(); document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click(); });
   const reports = await page.evaluate(await readFile(path.join(root, 'tests/scenarios', file), 'utf8'));
-  console.log(`\n▶ ${file}`);
+  console.log(`\n▶ ${title}`);
   for (const r of reports) {
     const bad = LIMITS[name](r).filter(([ok]) => !ok).map(([, msg]) => msg);
     failures += bad.length;
@@ -77,11 +75,17 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
   await page.close();
 }
+/* L'interface simple, celle de tout le monde : le départ, un joueur qui ne comprend rien, la place que prend la bulle */
+await play('depart', 'depart.js', { width: 390, height: 780, url: '?profils=0' });
+await play('simple', 'simple.js', { width: 390, height: 780, url: '?profils=0&fete=aucune' });
+for (const [width, height] of [[360, 640], [780, 360], [820, 1180]]) await play('bulle', 'bulle.js', { width, height, url: '?profils=0&fete=aucune', title: `bulle.js — ${width} × ${height}` });
+/* L'interface complète : tout le reste du jeu */
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) await play(name, file);
 /* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
 { const some = 'grid,marche,totem,sousmarin,pytha,theatre';
   for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto(GAME + '?profils=0'); await page.waitForFunction(() => window.IsoMacro);
+    await page.goto(GAME + '?profils=0&interface=complete'); await page.waitForFunction(() => window.IsoMacro);
     await page.evaluate(v => { localStorage.clear(); document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click(); if (v) window.AFFICHAGE_VILLES = v.split(','); }, process.env.AFFICHAGE === 'tout' ? '' : cities);
     console.log(`\n▶ affichage.js — ${width} × ${height}`);
     for (const r of await page.evaluate(await readFile(path.join(root, 'tests/scenarios/affichage.js'), 'utf8'))) { const bad = LIMITS.affichage(r).filter(([ok]) => !ok).map(([, m]) => m); failures += bad.length; console.log(`  ${bad.length ? '✘' : '✔'} ${r.city.padEnd(9)} ${bad.join(' • ')}`); }
@@ -120,29 +124,27 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   console.log(`\n▶ réglages imposés\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ vue 2D, ville, mode, niveau, verrous'}`);
   await page.close();
 }
-{ /* profils : « Qui joue ? » au lancement, la présentation pour un nouveau joueur puis le menu, une partie par joueur */
+{ /* profils : « Qui joue ? » au lancement, le départ guidé pour un nouveau joueur, une partie par joueur */
   const ctx = await browser.newContext({ viewport: { width: 900, height: 600 } }), page = await ctx.newPage();
   const errors = [], bad = []; page.on('pageerror', e => errors.push(e.message));
-  const shown = id => page.evaluate(i => document.getElementById(i).classList.contains('show'), id), who = () => page.evaluate(() => (window.IsoMacro.S.dlg ? window.IsoMacro.S.dlg.pages[0].who : ''));
+  const shown = id => page.evaluate(i => document.getElementById(i).classList.contains('show'), id), inDepart = () => page.evaluate(() => window.IsoMacro.DEPART.on);
   await page.goto(GAME); await page.waitForFunction(() => window.IsoMacro);
   if (!await shown('profilModal') || await shown('homeModal')) bad.push('« Qui joue ? » devrait s\'ouvrir au premier lancement');
   await page.fill('#profilName', 'Zoé'); await page.click('#profilForm button[type=submit]');
-  if (!/Bienvenue, Zoé/.test(await who())) bad.push('un nouveau joueur devrait commencer par la présentation');
-  await page.evaluate(() => { const G = window.IsoMacro; for (let i = 0; i < 3; i++) G.doAction(); document.querySelector('#dlgFoot button.green').click(); G.tutoSkip(); G.tutoSkip(); G.tutoSkip(); });
-  if (await page.evaluate(() => !document.getElementById('btnAct').classList.contains('tuto-pulse'))) bad.push('tutoriel : le bouton d\'action devrait clignoter à l\'étape « Un point »');
-  await page.evaluate(() => { const G = window.IsoMacro; for (let i = 0; i < 12 && !G.S.dlg; i++) G.tutoSkip(); document.querySelector('#dlgFoot button.green').click(); });
-  if (!await shown('homeModal') || await page.evaluate(() => document.querySelectorAll('.tuto-pulse').length > 0)) bad.push('la présentation devrait finir au menu, sans rien qui clignote');
-  await page.evaluate(() => { const G = window.IsoMacro; G.prog('hameau').intro = true; G.prog('hameau').step = 1; G.saveGame(); });
+  if (!await inDepart()) bad.push('un nouveau joueur devrait commencer par le départ guidé');
+  await page.click('#btnGuideSkip');
+  if (await inDepart() || await page.evaluate(() => window.IsoMacro.EXPRESS.mode !== 'story')) bad.push('« Passer » devrait mener à la grande enquête');
+  await page.evaluate(() => { const G = window.IsoMacro; G.prog('hameau').intro = true; G.prog('hameau').step = 1; G.saveGame(); G.openHome(); });
   await page.click('#btnProfil'); await page.click('#profilAdd'); await page.fill('#profilName', 'Tom');
   await Promise.all([page.waitForNavigation(), page.click('#profilForm button[type=submit]')]); await page.waitForFunction(() => window.IsoMacro);
-  if (!/Bienvenue, Tom/.test(await who()) || await page.evaluate(() => window.IsoMacro.prog('hameau').step !== 0)) bad.push('le deuxième joueur devrait avoir sa propre partie, et sa présentation');
+  if (!await inDepart() || await page.evaluate(() => window.IsoMacro.prog('hameau').step !== 0)) bad.push('le deuxième joueur devrait avoir sa propre partie, et son départ');
   await page.reload(); await page.waitForFunction(() => window.IsoMacro);
   if (!await shown('profilModal') || await page.evaluate(() => document.querySelectorAll('.profil-go').length) !== 2) bad.push('à deux joueurs, « Qui joue ? » devrait proposer les deux au lancement');
   await Promise.all([page.waitForNavigation(), page.click('.profil-go')]); await page.waitForFunction(() => window.IsoMacro);
   if (!await shown('homeModal') || await page.evaluate(() => window.IsoMacro.prog('hameau').step !== 1)) bad.push('le premier joueur devrait retrouver sa partie et arriver au menu');
   for (const e of errors) bad.push('erreur JavaScript : ' + e);
   failures += bad.length;
-  console.log(`\n▶ profils\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ choix du joueur, présentation, une partie par joueur'}`);
+  console.log(`\n▶ profils\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ choix du joueur, départ guidé, une partie par joueur'}`);
   await ctx.close();
 }
 await browser.close();

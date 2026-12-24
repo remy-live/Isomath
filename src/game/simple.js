@@ -1,0 +1,145 @@
+/* L'interface simple : une phrase en bas, « Aide-moi », et un gros bouton. C'est celle de tout le jeu, dans tous les modes ; la fiche d'enquête,
+   les barres et la manette (« Interface complète », dans le menu) restent pour qui les veut. Le choix est gardé dans la partie (SAVE.ui).
+   À chaque image, goal() dit ce qu'il y a à faire (étape de la grande enquête, ou ce qu'affiche la fiche dans les autres modes), et la bulle le montre.
+   L'aide vient en deux temps : un indice, puis l'accompagnement pas à pas (la ligne rouge, puis la bleue). Si l'on cherche longtemps ou qu'on se trompe
+   deux fois, c'est le jeu qui la propose.
+   Rien n'arrive d'un coup : la vie de la ville (C.life, lu au chargement) et les outils s'ajoutent un par un, annoncés par une phrase (NEWS). */
+import { CITY_ORDER, QUESTS } from '../cities/index.js';
+import { $ } from '../core/dom.js';
+import { SFX } from './audio.js';
+import { stepClue } from './calc.js';
+import { CFG } from './config.js';
+import { toMath, toWorld } from './coords.js';
+import { DELIV } from './delivery.js';
+import { DEPART } from './depart.js';
+import { catWay, EXPRESS } from './express.js';
+import { unread } from './gadgets.js';
+import { HUNT } from './hunt.js';
+import { curStep, doAction, findInteract, posterNote, tableCell } from './investigation.js';
+import { loadCity } from './loader.js';
+import { atMaison } from './maison.js';
+import { NAV } from './nav.js';
+import { bagItems, hasItem } from './sacoche.js';
+import { isDone, prog, SAVE, saveGame } from './save.js';
+import { SIDE, sideLineText } from './sidequests.js';
+import { S } from './state.js';
+import { TABLE } from './tabletop.js';
+import { visiting } from './visit.js';
+import { W } from './world.js';
+import { clearMarks, MARKS } from '../render/guide-marks.js';
+import { guideHide, guideNote, guideNoting, guideSay, tickNote } from '../ui/guide.js';
+import { cardActs, cardView } from '../ui/hud.js';
+import { PLACING } from '../ui/maison-panel.js';
+
+/* help : 0 rien, 1 l'indice, 2 l'accompagnement ; offer : le jeu propose son aide ; from : d'où l'on est parti (« Fouiller » n'apparaît qu'après avoir marché) */
+export const SIMPLE = { on: false, key: '', t: 0, errs: 0, help: 0, offer: false, from: [0, 0], way: null, told: '' };
+const SLOW = 45;   /* secondes de recherche avant de proposer de l'aide */
+
+export const wantsSimple = () => (CFG.interface || SAVE.ui) !== 'complete';
+export function setSimple(on) {
+  SIMPLE.on = S.calm = on; SIMPLE.key = ''; clearMarks(); MARKS.me = false;
+  document.body.classList.toggle('guided', on); document.body.classList.toggle('simple', on); if (!on) guideHide();
+}
+export function chooseSimple(on) { SAVE.ui = on ? 'simple' : 'complete'; saveGame(); setSimple(on); }
+
+/* Ce qui vit autour de l'enquête, selon le rang de la ville : 0 rien d'autre que l'enquête ; 3 les questions des passants et la chasse de fête ; 4 les services ; 5 les curiosités */
+export const lifeOf = id => (EXPRESS.mode === 'depart' ? 0 : !SIMPLE.on ? 99 : EXPRESS.mode === 'story' ? CITY_ORDER.indexOf(id) : 0);
+
+/* ---------- les nouveautés : chacune s'annonce une seule fois ---------- */
+const NEWS = [
+  { id: 'regle', tool: 'btnRuler', name: 'La règle', text: 'Nouvel outil : la règle ! Touche deux points, elle te donne la distance.' },
+  { id: 'brouillon', tool: 'btnDraft', name: 'Le brouillon', text: 'Nouvel outil : le brouillon ! C\'est le plan de la ville, pour dessiner dessus.' },
+  { id: 'calculatrice', tool: 'btnCalc', name: 'La calculatrice', text: 'Nouvel outil : la calculatrice ! Elle fait les calculs trop longs.' },
+  { id: 'passants', when: () => W.walkers.some(w => w.quiz), text: 'Des passants ont un « ? ». Touche-les : une bonne réponse rapporte une pièce.' },
+  { id: 'services', when: () => SIDE.givers.some(g => !g.done), text: 'Un habitant qui te fait signe a besoin d\'aide. À toi de voir !' },
+  { id: 'chasse', when: () => HUNT.items.some(q => !q.found), text: 'C\'est la fête ! Des objets dorés sont cachés dans la ville : ramasse-les.' }
+];
+const seen = () => SAVE.seen || (SAVE.seen = []);
+const tell = n => { seen().push(n.id); SIMPLE.told = W.id; saveGame(); SFX.click(); };
+function news(tool) {
+  const fresh = NEWS.find(n => !seen().includes(n.id) && (n.tool ? tool === n.id : EXPRESS.mode === 'story' && SIMPLE.told !== W.id && n.when()));   /* une nouveauté de la ville à la fois ; un outil, dès que l'étape s'en sert */
+  if (!fresh) return false;
+  guideSay({ text: fresh.text, btn: 'Continuer', fn: () => tell(fresh), ok: true }); return true;
+}
+
+/* ---------- ce qu'il y a à faire ---------- */
+function goal() {
+  if (EXPRESS.mode === 'story' && !visiting() && !atMaison() && QUESTS[W.id]) {
+    const st = curStep(), n = prog(W.id).step, next = CITY_ORDER.find(id => !isDone(id));
+    if (st) return { key: W.id + n, text: stepClue(W.id, n), hint: st.hint, st, dots: [n, QUESTS[W.id].steps.length], acts: [] };
+    return { key: W.id + 'fin', text: next ? 'Affaire résolue ! Promène-toi, ou pars pour la ville suivante.' : 'Tu as résolu toutes les enquêtes. Bravo, détective !', btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); }, free: true, acts: [] };
+  }
+  const v = cardView(), st = !EXPRESS.running ? null : EXPRESS.cur.deliver ? EXPRESS.cur : curStep(), acts = cardActs(), main = acts.find(a => a.main), cats = catWay(), d = EXPRESS.daily;
+  return { key: EXPRESS.mode + W.id + v.title, text: v.clue, hint: v.can ? v.hint.replace(/^💡\s*/u, '') : '', st, tool: EXPRESS.running && EXPRESS.cur.tool, btn: main && main.label, fn: main && main.fn, acts: acts.filter(a => a !== main),
+    way: cats, sub: EXPRESS.mode === 'aventure' ? $('caseMeta').textContent : '', dots: d && d.cases.length ? [d.idx, d.cases.length] : null };
+}
+
+/* les points où aller pour cette étape, l'un après l'autre : le papier et le message codé, l'animal à ramener, puis le point de l'énigme */
+function wayOf(st) {
+  if (st.deliver) return DELIV.carried && DELIV.carried.good ? st.at || st.deliver.to.at : st.deliver.spots[0];
+  if (st.code) { const c = st.code, k = 'p:' + c.kind; if (c.paper && !hasItem(k)) return c.paper.at; if (!hasItem('n:' + prog(W.id).step)) return c.sign.at; }
+  return st.at || null;
+}
+const num = v => String(Math.round(v * 100) / 100).replace('.', ',').replace('-', '−');
+const reach = p => { const [x, y] = toWorld(p), P = W.player; return NAV.free(x, y) && !!NAV.path(P.x, P.y, x, y); };
+
+/* Accompagner : d'abord l'abscisse, puis l'ordonnée. Quand on ne peut pas longer le quadrillage (une salle, une rivière), les deux lignes d'un coup. */
+function lead(st, cat) {
+  if (cat) { MARKS.ring = cat; const p = tableCell(), here = p && p[0] === cat[0] && p[1] === cat[1]; return here ? 'C\'est cette case !' : `La case (${cat[0]} ; ${cat[1]}) : suis la flèche jaune.`; }
+  const r = unread(); if (r) { Object.assign(MARKS, { red: null, blue: null, ring: toMath(r.x, r.y) }); return 'Suis la flèche jaune, et lis le graphique.'; }
+  const g = wayOf(st); if (W.C.coords === false) { MARKS.ring = g; return 'Suis la flèche jaune.'; }   /* un lieu où l'on ne se repère pas avec les axes */
+  const m = toMath(W.player.x, W.player.y), [a, b] = g, k = g.join(), okX = Math.abs(m[0] - a) < 0.35, okY = Math.abs(m[1] - b) < 0.35;
+  if (!SIMPLE.way || SIMPLE.way.k !== k) { const mid = [a, Math.round(m[1])]; SIMPLE.way = { k, mid: !okX && !okY && reach(mid) ? mid : null }; }   /* calculé une fois par point : chercher un chemin est long */
+  if (SIMPLE.way.mid && !okX) { Object.assign(MARKS, { red: a, blue: null, ring: SIMPLE.way.mid }); return `D'abord, va jusqu'au ${num(a)} rouge.`; }
+  Object.assign(MARKS, { red: a, blue: b, ring: g });
+  if (okX && okY) return 'Tu y es !';
+  return okX ? `Puis va jusqu'au ${num(b)} bleu.` : okY ? `Va jusqu'au ${num(a)} rouge.` : `C'est là où le ${num(a)} rouge croise le ${num(b)} bleu.`;
+}
+
+function ask(v, level) { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.help = level; guideNote(''); if (level === 1 && !v.shown && v.can) $('btnCaseHint').click(); }   /* l'indice passe par la fiche : chaque mode y compte et y dessine le sien */
+
+/* ---------- le gros bouton ---------- */
+/* Il ne montre que ce qui fait avancer l'étape. Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
+const FORWARD = new Set(['give', 'adv', 'sidePick', 'sideGive']);
+const forward = (it, st, step) => FORWARD.has(it.kind) || (it.kind === 'take' && (SIMPLE.help === 2 ? it.item.good : !DELIV.carried)) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'gadget' && it.o === unread())
+  || (it.kind === 'code' && it.o.step === step && !(it.o.sign && hasItem('n:' + step))) || (it.kind === 'npc' && !!st.who && it.o.step > step && SIMPLE.help < 2);   /* un inconnu, quand l'étape cherche un témoin : c'est peut-être lui */
+/* Quand le jeu n'attend pas un point (une affaire à question, l'aventure…), ce qui n'est là que pour l'ambiance n'est qu'un petit bouton. */
+const AMBIENT = new Set(['walker', 'npc', 'giver', 'gadget', 'look', 'pick']);
+const useful = it => !it.leave && (atMaison() || visiting() || !AMBIENT.has(it.kind) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'pick' && SIMPLE.help === 2));   /* leave : la porte de sortie */
+const bare = label => label.replace(/^[^\p{L}«]+/u, '');
+/* le petit bouton de ce qui est à portée ; un objet à regarder, ou quelqu'un qui n'a rien de plus à dire : on peut le toucher, mais le jeu ne le propose pas */
+function chip(it) {
+  const p = prog(W.id), mute = (it.kind === 'npc' && it.o.step < p.step) || (it.kind === 'walker' && !(it.o.quiz && !p.asked.includes(it.o.idx))) || (it.kind === 'look' && !posterNote(it.o));
+  return it.label && !mute ? [{ label: it.kind === 'npc' ? 'Parler' : bare(it.label), fn: () => doAction() }] : [];
+}
+function actions(g) {
+  const it = findInteract(), st = g.st, P = W.player, step = prog(W.id).step, fn = () => doAction();
+  if (it.kind === 'solve') return { btn: st.who ? 'Parler' : 'Fouiller', fn, side: [] };
+  if (it.label && (st ? forward(it, st, step) : useful(it))) return { btn: it.kind === 'npc' ? 'Parler' : bare(it.label), fn, side: [] };
+  const moved = Math.hypot(P.x - SIMPLE.from[0], P.y - SIMPLE.from[1]) > 0.4;
+  return { btn: st && st.at && !st.deliver && !P.path && moved && SIMPLE.help < 2 ? (st.who ? 'C\'est ici !' : 'Fouiller') : '', fn: miss, side: chip(it) };
+}
+/* Se tromper ne coûte rien : le jeu dit où l'on est (sa réponse passe par la bulle), et l'on continue. */
+function miss() { SIMPLE.errs++; doAction(true); if (SIMPLE.errs >= 2) SIMPLE.offer = true; SIMPLE.from = [W.player.x, W.player.y]; }
+
+const busy = () => !!S.dlg || !!TABLE.g || !!PLACING.id;
+
+export function tickSimple(dt) {
+  if (!SIMPLE.on || DEPART.on) return;
+  if (busy()) { if (!S.dlg) guideHide(); return; }
+  tickNote(dt); const g = goal(), st = g.st, v = cardView();
+  if (g.key !== SIMPLE.key) { Object.assign(SIMPLE, { key: g.key, t: 0, errs: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
+  MARKS.me = !!st && !!st.at && W.C.coords !== false; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1;
+  if (news(st ? st.tool : g.tool)) return;
+  const canLead = !!g.way || (!!st && !!wayOf(st)); SIMPLE.t += dt;
+  if (canLead && SIMPLE.t > SLOW && SIMPLE.help < 2) SIMPLE.offer = true;
+  if (SIMPLE.offer && !guideNoting()) {
+    guideSay({ text: 'Tu veux qu\'on cherche ensemble ?', btn: 'Oui, montre-moi', fn: () => ask(v, 2), alt: 'Non merci', altFn: () => { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.errs = 0; }, dots: g.dots }); return;
+  }
+  const { side, ...main } = g.btn ? { btn: g.btn, fn: g.fn, side: g.free ? chip(findInteract()) : [] } : actions(g), acts = [...side, ...g.acts];
+  const tool = st ? st.tool : g.tool; if (tool) { const n = NEWS.find(q => q.id === tool); acts.push({ label: n.name, fn: () => $(n.tool).click() }); }
+  if (st && st.code && bagItems().length) acts.push({ label: 'La sacoche', fn: () => $('btnBag').click() });
+  if (DELIV.carried) acts.push({ label: 'Laisser l\'animal', fn: () => $('btnFree').click() });
+  const help = SIMPLE.help === 0 && g.hint ? ['Aide-moi', 1] : SIMPLE.help < 2 && canLead ? [SIMPLE.help ? 'Montre-moi' : 'Aide-moi', 2] : null;
+  guideSay({ text: SIMPLE.help === 2 && canLead ? lead(st, g.way) : SIMPLE.help === 1 ? g.hint : g.text, ...main, alt: help ? help[0] : '', altFn: help && (() => ask(v, help[1])), acts, sub: sideLineText() || g.sub || '', dots: g.dots });
+}

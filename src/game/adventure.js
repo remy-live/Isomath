@@ -11,14 +11,16 @@ import { LOOKS, THIEF } from './characters.js';
 import { runChrono } from './chrono.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
+import { leaveDepart } from './depart.js';
 import { PASS, passDoor } from './door.js';
 import { EXPRESS, setMode } from './express.js';
 import { burstConfetti, fireworks, tableCell } from './investigation.js';
 import { inCab, LIFT, liftZ } from './lift-core.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
-import { lastCity, SAVE, saveGame } from './save.js';
+import { isDone, lastCity, SAVE, saveGame } from './save.js';
 import { coinLabel, fewestCoins, SHOP_COINS, SHOP_PLACE, SHOP_ROOM } from './shop-core.js';
+import { SIMPLE } from './simple.js';
 import { initSoko, pushSoko, setSokoLevel, SOKO, sokoAtExit, sokoDeadEnd, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
@@ -28,7 +30,7 @@ import { renderProgress, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 import { colCirc, colDist } from '../world/kit.js';
 
-export const ADV = { i: 0, st: null, inTuto: false, seed: 1 };
+export const ADV = { i: 0, st: null, inDepart: false, seed: 1 };
 
 export const advSave = () => SAVE.adv || (SAVE.adv = { cur: 0, done: {}, table: 2 });
 export const advTable = () => (TABLES.includes(CFG.table) ? CFG.table : advSave().table || 2);
@@ -39,28 +41,32 @@ const COLORS = ['#dc2626', '#2563eb', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2'
 /* ---------- entrer dans l'aventure, changer de chapitre ---------- */
 export function startAdventure(i) {
   EXPRESS.mode = 'aventure'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null;
-  ADV.i = Math.max(0, Math.min(CHAPTERS.length - 1, i ?? advSave().cur));
+  const a = advSave(); if (i === undefined && !a.cur && !a.done[CHAPTERS[0].id] && isDone('hameau')) { a.done[CHAPTERS[0].id] = 3; a.cur = 1; }   /* le premier chapitre est le départ guidé : on ne le rejoue pas à qui vient de le faire */
+  ADV.i = Math.max(0, Math.min(CHAPTERS.length - 1, i ?? a.cur));
   enterChapter();
 }
-export function advGoto(i) { clearChapter(); startAdventure(i); }
+export function advGoto(i) { leaveDepart(); ADV.inDepart = false; clearChapter(); startAdventure(i); }
 
 function enterChapter(silent) {
   const ch = chapter(); ADV.st = null; ADV.keep = null; ADV.silent = !!silent; ADV.seed = (Date.now() % 100000) + ADV.i * 7919;
-  if (ch.type === 'tuto') { setMode('tuto'); ADV.inTuto = true; openDlg([{ who: `${ch.icon} ${ch.title}`, text: ch.intro }]); return; }
+  if (ch.type === 'depart') { setMode('depart'); ADV.inDepart = true; return; }
   if (ch.type === 'soko') setSokoLevel(ch.level);
   if (W.id !== ch.city || ch.type === 'soko') loadCity(ch.city, { quiet: true }); else onAdvCity();
 }
 
-/* Appelé par le tutoriel quand il se termine : s'il était un chapitre de l'aventure, on la reprend (et on renvoie true) */
-export function endTutoChapter() {
-  if (!ADV.inTuto) return false;
-  ADV.inTuto = false; EXPRESS.mode = 'aventure'; completeChapter(0);
+/* Appelé par le départ (game/depart.js) quand il se termine : s'il était un chapitre de l'aventure, on la reprend (et on renvoie true) */
+export function endDepartChapter() {
+  if (!ADV.inDepart) return false;
+  ADV.inDepart = false; EXPRESS.mode = 'aventure'; completeChapter(0);
   return true;
 }
 
+/* « Passer » pendant le départ : dans l'aventure, on va au chapitre suivant (et on renvoie true) */
+export function skipDepartChapter() { if (!ADV.inDepart) return false; const s = advSave(); s.cur = Math.max(s.cur, ADV.i + 1); saveGame(); advGoto(ADV.i + 1); return true; }
+
 /* Quitter l'aventure pour un autre mode : on retire ses objets, et on sort de l'Entrepôt (qui n'est pas une ville d'enquête) */
 export function leaveAdventure() {
-  ADV.inTuto = false;
+  ADV.inDepart = false;
   if (EXPRESS.mode !== 'aventure') return;
   clearChapter(); EXPRESS.mode = 'story';
   if (!CITY_ORDER.includes(W.id)) loadCity(lastCity(), { quiet: true });
@@ -176,7 +182,8 @@ export function onAdvCity() {
     const page = { who: `${ch.icon} ${ch.title}`, text: ADV.st && ADV.st.inside ? ch.inside : ch.intro };
     /* choix de la table (sauf si elle est imposée par le réglage « table ») : le chapitre est remis en place avec la table choisie */
     if (ch.tables && !TABLES.includes(CFG.table)) page.buttons = TABLES.map(t => ({ label: `Table de ${t}`, cls: t === advTable() ? 'green' : '', fn: () => { if (t !== advTable()) { advSave().table = t; saveGame(); clearChapter(); enterChapter(true); } } }));
-    if (PASS.cur) PASS.cur.after = () => openDlg([page]); else openDlg([page]);   /* on vient de passer une porte : la consigne attend que l'écran se soit rouvert */
+    if (SIMPLE.on && !page.buttons && page.text === advCard().clue) { /* la bulle dit déjà tout */ }
+    else if (PASS.cur) PASS.cur.after = () => openDlg([page]); else openDlg([page]);   /* on vient de passer une porte : la consigne attend que l'écran se soit rouvert */
   }
   updateCard();
 }
@@ -369,7 +376,7 @@ export function doAdvAction(a) {
 export function advUndo() { if (chapter().type === 'soko' && ADV.st && !ADV.st.done && sokoUndo()) updateCard(); }
 export function advReset() { if (EXPRESS.mode === 'aventure') { clearChapter(); enterChapter(true); } }
 /* debug : valider le chapitre sans le jouer */
-export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inTuto) { ADV.inTuto = false; EXPRESS.mode = 'aventure'; if (!ADV.st) ADV.st = { errors: 0 }; completeChapter(0); } }
+export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inDepart) { ADV.inDepart = false; EXPRESS.mode = 'aventure'; if (!ADV.st) ADV.st = { errors: 0 }; completeChapter(0); } }
 
 /* À chaque image : dans le labyrinthe, entrer dans une impasse compte une erreur (une seule fois par impasse) */
 export function tickAdv() {
@@ -471,27 +478,30 @@ function completeChapter(errors, note) {
   openDlg([{ who: `🏅 ${ch.title} : chapitre réussi`, text, buttons }]);
 }
 
+/* y a-t-il quelque chose à annuler ou à recommencer dans ce chapitre ? */
+export const advDirty = () => !!ADV.st && !ADV.st.done && (SOKO.moves > 0 || !!ADV.st.errors || !!ADV.st.total);
+
 /* ---------- fiche d'objectif (ui/hud.js) ---------- */
 export function advCard() {
   const ch = chapter(), st = ADV.st, s = advSave(), base = { icon: ch.icon, chapter: `Aventure • chapitre ${ADV.i + 1}/${CHAPTERS.length}`, title: ch.title, hint: ch.hint, soko: false, i: ADV.i, n: CHAPTERS.length, done: s.done };
   if (!st) return { ...base, clue: ch.intro, meta: '' };
-  if (st.done) return { ...base, clue: 'Chapitre réussi ! Ouvre le menu pour changer de mode, ou rejoue-le.', meta: `${'★'.repeat(s.done[ch.id] || 0)}` };
+  if (st.done) return { ...base, clue: 'Chapitre réussi !', meta: `${'★'.repeat(s.done[ch.id] || 0)}` };
   const err = st.errors ? ` • ${st.errors} erreur${st.errors > 1 ? 's' : ''}` : '';
   if (ch.type === 'soko') return { ...base, soko: true, clue: ch.intro, meta: `${SOKO.moves} coup${SOKO.moves > 1 ? 's' : ''}` };
-  if (ch.type === 'table') return { ...base, clue: `Trouve une case de la table qui vaut ${st.rounds[st.round].v}, place-toi dessus et vérifie.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
+  if (ch.type === 'table') return { ...base, clue: `Trouve une case qui vaut ${st.rounds[st.round].v}, et va dessus.`, meta: `Case ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'code') return { ...base, clue: ch.intro, meta: 'Le code a trois chiffres' };
   if (ch.type === 'shop' && !st.inside) return { ...base, clue: ch.intro, meta: `${st.clients.length - st.k} client${st.clients.length - st.k > 1 ? 's' : ''} à servir${err}` };
-  if (ch.type === 'shop') { const c = st.clients[st.k], bak = ch.shop === 'bakery'; return { ...base, clue: `${c.say}\n${bak ? 'Prends sa monnaie sur le comptoir (Espace ou clic), puis rends-la au plateau noir.' : 'Va à la caisse (Espace ou clic) et tape ta réponse.'}`, meta: `Client ${st.k + 1}/${st.clients.length}${bak ? ' • objectif : le moins de pièces possible' : ''}${err}` }; }
+  if (ch.type === 'shop') { const c = st.clients[st.k], bak = ch.shop === 'bakery'; return { ...base, clue: `${c.say}\n${bak ? 'Prends sa monnaie, puis rends-la sur le plateau noir.' : 'Va à la caisse, et tape ta réponse.'}`, meta: `Client ${st.k + 1}/${st.clients.length}${bak ? ' • objectif : le moins de pièces possible' : ''}${err}` }; }
   if (ch.type === 'lift' && !st.inside) return { ...base, clue: ch.intro, meta: `${st.rounds.length - st.round} trajet${st.rounds.length - st.round > 1 ? 's' : ''} à faire${err}` };
-  if (ch.type === 'lift') return { ...base, clue: `${curRound().text}\nEntre dans la cabine et ouvre le panneau (Espace).`, meta: `Trajet ${st.round + 1}/${st.rounds.length}${err}` };
+  if (ch.type === 'lift') return { ...base, clue: `${curRound().text}\nEntre dans la cabine, et tape l'étage.`, meta: `Trajet ${st.round + 1}/${st.rounds.length}${err}` };
   if (ch.type === 'tasks') return { ...base, clue: st.steps[st.i].card, meta: `${st.clock !== undefined ? `🕑 Il est ${hm(st.clock)}` : `Étape ${st.i + 1}/${st.steps.length}`}${err}` };
   if (ch.type === 'speed') return { ...base, clue: curRound().text, meta: `Course ${st.round + 1}/${st.rounds.length}${err}` };
-  if (ch.type === 'mystery' && !st.pt) return { ...base, clue: 'Premier joueur : pendant que l\'autre ne regarde pas, va te placer sur un point du quadrillage et cache le trésor avec le bouton d\'action.', meta: 'À deux joueurs' };
+  if (ch.type === 'mystery' && !st.pt) return { ...base, clue: 'Premier joueur : va sur un point, et cache le trésor. L\'autre ne regarde pas !', meta: 'À deux joueurs' };
   if (ch.type === 'mystery') return { ...base, clue: ch.intro, meta: `Abscisse entre ${st.X[0]} et ${st.X[1]} • ordonnée entre ${st.Y[0]} et ${st.Y[1]} • ${st.asked} question${st.asked > 1 ? 's' : ''}${err}` };
   if (ch.type === 'suspects') return { ...base, clue: ch.intro, meta: `${st.people.length} suspects${err}` };
   if (ch.type === 'chase') {
     const a = st.route[st.k], b = st.route[st.k + 1], sg = d => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '+0');
-    return { ...base, clue: `Le voleur est au point ${pt(a.mx, a.my)}. Il crie : « abscisse ${sg(b.mx - a.mx)}, ordonnée ${sg(b.my - a.my)} ! » Va te poster au point où il va arriver, et attends-le.`, meta: `Course ${st.k + 1}/${st.route.length - 1}${err}` };
+    return { ...base, clue: `Le voleur est au point ${pt(a.mx, a.my)}. Il crie : « abscisse ${sg(b.mx - a.mx)}, ordonnée ${sg(b.my - a.my)} ! » Va l'attendre au point où il arrive.`, meta: `Course ${st.k + 1}/${st.route.length - 1}${err}` };
   }
   const r = curRound(); if (!r) return { ...base, clue: ch.intro, meta: '' };
   if (r.sum) return { ...base, clue: r.text, meta: `Total : ${r.unit(st.total || 0)} sur ${r.unit(r.sum)}${err}` };

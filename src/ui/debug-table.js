@@ -28,7 +28,7 @@ const remember = () => { try { localStorage.setItem(KEY, JSON.stringify([...seen
 const OPT = { onAnswer: false };   /* arriver directement sur le point de réponse d'une étape */
 
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, attrs); kids.forEach(k => e.append(k)); return e; };
-const TYPES = { tuto: 'tutoriel', table: 'table', collect: 'ramassage', code: 'pavé numérique', soko: 'Entrepôt', suspects: 'suspects', chase: 'poursuite', mystery: 'questions' };
+const TYPES = { depart: 'départ guidé', table: 'table', collect: 'ramassage', code: 'pavé numérique', soko: 'Entrepôt', suspects: 'suspects', chase: 'poursuite', mystery: 'questions' };
 
 /* une case cliquable : lance « run », se coche, et referme le tableau pour laisser jouer (run renvoie false : rien à lancer) */
 function cell(key, label, title, run) {
@@ -95,7 +95,7 @@ function build() {
     chips(el('b', { textContent: 'Fête' }), ...FETES.map(f => cell(`f:${f.id}`, f.label, 'La ville est reconstruite avec le décor de la fête', () => { S.fete = f.id; applyFete(); applyDesign(); loadCity(W.id, { quiet: true }); }))),
     chips(el('b', { textContent: 'Vue' }), cell('v:iso', 'Ville', 'Vue de dessus inclinée', () => { setPov(false); set2D(false); S.tPitch = 0.62; }), cell('v:2d', 'Plan 2D', 'Vue en plan', () => { setPov(false); set2D(true); }),
       cell('v:pov', 'Dans ses pas', 'Vue de derrière (libre tant que le debug est ouvert)', () => { setPov(true); }), cell('v:top', 'Dessus', 'Vue verticale', () => { setPov(false); S.tPitch = PITCH_MAX - 0.02; })),
-    chips(el('b', { textContent: 'Mode' }), cell('m:tuto', '🎓 Tutoriel', 'Le parcours guidé', () => setMode('tuto')), cell('m:daily', '📅 Défi du jour', 'Les affaires du jour', () => setMode('daily')),
+    chips(el('b', { textContent: 'Mode' }), cell('m:tuto', '🎓 Départ', 'Le départ guidé', () => setMode('depart')), cell('m:daily', '📅 Défi du jour', 'Les affaires du jour', () => setMode('daily')),
       cell('m:express', '⚡ Express', 'Une affaire au hasard', () => { if (CITY_DEFS[W.id].place) setMode('story'); setMode('express'); }), cell('m:story', '🗺️ Grande enquête', 'Reprendre l\'enquête', () => setMode('story')))));
   $('testCount').textContent = `${body.querySelectorAll('.tt-cell.seen').length} / ${body.querySelectorAll('.tt-cell').length} cases essayées`;
 }

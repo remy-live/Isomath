@@ -247,10 +247,6 @@ body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-tex
 .profil-pick { font-size: 26px; line-height: 1; padding: 6px; min-width: 44px; min-height: 44px; border-radius: 12px; border: 2px solid transparent; background: #f1f5f9; cursor: pointer; }
 .profil-pick.on { border-color: var(--teal); background: #fff; }
 .home-who { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-/* tutoriel : ce dont parle la consigne clignote (game/tuto.js) */
-.tuto-pulse { outline: 4px solid #fb923c; outline-offset: 3px; animation: tutoPulse 1.1s ease-in-out infinite; }
-@keyframes tutoPulse { 50% { outline-color: rgba(251, 146, 60, 0.15); outline-offset: 7px; } }
-@media (prefers-reduced-motion: reduce) { .tuto-pulse { animation: none; } }
 
 /* Accueil : « Comment veux-tu jouer ? » */
 .home-backdrop { background: rgba(238, 242, 246, 0.86); }
@@ -268,8 +264,8 @@ body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-tex
 .mode-card .pbtn { font-size: 15px; padding: 11px 14px; border-radius: 12px; }
 .mode-tag { align-self: flex-start; font-size: 11.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; padding: 4px 10px; border-radius: 10px; }
 .mode-tag.green { background: #ecfdf5; color: #047857; } .mode-tag.teal { background: var(--teal); color: #fff; } .mode-tag.orange { background: #fff7ed; color: #c2410c; } .mode-tag.violet { background: #f5f3ff; color: #6d28d9; }
-.home-cities { background: #fff; border-radius: 20px; box-shadow: var(--shadow-sm); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
-.home-cities-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; } .home-cities-head b { font-size: 17px; } .home-cities-head span { font-size: 13px; color: var(--muted); }
+.home-fold { background: #fff; border-radius: 20px; box-shadow: var(--shadow-sm); padding: 4px 18px; } .home-fold[open] { padding-bottom: 16px; } .home-fold summary { min-height: 52px; display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 800; cursor: pointer; list-style: none; } .home-fold summary::after { content: '▾'; color: var(--muted); } .home-fold[open] summary::after { content: '▴'; } .home-fold summary::-webkit-details-marker { display: none; }
+.home-main .mode-card b { font-size: 26px; } .home-main .mode-meta { font-size: 16px; } .home-main .pbtn { font-size: 21px; min-height: 60px; }
 .city-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
 .city-chip { font-family: inherit; text-align: left; padding: 10px 12px; border-radius: 14px; border: 2px solid transparent; background: #f3f4f6; color: #4b5563; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
 .city-chip b { font-size: 14px; color: var(--ink); } .city-chip small { font-size: 12px; font-weight: 600; }
@@ -523,3 +519,41 @@ body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; 
 /* au doigt, pas de touches du clavier sur les boutons ; dans la vue « Dans ses pas », pas de flèches pour tourner la ville */
 @media (pointer: coarse) { .act-key { display: none; } .tool-key { font-size: 0; } .tool-key::before { font-size: 18px; } #btnRuler .tool-key::before { content: '📏'; } #btnCalc .tool-key::before { content: '🔢'; } #btnDraft .tool-key::before { content: '✏️'; } }
 .view-wrap:has(#btnPas[aria-pressed="true"]) .view-rot { display: none; }
+
+/* ---------- le guide : une phrase, un bouton (ui/guide.js), pour le départ (game/depart.js) et l'interface simple (game/simple.js) ---------- */
+.guide { display: none; position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(520px, calc(100vw - 24px)); max-height: 62vh; overflow-y: auto; background: #fff; border-radius: 24px; padding: 16px 18px; box-shadow: 0 14px 40px rgba(15, 23, 42, 0.28); flex-direction: column; gap: 12px; }
+body.guided .guide.show { display: flex; } body.guided .guide.off, .guide [hidden] { display: none; }
+.guide p { font-size: 21px; line-height: 1.32; font-weight: 700; text-align: center; text-wrap: balance; } .guide p.long { font-size: 18px; }
+.guide small { font-size: 14px; line-height: 1.35; font-weight: 600; text-align: center; color: var(--muted); }
+.guide .g-x { color: #c81e3a; } .guide .g-y { color: #1558d6; } .guide .g-pt { white-space: nowrap; font-weight: 800; }
+.guide-dots { display: flex; justify-content: center; gap: 7px; } .guide-dots i { width: 9px; height: 9px; border-radius: 50%; background: #dbe1ea; } .guide-dots .done { background: #15803d; } .guide-dots .cur { background: #1f6feb; box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.22); }
+.guide-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .guide-acts button { min-height: 44px; padding: 0 16px; border: 2px solid #bfdbfe; border-radius: 22px; background: #eff6ff; color: #1e3a8a; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.guide-row { display: flex; gap: 10px; }
+.guide-btn { flex: 2; min-height: 58px; padding: 6px 12px; border: none; border-radius: 18px; background: #15803d; color: #fff; font-family: inherit; font-size: 20px; line-height: 1.15; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #0f5f2d; }
+.guide-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f5f2d; }
+.guide-alt { flex: 1; min-height: 58px; padding: 6px 10px; border: 2px solid var(--border-strong); border-radius: 18px; background: #fff; color: var(--ink); font-family: inherit; font-size: 17px; line-height: 1.15; font-weight: 800; cursor: pointer; }
+.guide.ok { background: #ecfdf5; }
+.guide.pop { animation: guide-pop 0.32s ease-out; }
+@keyframes guide-pop { 0% { transform: translate(-50%, 26px); opacity: 0; } }
+.guide-skip { display: none; position: fixed; right: 12px; top: max(12px, env(safe-area-inset-top)); z-index: 27; min-height: 44px; padding: 0 16px; border: none; border-radius: 22px; background: rgba(255, 255, 255, 0.82); color: #475569; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; } body.depart .guide-skip { display: block; }
+/* pendant le départ, rien d'autre à l'écran ; dans l'interface simple, il reste le bouton Menu */
+body.guided .case-card, body.guided .joy, body.guided .bottom-left, body.guided .view-seg, body.guided .view-rot, body.guided .act-wrap, body.guided .toast, body.guided .topbar .bar-group:first-child, body.guided #btnTools, body.depart .topbar { display: none !important; }
+body.guided .topbar { justify-content: flex-end; } body.guided #btnMenu { min-height: 46px; min-width: 46px; font-size: 18px; }
+body.guided .menu-row { min-height: 46px; font-size: 16px; }
+body.guided .view-wrap { top: 66px; bottom: auto; left: auto; right: 10px; transform: none; } body.guided .view-recenter { min-height: 46px; font-size: 15px; } body.guided .view-recenter .lbl { display: inline; }
+body.guided .dlg { bottom: max(14px, env(safe-area-inset-bottom)); border-radius: 24px; } body.guided .dlg-who { font-size: 16px; padding: 10px 18px; } body.guided .dlg-text { font-size: 19px; font-weight: 600; line-height: 1.38; } body.guided .dlg-opt { font-size: 20px; padding: 13px; } body.guided .dlg-why { font-size: 16px; }
+body.guided .dlg-foot .pbtn { flex: 1; min-height: 54px; font-size: 18px; border-radius: 18px; }
+/* la main qui montre le geste : le bout de son doigt est au point (0 ; 0) de la boîte */
+.guide-hand { display: none; position: fixed; left: 0; top: 0; z-index: 28; pointer-events: none; width: 0; height: 0; } .guide-hand.show { display: block; }
+.guide-hand svg { position: absolute; left: -29px; top: 0; filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.35)); transform-origin: 29px 0; }
+.guide-hand.tap svg { animation: main-tape 1.3s ease-in-out infinite; } .guide-hand.swipe svg { animation: main-glisse 2s ease-in-out infinite; }
+@keyframes main-tape { 0%, 100% { transform: translate(12px, 22px) rotate(-8deg); } 45%, 60% { transform: translate(0, 3px) rotate(-8deg) scale(0.92); } }
+@keyframes main-glisse { 0% { transform: translate(90px, 0); opacity: 0; } 15% { opacity: 1; } 80% { transform: translate(-90px, 0); opacity: 1; } 100% { transform: translate(-90px, 0); opacity: 0; } }
+.guide-hand i { display: none; position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); border: 3px solid #17202a; }
+.guide-hand.pinch svg { display: none; } .guide-hand.pinch i { display: block; animation: main-ecarte 1.8s ease-in-out infinite; } .guide-hand.pinch i + i { animation-name: main-ecarte2; }
+@keyframes main-ecarte { 0% { transform: translate(-22px, 22px); opacity: 0; } 20% { opacity: 1; } 80%, 100% { transform: translate(-82px, 82px); } 100% { opacity: 0; } }
+@keyframes main-ecarte2 { 0% { transform: translate(22px, -22px); opacity: 0; } 20% { opacity: 1; } 80%, 100% { transform: translate(82px, -82px); } 100% { opacity: 0; } }
+.guide-zoom { display: none; position: fixed; right: 12px; top: 40%; z-index: 26; flex-direction: column; gap: 10px; } .guide-zoom.show, body.simple:not(.depart) .guide-zoom { display: flex; } .guide.off ~ .guide-zoom { display: none !important; }
+.guide-zoom button { width: 56px; height: 56px; border-radius: 50%; border: none; background: #fff; color: var(--ink); font-family: inherit; font-size: 30px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
+/* téléphone couché : la bulle à droite, la ville à gauche */
+@media (max-height: 560px) and (orientation: landscape) { .guide { left: auto; right: 14px; bottom: 50%; transform: translateY(50%); width: min(300px, 40vw); } .guide-row { flex-direction: column-reverse; } .guide-btn, .guide-alt { flex: none; } .guide.pop { animation: none; } .guide-zoom { right: auto; left: 12px; } }

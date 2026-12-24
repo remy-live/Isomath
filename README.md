@@ -3,8 +3,7 @@
 Jeu d'enquête mathématique en 3D isométrique pour le collège, prévu pour **AtoutMath**.
 On incarne un détective qui parcourt quinze mondes pour retrouver les morceaux du Compas d'Or. La première, **🏡 Petit-Repère**, est un village d'initiation : six étapes très simples (lire des coordonnées, un déplacement, une affiche à lire, une livraison, un milieu sur une même rue). Chaque indice est un problème de géométrie : repérage, symétries, milieu, Pythagore, angles, relatifs, translations.
 
-Au lancement, l'accueil « **Comment veux-tu jouer ?** » propose quatre façons de jouer (on y revient par Menu, puis « Changer de mode ») :
-- **🎓 Tuto** : neuf petites missions qui apprennent à se déplacer, lire abscisse et ordonnée, aller à un point puis à un lieu, parler à un passant, mesurer, changer de vue, ouvrir le carnet. Chaque étape se valide toute seule.
+Un nouveau joueur commence par **le départ guidé** (deux minutes, voir « L'interface simple »). Ensuite, l'accueil propose de continuer la grande enquête ; les autres façons de jouer et le choix d'une ville sont repliés dessous :
 - **📁 Grande enquête** : quinze chapitres écrits à la main, un par ville. Les villes s'ouvrent une à une : la suivante quand on a fini la précédente (frise des villes sur l'accueil).
 - **⚡ Affaires express** : une énigme générée au hasard, résolue en une à deux minutes, avec chrono, étoiles et un suspect à attraper pour son carnet. Le niveau (6e, 5e, 4e) s'adapte aux réussites, ou se choisit sur l'accueil.
 - **📅 Défi du jour** : cinq affaires, les mêmes pour toute la classe le même jour (ville et énigmes tirées à partir de la date) : on compare les temps.
@@ -12,14 +11,16 @@ Au lancement, l'accueil « **Comment veux-tu jouer ?** » propose quatre façons
 **✖ Pythagoria**, la septième ville, est bâtie sur une table de multiplication géante (table de Pythagore). Les facteurs sont peints en grand sur les bords (de 1 à 12, en rouge pour l'abscisse, en bleu pour l'ordonnée) et chaque case vaut leur produit. Sur la place : une fontaine, des arbres, des bancs, une statue, et des étals qui affichent leur prix, qui est la valeur de leur case. Sous les pieds du détective s'affiche seulement le calcul de la case (« 6 × 7 »), jamais le résultat : c'est à l'élève de calculer. Inspecter une mauvaise case dit ce qu'elle vaut et coûte une étoile. L'enseignant peut afficher toutes les valeurs avec le réglage `valeurs=1`.
 Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui manque, produit et somme des facteurs, la diagonale des carrés, « l'ordonnée est le double de l'abscisse », toutes les cases qui valent 36, **le chat qui miaule** la valeur de sa case (toutes les cachettes, on l'entend quand on s'approche), **l'étal** (une case qui vaut le prix de l'étal, dans une colonne donnée), **les chats difficiles** (le chat du 4 ne s'assoit que sur un multiple de 4… il faut poser tous les chats sur des cases de même valeur, la plus petite possible : le plus petit multiple commun, sans le nommer) et **sur la même ligne** (le chat du 24 et le chat du 36 veulent dormir sur la même ligne, la plus haute : le plus grand diviseur commun). Les chats suivent le détective et se posent avec la touche Espace ; un chat refuse une case qui n'est pas dans sa table, et le jeu explique pourquoi. Trois compétences : tables, facteur qui manque, multiples et diviseurs communs.
 
-**L'écran de jeu** reste simple : l'objectif en haut à gauche, la mini-carte en bas à gauche, un seul gros bouton d'action en bas à droite (son texte change : inspecter, parler, prendre, donner), et en haut ses étoiles et son grade, le **Carnet**, les **🧰 Outils** (règle, calculatrice, brouillon) et le **☰ Menu** (changer de mode, ambiance et garde-robe, aide, affichages, mode classe, résultats). On glisse pour faire tourner la ville, molette ou deux doigts pour zoomer ; les boutons ⟲ ⟳ la tournent de 45° ; « Recentrer » apparaît quand la caméra a bougé.
+**L'écran de jeu** : par défaut, **l'interface simple** (une phrase, un bouton « Aide-moi », un gros bouton ; voir plus bas). « Interface complète », dans le menu, montre la fiche d'objectif, les barres et la manette, comme suit.
 
-**👁 Vue « Dans ses pas »** (la caméra dans le dos du détective) : c'est une récompense. Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express ou du défi) rapporte 2 minutes de cette vue, jusqu'à 10 minutes en réserve. La réserve se vide quand on l'utilise (pas pendant les dialogues) ; le bouton en bas au centre affiche le temps qui reste. Elle est gratuite dans le tutoriel, quand l'enseignant l'impose (`vue=derriere`) et tant que la barre de debug est ouverte (le debug a la priorité). Le plan 2D, c'est la mini-carte ; la vue 2D plein écran reste possible par l'adresse (`vue=2d`) ou la barre de debug.
+**L'interface complète** : l'objectif en haut à gauche, la mini-carte en bas à gauche, un seul gros bouton d'action en bas à droite (son texte change : inspecter, parler, prendre, donner), et en haut ses étoiles et son grade, le **Carnet**, les **🧰 Outils** (règle, calculatrice, brouillon) et le **☰ Menu** (changer de mode, ambiance et garde-robe, aide, affichages, mode classe, résultats). On glisse pour faire tourner la ville, molette ou deux doigts pour zoomer ; les boutons ⟲ ⟳ la tournent de 45° ; « Recentrer » apparaît quand la caméra a bougé.
+
+**👁 Vue « Dans ses pas »** (la caméra dans le dos du détective) : c'est une récompense. Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express ou du défi) rapporte 2 minutes de cette vue, jusqu'à 10 minutes en réserve. La réserve se vide quand on l'utilise (pas pendant les dialogues) ; le bouton en bas au centre affiche le temps qui reste. Elle est gratuite quand l'enseignant l'impose (`vue=derriere`) et tant que la barre de debug est ouverte (le debug a la priorité). Le plan 2D, c'est la mini-carte ; la vue 2D plein écran reste possible par l'adresse (`vue=2d`) ou la barre de debug.
 
 **⛰ Mont-Gradin** est bâtie sur **trois terrasses** (altitudes 0 m, 12 m et 24 m) reliées par cinq **escaliers** ; pas de voitures. Le quadrillage suit chaque niveau. Quatre bâtiments y ont une **porte 🚪** : on « entre » avec le bouton d'action pour une **épreuve** de trois questions tirées au hasard sur le thème du lieu (Bibliothèque : décimaux et fractions ; Horlogerie : heures et angles ; Atelier du géomètre : périmètre, aire, angles ; Salle du Trésor : priorités, relatifs, facteur manquant). Une étoile par bonne réponse, le meilleur score est gardé, chaque nouvelle étoile rapporte une pièce. C'est un écran d'épreuve : on ne se promène pas à l'intérieur. Pour en ajouter : `C.doors` dans une ville et une entrée dans `game/trials.js`.
 
 **🧮 L'aventure des nombres** (mode `aventure`, à côté de la grande enquête) : un scénario de calcul, d'abord en 19 chapitres (`game/adventure-chapters.js`).
-1. le tutoriel ; 2. retrouver des cases de la table de Pythagoria ; 3. **cadeaux multiples** (table 2, 3, 5, 6, 9 ou 10, choisie au début du chapitre ou imposée par le réglage `table`) ; 4-5. **compléments à 10 puis à 100** ;
+1. le départ guidé ; 2. retrouver des cases de la table de Pythagoria ; 3. **cadeaux multiples** (table 2, 3, 5, 6, 9 ou 10, choisie au début du chapitre ou imposée par le réglage `table`) ; 4-5. **compléments à 10 puis à 100** ;
 6-8. **l'Entrepôt**, un lieu fermé façon Sokoban : on pousse les caisses sur les dalles (bouton d'action, « Annuler le coup », « Recommencer ») ; 9-11. **caisses somme et produit** (poser les deux caisses de produit 24 et de somme 10 : 6 et 4, pas 8 et 3) ; 12-13. **égalités à trous** ;
 14. **la caisse de la boulangerie** : on va jusqu'à la porte de la Boulangerie de Géomé-Ville, on entre (lieu fermé en 3D `cities/boutique.js`, disposition et pièces dans `game/shop-core.js`), on passe derrière le comptoir. Le tiroir est étalé sur le comptoir : on prend billets et pièces un par un (Espace devant le casier, ou clic dessus), le plateau se remplit, puis on le rend au client. Le total posé n'est pas affiché, une monnaie fausse compte une erreur, et l'objectif affiché est de rendre avec le moins de pièces et de billets possible (sinon, une étoile de moins). On peut ressortir par la porte et revenir : le chapitre continue ; 15. le digicode du Manoir (pavé numérique) ; 16. les arrêts communs à deux lignes de bus ; 17. ranger des cotes décimales dans l'ordre croissant ; 18. la recette (proportionnalité) ; 19. l'ascenseur de la Butte (nombres relatifs).
 Les objets à ramasser portent leur nombre et sont solides ; une erreur est expliquée sans donner la réponse. Étoiles : 3 sans erreur, 2 jusqu'à deux erreurs, 1 au-delà ; chaque étoile gagnée rapporte 10 XP. La progression est dans `SAVE.adv`. Les niveaux de l'Entrepôt sont décrits par un plan en texte (`game/sokoban-core.js`) et un solveur vérifie dans les tests que chacun a une solution.
@@ -116,7 +117,8 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 |---|---|
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
-| `mode` | `tuto`, `enquete`, `express`, `defi` |
+| `mode` | `depart` (le départ guidé ; `tuto` marche encore), `enquete`, `express`, `defi` |
+| `interface` | `simple` (par défaut) ou `complete` : impose l'interface |
 | `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne`, `chateau`, `garage`, `galeries`, `zoo`, `cirque`, `parc`, `metro`, `jungle`, `usine`, `station`, et les lieux `chapiteau`, `temple` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
@@ -153,7 +155,8 @@ src/
     express-cases.js  ★ modèles d'affaires express (une énigme générée au hasard par modèle)
     express.js        affaires express et défi du jour : chrono, étoiles, niveau, export
     suspects.js       ★ les chats voleurs à attraper dans les affaires express
-    tuto.js           ★ étapes du tutoriel guidé
+    simple.js         l'interface simple : la phrase du moment, l'aide, le gros bouton, les nouveautés une par une
+    depart.js         ★ le départ guidé : ses douze scènes
     skills.js         ★ compétences et grades
     cosmetics.js      ★ garde-robe : objets, prix, grades requis
     delivery.js       livraisons (prendre, échanger, donner)
@@ -179,7 +182,7 @@ src/
     paths.js transpose.js
   geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
   render/             WebGL (gl.js), ombres, personnages et véhicules, calque 2D
-  ui/                 fiche, accueil, menus Outils et Menu, carnet, dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js), barre de debug (debug.js)
+  ui/                 bulle du guide (guide.js), fiche, accueil, menus Outils et Menu, carnet, dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js), barre de debug (debug.js)
 tools/                serveur de dev, construction, générateur d'imports
 tests/                tests automatiques (Playwright)
 ```
@@ -550,7 +553,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 ## Profils et présentation du jeu (v61)
 
 - **Profils** (`game/profiles.js`, écran `ui/profiles-panel.js`) : plusieurs joueurs sur le même appareil. La liste est gardée sous `isomacro2_profils` ; chaque profil a sa clé de sauvegarde, que `game/save.js` lit au chargement de la page : changer de joueur recharge donc la page. Une partie commencée avant les profils devient celle de « Joueur 1 ». « Qui joue ? » s'ouvre au lancement (sauf s'il n'y a qu'un joueur qui connaît déjà le jeu) et depuis l'accueil. Les remarques portent le prénom du joueur. `profils=0` (ou `intro=0`) : pas de profils, comme avant ; les tests tournent ainsi, sauf le bloc « profils » de `tests/run.mjs`.
-- **Présentation** (`game/welcome.js`) : un nouveau joueur lit quatre pages courtes, puis suit le tutoriel (`TUTO.first`), où l'élément dont parle la consigne clignote (`ui` dans `TUTO_STEPS`, classe `tuto-pulse`). À la fin seulement, le menu. On peut la passer.
+- Un nouveau joueur commence par le départ guidé (`game/depart.js`) ; on peut le passer.
 
 ## La maison du détective (v62)
 
@@ -565,3 +568,17 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - **Sortes d'énigmes** (`game/puzzles.js`) : chacune a `ask`, `svg`, `hint`, puis `answer` (la réponse est un nombre) ou `start` / `tap` / `solve` (on touche le dessin, dont les parties portent `data-k`). Une énigme d'un livre peut avoir sa propre sorte (`kind`), d'où les livres mêlés. Chaque sorte se résout seule (`solutionOf`) : le test joue la solution de chaque énigme et vérifie qu'elle est bien posée (`sound`). L'indice fait clignoter une pièce du dessin (`st.hint`). Le décor (tapis vert, pièces dorées, eau) vient de `DEFS` et `tapis`.
 - **Échecs** (`game/chess.js`) : coups permis, échec, mat, pat, recherche d'un mat forcé (`matesIn`), sans roque ni prise en passant. Tout coup qui mate est accepté ; un coup qui ne mate pas montre la réponse des Noirs ; un pion qui arrive au bout demande en quelle pièce il se change. Pour ajouter un problème : sa position (FEN) dans `BOOKS`, c'est le moteur qui le vérifie.
 - **Emojis** : seulement ceux d'Android 8 (2017), car une tablette ne reçoit ses emojis qu'avec son système et un emoji inconnu s'affiche en carré vide. `npm run emojis` (lancé par `npm test`) refuse tout emoji plus récent et tout assemblage (la pièce jaune, la chaise, l'échelle, le fermier…) : en choisir un plus ancien.
+
+## L'interface simple (v66)
+
+C'est l'idée de tout le jeu, dans tous les modes : **une phrase, « Aide-moi », un gros bouton**. L'interface complète (fiche, barres, manette, mini-carte) reste pour qui la veut : Menu, puis « Interface simple » (`SAVE.ui`, ou le réglage `interface`).
+
+- **La bulle** (`ui/guide.js`) est le seul endroit à lire : la phrase du moment, les messages éphémères (`toast` y passe), l'indice, l'accompagnement. Les nombres y prennent la couleur de leur axe.
+- **`goal()`** (`game/simple.js`) dit ce qu'il y a à faire : l'étape de la grande enquête, ou ce qu'affiche la fiche dans les autres modes. Le gros bouton ne montre que ce qui fait avancer (`forward`, `useful`) ; le reste (regarder un objet, répondre à un passant, un outil) est un petit bouton.
+- **L'aide en deux temps** : « Aide-moi » montre l'indice, « Montre-moi » accompagne pas à pas, la ligne rouge de l'abscisse puis la bleue de l'ordonnée (`lead`, `render/guide-marks.js`). Après 45 secondes ou deux erreurs, le jeu la propose de lui-même.
+- **Étoiles** : une erreur ne coûte rien ; se faire accompagner jusqu'au bout coûte une étoile. En affaire express, pas de chrono : 3 étoiles du premier coup, 2 après une erreur ou un indice, 1 accompagné.
+- **Rien n'arrive d'un coup** : la vie de la ville s'ajoute ville après ville (`lifeOf`, `C.life` : passants et chasse de fête à la quatrième, services à la cinquième, curiosités à la sixième) ; un outil s'annonce la première fois qu'une étape s'en sert (`tool: 'regle' | 'brouillon' | 'calculatrice'`) et a son petit bouton pendant cette étape.
+- **Le graphique d'une étape** : `see: 'graphique'` (le nom du gadget). Son nom s'affiche au-dessus de lui, l'aide y mène d'abord, et l'interface simple l'ouvre avec la question de l'étape.
+- **Le départ** (`game/depart.js`) : la ville vue de dessus, on marche, on suit le rouge, puis le bleu, puis un point ; la ville se relève en 3D, on tourne, on zoome, on finit seul. Il résout le Hameau. Qui reste bloqué 14 secondes voit « Montre-moi ».
+- **Écrire un énoncé** : une ou deux phrases courtes. L'énoncé donne les deux calculs (« Abscisse : … Ordonnée : … ») ; l'indice donne la méthode, sans la réponse ; la réplique (`found`) réagit et mène à la suite, sans refaire le calcul. Un énoncé qui dépasse 135 caractères est trop long.
+- **Tests** : `depart.js` (le départ se finit sans connaître un geste), `simple.js` (un joueur qui ne comprend rien finit les 67 enquêtes et les affaires express en suivant l'aide), `bulle.js` (la bulle tient toujours dans l'écran). Les autres scénarios tournent avec `interface=complete`.

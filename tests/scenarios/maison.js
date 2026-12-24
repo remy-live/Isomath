@@ -87,7 +87,7 @@
 
   /* 5. on repart jouer */
   G.goMaison(); ok(G.W.id === 'maison', 'on ne revient pas à la maison'); $('btnQuitMaison').click(); talk(); steps(2); ok(G.CITY_ORDER.includes(G.W.id) && !visible('maisonActs'), 'le bouton Enquêter ne ramène pas en ville');
-  for (const m of ['express', 'aventure', 'tuto']) { G.setMode('story'); G.goMaison(); G.setMode(m); talk(); steps(2); ok(G.W.id !== 'maison', `le mode ${m} se joue dans la maison`); }
+  for (const m of ['express', 'aventure', 'depart']) { G.setMode('story'); G.goMaison(); G.setMode(m); talk(); steps(2); ok(G.W.id !== 'maison', `le mode ${m} se joue dans la maison`); }
   G.setMode('story'); end('repartir');
   localStorage.clear(); return out;
 })()

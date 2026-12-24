@@ -21,6 +21,7 @@ import { enterPov, POV } from './pov.js';
 import { plantCodes, spawnCodes } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { spawnSideQuests } from './sidequests.js';
+import { lifeOf } from './simple.js';
 import { baseZoom, S } from './state.js';
 import { THEMES } from './themes.js';
 import { plantDecoys } from './traces.js';
@@ -79,6 +80,7 @@ export function loadCity(id, opts = {}) {
   if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); GLR.free(W.axesMesh); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
   const def = CITY_DEFS[id], C = def.build(); S.cz = 0;   /* la caméra revient au niveau du sol (la Tour la fait monter avec l'ascenseur) */
   C.mini = !!def.mini;   /* mini-ville : une prise en main, sans services des passants ni chasse de fête (trop peu de place) */
+  C.life = lifeOf(id); if (C.life < 5) C.spots = [];   /* ce qui vit autour de l'enquête arrive peu à peu (game/simple.js) */
   W.C = C; W.id = id; W.smoke = [];
   const q = QUESTS[id], p = prog(id);
   const keep = q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(pt => toWorld(pt));

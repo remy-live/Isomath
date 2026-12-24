@@ -26,7 +26,7 @@ export function renderDlg() {
   const opts = $('dlgOpts'), why = $('dlgWhy'), foot = $('dlgFoot'); opts.innerHTML = ''; opts.classList.remove('mg'); foot.innerHTML = ''; why.className = 'dlg-why'; why.textContent = '';
   const addNext = () => {
     foot.innerHTML = '';
-    (pg.buttons || [{ label: d.i < d.pages.length - 1 ? 'Continuer →' : 'OK', cls: 'green' }]).forEach(bt => {
+    (pg.buttons || [{ label: d.i < d.pages.length - 1 ? 'Continuer →' : S.calm ? 'Continuer' : 'OK', cls: 'green' }]).forEach(bt => {
       const b = document.createElement('button'); b.className = 'pbtn ' + (bt.cls || ''); b.textContent = bt.label; b.style.padding = '8px 14px';
       b.addEventListener('click', () => { SFX.click(); if (bt.fn) { closeDlg(true); bt.fn(); } else nextDlg(); }); foot.appendChild(b);
     });

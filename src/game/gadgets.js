@@ -10,7 +10,7 @@ import { SFX } from './audio.js';
 import { souvenirOf } from './cosmetics.js';
 import { passDoor } from './door.js';
 import { EXPRESS } from './express.js';
-import { walkTo } from './investigation.js';
+import { curStep, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { prog, SAVE, saveGame } from './save.js';
@@ -44,6 +44,10 @@ export function ridePos(g) {
   const a = pts[i], b = pts[i + 1], k = seg[i] ? clamp(d / seg[i], 0, 1) : 0;
   return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, Math.atan2(b[1] - a[1], b[0] - a[0])];
 }
+
+/* Le graphique que l'étape en cours demande de lire (see : le nom du gadget) ; unread : seulement tant qu'on ne l'a pas lu */
+export const stepGadget = () => { const st = curStep(); return (st && st.see && W.C.gadgets.find(g => g.id === st.see)) || null; };
+export const unread = () => { const g = stepGadget(); return g && !tried().includes(g.group || g.id) ? g : null; };
 
 /* La manipulation à portée du détective : la plus proche, par rapport à sa portée */
 export function gadgetAction() {
@@ -163,6 +167,7 @@ export function doGadget(g) {
       ...g.choose.opts().map(o => ({ label: o.label, fn: () => fireGadget(g, o.value) }))] }]);
     return;
   }
+  if (g.figure && (known || (S.calm && g === stepGadget()))) { openDlg([{ who, text: g === stepGadget() ? curStep().clue : g.again, html: g.figure }], () => trigger(g)); return; }   /* une figure à lire : on la relit autant qu'on veut ; l'interface simple la montre tout de suite à qui en a besoin pour son étape */
   if (known) { trigger(g); if (g.again) toast(`${g.icon} ${g.again}`); return; }
   if (g.game) {   /* un casse-tête à résoudre pour l'actionner : il se joue dans le décor, sur une table (game/tabletop.js) */
     openDlg([{ who, text: g.text }, { who: '🎲 ' + g.name, text: g.game.rule }], () => openTable(g, won => { if (won) { SAVE.xp = (SAVE.xp || 0) + 5; trigger(g); } }));

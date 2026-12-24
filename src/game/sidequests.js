@@ -32,7 +32,7 @@ function spotNear(m) { const t = toWorld(m); if (NAV.free(t[0], t[1])) return t;
 /* X : contexte des affaires express (points atteignables, affiches, lieux), voir express.js caseContext */
 export function spawnSideQuests(C, X) {
   SIDE.givers = []; SIDE.dog = null; SIDE.active = null;
-  if (C.mini || EXPRESS.mode === 'tuto') return;   /* le tutoriel n'apprend qu'une chose à la fois : pas d'habitant qui demande un service près du passant à qui parler */
+  if (C.mini || C.life < 4) return;   /* C.life : l'interface simple n'apporte les services qu'après quelques villes (game/simple.js) */
   const rnd = mulberry32(C.id.length * 71 + 3), done = prog(W.id).side || [], taken = [];
   const papers = QUESTS[C.id].steps.flatMap(st => (st.code ? [st.code.sign.at, ...(st.code.paper ? [st.code.paper.at] : [])] : [])).map(toWorld);   /* les messages codés et leurs papiers : on n'attend pas devant */
   const pickK = minFrom => { for (let t = 0; t < 60; t++) { const k = X.K[Math.floor(rnd() * X.K.length)]; if (minFrom.every(m => Math.hypot(m[0] - k[0], m[1] - k[1]) > 4)) return k; } return null; };

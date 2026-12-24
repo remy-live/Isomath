@@ -91,7 +91,7 @@ export const GLR = (() => {
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
     uniform sampler2D uSM; uniform vec4 uSh, uHole; uniform vec2 uEyeH; uniform vec3 uEye;
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
-    float lit(vec2 uv, float bias){ vec4 t = texture2D(uSM, uv); return step((t.r + t.g / 255.0) * ${SM_Z}, vS.z + bias); }
+    float lit(vec2 uv, float bias){ vec4 t = texture2D(uSM, uv); return step((t.r + t.g / 255.0) * ${SM_Z}, max(vS.z, 0.0) + bias); }   /* la carte part du sol (0) : plus bas (plage, quais), une case vide n'est pas une ombre */
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
       if (uHole.w > 0.0 && vS.z > uHole.z + 0.06) {   /* la découverte (game/reveal.js) : ce qui se dresse entre le point et la caméra s'efface */

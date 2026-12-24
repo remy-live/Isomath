@@ -10,8 +10,8 @@ export const TELE = { fps: 60, tris: 0, inst: 0 };
 /* la barre de debug montre tout (noms, pastilles, de loin) — sauf si l'on a coché « vue de l'élève » : on voit alors exactement ce qu'il voit */
 export const seeAll = () => !!S.debug && !S.vueEleve;
 
-/* le zoom de départ d'un lieu */
-export const baseZoom = def => def.zoom || 3;
+/* le zoom de départ d'un lieu ; un peu plus large dans l'interface simple (S.calm), pour garder les nombres des axes sous les yeux */
+export const baseZoom = def => def.zoom || (S.calm ? 2.3 : 3);
 
 /* joue-t-on au doigt ? (dès le premier toucher, ou d'emblée sur un écran tactile) : les consignes ne parlent alors pas du clavier */
 export const fingers = () => !!S.touch || window.matchMedia('(pointer: coarse)').matches;
