@@ -63,7 +63,7 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.goto(GAME);
+  await page.goto(GAME + '?profils=0');
   await page.waitForFunction(() => window.IsoMacro);
   await page.evaluate(() => { localStorage.clear(); document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click(); });
   const reports = await page.evaluate(await readFile(path.join(root, 'tests/scenarios', file), 'utf8'));
@@ -80,7 +80,7 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
 { const some = 'grid,marche,totem,sousmarin,pytha,theatre';
   for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto(GAME); await page.waitForFunction(() => window.IsoMacro);
+    await page.goto(GAME + '?profils=0'); await page.waitForFunction(() => window.IsoMacro);
     await page.evaluate(v => { localStorage.clear(); document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click(); if (v) window.AFFICHAGE_VILLES = v.split(','); }, process.env.AFFICHAGE === 'tout' ? '' : cities);
     console.log(`\n▶ affichage.js — ${width} × ${height}`);
     for (const r of await page.evaluate(await readFile(path.join(root, 'tests/scenarios/affichage.js'), 'utf8'))) { const bad = LIMITS.affichage(r).filter(([ok]) => !ok).map(([, m]) => m); failures += bad.length; console.log(`  ${bad.length ? '✘' : '✔'} ${r.city.padEnd(9)} ${bad.join(' • ')}`); }
@@ -91,7 +91,7 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
 { /* démarrage avec ?debug=1 : la barre s'ouvre avant la ville, le jeu doit quand même se lancer, et le tableau de test s'ouvrir */
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto(GAME + '?debug=1');
+  await page.goto(GAME + '?debug=1&profils=0');
   const started = await page.waitForFunction(() => window.IsoMacro && window.IsoMacro.W.C, null, { timeout: 8000 }).then(() => true, () => false);
   const bad = started ? [] : ['le jeu ne démarre pas avec ?debug=1'];
   if (started) {
@@ -118,6 +118,31 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   failures += bad.length;
   console.log(`\n▶ réglages imposés\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ vue 2D, ville, mode, niveau, verrous'}`);
   await page.close();
+}
+{ /* profils : « Qui joue ? » au lancement, la présentation pour un nouveau joueur puis le menu, une partie par joueur */
+  const ctx = await browser.newContext({ viewport: { width: 900, height: 600 } }), page = await ctx.newPage();
+  const errors = [], bad = []; page.on('pageerror', e => errors.push(e.message));
+  const shown = id => page.evaluate(i => document.getElementById(i).classList.contains('show'), id), who = () => page.evaluate(() => (window.IsoMacro.S.dlg ? window.IsoMacro.S.dlg.pages[0].who : ''));
+  await page.goto(GAME); await page.waitForFunction(() => window.IsoMacro);
+  if (!await shown('profilModal') || await shown('homeModal')) bad.push('« Qui joue ? » devrait s\'ouvrir au premier lancement');
+  await page.fill('#profilName', 'Zoé'); await page.click('#profilForm button[type=submit]');
+  if (!/Bienvenue, Zoé/.test(await who())) bad.push('un nouveau joueur devrait commencer par la présentation');
+  await page.evaluate(() => { const G = window.IsoMacro; for (let i = 0; i < 3; i++) G.doAction(); document.querySelector('#dlgFoot button.green').click(); G.tutoSkip(); G.tutoSkip(); G.tutoSkip(); });
+  if (await page.evaluate(() => !document.getElementById('btnAct').classList.contains('tuto-pulse'))) bad.push('tutoriel : le bouton d\'action devrait clignoter à l\'étape « Un point »');
+  await page.evaluate(() => { const G = window.IsoMacro; for (let i = 0; i < 12 && !G.S.dlg; i++) G.tutoSkip(); document.querySelector('#dlgFoot button.green').click(); });
+  if (!await shown('homeModal') || await page.evaluate(() => document.querySelectorAll('.tuto-pulse').length > 0)) bad.push('la présentation devrait finir au menu, sans rien qui clignote');
+  await page.evaluate(() => { const G = window.IsoMacro; G.prog('hameau').intro = true; G.prog('hameau').step = 1; G.saveGame(); });
+  await page.click('#btnProfil'); await page.click('#profilAdd'); await page.fill('#profilName', 'Tom');
+  await Promise.all([page.waitForNavigation(), page.click('#profilForm button[type=submit]')]); await page.waitForFunction(() => window.IsoMacro);
+  if (!/Bienvenue, Tom/.test(await who()) || await page.evaluate(() => window.IsoMacro.prog('hameau').step !== 0)) bad.push('le deuxième joueur devrait avoir sa propre partie, et sa présentation');
+  await page.reload(); await page.waitForFunction(() => window.IsoMacro);
+  if (!await shown('profilModal') || await page.evaluate(() => document.querySelectorAll('.profil-go').length) !== 2) bad.push('à deux joueurs, « Qui joue ? » devrait proposer les deux au lancement');
+  await Promise.all([page.waitForNavigation(), page.click('.profil-go')]); await page.waitForFunction(() => window.IsoMacro);
+  if (!await shown('homeModal') || await page.evaluate(() => window.IsoMacro.prog('hameau').step !== 1)) bad.push('le premier joueur devrait retrouver sa partie et arriver au menu');
+  for (const e of errors) bad.push('erreur JavaScript : ' + e);
+  failures += bad.length;
+  console.log(`\n▶ profils\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ choix du joueur, présentation, une partie par joueur'}`);
+  await ctx.close();
 }
 await browser.close();
 console.log(failures ? `\n${failures} problème(s)` : '\nTout est vert.');

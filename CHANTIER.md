@@ -115,6 +115,7 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v58 : tablette — la manette tactile ne recouvre plus le plan ; vue « Dans ses pas » à la manette : zone morte, virage progressif et plus lent, pas de course ; neige : axes, nombres et quadrillage restent lisibles (sortes 1,02 et 1,05 dans `render/gl.js`) ; trois boutons de vue : iso, dessus, dans ses pas.
 - v59 : la découverte — au bon point la caméra plonge, ce qui cache le point s'efface, la trace du voleur apparaît (48 étapes ont leur trace, `game/traces.js`) et reste au sol, dessinée aussi dans la fenêtre ; le voleur caché jaillit de sa cachette ; indices parasites dans chaque lieu ; un passant sur lequel on clique s'arrête et attend le détective ; l'eau se calcule en haute précision (vagues en pavés sur tablette, `FS_W` dans `render/gl.js`).
 - v60 : relief dans un lieu (`L.relief`, terrasse du château des glaces) ; glaces, robots et dinosaures ont leur propre plan et leurs propres coordonnées ; figures de l'énoncé sur chevalet dans la ville ; interroger un mauvais témoin coûte une étoile ; traces de pattes à Mont-Gradin, Butte-Carrée et Mégapole.
+- v61 : profils de joueurs (« Qui joue ? », une partie par joueur) ; présentation du jeu pour un nouveau joueur, puis tutoriel où ce qu'il faut toucher clignote, puis le menu.
 
 ## Reste à faire
 

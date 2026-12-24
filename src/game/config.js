@@ -10,6 +10,7 @@
      niveau  '6e' | '5e' | '4e' | 'auto' (affaires express)    theme  identifiant d'ambiance (jour, pastel, encre, soir, nuit, hiver, automne, ancien)
      leger   1 : affichage léger                               classe 1 : mode classe (vidéoprojecteur)
      intro   0 : pas d'écran d'accueil (« Comment veux-tu jouer ? »), on joue tout de suite
+     profils 0 : pas de profils de joueurs (une seule partie sur l'appareil, comme quand le jeu est intégré sans écran d'accueil)
      calculatrice 0 : pas de calculatrice pour l'élève
      debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
      fete    'noel' | 'halloween' | 'paques' | 'aucune' : impose la fête (sinon : réglage de l'élève, par défaut selon la date)
@@ -38,6 +39,7 @@ function readConfig() {
     leger: yes(get('leger')),
     classe: yes(get('classe')),
     intro: low(get('intro')) !== '0',
+    profils: low(get('profils')) !== '0',
     calculatrice: low(get('calculatrice')) !== '0',
     debug: yes(get('debug')),
     table: Number(get('table')) || null,   /* mode Aventure : table imposée pour les multiples (2, 3, 5, 6, 9 ou 10) */

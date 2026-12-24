@@ -3,10 +3,11 @@
 import { CITY_DEFS, QUESTS } from '../cities/index.js';
 import { fmtCoord } from '../core/util.js';
 import { EXPRESS } from './express.js';
+import { curProfile } from './profiles.js';
 import { prog } from './save.js';
 import { W } from './world.js';
 
-export const VERSION = 'v60';
+export const VERSION = 'v61';
 const KEY = 'isomacro-remarques';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { who: '', list: [] }; } catch (e) { return { who: '', list: [] }; } };
 const write = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* stockage indisponible : la remarque reste dans la page jusqu'à sa fermeture */ } };
@@ -21,7 +22,7 @@ export function remarkContext() {
   return [where, step, `détective en (${fmtCoord(P.x - C.math.ox)} ; ${fmtCoord(P.y - C.math.oy)})`, `mode ${MODE[EXPRESS.mode] || EXPRESS.mode}`].filter(Boolean).join(', ');
 }
 export const remarks = () => R.list;
-export const remarkWho = () => R.who;
+export const remarkWho = () => { const p = curProfile(); return p ? p.name : R.who; };   /* le prénom du joueur en cours, s'il y a des profils */
 export function addRemark(text, who) {
   const t = String(text).trim(); if (!t) return false;
   R.who = String(who || '').trim(); R.list.push({ at: Date.now(), who: R.who, ctx: remarkContext(), txt: t }); write(R); return true;

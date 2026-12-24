@@ -1,9 +1,9 @@
-/* Sauvegarde locale (localStorage) de la progression. */
+/* Sauvegarde locale (localStorage) de la progression : celle du joueur en cours (game/profiles.js). */
 import { QUESTS } from '../cities/index.js';
+import { SAVE_KEY } from './profiles.js';
 
 export const SAVE = { cities: {} };
 
-const SAVE_KEY = 'isomacro2_save';
 try { const raw = localStorage.getItem(SAVE_KEY); if (raw) Object.assign(SAVE, JSON.parse(raw) || {}); if (!SAVE.cities) SAVE.cities = {}; } catch (e) { /* stockage indisponible : partie en mémoire */ }
 
 export function resetSave() { for (const k of Object.keys(SAVE)) delete SAVE[k]; SAVE.cities = {}; saveGame(); }

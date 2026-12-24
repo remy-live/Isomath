@@ -28,6 +28,7 @@ import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
+import { openProfiles, profilesOpen } from './profiles-panel.js';
 import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
 import { toast } from './toast.js';
 
@@ -71,7 +72,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || remarksOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || remarksOpen() || profilesOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -168,6 +169,7 @@ export function bindEvents() {
   $('gadLine').addEventListener('click', () => { $('btnBook').click(); });
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
+  $('btnProfil').addEventListener('click', () => { SFX.click(); openProfiles(); });
   $('btnExport').addEventListener('click', () => { closePopups(); $('btnBook').click(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });
   document.querySelectorAll('.mode-card').forEach(c => c.addEventListener('click', ev => { if (ev.target.closest('#expLvls')) return; SFX.click(); playMode(c.dataset.mode); }));
   $('btnDesign').addEventListener('click', () => { closePopups(); renderWardrobe(); $('designPanel').classList.toggle('show'); SFX.click(); });

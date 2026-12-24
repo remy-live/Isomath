@@ -546,3 +546,8 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Glaces, robots et dinosaures ont chacun leur plan et leurs coordonnées (ils reprenaient ceux des abysses).
 - **Figures sur chevalet** (`game/figprops.js`) : avec le réglage « Coordonnées à calculer », la figure d'un énoncé (horloge, domino, affiches…) est aussi dressée près de l'endroit où l'on a reçu l'indice ; on va la regarder. Le bouton de la fiche reste.
 - **Mauvais témoin** (`doAction`, `game/investigation.js`) : quand l'étape demande de trouver un témoin, s'adresser à celui d'une étape à venir compte comme une erreur (une fois par personne et par étape) ; il ne dit rien et garde son nom.
+
+## Profils et présentation du jeu (v61)
+
+- **Profils** (`game/profiles.js`, écran `ui/profiles-panel.js`) : plusieurs joueurs sur le même appareil. La liste est gardée sous `isomacro2_profils` ; chaque profil a sa clé de sauvegarde, que `game/save.js` lit au chargement de la page : changer de joueur recharge donc la page. Une partie commencée avant les profils devient celle de « Joueur 1 ». « Qui joue ? » s'ouvre au lancement (sauf s'il n'y a qu'un joueur qui connaît déjà le jeu) et depuis l'accueil. Les remarques portent le prénom du joueur. `profils=0` (ou `intro=0`) : pas de profils, comme avant ; les tests tournent ainsi, sauf le bloc « profils » de `tests/run.mjs`.
+- **Présentation** (`game/welcome.js`) : un nouveau joueur lit quatre pages courtes, puis suit le tutoriel (`TUTO.first`), où l'élément dont parle la consigne clignote (`ui` dans `TUTO_STEPS`, classe `tuto-pulse`). À la fin seulement, le menu. On peut la passer.

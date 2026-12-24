@@ -180,11 +180,19 @@
     </div>
   </div>
 
+  <div class="modal-backdrop home-backdrop" id="profilModal">
+    <div class="profil-box" role="dialog" aria-labelledby="profilTitle">
+      <div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div>
+      <h1 id="profilTitle">Qui joue ?</h1>
+      <div id="profilBody"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop home-backdrop" id="homeModal">
     <div class="home-box" role="dialog" aria-labelledby="homeTitle">
       <header class="home-head">
         <div><div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div><h1 id="homeTitle">Comment veux-tu jouer ?</h1></div>
-        <span class="home-grade" id="homeGrade"></span>
+        <span class="home-who"><button class="pbtn" id="btnProfil" style="display:none"></button><span class="home-grade" id="homeGrade"></span></span>
       </header>
       <p class="home-intro" id="homeIntro"></p>
       <div class="mode-cards">

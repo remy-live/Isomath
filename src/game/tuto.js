@@ -11,35 +11,37 @@ import { burstConfetti } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
+import { profileSeen } from './profiles.js';
 import { S } from './state.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
-import { updateCard } from '../ui/hud.js';
+import { openHome, updateCard } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
-export const TUTO = { i: 0, ctx: null, ev: {}, wait: 0 };
+export const TUTO = { i: 0, ctx: null, ev: {}, wait: 0, first: false };   /* first : c'est la présentation d'un nouveau joueur (game/welcome.js), qui finit au menu */
 
 const fnc = v => String(v).replace('-', '−');
 
-/* ★ Les étapes. text(c) : consigne ; guide(c) : tracés d'aide sur le plan ; done(c) : l'étape est-elle réussie ? ; at(c) : point à inspecter */
+/* ★ Les étapes. text(c) : consigne ; guide(c) : tracés d'aide sur le plan ; done(c) : l'étape est-elle réussie ? ; at(c) : point à inspecter ;
+   ui : l'élément de l'écran dont parle la consigne, qui clignote pendant l'étape */
 export const TUTO_STEPS = [
   { title: 'Se déplacer', text: () => 'Bienvenue, détective ! Déplace-toi avec les flèches ou les touches Z Q S D (Maj pour courir). Sur tablette, touche le sol : le détective y va tout seul.',
     done: c => Math.hypot(W.player.x - c.start[0], W.player.y - c.start[1]) > 1.2 },
-  { title: 'L\'abscisse', text: c => `Le plan a deux axes : celui des abscisses (rouge) et celui des ordonnées (bleu). En bas à gauche, ton GPS affiche tes coordonnées (abscisse ; ordonnée).\nPlace-toi sur la ligne verte, là où l'abscisse vaut ${fnc(c.T[0])}.`,
+  { title: 'L\'abscisse', ui: 'coordPill', text: c => `Le plan a deux axes : celui des abscisses (rouge) et celui des ordonnées (bleu). En bas à gauche, ton GPS affiche tes coordonnées (abscisse ; ordonnée).\nPlace-toi sur la ligne verte, là où l'abscisse vaut ${fnc(c.T[0])}.`,
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]]], done: c => Math.abs(toMath(W.player.x, W.player.y)[0] - c.T[0]) < 0.3 },
-  { title: 'L\'ordonnée', text: c => `Parfait ! Maintenant, rejoins la ligne verte où l'ordonnée vaut ${fnc(c.T[1])}.`,
+  { title: 'L\'ordonnée', ui: 'coordPill', text: c => `Parfait ! Maintenant, rejoins la ligne verte où l'ordonnée vaut ${fnc(c.T[1])}.`,
     guide: c => [['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]]], done: c => Math.abs(toMath(W.player.x, W.player.y)[1] - c.T[1]) < 0.3 },
-  { title: 'Un point', text: c => `Les deux à la fois : va au point (${fnc(c.T[0])} ; ${fnc(c.T[1])}), là où les deux lignes se croisent, puis appuie sur Espace (ou sur le gros bouton d’action, en bas à droite) pour fouiller.`,
+  { title: 'Un point', ui: 'btnAct', text: c => `Les deux à la fois : va au point (${fnc(c.T[0])} ; ${fnc(c.T[1])}), là où les deux lignes se croisent, puis appuie sur Espace (ou sur le gros bouton d’action, en bas à droite) pour fouiller.`,
     guide: c => [['axis', [c.T[0], c.ymin], [c.T[0], c.ymax]], ['axis', [c.xmin, c.T[1]], [c.xmax, c.T[1]]], ['pt', c.T, '?']], at: c => c.T, done: () => TUTO.ev.inspected },
   { title: 'Un lieu', text: c => `Les étiquettes des lieux indiquent leurs coordonnées. Rends-toi à : ${c.poi.name}.`,
     guide: c => [['pt', c.poiM, c.poi.name]], done: c => Math.hypot(W.player.x - c.poi.x, W.player.y - c.poi.y) < 1.35 },
-  { title: 'Un passant', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 🪙. Approche-toi de l\'un d\'eux et parle-lui avec E.',
+  { title: 'Un passant', ui: 'btnAct', text: () => 'Les passants marqués « ? » posent une question de calcul, une seule chacun, qui rapporte une pièce 🪙. Approche-toi de l\'un d\'eux et parle-lui avec E.',
     done: () => TUTO.ev.walker },
-  { title: 'La règle', text: () => 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou ouvre « Outils » en haut, puis « Règle »), puis clique deux points du plan.',
+  { title: 'La règle', ui: 'btnTools', text: () => 'La règle 📏 mesure les distances à vol d\'oiseau : appuie sur R (ou ouvre « Outils » en haut, puis « Règle »), puis clique deux points du plan.',
     done: () => !!(S.rulerA && S.rulerB) },
-  { title: 'Le point de vue', skip: () => viewLocked(), text: () => 'Glisse sur la ville pour la faire tourner (molette ou deux doigts : zoomer). Le bouton « Recentrer » remet tout en place.\nEn bas, la vue « Dans ses pas » suit le détective de dos. D\'habitude elle se gagne avec les affaires à 3 étoiles : ici, essaie-la gratuitement !',
+  { title: 'Le point de vue', ui: 'btnPas', skip: () => viewLocked(), text: () => 'Glisse sur la ville pour la faire tourner (molette ou deux doigts : zoomer). Le bouton « Recentrer » remet tout en place.\nEn bas, la vue « Dans ses pas » suit le détective de dos. D\'habitude elle se gagne avec les affaires à 3 étoiles : ici, essaie-la gratuitement !',
     done: c => Math.abs(S.tYaw - c.yaw) > 0.4 || Math.abs(S.tPitch - c.pitch) > 0.25 || POV.on },
-  { title: 'Le carnet', text: () => 'Ton carnet 📓 garde tes affaires résolues, tes étoiles et les suspects attrapés. Ouvre-le avec le bouton « Carnet » en haut.',
+  { title: 'Le carnet', ui: 'btnBook', text: () => 'Ton carnet 📓 garde tes affaires résolues, tes étoiles et les suspects attrapés. Ouvre-le avec le bouton « Carnet » en haut.',
     done: () => TUTO.ev.book }
 ];
 
@@ -63,6 +65,9 @@ export function startTuto() {
 /* Appelé à chaque ville chargée pendant le tutoriel */
 export function onTutoCity() { TUTO.ctx = buildCtx(); enterStep(); }
 
+/* ce dont parle la consigne clignote (un seul élément à la fois) ; rien ne clignote hors du tutoriel */
+function pulse(id) { document.querySelectorAll('.tuto-pulse').forEach(e => e.classList.remove('tuto-pulse')); if (id && $(id)) $(id).classList.add('tuto-pulse'); }
+
 function enterStep() {
   while (TUTO.i < TUTO_STEPS.length && TUTO_STEPS[TUTO.i].skip && TUTO_STEPS[TUTO.i].skip()) TUTO.i++;
   if (TUTO.i >= TUTO_STEPS.length) { finish(); return; }
@@ -70,6 +75,7 @@ function enterStep() {
   c.start = [W.player.x, W.player.y]; c.yaw = S.tYaw; c.pitch = S.tPitch;
   TUTO.ev = {}; if (st.title === 'La règle') { S.rulerA = S.rulerB = null; }
   S.proof = st.guide ? { prims: st.guide(c), t: 0 } : null;
+  pulse(st.ui);
   $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
   updateCard();
 }
@@ -85,15 +91,21 @@ export function tutoSolved() {
 export function tutoSkip() { TUTO.i++; enterStep(); }
 
 export function tickTuto(dt) {
-  if (EXPRESS.mode !== 'tuto' || !TUTO.ctx || S.dlg) return;
+  if (EXPRESS.mode !== 'tuto') { if (TUTO.ctx) { TUTO.ctx = null; TUTO.first = false; pulse(null); } return; }   /* on a quitté le tutoriel en route */
+  if (!TUTO.ctx || S.dlg) return;
   const st = TUTO_STEPS[TUTO.i]; if (!st) return;
   if (TUTO.wait > 0) { TUTO.wait -= dt; if (TUTO.wait <= 0) { TUTO.i++; enterStep(); } return; }
   if (st.done(TUTO.ctx)) { SFX.ok(); toast(`✔ ${st.title} : réussi !`, 'ok'); TUTO.wait = 0.9; }
 }
 
 function finish() {
-  S.proof = null; updateCard();
+  S.proof = null; pulse(null); updateCard();
   burstConfetti(W.player.x, W.player.y);
+  if (TUTO.first) {   /* la présentation d'un nouveau joueur : elle finit au menu */
+    TUTO.first = false; profileSeen();
+    openDlg([{ who: '🎓 Tu es prêt !', text: 'Bravo, détective, tu connais tous les outils !\nAu menu, commence par « La grande enquête » : la première ville est toute petite, parfaite pour débuter.', buttons: [{ label: 'Aller au menu →', cls: 'green', fn: () => openHome() }] }]);
+    return;
+  }
   if (endTutoChapter()) return;   /* tutoriel joué comme premier chapitre de l'aventure : elle reprend la main */
   openDlg([{ who: '🎓 Tutoriel terminé', text: 'Bravo, détective, tu connais tous les outils ! Choisis maintenant ton aventure : la grande enquête du Compas d\'Or, ou des affaires express d\'une à deux minutes.',
     buttons: [{ label: '📁 Grande enquête', cls: '', fn: () => setMode('story') }, { label: '⚡ Affaires express →', cls: 'green', fn: () => setMode('express') }] }]);

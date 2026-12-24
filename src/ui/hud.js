@@ -25,6 +25,7 @@ import { visitCard, visiting } from '../game/visit.js';
 import { W } from '../game/world.js';
 import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
+import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
 
 const setOn = (id, on) => { const b = $(id); b.classList.toggle('active', !!on); if (b.hasAttribute('role')) b.setAttribute('aria-checked', String(!!on)); };
@@ -72,6 +73,7 @@ export function renderProgress() {
 export function renderHome() {
   const g = GRADES[currentGrade()], e = exSave(), sc = storyCity(), q = QUESTS[sc], p = prog(sc), d = e.daily[todayKey()];
   $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
+  renderProfileChip();
   $('storyMeta').textContent = isDone(sc) ? 'Toutes les villes sont résolues : rejoue celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
   $('btnStart').textContent = Object.values(SAVE.cities).some(c => c.step > 0 || c.intro) ? 'Continuer' : 'Commencer';
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
