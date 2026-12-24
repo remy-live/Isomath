@@ -111,7 +111,7 @@ Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m 
 
 ### Étape 6 — Au milieu de la rue (6e)
 
-- **Énoncé** : Le voleur est au milieu de la rue, entre (4 ; 14) et (14 ; 14).
+- **Énoncé** : Le voleur se cache près du milieu de la rue, entre (4 ; 14) et (14 ; 14).
 - **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Zigzag).
 - **Indice** : L'ordonnée reste 14. Abscisse du milieu : (4 + 14) ÷ 2.
 - **Ce qu'on apprend** : Le Chat Zigzag ! « Je rends l'étui. Mais le Compas, lui, est au Musée de Géomé-Ville… et mes amis y sont déjà ! »
@@ -168,7 +168,7 @@ Identifiant : `grid` • pièce à retrouver : la branche gauche • 1 carreau =
 
 ### Étape 7 — Deux cercles, une cachette (6e)
 
-- **Énoncé** : Il se cache à 3 carreaux de l'Horloge (9 ; 15) ET à 3 carreaux du Kiosque (12 ; 12). Son ordonnée est plus petite que 15.
+- **Énoncé** : Il est tout près du point à 3 carreaux de l'Horloge (9 ; 15) ET à 3 carreaux du Kiosque (12 ; 12). Son ordonnée est plus petite que 15.
 - **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Chat Pi).
 - **Indice** : Deux points sont à 3 carreaux de l'un et de l'autre. Un seul a une ordonnée plus petite que 15.
 - **Ce qu'on apprend** : Le Chat Pi ! « D'accord, je rends ce morceau. Mais mes complices ont emporté les autres… »
@@ -263,7 +263,7 @@ Identifiant : `coastal` • pièce à retrouver : la vis centrale • 1 carreau 
 
 ### Étape 5 — À égale distance (6e)
 
-- **Énoncé** : Il se cache sur la corniche, à la même distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13).
+- **Énoncé** : Il se cache sur la corniche, près du point à la même distance de la Villa Mimosa (7 ; 13) et de la Villa Azur (13 ; 13).
 - **Réponse** : aller en **(10 ; 8.3)** et inspecter (témoin : La Loutre Hypoténuse).
 - **Indice** : Tous ces points sont sur la médiatrice : ici, la droite d'abscisse 10. Où coupe-t-elle la corniche ?
 - **Ce qu'on apprend** : La Loutre Hypoténuse ! « Flûte, la médiatrice m'a trahie… Tiens, voilà la vis du Compas. »
