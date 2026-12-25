@@ -54,7 +54,7 @@
       if (!G.S.dlg) { rep.issues.push(`step ${i}: action sans dialogue (d=${Math.hypot(P.x - t[0], P.y - t[1]).toFixed(2)})`); break; }
       let guard = 0;
       while (G.S.dlg && guard++ < 10) {
-        /* toute question ouverte reçoit sa bonne réponse : celle de l'étape, puis celle du bilan de fin d'enquête */
+        /* la question de l'étape reçoit sa bonne réponse */
         const pg = G.S.dlg.pages[G.S.dlg.i], good = pg.quiz && [...document.querySelectorAll('#dlgOpts .dlg-opt')][pg.quiz.ok]; if (good) good.click();
         const b = document.querySelector('#dlgFoot button'); if (b) b.click(); else break;
       }

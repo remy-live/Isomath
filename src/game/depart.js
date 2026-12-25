@@ -17,17 +17,17 @@ import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { profileSeen } from './profiles.js';
 import { isDone, prog, saveGame } from './save.js';
+import { inSight } from './sight.js';
 import { setSimple, wantsSimple } from './simple.js';
 import { fingers, S } from './state.js';
 import { emote, W } from './world.js';
 import { clearMarks, MARKS } from '../render/guide-marks.js';
 import { guideHand, guideHide, guideRoom, guideSay } from '../ui/guide.js';
-import { curCam, setPov } from '../ui/input.js';
-import { colDist } from '../world/kit.js';
+import { setPov } from '../ui/input.js';
 
 export const DEPART = { on: false, i: 0, won: false, t: 0, ok: 0, cat: null, run: null, view: null, move: null };
 
-const FLAT = Math.PI / 2 - 0.001, HIDE = [2.25, 5.45], DEN = [2, 3], TALL = 1.1, STUCK = 14;   /* HIDE : la cachette du chat, derrière la maison du fond ; DEN : son dernier refuge ; TALL : la hauteur d'une maison ; STUCK : secondes avant de proposer de montrer le geste */
+const FLAT = Math.PI / 2 - 0.001, HIDE = [2.25, 5.45], DEN = [2, 3], STUCK = 14;   /* HIDE : la cachette du chat, derrière la maison du fond ; DEN : son dernier refuge ; STUCK : secondes avant de proposer de montrer le geste */
 
 /* le grossissement qui montre les n carreaux de large de la scène dans la place libre */
 const fit = n => { const r = guideRoom(); return clamp(Math.min(r.w - 8, r.h) / (BASE_SCALE * n), 0.7, 2.2); };
@@ -62,12 +62,6 @@ function tickCat(dt) {
 const showCat = on => { W.pets = on ? [DEPART.cat] : []; };
 const putCat = (x, y, yaw) => { Object.assign(DEPART.cat, { x, y, z: W.C.zAt(x, y), yaw, sit: true, mv: 0 }); DEPART.run = null; showCat(true); };
 
-/* La caméra voit-elle ce point, ou une maison le cache-t-elle ? On remonte du point vers l'œil. */
-export function inSight(x, y, z, cam = curCam()) {
-  for (let s = 0.05; z + cam.eye[2] * s < TALL; s += 0.05) { const px = x + cam.eye[0] * s, py = y + cam.eye[1] * s; if (W.C.col.some(k => (k.r === undefined ? Math.min(k.hw, k.hd) > 0.4 : k.r > 0.3) && colDist(k, px, py) < 0)) return false; }
-  return true;
-}
-
 /* ---------- les scènes ---------- */
 const at = () => toMath(W.player.x, W.player.y), still = () => !W.player.path, near = (p, r) => { const m = at(); return Math.hypot(m[0] - p[0], m[1] - p[1]) < r; };
 const drop = (trace, p, a, s = 2.6) => { const w = toWorld(p); W.C.decoys.push({ trace, x: w[0], y: w[1], a, s }); };
@@ -88,7 +82,7 @@ const SCENES = [
   { view: 'relief', dur: 2.6, text: 'Et maintenant… la ville en relief !', btn: 'Continuer',
     enter: () => { putCat(HIDE[0], HIDE[1], -0.6); W.player.sc = 1.6; } },
   { view: 'relief', turn: true, hand: 'swipe', text: () => (fingers() ? 'Le chat est derrière une maison. Glisse ton doigt pour tourner autour.' : 'Le chat est derrière une maison. Fais glisser la souris pour tourner autour.'),
-    done: () => [[0, 0.05], [0, 0.35], [0.15, 0.2], [-0.15, 0.2]].every(([d, z]) => inSight(DEPART.cat.x + d, DEPART.cat.y - d, z)), hold: 0.35, show: () => { S.tYaw += 1.1; }, won: () => { DEPART.cat.hop = 1.4; look('chat', 0.7); showMedal(); }, bravo: 'Le voilà ! Il porte une médaille.' },
+    done: () => [[0, 0.05], [0, 0.35], [0.15, 0.2], [-0.15, 0.2]].every(([d, z]) => inSight(DEPART.cat.x + d, DEPART.cat.y - d, z, S.yaw, S.pitch)), hold: 0.35, show: () => { S.tYaw += 1.1; }, won: () => { DEPART.cat.hop = 1.4; look('chat', 0.7); showMedal(); }, bravo: 'Le voilà ! Il porte une médaille.' },
   { view: 'chat', turn: true, zoom: true, hand: 'pinch', text: () => (fingers() ? 'Écarte deux doigts, ou touche +, pour lire sa médaille.' : 'Tourne la molette, ou clique sur +, pour lire sa médaille.'), medal: true,
     done: () => S.zoom > 2.75, hold: 0.2, show: () => { S.tZoom = 3.2; }, won: () => showMedal(), bravo: 'On lit (2 ; 3). C\'est sa cachette !' },
   { view: 'relief', dur: 1.2, walk: true, turn: true, me: true, text: 'Le chat file ! Rattrape-le au point (2 ; 3).', goal: [2, 3], help: true,

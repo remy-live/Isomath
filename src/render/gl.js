@@ -89,15 +89,11 @@ export const GLR = (() => {
     #endif
     uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
-    uniform sampler2D uSM; uniform vec4 uSh, uHole; uniform vec2 uEyeH; uniform vec3 uEye;
+    uniform sampler2D uSM; uniform vec4 uSh;
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
     float lit(vec2 uv, float bias){ vec4 t = texture2D(uSM, uv); return step((t.r + t.g / 255.0) * ${SM_Z}, max(vS.z, 0.0) + bias); }   /* la carte part du sol (0) : plus bas (plage, quais), une case vide n'est pas une ombre */
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
-      if (uHole.w > 0.0 && vS.z > uHole.z + 0.06) {   /* la découverte (game/reveal.js) : ce qui se dresse entre le point et la caméra s'efface */
-        vec3 v = vec3(vW, vS.z) - uHole.xyz;
-        if (dot(v.xy, uEyeH) > 0.3 && length(v - dot(v, uEye) * uEye) < uHole.w) discard;
-      }
       vec3 n = normalize(vN);
       float d = abs(dot(n, uL));
       vec3 c;
@@ -159,11 +155,11 @@ export const GLR = (() => {
   /* Contours épaissis à l'écran ; fonctionne en projection orthographique et en perspective */
   const VS_L = `attribute vec3 aPos; attribute vec3 aOther; attribute float aSide;
     uniform mat4 uVP, uM; uniform vec2 uView; uniform float uW;
-    varying vec2 vW; varying float vZ;
+    varying vec2 vW;
     ${SWAY}
     void main(){
       float sw = step(1.5, abs(aSide)), side = sign(aSide);
-      vec4 wa = uM * vec4(aPos, 1.0); wa.xyz = sway(wa.xyz, sw); vW = wa.xy; vZ = wa.z;
+      vec4 wa = uM * vec4(aPos, 1.0); wa.xyz = sway(wa.xyz, sw); vW = wa.xy;
       vec4 wb = uM * vec4(aOther, 1.0); wb.xyz = sway(wb.xyz, sw);
       vec4 a = uVP * wa; vec4 b = uVP * wb;
       if (b.w < 0.01) b = a + (b - a) * ((a.w - 0.01) / max(a.w - b.w, 1e-6));
@@ -178,9 +174,8 @@ export const GLR = (() => {
     #else
     precision mediump float;
     #endif
-    uniform vec4 uCol; uniform vec4 uClip, uHole; uniform vec2 uEyeH; uniform vec3 uEye; varying vec2 vW; varying float vZ;
+    uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW;
     void main(){ if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
-      if (uHole.w > 0.0 && vZ > uHole.z + 0.06) { vec3 v = vec3(vW, vZ) - uHole.xyz; if (dot(v.xy, uEyeH) > 0.3 && length(v - dot(v, uEye) * uEye) < uHole.w) discard; }
       gl_FragColor = uCol; }`;
   const VS_W = `attribute vec3 aPos; attribute float aA; uniform mat4 uVP; varying vec2 vW; varying float vA;
     void main(){ vW = aPos.xy; vA = aA; gl_Position = uVP * vec4(aPos, 1.0); }`;
@@ -237,8 +232,8 @@ export const GLR = (() => {
     pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
     pw = prog(VS_W, FS_W, ['aPos', 'aA']);
     ps = prog(VS_S, FS_S, ['aPos']);
-    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uHole', 'uEyeH', 'uEye']);
-    uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind', 'uHole', 'uEyeH', 'uEye']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind']);
+    uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind']);
     /* carte d'ombre : une texture où l'on dessine les hauteurs vues du soleil (refaite quand la ville ou le soleil change) */
     pd = prog(VS_D, FS_D, ['aPos']); uni(pd, UD, ['uSun']);
     sm.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, sm.tex);
@@ -308,9 +303,7 @@ export const GLR = (() => {
     gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12);
     gl.drawArrays(gl.TRIANGLES, 0, b.n);
   }
-  const IDENT = M4.I(), ONE = [1, 1, 1, 1], NOCLIP = [-1e4, -1e4, 1e4, 1e4], NOHOLE = [0, 0, 0, 0];
-  /* o.hole = [x, y, z, rayon] : le décor fixe s'efface entre ce point et la caméra (vue du dessus seulement) ; les personnages et les objets animés restent */
-  const setHole = (u, cam, hole) => { gl.uniform4fv(u.uHole, hole || NOHOLE); if (hole) { const e = cam.eye, l = Math.hypot(e[0], e[1]) || 1; gl.uniform3fv(u.uEye, e); gl.uniform2f(u.uEyeH, e[0] / l, e[1] / l); } };
+  const IDENT = M4.I(), ONE = [1, 1, 1, 1], NOCLIP = [-1e4, -1e4, 1e4, 1e4];
   /* statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?, air?}] (air : vole, donc pas découpé au bord de la ville comme une voiture qui en sort) ; o.T = ambiance */
   /* dessine les hauteurs des bâtiments et du décor vues du soleil ; seulement si la ville ou le soleil a changé */
   function shadowMap(statics, sun) {
@@ -347,9 +340,9 @@ export const GLR = (() => {
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     gl.disable(gl.BLEND); gl.depthMask(true);
     setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);
-    gl.uniform1f(U.uHatch, 1); setHole(U, cam, o.hole);
+    gl.uniform1f(U.uHatch, 1);
     for (const s of statics) drawFill(s.mesh.fill);
-    gl.uniform1f(U.uHatch, 0); setHole(U, cam, null);
+    gl.uniform1f(U.uHatch, 0);
     for (const it of insts) {
       if (it.alpha) continue;
       gl.uniform4fv(U.uClip, it.air ? NOCLIP : o.clip || NOCLIP);
@@ -378,16 +371,16 @@ export const GLR = (() => {
     gl.uniform1f(UL.uW, (ink ? 1.25 : 0.8) * dpr);
     gl.uniform4fv(UL.uCol, ink ? [0.11, 0.13, 0.15, 0.95] : T.lineCol);
     if (!o.noLines) {
-      setM(UL.uM, IDENT); gl.uniform4fv(UL.uClip, NOCLIP); setHole(UL, cam, o.hole);
+      setM(UL.uM, IDENT); gl.uniform4fv(UL.uClip, NOCLIP);
       for (const s of statics) drawLine(s.mesh.line);
-      setHole(UL, cam, null);
+     
       for (const it of insts) { if (it.noLine || it.alpha) continue; gl.uniform4fv(UL.uClip, it.air ? NOCLIP : o.clip || NOCLIP); setM(UL.uM, it.M); drawLine(it.mesh.line); }
     }
     /* 5. faces translucides */
     gl.useProgram(pf); attribs(4);
-    setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0); setHole(U, cam, o.hole);
+    setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);
     for (const s of statics) drawFill(s.mesh.alpha);
-    setHole(U, cam, null);
+   
     gl.uniform4fv(U.uClip, o.clip || NOCLIP);
     for (const it of insts) {
       if (!it.alpha) { if (it.mesh.alpha.n) { setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, 0); drawFill(it.mesh.alpha); } continue; }

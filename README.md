@@ -47,7 +47,7 @@ Puis (33 chapitres) : **la dalle « × 2 »** de l'Entrepôt (case `*` : elle do
 
 **Petites animations** : le détective lève les bras quand il réussit et se gratte la tête sur une erreur (`emote` dans `game/world.js`) ; feu d'artifice et passants qui applaudissent à la fin d'une enquête ; empreintes dans la neige (`game/footprints.js`) ; ambiance « 🌗 Journée qui passe » (le jour, le coucher de soleil, la nuit, en cinq minutes : `cycleTheme` dans `game/themes.js`) ; l'Entrepôt est garni de rayonnages, de cartons et de bidons.
 
-**Bilan de fin d'enquête** : à la fin de chaque ville, une page récapitule les étapes (point et étoiles), puis une question porte sur l'enquête elle-même (à quel point s'est jouée telle étape ?).
+**Bilan de fin d'enquête** : à la fin de chaque ville, une page récapitule les étapes (point et étoiles), dans l'interface complète seulement.
 
 **Mini-villes** : la grande enquête commence par deux tout petits îlots, **🌱 Le Hameau** (6 carreaux de côté, deux chemins, 3 étapes) et **🍀 Les Quatre-Chemins** (9 carreaux, quatre chemins, 4 étapes), avant Petit-Repère. Une mini-ville se déclare avec `mini: true` et `land: [a, b]` dans `gridCity` (avec `island: true`) : la terre n'occupe que ce carré, les axes s'y arrêtent et la mini-carte se cadre dessus (`C.land`, `C.view`). Ni services des passants, ni chasse de fête, ni étape de livraison : trop peu de place.
 
@@ -157,6 +157,7 @@ src/
     suspects.js       ★ les chats voleurs à attraper dans les affaires express
     simple.js         l'interface simple : la phrase du moment, l'aide, le gros bouton, les nouveautés une par une
     depart.js         ★ le départ guidé : ses douze scènes
+    reveal.js         la découverte : la caméra plonge sur ce qu'on trouve ; sight.js : un point se voit-il, et d'où le voir ?
     skills.js         ★ compétences et grades
     cosmetics.js      ★ garde-robe : objets, prix, grades requis
     delivery.js       livraisons (prendre, échanger, donner)
@@ -537,7 +538,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 
 ## La découverte, les traces et les indices parasites (v59)
 
-- **La découverte** (`game/reveal.js`) : quand on trouve le bon point, la caméra plonge dessus (`startReveal`), la vue remonte pour que le point se lise au-dessus de la fenêtre, et ce qui le cache à la caméra s'efface (`revealHole`, lu par les deux programmes de `render/gl.js` : seul le décor fixe est troué, entre le point et l'œil). Tout revient quand la fenêtre se ferme. Vue « Dans ses pas » ou salle cadrée en entier : la caméra ne bouge pas. Le tracé de la preuve attend la fin de la découverte.
+- **La découverte** (`game/reveal.js`) : quand on trouve le bon point, la caméra plonge dessus (`startReveal`), la vue remonte pour que le point se lise au-dessus de la fenêtre, et si une maison le cache, la caméra se relève ou tourne juste ce qu'il faut (`clearView`, `game/sight.js` : des rayons vers l'œil, à travers les vraies faces du décor). Rien n'est jamais découpé dans le décor. Tout revient quand la fenêtre se ferme. Vue « Dans ses pas » ou salle cadrée en entier : la caméra ne bouge pas. Le tracé de la preuve attend la fin de la découverte.
 - **Les traces** (`game/traces.js`) : une étape sans témoin nomme ce que le voleur a laissé (`trace: 'farine'`, `'mousse+pattes'`, `'plume:#1d4ed8'`). Rien n'est visible avant : en vue isométrique tout se voit de loin, et une trace posée d'avance se trouverait sans calculer. Elle apparaît pendant la découverte, le détective recule d'un pas pour ne pas la cacher, puis elle reste au sol. Elle tient dans un quart de carreau ; une piste d'empreintes part vers le point de l'étape suivante. La même liste de formes sert à la peindre au sol et à la dessiner, agrandie, dans la fenêtre de l'indice (`traceSvg`). Pour une nouvelle sorte : une entrée dans `KINDS`.
 - **Le voleur caché** (`who.cat`) reste invisible jusqu'à ce qu'on le trouve ; il jaillit alors de sa cachette (`n.shown`, `pushPop` dans `render/actors.js`). Le suspect d'une affaire express aussi.
 - **Les indices parasites** (`plantDecoys`) : deux à quatre petites choses par terre dans chaque lieu (ticket délavé, plume, miettes…), visibles dès l'arrivée, toujours aux mêmes endroits, loin des points des étapes et des axes. On peut les regarder : cela ne coûte rien et n'apprend rien. Pour en ajouter : une entrée dans `DECOYS`.
