@@ -12,6 +12,7 @@ import { catAction, countError, doCatAction, explainMiss, EXPRESS, expressSolve,
 import { EXTRA_LINES } from './extras.js';
 import { figAction } from './figprops.js';
 import { figPage } from './figures.js';
+import { boxAction, openBox } from './fouille.js';
 import { doPassage, gadgetAction, gadgetBeside, passageAction, unread, useGadget } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
@@ -184,6 +185,7 @@ export function findInteract() {
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
   if (bw) { const asked = prog(W.id).asked.includes(bw.idx); return { kind: 'walker', o: bw, label: bw.quiz && !asked ? '🙋 Répondre à sa question' : '💬 Parler au passant' }; }
   const gb = gadgetBeside(); if (gb) return gb;   /* la même manipulation, approchée par le côté ou par derrière */
+  const bo = boxAction(); if (bo) return bo;   /* un cadeau, une poubelle… à ouvrir (game/fouille.js) */
   let bl = null, br = 1;
   for (const l of W.C.looks) { const q = Math.hypot(l.x - P.x, l.y - P.y) / l.r; if (q < br) { br = q; bl = l; } }
   if (bl) return { kind: 'look', o: bl, label: `👁 Regarder : ${bl.name}` };
@@ -267,6 +269,7 @@ export function doAction(forceInspect) {
   if (it.kind === 'hunt') { collectHunt(it.o); return; }
   if (it.kind === 'door') { enterDoor(it.o); return; }
   if (it.kind === 'sidePick' || it.kind === 'sideGive') { doSideAction(it); return; }
+  if (it.kind === 'box') { openBox(it.o); return; }
   if (it.kind === 'look') {
     P.yaw = Math.atan2(it.o.y - P.y, it.o.x - P.x); P.anim = 'inspect'; P.animT = 0.9;
     const note = posterNote(it.o), o = it.o, p = prog(W.id), known = (p.objs || []).includes(o.k);

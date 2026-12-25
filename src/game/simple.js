@@ -110,8 +110,8 @@ function lead(st, cat) {
 function ask(v, level) { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.help = level; guideNote(''); if (level === 1 && !v.shown && v.can) $('btnCaseHint').click(); }   /* l'indice passe par la fiche : chaque mode y compte et y dessine le sien */
 
 /* ---------- le gros bouton ---------- */
-/* Il ne montre que ce qui fait avancer l'étape. Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
-const FORWARD = new Set(['give', 'adv', 'sidePick', 'sideGive']);
+/* Il ne montre que ce qui fait avancer l'étape, ou ce que le joueur a sous la main et veut ouvrir (un cadeau, une poubelle : game/fouille.js). Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
+const FORWARD = new Set(['box', 'give', 'adv', 'sidePick', 'sideGive']);
 const forward = (it, st, step) => FORWARD.has(it.kind) || (it.kind === 'take' && (SIMPLE.help === 2 ? it.item.good : !DELIV.carried)) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'gadget' && it.o === unread())
   || (it.kind === 'code' && it.o.step === step && !(it.o.sign && hasItem('n:' + step))) || (it.kind === 'npc' && !!st.who && it.o.step > step && SIMPLE.help < 2);   /* un inconnu, quand l'étape cherche un témoin : c'est peut-être lui */
 /* Quand le jeu n'attend pas un point (une affaire à question, l'aventure…), ce qui n'est là que pour l'ambiance n'est qu'un petit bouton. */

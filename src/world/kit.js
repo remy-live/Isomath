@@ -1,8 +1,9 @@
 /* Boîte à outils pour construire une ville : sols, obstacles, mobilier, objets à regarder. */
 import { adjustHex, GRID, TAU, WATER_Z } from '../core/util.js';
 import { currentFete } from '../game/fetes.js';
+import { addGift } from '../game/fouille.js';
 import { makeClassicHouse, makeShopBuilding } from '../geom/buildings.js';
-import { makeEgg, makeFacadeDecor, makeGift, makePumpkin, makeSnowman, makeXmasTree } from '../geom/fetes.js';
+import { makeEgg, makeFacadeDecor, makePumpkin, makeSnowman, makeXmasTree } from '../geom/fetes.js';
 import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart } from '../geom/primitives.js';
 import { makeBareTree, makeBarrels, makeBeachSetup, makeBenchProp, makeBikeRack, makeBillboard, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMailbox, makeMarketStall, makeMorrisColumn, makeNewsstandProp, makePalmTree, makeParkedCar, makePhoneBoothProp, makePlanter, makeSignpost, makeSlide, makeStreetClock, makeSwing, makeTrashTrioProp, makeTreeStd, makeWallPoster, makeWell } from '../geom/props.js';
 
@@ -225,7 +226,7 @@ export const PROP = {
 /* Un petit objet de fête posé au sol, avec son emprise et son texte à lire ; k = 0, 1 ou 2 choisit la variante */
 export function putFete(C, id, k, x, y) {
   const put = (part, r, look) => { C.parts.push(part); colCirc(C, x, y, r); addLook(C, look, x, y, r + 0.3); };
-  if (id === 'noel') { if (k === 0) put(makeXmasTree(x, y, 0.6), 0.17, 'xmas'); else if (k === 1) put(makeSnowman(x, y), 0.15, 'snowman'); else put(makeGift(x, y, 0.17, ['#dc2626', '#16a34a', '#2563eb'][Math.floor(x * 7) % 3], '#fde047'), 0.11, 'gift'); }
+  if (id === 'noel') { if (k === 0) put(makeXmasTree(x, y, 0.6), 0.17, 'xmas'); else if (k === 1) put(makeSnowman(x, y), 0.15, 'snowman'); else addGift(C, x, y, 0.17, ['#dc2626', '#16a34a', '#2563eb'][Math.floor(x * 7) % 3], '#fde047'); }
   else if (id === 'halloween') put(makePumpkin(x, y, 0.1 + k * 0.03, k !== 1), 0.14, 'pumpkin');
   else put(makeEgg(x, y, 0.09 + k * 0.025, ['#fde047', '#93c5fd', '#86efac'][k], ['#f472b6', '#fef08a', '#c084fc'][k]), 0.12, 'egg');
 }

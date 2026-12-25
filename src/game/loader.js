@@ -11,6 +11,7 @@ import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
+import { restoreBoxes } from './fouille.js';
 import { onTrack, resetGadgets, scanRides } from './gadgets.js';
 import { resetHazards } from './hazards.js';
 import { spawnHunt } from './hunt.js';
@@ -125,7 +126,7 @@ export function loadCity(id, opts = {}) {
   syncToggles(); renderProgress(); updateCard();
   if (!def.place) SAVE.last = id;   /* on ne reprend pas une partie dans l'Entrepôt */
   saveGame();
-  onCityLoaded();
+  onCityLoaded(); restoreBoxes();
   const X = caseContext();
   scanRides(); C.wander = C.wander.filter(w => !onTrack(w.x, w.y));   /* personne ne s'arrête là où passe un tracteur ou un wagonnet */
   spawnSideQuests(C, X); spawnHunt(C, keep); resetGadgets(); resetHazards(); resetAmbiance(); resetCourse(); resetChase();
