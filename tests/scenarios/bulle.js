@@ -2,13 +2,13 @@
    on affiche chaque étape de chaque enquête (la phrase, l'indice, l'accompagnement), puis des affaires express et tous les chapitres de l'aventure. */
 (async () => {
   const G = window.IsoMacro, el = id => document.getElementById(id), run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, out = [];
-  const W = innerWidth, H = innerHeight, side = H < 560 && W > H, MAX = side ? 0.96 : 0.56;   /* couché, la bulle est sur le côté : elle peut prendre toute la hauteur */
+  const W = innerWidth, H = innerHeight, side = H < 560 && W > H, MAX = side ? 0.96 : 0.56, AIDE = side ? 0.96 : 0.63;   /* couché, la bulle est sur le côté : elle peut prendre toute la hauteur ; avec l'indice, qu'on a demandé, elle montre deux textes : l'énoncé reste au-dessus */
   let issues = [], worst = 0;
   const look = where => {
     run(2); if (!el('guide').classList.contains('show')) { issues.push(`${where} : pas de bulle`); return; }
     const b = el('guide').getBoundingClientRect(), t = el('guideText'); worst = Math.max(worst, b.height / H);
     if (b.left < 0 || b.top < 0 || b.right > W + 1 || b.bottom > H + 1) issues.push(`${where} : la bulle sort de l'écran (${Math.round(b.height)} px)`);
-    else if (b.height > MAX * H) issues.push(`${where} : la bulle prend ${Math.round(b.height / H * 100)} % de l'écran « ${t.textContent.slice(0, 40)} »`);
+    else if (b.height > (/indice/.test(where) ? AIDE : MAX) * H) issues.push(`${where} : la bulle prend ${Math.round(b.height / H * 100)} % de l'écran « ${t.textContent.slice(0, 40)} »`);
     if (side && b.width > W * 0.52) issues.push(`${where} : la bulle prend la moitié de la largeur`);
     for (const e of el('guide').querySelectorAll('button, #guideText, #guideSub')) if (!e.hidden && e.checkVisibility() && e.scrollWidth > e.clientWidth + 1) issues.push(`${where} : « ${e.textContent.slice(0, 40)} » est coupé`);
   };

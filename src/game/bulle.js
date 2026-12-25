@@ -35,14 +35,15 @@ import { cueFloor } from '../ui/lift-panel.js';
 import { PLACING } from '../ui/maison-panel.js';
 
 /* help : 0 rien, 1 l'indice, 2 l'accompagnement ; offer : le jeu propose son aide ; from : d'où l'on est parti (« Fouiller » n'apparaît qu'après avoir marché) ;
+   step, led : l'étape, et si l'on s'est déjà fait accompagner dans son premier temps (une livraison en a deux : game/objectif.js) ;
    tale : { key, text }, la réplique qu'on vient d'entendre, en petit au-dessus de l'indice suivant */
-export const BULLE = { key: '', t: 0, help: 0, offer: false, from: [0, 0], way: null, told: '', tale: null };
+export const BULLE = { key: '', t: 0, help: 0, offer: false, from: [0, 0], way: null, told: '', tale: null, step: '', led: false };
 /* s'est-il fait accompagner jusqu'au point, sans le trouver lui-même ? (une étoile de moins) */
-export const ledThere = () => BULLE.help === 2 && (!FIND.todo.length || FIND.seen);
+export const ledThere = () => BULLE.led || (BULLE.help === 2 && (!FIND.todo.length || FIND.seen));
 const SLOW = 45;   /* secondes de recherche avant de proposer de l'aide */
 
 /* tout reprendre à zéro : on revient d'une leçon ou du départ */
-export function resetBulle() { BULLE.key = ''; clearMarks(); MARKS.me = false; }
+export function resetBulle() { BULLE.key = BULLE.step = ''; clearMarks(); MARKS.me = false; }
 
 /* Ce qui vit autour de l'enquête, selon le rang de la ville : 0 rien d'autre que l'enquête ; 3 les questions des passants et la chasse de fête ; 4 les services ; 5 les curiosités ; 99 tout, d'emblée (debug) */
 export const lifeOf = id => (EXPRESS.mode === 'depart' ? 0 : seeAll() ? 99 : EXPRESS.mode === 'story' ? CITY_ORDER.indexOf(id) : 0);
@@ -116,7 +117,7 @@ function lead(st, cat) {
 }
 
 /* le point est à trouver, et il ne l'est pas encore : on cherche ensemble */
-const seeking = (g, st) => !!st && !g.way && W.C.coords !== false && !unread() && !!wayOf(st) && finding(g.key, g.text, wayOf(st), W.floors && floorOf(st) !== W.floor ? floorOf(st) : null);
+const seeking = (g, st) => !!st && !g.way && W.C.coords !== false && !unread() && !!wayOf(st) && finding(g.step, g.text, wayOf(st), W.floors && floorOf(st) !== W.floor ? floorOf(st) : null);
 
 /* demander de l'aide : 1 l'indice (dans une affaire, il compte et se dessine : expressHint ; ailleurs, on dessine ce que dit l'énoncé), 2 l'accompagnement */
 function ask(g, level) {
@@ -161,10 +162,10 @@ export function tickBulle(dt) {
   if (busy()) { if (!S.dlg) { guideHide(); $('miniMap').hidden = true; } return; }
   if (ASC.ride) { guideNote(''); guideSay({ text: ASC.to > ASC.from ? 'On monte !' : 'On descend !', sub: floorName(Math.round(liftLevel())) }); return; }
   cueFloor(null); tickNote(dt); const g = goal(), st = g.st;
-  if (g.key !== BULLE.key) { Object.assign(BULLE, { key: g.key, t: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); forgetFind(); document.body.classList.remove('seeking'); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
+  if (g.key !== BULLE.key) { Object.assign(BULLE, { led: BULLE.step === g.step && ledThere(), step: g.step, key: g.key, t: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); forgetFind(); document.body.classList.remove('seeking'); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
   const target = !!st && !!st.at && W.C.coords !== false; MARKS.me = target && S.gps; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1; $('miniMap').hidden = !target || (inLift() && liftWorks());   /* la petite carte où l'on dessine : quand il y a un point à trouver ; dans l'ascenseur, elle laisse la place aux boutons */
   if (S.ruler) { const r = rulerText(); guideSay({ text: g.text, clue: true, aid: r, acts: [...(S.rulerA ? [{ label: 'Effacer', fn: clearRuler }] : []), { label: 'Ranger la règle', fn: toggleRuler }], dots: g.dots }); return; }
-  if (lesson(g) || news(g.tool)) return;
+  if (!g.carry && (lesson(g) || news(g.tool))) return;
   const canLead = !!g.way || (!!st && !!wayOf(st)); BULLE.t += dt;
   if (canLead && BULLE.t > SLOW && BULLE.help < 2) BULLE.offer = true;
   if (BULLE.offer && !guideNoting()) {
@@ -174,8 +175,9 @@ export function tickBulle(dt) {
   if (g.tool) { const n = NEWS.find(q => q.id === g.tool); acts.push({ label: n.name, fn: () => $(n.tool).click() }); }
   if (DELIV.carried) acts.push({ label: 'Laisser l\'animal', fn: releaseDelivery });
   if (liftWorks() && !inLift() && st) acts.push({ label: 'Prendre l\'ascenseur', fn: enterLift });
-  const seek = BULLE.help === 2 && canLead && seeking(g, st); document.body.classList.toggle('seeking', seek);
-  if (seek) { const { acts: more, ...look } = findView(g); guideSay({ text: g.text, clue: true, ...main, ...look, acts: [...acts, ...more], dots: g.dots }); return; }
+  const led = BULLE.help === 2 && canLead, faux = g.carry && !DELIV.carried.good, seek = led && !faux && seeking(g, st); document.body.classList.toggle('seeking', seek);
+  if (seek) { const { acts: more, ...look } = findView(g); guideSay({ text: g.text, clue: true, recall: g.recall, ...main, ...look, acts: [...acts, ...more], dots: g.dots }); return; }
+  const aid = !led ? (BULLE.help === 1 ? g.hint : '') : faux ? 'Ce n\'est pas le bon. Laisse-le repartir, et relis l\'énoncé.' : lead(st, g.way);   /* l'énoncé reste affiché : l'indice, puis le chemin, s'écrivent dessous */
   const help = BULLE.help === 0 && g.hint ? ['Aide-moi', 1] : BULLE.help < 2 && canLead ? [BULLE.help ? 'On cherche ensemble' : 'Aide-moi', 2] : null;
-  guideSay({ text: BULLE.help === 2 && canLead ? lead(st, g.way) : BULLE.help === 1 ? g.hint : g.text, clue: !g.free && !(BULLE.help === 2 && canLead), tale: tale(g), ...main, alt: help ? help[0] : '', altFn: help && (() => ask(g, help[1])), acts, sub: courseLine() || sideLineText() || g.sub || puzzleLine() || huntLine(), dots: g.dots });
+  guideSay({ text: g.text, clue: !g.free, aid, tale: tale(g), recall: g.recall, ...main, alt: help ? help[0] : '', altFn: help && (() => ask(g, help[1])), acts, sub: courseLine() || sideLineText() || g.sub || puzzleLine() || huntLine(), dots: g.dots });
 }

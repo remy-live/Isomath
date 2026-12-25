@@ -1,10 +1,11 @@
 /* Ce qu'il y a à faire en ce moment, en données : c'est la seule source de l'énoncé et de l'indice, pour la bulle (game/bulle.js) comme pour le brouillon (ui/draft.js).
    goal() rend { key (change quand l'objectif change), title, text (l'énoncé), hint (l'indice, '' s'il n'y en a pas), st (l'étape ou l'affaire, quand il y a un point à trouver), tool (l'outil conseillé),
-   btn / fn (le gros bouton, quand le jeu n'attend pas un point), free (on se promène : le gros bouton n'empêche pas de regarder autour), acts (les petits boutons { label, fn }), way (la case d'un chat), sub (une ligne plus petite), dots ([étape, nombre d'étapes]) } */
+   btn / fn (le gros bouton, quand le jeu n'attend pas un point), free (on se promène : le gros bouton n'empêche pas de regarder autour), acts (les petits boutons { label, fn }), way (la case d'un chat), recall (l'énoncé, rappelé en petit au-dessus), step (la même pour les deux temps d'une livraison), carry (un animal suit le détective), sub (une ligne plus petite), dots ([étape, nombre d'étapes]) } */
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { advCard, advDirty, advReset, advUndo } from './adventure.js';
 import { SFX } from './audio.js';
 import { stepCalc, stepClue, stepHint } from './calc.js';
+import { DELIV, deliverTo } from './delivery.js';
 import { catWay, chronoOn, EXPRESS, expressAnswer, expressReveal, fmtT, newCase } from './express.js';
 import { curStep, reviewPage } from './investigation.js';
 import { loadCity } from './loader.js';
@@ -18,6 +19,13 @@ import { W } from './world.js';
 import { bagUsed, openFigure, openMethod, toggleBag } from '../ui/bag.js';
 import { openDlg } from '../ui/dialog.js';
 import { maisonGoal } from '../ui/maison-panel.js';
+
+/* Une livraison a deux temps : trouver l'animal, puis l'apporter à quelqu'un. Dès qu'un animal suit le détective, l'objectif devient de l'apporter ; l'énoncé reste au-dessus, en petit, pour vérifier que c'est le bon. */
+function carrying(g) {
+  if (!DELIV.carried) return g;
+  const { to, at } = deliverTo(g.st, g.text), base = { ...g, key: g.key + '>', carry: true };
+  return at ? { ...base, recall: g.text, text: `Un animal te suit : est-ce le bon ?\nApporte-le ${to}, ${at}.`, hint: '', tool: '' } : { ...base, recall: `Un animal te suit. Apporte-le ${to}.` };   /* le point où l'apporter est à calculer : l'énoncé reste en grand */
+}
 
 /* la grande enquête : l'étape en cours, ou l'enquête résolue */
 function storyGoal() {
@@ -52,8 +60,11 @@ function advGoal() {
 /* dans un magasin */
 const visitGoal = () => { const v = visitCard(); return { key: 'visite' + W.id + v.title, title: v.title, text: v.clue, hint: '', sub: v.meta, acts: [] }; };
 
-export function goal() {
+function plainGoal() {
   if (EXPRESS.mode === 'aventure') return advGoal();
   if (EXPRESS.mode !== 'story') return caseGoal();
   return visiting() ? visitGoal() : atMaison() ? maisonGoal() : storyGoal();
+}
+export function goal() {
+  const g = plainGoal(); return { ...(g.st && g.st.deliver ? carrying(g) : g), step: g.key };
 }

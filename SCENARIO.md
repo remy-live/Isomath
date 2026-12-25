@@ -3998,6 +3998,90 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 - 🏃 **Course d'orientation** (La jeune paléontologue) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Compso le petit dinosaure) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
+## 🚀 Néopolis, 2326 — « Le Cœur d'énergie »
+
+Identifiant : `neopolis` • pièce à retrouver : le Cœur d'énergie • 1 carreau = 100 m • origine au centre, de −16 à 16
+
+> Nous sommes en 2326. Néopolis flotte au-dessus des nuages… mais on lui a volé son Cœur d'énergie ! Sans lui, la cité descend. Vite, détective !
+
+### Étape 1 — La commandante (5e)
+
+- **Énoncé** : La commandante t'attend au point (0 ; −5), devant la Flèche.
+- **Réponse** : aller en **(0 ; −5)** et inspecter (témoin : La commandante).
+- **Indice** : Abscisse 0 : reste sur l'avenue. Ordonnée −5 : 5 carreaux sous le centre.
+- **Ce qu'on apprend** : « Le Cœur a disparu cette nuit ! L'ingénieure a vu passer une ombre. »
+
+### Étape 2 — L'ingénieure (5e)
+
+- **Énoncé** : L'ingénieure. Pars du point (−3 ; 4). Abscisse : 12 de plus. Ordonnée : 9 de moins.
+- **Réponse** : aller en **(9 ; −5)** et inspecter (témoin : L'ingénieure).
+- **Indice** : −3 + 12 pour l'abscisse. 4 − 9 pour l'ordonnée.
+- **Ce qu'on apprend** : « Une ombre a sauté par-dessus la ville ! Le jardinier en chef l'a vue atterrir. »
+
+### Étape 3 — Le jardinier en chef (4e)
+
+- **Énoncé** : Le jardinier en chef est au symétrique de (3 ; −5) par rapport au point (−1 ; 2).
+- **Réponse** : aller en **(−5 ; 9)** et inspecter (témoin : Le jardinier en chef).
+- **Indice** : Le point (−1 ; 2) est au milieu. De 3 à −1, on recule de 4 : recule encore de 4. Fais pareil avec −5 et 2.
+- **Ce qu'on apprend** : « Le voleur avait un plan en miniature. Il a tout agrandi pour ne pas se perdre. »
+- **Question** : Quel est le symétrique de (4 ; −7) par rapport à l'origine (0 ; 0) ? → **(−4 ; 7)** (Avec le centre (0 ; 0), les deux coordonnées changent de signe : (4 ; −7) devient (−4 ; 7).)
+
+### Étape 4 — Le plan en miniature (3e)
+
+- **Énoncé** : Sur le plan, une croix en (3 ; −4). On agrandit 3 fois depuis le centre (0 ; 0). Où est la croix ?
+- **Réponse** : aller en **(9 ; −12)** et inspecter.
+- **Indice** : Agrandir 3 fois depuis (0 ; 0) : multiplie chaque coordonnée par 3, et garde les signes.
+- **Ce qu'on apprend** : Un plan froissé ! Au dos : « Rendez-vous un quart de tour plus loin. »
+
+### Étape 5 — Le quart de tour (4e)
+
+- **Énoncé** : Pars de (4 ; −11). Fais un quart de tour autour de (0 ; 0), dans le sens inverse des aiguilles d'une montre.
+- **Réponse** : aller en **(11 ; 4)** et inspecter (témoin : L'architecte).
+- **Indice** : Le quart de tour envoie (x ; y) en (−y ; x) : on échange les deux nombres, et le premier change de signe.
+- **Ce qu'on apprend** : « Le voleur m'a demandé son chemin. Il avait un robot-chat dans les bras. »
+
+### Étape 6 — Le robot-chat (3e)
+
+- **Énoncé** : Le robot-chat. Abscisse : le nombre négatif dont le carré est 36. Ordonnée : −3². Ramène-le en (−9 ; −4).
+- **Livraison** : le robot-chat. Bon animal en **(−6 ; −9)** ; leurres en (6 ; −9), (6 ; 9).
+- **Destinataire** : La mécanicienne, en (−9 ; −4).
+- **Indice** : −3², c'est l'opposé de 3². Le carré d'abord, le signe ensuite.
+- **Ce qu'on apprend** : « Zébulon ! Ses yeux ont tout filmé : le voleur est passé à 10 carreaux de la Flèche. »
+
+### Étape 7 — À dix carreaux du centre (4e)
+
+- **Énoncé** : Une trace, à 10 carreaux exactement du centre (0 ; 0). Abscisse : −8. L'ordonnée est positive.
+- **Réponse** : aller en **(−8 ; 6)** et inspecter.
+- **Indice** : Un triangle rectangle : 8² + ordonnée² = 10². Donc ordonnée² = 100 − 64.
+- **Ce qu'on apprend** : De l'huile de réacteur, et un mot : « Je guette sous le rail, côté Ateliers. »
+
+### Étape 8 — Le voleur (3e)
+
+- **Énoncé** : Deux nombres. Leur somme est 4, leur différence est 20. Le plus grand est l'abscisse, l'autre l'ordonnée.
+- **Réponse** : aller en **(12 ; −8)** et inspecter (témoin : Éclipse).
+- **Indice** : x + y = 4 et x − y = 20. En ajoutant les deux égalités : 2x = 24.
+- **Ce qu'on apprend** : Éclipse, le Cœur serré contre lui ! « Il brillait si fort… Je voulais une veilleuse. Je le remets en haut. »
+
+### Manipulations
+
+- 🚄 **L'aérotrain, gare Est** (monter) : Un quart de tour autour du centre envoie (12 ; 0) en (0 ; 12). Où envoie-t-il (5 ; 0) ? Donne son ordonnée. → **5** (L'axe des abscisses tourne et vient sur l'axe des ordonnées : la distance au centre ne change pas.)
+- 🚄 **L'aérotrain, gare Nord** (monter) : Encore un quart de tour : (0 ; 12) arrive de l'autre côté du centre, sur l'axe des abscisses. Quelle est son abscisse ? → **-12** (À gauche du centre, les abscisses sont négatives. La distance au centre reste 12.)
+- 🚄 **L'aérotrain, gare Ouest** (monter) : Combien de degrés dans un quart de tour ? → **90** (Un tour complet fait 360°. Divise par 4.)
+- 🚄 **L'aérotrain, gare Sud** (monter) : Combien de quarts de tour pour revenir au même endroit ? → **4** (Compte les gares : Sud, Est, Nord, Ouest.)
+- ✨ **Le propulseur** (sauter) : D'ici, le point (−10 ; −6), on arrive au symétrique par rapport à (0 ; 0). Quelle est son abscisse ? → **10** (Avec le centre (0 ; 0), les deux coordonnées changent de signe.)
+- ✨ **Le propulseur** (sauter) : D'ici, le point (10 ; 6), on arrive au symétrique par rapport à (0 ; 0). Quelle est son ordonnée ? → **-6** (Avec le centre (0 ; 0), les deux coordonnées changent de signe.)
+- 🗼 **L'ascenseur de la Flèche** (monter) : L'ascenseur monte de 16 m par seconde, pendant 40 s. À quelle hauteur est la terrasse, en mètres ? → **640** (16 × 40 : 16 × 4 = 64, puis fois 10.) : La Flèche mesure 800 m. La terrasse est à 640 m. À quel pourcentage de la hauteur ? → **80** (640 ÷ 800 = 64 ÷ 80 = 0,8.)
+- 🔮 **Le projecteur d'hologrammes** (agrandir) : La maquette mesure 7 cm. On l'agrandit 3 fois. Combien de centimètres mesure l'hologramme ? → **21** (Toutes les longueurs sont multipliées par 3.) : Sa façade a une aire de 10 cm². Quelle est l'aire après l'agrandissement 3 fois, en cm² ? → **90** (La longueur est multipliée par 3, la largeur aussi : l'aire est multipliée par 3 × 3.) : Depuis le centre (0 ; 0), on agrandit 3 fois. Le point (2 ; −1) arrive en (6 ; ?). Quelle est son ordonnée ? → **-3** (Les deux coordonnées sont multipliées par 3. Attention au signe.)
+- 🚀 **La navette** (lancer) : La navette vole à 2,8 × 10⁴ km/h. Écris ce nombre sans puissance. → **28000** (10⁴ = 10 000. Et 2,8 × 10 000 : la virgule avance de 4 rangs.) : À 28 000 km/h, quelle distance parcourt-elle en 3 h, en kilomètres ? → **84000** (Distance = vitesse × durée : 28 000 × 3.)
+- 📡 **La tour de contrôle** (guider) : Un drone est en (2 ; −6 ; 5). Quelle est son altitude, en carreaux ? → **5** (L'altitude est le troisième nombre.) : Il descend de 3 carreaux, et avance de 4 dans le sens des abscisses. Il arrive en (? ; −6 ; 2). Quelle est son abscisse ? → **6** (Descendre ne change que l'altitude. Avancer dans le sens des abscisses : 2 + 4.) : Un drone va de (1 ; 1 ; 0) à (1 ; 1 ; 7). De combien de carreaux a-t-il monté ? → **7** (Seule l'altitude a changé : de 0 à 7.)
+- 🤖 **Titan** (programmer) : On choisit 7. Quel est le résultat du programme ? → **14** (7 + 3 = 10, puis 10 × 2 = 20, puis 20 − 6.) : On choisit −4. Quel est le résultat ? → **-8** (−4 + 3 = −1, puis −1 × 2 = −2, puis −2 − 6.) : Le résultat est toujours le nombre de départ multiplié par… combien ? → **2** (2(x + 3) − 6 = 2x + 6 − 6.)
+- 🌱 **La ferme verticale** (arroser) : Six étages, 250 salades par étage. Combien de salades ? → **1500** (6 × 250 : 4 × 250 = 1 000, et encore 2 × 250.) : On en récolte 20 % aujourd'hui. Combien ? → **300** (10 % de 1 500, c'est 150. Et 20 %, c'est le double.)
+- 🔋 **Les piles à hydrogène** (remplir) : casse-tête (obtenir 5 L avec le réservoir de 8 L et le réservoir de 3 L)
+- 💫 **Les anneaux d'énergie** (empiler) : casse-tête (tours de Hanoï à 4 disques, 15 coups au moins)
+- 💎 **Les cristaux d'énergie** (ramasser) : 6 objets à ramasser. Six cristaux ! Un cristal éclaire 10⁴ maisons : à eux six, 60 000 maisons.
+- 🏃 **Course d'orientation** (Le moniteur à réaction) : trois balises données par des calculs, tirées au hasard à chaque course
+- 🐾 **Poursuite** (Turbo le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

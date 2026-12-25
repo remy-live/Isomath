@@ -13,10 +13,11 @@ import { W } from './world.js';
 import { MARKS } from '../render/guide-marks.js';
 
 const TROP = 3, PRES = 0.3;   /* PRES : à combien du but on accepte la réponse (sur la Place de l'Étoile, des points tombent entre deux carreaux) */
+/* demande : la question ; suite : la même, quand on vient de trouver le nombre d'avant ; lui : la même, quand l'énoncé parle de deux points, l'animal à trouver et l'endroit où l'apporter */
 const AXES = {
-  z: { mot: 'Étage', demande: 'À quel étage ?' },
-  x: { mot: 'Abscisse', demande: 'Quelle est l\'abscisse ? Règle la ligne rouge.' },
-  y: { mot: 'Ordonnée', demande: 'Quelle est l\'ordonnée ? Règle la ligne bleue.' }
+  z: { mot: 'Étage', demande: 'À quel étage ?', lui: 'L\'animal : à quel étage est-il ?' },
+  x: { mot: 'Abscisse', demande: 'Quelle est l\'abscisse ? Règle la ligne rouge.', lui: 'L\'animal : quelle est son abscisse ? Règle la ligne rouge.', suite: 'Et l\'abscisse ?' },
+  y: { mot: 'Ordonnée', demande: 'Quelle est l\'ordonnée ? Règle la ligne bleue.', lui: 'L\'animal : quelle est son ordonnée ? Règle la ligne bleue.', suite: 'Et l\'ordonnée ?' }
 };
 /* key : le point cherché ; step : l'étape ; at : { z, x, y } ; todo : ce qu'il faut trouver, i : où l'on en est ; v : la réponse en cours ; bad : la dernière erreur ; errs : combien, sur cette question ; seen : la réponse a été montrée ; done : on peut y aller */
 export const FIND = { key: '', step: '', at: null, todo: [], i: 0, v: 0, bad: null, errs: 0, seen: false, done: true };
@@ -30,7 +31,7 @@ const ecrit = (text, mot, v) => { const m = text.match(new RegExp(`${mot}\\s:\\s
 export function toFind(text, [x, y], floor = null) {
   if (!/\d/.test(text)) return [];
   const donne = points(text).some(p => p[0] === x && p[1] === y);
-  return [...(floor === null || ecrit(text, AXES.z.mot, floor) ? [] : ['z']), ...(donne || ecrit(text, AXES.x.mot, x) ? [] : ['x']), ...(donne || ecrit(text, AXES.y.mot, y) ? [] : ['y'])];
+  return [...(floor === null || ecrit(text, AXES.z.mot, floor) || text.includes(`à l'étage ${fmtCoord(floor)},`) ? [] : ['z']), ...(donne || ecrit(text, AXES.x.mot, x) ? [] : ['x']), ...(donne || ecrit(text, AXES.y.mot, y) ? [] : ['y'])];
 }
 /* les points, la droite et le segment dont parle l'énoncé */
 export function donnees(text) {
@@ -70,5 +71,5 @@ export function findView(g) {
   const notion = EXPRESS.mode === 'story' && notionsOf(g.st)[0], acts = notion && (F.errs || F.seen) ? [{ label: 'S\'entraîner', fn: () => { SFX.click(); startLesson(notion, { key: F.step }); } }] : [];
   if (F.seen) return { aid: F.todo.map(q => `${AXES[q].mot} : ${fmtCoord(F.at[q])}.`).join(' '), btn: 'J\'ai compris', fn: () => { SFX.click(); F.done = true; }, acts };
   if (F.errs >= TROP) acts.push({ label: 'Voir la réponse', fn: () => reveal(g.st) });
-  return { aid: F.errs ? `${F.bad === null ? '' : `Non, ce n'est pas ${fmtCoord(F.bad)}. `}${g.hint}` : `${F.i ? 'Oui ! ' : ''}${A.demande}`, step: { axis: a, v: fmtCoord(F.v), move: moveFind, ok: checkFind }, acts };
+  return { aid: F.errs ? `${F.bad === null ? '' : `Non, ce n'est pas ${fmtCoord(F.bad)}. `}${g.hint}` : F.i ? `Oui ! ${F.todo.slice(0, F.i).map(q => `${AXES[q].mot} : ${fmtCoord(F.at[q])}.`).join(' ')} ${A.suite}` : g.st.deliver && !g.carry ? A.lui : A.demande, step: { axis: a, v: fmtCoord(F.v), move: moveFind, ok: checkFind }, acts };
 }

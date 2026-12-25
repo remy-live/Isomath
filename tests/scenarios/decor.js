@@ -15,7 +15,8 @@
     /* le plan, depuis un point de l'enquête */
     const C = W.C; if (!C.fixedView) {
       const t = G.toWorld(G.QUESTS[id].steps[0].at), c0 = G.NAV.nearest(G.NAV.cell(t[0], t[1])); if (c0 >= 0) [W.player.x, W.player.y] = G.NAV.pos(c0); run(30); S.tYaw += 1.3; run(40);
-      const was = [S.tYaw, S.tPitch, S.tZoom]; el('btnPlan').click(); run(80); const cam = G.curCam(), q = cam.proj(W.player.x, W.player.y, 0), o = cam.proj(C.math.ox, C.math.oy, 0), b = el('guide').getBoundingClientRect(), side = innerHeight < 560 && innerWidth > innerHeight, low = side ? innerHeight : b.top, wide = side ? b.left : innerWidth;
+      const was = [S.tYaw, S.tPitch, S.tZoom]; el('btnPlan').click(); run(80); G.render(1);   /* la vue se centre à côté de la bulle pendant le dessin (ui/guide.js) */
+      const cam = G.curCam(), q = cam.proj(W.player.x, W.player.y, 0), o = cam.proj(C.math.ox, C.math.oy, 0), b = el('guide').getBoundingClientRect(), side = innerHeight < 560 && innerWidth > innerHeight, low = side ? innerHeight : b.top, wide = side ? b.left : innerWidth;
       if (!near(Math.sin(S.yaw), 0) || Math.cos(S.yaw) < 0.99 || S.pitch < 1.5) issues.push('plan : les axes ne sont pas droits');
       for (const [w, z] of [['le détective', q], ...(C.coords === false ? [] : [['l\'origine', o]])]) if (z.x < 0 || z.x > wide || z.y < 0 || z.y > low) issues.push(`plan : ${w} n'est pas à l'écran (${z.x.toFixed(0)} ; ${z.y.toFixed(0)})`);
       el('btnPlan').click(); run(5); if (![S.tYaw, S.tPitch, S.tZoom].every((v, i) => near(Math.sin(v), Math.sin(was[i])))) issues.push('plan : la vue d\'avant n\'est pas rendue');

@@ -10,19 +10,18 @@ import { paint, paintClue } from './paint.js';
 
 const GUIDE = { fn: null, alt: null, acts: [], step: null, hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
 
-/* text : la phrase, ou l'énoncé (clue : il se lit ligne par ligne) ; tale : l'histoire, en petit, au-dessus ; btn / fn : le gros bouton ; alt / altFn : le bouton discret, à sa gauche ;
+/* text : la phrase, ou l'énoncé (clue : il se lit ligne par ligne) ; tale : l'histoire, en petit, au-dessus (un message l'efface) ; recall : l'énoncé rappelé en petit, au même endroit (rien ne l'efface) ; btn / fn : le gros bouton ; alt / altFn : le bouton discret, à sa gauche ;
    aid : un coup de pouce, dessous ; step : un nombre à régler avec − et +, puis à valider { axis ('x', 'y' ou 'z', sa couleur), v (ce qu'on affiche), move(±1), ok } ; acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »).
-   Un message en cours (guideNote) prend la place de la phrase ; une erreur s'écrit dessous, et la ligne à revoir clignote. */
-export function guideSay({ text, clue = false, tale = '', aid = '', btn = '', fn = null, alt = '', altFn = null, acts = [], step = null, sub = '', dots = null, ok = false }) {
-  const miss = GUIDE.note && GUIDE.axis !== null ? GUIDE.note : '';
-  if (GUIDE.note && !miss) { text = GUIDE.note; clue = false; ok = ok || GUIDE.tone === 'ok'; sub = tale = ''; }
-  if (miss) tale = sub = '';
-  const key = [text, clue, tale, miss, aid, btn, alt, ok, sub, dots, step && step.axis + step.v, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts, step });
+   Un message en cours (guideNote) prend la place de la phrase ; mais un énoncé ne s'efface jamais : le message s'écrit dessous, et si c'est une erreur de coordonnées, la ligne à revoir clignote. */
+export function guideSay({ text, clue = false, tale = '', recall = '', aid = '', btn = '', fn = null, alt = '', altFn = null, acts = [], step = null, sub = '', dots = null, ok = false }) {
+  const under = GUIDE.note && (clue || GUIDE.axis !== null) ? GUIDE.note : '', miss = GUIDE.axis !== null ? under : '';
+  if (GUIDE.note) { if (!under) { text = GUIDE.note; clue = false; } ok = ok || GUIDE.tone === 'ok'; sub = tale = ''; }
+  const key = [text, clue, tale, recall, under, miss, aid, btn, alt, ok, sub, dots, step && step.axis + step.v, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts, step });
   if (key === GUIDE.key) return;
   const T = $('guideText'), fresh = T.dataset.txt !== text; GUIDE.key = key; T.dataset.txt = text;
-  T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > 130); T.classList.toggle('words', !T.querySelector('.g-lx, .g-ly'));   /* words : pas de ligne à faire clignoter, seulement des mots */
+  T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > (under || aid ? 90 : 130)); T.classList.toggle('words', !T.querySelector('.g-lx, .g-ly'));   /* words : pas de ligne à faire clignoter, seulement des mots */
   T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y')); T.classList.toggle('miss-z', !!miss && GUIDE.axis.includes('z'));
-  for (const [id, txt] of [['guideTale', tale], ['guideMiss', miss || aid]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
+  for (const [id, txt] of [['guideTale', recall || tale], ['guideMiss', under || aid]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
   $('guideDots').innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => `<i class="${i < dots[0] ? 'done' : i === dots[0] ? 'cur' : ''}"></i>`).join('') : ''; $('guideDots').hidden = !dots;
   if (step) { $('guideStepVal').textContent = step.v; $('guideStep').dataset.axis = step.axis; } $('guideStep').hidden = !step;
@@ -59,7 +58,7 @@ export function guideRoom() {
 export function tickGuide(cam, dt) {
   $('guide').classList.toggle('off', !!S.dlg);   /* un dialogue prend la place de la bulle */
   const room = $('guide').classList.contains('show') || S.sidePush ? guideRoom() : null;
-  S.sidePush += ((room ? GUIDE.side : 0) - S.sidePush) * Math.min(1, dt * 6); S.push += (guidePush() - S.push) * 0.12;   /* la vue se centre dans la place que laisse la bulle (ui/input.js, curCam) */
+  const e = Math.min(1, dt * 6); S.sidePush += ((room ? GUIDE.side : 0) - S.sidePush) * e; S.push += (guidePush() - S.push) * e;   /* la vue se centre dans la place que laisse la bulle (ui/input.js, curCam) */
   if (room) { const b = $('guide').getBoundingClientRect(), v = b.height && b.left < 140 ? `${Math.round(window.innerHeight - b.top)}px` : '0px'; if (GUIDE.high !== v) { GUIDE.high = v; document.documentElement.style.setProperty('--bulle', v); } }   /* ce que la bulle occupe en bas à gauche : la manette se pose au-dessus */
   const m = GUIDE.hand; if (!m) return;
   const b = m.at instanceof window.Element && m.at.getBoundingClientRect(), q = b ? { x: b.left + b.width / 2, y: b.top + b.height * 0.82 } : m.at ? cam.proj(m.at[0], m.at[1], 0) : { x: cam.ox, y: cam.oy };

@@ -5,6 +5,7 @@
                 wrong(p) → ce que répond le destinataire si on lui apporte celui trouvé en p }
    Touche Espace : prendre l'animal, l'échanger contre un autre, le donner. Une mauvaise livraison est une erreur.
    Bouton « Laisser repartir » (touche L) : l'animal qui suit le détective retourne tout seul au point où on l'a trouvé ; un animal échangé aussi. */
+import { fmtCoord } from '../core/util.js';
 import { SFX } from './audio.js';
 import { LOOKS } from './characters.js';
 import { onFloor, toWorld } from './coords.js';
@@ -17,7 +18,7 @@ export const DELIV = { obj: null, items: [], carried: null, npc: null, kept: nul
 export const spotsAt = d => ({ floor: d.deliver.floor ?? d.floor });
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
-const toWhom = n => `à ${n[0].toLowerCase()}${n.slice(1)}`.replace(/^à le /, 'au ').replace(/^à les /, 'aux ');
+const toWhom = n => `à ${n.replace(/^(?:L[ae]s? |L')/, m => m.toLowerCase())}`.replace(/^à le /, 'au ').replace(/^à les /, 'aux ');   /* « Le pêcheur » : au pêcheur ; « Madame » garde sa majuscule */
 
 /* aussi appelé au chargement d'une ville : ses personnages et ses animaux sont neufs, la livraison en cours y est recréée à l'image suivante */
 export function resetDelivery() { W.pets = W.pets.filter(d => !d.deliv); W.npcs = W.npcs.filter(n => !n.deliv); DELIV.items = []; DELIV.carried = null; DELIV.obj = null; DELIV.npc = null; }
@@ -27,6 +28,8 @@ export function resetDelivery() { W.pets = W.pets.filter(d => !d.deliv); W.npcs 
 export function keepCarried(it) { DELIV.kept = it && it.spot; }
 
 const receiverOf = d => d.deliver.to || { name: d.who.name, at: d.at };
+/* à qui l'apporter, et où, si l'énoncé le dit (ce point est parfois à calculer : game/calc.js) : { to: 'au pêcheur', at: 'en (−3 ; 0)' ou '' } */
+export function deliverTo(d, clue) { const r = receiverOf(d), pt = `(${r.at.map(fmtCoord).join(' ; ')})`; return { to: toWhom(r.name), at: clue.includes(pt) ? `${W.floors ? `à l'étage ${fmtCoord(d.floor ?? 0)}, ` : ''}en ${pt}` : '' }; }
 
 /* appelé à chaque image avec l'objectif en cours : (re)crée les animaux quand l'objectif change */
 export function syncDelivery(goal) {
@@ -74,8 +77,7 @@ export function doDeliveryAction(a, onGood, onBad) {
   const d = DELIV.obj.deliver;
   if (a.kind === 'take') {
     if (DELIV.carried) sendHome(DELIV.carried);   /* échange : l'autre rentre à sa place */
-    DELIV.carried = a.item; a.item.pet.sit = false; SFX.click();
-    toast(`Il te suit. Est-ce le bon ? Apporte-le ${toWhom(receiverOf(DELIV.obj).name)}, ou laisse-le repartir.`, 'ok'); return;
+    DELIV.carried = a.item; a.item.pet.sit = false; SFX.click(); return;   /* la bulle dit alors où l'apporter (game/objectif.js) */
   }
   if (a.kind === 'give') {
     if (DELIV.carried.good) { SFX.ok(); onGood(); return; }
