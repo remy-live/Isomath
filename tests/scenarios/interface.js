@@ -27,7 +27,15 @@
       let n = 0; for (let i = 0; i < 24; i++) { const d = px(9.5 * Math.cos(i * Math.PI / 12), 9.5 * Math.sin(i * Math.PI / 12)); if (d[0] < 70 && d[1] < 80 && d[2] < 90) n++; } return n; };
     ok(mini.clientWidth >= 120, `la petite carte est trop petite (${mini.clientWidth} px)`);
     for (const p of [[1, 1], [6, 5]]) { const [x, y] = G.toWorld(p); Object.assign(W.player, { x, y, path: null }); await run(12); await new Promise(r => setTimeout(r, 250)); G.render(1 / 60); ok(jeton() >= 20, `on ne voit pas le détective sur la petite carte, en (${p.join(' ; ')})`); }
-    await touche(el('miniMap'), 'la petite carte'); ok(seen(el('draftModal')) && el('draftCv').clientWidth > 1.4 * mini.clientWidth, 'la petite carte ne s\'agrandit pas'); el('btnDraftClose').click(); await run(); }
+    await touche(el('miniMap'), 'la petite carte'); ok(seen(el('draftModal')) && el('draftCv').clientWidth > 1.4 * mini.clientWidth, 'la petite carte ne s\'agrandit pas');
+    /* la règle s'allonge et se raccourcit en tirant son bout : son zéro ne bouge pas ; et quand le bout sort du plan, on peut encore la saisir */
+    const cv = el('draftCv'), r = cv.getBoundingClientRect(), V = W.C.view, px = r.width / V[2], ev = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { clientX: r.left + (x - V[0]) * px, clientY: r.bottom - (y - V[1]) * px, pointerId: 1, bubbles: true }));
+    await touche(document.querySelector('[data-kit="ruler"]'), 'la règle du plan'); const T = G.TROUSSE.ruler, zero = [T.x, T.y], len = T.len, y = T.y - 29 / G.trousseK(V);
+    const prise = () => { const xs = []; for (let x = V[0]; x <= V[0] + V[2]; x += 0.02) if (G.trousseHit('ruler', [x, y], V) === 'resize') xs.push(x); return xs; }, tire = d => { const xs = prise(), x = (xs[0] + xs[xs.length - 1]) / 2; ev('pointerdown', x, y); for (let i = 1; i <= 6; i++) ev('pointermove', x + d * i / 6, y); ev('pointerup', x + d, y); };
+    const large = (prise().length * 0.02 * px); ok(large >= 32, `la prise de la règle est trop petite (${large.toFixed(0)} px)`);
+    tire(2.9); ok(T.len === len + 3, `la règle ne s'allonge pas : ${len} puis ${T.len} carreaux`); tire(-2); ok(T.len === len + 1 && T.x === zero[0] && T.y === zero[1], 'la règle ne se raccourcit pas, ou son zéro bouge');
+    tire(2 * V[2]); ok(T.len > V[2], 'la règle ne dépasse pas la largeur du plan'); ok(prise().length > 0, 'la règle sort du plan : on ne peut plus la saisir'); tire(-3); ok(T.len > 2 && Number.isInteger(T.len), 'la règle trop longue ne se raccourcit pas');
+    document.querySelector('[data-kit="ruler"]').click(); el('btnDraftClose').click(); await run(); }
 
   /* 2. la règle */
   await menu('btnRuler'); ok(S.ruler && !seen(el('menuPanel')), 'la règle ne se prend pas'); const [a, b] = [[1, 1], [4, 5]].map(p => { const w = G.toWorld(p); return { x: w[0], y: w[1] }; }); S.rulerA = a; S.rulerB = b; await run();

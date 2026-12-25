@@ -79,7 +79,7 @@
       kit('compass'); }
     /* rapporteur : verrouillé, toucher son bord pose une marque à la graduation visée */
     kit('prot');
-    { const T = G.TROUSSE.prot, k = 1024 / size; tap(T.x, T.y + 48 / k);
+    { const T = G.TROUSSE.prot, k = G.trousseK(G.W.C.view); tap(T.x, T.y + 48 / k);
       if (!T.locked) issues.push('trousse : le cadenas du rapporteur ne verrouille pas');
       const d = 190 / k, a = 50 * Math.PI / 180; tap(T.x + d * Math.cos(a), T.y + d * Math.sin(a));
       if (!last().mark || last().mark !== '50°') issues.push('trousse : marque du rapporteur attendue à 50°, obtenu ' + (last().mark || 'rien'));

@@ -21,7 +21,7 @@ import { usesBag } from '../game/sacoche.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { bagHtml } from './bag.js';
-import { compassTip, drawTrousse, protMark, TROUSSE, TROUSSE_KINDS, TROUSSE_REF, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
+import { compassTip, drawTrousse, protMark, stretchRuler, texte, TROUSSE, TROUSSE_KINDS, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
 import { paint } from './paint.js';
 import { toast } from './toast.js';
 
@@ -115,9 +115,6 @@ function baseLayer() {
   return cv;
 }
 
-/* sur un petit écran, le plan est réduit : tout ce qui se lit y est écrit plus gros */
-const texte = () => clamp(620 / ($('draftCv').clientWidth || 620), 1, 1.8);
-
 /* Les nombres des axes et leurs noms, écrits par-dessus le plan : contre l'axe, ou au bord quand il est hors de vue (plan zoomé, origine dans un coin) */
 function axisLabels(c, N, { X, Y, size }) {
   const { ox, oy } = W.C.math, C = W.C, u = N / 1024 * texte(), px = 24 * u, lx = clamp(X(ox) + 6 * u, 6 * u, N - 60 * u), ly = clamp(Y(oy) + 6 * u, 6 * u, N - 30 * u), every = size * texte() > 28 ? 4 : size * texte() > 14 ? 2 : 1;
@@ -133,7 +130,7 @@ function axisLabels(c, N, { X, Y, size }) {
   c.fillStyle = '#d13448'; c.beginPath(); c.moveTo(N - 2, ay); c.lineTo(N - 24 * u, ay - 11 * u); c.lineTo(N - 24 * u, ay + 11 * u); c.fill();
   c.fillStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 2); c.lineTo(ax - 11 * u, 24 * u); c.lineTo(ax + 11 * u, 24 * u); c.fill();
   c.font = `800 ${22 * u}px sans-serif`;
-  mot('abscisses', N - 30 * u, ay > 60 * u ? ay - 22 * u : ay + 46 * u, 'right', '#b91c1c', 'middle'); mot('ordonnées', ax < N - 190 * u ? ax + 24 * u : ax - 20 * u, 16 * u, ax < N - 190 * u ? 'left' : 'right', '#1d4ed8', 'middle');
+  mot('abscisses', N - 30 * u, ay <= 60 * u ? ay + 46 * u : Y(oy) > N - 36 * u ? ly - 15 * u : ay - 22 * u, 'right', '#b91c1c', 'middle'); mot('ordonnées', ax < N - 190 * u ? ax + 24 * u : ax - 20 * u, 16 * u, ax < N - 190 * u ? 'left' : 'right', '#1d4ed8', 'middle');
 }
 
 /* une étiquette en pastille, centrée en (x, y) et gardée dans le canevas */
@@ -235,7 +232,6 @@ function toPlan(ev) {
   const [x0, y0, size] = planView();
   return [x0 + (ev.clientX - r.left) / r.width * size, y0 + (1 - (ev.clientY - r.top) / r.height) * size];
 }
-const kRef = () => TROUSSE_REF / planView()[2];
 const tol = () => 0.42 * planView()[2] / 18;   /* portée de l'aimant et de la gomme, en carreaux : la même à l'écran quelle que soit la taille du plan */
 
 /* ---------- aimant : points posés, extrémités des traits droits, repères de l'énigme, puis nœuds du quadrillage ---------- */
@@ -296,14 +292,15 @@ function grab(kind, zone, p) {
   if (zone === 'lock') { o.locked = !o.locked; SFX.click(); return; }
   if (zone === 'swap') { o.rev = !o.rev; SFX.click(); return; }
   if (zone === 'dbl') { o.dbl = !o.dbl; SFX.click(); return; }
-  if (zone === 'mark') { const m = protMark(p, kRef()); setStrokes([...DRAFT.strokes, { col: DRAFT.color, pt: m.pt, mark: m.label }]); SFX.click(); return; }
-  DRAFT.drag = { kind, zone, off: [p[0] - o.x, p[1] - o.y], ang: Math.atan2(p[1] - o.y, p[0] - o.x), free: o.a };
+  if (zone === 'mark') { const m = protMark(p, planView()); setStrokes([...DRAFT.strokes, { col: DRAFT.color, pt: m.pt, mark: m.label }]); SFX.click(); return; }
+  DRAFT.drag = { kind, zone, off: [p[0] - o.x, p[1] - o.y], len: o.len, ang: Math.atan2(p[1] - o.y, p[0] - o.x), free: o.a };
   if (zone === 'trace') DRAFT.cur = { col: DRAFT.color, w: DRAFT.width, pts: [compassTip()], sweep: 0 };
 }
 function dragTo(p) {
   const g = DRAFT.drag, o = TROUSSE[g.kind];
   /* pendant le geste l'instrument suit le doigt, sans palier : l'aimant n'agit qu'au lâcher (voir settle) */
   if (g.zone === 'move') { o.x = p[0] - g.off[0]; o.y = p[1] - g.off[1]; if (g.kind === 'square') restSquare(o); return; }
+  if (g.zone === 'resize' && g.kind === 'ruler') { const along = q => q[0] * Math.cos(o.a) + q[1] * Math.sin(o.a); stretchRuler(g.len + along([p[0] - o.x, p[1] - o.y]) - along(g.off), W.C.view[2]); return; }
   if (g.zone === 'resize') { o.r = Math.max(0.3, Math.hypot(p[0] - o.x, p[1] - o.y)); o.a = Math.atan2(p[1] - o.y, p[0] - o.x); return; }
   /* tourner (et tracer, pour le compas) : l'instrument tourne du même angle que le doigt autour de son point de pose */
   const now = Math.atan2(p[1] - o.y, p[0] - o.x), d = angDiff(now, g.ang); g.ang = now;
@@ -317,7 +314,8 @@ function dragTo(p) {
 /* au lâcher, l'aimant finit le geste : le point de pose sur un point ou un nœud tout proche, le zéro vers un point ou un cran de 15°,
    la mine du compas sur un point ou un demi-carreau */
 function settle(g) {
-  const o = TROUSSE[g.kind]; if (!TROUSSE.magnet) return;
+  const o = TROUSSE[g.kind]; if (g.zone === 'resize' && g.kind === 'ruler') { o.len = Math.round(o.len); return; }   /* une règle s'arrête sur un carreau entier */
+  if (!TROUSSE.magnet) return;
   if (g.zone === 'move') { if (!o.snap) [o.x, o.y] = snap([o.x, o.y], true, tol() * 0.6); }   /* portée courte : un instrument posé entre deux nœuds y reste */
   else if (g.zone === 'rotate') { if (g.kind !== 'compass') o.a = snapAngle(o, o.a); }   /* le compas, lui, tourne librement */
   else if (g.zone === 'resize') {
@@ -339,7 +337,7 @@ const ZONE_CURSOR = { move: 'grab', rotate: CURSORS.rotate, turn: CURSORS.rotate
    près d'un bord gradué : là, on trace contre le bord ou on pose un point sur une graduation. Ailleurs sur l'instrument, la main revient. */
 function zoneAt(p) {
   for (const kind of [...TROUSSE_KINDS].reverse()) {
-    const zone = trousseHit(kind, p, kRef()); if (!zone) continue;
+    const zone = trousseHit(kind, p, planView()); if (!zone) continue;
     if (DRAFT.tool && zone === 'move' && guideAt(p)) continue;
     return [kind, zone];
   }

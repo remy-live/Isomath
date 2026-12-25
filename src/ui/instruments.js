@@ -4,15 +4,19 @@
 
    Un instrument est décrit dans le repère du monde : { on, x, y, a } (a : angle en radians, sens direct) plus sa taille
    (len pour la règle, a1 et b1 pour l'équerre, r pour le compas), en carreaux.
-   Son dessin et ses zones de prise se calculent dans un plan de référence de REF pixels de côté : k = pixels par carreau.
+   Son dessin et ses zones de prise se calculent dans un plan de référence de trousseRef() pixels de côté : k = pixels par carreau. view : le carré du monde montré, [x0, y0, côté].
    Repère local d'un instrument : origine sur son point de pose, x le long de l'instrument, y vers le bas de l'écran. */
+import { $ } from '../core/dom.js';
 import { clamp, fmtCoord, TAU } from '../core/util.js';
 
 export const TROUSSE = { ruler: { on: false }, square: { on: false }, prot: { on: false }, compass: { on: false }, magnet: true };
 export const TROUSSE_KINDS = ['ruler', 'square', 'prot', 'compass'];   /* ordre de dessin : le compas par-dessus */
-export const TROUSSE_REF = 1024;
+/* sur un petit écran, le plan est réduit : ce qui se lit y est écrit plus gros, et ce qui se prend au doigt y est plus grand */
+export const texte = () => clamp(620 / ($('draftCv').clientWidth || 620), 1, 1.8);
+const trousseRef = () => 1024 / texte();
+export const trousseK = view => trousseRef() / view[2];
 
-const RULER_H = 58, RULER_M = 26, PROT_R = 200, SQ_BTN = 56, CF = 1.5;   /* CF : le compas de GéoMaster, agrandi pour le doigt */
+const RULER_H = 58, RULER_M = 26, GRIP = 60, PROT_R = 200, SQ_BTN = 56, CF = 1.5;   /* GRIP : l'écart entre deux prises ; CF : le compas de GéoMaster, agrandi pour le doigt */
 const INK = '#1c1917', WOOD = 'rgba(245, 236, 217, 0.9)', EDGE = '#8a4b2f';
 
 export function trousseOff() { for (const kd of TROUSSE_KINDS) TROUSSE[kd] = { on: false }; }
@@ -23,7 +27,7 @@ export function trousseToggle(kind, [x0, y0, size]) {
   const at = (fx, fy) => ({ on: true, x: Math.round(x0 + size * fx), y: Math.round(y0 + size * fy), a: 0 });
   if (kind === 'ruler') TROUSSE.ruler = { ...at(0.22, 0.3), len: Math.max(2, Math.round(size * 0.45)) };
   else if (kind === 'square') TROUSSE.square = { ...at(0.3, 0.55), a1: Math.max(2, Math.round(size * 0.33)), b1: Math.max(2, Math.round(size * 0.28)), snap: false };
-  else if (kind === 'compass') TROUSSE.compass = { ...at(0.5, 0.5), r: Math.max(1, Math.round(size * 0.17)) };
+  else if (kind === 'compass') TROUSSE.compass = { ...at(0.5, 0.4), r: Math.max(1, Math.round(size * 0.17)) };
   else TROUSSE.prot = { ...at(0.5, 0.4), locked: false, rev: true, dbl: false };
 }
 
@@ -41,13 +45,19 @@ function compassShape(o, k) {
   return { R, h, hx: R / 2, hy: -h, pas: { x: R + 32, y: -35, r: 13 } };
 }
 
+/* Les deux prises au bout de la règle : l'allonger, puis la tourner. Quand le bout sort du plan, elles reculent le long de la règle : on peut toujours les saisir. Rend leurs abscisses, dans le repère de la règle. */
+function rulerGrips(o, k, [x0, y0, size]) {
+  const end = o.len * k + RULER_M, m = 24 / k, d = [Math.cos(o.a), Math.sin(o.a)], mid = [o.x + d[1] * RULER_H / 2 / k, o.y - d[0] * RULER_H / 2 / k];
+  const room = Math.min(...[0, 1].map(i => (Math.abs(d[i]) < 1e-6 ? Infinity : ((d[i] > 0 ? [x0, y0][i] + size - m : [x0, y0][i] + m) - mid[i]) / d[i]))) * k;   /* jusqu'où le milieu de la règle reste dans le plan */
+  const turn = Math.max(GRIP * 2, Math.min(end + GRIP * 1.5, room)); return { stretch: turn - GRIP, turn };
+}
 /* où le doigt a-t-il pris l'instrument ? → nom de la prise, ou null */
-export function trousseHit(kind, p, k) {
-  const o = TROUSSE[kind]; if (!o.on) return null;
+export function trousseHit(kind, p, view) {
+  const o = TROUSSE[kind], k = trousseK(view); if (!o.on) return null;
   const [lx, ly] = toLocalPx(o, p, k);
   if (kind === 'ruler') {
     const L = o.len * k;
-    if (Math.hypot(lx - (L + RULER_M + 26), ly - RULER_H / 2) < 28) return 'rotate';
+    const g = rulerGrips(o, k, view), near = x => Math.hypot(lx - x, ly - RULER_H / 2) < GRIP / 2 + 3; if (near(g.turn)) return 'rotate'; if (near(g.stretch)) return 'resize';
     return lx >= -RULER_M && lx <= L + RULER_M && ly >= 0 && ly <= RULER_H ? 'move' : null;
   }
   if (kind === 'square') {
@@ -83,10 +93,13 @@ export function trousseGuides() {
   return out;
 }
 
+/* allonger la règle : son zéro ne bouge pas, son bout suit le doigt (len : en carreaux) */
+export function stretchRuler(len, full) { TROUSSE.ruler.len = clamp(len, 2, Math.ceil(full * Math.SQRT2)); }
+
 /* mine du compas, et position d'une graduation du rapporteur (deg : angle depuis son zéro géométrique, sens direct) */
 export const compassTip = () => { const o = TROUSSE.compass; return [o.x + o.r * Math.cos(o.a), o.y + o.r * Math.sin(o.a)]; };
-export function protMark(p, k) {
-  const o = TROUSSE.prot, raw = ((Math.atan2(p[1] - o.y, p[0] - o.x) - o.a) % TAU + TAU) % TAU;
+export function protMark(p, view) {
+  const o = TROUSSE.prot, k = trousseK(view), raw = ((Math.atan2(p[1] - o.y, p[0] - o.x) - o.a) % TAU + TAU) % TAU;
   const deg = Math.round((raw > Math.PI * 1.5 ? 0 : Math.min(raw, Math.PI)) * 180 / Math.PI), th = o.a + deg * Math.PI / 180, d = (PROT_R + 14) / k;
   return { pt: [o.x + d * Math.cos(th), o.y + d * Math.sin(th)], label: (o.rev ? deg : 180 - deg) + '°' };
 }
@@ -108,15 +121,23 @@ function graduate(c, n, k, tick, text) {
   for (let i = 0; i <= n * 10; i++) {
     const unit = i % 10 === 0, half = i % 5 === 0; if (!half && !fine) continue;
     c.lineWidth = unit ? 1.7 : half ? 1.2 : 0.8; c.beginPath(); tick(i * k / 10, unit ? 22 : half ? 14 : 8); c.stroke();
-    if (unit) text(i / 10, i * k / 10);
+    if (unit && i / 10 % pas(k) === 0) text(i / 10, i * k / 10);
   }
 }
+/* un nombre sur… : ils ne se touchent pas quand les carreaux sont petits */
+const pas = k => [1, 2, 5, 10].find(n => n * k >= 24) || 20;
+/* la pastille à deux flèches : écarter, allonger */
+function stretchHandle(c, x, y, r) {
+  c.beginPath(); c.fillStyle = '#fff'; c.strokeStyle = '#34495e'; c.lineWidth = 1.5; c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
+  c.save(); c.translate(x, y); c.scale(r / 13, r / 13); c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.moveTo(-3.5, -3.5); c.lineTo(-7, 0); c.lineTo(-3.5, 3.5); c.moveTo(3.5, -3.5); c.lineTo(7, 0); c.lineTo(3.5, 3.5); c.stroke(); c.restore();
+}
 
-function drawRuler(c, o, k) {
-  const L = o.len * k;
+function drawRuler(c, o, k, view) {
+  const L = o.len * k, g = rulerGrips(o, k, view);
   c.beginPath(); c.roundRect(-RULER_M, 0, L + RULER_M * 2, RULER_H, 6); c.fillStyle = WOOD; c.fill(); c.strokeStyle = EDGE; c.lineWidth = 2.6; c.stroke();
   graduate(c, o.len, k, (x, h) => { c.moveTo(x, 0); c.lineTo(x, h); }, (v, x) => c.fillText(v, x, 38));
-  rotateHandle(c, L + RULER_M + 26, RULER_H / 2);
+  stretchHandle(c, g.stretch, RULER_H / 2, 23); rotateHandle(c, g.turn, RULER_H / 2, 2.8);
 }
 
 /* l'équerre de GéoMaster (style par défaut) : un gabarit qu'on regarde à travers, donc à moitié transparent et sans décor.
@@ -130,7 +151,7 @@ function drawSquare(c, o, k) {
     for (let i = 0; i * k / 10 <= len - 10; i++) {
       const px = i * k / 10, unit = i % 10 === 0, half = i % 5 === 0; if (other * (len - px) / len < 35) break; if (!half && !fine) continue;
       c.lineWidth = unit ? 1.5 : 1; c.beginPath(); tick(px, unit ? 14 : half ? 9 : 6); c.stroke();
-      if (unit && i) text(i / 10, px);
+      if (unit && i && i / 10 % pas(k) === 0) text(i / 10, px);
     }
   };
   const upright = (v, x, y) => { c.save(); c.translate(x, y); c.rotate(o.a); c.fillText(v, 0, 0); c.restore(); };   /* les nombres restent droits quand l'équerre tourne */
@@ -171,9 +192,7 @@ function drawCompass(c, o, k, live) {
   rotateHandle(c, s.hx, s.hy - 25, 1.2);
   /* pastille d'ouverture : reliée à la molette, deux flèches pour écarter et resserrer */
   c.beginPath(); c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 2; c.moveTo(R + 12, -35); c.lineTo(s.pas.x - s.pas.r, s.pas.y); c.stroke();
-  c.beginPath(); c.fillStyle = '#fff'; c.strokeStyle = '#34495e'; c.arc(s.pas.x, s.pas.y, s.pas.r, 0, TAU); c.fill(); c.stroke();
-  c.save(); c.translate(s.pas.x, s.pas.y); c.rotate(o.a); c.lineWidth = 1.8;
-  c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.moveTo(-3.5, -3.5); c.lineTo(-7, 0); c.lineTo(-3.5, 3.5); c.moveTo(3.5, -3.5); c.lineTo(7, 0); c.lineTo(3.5, 3.5); c.stroke(); c.restore();
+  c.save(); c.translate(s.pas.x, s.pas.y); c.rotate(o.a); stretchHandle(c, 0, 0, s.pas.r); c.restore();
   if (live) {   /* l'écartement se lit pendant qu'on le règle */
     c.beginPath(); c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = 1.5; c.setLineDash([3, 3]); c.moveTo(0, 0); c.lineTo(R, 0); c.stroke(); c.setLineDash([]);
     const txt = `${fmtCoord(o.r)} carreau${o.r >= 2 ? 'x' : ''}`;
@@ -214,12 +233,12 @@ function drawProt(c, o) {
 }
 
 /* tous les instruments sortis, sur un canevas de N pixels montrant le plan [x0, y0, côté] ; live : l'instrument en cours de réglage */
-export function drawTrousse(c, N, [x0, y0, size], live) {
-  const k = TROUSSE_REF / size, s = N / TROUSSE_REF;
+export function drawTrousse(c, N, view, live) {
+  const [x0, y0] = view, REF = trousseRef(), k = trousseK(view), s = N / REF;
   for (const kind of TROUSSE_KINDS) {
     const o = TROUSSE[kind]; if (!o.on) continue;
-    c.save(); c.scale(s, s); c.translate((o.x - x0) * k, TROUSSE_REF - (o.y - y0) * k); c.rotate(-o.a);
-    if (kind === 'ruler') drawRuler(c, o, k); else if (kind === 'square') drawSquare(c, o, k); else if (kind === 'compass') drawCompass(c, o, k, live === 'compass'); else drawProt(c, o);
+    c.save(); c.scale(s, s); c.translate((o.x - x0) * k, REF - (o.y - y0) * k); c.rotate(-o.a);
+    if (kind === 'ruler') drawRuler(c, o, k, view); else if (kind === 'square') drawSquare(c, o, k); else if (kind === 'compass') drawCompass(c, o, k, live === 'compass'); else drawProt(c, o);
     c.restore();
   }
 }
