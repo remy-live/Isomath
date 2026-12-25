@@ -11,7 +11,7 @@ import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
 import { currentFete } from './fetes.js';
-import { restoreBoxes } from './fouille.js';
+import { plantBoxes, restoreBoxes } from './fouille.js';
 import { onTrack, resetGadgets, scanRides } from './gadgets.js';
 import { resetHazards } from './hazards.js';
 import { spawnHunt } from './hunt.js';
@@ -108,6 +108,7 @@ export function loadCity(id, opts = {}) {
   if (C.lieu) { const seen = NAV.reachable(C.spawn.x, C.spawn.y); C.wander = C.wander.filter(w => seen[NAV.cell(w.x, w.y)]); }   /* un lieu sème ses points de promenade partout : on retire ceux d'un enclos ou d'une salle fermée par une grille */
   spawnExtras(C, q.steps, st => toWorld(st.at));
   plantDecoys(C, keep);   /* quelques objets sans importance par terre : tout ce qui se voit n'est pas un indice (game/traces.js) */
+  plantBoxes(C, keep);   /* et de quoi fouiller, s'il n'y en a pas assez (game/fouille.js) */
   W.mesh = GLR.mesh([{ faces: C.ground }, ...C.parts]);
   W.shadowSun = curTheme().sun; W.shadow = GLR.shadowMesh(buildShadows(C, W.shadowSun));
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: p.text || poiText(p.name) }));

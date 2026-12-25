@@ -7,7 +7,7 @@
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from './audio.js';
-import { stepClue } from './calc.js';
+import { stepClue, stepHint } from './calc.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { DELIV } from './delivery.js';
@@ -76,7 +76,7 @@ function tale(g) {
 function goal() {
   if (EXPRESS.mode === 'story' && !visiting() && !atMaison() && QUESTS[W.id]) {
     const st = curStep(), n = prog(W.id).step, next = CITY_ORDER.find(id => !isDone(id));
-    if (st) return { key: W.id + n, text: stepClue(W.id, n), hint: st.hint, st, dots: [n, QUESTS[W.id].steps.length], acts: [] };
+    if (st) return { key: W.id + n, text: stepClue(W.id, n), hint: stepHint(W.id, n), st, dots: [n, QUESTS[W.id].steps.length], acts: [] };
     const n3 = starSum(prog(W.id)), max = maxStars(W.id);
     return { key: W.id + 'fin', text: `${next ? 'Affaire résolue !' : 'Tu as résolu toutes les enquêtes. Bravo, détective !'} Ici, tu as ${n3} étoiles sur ${max}.${n3 < max ? ' Tu peux faire mieux !' : ''}`, btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); }, free: true, acts: [{ label: 'Refaire l\'enquête', fn: () => { SFX.click(); askReplay(); } }] };
   }

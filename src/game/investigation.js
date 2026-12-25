@@ -31,6 +31,7 @@ import { recordMiss, recordSolved, themeOf } from './suivi.js';
 import { traceHeading, traceSvg } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TROPHIES, trophyParts } from './trophies.js';
+import { variante } from './variantes.js';
 import { doVisitAction, visitAction } from './visit.js';
 import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
@@ -85,10 +86,13 @@ export function tickAutoSteps() {
   const t = toWorld(st.at), P = W.player; if (Math.hypot(P.x - t[0], P.y - t[1]) < 0.8) solveStep();
 }
 
+/* ce que dit le témoin, précédé de son nom ; ou ce que l'on voit */
+const spoken = st => (st.who && /^«/.test(st.found) ? `${st.who.name} : ${st.found}` : st.found);
+
 export function solveStep() {
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }
   const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
-  S.proof = st.proof ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
+  S.proof = st.proof && !variante(W.id, p.step) ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
   SFX.ok(); burstConfetti(t[0], t[1]);
@@ -106,7 +110,7 @@ export function solveStep() {
     }
   };
   const who = st.who ? st.who.name : '';
-  if (inBubble) { tellTale(who ? `${who} : ${st.found}` : st.found); done(); return; }
+  if (inBubble) { tellTale(spoken(st)); done(); return; }
   if (SIMPLE.on && !st.quiz) { done(); return; }   /* la fin de l'enquête : la dernière réplique et le résultat, dans une seule fenêtre */
   if (SIMPLE.on) { openDlg([{ who: who ? '❓ ' + who : '❓ Question du détective', tale: st.found, text: st.quiz.q, quiz: st.quiz }], done); return; }
   const pages = [{ who: who ? '💬 ' + who : '🔍 Indice trouvé — ' + fmtPt(t[0], t[1]), text: st.found, html: st.trace ? traceSvg(st.trace) : null }];
@@ -125,7 +129,7 @@ export function chapterDone(pov, st = null) {
   const buttons = [...(maisonAllowed() ? [{ label: '🏡 Voir chez moi', cls: '', fn: () => enterMaison() }] : []), { label: 'Rester ici', cls: '' }];   /* « Rester ici » ou la ville suivante en dernier : c'est le bouton mis en avant */
   if (next) buttons.push({ label: `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
   const pet = petFrom(W.id), gain = maisonAllowed() && !run.again ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
-  const res = { who: all && !run.again ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, tale: st ? (st.who ? `${st.who.name} : ${st.found}` : st.found) : '', model: gain ? trophyParts(W.id) : null, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
+  const res = { who: all && !run.again ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, tale: st ? spoken(st) : '', model: gain ? trophyParts(W.id) : null, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
   /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */
   fireworks(); emote(W.player, 'cheer', 4); for (const w of W.walkers) if (Math.hypot(w.x - W.player.x, w.y - W.player.y) < 5) emote(w, 'cheer', 4);
   openDlg([...(SIMPLE.on ? [] : [reviewPage(q, p)]), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);

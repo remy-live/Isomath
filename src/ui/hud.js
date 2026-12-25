@@ -4,7 +4,7 @@ import { $, escHtml } from '../core/dom.js';
 import { hm, typo } from '../core/util.js';
 import { advCard, advChapters, advClock, advDirty, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
-import { CALCS, calcSetting, stepClue } from '../game/calc.js';
+import { CALCS, calcSetting, stepClue, stepHint } from '../game/calc.js';
 import { CODES } from '../game/codes.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
@@ -174,7 +174,7 @@ export function updateCard() {
   $('caseHint').classList.remove('show'); $('caseBody').scrollTop = 0;
   if (st) {
     $('caseLvl').textContent = st.lvl; $('caseTitle').textContent = `${p.step + 1}/${q.steps.length} • ${st.title}`;
-    $('caseClue').textContent = typo(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + st.hint); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
+    $('caseClue').textContent = typo(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + stepHint(W.id, p.step)); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
     $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : touche sa pastille dans la frise, en haut.`;

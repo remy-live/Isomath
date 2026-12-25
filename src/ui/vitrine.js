@@ -15,7 +15,7 @@ const rug = f => [makeCylPart(0, 0, 0, 0.74, 0.012, 36, f.rug[0], f.rug[0], { sm
 const SORTS = {
   trophee: id => ({ parts: trophyParts(id) }),
   meuble: id => { const f = furnitureOf(id); return { parts: f.rug ? rug(f) : f.make() }; },
-  animal: id => ({ box: [0.24, 0.34], insts: t => { const I = []; pushPet(I, { ...petLook(id), x: 0, y: 0, z: 0, yaw: -0.5, phase: 0, mv: 0, seed: 1, sc: 1.4, sit: false }, t); return I; } })
+  animal: id => ({ box: [0.17, 0.25], insts: t => { const I = []; pushPet(I, { ...petLook(id), x: 0, y: 0, z: 0, yaw: -0.5, phase: 0, mv: 0, seed: 1, sc: 1.4, sit: false }, t); return I; } })
 };
 const model = key => { const [k, id] = key.split(':'); return SORTS[k](id); };
 

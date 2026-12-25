@@ -13,11 +13,11 @@ export function makeXmasTree(x, y, s = 1) {
   return makeGroupPart(parts);
 }
 
-/* le même cadeau, en deux morceaux : la boîte ouverte (box(x, y)), et son couvercle autour de (0 ; 0) (game/fouille.js) */
-export function makeGiftParts(s, col, rib) {
+/* le même cadeau, en deux morceaux : la boîte ouverte (box(x, y)), et son couvercle autour de (0 ; 0) (game/fouille.js) ; bow : le nœud (une caisse n'en a pas) */
+export function makeGiftParts(s, col, rib, bow = true) {
   const h = s * 0.66, e = 0.004;
   return { box: (x, y) => makeGroupPart([makeBoxPart(x - s / 2, y - s / 2, 0, s, s, h, col, '#5b3a29'), makeBoxPart(x - s * 0.08, y - s / 2 - e, 0, s * 0.16, e, h, rib, rib), makeBoxPart(x - s * 0.08, y + s / 2, 0, s * 0.16, e, h, rib, rib), makeBoxPart(x - s / 2 - e, y - s * 0.08, 0, e, s * 0.16, h, rib, rib), makeBoxPart(x + s / 2, y - s * 0.08, 0, e, s * 0.16, h, rib, rib)]),
-    lid: makeGroupPart([makeBoxPart(-s * 0.55, -s * 0.55, 0, s * 1.1, s * 1.1, s * 0.18, col, col, { includeBottom: true }), makeBoxPart(-s * 0.08, -s * 0.555, 0, s * 0.16, s * 1.11, s * 0.186, rib, rib), makeBoxPart(-s * 0.555, -s * 0.08, 0, s * 1.11, s * 0.16, s * 0.192, rib, rib), makeBoxPart(-s * 0.2, -s * 0.07, s * 0.186, s * 0.4, s * 0.14, s * 0.12, rib, rib)]) };
+    lid: makeGroupPart([makeBoxPart(-s * 0.55, -s * 0.55, 0, s * 1.1, s * 1.1, s * 0.18, col, col, { includeBottom: true }), makeBoxPart(-s * 0.08, -s * 0.555, 0, s * 0.16, s * 1.11, s * 0.186, rib, rib), makeBoxPart(-s * 0.555, -s * 0.08, 0, s * 1.11, s * 0.16, s * 0.192, rib, rib), ...(bow ? [makeBoxPart(-s * 0.2, -s * 0.07, s * 0.186, s * 0.4, s * 0.14, s * 0.12, rib, rib)] : [])]) };
 }
 
 export function makeGift(x, y, s, col, rib) {

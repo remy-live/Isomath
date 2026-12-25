@@ -168,7 +168,7 @@ body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-tex
 .dlg.show { display: flex; }
 .dlg-who { padding: 8px 14px; font-size: 12px; font-weight: 800; background: #0f172a; color: #fff; display: flex; align-items: center; gap: 8px; }
 .dlg-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; max-height: calc(100dvh - 210px); overflow-y: auto; }
-.dlg-text { font-size: 13.5px; line-height: 1.5; }
+.dlg-text { font-size: 13.5px; line-height: 1.5; } .dlg-tale { font-size: 12.5px; line-height: 1.4; font-weight: 600; color: var(--muted); }
 .dlg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .dlg-opt { border: 1.5px solid var(--border-strong); background: #f8fafc; border-radius: 10px; padding: 9px 10px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; color: var(--ink); }
 .dlg-opt:hover { background: #eff6ff; border-color: #93c5fd; }
@@ -448,6 +448,7 @@ body.at-table .act-wrap, body.at-table #caseCard, body.at-table .viewbar { displ
 .maison-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 9px; }
 .maison-item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; border: 1.5px solid var(--border); border-radius: 13px; background: #fff; font: inherit; color: var(--ink); text-align: center; cursor: pointer; }
 .maison-item:hover:not(:disabled), .maison-item:focus-visible { border-color: var(--teal); } .maison-item:disabled { opacity: 0.55; cursor: default; }
+.maison-item.on { border-color: #f59e0b; box-shadow: 0 0 0 2px #fde68a; } .trophy-view { display: flex; align-items: center; gap: 14px; padding: 8px; border-radius: 16px; background: #f1f5f9; } .trophy-view b { display: block; font-size: 18px; } .trophy-view small { display: block; margin-top: 4px; font-size: 13px; color: var(--muted); }
 .maison-item i { font-style: normal; font-size: 30px; line-height: 1.15; } .maison-item b { font-size: 13px; line-height: 1.2; } .maison-item small { font-size: 12px; font-weight: 700; color: var(--muted); } .maison-item.have { border-color: #86efac; background: #f0fdf4; } .maison-item.have small { color: #15803d; }
 .pet-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 10px; border: 1.5px solid var(--border); border-radius: 13px; background: #fff; } .pet-row.home { border-color: #86efac; background: #f0fdf4; } .pet-row.off { opacity: 0.62; }
 .pet-row i { font-style: normal; font-size: 30px; line-height: 1; } .pet-row > span { flex: 1 1 170px; min-width: 0; font-size: 12.5px; line-height: 1.35; color: var(--muted); } .pet-row b { display: block; font-size: 14px; color: var(--ink); } .pet-row .pbtn { padding: 9px 10px; }
@@ -548,7 +549,7 @@ body.guided .case-card, body.guided .joy, body.guided .bottom-left, body.guided 
 body.guided .topbar { justify-content: flex-end; } body.guided #btnMenu { min-height: 46px; min-width: 46px; font-size: 18px; }
 body.guided .menu-row { min-height: 46px; font-size: 16px; }
 body.guided .view-wrap { top: 66px; bottom: auto; left: auto; right: 10px; transform: none; } body.guided .view-recenter { min-height: 46px; font-size: 15px; } body.guided .view-recenter .lbl { display: inline; }
-body.guided .dlg { bottom: max(14px, env(safe-area-inset-bottom)); border-radius: 24px; } body.guided .dlg-who { font-size: 16px; padding: 10px 18px; } body.guided .dlg-text { font-size: 19px; font-weight: 600; line-height: 1.38; } body.guided .dlg-opt { font-size: 20px; padding: 13px; } body.guided .dlg-why { font-size: 16px; }
+body.guided .dlg { bottom: max(14px, env(safe-area-inset-bottom)); border-radius: 24px; } body.guided .dlg-who { font-size: 16px; padding: 10px 18px; } body.guided .dlg-tale { font-size: 15px; } body.guided .dlg-text { font-size: 19px; font-weight: 600; line-height: 1.38; } body.guided .dlg-opt { font-size: 20px; padding: 13px; } body.guided .dlg-why { font-size: 16px; }
 body.guided .dlg-foot .pbtn { flex: 1; min-height: 54px; font-size: 18px; border-radius: 18px; }
 /* la main qui montre le geste : le bout de son doigt est au point (0 ; 0) de la boîte */
 .guide-hand { display: none; position: fixed; left: 0; top: 0; z-index: 28; pointer-events: none; width: 0; height: 0; } .guide-hand.show { display: block; }
