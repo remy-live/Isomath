@@ -44,7 +44,7 @@
       $('btnBag').click(); if (!$('bagPanel').classList.contains('show') || $('bagBody').querySelectorAll('.bag-item').length !== (paper ? 2 : 1)) issues.push(`${what} : le panneau de la sacoche est incomplet`); $('btnCloseBag').click();
     });
     /* rejouer l'enquête : la sacoche se vide, le papier revient dans le lieu */
-    G.prog(id).step = q.steps.length; G.updateCard(); $('btnCaseHint').click(); [...document.querySelectorAll('#dlgFoot .pbtn')].find(b => /Oui/.test(b.textContent)).click(); G.closeDlgForTest();
+    G.prog(id).step = q.steps.length; G.updateCard(); $('btnCaseHint').click(); [...document.querySelectorAll('#dlgFoot .pbtn')].find(b => /C'est parti/.test(b.textContent)).click(); G.closeDlgForTest();
     if (G.bagItems().length) issues.push('rejouer ne vide pas la sacoche');
     if (G.SAC.finds.some(f => f.paper) && !G.codeFinds().some(f => f.paper)) issues.push('rejouer ne remet pas le papier dans le lieu');
     G.prog(id).step = 0;

@@ -51,7 +51,8 @@
     <button class="menu-row" id="btnNoteMenu" role="menuitem">💬 Écrire une remarque</button>
     <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
     </details>
-    <details class="menu-fold"><summary class="menu-sec">Pour l'enseignant</summary>
+    <details class="menu-fold"><summary class="menu-sec">Parents et enseignants</summary>
+    <button class="menu-row" id="btnSuivi" role="menuitem">👪 Suivi des joueurs</button>
     <button class="menu-row tog" id="btnClasse" role="menuitemcheckbox">🏫 Mode classe (vidéoprojecteur)<i></i></button>
     <button class="menu-row" id="btnCoords" role="menuitem">🔢 Coordonnées à calculer</button>
     <button class="menu-row" id="btnExport" role="menuitem">📤 Résultats des élèves</button>
@@ -86,11 +87,11 @@
     </div>
   </aside>
 
-  <div class="guide" id="guide"><div class="guide-dots" id="guideDots" hidden></div><p id="guideText" role="status"></p><small id="guideSub" hidden></small><div class="guide-acts" id="guideActs" hidden></div>
+  <div class="guide" id="guide"><div class="guide-dots" id="guideDots" hidden></div><span class="guide-time" id="guideTime" hidden></span><small id="guideTale" hidden></small><p id="guideText" role="status"></p><small id="guideMiss" hidden></small><small id="guideSub" hidden></small><div class="guide-acts" id="guideActs" hidden></div>
     <div class="guide-row" id="guideRow"><button class="guide-alt" id="btnGuideAlt"></button><button class="guide-btn" id="btnGuide"></button></div></div>
   <button class="guide-skip" id="btnGuideSkip">Passer</button>
   <div class="guide-hand" id="guideHand" aria-hidden="true"><svg viewBox="0 0 48 60" width="58" height="72"><path d="M19 6a5 5 0 0 1 10 0v20l11 3a6 6 0 0 1 4.5 6.6L42 50a7 7 0 0 1-7 6H23a8 8 0 0 1-6.5-3.4L6.3 38a4.6 4.6 0 0 1 7-5.8L19 37z" fill="#fff" stroke="#17202a" stroke-width="2.6" stroke-linejoin="round"/></svg><i></i><i></i></div>
-  <div class="guide-zoom" id="guideZoom" role="group" aria-label="Grossir ou réduire la vue"><button id="btnZoomIn" aria-label="Se rapprocher">+</button><button id="btnZoomOut" aria-label="S'éloigner">−</button></div>
+  <div class="guide-zoom" id="guideZoom" role="group" aria-label="La vue"><button id="btnPlan" class="btn-plan" aria-pressed="false" aria-label="Plan : la ville vue de dessus, axes droits"><svg viewBox="0 0 32 28" width="34" height="30" aria-hidden="true"><path d="M7 22H26" stroke="#c81e3a" stroke-width="3.6" stroke-linecap="round"/><path d="M24 16.8 30.5 22 24 27.2z" fill="#c81e3a"/><path d="M7 22V7" stroke="#1558d6" stroke-width="3.6" stroke-linecap="round"/><path d="M1.8 9 7 1.5 12.2 9z" fill="#1558d6"/><circle cx="18" cy="12" r="3" fill="#17202a"/></svg><small>Plan</small></button><button id="btnZoomIn" aria-label="Se rapprocher">+</button><button id="btnZoomOut" aria-label="S'éloigner">−</button></div>
 
   <div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>
 
@@ -193,7 +194,7 @@
   <div class="dlg" id="dlg">
     <div class="dlg-who" id="dlgWho"></div>
     <div class="dlg-body">
-      <div class="dlg-text" id="dlgText"></div>
+      <small class="dlg-tale" id="dlgTale" hidden></small><div class="dlg-text" id="dlgText"></div>
       <div class="dlg-fig-box" id="dlgFig"></div>
       <div class="dlg-opts" id="dlgOpts"></div>
       <div class="dlg-why" id="dlgWhy"></div>
@@ -220,6 +221,14 @@
       <div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div>
       <h1 id="profilTitle">Qui joue ?</h1>
       <div id="profilBody"></div>
+      <button class="suivi-link" id="btnSuiviProfil">Suivi des joueurs (pour les parents)</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="suiviModal">
+    <div class="modal-box" role="dialog" aria-label="Suivi des joueurs">
+      <div class="panel-head"><span>👪 Suivi des joueurs</span><button class="pbtn" id="btnCloseSuivi" aria-label="Fermer">✕</button></div>
+      <div class="modal-body" id="suiviBody"></div>
     </div>
   </div>
 

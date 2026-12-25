@@ -178,7 +178,7 @@ export default {
         quiz: { q: 'Sur notre carte, 1 carreau représente 50 m. Quelle distance représentent 6 carreaux ?', opts: ['300 m', '56 m', '600 m', '120 m'], ok: 0, why: '6 × 50 m = 300 m.' },
         proof: [['pt', [-5, -4], ''], ['pt', [0, -3], '(0 ; −3)']] },
       { lvl: '5e', title: 'Le gué', at: [3, -1],
-        clue: "Depuis (0 ; −3), l'abscisse augmente de 3, puis l'ordonnée augmente de 2.",
+        clue: "Pars du point (0 ; −3). Abscisse : 3 de plus. Ordonnée : 2 de plus.",
         hint: "Abscisse : 0 + 3. Ordonnée : −3 + 2.",
         trace: 'pattes', found: "Des empreintes sur les pierres… Sur l'autre rive, le chaman agite les bras !",
         proof: [['vec', [0, -3], [3, -3]], ['vec', [3, -3], [3, -1]], ['pt', [0, -3], 'départ'], ['pt', [3, -1], 'arrivée']] },
@@ -196,7 +196,7 @@ export default {
         quiz: { q: 'Combien vaut −1 + 7 ?', opts: ['6', '−8', '8', '−6'], ok: 0, why: 'De −1, on avance de 7 : on passe par 0 et on arrive à 6. Puis 6 ÷ 2 = 3, l\'abscisse du milieu.' },
         proof: [['seg', [-1, 5], [7, 1]], ['pt', [-1, 5], ''], ['pt', [7, 1], ''], ['pt', [3, 3], 'milieu']] },
       { lvl: '5e', title: 'Le voleur', at: [-5, 4], who: { id: 'chatliane', ...THIEF('Le Chat Liane', '#4d7c0f', '#fde047'), off: [-0.4, 0.45] },
-        clue: "« Mon abscisse est le résultat de −2 − 3. Mon ordonnée est l'opposé de −4. »",
+        clue: "Le voleur se cache. Abscisse : −2 − 3. Ordonnée : l'opposé de −4.",
         hint: "Pars de −2 et descends de 3. L'opposé de −4, c'est 4.",
         found: "Le Chat Liane ! « Voilà le miroir. » Et regarde : la porte du temple perdu est ouverte !",
         proof: [['pt', [-5, 4], '(−5 ; 4)']] }

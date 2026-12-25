@@ -7,7 +7,7 @@
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from './audio.js';
-import { stepClue } from './calc.js';
+import { stepClue, stepHint } from './calc.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { DELIV } from './delivery.js';
@@ -19,8 +19,9 @@ import { curStep, doAction, findInteract, posterNote, tableCell } from './invest
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
 import { NAV } from './nav.js';
+import { askReplay, maxStars } from './reprise.js';
 import { bagItems, hasItem } from './sacoche.js';
-import { isDone, prog, SAVE, saveGame } from './save.js';
+import { isDone, prog, SAVE, saveGame, starSum } from './save.js';
 import { SIDE, sideLineText } from './sidequests.js';
 import { S } from './state.js';
 import { TABLE } from './tabletop.js';
@@ -31,8 +32,9 @@ import { guideHide, guideNote, guideNoting, guideSay, tickNote } from '../ui/gui
 import { cardActs, cardView } from '../ui/hud.js';
 import { PLACING } from '../ui/maison-panel.js';
 
-/* help : 0 rien, 1 l'indice, 2 l'accompagnement ; offer : le jeu propose son aide ; from : d'où l'on est parti (« Fouiller » n'apparaît qu'après avoir marché) */
-export const SIMPLE = { on: false, key: '', t: 0, errs: 0, help: 0, offer: false, from: [0, 0], way: null, told: '' };
+/* help : 0 rien, 1 l'indice, 2 l'accompagnement ; offer : le jeu propose son aide ; from : d'où l'on est parti (« Fouiller » n'apparaît qu'après avoir marché) ;
+   tale : { key, text }, la réplique qu'on vient d'entendre, en petit au-dessus de l'indice suivant */
+export const SIMPLE = { on: false, key: '', t: 0, errs: 0, help: 0, offer: false, from: [0, 0], way: null, told: '', tale: null };
 const SLOW = 45;   /* secondes de recherche avant de proposer de l'aide */
 
 export const wantsSimple = () => (CFG.interface || SAVE.ui) !== 'complete';
@@ -62,12 +64,21 @@ function news(tool) {
   guideSay({ text: fresh.text, btn: 'Continuer', fn: () => tell(fresh), ok: true }); return true;
 }
 
+/* Ce qu'on vient d'apprendre à l'étape en cours se lit dans la bulle, avec l'indice de l'étape suivante, jusqu'à ce que le détective s'en aille (game/investigation.js) */
+export function tellTale(text) { SIMPLE.tale = { key: W.id + (prog(W.id).step + 1), text }; }
+function tale(g) {
+  const t = SIMPLE.tale; if (!t || t.key !== g.key) return '';
+  if (SIMPLE.help || Math.hypot(W.player.x - SIMPLE.from[0], W.player.y - SIMPLE.from[1]) > 1.2) { SIMPLE.tale = null; return ''; }
+  return t.text;
+}
+
 /* ---------- ce qu'il y a à faire ---------- */
 function goal() {
   if (EXPRESS.mode === 'story' && !visiting() && !atMaison() && QUESTS[W.id]) {
     const st = curStep(), n = prog(W.id).step, next = CITY_ORDER.find(id => !isDone(id));
-    if (st) return { key: W.id + n, text: stepClue(W.id, n), hint: st.hint, st, dots: [n, QUESTS[W.id].steps.length], acts: [] };
-    return { key: W.id + 'fin', text: next ? 'Affaire résolue ! Promène-toi, ou pars pour la ville suivante.' : 'Tu as résolu toutes les enquêtes. Bravo, détective !', btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); }, free: true, acts: [] };
+    if (st) return { key: W.id + n, text: stepClue(W.id, n), hint: stepHint(W.id, n), st, dots: [n, QUESTS[W.id].steps.length], acts: [] };
+    const n3 = starSum(prog(W.id)), max = maxStars(W.id);
+    return { key: W.id + 'fin', text: `${next ? 'Affaire résolue !' : 'Tu as résolu toutes les enquêtes. Bravo, détective !'} Ici, tu as ${n3} étoiles sur ${max}.${n3 < max ? ' Tu peux faire mieux !' : ''}`, btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); }, free: true, acts: [{ label: 'Refaire l\'enquête', fn: () => { SFX.click(); askReplay(); } }] };
   }
   const v = cardView(), st = !EXPRESS.running ? null : EXPRESS.cur.deliver ? EXPRESS.cur : curStep(), acts = cardActs(), main = acts.find(a => a.main), cats = catWay(), d = EXPRESS.daily;
   return { key: EXPRESS.mode + W.id + v.title, text: v.clue, hint: v.can ? v.hint.replace(/^💡\s*/u, '') : '', st, tool: EXPRESS.running && EXPRESS.cur.tool, btn: main && main.label, fn: main && main.fn, acts: acts.filter(a => a !== main),
@@ -99,8 +110,8 @@ function lead(st, cat) {
 function ask(v, level) { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.help = level; guideNote(''); if (level === 1 && !v.shown && v.can) $('btnCaseHint').click(); }   /* l'indice passe par la fiche : chaque mode y compte et y dessine le sien */
 
 /* ---------- le gros bouton ---------- */
-/* Il ne montre que ce qui fait avancer l'étape. Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
-const FORWARD = new Set(['give', 'adv', 'sidePick', 'sideGive']);
+/* Il ne montre que ce qui fait avancer l'étape, ou ce que le joueur a sous la main et veut ouvrir (un cadeau, une poubelle : game/fouille.js). Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
+const FORWARD = new Set(['box', 'give', 'adv', 'sidePick', 'sideGive']);
 const forward = (it, st, step) => FORWARD.has(it.kind) || (it.kind === 'take' && (SIMPLE.help === 2 ? it.item.good : !DELIV.carried)) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'gadget' && it.o === unread())
   || (it.kind === 'code' && it.o.step === step && !(it.o.sign && hasItem('n:' + step))) || (it.kind === 'npc' && !!st.who && it.o.step > step && SIMPLE.help < 2);   /* un inconnu, quand l'étape cherche un témoin : c'est peut-être lui */
 /* Quand le jeu n'attend pas un point (une affaire à question, l'aventure…), ce qui n'est là que pour l'ambiance n'est qu'un petit bouton. */
@@ -141,5 +152,5 @@ export function tickSimple(dt) {
   if (st && st.code && bagItems().length) acts.push({ label: 'La sacoche', fn: () => $('btnBag').click() });
   if (DELIV.carried) acts.push({ label: 'Laisser l\'animal', fn: () => $('btnFree').click() });
   const help = SIMPLE.help === 0 && g.hint ? ['Aide-moi', 1] : SIMPLE.help < 2 && canLead ? [SIMPLE.help ? 'Montre-moi' : 'Aide-moi', 2] : null;
-  guideSay({ text: SIMPLE.help === 2 && canLead ? lead(st, g.way) : SIMPLE.help === 1 ? g.hint : g.text, ...main, alt: help ? help[0] : '', altFn: help && (() => ask(v, help[1])), acts, sub: sideLineText() || g.sub || '', dots: g.dots });
+  guideSay({ text: SIMPLE.help === 2 && canLead ? lead(st, g.way) : SIMPLE.help === 1 ? g.hint : g.text, clue: !g.free && !(SIMPLE.help === 2 && canLead), tale: tale(g), ...main, alt: help ? help[0] : '', altFn: help && (() => ask(v, help[1])), acts, sub: sideLineText() || g.sub || '', dots: g.dots });
 }

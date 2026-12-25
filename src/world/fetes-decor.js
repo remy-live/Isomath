@@ -6,7 +6,8 @@
    C.fete = { id, item, zone: [x, y] } sert au reste du jeu (passants costumés, chauves-souris, affaire express « chasse »). */
 import { M4 } from '../core/math3d.js';
 import { GRID, mulberry32 } from '../core/util.js';
-import { bunnyParts, ghostParts, makeBasket, makeCauldron, makeChalet, makeEgg, makeGift, makePumpkin, makeScarecrow, makeSnowman, makeXmasTree, starParts } from '../geom/fetes.js';
+import { addGift } from '../game/fouille.js';
+import { bunnyParts, ghostParts, makeBasket, makeCauldron, makeChalet, makeEgg, makePumpkin, makeScarecrow, makeSnowman, makeXmasTree, starParts } from '../geom/fetes.js';
 import { makeBoxPart, makeGroupPart } from '../geom/primitives.js';
 import { addLook, colCirc, colDist, colRect, putFete } from './kit.js';
 
@@ -53,7 +54,7 @@ export function festive(C, fete, keep = []) {
       if (main) C.anim.push({ parts: starParts(), fn: t => M4.mul(M4.T(main[0], main[1], 1.4), M4.RZ(t * 1.5)) });
       for (let k = 0; k < 2; k++) { const p = take(0.5); if (p) { C.parts.push(makeChalet(p[0], p[1], k ? '#166534' : '#b91c1c')); colRect(C, p[0], p[1], 0.86, 0.72); addLook(C, 'chalet', p[0], p[1], 0.85); } }
       place(0.15, makeSnowman, 'snowman');
-      for (let k = 0; k < 6; k++) { const c = GIFT_COLS[k % 4]; place(0.11, (x, y) => makeGift(x, y, 0.13 + (k % 2) * 0.04, c[0], c[1]), 'gift'); }
+      for (let k = 0; k < 6; k++) { const c = GIFT_COLS[k % 4], p = take(0.11); if (p) addGift(C, p[0], p[1], 0.13 + (k % 2) * 0.04, c[0], c[1]); }
     } else if (fete.id === 'halloween') {
       main = place(0.15, makeScarecrow); place(0.2, makeCauldron);
       for (let k = 0; k < 8; k++) { const r = 0.09 + (k % 3) * 0.03; place(r + 0.02, (x, y) => makePumpkin(x, y, r, k % 2 === 0), 'pumpkin'); }

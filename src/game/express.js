@@ -21,6 +21,7 @@ import { SAVE, saveGame } from './save.js';
 import { SIMPLE } from './simple.js';
 import { GRADES, MASTER, recordSkill } from './skills.js';
 import { S } from './state.js';
+import { recordMiss } from './suivi.js';
 import { SUSPECTS } from './suspects.js';
 import { leaveVisit } from './visit.js';
 import { W } from './world.js';
@@ -229,25 +230,40 @@ export function doCatAction(a) {
 /* une erreur qui n'est pas une inspection (mauvaise livraison…) */
 export function countError() { EXPRESS.errs++; if (EXPRESS.errs >= 2) $('caseHint').classList.add('show'); }
 
-export function expressWrong() {
+/* une inspection au mauvais endroit ; msg : ce qu'on dit quand l'affaire n'a pas de point à expliquer */
+export function expressWrong(msg) {
   const m = toMath(W.player.x, W.player.y), r = [Math.round(m[0]), Math.round(m[1])];
   if (EXPRESS.found.some(f => f[0] === r[0] && f[1] === r[1])) { toast('Cette case, tu l\'as déjà trouvée : cherche les autres !', 'ok'); return; }   /* pas une erreur */
   EXPRESS.errs++;
-  const msg = explainMiss(EXPRESS.cur, m);
-  if (msg) toast(msg, 'warn');
+  const miss = explainMiss(EXPRESS.cur, m);
+  if (miss) recordMiss(miss.kind);
+  toast(miss ? miss.text : msg, 'warn', miss && miss.axis);
   if (EXPRESS.errs >= 2) $('caseHint').classList.add('show');
 }
 
-/* Erreurs expliquées : on dit précisément ce qui ne va pas au point inspecté */
+/* Erreurs expliquées. Où s'est-on trompé, en m au lieu de T ? kind : la sorte d'erreur (le suivi les compte : game/suivi.js) ; axis : la coordonnée à revoir ('x', 'y', 'xy' ; '' : ni l'une ni l'autre) */
+const MISSES = {
+  entre: { axis: '', long: 'entre deux points du quadrillage : mets-toi sur un croisement.', court: 'Tu es entre deux points : mets-toi sur un croisement.' },
+  inverse: { axis: 'xy', long: ': tu as inversé l\'abscisse et l\'ordonnée. On écrit toujours l\'abscisse en premier.', court: 'Tu as échangé les deux nombres : l\'abscisse d\'abord !' },
+  signe: { axis: 'xy', long: ': les nombres sont bons, mais pas les signes. Avec un signe −, on va de l\'autre côté de l\'axe.', court: 'Les nombres sont bons. Regarde les signes −.' },
+  ordonnee: { axis: 'y', long: ': ton abscisse est la bonne, mais pas ton ordonnée.', court: 'Ton abscisse est bonne. Regarde l\'ordonnée.' },
+  abscisse: { axis: 'x', long: ': ton ordonnée est la bonne, mais pas ton abscisse.', court: 'Ton ordonnée est bonne. Regarde l\'abscisse.' },
+  loin: { axis: '', long: ': ce n\'est pas la cachette. Relis l\'indice.', court: 'Rien ici. Relis les deux nombres.' }
+};
+export function missKind(T, m) {
+  const u = T.some(c => c % 1) ? 0.5 : 1, r = m.map(c => Math.round(c / u) * u);
+  if (Math.hypot(m[0] - r[0], m[1] - r[1]) > 0.35 * u) return 'entre';
+  if (r[0] === T[1] && r[1] === T[0] && T[0] !== T[1]) return 'inverse';
+  if (r[0] === T[0]) return 'ordonnee';
+  if (r[1] === T[1]) return 'abscisse';
+  return Math.abs(r[0]) === Math.abs(T[0]) && Math.abs(r[1]) === Math.abs(T[1]) ? 'signe' : 'loin';
+}
+/* Rend { text, axis, kind }, ou null quand il n'y a pas de point à trouver. L'interface simple parle plus court : l'étiquette du détective dit déjà où il est. */
 export function explainMiss(c, m) {
   if (!c || (!c.at && !c.targets)) return null;
-  const r = [Math.round(m[0]), Math.round(m[1])], T = c.at || nearestTarget() || c.targets[0], P = (x, y) => `(${fmtCoord(x)} ; ${fmtCoord(y)})`;
-  if (Math.hypot(m[0] - r[0], m[1] - r[1]) > 0.35) return `Tu es en ${P(m[0], m[1])}, entre deux points du quadrillage : mets-toi sur un croisement.`;
-  const d = c.diagnose && c.diagnose(r); if (d) return d;
-  if (r[0] === T[1] && r[1] === T[0] && T[0] !== T[1]) return `Tu es en ${P(r[0], r[1])} : tu as inversé l'abscisse et l'ordonnée. On écrit toujours l'abscisse en premier.`;
-  if (r[0] === T[0]) return `Tu es en ${P(r[0], r[1])} : ton abscisse est la bonne, mais pas ton ordonnée.`;
-  if (r[1] === T[1]) return `Tu es en ${P(r[0], r[1])} : ton ordonnée est la bonne, mais pas ton abscisse.`;
-  return `Tu es en ${P(r[0], r[1])} : ce n'est pas la cachette. Relis l'indice.`;
+  const r = [Math.round(m[0]), Math.round(m[1])], kind = missKind(c.at || nearestTarget() || c.targets[0], m), M = MISSES[kind], P = kind === 'entre' ? m : r;
+  const d = kind !== 'entre' && c.diagnose && c.diagnose(r); if (d) return { text: d, axis: '', kind };
+  return { text: S.calm ? M.court : `Tu es en (${fmtCoord(P[0])} ; ${fmtCoord(P[1])})${kind === 'entre' ? ',' : ''} ${M.long}`, axis: M.axis, kind };
 }
 
 export function expressHint() {

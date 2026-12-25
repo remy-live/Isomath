@@ -85,7 +85,7 @@ export default {
         quiz: { q: "Le premier étage est un carré de 10 carreaux de côté. Rappel : 1 carreau = 100 m. Quel est son périmètre ?", opts: ['4 000 m', '1 000 m', '400 m', '10 000 m'], ok: 0, why: 'Un côté : 10 × 100 m = 1 000 m. Périmètre : 4 × 1 000 m = 4 000 m.' },
         proof: [['axis', [9, 0], [9, 18]], ['seg', [2, 2], [16, 2], 1], ['pt', [2, 2], ''], ['pt', [16, 2], 'symétrique']] },
       { lvl: '5e', title: 'Au premier étage', at: [12, 12], who: { id: 'jardiniere', name: 'La jardinière', look: 'fleuriste', off: [0.6, -0.6] },
-        clue: "Depuis (16 ; 2), l'abscisse diminue de 4, puis l'ordonnée augmente de 10. Monte l'escalier !",
+        clue: "Pars du point (16 ; 2). Abscisse : 4 de moins. Ordonnée : 10 de plus. Monte l'escalier !",
         hint: "Abscisse : 16 − 4. Ordonnée : 2 + 10. Les escaliers sont au milieu de chaque côté.",
         found: "« Il est passé par ici ! Il a fait peur au chat du jardinier, qui s'est sauvé. »",
         proof: [['vec', [16, 2], [12, 2]], ['vec', [12, 2], [12, 12]], ['pt', [16, 2], 'départ'], ['pt', [12, 12], 'arrivée']] },

@@ -125,7 +125,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la nomade', at: [3, 12], who: { id: 'livr', name: 'La nomade', look: 'fermiere', off: [0.5, 0.4] },
         deliver: { item: { name: 'le chien de la nomade', kind: 'dog', col: '#e8c98a', col2: '#78350f' }, spots: [[9, 12], [3, 4], [9, 4]],
           wrong: p => `« Ce n'est pas Sloughi ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 12, et une abscisse triple de la mienne. »` },
-        clue: "Le chien a la même ordonnée que la nomade (3 ; 12). Son abscisse est trois fois plus grande. Ramène-le-lui.",
+        clue: "Le chien de la nomade (3 ; 12). Ordonnée : la même. Abscisse : trois fois plus grande. Ramène-le-lui.",
         hint: "Abscisse : 3 × 3. L'ordonnée reste 12.",
         found: "« Sloughi ! Merci. Il gratte le sable vers la grande dune… »",
         proof: [['seg', [3, 12], [9, 12], 1], ['pt', [3, 12], ''], ['pt', [9, 12], 'le bon']] },

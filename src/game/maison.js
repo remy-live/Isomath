@@ -17,6 +17,7 @@ import { FURNITURE, furnitureOf } from './furniture.js';
 import { walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
+import { PLAN } from './plan.js';
 import { isDone, lastCity, SAVE, saveGame } from './save.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
@@ -76,10 +77,10 @@ export const CAM_KEYS = ['yaw', 'pitch', 'zoom', 'cx', 'cy', 'tYaw', 'tPitch', '
 /* Rebâtit la maison après un changement, sans bouger ni le détective, ni la caméra, ni les animaux */
 export function rebuildMaison() {
   const P = W.player, was = { x: P.x, y: P.y, yaw: P.yaw }, pets = new Map(W.pets.filter(d => d.petId).map(d => [d.petId, d]));
-  const cam = Object.fromEntries(CAM_KEYS.map(k => [k, S[k]]));
+  const cam = Object.fromEntries(CAM_KEYS.map(k => [k, S[k]])), plan = PLAN.on;
   loadCity('maison', { quiet: true });
   const Q = W.player; if (NAV.free(was.x, was.y)) { Q.x = was.x; Q.y = was.y; } else { const c = NAV.nearest(NAV.cell(was.x, was.y)); if (c >= 0) [Q.x, Q.y] = NAV.pos(c); }
-  Q.yaw = was.yaw; Q.z = W.C.zAt(Q.x, Q.y); Object.assign(S, cam);
+  Q.yaw = was.yaw; Q.z = W.C.zAt(Q.x, Q.y); Object.assign(S, cam); PLAN.on = plan;
   for (const d of W.pets) { const o = pets.get(d.petId); if (o && NAV.free(o.x, o.y)) { d.x = o.x; d.y = o.y; d.yaw = o.yaw; d.sit = o.sit; } }
 }
 

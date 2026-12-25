@@ -95,9 +95,9 @@
   try { G.evaluate('5 ÷ 0'); issues.push('calculatrice : division par zéro acceptée'); } catch (err) { /* attendu */ }
   /* erreurs expliquées */
   const c = { at: [3, 7] };
-  if (!/inversé/.test(G.explainMiss(c, [7, 3]))) issues.push('erreur : inversion abscisse/ordonnée non détectée');
-  if (!/abscisse est la bonne/.test(G.explainMiss(c, [3, 5]))) issues.push('erreur : abscisse juste non signalée');
-  if (!/entre deux points/.test(G.explainMiss(c, [3.5, 5.5]))) issues.push('erreur : position hors quadrillage non signalée');
+  if (!/inversé/.test(G.explainMiss(c, [7, 3]).text)) issues.push('erreur : inversion abscisse/ordonnée non détectée');
+  if (!/abscisse est la bonne/.test(G.explainMiss(c, [3, 5]).text)) issues.push('erreur : abscisse juste non signalée');
+  if (!/entre deux points/.test(G.explainMiss(c, [3.5, 5.5]).text)) issues.push('erreur : position hors quadrillage non signalée');
   /* compétences et grade */
   G.setMode('express'); const e = G.exSave(); let r;
   for (let i = 0; i < 3; i++) r = G.recordSkill(e.skills, 'milieu', 3);

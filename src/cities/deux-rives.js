@@ -70,7 +70,7 @@ export default {
         found: "« Farine ! Merci. Il a reniflé une piste qui mène au bout du chemin… »",
         proof: [['pt', [7, 9], 'le bon'], ['pt', [3, 3], '']] },
       { lvl: '4e', title: 'Le dernier bond', at: [6, 9], who: { id: 'hermine', ...THIEF("L'Hermine Vecteur", '#f8fafc', '#e2e8f0', false), off: [-0.63, 0.63] },
-        clue: "Dernier bond, depuis (10 ; 15) : son abscisse diminue de 4, son ordonnée diminue de 6.",
+        clue: "Dernier bond ! Pars du point (10 ; 15). Abscisse : 4 de moins. Ordonnée : 6 de moins.",
         hint: "Abscisse : 10 − 4. Ordonnée : 15 − 6.",
         found: "L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, voilà la molette du Compas d'Or ! »",
         quiz: { q: 'Quelle translation ramènerait l\'Hermine à son point de départ (10 ; 15) ?', opts: ['+4 en abscisse, +6 en ordonnée', '−4 en abscisse, −6 en ordonnée', '+6 en abscisse, +4 en ordonnée', '+4 en abscisse, −6 en ordonnée'], ok: 0, why: 'La translation « retour » a la même direction et la même longueur, mais le sens contraire.' },

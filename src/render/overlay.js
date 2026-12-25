@@ -4,12 +4,14 @@ import { clamp, fmtFr, TAU } from '../core/util.js';
 import { advLabels } from '../game/adventure.js';
 import { AMB } from '../game/ambiance.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
+import { DEPART } from '../game/depart.js';
 import { EXPRESS } from '../game/express.js';
 import { figProps } from '../game/figprops.js';
 import { gadgetMarks, stepGadget } from '../game/gadgets.js';
 import { knownNpc } from '../game/investigation.js';
 import { atMaison, maisonAction } from '../game/maison.js';
 import { NAV } from '../game/nav.js';
+import { PLAN } from '../game/plan.js';
 import { REV } from '../game/reveal.js';
 import { codeMarks } from '../game/sacoche.js';
 import { prog } from '../game/save.js';
@@ -143,7 +145,7 @@ export function drawOverlay(cam, vis, dt) {
   for (const s of W.smoke) { const p = pr(s.x, s.y, s.z); c.globalAlpha = clamp(s.a, 0, 1); c.fillStyle = s.col || '#e2e8f0'; c.beginPath(); c.arc(p.x, p.y, s.r * cam.scale, 0, TAU); c.fill(); }
   c.globalAlpha = 1;
   /* le nom des deux axes, au bout des flèches (pas en vue de derrière) */
-  if (S.showAxes && !cam.persp) {
+  if (S.showAxes && !cam.persp && !DEPART.on && !PLAN.on) {
     const { ox, oy } = C.math, A1 = C.land[1];
     c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, A1 + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);

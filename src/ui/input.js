@@ -1,5 +1,5 @@
 /* Commandes : clavier, souris, tactile, manette virtuelle, caméra. */
-import { CITY_DEFS, QUESTS } from '../cities/index.js';
+import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp, GRID } from '../core/util.js';
 import { advReset, advTap, advUndo } from '../game/adventure.js';
@@ -7,16 +7,18 @@ import { SFX } from '../game/audio.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
 import { releaseDelivery } from '../game/delivery.js';
-import { DEPART, departTap, skipDepart } from '../game/depart.js';
+import { DEPART, departPlan, departTap, skipDepart } from '../game/depart.js';
 import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setTier } from '../game/express.js';
+import { tapBox } from '../game/fouille.js';
 import { gadgetAt, useGadget } from '../game/gadgets.js';
 import { curStep, doAction, hailWalker, nearNpc, walkTo } from '../game/investigation.js';
-import { loadCity } from '../game/loader.js';
 import { atMaison, maisonTap } from '../game/maison.js';
+import { PLAN, setPlan } from '../game/plan.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
+import { askReplay } from '../game/reprise.js';
 import { REV, revealLift } from '../game/reveal.js';
 import { POV_GAIN, povAvailable, tickPov } from '../game/reward.js';
-import { codeAction, codeAt, doCodeAction, emptyBag } from '../game/sacoche.js';
+import { codeAction, codeAt, doCodeAction } from '../game/sacoche.js';
 import { prog, saveGame } from '../game/save.js';
 import { chooseSimple, SIMPLE } from '../game/simple.js';
 import { baseZoom, fingers, S } from '../game/state.js';
@@ -28,7 +30,6 @@ import { renderCalcPanel } from './calc-panel.js';
 import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
-import { openDlg } from './dialog.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { bindGuide, guidePress } from './guide.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
@@ -36,6 +37,7 @@ import { livresKey, livresOpen } from './livres-panel.js';
 import { bindMaison, doMaison, maisonKey, maisonOpen, PLACING, placingKey, placingTap, sleeping } from './maison-panel.js';
 import { openProfiles, profilesOpen } from './profiles-panel.js';
 import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
+import { bindSuivi } from './suivi-panel.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
@@ -93,7 +95,7 @@ export function recenter() {
 
 /* Le bouton « Recentrer » n'apparaît que si la caméra a été déplacée */
 export function cameraMoved() {
-  if (POV.on || viewLocked() || REV.cur || DEPART.on || (S.calm && !QUESTS[W.id])) return false;   /* pendant une découverte, c'est le jeu qui tient la caméra ; une salle de l'aventure (l'Entrepôt, une boutique) a son propre cadrage */
+  if (POV.on || viewLocked() || REV.cur || S.calm) return false;   /* pendant une découverte, c'est le jeu qui tient la caméra ; dans l'interface simple, c'est le bouton Plan qui remet tout droit */
   const d = CITY_DEFS[W.id];
   return !S.follow || Math.abs(angDiff(S.tYaw, d.yaw)) > 0.05 || Math.abs(S.tPitch - d.pitch) > 0.05 || Math.abs(S.tZoom - baseZoom(d)) > 0.25;
 }
@@ -121,6 +123,7 @@ export function onTap(sx, sy) {
   W.hailed = null;   /* un clic ailleurs : le passant qu'on avait hélé repart */
   for (const k of W.walkers) { const q = cam.proj(k.x, k.y, k.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { if (SIMPLE.on && !k.quiz) break; hailWalker(k); return; } }   /* un passant : il s'arrête et attend le détective */
   { const f = codeAt(sx, sy, cam); if (f) { walkTo(f.sx, f.sy, () => { const a = codeAction(); if (a && a.o === f) doCodeAction(f); }); return; } }   /* un message codé ou un papier : on y va et on s'en sert */
+  if (tapBox(sx, sy, cam)) return;   /* un cadeau, une poubelle… : on y va et on l'ouvre */
   const g = gadgetAt(sx, sy, cam); if (g) { useGadget(g); return; }   /* un clic sur un objet qui s'actionne, ou sur sa pastille : on y va et on l'actionne */
   const q = snapPt(w), near = SIMPLE.on && Math.hypot(q.x - w.x, q.y - w.y) < 0.35; walkTo(near ? q.x : w.x, near ? q.y : w.y);   /* interface simple : près d'un croisement, on se pose pile dessus */
 }
@@ -149,7 +152,7 @@ export function tilt(d) {
   SFX.click();
 }
 /* zoom : k > 1 rapproche */
-export function zoomBy(k) { if (POV.on) povZoom(1 / k); else S.tZoom = clamp(S.tZoom * k, 0.4, 4.5); }
+export function zoomBy(k) { if (POV.on) povZoom(1 / k); else { S.tZoom = clamp(S.tZoom * k, 0.4, 4.5); PLAN.free = PLAN.on; } }
 
 export function toggleMap() {
   if (POV.on) { setPov(false); S.follow = false; S.tZoom = Math.min(1.0, Math.min(GLR.size.W, GLR.size.H) / 760); S.tCx = 9; S.tCy = 9; return; }
@@ -167,7 +170,8 @@ export function bindEvents() {
   $('btnRuler').addEventListener('click', () => { closePopups(); S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = rulerHelp(); syncToggles(); SFX.click(); });
   bindGuide(); $('btnZoomIn').addEventListener('click', () => { SFX.click(); zoomBy(1.45); }); $('btnZoomOut').addEventListener('click', () => { SFX.click(); zoomBy(1 / 1.45); });
   $('btnSimple').addEventListener('click', () => { closePopups(); SFX.click(); chooseSimple(!SIMPLE.on); updateCard(); syncToggles(); });
-  $('btnGuideSkip').addEventListener('click', skipDepart); $('btnTop').addEventListener('click', () => { if (viewLocked()) return; closePopups(); SFX.click(); set2D(!S.is2D); });
+  $('btnGuideSkip').addEventListener('click', skipDepart); $('btnTop').addEventListener('click', () => { if (viewLocked()) return; closePopups(); SFX.click(); if (SIMPLE.on) setPlan(!PLAN.on); else set2D(!S.is2D); });
+  $('btnPlan').addEventListener('click', () => { SFX.click(); if (DEPART.on) departPlan(); else setPlan(!PLAN.on); });
   $('btnBookMenu').addEventListener('click', () => { closePopups(); $('btnBook').click(); }); $('btnNoteMenu').addEventListener('click', () => { closePopups(); $('btnNote').click(); });
   bindDraft();
   bindCalc(CFG.calculatrice);
@@ -185,7 +189,7 @@ export function bindEvents() {
   $('btnGrade').addEventListener('click', () => { $('btnBook').click(); });
   $('gadLine').addEventListener('click', () => { $('btnBook').click(); });
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
-  bindMaison();
+  bindMaison(); bindSuivi(closePopups);
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
   $('btnProfil').addEventListener('click', () => { SFX.click(); openProfiles(); });
   $('btnExport').addEventListener('click', () => { closePopups(); $('btnBook').click(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });
@@ -201,11 +205,7 @@ export function bindEvents() {
   const hint = () => {
     if (EXPRESS.mode === 'aventure') { $('caseHint').classList.toggle('show'); SFX.click(); return; }
     if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
-    if (!curStep()) {   /* « Rejouer » est à la place du bouton Indice : on demande avant d'effacer les étoiles d'une enquête résolue */
-      const replay = () => { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; emptyBag(W.id); saveGame(); loadCity(W.id); };
-      openDlg([{ who: '↺ Rejouer cette enquête ?', text: 'Tu la recommenceras depuis le début : ses étoiles, son trophée et son morceau du Compas d\'Or seront à regagner.', buttons: [{ label: 'Oui, rejouer', cls: '', fn: replay }, { label: 'Non, je garde mes étoiles', cls: 'green' }] }]);
-      return;
-    }
+    if (!curStep()) { askReplay(); return; }   /* enquête résolue : « Refaire » est à la place du bouton Indice */
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); if ($('caseHint').classList.contains('show')) $('caseHint').scrollIntoView({ block: 'nearest' }); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);
@@ -242,15 +242,15 @@ export function bindEvents() {
     if (ptrs.size === 2 && pinch) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(b.x - a.x, b.y - a.y), an = Math.atan2(b.y - a.y, b.x - a.x);
       if (POV.on) { povZoom(pinch.d / Math.max(20, d)); pinch.d = d; povLook(0, ((a.y + b.y) / 2 - pinch.my) * 0.5); pinch.my = (a.y + b.y) / 2; return; }
-      S.tZoom = clamp(pinch.zoom * d / Math.max(20, pinch.d), 0.4, 4.5); S.tYaw = pinch.yaw - angDiff(an, pinch.a);
+      S.tZoom = clamp(pinch.zoom * d / Math.max(20, pinch.d), 0.4, 4.5); if (PLAN.on) { PLAN.free = true; return; } S.tYaw = pinch.yaw - angDiff(an, pinch.a);
       S.tPitch = clamp(pinch.pitch + ((a.y + b.y) / 2 - pinch.my) * 0.006, PITCH_MIN, PITCH_MAX); S.is2D = false; return;
     }
     if (!moved && Math.hypot(dx, dy) < 3) { p.x -= dx; p.y -= dy; return; }
     moved = true;
     if (POV.on) { povLook(dx, dy); return; }
-    if (btn !== 2 && !e.shiftKey && !(viewLocked() && CFG.vue === '2d')) { S.tYaw -= dx * 0.008; S.tPitch = clamp(S.tPitch - dy * 0.006, PITCH_MIN, PITCH_MAX); S.is2D = false; }
+    if (btn !== 2 && !e.shiftKey && !PLAN.on && !(viewLocked() && CFG.vue === '2d')) { S.tYaw -= dx * 0.008; S.tPitch = clamp(S.tPitch - dy * 0.006, PITCH_MIN, PITCH_MAX); S.is2D = false; }
     else {
-      const s = BASE_SCALE * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), sp = Math.max(0.3, Math.sin(S.pitch)), rx = -dx / s, uy = dy / (s * sp);
+      const s = BASE_SCALE * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), sp = Math.max(0.3, Math.sin(S.pitch)), rx = -dx / s, uy = dy / (s * sp); PLAN.free = PLAN.on;
       S.follow = false; S.tCx = clamp(S.tCx + rx * cy + uy * sy, -1, GRID + 1); S.tCy = clamp(S.tCy - rx * sy + uy * cy, -1, GRID + 1); S.cx = S.tCx; S.cy = S.tCy;
     }
   });

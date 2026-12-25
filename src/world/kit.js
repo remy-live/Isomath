@@ -1,8 +1,9 @@
 /* Boîte à outils pour construire une ville : sols, obstacles, mobilier, objets à regarder. */
 import { adjustHex, GRID, TAU, WATER_Z } from '../core/util.js';
 import { currentFete } from '../game/fetes.js';
+import { addGift } from '../game/fouille.js';
 import { makeClassicHouse, makeShopBuilding } from '../geom/buildings.js';
-import { makeEgg, makeFacadeDecor, makeGift, makePumpkin, makeSnowman, makeXmasTree } from '../geom/fetes.js';
+import { makeEgg, makeFacadeDecor, makePumpkin, makeSnowman, makeXmasTree } from '../geom/fetes.js';
 import { makeBoxPart, makeConePart, makeCylPart, makeDomePart, makeGroupPart } from '../geom/primitives.js';
 import { makeBareTree, makeBarrels, makeBeachSetup, makeBenchProp, makeBikeRack, makeBillboard, makeBusStopProp, makeCafeTerrace, makeFountainProp, makeLamp, makeMailbox, makeMarketStall, makeMorrisColumn, makeNewsstandProp, makePalmTree, makeParkedCar, makePhoneBoothProp, makePlanter, makeSignpost, makeSlide, makeStreetClock, makeSwing, makeTrashTrioProp, makeTreeStd, makeWallPoster, makeWell } from '../geom/props.js';
 
@@ -122,6 +123,7 @@ export const LOOK_TXT = {
    Une bonne réponse rapporte des XP, une fois par sorte d'objet et par ville (game/investigation.js). hint : coup de pouce après deux erreurs. */
 export const ASKS = {
   xmas: { text: 'Un sapin décoré : 3 étages, et 12 boules à chaque étage.', q: 'Combien de boules porte ce sapin ?', answer: 36, hint: '3 étages de 12 boules : une multiplication.' },
+  caisse: { text: 'Une caisse en bois, de 60 cm de côté. Vide, maintenant.' },
   gift: { text: 'Un cadeau en forme de cube, entouré d\'un ruban en croix.', q: 'Combien de faces a un cube ?', answer: 6, hint: 'Compte le dessus, le dessous et les côtés.' },
   egg: { text: 'Un œuf de Pâques à bandes : 3 bandes d\'une couleur, 2 de l\'autre.', q: 'Sur 10 œufs comme celui-ci, combien de bandes en tout ?', answer: 50, hint: 'Un œuf a 3 + 2 bandes.' },
   pumpkin: { text: 'Une citrouille : ses côtes la partagent en 10 quartiers égaux.', q: 'Un tour complet fait 360°. Quel angle occupe un quartier, en degrés ?', answer: 36, hint: 'Partage 360 en 10 parts égales.' },
@@ -140,7 +142,7 @@ export const pickTxt = (k, x, y) => { const a = LOOK_TXT[k]; return a[Math.floor
 
 export const NAMES = { fountain: 'Fontaine', statue: 'Statue', bench: 'Banc', bus: 'Arrêt de bus', booth: 'Cabine téléphonique', news: 'Kiosque à journaux', stall: 'Étal du marché',
   tree: 'Arbre', pine: 'Sapin', bare: 'Arbre sans feuilles', bloom: 'Arbre en fleurs', palm: 'Palmier', lamp: 'Lampadaire', hydrant: 'Borne à incendie', hedge: 'Haie', clock: 'Horloge', signpost: 'Panneau indicateur',
-  well: 'Puits', swing: 'Balançoire', slide: 'Toboggan', barrels: 'Tonneaux et caisses', gift: 'Cadeau', snowman: 'Bonhomme de neige', xmas: 'Sapin de Noël', pumpkin: 'Citrouille', egg: 'Œuf de Pâques', chalet: 'Chalet de Noël', garland: 'Guirlande',
+  well: 'Puits', swing: 'Balançoire', slide: 'Toboggan', barrels: 'Tonneaux et caisses', gift: 'Cadeau', caisse: 'Caisse', snowman: 'Bonhomme de neige', xmas: 'Sapin de Noël', pumpkin: 'Citrouille', egg: 'Œuf de Pâques', chalet: 'Chalet de Noël', garland: 'Guirlande',
   parking: 'Parking', flowers: 'Étal de fleurs', bikes: 'Vélos garés', planter: 'Bac à fleurs', mailbox: 'Boîte aux lettres', cheese: 'Étal de fromages', terrace: 'Terrasse de café', trash: 'Poubelles de tri', beach: 'Parasol et transat', kiosk: 'Kiosque', buoy: 'Bouée' };
 
 /* o.text, o.ask : pour un objet dont le texte dépend de ce qui est posé (nombre de vélos…) */
@@ -225,7 +227,7 @@ export const PROP = {
 /* Un petit objet de fête posé au sol, avec son emprise et son texte à lire ; k = 0, 1 ou 2 choisit la variante */
 export function putFete(C, id, k, x, y) {
   const put = (part, r, look) => { C.parts.push(part); colCirc(C, x, y, r); addLook(C, look, x, y, r + 0.3); };
-  if (id === 'noel') { if (k === 0) put(makeXmasTree(x, y, 0.6), 0.17, 'xmas'); else if (k === 1) put(makeSnowman(x, y), 0.15, 'snowman'); else put(makeGift(x, y, 0.17, ['#dc2626', '#16a34a', '#2563eb'][Math.floor(x * 7) % 3], '#fde047'), 0.11, 'gift'); }
+  if (id === 'noel') { if (k === 0) put(makeXmasTree(x, y, 0.6), 0.17, 'xmas'); else if (k === 1) put(makeSnowman(x, y), 0.15, 'snowman'); else addGift(C, x, y, 0.17, ['#dc2626', '#16a34a', '#2563eb'][Math.floor(x * 7) % 3], '#fde047'); }
   else if (id === 'halloween') put(makePumpkin(x, y, 0.1 + k * 0.03, k !== 1), 0.14, 'pumpkin');
   else put(makeEgg(x, y, 0.09 + k * 0.025, ['#fde047', '#93c5fd', '#86efac'][k], ['#f472b6', '#fef08a', '#c084fc'][k]), 0.12, 'egg');
 }

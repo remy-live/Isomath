@@ -129,7 +129,7 @@ export default {
         hint: "Abscisse 7, ordonnée 3 : là où l'allée se sépare.",
         found: "« On a volé la recette de mes pralines ! Va voir le confiseur. »" },
       { lvl: '5e', title: 'Le confiseur', at: [10, 6], who: { id: 'confiseur', name: 'Le confiseur', look: 'chef', off: [0.45, 0.2] },
-        clue: "La machine ajoute 3, puis multiplie par 2. Le confiseur : mets 2 pour l'abscisse, mets 0 pour l'ordonnée.",
+        clue: "La machine du confiseur ajoute 3, puis multiplie par 2. Abscisse : mets 2 dedans. Ordonnée : mets 0 dedans.",
         hint: "Avec 2 : 2 + 3 = 5, puis 5 × 2. Avec 0 : 0 + 3 = 3, puis 3 × 2.",
         found: "« Le voleur a utilisé ma machine : il en est sorti 16 ! »",
         quiz: { q: 'La machine ajoute 3, puis multiplie par 2. Il sort 16. Quel nombre avait-on mis ?', opts: ['5', '38', '11', '6,5'], ok: 0, why: 'On remonte le programme : 16 ÷ 2 = 8, puis 8 − 3 = 5. Vérification : (5 + 3) × 2 = 16.' } },

@@ -138,7 +138,7 @@ export default {
       { lvl: '6e', title: 'Le chien du voyageur', at: [13, 5], who: { id: 'livr', name: 'Le voyageur', look: 'vacancier', off: [0.5, 0.35] },
         deliver: { item: { name: 'le chien du voyageur', kind: 'dog', col: '#d6a77a', col2: '#1f2937' }, spots: [[5, 8], [5, 5], [13, 8]],
           wrong: p => `« Ce n'est pas Wagon ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : mon abscisse moins 8, mon ordonnée plus 3. »` },
-        clue: "Le voyageur est en (13 ; 5). Son chien : abscisse 13 − 8, ordonnée 5 + 3. Ramène-le-lui.",
+        clue: "Le voyageur est en (13 ; 5). Son chien. Abscisse : 13 − 8. Ordonnée : 5 + 3. Ramène-le-lui.",
         hint: "Calcule les deux nombres : l'abscisse d'abord.",
         found: "« Wagon ! Merci. Il regarde tout au bout du dépôt… »",
         proof: [['pt', [13, 5], ''], ['pt', [5, 8], 'le bon']] },

@@ -174,7 +174,7 @@ export default {
       { lvl: '5e', title: 'Le chien du cow-boy', at: [8, 4], who: { id: 'livr', name: 'Le cow-boy', look: 'berger', off: [-0.5, 0.3] },
         deliver: { item: { name: 'le chien du cow-boy', kind: 'dog', col: '#92400e', col2: '#fef3c7' }, spots: [[12, 2], [4, 2], [12, 6]],
           wrong: p => `« Ce n'est pas Lasso ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse vaut 150 % de la mienne, 8, et son ordonnée 50 % de la mienne, 4. »` },
-        clue: "Le cow-boy est en (8 ; 4). Son chien : abscisse 150 % de 8, ordonnée 50 % de 4. Ramène-le-lui.",
+        clue: "Le cow-boy est en (8 ; 4). Son chien. Abscisse : 150 % de 8. Ordonnée : 50 % de 4. Ramène-le-lui.",
         hint: "150 % de 8, c'est 8 et encore la moitié de 8.",
         found: "« Lasso ! Merci. Il grogne vers l'arrière des maisons… »",
         proof: [['pt', [8, 4], ''], ['pt', [12, 2], 'le bon']] },

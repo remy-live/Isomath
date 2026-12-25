@@ -169,7 +169,7 @@ export default {
         quiz: { q: 'Quelle est la distance entre −6 et 2 sur un axe gradué ?', opts: ['8', '4', '−4', '−8'], ok: 0, why: 'De −6 à 0 il y a 6, de 0 à 2 il y a 2 : 6 + 2 = 8. Une distance est toujours positive.' },
         proof: [['pt', [2, 4], '(2 ; 4)']] },
       { lvl: '5e', title: 'Le voleur', at: [-2, -4], who: { id: 'chatblason', ...THIEF('Le Chat Blason', '#1e3a8a', '#fde047'), off: [0.3, 0.5] },
-        clue: "Le voleur se cache là où l'abscisse vaut −7 + 5 et l'ordonnée 3 − 7.",
+        clue: "Le voleur se cache. Abscisse : −7 + 5. Ordonnée : 3 − 7.",
         hint: "Pars de −7 et monte de 5. Puis pars de 3 et descends de 7.",
         found: "Le Chat Blason, derrière la forge ! « Tu comptes bien, pour un deux-pattes. Voilà la charnière. »",
         proof: [['pt', [-2, -4], '(−2 ; −4)']] }

@@ -5,8 +5,9 @@
 import { QUESTS } from '../cities/index.js';
 import { mulberry32 } from '../core/util.js';
 import { CFG } from './config.js';
-import { SAVE } from './save.js';
+import { prog, SAVE } from './save.js';
 import { S } from './state.js';
+import { variante } from './variantes.js';
 
 const LV = { '6e': 0, '5e': 1, '4e': 2, '3e': 3 };
 const M = '−', neg = n => (n < 0 ? M + -n : String(n)), fr = n => String(n).replace('.', ',').replace('-', M), par = n => (n < 0 ? `(${neg(n)})` : String(n));
@@ -168,7 +169,7 @@ export function calcPair(at, lvl, types, r) {
 const memo = new Map();
 export function stepCalc(id, i) {
   const st = QUESTS[id].steps[i], set = calcSetting(); if (!st || set.freq === 'jamais' || !calcable(id, st)) return null;
-  const key = [id, i, set.freq, set.types.join(), seedOf()].join('|'); if (memo.has(key)) return memo.get(key);
+  const key = [id, i, set.freq, set.types.join(), seedOf(), prog(id).round || 0].join('|'); if (memo.has(key)) return memo.get(key);
   const r = mulberry32(hash(key)), p = CALC_FREQS.find(f => f[0] === set.freq)[2];
   let out = null;
   if (r() < p) {
@@ -177,5 +178,6 @@ export function stepCalc(id, i) {
   }
   memo.set(key, out); return out;
 }
-/* l'énoncé affiché d'une étape : récrit quand son point est à calculer */
-export function stepClue(id, i) { const c = stepCalc(id, i); return c ? c.clue : QUESTS[id].steps[i].clue; }
+/* l'énoncé affiché d'une étape, et son indice : récrits quand son point est à calculer, ou quand on refait l'enquête (game/variantes.js) */
+export const stepClue = (id, i) => (stepCalc(id, i) || variante(id, i) || QUESTS[id].steps[i]).clue;
+export const stepHint = (id, i) => (variante(id, i) || QUESTS[id].steps[i]).hint;

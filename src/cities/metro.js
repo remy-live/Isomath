@@ -112,7 +112,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la voyageuse', at: [5, 11], who: { id: 'livr', name: 'La voyageuse', look: 'grandmere', off: [-0.5, 0.35] },
         deliver: { item: { name: 'le chien de la voyageuse', kind: 'dog', col: '#f5f5f4', col2: '#78716c' }, spots: [[10, 11], [10, 6], [5, 6]],
           wrong: p => `« Ce n'est pas Navigo ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 11, et une abscisse double de la mienne. »` },
-        clue: "Le chien a la même ordonnée que la voyageuse (5 ; 11). Son abscisse est le double. Ramène-le-lui.",
+        clue: "Le chien de la voyageuse (5 ; 11). Ordonnée : la même. Abscisse : le double. Ramène-le-lui.",
         hint: "Abscisse : 2 × 5. L'ordonnée reste 11 : il est sur le même quai.",
         found: "« Navigo ! Merci. Il grogne vers le fond du quai… »",
         proof: [['seg', [5, 11], [10, 11], 1], ['pt', [5, 11], ''], ['pt', [10, 11], 'le bon']] },

@@ -12,22 +12,26 @@ import { catAction, countError, doCatAction, explainMiss, EXPRESS, expressSolve,
 import { EXTRA_LINES } from './extras.js';
 import { figAction } from './figprops.js';
 import { figPage } from './figures.js';
+import { boxAction, openBox } from './fouille.js';
 import { doPassage, gadgetAction, gadgetBeside, passageAction, unread, useGadget } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { atMaison, maisonAction, maisonAllowed } from './maison.js';
 import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QEASY, QGEN } from './questions.js';
+import { finishRun } from './reprise.js';
 import { startReveal } from './reveal.js';
 import { earnPov, povUnlockPage } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
-import { SIMPLE } from './simple.js';
+import { SIMPLE, tellTale } from './simple.js';
 import { S, seeAll } from './state.js';
+import { recordMiss, recordSolved, themeOf } from './suivi.js';
 import { traceHeading, traceSvg } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
-import { TROPHIES } from './trophies.js';
+import { TROPHIES, trophyParts } from './trophies.js';
+import { variante } from './variantes.js';
 import { doVisitAction, visitAction } from './visit.js';
 import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
@@ -82,41 +86,50 @@ export function tickAutoSteps() {
   const t = toWorld(st.at), P = W.player; if (Math.hypot(P.x - t[0], P.y - t[1]) < 0.8) solveStep();
 }
 
+/* ce que dit le témoin, précédé de son nom ; ou ce que l'on voit */
+const spoken = st => (st.who && /^«/.test(st.found) ? `${st.who.name} : ${st.found}` : st.found);
+
 export function solveStep() {
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }
   const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
-  S.proof = st.proof ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
+  S.proof = st.proof && !variante(W.id, p.step) ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
   SFX.ok(); burstConfetti(t[0], t[1]);
-  if (n) startReveal(n.x, n.y); else startReveal(t[0], t[1], st.trace ? traceHeading(q, p.step) : null);   /* la caméra plonge sur ce qu'on vient de trouver : le témoin, le voleur, ou la trace qu'il a laissée */
-  const pages = [{ who: st.who ? '💬 ' + st.who.name : '🔍 Indice trouvé — ' + fmtPt(t[0], t[1]), text: st.found, html: st.trace ? traceSvg(st.trace) : null }];
-  if (st.quiz) pages.push({ who: st.who ? '❓ ' + st.who.name : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
-  openDlg(pages, () => {
-    if (n) n.talking = false;
-    const stars = clamp(3 - (SIMPLE.on ? (SIMPLE.help === 2 ? 1 : 0) : p.fails) - S.quizFails, 1, 3), pov = SIMPLE.on ? null : earnPov(stars);   /* interface simple : se tromper ne coûte rien, se faire accompagner jusqu'au bout coûte une étoile */
+  /* la caméra plonge sur ce qu'on vient de trouver : le témoin, le voleur, ou la trace qu'il a laissée. Interface simple, sans question : pas de fenêtre, la réplique se lit dans la bulle au-dessus de l'indice suivant. */
+  const inBubble = SIMPLE.on && !st.quiz && !last, hold = inBubble ? 2.8 : 0;
+  if (n) startReveal(n.x, n.y, { hold, step: p.step }); else startReveal(t[0], t[1], { away: st.trace ? traceHeading(q, p.step) : null, hold, step: p.step });
+  const done = () => {
+    if (n) { n.talking = false; if (inBubble) n.talkUntil = W.time + 4; }
+    const helped = SIMPLE.on && SIMPLE.help === 2, errs = p.fails + S.quizFails; recordSolved(themeOf(st), errs, helped);
+    const stars = clamp(3 - (SIMPLE.on ? (helped ? 1 : 0) : p.fails) - S.quizFails, 1, 3), pov = SIMPLE.on ? null : earnPov(stars);   /* interface simple : se tromper ne coûte rien, se faire accompagner jusqu'au bout coûte une étoile */
     p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderProgress();
-    if (last) chapterDone(pov); else {
+    if (last) chapterDone(pov, SIMPLE.on && !st.quiz ? st : null); else {
       if (!SIMPLE.on) toast(pov ? pov.text : 'Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
       if (pov && pov.first) openDlg([povUnlockPage(null, () => setPov(true))]);
     }
-  });
+  };
+  const who = st.who ? st.who.name : '';
+  if (inBubble) { tellTale(spoken(st)); done(); return; }
+  if (SIMPLE.on && !st.quiz) { done(); return; }   /* la fin de l'enquête : la dernière réplique et le résultat, dans une seule fenêtre */
+  if (SIMPLE.on) { openDlg([{ who: who ? '❓ ' + who : '❓ Question du détective', tale: st.found, text: st.quiz.q, quiz: st.quiz }], done); return; }
+  const pages = [{ who: who ? '💬 ' + who : '🔍 Indice trouvé — ' + fmtPt(t[0], t[1]), text: st.found, html: st.trace ? traceSvg(st.trace) : null }];
+  if (st.quiz) pages.push({ who: who ? '❓ ' + who : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
+  openDlg(pages, done);
 }
 
-/* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) */
 /* Bilan de fin d'enquête : le chemin parcouru, étape par étape, avec les étoiles (interface complète) */
 const reviewPage = (q, p) => ({ who: `📋 Bilan : ${q.title}`, text: `Ton enquête, étape par étape :\n${q.steps.map((st, i) => `${i + 1}. ${st.title} — ${st.at ? `(${fmtCoord(st.at[0])} ; ${fmtCoord(st.at[1])})` : ''} ${'★'.repeat(p.stars[i] || 0)}`).join('\n')}` });
 
-export function chapterDone(pov) {
-  const q = QUESTS[W.id], p = prog(W.id), got = p.stars.reduce((a, b) => a + (b || 0), 0), max = q.steps.length * 3;
-  const next = CITY_ORDER.find(id => !isDone(id)), all = !next;
+/* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) ; st : la dernière étape, si sa réplique n'a pas encore été dite */
+export function chapterDone(pov, st = null) {
+  const q = QUESTS[W.id], p = prog(W.id), run = finishRun(W.id), next = CITY_ORDER.find(id => !isDone(id)), all = !next;
   burstConfetti(W.player.x, W.player.y);
-  const text = all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est complet ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective !\n${got} ★ sur ${max}`
-    : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or.\n${got} ★ sur ${max}`;
+  const text = (run.again ? 'Enquête refaite, détective !' : all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est complet ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective !` : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or.`) + `\n${run.text}`;
   const buttons = [...(maisonAllowed() ? [{ label: '🏡 Voir chez moi', cls: '', fn: () => enterMaison() }] : []), { label: 'Rester ici', cls: '' }];   /* « Rester ici » ou la ville suivante en dernier : c'est le bouton mis en avant */
-  if (next) buttons.push({ label: `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
-  const pet = petFrom(W.id), gain = maisonAllowed() ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
-  const res = { who: all ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
+  if (next) buttons.push({ label: SIMPLE.on ? 'Ville suivante' : `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
+  const pet = petFrom(W.id), gain = maisonAllowed() && !run.again ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
+  const res = { who: all && !run.again ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, tale: st ? spoken(st) : '', model: gain ? trophyParts(W.id) : null, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
   /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */
   fireworks(); emote(W.player, 'cheer', 4); for (const w of W.walkers) if (Math.hypot(w.x - W.player.x, w.y - W.player.y) < 5) emote(w, 'cheer', 4);
   openDlg([...(SIMPLE.on ? [] : [reviewPage(q, p)]), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);
@@ -176,6 +189,7 @@ export function findInteract() {
   for (const w of W.walkers) { const d = Math.hypot(w.x - P.x, w.y - P.y); if (d < bd) { bd = d; bw = w; } }
   if (bw) { const asked = prog(W.id).asked.includes(bw.idx); return { kind: 'walker', o: bw, label: bw.quiz && !asked ? '🙋 Répondre à sa question' : '💬 Parler au passant' }; }
   const gb = gadgetBeside(); if (gb) return gb;   /* la même manipulation, approchée par le côté ou par derrière */
+  const bo = boxAction(); if (bo) return bo;   /* un cadeau, une poubelle… à ouvrir (game/fouille.js) */
   let bl = null, br = 1;
   for (const l of W.C.looks) { const q = Math.hypot(l.x - P.x, l.y - P.y) / l.r; if (q < br) { br = q; bl = l; } }
   if (bl) return { kind: 'look', o: bl, label: `👁 Regarder : ${bl.name}` };
@@ -259,6 +273,7 @@ export function doAction(forceInspect) {
   if (it.kind === 'hunt') { collectHunt(it.o); return; }
   if (it.kind === 'door') { enterDoor(it.o); return; }
   if (it.kind === 'sidePick' || it.kind === 'sideGive') { doSideAction(it); return; }
+  if (it.kind === 'box') { openBox(it.o); return; }
   if (it.kind === 'look') {
     P.yaw = Math.atan2(it.o.y - P.y, it.o.x - P.x); P.anim = 'inspect'; P.animT = 0.9;
     const note = posterNote(it.o), o = it.o, p = prog(W.id), known = (p.objs || []).includes(o.k);
@@ -272,10 +287,13 @@ export function doAction(forceInspect) {
   P.anim = 'inspect'; P.animT = 0.8;
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn(); emote(P, 'think');
-    const cost = SIMPLE.on ? '' : ' Une erreur coûte une étoile.', cell = tableCell(), calc = EXPRESS.mode === 'story' ? stepCalc(W.id, prog(W.id).step) : null, trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
-    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne.${cost}` : `${(EXPRESS.mode === 'story' && st.at && explainMiss({ at: st.at }, toMath(P.x, P.y))) || `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis bien l'indice.`}${cost}`, 'warn');
-    if (EXPRESS.mode === 'express' || EXPRESS.mode === 'daily') expressWrong();
-    else { const p = prog(W.id); p.fails++; saveGame(); if (p.fails >= 2) $('caseHint').classList.add('show'); }
+    const story = EXPRESS.mode === 'story', cost = SIMPLE.on ? '' : ' Une erreur coûte une étoile.', cell = tableCell(), rien = `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis bien l'indice.`;
+    const wrong = cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne.` : '';
+    if (!story) { expressWrong((wrong || rien) + cost); return; }
+    const p = prog(W.id), calc = stepCalc(W.id, p.step), trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
+    const miss = !trap && !cell && st.at ? explainMiss({ at: st.at }, toMath(P.x, P.y)) : null; if (miss) recordMiss(miss.kind);
+    toast((trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : wrong || (miss ? miss.text : rien)) + cost, 'warn', miss && miss.axis);
+    p.fails++; saveGame(); if (p.fails >= 2) $('caseHint').classList.add('show');
   } else toast('Rien de spécial ici.');
 }
 

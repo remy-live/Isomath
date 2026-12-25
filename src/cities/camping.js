@@ -134,7 +134,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la campeuse', at: [11, 4], who: { id: 'livr', name: 'La campeuse', look: 'vacancier', off: [0.5, 0.4] },
         deliver: { item: { name: 'le chien de la campeuse', kind: 'dog', col: '#d6a77a', col2: '#8b5e34' }, spots: [[5, 4], [3, 4], [4, 5]],
           wrong: p => `« Ce n'est pas Guimauve ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 4, et son abscisse est le tiers de 15. »` },
-        clue: "Le chien a la même ordonnée que la campeuse (11 ; 4). Son abscisse est le tiers de 15. Ramène-le-lui.",
+        clue: "Le chien de la campeuse (11 ; 4). Ordonnée : la même. Abscisse : le tiers de 15. Ramène-le-lui.",
         hint: "Abscisse : 15 ÷ 3. L'ordonnée reste 4.",
         found: "« Guimauve ! Il a du sucre plein les moustaches : le voleur est passé par ici ! »",
         proof: [['seg', [11, 4], [5, 4], 1], ['pt', [11, 4], ''], ['pt', [5, 4], 'le bon']] },

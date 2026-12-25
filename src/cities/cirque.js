@@ -211,7 +211,7 @@ export default {
         quiz: { q: 'Quelle distance sépare les points (3 ; −3) et (−3 ; −3) ? Rappel : 1 carreau = 10 m.', opts: ['60 m', '30 m', '6 m', '90 m'], ok: 0, why: "De −3 à 3, il y a 6 carreaux : 6 × 10 m = 60 m." },
         proof: [['axis', [0, -7], [0, 7]], ['seg', [3, -3], [-3, -3], 1], ['pt', [3, -3], ''], ['pt', [-3, -3], 'symétrique']] },
       { lvl: '5e', title: 'Devant les cages', at: [-5, 0],
-        clue: "Depuis (−3 ; −3), l'abscisse diminue de 2, puis l'ordonnée augmente de 3.",
+        clue: "Pars du point (−3 ; −3). Abscisse : 2 de moins. Ordonnée : 3 de plus.",
         hint: "Abscisse : −3 − 2. Ordonnée : −3 + 3.",
         trace: 'poils:#e7e5e4', found: "Des poils de chat dans la sciure… et le caniche du clown a disparu, lui aussi !",
         proof: [['vec', [-3, -3], [-5, -3]], ['vec', [-5, -3], [-5, 0]], ['pt', [-3, -3], 'départ'], ['pt', [-5, 0], 'arrivée']] },
@@ -229,7 +229,7 @@ export default {
         quiz: { q: 'Combien vaut (−4) + (−2) ?', opts: ['−6', '6', '−2', '2'], ok: 0, why: 'On ajoute deux nombres négatifs : −4 − 2 = −6. Et −6 ÷ 2 = −3, l\'ordonnée du milieu.' },
         proof: [['seg', [6, -4], [0, -2]], ['pt', [6, -4], ''], ['pt', [0, -2], ''], ['pt', [3, -3], 'milieu']] },
       { lvl: '5e', title: 'Le voleur', at: [4, 1], who: { id: 'chatfunambule', ...THIEF('Le Chat Funambule', '#57534e', '#292524'), off: [0.5, -0.45] },
-        clue: "« Mon abscisse est l'opposé de −4. Mon ordonnée est le résultat de 4 − 3. »",
+        clue: "Le voleur se cache. Abscisse : l'opposé de −4. Ordonnée : 4 − 3.",
         hint: "L'opposé de −4, c'est 4.",
         found: "Le Chat Funambule ! « Tiens, ta vis… et celle du Compas d'Or. » Le Grand Chapiteau est ouvert !",
         proof: [['pt', [4, 1], '(4 ; 1)']] }

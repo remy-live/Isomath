@@ -6,6 +6,7 @@
    Ses faces sont de la sorte 1,02 : la neige ne les recouvre pas (render/gl.js). */
 import { M4 } from '../core/math3d.js';
 import { fmtCoord, TAU } from '../core/util.js';
+import { axesShown, PLAN } from '../game/plan.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { GLR } from './gl.js';
@@ -69,11 +70,12 @@ export function pushPlates(I, cam) {
   /* Une plaque se pose contre son axe, juste après la graduation, sans jamais le recouvrir : son écart dépend du côté qu'elle lui présente
      (tournée d'un quart de tour, c'est sa longueur qui est en travers). spanX, spanY : ses demi-dimensions le long des abscisses et des ordonnées. */
   const spanX = txt => (lying ? TALL : wide(txt)) * big / 2, spanY = txt => (lying ? wide(txt) : TALL) * big / 2, gap = TICK + 0.04, out = S.calm && C.mini ? -1 : 1;   /* out : sur la plage d'une mini-ville, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */
-  for (let i = A0; S.showAxes && i <= A1; i++) {   /* sans les axes, il ne reste que les nombres peints du lieu (dalles, cadran) */
+  const axes = axesShown() && !PLAN.on, [kx, ky] = W.axes.map(a => a.k), n = A1 - A0;   /* plan : les nombres sont écrits à l'écran, plus gros (render/guide-marks.js) */
+  for (let i = A0; axes && i <= A1; i++) {   /* sans les axes, il ne reste que les nombres peints du lieu (dalles, cadran) */
     if ((i - ox) % step !== 0) continue;
-    if (i !== ox) { const t = fmtCoord(i - ox); put(i, oy + out * (gap + spanY(t)), t, '#c81e3a'); }
-    if (i !== oy) { const t = fmtCoord(i - oy); put(ox + out * (gap + spanX(t)), i, t, '#1558d6'); }
+    if (i !== ox && i - A0 <= kx * n) { const t = fmtCoord(i - ox); put(i, oy + out * (gap + spanY(t)), t, '#c81e3a'); }
+    if (i !== oy && i - A0 <= ky * n) { const t = fmtCoord(i - oy); put(ox + out * (gap + spanX(t)), i, t, '#1558d6'); }
   }
-  if (S.showAxes) put(ox + out * (gap + spanX('O')), oy + out * (gap + spanY('O')), 'O', '#0f172a');
+  if (axes && kx > 0) put(ox + out * (gap + spanX('O')), oy + out * (gap + spanY('O')), 'O', '#0f172a');
   for (const ft of C.floorText || []) if (!(ft.off && ft.off())) put(ft.x, ft.y, ft.txt, ft.col);   /* off() : le nombre disparaît (dalle brisée) */
 }

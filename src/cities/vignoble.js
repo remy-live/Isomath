@@ -178,7 +178,7 @@ export default {
       { lvl: '6e', title: 'Le chien du vendangeur', at: [2, 10], who: { id: 'livr', name: 'Le vendangeur', look: 'jardiniere', off: [-0.5, 0] },
         deliver: { item: { name: 'le chien du vendangeur', kind: 'dog', col: '#78350f', col2: '#fde68a' }, spots: [[10, 12], [10, 8], [5, 12]],
           wrong: p => `« Ce n'est pas Chasselas ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse vaut 5 fois la mienne, 2, et son ordonnée les six cinquièmes de la mienne, 10. »` },
-        clue: "Le vendangeur est en (2 ; 10). Son chien : abscisse 5 × 2, ordonnée les six cinquièmes de 10. Ramène-le-lui.",
+        clue: "Le vendangeur est en (2 ; 10). Son chien. Abscisse : 5 × 2. Ordonnée : les six cinquièmes de 10. Ramène-le-lui.",
         hint: "Un cinquième de 10, c'est 2 : prends-en six.",
         found: "« Chasselas ! Merci. Il renifle vers la mise en bouteilles… »",
         proof: [['pt', [2, 10], ''], ['pt', [10, 12], 'le bon']] },

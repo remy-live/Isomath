@@ -9,7 +9,7 @@ const LOW = 0.1, ENOUGH = 0.9;   /* ce qui dépasse de moins que LOW ne cache ri
    Gardés tant qu'on parle du même endroit (le départ pose la question à chaque image). */
 const near = { C: null, x: 0, y: 0, pitch: 0, tris: [] };
 function around(x, y, z, pitch) {
-  const C = W.C; if (near.C === C && Math.hypot(near.x - x, near.y - y) < 0.5 && near.pitch <= pitch) return near.tris;
+  const C = W.C; if (near.C === C && near.house === !!(C.house && C.house.grow) && Math.hypot(near.x - x, near.y - y) < 0.5 && near.pitch <= pitch) return near.tris;
   const tris = [], k = 1 / Math.tan(pitch);
   const add = f => {
     const v = f.verts; if (!v || f.water || (f.alpha ?? 1) < 0.5) return;
@@ -18,9 +18,9 @@ function around(x, y, z, pitch) {
     if (top <= z + LOW || Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)) > (top - z) * k + 0.4) return;   /* trop bas pour sa distance */
     for (let i = 1; i < v.length - 1; i++) tris.push([v[0], v[i], v[i + 1]]);
   };
-  for (const p of flattenParts(C.parts)) p.faces.forEach(add);
+  for (const p of flattenParts(C.house && C.house.grow ? [...C.parts, ...C.house.parts] : C.parts)) p.faces.forEach(add);   /* C.house : la maison du départ (cities/clairiere.js) */
   C.ground.forEach(add);
-  return Object.assign(near, { C, x, y, pitch, tris }).tris;
+  return Object.assign(near, { C, house: !!(C.house && C.house.grow), x, y, pitch, tris }).tris;
 }
 
 /* le rayon qui part de o vers l'œil e traverse-t-il ce triangle ? (Möller-Trumbore) */

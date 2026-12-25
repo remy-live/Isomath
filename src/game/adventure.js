@@ -41,7 +41,7 @@ const COLORS = ['#dc2626', '#2563eb', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2'
 /* ---------- entrer dans l'aventure, changer de chapitre ---------- */
 export function startAdventure(i) {
   EXPRESS.mode = 'aventure'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null;
-  const a = advSave(); if (i === undefined && !a.cur && !a.done[CHAPTERS[0].id] && isDone('hameau')) { a.done[CHAPTERS[0].id] = 3; a.cur = 1; }   /* le premier chapitre est le départ guidé : on ne le rejoue pas à qui vient de le faire */
+  const a = advSave(); if (i === undefined && !a.cur && !a.done[CHAPTERS[0].id] && (SAVE.depart || isDone('hameau'))) { a.done[CHAPTERS[0].id] = 3; a.cur = 1; }   /* le premier chapitre est le départ guidé : on ne le rejoue pas à qui vient de le faire */
   ADV.i = Math.max(0, Math.min(CHAPTERS.length - 1, i ?? a.cur));
   enterChapter();
 }

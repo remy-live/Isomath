@@ -7,6 +7,7 @@ import { SFX } from '../game/audio.js';
 import { coinsLeft } from '../game/cosmetics.js';
 import { furnitureOf } from '../game/furniture.js';
 import { atMaison, CAM_KEYS, canStore, forSale, goMaison, maisonAllowed, maisonSave, newRooms, nextRoom, patPet, placeName, putFurniture, rebuildMaison, solvedCount, stockOf, storeFurniture, turnFurniture, whyNot } from '../game/maison.js';
+import { setPlan } from '../game/plan.js';
 import { curProfile } from '../game/profiles.js';
 import { isDone, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
@@ -18,6 +19,7 @@ import { playMode, renderProgress, updateCard } from './hud.js';
 import { PITCH_MAX, setPov } from './input.js';
 import { bindLivres, openLivres } from './livres-panel.js';
 import { toast } from './toast.js';
+import { fillModels, turntable } from './vitrine.js';
 
 const s = n => (n > 1 ? 's' : '');
 
@@ -46,7 +48,7 @@ export function updateMaisonCard() {
 }
 
 /* ---------- le panneau ---------- */
-let tab = 'meubles';
+let tab = 'meubles', shown = null;   /* shown : le trophée regardé de près */
 export function openMaison(t) { tab = t || tab; renderMaison(); $('maisonModal').classList.add('show'); }
 const closeMaison = () => $('maisonModal').classList.remove('show');
 export const maisonOpen = () => $('maisonModal').classList.contains('show');
@@ -59,7 +61,7 @@ const PANES = {
     const c = coinsLeft();
     return `<p class="maison-note">Choisis un meuble, puis donne ses coordonnées. Les pièces 💰 se gagnent en répondant aux passants et en essayant tout dans les villes.</p><div class="maison-grid">${forSale().map(f => {
       const n = stockOf(f.id), full = f.max && !n && (maisonSave().own[f.id] || 0) >= f.max, ok = !full, dear = !n && c < f.price;
-      return `<button class="maison-item${n > 0 ? ' have' : dear ? ' cher' : ''}" data-put="${f.id}"${ok ? '' : ' disabled'}><i>${f.icon}</i><b>${f.label}</b><small>${n > 0 ? `à poser${n > 1 ? ' : ' + n : ''}` : full ? 'déjà posé' : f.price ? `${f.price} 💰` : 'cadeau !'}${f.where === 'out' ? ' • jardin' : ''}</small></button>`;
+      return `<button class="maison-item${n > 0 ? ' have' : dear ? ' cher' : ''}" data-put="${f.id}"${ok ? '' : ' disabled'}><canvas data-model="meuble:${f.id}" data-size="76"></canvas><b>${f.label}</b><small>${n > 0 ? `à poser${n > 1 ? ' : ' + n : ''}` : full ? 'déjà posé' : f.price ? `${f.price} 💰` : 'cadeau !'}${f.where === 'out' ? ' • jardin' : ''}</small></button>`;
     }).join('')}</div>`;
   },
   animaux() {
@@ -68,13 +70,17 @@ const PANES = {
     const room = MAX_PETS - p.home.length;
     return `<p class="maison-note">${full ? `Ta maison est pleine : ${MAX_PETS} animaux. Pour en adopter un autre, l'un d'eux peut retourner au refuge. Il y est très bien, et tu pourras le reprendre.` : `Il y a de la place pour ${room > 1 ? `${room} animaux` : 'un animal'}. On les rencontre en résolvant des enquêtes.`}</p>${ANIMALS.slice().sort((a, b) => rank(a) - rank(b)).map(a => {
       const home = p.home.includes(a.id), met = petMet(a);
-      return `<div class="pet-row${home ? ' home' : met ? '' : ' off'}"><i>${met ? a.icon : '❔'}</i><span>${home ? `<label class="pet-name">✏️ <input data-name="${a.id}" maxlength="14" autocomplete="off" aria-label="Son nom" value="${escHtml(petName(a.id))}"></label>` : `<b>${met ? escHtml(petName(a.id)) : '???'}</b>`}${met ? a.met : petHow(a)}</span>
+      return `<div class="pet-row${home ? ' home' : met ? '' : ' off'}">${home ? `<div data-pet="${a.id}"></div>` : met ? `<canvas data-model="animal:${a.id}" data-size="76"></canvas>` : '<i>❔</i>'}<span>${home ? `<label class="pet-name">✏️ <input data-name="${a.id}" maxlength="14" autocomplete="off" aria-label="Son nom" value="${escHtml(petName(a.id))}"></label>` : `<b>${met ? escHtml(petName(a.id)) : '???'}</b>`}${met ? a.met : petHow(a)}</span>
         <span class="pet-btns">${home ? `<button class="pbtn${p.walk === a.id ? ' green' : ''}" data-walk="${a.id}" aria-pressed="${p.walk === a.id}">${p.walk === a.id ? '✔ M\'accompagne' : 'M\'accompagner'}</button><button class="pbtn" data-leave="${a.id}">Au refuge</button>` : met ? `<button class="pbtn green" data-adopt="${a.id}"${full ? ' disabled style="opacity:.5"' : ''}>Adopter</button>` : ''}</span></div>`;
     }).join('')}`;
   },
   trophees() {
     const k = solvedCount();
-    return `<p class="maison-note">${k} trophée${s(k)} sur ${CITY_ORDER.length}. Chaque enquête résolue en pose un sur l'étagère, et ajoute un morceau au Compas d'Or.</p><div class="pieces">${CITY_ORDER.map(id => (isDone(id) ? `<span class="piece got">🏆 ${TROPHIES[id][0]} <small>• ${QUESTS[id].piece}</small></span>` : `<span class="piece">○ ${CITY_DEFS[id].label}</span>`)).join('')}</div>`;
+    if (!shown || !isDone(shown)) shown = CITY_ORDER.filter(isDone).pop() || null;
+    return `${shown ? `<div class="trophy-view"><span id="trophyView"></span><span><b>${TROPHIES[shown][0]}</b><small>${CITY_DEFS[shown].label} : ${QUESTS[shown].piece} du Compas d'Or</small><small>Fais-le tourner avec ton doigt.</small></span></div>` : ''}
+      <p class="maison-note">${k} trophée${s(k)} sur ${CITY_ORDER.length}. Chaque enquête résolue en pose un sur l'étagère, et ajoute un morceau au Compas d'Or.</p>
+      <div class="maison-grid">${CITY_ORDER.filter(isDone).map(id => `<button class="maison-item have${id === shown ? ' on' : ''}" data-trophy="${id}"><canvas data-model="trophee:${id}" data-size="76"></canvas><b>${TROPHIES[id][0]}</b></button>`).join('')}</div>
+      <details class="method"><summary>Ceux qu'il te reste à gagner : ${CITY_ORDER.length - k}</summary><div class="pieces">${CITY_ORDER.filter(id => !isDone(id)).map(id => `<span class="piece">○ ${CITY_DEFS[id].label}</span>`).join('')}</div></details>`;
   }
 };
 
@@ -87,6 +93,10 @@ export function renderMaison() {
   on('adopt', id => { if (adoptPet(id)) { SFX.ok(); toast(`${petName(id)} s'installe chez toi !`, 'ok'); redo(); } });
   on('leave', id => { leavePet(id); toast(`${petName(id)} retourne au refuge. Tu peux le reprendre quand tu veux.`); redo(); });
   on('walk', id => { walkPet(id); toast(petSave().walk === id ? `${petName(id)} t'accompagnera en ville.` : `${petName(id)} reste à la maison.`, 'ok'); renderMaison(); });
+  on('trophy', id => { shown = id; renderMaison(); body.parentNode.scrollTop = body.scrollTop = 0; });
+  /* les objets, en 3D (ui/vitrine.js) : des vignettes ; les animaux de la maison et le trophée choisi tournent */
+  fillModels(body); if ($('trophyView')) $('trophyView').appendChild(turntable(`trophee:${shown}`, 150));
+  body.querySelectorAll('[data-pet]').forEach(e => e.appendChild(turntable(`animal:${e.dataset.pet}`, 76)));
   body.querySelectorAll('[data-name]').forEach(i => i.addEventListener('change', () => renamePet(i.dataset.name, i.value)));
 }
 
@@ -100,7 +110,7 @@ export const placingGhost = () => { const p = PLACING.id && point(); return p ? 
 /* sur un téléphone, droit ou couché, on pose vu de dessus : les nombres des axes y sont les plus grands */
 const smallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 600;
 export function startPlacing(id, move = null) {
-  setPov(false);
+  setPov(false); setPlan(false);   /* poser un meuble a sa propre vue */
   PLACING.cam = PLACING.cam || Object.fromEntries(CAM_KEYS.map(k => [k, S[k]]));
   Object.assign(PLACING, { id, move, v: ['', ''], f: 0, r: move ? move.r || 0 : 0, top: smallScreen() }); W.frozen = true; W.player.path = null;
   document.body.classList.add('placing'); $('placeBar').classList.add('show');

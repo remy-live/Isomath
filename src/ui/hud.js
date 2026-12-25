@@ -1,12 +1,12 @@
 /* Interface : fiche d'enquête, boutons de villes, carnet. */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
-import { $ } from '../core/dom.js';
+import { $, escHtml } from '../core/dom.js';
 import { hm, typo } from '../core/util.js';
 import { advCard, advChapters, advClock, advDirty, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
-import { CALCS, calcSetting, stepClue } from '../game/calc.js';
+import { CALCS, calcSetting, stepClue, stepHint } from '../game/calc.js';
 import { CODES } from '../game/codes.js';
-import { CFG } from '../game/config.js';
+import { CFG, viewLocked } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
@@ -14,9 +14,11 @@ import { gadgetBook } from '../game/gadgets.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { atMaison, maisonAllowed } from '../game/maison.js';
+import { PLAN } from '../game/plan.js';
 import { POV } from '../game/pov.js';
+import { fmtTime, houseRecord, maxStars } from '../game/reprise.js';
 import { fmtReserve, povFree, povReserve } from '../game/reward.js';
-import { isDone, lastCity, prog, resetSave, SAVE, saveGame } from '../game/save.js';
+import { isDone, lastCity, prog, replaying, resetSave, SAVE, saveGame, starsIn, starSum } from '../game/save.js';
 import { sideLineText } from '../game/sidequests.js';
 import { SIMPLE, wantsSimple } from '../game/simple.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
@@ -28,6 +30,7 @@ import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
 import { guidePush } from './guide.js';
 import { updateMaisonCard } from './maison-panel.js';
+import { hail, paint } from './paint.js';
 import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
 
@@ -39,6 +42,7 @@ export function syncToggles() {
   $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
   $('btnVille').setAttribute('aria-pressed', String(!POV.on && !S.is2D)); $('btnDessus').setAttribute('aria-pressed', String(!POV.on && !!S.is2D)); $('btnPas').setAttribute('aria-pressed', String(POV.on));
+  $('btnPlan').setAttribute('aria-pressed', String(PLAN.on)); $('btnPlan').hidden = viewLocked() || !!(W.C && W.C.fixedView);
   syncPas();
 }
 
@@ -60,11 +64,11 @@ export function cityUnlocked(id) {
 export function storyCity() {
   if (CFG.lock.has('ville')) return W.id;
   const here = CITY_DEFS[W.id].place ? lastCity() : W.id;   /* depuis la maison, on repart d'où l'on venait */
-  if (!isDone(here) && cityUnlocked(here)) return here;
+  if ((!isDone(here) || (replaying(here) && prog(here).step > 0)) && cityUnlocked(here)) return here;   /* une enquête qu'on est en train de refaire se reprend aussi */
   return CITY_ORDER.find(id => !isDone(id)) || here;
 }
 
-const totalStars = () => CITY_ORDER.reduce((a, id) => a + prog(id).stars.reduce((x, y) => x + (y || 0), 0), 0);
+const totalStars = () => CITY_ORDER.reduce((a, id) => a + starSum(prog(id)), 0);
 
 /* Étoiles, pièces et grade (barre du haut), et l'accueil s'il est ouvert */
 export function renderProgress() {
@@ -79,10 +83,10 @@ export const started = () => Object.values(SAVE.cities).some(c => c.step > 0 || 
 /* L'accueil : continuer la grande enquête, en grand ; les autres jeux et le choix d'une ville, repliés. Méta des cartes, niveau des affaires express, frise des villes */
 export function renderHome() {
   const g = GRADES[currentGrade()], e = exSave(), sc = storyCity(), q = QUESTS[sc], p = prog(sc), d = e.daily[todayKey()];
-  $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
+  $('homeTitle').textContent = hail('Prêt, détective ?'); $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
   $('homeIntro').textContent = started() ? '' : `Le Compas d'Or a été volé, morceau par morceau. À toi de le retrouver, dans ${NB_TXT} villes !`;
   renderProfileChip(); $('btnMaison').style.display = maisonAllowed() ? '' : 'none';
-  $('storyMeta').textContent = isDone(sc) ? 'Toutes les villes sont résolues : rejoue celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
+  $('storyMeta').textContent = isDone(sc) && !replaying(sc) ? 'Toutes les villes sont résolues : refais celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
   $('btnStart').textContent = started() ? 'Continuer' : 'Commencer';
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
@@ -93,10 +97,16 @@ export function renderHome() {
     const b = document.createElement('button'), open = cityUnlocked(id), done = isDone(id), cp = prog(id), n = QUESTS[id].steps.length;
     b.className = 'city-chip' + (done ? ' done' : id === sc ? ' cur' : '');
     b.disabled = !open;
-    b.innerHTML = `<b>${CITY_DEFS[id].icon} ${CITY_DEFS[id].label}</b><small>${done ? '✔ Résolue' : !open ? '🔒 Fermée' : cp.step ? `En cours • ${cp.step}/${n}` : 'Ouverte'}</small>`;
+    b.innerHTML = `<b>${CITY_DEFS[id].icon} ${CITY_DEFS[id].label}</b><small>${done ? cityScore(id) : !open ? '🔒 Fermée' : cp.step ? `En cours • ${cp.step}/${n}` : 'Ouverte'}</small>`;
     b.addEventListener('click', () => { SFX.click(); playMode('story', id); });
     row.appendChild(b);
   });
+}
+
+/* ce qu'on a gagné dans une ville résolue : ses étoiles, son meilleur temps, et celui de la maison s'il est à quelqu'un d'autre */
+function cityScore(id) {
+  const p = prog(id), h = houseRecord(id), time = p.time ? ` • ${fmtTime(p.time)}` : '';
+  return `✔ ${starSum(p)}/${maxStars(id)} ★${time}${h && (!p.time || h.time < p.time) ? `<br>🏅 ${escHtml(h.name)} : ${fmtTime(h.time)}` : p.time && h ? ' 🏅' : ''}`;
 }
 
 export function openHome() { closeDlg(true); renderHome(); $('homeModal').classList.add('show'); }
@@ -121,7 +131,7 @@ function updateExpressCard() {
   $('caseChapter').textContent = d ? `Défi du jour • affaire ${d.idx + 1}/${d.cases.length}` : `Express • ${e.solved} résolue${e.solved > 1 ? 's' : ''}`;
   $('caseHint').textContent = c ? typo('💡 ' + c.hint) : '';
   if (live) {
-    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').textContent = typo(c.clue);
+    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').innerHTML = paint(c.clue);
     $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '⚡'; $('caseTitle').textContent = c ? 'Affaire classée !' : 'Affaires express';
@@ -135,14 +145,14 @@ function updateExpressCard() {
 function updateVisitCard() {
   const v = visitCard();
   $('caseDots').style.display = 'none'; $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
-  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = typo(v.clue); $('caseMeta').textContent = v.meta;
+  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').innerHTML = paint(v.clue); $('caseMeta').textContent = v.meta;
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
 }
 
 function updateAdvCard() {
   const v = advCard(), dots = $('caseDots');
   dots.style.display = 'none';   /* trop de chapitres pour une rangée de points : le numéro du chapitre suffit */
-  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = typo(v.clue);
+  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').innerHTML = paint(v.clue);
   $('caseHint').textContent = typo('💡 ' + v.hint); $('btnCaseHint').style.display = v.hint ? '' : 'none'; $('btnCaseHint').textContent = '💡 Indice';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false); showBtn('btnAdvUndo', v.soko); showBtn('btnAdvReset', true);
   $('caseMeta').textContent = v.meta;
@@ -165,11 +175,11 @@ export function updateCard() {
   $('caseHint').classList.remove('show'); $('caseBody').scrollTop = 0;
   if (st) {
     $('caseLvl').textContent = st.lvl; $('caseTitle').textContent = `${p.step + 1}/${q.steps.length} • ${st.title}`;
-    $('caseClue').textContent = typo(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + st.hint); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
+    $('caseClue').innerHTML = paint(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + stepHint(W.id, p.step)); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
     $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : touche sa pastille dans la frise, en haut.`;
-    $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '↺ Rejouer';
+    $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '↺ Refaire';
   }
 }
 
@@ -217,9 +227,9 @@ export function renderBook() {
   CITY_ORDER.forEach(id => { html += `<span class="piece ${isDone(id) ? 'got' : ''}">${isDone(id) ? '✔' : '○'} ${QUESTS[id].piece}</span>`; });
   html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 💰 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p></details>`;
   CITY_ORDER.forEach(id => {
-    const q = QUESTS[id], p = prog(id), C = CITY_DEFS[id];
-    html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${Math.min(p.step, q.steps.length)}/${q.steps.length} • ${p.coins} 💰 • curiosités ${p.spots.length}</span></div>`;
-    for (let i = 0; i < Math.min(p.step, q.steps.length); i++) { const st = q.steps[i]; html += `<div class="book-item"><b>${'★'.repeat(p.stars[i] || 1)}${'☆'.repeat(3 - (p.stars[i] || 1))} ${st.title} <span>(${st.lvl})</span></b><span>${st.found}</span></div>`; }
+    const q = QUESTS[id], p = prog(id), C = CITY_DEFS[id], n = isDone(id) ? q.steps.length : p.step, stars = starsIn(p);
+    html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${n}/${q.steps.length}${p.time ? ` • ⏱ ${fmtTime(p.time)}` : ''} • ${p.coins} 💰 • curiosités ${p.spots.length}</span></div>`;
+    for (let i = 0; i < n; i++) { const st = q.steps[i]; html += `<div class="book-item"><b>${'★'.repeat(stars[i] || 1)}${'☆'.repeat(3 - (stars[i] || 1))} ${st.title} <span>(${st.lvl})</span></b><span>${st.found}</span></div>`; }
   });
   const e = exSave(), gi = currentGrade(), next = GRADES[gi + 1], nm = masteredCount(e.skills);
   html += `<div class="book-city"><span>🎖️ Compétences du détective</span><span>${GRADES[gi].icon} ${GRADES[gi].label}</span></div>`;

@@ -142,7 +142,7 @@ export default {
       { lvl: '6e', title: 'Le chien du pêcheur', at: [13, 9], who: { id: 'livr', name: 'Le pêcheur', look: 'pecheur', off: [0.3, -0.6] },
         deliver: { item: { name: 'le chien du pêcheur', kind: 'dog', col: '#1f2937', col2: '#f5f5f4' }, spots: [[4, 9], [9, 4], [4, 7]],
           wrong: p => `« Ce n'est pas Sardine ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 9, et son abscisse vaut la mienne moins 9. »` },
-        clue: "Le chien a la même ordonnée que le pêcheur (13 ; 9). Son abscisse vaut 9 de moins. Ramène-le au pêcheur.",
+        clue: "Le chien du pêcheur (13 ; 9). Ordonnée : la même. Abscisse : 9 de moins. Ramène-le au pêcheur.",
         hint: "L'ordonnée reste 9. Abscisse : 13 − 9.",
         found: "« Sardine ! Merci. Il regarde la mer… La monitrice de voile a tout vu. »",
         proof: [['seg', [13, 9], [4, 9], 1], ['pt', [13, 9], ''], ['pt', [4, 9], 'le bon']] },

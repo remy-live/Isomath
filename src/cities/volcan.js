@@ -133,7 +133,7 @@ export default {
       { lvl: '4e', title: 'Le chien du géologue', at: [-4, -4], who: { id: 'livr', name: 'Le géologue', look: 'archeologue', off: [-0.5, 0.3] },
         deliver: { item: { name: 'le chien du géologue', kind: 'dog', col: '#57534e', col2: '#f5f5f4' }, spots: [[6, 4], [-6, 4], [-6, -4]],
           wrong: p => `« Ce n'est pas Basalte ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse est le produit de la mienne, −4, par −1,5 ; son ordonnée, le produit de la mienne, −4, par −1. »` },
-        clue: "Le géologue est en (−4 ; −4). Son chien : abscisse (−4) × (−1,5), ordonnée (−4) × (−1). Ramène-le-lui.",
+        clue: "Le géologue est en (−4 ; −4). Son chien. Abscisse : (−4) × (−1,5). Ordonnée : (−4) × (−1). Ramène-le-lui.",
         hint: "Deux nombres négatifs : leur produit est positif.",
         found: "« Basalte ! Merci. Il regarde vers le bas de la pente… »",
         proof: [['pt', [-4, -4], ''], ['pt', [6, 4], 'le bon']] },

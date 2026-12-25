@@ -162,7 +162,7 @@ export default {
         quiz: { q: 'Chez les Mayas, que vaut un nombre écrit avec 3 barres et 4 points ?', opts: ['19', '34', '7', '15'], ok: 0, why: '3 barres valent 3 × 5 = 15, et 4 points valent 4 : 15 + 4 = 19.' },
         proof: [['pt', [4, 7], '(4 ; 7)']] },
       { lvl: '6e', title: 'Le voleur', at: [9, 7], who: { id: 'chatruines', ...THIEF('Le Chat des Ruines', '#78716c', '#44403c'), off: [0.45, 0.4] },
-        clue: "« Mon abscisse : 81 ÷ 9. Mon ordonnée : 56 ÷ 8. »",
+        clue: "Le voleur se cache. Abscisse : 81 ÷ 9. Ordonnée : 56 ÷ 8.",
         hint: "9 × ? = 81. Puis 8 × ? = 56.",
         found: "Le Chat des Ruines ! « Voilà la clé. » Pour sortir, il reste trois portes : lis la stèle !",
         proof: [['pt', [9, 7], '(9 ; 7)']] }

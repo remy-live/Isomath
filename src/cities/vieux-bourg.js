@@ -120,7 +120,7 @@ export default {
         found: "« Oui, à la fontaine ! Puis son abscisse a diminué de 4, et son ordonnée a augmenté de 3. »",
         proof: [['axis', [9, 0.5], [9, 7]], ['seg', [3, 2], [9, 5], 1], ['seg', [15, 2], [9, 5], 1], ['pt', [3, 2], 'T1'], ['pt', [15, 2], 'T2']] },
       { lvl: '4e', title: 'Le raccourci de Pythagore', at: [5, 8],
-        clue: "Depuis la fontaine (9 ; 5), l'abscisse diminue de 4, puis l'ordonnée augmente de 3. Où est l'ombre ?",
+        clue: "Pars de la fontaine (9 ; 5). Abscisse : 4 de moins. Ordonnée : 3 de plus.",
         hint: "Abscisse : 9 − 4. Ordonnée : 5 + 3.",
         trace: 'inscription', found: "Au pied du pont, une inscription est gravée dans la pierre…",
         quiz: { q: 'À vol d\'oiseau, quelle distance sépare la fontaine (9 ; 5) du point (5 ; 8) ?', opts: ['500 m', '600 m', '700 m', '1 200 m'], ok: 0, why: '4² + 3² = 25 = 5² : 500 m à vol d\'oiseau (et non 700 m en suivant les deux côtés).' },
@@ -139,7 +139,7 @@ export default {
         found: "« Camembert ! Merci, détective. Il a griffé un voleur près des remparts. »",
         proof: [['pt', [11, 16], 'le bon'], ['pt', [4, 14], '']] },
       { lvl: '4e', title: 'Cinq cents mètres de la Chapelle', at: [13, 15], who: { id: 'fouine', ...THIEF('La Fouine Médiatrice', '#78716c', '#f5f5f4'), off: [0.5, 0.4] },
-        tool: 'regle', clue: "Elle se cache à 5 carreaux de la Chapelle (9 ; 12). Son abscisse vaut 13, son ordonnée est plus grande que 12.",
+        tool: 'regle', clue: "Elle se cache à 5 carreaux de la Chapelle (9 ; 12). Abscisse : 13. Ordonnée : plus grande que 12.",
         hint: "Écart des abscisses : 13 − 9 = 4. Cherche l'écart d des ordonnées : 4² + d² = 5².",
         found: "La Fouine Médiatrice ! « Trois, quatre, cinq… encore ce triangle ! Prends la pointe du Compas. »",
         proof: [['circ', [9, 12], 5], ['axis', [13, 6], [13, 17.5]], ['seg', [9, 12], [13, 15]], ['pt', [9, 12], 'Chapelle'], ['pt', [13, 15], ''], ['pt', [13, 9], '']] }

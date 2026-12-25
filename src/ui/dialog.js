@@ -5,6 +5,8 @@ import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { questionFigure } from './draft.js';
+import { hail, paint } from './paint.js';
+import { turntable } from './vitrine.js';
 
 export function openDlg(pages, onDone) { S.dlg = { pages, i: 0, onDone, solved: false }; W.frozen = true; W.player.path = null; renderDlg(); SFX.talk(); }
 
@@ -12,7 +14,7 @@ export function closeDlg(silent) { if (!S.dlg) return; const d = S.dlg; S.dlg = 
 
 export function renderDlg() {
   const d = S.dlg, pg = d.pages[d.i]; d.solved = !pg.quiz && !pg.num;
-  $('dlgWho').textContent = pg.who; $('dlgText').textContent = typo(pg.text);
+  $('dlgWho').textContent = hail(pg.who); $('dlgText').innerHTML = paint(pg.text); $('dlgTale').innerHTML = paint(pg.tale || ''); $('dlgTale').hidden = !pg.tale;   /* tale : ce qu'on vient d'entendre, en petit, au-dessus de la question */
   const fig = pg.quiz ? questionFigure(pg.text) : null;   /* schéma des points cités dans une question */
   $('dlgFig').innerHTML = fig || ''; $('dlgFig').style.display = fig ? '' : 'none';
   if (fig && /distance|vol d'oiseau|parcour/i.test(pg.text)) {   /* indice : le triangle rectangle en pointillés */
@@ -21,6 +23,7 @@ export function renderDlg() {
     $('dlgFig').appendChild(b);
   }
   if (pg.table) { $('dlgFig').style.display = ''; for (const t of [].concat(pg.table)) $('dlgFig').appendChild(tableFigure(t)); }   /* fiches horaires, tarifs : un ou plusieurs tableaux à lire */
+  if (pg.model) { $('dlgFig').style.display = ''; $('dlgFig').appendChild(turntable(pg.model, 150)); }   /* un objet gagné, en 3D : il tourne sur lui-même (ui/vitrine.js) */
   if (pg.html) { $('dlgFig').style.display = ''; $('dlgFig').insertAdjacentHTML('beforeend', pg.html); }   /* un message codé, dessiné */
   $('dlg').classList.toggle('wide', !!pg.table);
   const opts = $('dlgOpts'), why = $('dlgWhy'), foot = $('dlgFoot'); opts.innerHTML = ''; opts.classList.remove('mg'); foot.innerHTML = ''; why.className = 'dlg-why'; why.textContent = '';
@@ -42,12 +45,12 @@ export function renderDlg() {
           [...opts.children].forEach((x, j) => { x.disabled = true; if (j === pg.quiz.ok) x.classList.add('good'); });
           if (!good) b.classList.add('bad');
           why.className = 'dlg-why show' + (good ? '' : ' warn');
-          why.textContent = typo((good ? '✔ Bravo ! +1 💰 — ' : '✘ Raté : la bonne réponse était ' + pg.quiz.opts[pg.quiz.ok] + '. ') + pg.quiz.why);
+          why.innerHTML = paint((good ? '✔ Bravo ! +1 💰 — ' : '✘ Raté : la bonne réponse était ' + pg.quiz.opts[pg.quiz.ok] + '. ') + pg.quiz.why);
           if (good) SFX.ok(); else SFX.warn();
           if (pg.quiz.onAnswer) pg.quiz.onAnswer(good);
           addNext(); return;
         }
-        if (k === pg.quiz.ok) { d.solved = true; b.classList.add('good'); why.className = 'dlg-why show'; why.textContent = typo('✔ ' + pg.quiz.why); SFX.ok(); addNext(); }
+        if (k === pg.quiz.ok) { d.solved = true; b.classList.add('good'); why.className = 'dlg-why show'; why.innerHTML = paint('✔ ' + pg.quiz.why); SFX.ok(); addNext(); }
         else { b.classList.add('bad'); b.disabled = true; S.quizFails++; why.className = 'dlg-why show warn'; why.textContent = 'Pas tout à fait… réfléchis encore, tu peux réessayer.'; SFX.warn(); }
       });
       opts.appendChild(b);

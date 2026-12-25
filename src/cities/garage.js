@@ -41,7 +41,7 @@ export default {
         hint: "Abscisse 3 sur l'axe rouge, ordonnée 3 sur l'axe bleu.",
         found: "« Il est parti avec une vieille voiture : elle boit 6 litres pour 100 km ! »" },
       { lvl: '6e', title: 'Le plein pour 200 km', at: [12, 3], who: { id: 'pompiste', name: 'Le pompiste', look: 'pompiste', off: [-0.63, 0.63] },
-        clue: "La voiture consomme 6 litres pour 100 km. L'abscisse : le nombre de litres pour 200 km. L'ordonnée : 3.",
+        clue: "La voiture consomme 6 litres pour 100 km. Abscisse : le nombre de litres pour 200 km. Ordonnée : 3.",
         hint: "200 km, c'est 2 fois 100 km : il faut 2 fois plus de litres.",
         found: "« Douze litres tout rond ! Puis il est allé laver sa voiture. »",
         proof: [['pt', [12, 3], '2 × 6 = 12 L']] },
@@ -69,7 +69,7 @@ export default {
         found: "« Boulon ! Au pied ! Merci. Ton voleur, lui, roulait à 90 km/h. »",
         proof: [['pt', [15, 12], '(15 ; 12)']] },
       { lvl: '5e', title: 'Dix minutes à 90 km/h', at: [15, 15], who: { id: 'chatcambouis', ...THIEF('Le Chat Cambouis', '#1f2937', '#9ca3af'), off: [-0.63, -0.63] },
-        clue: "Il roule à 90 km/h. Son abscisse et son ordonnée valent les kilomètres parcourus en 10 minutes.",
+        clue: "Il roule à 90 km/h. Abscisse : les kilomètres parcourus en 10 minutes. Ordonnée : le même nombre.",
         hint: "En 60 minutes, il fait 90 km. 10 minutes, c'est 6 fois moins.",
         found: "Le Chat Cambouis, au Contrôle Technique ! « Contrôle raté… Tenez, votre écrou papillon. »",
         proof: [['pt', [15, 15], '90 ÷ 6 = 15 km']] }
