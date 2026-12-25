@@ -1,6 +1,7 @@
 /* Point d'entrée : boucle de jeu et démarrage. */
 import { CITY_DEFS, CITY_ORDER, QUESTS } from './cities/index.js';
 import { $ } from './core/dom.js';
+import { M4 } from './core/math3d.js';
 import { clamp, fmtCoord, fmtFr } from './core/util.js';
 import { CHAPTERS } from './game/adventure-chapters.js';
 import { ADV, advAction, advGoto, advSave, advSkip, advTap, advUndo, tickAdv } from './game/adventure.js';
@@ -34,6 +35,7 @@ import { LIFT } from './game/lift-core.js';
 import { loadCity } from './game/loader.js';
 import { goMaison, maisonSave, maisonTargets, putFurniture, roomOpen, solvedCount, tickMaison, whyNot } from './game/maison.js';
 import { NAV } from './game/nav.js';
+import { axesShown, PLAN, tickPlan } from './game/plan.js';
 import { POV, povCamera, povInput, updatePov } from './game/pov.js';
 import { curProfile, profiles, profilesOn, takePicked } from './game/profiles.js';
 import { PUZZLES } from './game/puzzles.js';
@@ -83,7 +85,7 @@ export function step(dt) {
   const raw = inputRaw();
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt, raw.stick) : inputVec()));
   if (POV.on) updatePov(dt);
-  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickRun(dt); tickReveal(dt); tickHail(); tickMaison(dt);
+  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickRun(dt); tickReveal(dt); tickPlan(); tickHail(); tickMaison(dt);
   tickExpress(dt); tickDepart(dt); tickSimple(dt); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt); tickHome(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
@@ -97,7 +99,8 @@ export function render(dt) {
   resizeOverlay(vis);
   const cam = curCam(), inst = [];
   collectInstances(inst, cam, vis);
-  const statics = [{ mesh: W.mesh }]; if (S.showGrid) statics.push({ mesh: W.gridMesh }); if (S.showAxes) statics.push({ mesh: W.axesMesh });
+  const statics = [{ mesh: W.mesh }]; if (S.showGrid || PLAN.on) statics.push({ mesh: W.gridMesh });
+  if (axesShown()) W.axes.forEach((a, i) => { if (a.k > 0) { const { ox, oy } = W.C.math; inst.push({ mesh: a.mesh, M: a.k === 1 ? M4.I() : M4.mul(M4.T(ox, oy, 0), i ? M4.S(1, a.k, 1) : M4.S(a.k, 1, 1), M4.T(-ox, -oy, 0)), air: true, noLine: true }); } });
   /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
   const T0 = curTheme(), T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
   /* W.C.bg : un lieu impose la couleur de ce qui l'entoure (le noir de l'espace, l'ombre d'une galerie souterraine) */

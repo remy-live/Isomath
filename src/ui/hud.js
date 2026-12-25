@@ -6,7 +6,7 @@ import { advCard, advChapters, advClock, advDirty, advSave } from '../game/adven
 import { SFX } from '../game/audio.js';
 import { CALCS, calcSetting, stepClue } from '../game/calc.js';
 import { CODES } from '../game/codes.js';
-import { CFG } from '../game/config.js';
+import { CFG, viewLocked } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
@@ -14,6 +14,7 @@ import { gadgetBook } from '../game/gadgets.js';
 import { curStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { atMaison, maisonAllowed } from '../game/maison.js';
+import { PLAN } from '../game/plan.js';
 import { POV } from '../game/pov.js';
 import { fmtTime, houseRecord, maxStars } from '../game/reprise.js';
 import { fmtReserve, povFree, povReserve } from '../game/reward.js';
@@ -40,6 +41,7 @@ export function syncToggles() {
   $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
   $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
   $('btnVille').setAttribute('aria-pressed', String(!POV.on && !S.is2D)); $('btnDessus').setAttribute('aria-pressed', String(!POV.on && !!S.is2D)); $('btnPas').setAttribute('aria-pressed', String(POV.on));
+  $('btnPlan').setAttribute('aria-pressed', String(PLAN.on)); $('btnPlan').hidden = viewLocked() || !!(W.C && W.C.fixedView);
   syncPas();
 }
 

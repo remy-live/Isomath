@@ -17,6 +17,7 @@ import { spawnHunt } from './hunt.js';
 import { spawnHomePets } from './maison.js';
 import { NAV } from './nav.js';
 import { poiText } from './places.js';
+import { PLAN } from './plan.js';
 import { enterPov, POV } from './pov.js';
 import { plantCodes, spawnCodes } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
@@ -61,7 +62,8 @@ export function buildHelpers(C) {
     ax.push({ verts: [[i - 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy + 0.11, z + 0.001], [i - 0.03, oy + 0.11, z + 0.001]], color: '#9f1239', noEdge: true, n: [0, 0, 1], kind: MARK },
       { verts: [[ox - 0.11, i - 0.03, z + 0.001], [ox + 0.11, i - 0.03, z + 0.001], [ox + 0.11, i + 0.03, z + 0.001], [ox - 0.11, i + 0.03, z + 0.001]], color: '#1e40af', noEdge: true, n: [0, 0, 1], kind: MARK });
   }
-  return { grid: GLR.mesh([{ faces: gl }]), axes: GLR.mesh([{ faces: ax }]) };
+  const red = new Set(['#d13448', '#9f1239']), of = f => GLR.mesh([{ faces: ax.filter(f) }]);
+  return { grid: GLR.mesh([{ faces: gl }]), axes: [{ mesh: of(f => red.has(f.color)), k: 1 }, { mesh: of(f => !red.has(f.color)), k: 1 }] };   /* l'axe des abscisses, l'axe des ordonnées ; k : ce qu'on en voit, de 0 à 1 (le départ les fait pousser) */
 }
 
 /* Ombre de contact : un liseré sombre au sol autour de chaque bâtiment, pour qu'il ait l'air posé et non collé sur le plan */
@@ -77,7 +79,7 @@ function contactShadows(C) {
 }
 
 export function loadCity(id, opts = {}) {
-  if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); GLR.free(W.axesMesh); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
+  if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); W.axes.forEach(a => GLR.free(a.mesh)); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
   const def = CITY_DEFS[id], C = def.build(); S.cz = 0;   /* la caméra revient au niveau du sol (la Tour la fait monter avec l'ascenseur) */
   C.mini = !!def.mini;   /* mini-ville : une prise en main, sans services des passants ni chasse de fête (trop peu de place) */
   C.life = lifeOf(id); if (C.life < 5) C.spots = [];   /* ce qui vit autour de l'enquête arrive peu à peu (game/simple.js) */
@@ -108,7 +110,7 @@ export function loadCity(id, opts = {}) {
   W.mesh = GLR.mesh([{ faces: C.ground }, ...C.parts]);
   W.shadowSun = curTheme().sun; W.shadow = GLR.shadowMesh(buildShadows(C, W.shadowSun));
   C.pois.forEach(p => C.looks.push({ k: 'poi', x: p.x, y: p.y, r: 1.05, name: p.name, text: p.text || poiText(p.name) }));
-  const h = buildHelpers(C); W.gridMesh = h.grid; W.axesMesh = h.axes;
+  const h = buildHelpers(C); W.gridMesh = h.grid; W.axes = h.axes;
   W.anim = C.anim.map(a => ({ mesh: GLR.mesh(a.parts), fn: a.fn }));
   spawnActors(C); spawnFauna(C); resetDelivery(); spawnCodes(C, q);
   let sx = C.spawn.x, sy = C.spawn.y;
@@ -117,7 +119,7 @@ export function loadCity(id, opts = {}) {
   dressPlayer(); spawnHomePets();
   if (POV.on) enterPov();   /* la vue derrière le détective repart dans le dos du personnage */
   S.tYaw = def.yaw; S.tPitch = def.pitch; S.is2D = false; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = baseZoom(def);
-  clearDraft(); resetPlan();
+  clearDraft(); resetPlan(); PLAN.on = false;
   S.cx = S.tCx = sx; S.cy = S.tCy = sy; S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
   if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
   syncToggles(); renderProgress(); updateCard();

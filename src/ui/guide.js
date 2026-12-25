@@ -42,7 +42,7 @@ export const guideTells = name => ($('guideText').dataset.txt || '').toLowerCase
 export function guideHide() { GUIDE.key = ''; GUIDE.fn = GUIDE.alt = null; GUIDE.acts = []; $('guide').classList.remove('show'); guideHand(null); }
 export const guidePress = () => { if (GUIDE.fn) GUIDE.fn(); };
 
-/* La main : 'tap' (elle touche le point at du monde), 'swipe' (elle glisse), 'pinch' (deux doigts qui s'écartent) ; null : cachée */
+/* La main : 'tap' (elle touche at : un point du monde, ou un bouton de la page), 'swipe' (elle glisse), 'pinch' (deux doigts qui s'écartent) ; null : cachée */
 export function guideHand(kind, at = null) { GUIDE.hand = kind && { kind, at }; $('guideHand').className = 'guide-hand' + (kind ? ' show ' + kind : ''); }
 
 /* La vue se centre dans la place que laisse la bulle : au-dessus d'elle, ou à sa gauche sur un téléphone couché. Rend { w, h } : cette place. */
@@ -58,7 +58,7 @@ export function tickGuide(cam, dt) {
   const room = $('guide').classList.contains('show') || S.sidePush ? guideRoom() : null;
   S.sidePush = (S.sidePush || 0) + ((room ? GUIDE.side : 0) - (S.sidePush || 0)) * Math.min(1, dt * 6);
   const m = GUIDE.hand; if (!m) return;
-  const q = m.at ? cam.proj(m.at[0], m.at[1], 0) : { x: cam.ox, y: cam.oy };
+  const b = m.at instanceof window.Element && m.at.getBoundingClientRect(), q = b ? { x: b.left + b.width / 2, y: b.top + b.height * 0.82 } : m.at ? cam.proj(m.at[0], m.at[1], 0) : { x: cam.ox, y: cam.oy };
   $('guideHand').style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
 }
 export const guidePush = () => ($('guide').classList.contains('show') && !S.dlg ? GUIDE.push : 0);
