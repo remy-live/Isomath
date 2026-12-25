@@ -88,7 +88,7 @@ for (const [width, height] of [[360, 640], [780, 360], [820, 1180]]) await play(
 /* L'interface complète : tout le reste du jeu */
 for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) await play(name, file);
 /* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
-{ const some = 'grid,marche,totem,sousmarin,pytha,theatre';
+{ const some = 'grid,marche,totem,sousmarin,pytha,theatre,hotel';
   for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(GAME + '?profils=0&interface=complete'); await page.waitForFunction(() => window.IsoMacro);
