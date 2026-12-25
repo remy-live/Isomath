@@ -30,6 +30,7 @@ import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
 import { guidePush } from './guide.js';
 import { updateMaisonCard } from './maison-panel.js';
+import { hail } from './paint.js';
 import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
 
@@ -82,7 +83,7 @@ export const started = () => Object.values(SAVE.cities).some(c => c.step > 0 || 
 /* L'accueil : continuer la grande enquête, en grand ; les autres jeux et le choix d'une ville, repliés. Méta des cartes, niveau des affaires express, frise des villes */
 export function renderHome() {
   const g = GRADES[currentGrade()], e = exSave(), sc = storyCity(), q = QUESTS[sc], p = prog(sc), d = e.daily[todayKey()];
-  $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
+  $('homeTitle').textContent = hail('Prêt, détective ?'); $('homeGrade').textContent = `${totalStars()}★ • ${g.icon} ${g.label}`;
   $('homeIntro').textContent = started() ? '' : `Le Compas d'Or a été volé, morceau par morceau. À toi de le retrouver, dans ${NB_TXT} villes !`;
   renderProfileChip(); $('btnMaison').style.display = maisonAllowed() ? '' : 'none';
   $('storyMeta').textContent = isDone(sc) && !replaying(sc) ? 'Toutes les villes sont résolues : refais celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;

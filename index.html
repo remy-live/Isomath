@@ -51,7 +51,8 @@
     <button class="menu-row" id="btnNoteMenu" role="menuitem">💬 Écrire une remarque</button>
     <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
     </details>
-    <details class="menu-fold"><summary class="menu-sec">Pour l'enseignant</summary>
+    <details class="menu-fold"><summary class="menu-sec">Parents et enseignants</summary>
+    <button class="menu-row" id="btnSuivi" role="menuitem">👪 Suivi des joueurs</button>
     <button class="menu-row tog" id="btnClasse" role="menuitemcheckbox">🏫 Mode classe (vidéoprojecteur)<i></i></button>
     <button class="menu-row" id="btnCoords" role="menuitem">🔢 Coordonnées à calculer</button>
     <button class="menu-row" id="btnExport" role="menuitem">📤 Résultats des élèves</button>
@@ -220,6 +221,14 @@
       <div class="home-kicker">IsoMacro · Enquêtes à Géomé-Ville</div>
       <h1 id="profilTitle">Qui joue ?</h1>
       <div id="profilBody"></div>
+      <button class="suivi-link" id="btnSuiviProfil">Suivi des joueurs (pour les parents)</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="suiviModal">
+    <div class="modal-box" role="dialog" aria-label="Suivi des joueurs">
+      <div class="panel-head"><span>👪 Suivi des joueurs</span><button class="pbtn" id="btnCloseSuivi" aria-label="Fermer">✕</button></div>
+      <div class="modal-body" id="suiviBody"></div>
     </div>
   </div>
 

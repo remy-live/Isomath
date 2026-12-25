@@ -6,7 +6,7 @@ import { escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
 import { playerName } from '../game/profiles.js';
 
-/* « Bravo, détective ! » : « Bravo, Victor ! » quand on connaît le prénom du joueur */
+/* « Bravo, détective ! » : « Bravo, Zoé ! » quand on connaît le prénom du joueur */
 export const hail = txt => { const n = playerName(); return n ? String(txt).replace(/, détective(?=\s*[!?.,:»…]|$)/g, () => `, ${n}`) : String(txt); };
 
 const word = list => new RegExp(`(^|[^\\wÀ-ÿ])(${list})(?![\\wÀ-ÿ])`, 'gi'), NUM = '[−-]?\\d+(?:,\\d+)?';

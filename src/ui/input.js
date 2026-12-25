@@ -37,6 +37,7 @@ import { livresKey, livresOpen } from './livres-panel.js';
 import { bindMaison, doMaison, maisonKey, maisonOpen, PLACING, placingKey, placingTap, sleeping } from './maison-panel.js';
 import { openProfiles, profilesOpen } from './profiles-panel.js';
 import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
+import { bindSuivi } from './suivi-panel.js';
 import { toast } from './toast.js';
 
 const keys = new Set(), joy = { x: 0, y: 0, id: null };
@@ -188,7 +189,7 @@ export function bindEvents() {
   $('btnGrade').addEventListener('click', () => { $('btnBook').click(); });
   $('gadLine').addEventListener('click', () => { $('btnBook').click(); });
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
-  bindMaison();
+  bindMaison(); bindSuivi(closePopups);
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
   $('btnProfil').addEventListener('click', () => { SFX.click(); openProfiles(); });
   $('btnExport').addEventListener('click', () => { closePopups(); $('btnBook').click(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });

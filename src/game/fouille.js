@@ -30,7 +30,7 @@ export const BOXES = {
 
 const keyOf = l => `${l.k}@${l.x.toFixed(1)},${l.y.toFixed(1)}`;
 const opened = l => (prog(W.id).opened || []).includes(keyOf(l));
-const boxes = () => W.C.looks.filter(l => BOXES[l.k]);
+export const boxes = () => W.C.looks.filter(l => BOXES[l.k]);
 export const canOpen = l => EXPRESS.mode === 'story' && !!BOXES[l.k] && !opened(l);
 
 /* Un cadeau posé au sol : la boîte reste dans le décor, le couvercle est une pièce à part, qui se soulève et se pose à côté */

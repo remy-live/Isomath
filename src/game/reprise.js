@@ -15,7 +15,7 @@ import { openDlg } from '../ui/dialog.js';
 
 export const maxStars = id => QUESTS[id].steps.length * 3;
 /* « 4 min 05 s », « 48 s » */
-export const fmtTime = s => { const n = Math.max(1, Math.round(s)), m = Math.floor(n / 60); return m ? `${m} min ${String(n % 60).padStart(2, '0')} s` : `${n} s`; };
+export const fmtTime = s => { const n = Math.max(1, Math.round(s)), m = Math.floor(n / 60); return m ? `${m} min${n % 60 ? ` ${String(n % 60).padStart(2, '0')} s` : ''}` : `${n} s`; };
 
 export function replay(id) {
   const p = prog(id); if (!isDone(id)) return;

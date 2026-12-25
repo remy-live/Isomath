@@ -41,6 +41,9 @@ const LIMITS = {
   sacoche: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   calc: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   trajets: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  vehicules: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  variantes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  decor: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   lieux: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   maison: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   fetes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -78,9 +81,10 @@ async function play(name, file, { width = 900, height = 600, url = '?profils=0&i
 /* L'interface simple, celle de tout le monde : le départ, un joueur qui ne comprend rien, la place que prend la bulle */
 await play('depart', 'depart.js', { width: 390, height: 780, url: '?profils=0' });
 await play('simple', 'simple.js', { width: 390, height: 780, url: '?profils=0&fete=aucune' });
+for (const [width, height, fete] of [[390, 780, 'noel'], [780, 360, 'aucune']]) await play('decor', 'decor.js', { width, height, url: `?profils=0&fete=${fete}`, title: `decor.js — ${width} × ${height}, fête : ${fete}` });
 for (const [width, height] of [[360, 640], [780, 360], [820, 1180]]) await play('bulle', 'bulle.js', { width, height, url: '?profils=0&fete=aucune', title: `bulle.js — ${width} × ${height}` });
 /* L'interface complète : tout le reste du jeu */
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) await play(name, file);
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) await play(name, file);
 /* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
 { const some = 'grid,marche,totem,sousmarin,pytha,theatre';
   for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {

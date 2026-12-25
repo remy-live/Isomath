@@ -25,7 +25,7 @@ export function setPlan(on) {
   PLAN.on = S.is2D = on; syncToggles();
 }
 
-const BTNS = 58;   /* la place des boutons ronds, à droite : ils ne cachent pas la ville */
+const BTNS = 58;   /* la place des boutons ronds, sur le bord : ils ne cachent pas la ville */
 /* le cadre : un rectangle du plan qui contient le détective et l'origine, avec un carreau de marge pour les nombres */
 export function planFrame() {
   const C = W.C, P = W.player, [A0, A1] = C.land, { ox, oy } = C.math, far = 1.4;
@@ -38,5 +38,6 @@ export function tickPlan() {
   if (!PLAN.on || DEPART.on || REV.cur) return;   /* le départ tient sa caméra, une découverte aussi */
   if (PLAN.free) { if (!W.player.path) return; PLAN.free = false; }
   const f = planFrame(), r = guideRoom(), k = clamp(Math.min((r.w - 12 - BTNS) / f.w, (r.h - 12) / f.h) / BASE_SCALE, 0.4, 3);
-  S.follow = false; S.tCx = f.x + BTNS / 2 / (k * BASE_SCALE); S.tCy = f.y; S.tZoom = k;
+  const left = window.innerHeight < 560 && window.innerWidth > window.innerHeight;   /* téléphone couché : les boutons sont à gauche */
+  S.follow = false; S.tCx = f.x + (left ? -1 : 1) * BTNS / 2 / (k * BASE_SCALE); S.tCy = f.y; S.tZoom = k;
 }
