@@ -114,6 +114,33 @@ function replan(p) {
   p.watch = null;
 }
 
+/* Le point où va le détective est sous un véhicule arrêté : contre la carrosserie, il l'empêche de repartir, et tous deux attendent sans fin.
+   Il se met donc à l'abri, hors de la chaussée, laisse passer, puis va à son point : le joueur n'a rien à retoucher. */
+const parked = ([x, y], m) => W.vehicles.find(v => colDist(vehicleBox(v), x, y) < m);
+function shelter(p, v) {   /* la place la plus proche hors de la chaussée, à l'écart des véhicules et de la route que v va suivre */
+  const lane = Array.from({ length: 20 }, (_, i) => lanePoint(v, v.s - v.spec.half + i * 0.2)), off = (x, y) => [[0, 0], [0.12, 0], [-0.12, 0], [0, 0.12], [0, -0.12]].every(([a, b]) => !W.C.roadAt(x + a, y + b)) && lane.every(q => Math.hypot(q.x - x, q.y - y) > 0.5);
+  let best = null, bd = 3;
+  for (let j = -20; j <= 20; j++) for (let i = -20; i <= 20; i++) {
+    const x = p.x + i * 0.12, y = p.y + j * 0.12, d = Math.hypot(x - p.x, y - p.y);
+    if (d < bd && walkable(x, y) && off(x, y) && ![...W.npcs, ...W.walkers].some(o => Math.hypot(o.x - x, o.y - y) < 0.25) && !parked([x, y], 0.2)) { const way = NAV.path(p.x, p.y, x, y); if (way) { best = way; bd = d; } }
+  }
+  return best;
+}
+function giveWay(p, dt) {
+  const g = p.yield;
+  if (!g) {
+    if (!p.path) return;
+    const end = p.path[p.path.length - 1], v = parked(end, 0.1); if (!v || v.cur > 0.3 || colDist(vehicleBox(v), p.x, p.y) > 0.32) return;
+    const way = shelter(p, v); if (way) { p.yield = { v, goal: end, then: p.onArrive, way, t: 0 }; p.path = way; p.pi = 0; p.onArrive = null; }
+    return;
+  }
+  if (p.path && p.path !== g.way) { p.yield = null; return; }   /* le joueur a choisi un autre point */
+  if (p.path) return;
+  if (p.onRoad && g.t < 1) { g.t++; const way = shelter(p, g.v); if (way) { g.way = p.path = way; p.pi = 0; return; } }   /* quelqu'un occupait la place : il en cherche une autre */
+  if ((g.t += dt) < 7 && parked(g.goal, 0.8)) return;
+  p.yield = null; p.path = NAV.path(p.x, p.y, g.goal[0], g.goal[1]); p.pi = 0; p.onArrive = g.then;
+}
+
 export function followPath(p, dt, speed) {
   if (!p.path) return 0;
   if (p.kind === 'player') replan(p);
@@ -183,17 +210,17 @@ export function spawnActors(C) {
   W.vehicles.forEach(placeVehicle);
 }
 
-export function placeVehicle(v) {
-  const q = pathAt(v.path, v.s), off = 0.22 * W.C.lane * (v.spec.two ? 1.25 : 1);
-  v.x = q.x + q.ty * off; v.y = q.y - q.tx * off; v.yaw = Math.atan2(q.ty, q.tx);
-}
+/* où passe le véhicule quand il en est à s de son trajet : à droite de l'axe de la rue */
+function lanePoint(v, s) { const q = pathAt(v.path, (s + v.path.len) % v.path.len), off = 0.22 * W.C.lane * (v.spec.two ? 1.25 : 1); return { x: q.x + q.ty * off, y: q.y - q.tx * off, yaw: Math.atan2(q.ty, q.tx) }; }
+export function placeVehicle(v) { Object.assign(v, lanePoint(v, v.s)); }
 
 export function updateSim(dt, input) {
   const C = W.C, P = W.player; W.time += dt;
   /* --- détective --- */
   let moved = 0;
   if (!W.frozen) {
-    if (input.mag > 0.05) { P.path = null; P.run = input.run; moved = stepPerson(P, dt, input.dx, input.dy, (input.run ? SPEED.run : SPEED.walk) * Math.min(1, input.mag), input.keepYaw ?? null); }
+    giveWay(P, dt);
+    if (input.mag > 0.05) { P.path = P.yield = null; P.run = input.run; moved = stepPerson(P, dt, input.dx, input.dy, (input.run ? SPEED.run : SPEED.walk) * Math.min(1, input.mag), input.keepYaw ?? null); }
     else if (P.path) { let rem = 0; for (let i = P.pi; i < P.path.length; i++) { const a = i === P.pi ? [P.x, P.y] : P.path[i - 1]; rem += Math.hypot(P.path[i][0] - a[0], P.path[i][1] - a[1]); }
       P.run = rem > 3.2; moved = followPath(P, dt, P.run ? SPEED.run : SPEED.walk); if (!P.path && P.onArrive) { const f = P.onArrive; P.onArrive = null; f(); } }
   }

@@ -19,7 +19,7 @@ export function guideSay({ text, clue = false, tale = '', btn = '', fn = null, a
   const key = [text, clue, tale, miss, btn, alt, ok, sub, dots, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts });
   if (key === GUIDE.key) return;
   const T = $('guideText'), fresh = T.dataset.txt !== text; GUIDE.key = key; T.dataset.txt = text;
-  T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > 130);
+  T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > 130); T.classList.toggle('words', !T.querySelector('.g-lx, .g-ly'));   /* words : pas de ligne à faire clignoter, seulement des mots */
   T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y'));
   for (const [id, txt] of [['guideTale', tale], ['guideMiss', miss]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
