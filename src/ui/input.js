@@ -33,6 +33,7 @@ import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { bindGuide, guidePress } from './guide.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
+import { bindLiftPanel } from './lift-panel.js';
 import { livresKey, livresOpen } from './livres-panel.js';
 import { bindMaison, doMaison, maisonKey, maisonOpen, PLACING, placingKey, placingTap, sleeping } from './maison-panel.js';
 import { openProfiles, profilesOpen } from './profiles-panel.js';
@@ -168,7 +169,7 @@ export function bindEvents() {
   $('btnLabels').addEventListener('click', () => { S.showLabels = !S.showLabels; syncToggles(); SFX.click(); });
   $('btnGps').addEventListener('click', () => { S.gps = !S.gps; syncToggles(); SFX.click(); });
   $('btnRuler').addEventListener('click', () => { closePopups(); S.ruler = !S.ruler; S.rulerA = S.rulerB = null; $('rulerText').textContent = rulerHelp(); syncToggles(); SFX.click(); });
-  bindGuide(); $('btnZoomIn').addEventListener('click', () => { SFX.click(); zoomBy(1.45); }); $('btnZoomOut').addEventListener('click', () => { SFX.click(); zoomBy(1 / 1.45); });
+  bindGuide(); bindLiftPanel(); $('btnZoomIn').addEventListener('click', () => { SFX.click(); zoomBy(1.45); }); $('btnZoomOut').addEventListener('click', () => { SFX.click(); zoomBy(1 / 1.45); });
   $('btnSimple').addEventListener('click', () => { closePopups(); SFX.click(); chooseSimple(!SIMPLE.on); updateCard(); syncToggles(); });
   $('btnGuideSkip').addEventListener('click', skipDepart); $('btnTop').addEventListener('click', () => { if (viewLocked()) return; closePopups(); SFX.click(); if (SIMPLE.on) setPlan(!PLAN.on); else set2D(!S.is2D); });
   $('btnPlan').addEventListener('click', () => { SFX.click(); if (DEPART.on) departPlan(); else setPlan(!PLAN.on); });

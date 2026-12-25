@@ -54,12 +54,12 @@
   };
   for (const id of only) {
     issues = []; seen.clear(); localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
-    const W = G.W, C = W.C, P = W.player, q = G.QUESTS[id];
+    const W = G.W, C = W.C, q = G.QUESTS[id]; let P = W.player;
     for (const g of C.gates) g.open = true; G.NAV.build(C); G.step(1 / 30);
     G.openDlg([{ who: '📁 ' + q.title, text: q.intro }]); await dialogs('introduction');
     let clue0 = '', hint0 = '';
     for (let i = 0; i < q.steps.length; i++) {
-      const st = q.steps[i]; card(); G.step(1 / 30); await frame();
+      const st = q.steps[i]; G.step(1 / 30); G.goFloor((st.deliver ? G.spotsAt(st) : st).floor ?? 0, false); P = W.player; card(); G.step(1 / 30); await frame();
       const clue = $('caseClue').textContent, hint = $('caseHint').textContent;
       if (clue === clue0) add(`étape ${i + 1}`, 'l\'énoncé n\'a pas changé'); if (hint === hint0) add(`étape ${i + 1}`, 'l\'indice n\'a pas changé');
       if (!$('caseTitle').textContent.startsWith(`${i + 1}/${q.steps.length}`)) add(`étape ${i + 1}`, 'la fiche n\'annonce pas la bonne étape');
@@ -67,14 +67,14 @@
       { const b = document.querySelector('.case-body').getBoundingClientRect(), c = $('caseClue').getBoundingClientRect(), m = document.querySelector('.case-meta').getBoundingClientRect(); if (c.bottom > Math.min(b.bottom, m.top) + 3) add(`étape ${i + 1}`, 'l\'énoncé ne tient pas dans la fiche'); }
       hud(`étape ${i + 1}, énoncé`); $('btnCaseHint').click(); await frame();
       if (!$('caseHint').checkVisibility()) add(`étape ${i + 1}`, 'le bouton Indice ne montre rien'); hud(`étape ${i + 1}, indice ouvert`); $('caseHint').classList.remove('show');
-      if (st.deliver) { const a = G.toWorld(st.deliver.spots[0]); P.x = a[0]; P.y = a[1]; P.path = null; G.doAction(); const n = W.npcs.find(k => k.id === st.who.id); P.x = n.x + 0.3; P.y = n.y; G.doAction(); }
+      if (st.deliver) { const a = G.toWorld(st.deliver.spots[0]); P.x = a[0]; P.y = a[1]; P.path = null; G.doAction(); if (G.goFloor(st.floor ?? 0, false)) { P = W.player; G.step(1 / 30); } const n = W.npcs.find(k => k.id === st.who.id); P.x = n.x + 0.3; P.y = n.y; G.doAction(); }
       else { const t = G.toWorld(st.at), p = G.NAV.path(P.x, P.y, t[0], t[1]), e = p ? p[p.length - 1] : t; P.x = e[0]; P.y = e[1]; P.path = null; G.doAction(); for (let k = 0; k < 240 && !G.S.dlg; k++) G.step(1 / 30); }
       if (!G.S.dlg) { add(`étape ${i + 1}`, 'rien ne se passe à la bonne place'); break; }
       await dialogs(`étape ${i + 1}`);
       if (G.prog(id).step !== i + 1) { add(`étape ${i + 1}`, `l'enquête n'avance pas (${G.prog(id).step})`); break; }
     }
     card(); hud('enquête finie');
-    for (const g of C.gadgets.filter(k => !k.plate && (!k.item || k.first))) { P.x = g.x; P.y = g.y; G.S.dlg && G.closeDlgForTest(); G.doGadget(g); await dialogs(`manipulation ${g.id}`); if (W.frozen) W.frozen = false; G.GAD.ride = null; }
+    for (const f of G.floorsOf(G.CITY_DEFS[id])) { G.goFloor(f, false); P = W.player; for (const g of W.C.gadgets.filter(k => !k.plate && (!k.item || k.first))) { P.x = g.x; P.y = g.y; G.S.dlg && G.closeDlgForTest(); G.doGadget(g); await dialogs(`manipulation ${g.id}`); if (W.frozen) W.frozen = false; G.GAD.ride = null; } }
     out.push({ city: id, issues });
   }
   /* les panneaux et les autres modes, une fois */

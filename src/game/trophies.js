@@ -77,13 +77,14 @@ const SHAPES = {
   coquillage: (c, d) => [socle('#e9d49a'), ...[-2, -1, 0, 1, 2].map(k => rod([0, 0, 0.04], [Math.sin(k * 0.42) * 0.1, 0, 0.04 + Math.cos(k * 0.42) * 0.11], 0.022, k % 2 ? c : d)), ball(0, -0.02, 0.05, 0.018, '#f8fafc')],
   cristal: (c, d) => [socle('#334155'), ...[0, 1, 2].map(k => { const a = k * Math.PI / 3 + Math.PI / 6; return rod([-Math.cos(a) * 0.085, 0, 0.12 - Math.sin(a) * 0.085], [Math.cos(a) * 0.085, 0, 0.12 + Math.sin(a) * 0.085], 0.01, c); }), ...Array.from({ length: 6 }, (_, k) => { const a = k * Math.PI / 3 + Math.PI / 6; return ball(Math.cos(a) * 0.085, 0, 0.12 + Math.sin(a) * 0.085, 0.017, d); })],
   robot: (c, d) => [...[-0.025, 0.025].map(x => box(x, 0, 0, 0.03, 0.035, 0.04, '#475569')), box(0, 0, 0.04, 0.1, 0.07, 0.08, c), box(0, 0, 0.125, 0.07, 0.06, 0.055, c), ...[-0.017, 0.017].map(x => ball(x, -0.031, 0.155, 0.01, d)), rod([0, 0, 0.18], [0, 0, 0.21], 0.004, '#475569'), ball(0, 0, 0.215, 0.011, d), ...[-1, 1].map(s => rod([s * 0.055, 0, 0.11], [s * 0.075, 0, 0.055], 0.01, '#475569'))],
+  cle: (c, d) => [socle('#7f1d1d'), ...hoop(0.035, 0.19, 0.011, [c], 10), rod([0, 0, 0.155], [0, 0, 0.03], 0.011, c), box(0.022, 0, 0.035, 0.04, 0.014, 0.016, c), box(0.018, 0, 0.065, 0.03, 0.014, 0.016, c), box(-0.055, 0, 0.09, 0.05, 0.012, 0.075, d), rod([-0.03, 0, 0.18], [-0.055, 0, 0.165], 0.005, c)],
   oeuf: (c, d) => [makeArcBlockPart(0, 0, 0.03, 0.065, 0, TAU, 0, 0.03, '#a16207', '#ca8a04'), blob(0, 0, 0.1, 0.06, 0.06, 0.08, c), ...[[0.03, -0.045, 0.12], [-0.035, -0.04, 0.09], [0, -0.045, 0.15]].map(([x, y, z]) => ball(x, y, z, 0.013, d))]
 };
 
 export const TROPHIES = {
   hameau: ['Le sac de farine', 'sac', '#f5efe2'], chemins: ['Le bouquet retrouvé', 'fleurs', '#f472b6', '#facc15'], village: ['La clochette du maire', 'cloche', '#facc15'],
   grid: ['Le plan de Géomé-Ville', 'tableau', '#bae6fd', '#64748b'], radial: ['L\'étoile de la place', 'etoile', '#facc15'], coastal: ['Le phare de Port-Courbe', 'tour', '#f8fafc', '#dc2626'],
-  medieval: ['La tour des remparts', 'donjon', '#a8a29e', '#b91c1c'], zero: ['La boussole de l\'île', 'cadran', '#ca8a04', '#dc2626'], rives: ['Le pont miniature', 'pont', '#b08968', '#7c5a3a'],
+  medieval: ['La tour des remparts', 'donjon', '#a8a29e', '#b91c1c'], zero: ['La boussole de l\'île', 'cadran', '#ca8a04', '#dc2626'], hotel: ['La clé de la suite', 'cle', '#facc15', '#b91c1c'], rives: ['Le pont miniature', 'pont', '#b08968', '#7c5a3a'],
   pytha: ['Le dé des tables', 'de', '#f8fafc', '#1f2937'], manoir: ['Le collier du Manoir', 'collier', '#facc15', '#dc2626'], tortue: ['La tortue porte-bonheur', 'tortue', '#4d7c0f', '#a3e635'],
   gradin: ['Les trois marches', 'marches', '#a8a29e', '#e7e5e4'], butte: ['La butte aux trois carrés', 'pyramide', '#c2703d', '#fdba74'], mega: ['Le gratte-ciel', 'immeuble', '#3b82f6', '#fef08a'],
   foire: ['La grande roue', 'granderoue', '#dc2626', '#facc15'], college: ['Le dictionnaire du collège', 'livre', '#1d4ed8', '#facc15'], plage: ['Le parasol de Sable-d\'Or', 'parasol', '#f97316', '#fde047'],

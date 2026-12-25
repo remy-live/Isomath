@@ -7,7 +7,7 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { CITIES } from '../src/cities/index.js';
+import { CITIES, floorsOf } from '../src/cities/index.js';
 import { typo } from '../src/core/util.js';
 import { CODES, codeClear, codePlain } from '../src/game/codes.js';
 
@@ -45,7 +45,7 @@ const shots = {};
 const lvls = c => [...new Set(c.quest.steps.map(s => s.lvl))].sort((a, b) => b.localeCompare(a));
 const chips = c => lvls(c).map(l => `<span class="chip">${l}</span>`).join('');
 const parts = CITIES.map((c, n) => {
-  const q = c.quest, C = c.build(), gads = C.gadgets.filter(g => !g.plate && (!g.item || g.first)), k = n + 1;
+  const q = c.quest, C = c.build(), gads = floorsOf(c).flatMap(f => (f ? c.build(f) : C).gadgets).filter(g => !g.plate && (!g.item || g.first)), k = n + 1;
   const setups = g => [0, 1, 2, 3].map(() => { g.choose.setup(); return { text: g.choose.text(), opts: g.choose.opts() }; });
   const story = `<section class="q" id="h-${c.id}"><header><div class="kick">Enquête ${k} ${chips(c)}</div><h2>${esc(q.title)}</h2><div class="where">${esc(c.label)} · ${esc(c.meta)} · <a class="see" href="#r-${c.id}">Réponses en annexe</a></div></header>
     <img src="${pathToFileURL(shots[c.id]).href}" alt="Vue d'ensemble : ${esc(c.label)}"><p class="intro">${esc(q.intro)}</p><p class="goal">À retrouver : <b>${esc(q.piece)}</b>.</p>
@@ -54,7 +54,7 @@ const parts = CITIES.map((c, n) => {
       ${st.quiz ? `<div class="quiz"><b>Question.</b> ${esc(st.quiz.q)}<ul>${st.quiz.opts.map((o, j) => `<li><i>${'ABCDEF'[j]}</i>${esc(o)}</li>`).join('')}</ul></div>` : ''}</article>`).join('')}
     ${gads.length ? `<h4>À essayer sur place</h4><div class="gads">${gads.map((g, i) => `<div class="g"><b>${i + 1}. ${esc(g.name)}.</b> ${g.text ? esc(g.text) : ''}${[].concat(g.ask || []).map(a => ` <em>${esc(a.q)}</em>`).join('')}${g.item ? ` ${C.gadgets.filter(x => x.group === g.group).length} à retrouver dans le lieu.` : ''}${g.choose ? setups(g).map(s => `<div class="set">${esc(s.text)}</div>`).join('') : ''}</div>`).join('')}</div>` : ''}</section>`;
   const answers = `<section class="r" id="r-${c.id}"><h3><a href="#h-${c.id}">${k}. ${esc(q.title)}</a> <small>${esc(c.label)}</small></h3><table><thead><tr><th></th><th>Point</th><th>Comment le trouver</th></tr></thead><tbody>
-    ${q.steps.map((st, i) => `<tr><td class="n">${i + 1}</td><td class="pt">${P(st.deliver ? st.deliver.spots[0] : st.at)}</td><td>${st.deliver ? `C'est là que se trouve ${esc(st.deliver.item.name)} (leurres en ${st.deliver.spots.slice(1).map(P).map(esc).join(' et ')}) ; à rapporter en ${esc(P(st.at))}. ` : ''}${st.code ? `Message décodé : <b>${esc(codeClear(st.code.msg))}</b>. ` : ''}${esc(st.hint)}${calculs(st).length ? ` <b>${calculs(st).map(esc).join(' ; ')}.</b>` : ''}${st.quiz ? `<div class="qa">Question : <b>${'ABCDEF'[st.quiz.ok]}. ${esc(st.quiz.opts[st.quiz.ok])}</b> — ${esc(st.quiz.why)}</div>` : ''}</td></tr>`).join('')}</tbody></table>
+    ${q.steps.map((st, i) => `<tr><td class="n">${i + 1}</td><td class="pt">${c.floors ? `étage ${String((st.deliver || st).floor).replace('-', '−')}, ` : ''}${P(st.deliver ? st.deliver.spots[0] : st.at)}</td><td>${st.deliver ? `C'est là que se trouve ${esc(st.deliver.item.name)} (leurres en ${st.deliver.spots.slice(1).map(P).map(esc).join(' et ')}) ; à rapporter en ${esc(P(st.at))}. ` : ''}${st.code ? `Message décodé : <b>${esc(codeClear(st.code.msg))}</b>. ` : ''}${esc(st.hint)}${calculs(st).length ? ` <b>${calculs(st).map(esc).join(' ; ')}.</b>` : ''}${st.quiz ? `<div class="qa">Question : <b>${'ABCDEF'[st.quiz.ok]}. ${esc(st.quiz.opts[st.quiz.ok])}</b> — ${esc(st.quiz.why)}</div>` : ''}</td></tr>`).join('')}</tbody></table>
     ${gads.some(g => g.ask || g.game || g.choose) ? `<div class="ga"><b>À essayer sur place.</b> ${gads.map((g, i) => {
       const a = [].concat(g.ask || []).map(x => `<b>${num(x.answer)}</b> <span>(${esc(x.hint)})</span>`).join(' puis ');
       const s = g.choose ? setups(g).map(x => `<b>${esc(x.opts.find(o => o.good).label)}</b>`).join(', ') + ' <span>(dans l\'ordre des quatre énoncés)</span>' : '';

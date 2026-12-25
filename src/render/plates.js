@@ -58,9 +58,12 @@ function plateMesh(txt, col) {
   const m = GLR.mesh([{ faces }]); MESH.set(key, m); return m;
 }
 
+/* une plaque posée ailleurs que sur un axe (les numéros des étages : game/etages.js), à la place que donne M */
+export const pushPlate = (I, txt, col, M) => I.push({ mesh: plateMesh(txt, col), M, alpha: true, noLine: true, air: true });
+
 /* À chaque image : les plaques des deux axes (une graduation sur trois quand la ville est vue de loin, sauf si on y lit des coordonnées à écrire), l'origine, les nombres des dalles */
 export function pushPlates(I, cam) {
-  const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, big = PLACING.id || (S.calm && C.mini) ? (A0 < ox ? 1.15 : 1.5) : S.calm ? 1.3 : 1, step = cam.persp || C.mini || S.zoom >= 1.5 || PLACING.id ? 1 : 3, z = 0.036;   /* au-dessus des axes (0,03) et de leurs graduations ; big : on pose un meuble ou l'on débute, il faut pouvoir lire chaque nombre de loin */
+  const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, big = PLACING.id || (S.calm && C.mini) ? (A0 < ox ? 1.15 : 1.5) : S.calm ? 1.3 : 1, step = cam.persp || C.mini || A1 - A0 <= 10 || S.zoom >= 1.5 || PLACING.id ? 1 : 3, z = 0.036;   /* au-dessus des axes (0,03) et de leurs graduations ; big : on pose un meuble ou l'on débute, il faut pouvoir lire chaque nombre de loin */
   /* le quart de tour qui fait lire le texte de gauche à droite à l'écran */
   const o = cam.proj(P.x, P.y, 0); let rot = 0, best = -Infinity;
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = cam.proj(P.x + Math.cos(a), P.y + Math.sin(a), 0), d = q.x - o.x; if (d > best) { best = d; rot = a; } }

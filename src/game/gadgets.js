@@ -29,6 +29,9 @@ export const GAD = { ride: null, text: '', tracks: [] };
 const tried = () => prog(W.id).gad || (prog(W.id).gad = []);
 const todo = () => W.C.gadgets.filter(g => !(g.item || g.plate) || g.first);   /* un groupe d'objets à ramasser, ou de dalles, compte pour une manipulation */
 
+/* tout essayé ? Dans un immeuble (game/etages.js), à tous les étages */
+const complete = () => todo().every(g => tried().includes(g.group || g.id)) && tried().length >= (W.floors ? W.floors.tries : 0);
+
 /* Avancement de l'animation d'un gadget, de 0 à 1 (0 au repos) ; pour un interrupteur : 0 éteint, 1 allumé, avec la transition */
 export function gadgetU(g) {
   if (g.toggle) { const k = g.t < 0 ? 1 : clamp(g.t / g.dur, 0, 1); return g.on ? k : 1 - k; }
@@ -110,8 +113,7 @@ function note(g) {
   if (list.includes(id)) return;
   list.push(id);
   if (g.bonus) { prog(W.id).coins += g.bonus; renderProgress(); toast(`${g.icon} ${g.name} : +${g.bonus} 💰`, 'ok'); }
-  const all = todo().every(q => list.includes(q.group || q.id));
-  if (all) {   /* tout essayé : des pièces, et le souvenir du lieu à porter (garde-robe du menu Design) */
+  if (complete()) {   /* tout essayé : des pièces, et le souvenir du lieu à porter (garde-robe du menu Design) */
     const gift = souvenirOf(W.id); prog(W.id).coins += ALL_COINS; prog(W.id).gadAll = true;
     toast(`🖐 Tu as tout essayé ici : +${ALL_COINS} 💰${gift ? ` • souvenir gagné : ${gift.label} (dans ta garde-robe)` : ''}`, 'ok');
   }
@@ -239,8 +241,8 @@ function makeWay(q, dt) {
       .find(t => ok(t[0], t[1]) && ok((t[0] + hx) / 2, (t[1] + hy) / 2)) || [hx, hy];
   };
   for (const o of folk()) {   /* ceux qui ont leur place : ils y reviendront */
-    const h = o.home || [o.x, o.y], from = o.aside || h, t = refuge(from[0], from[1]) || o.aside; if (!t) continue;   /* si ça tourne vers son refuge, il se range encore */
-    o.home = h; o.aside = t; o.away = 0.4;
+    const h = o.seat || [o.x, o.y], from = o.aside || h, t = refuge(from[0], from[1]) || o.aside; if (!t) continue;   /* si ça tourne vers son refuge, il se range encore */
+    o.seat = h; o.aside = t; o.away = 0.4;
   }
 }
 /* Les passants, eux, libèrent tout le couloir du trajet dès qu'il commence, et n'y remettent pas les pieds avant la fin :
@@ -258,16 +260,16 @@ function comeBack(dt) {
   if (!GAD.ride && GAD.last) { GAD.last = null; for (const w of W.walkers) w.aside = null; }   /* trajet fini (ou interrompu) : les passants reprennent leur promenade */
   const k = Math.min(1, dt * 9), slide = (o, t) => { o.x += (t[0] - o.x) * k; o.y += (t[1] - o.y) * k; };
   for (const o of folk()) {
-    if (!o.home) continue;
-    const t = o.away > 0 ? o.aside : o.home; o.away = Math.max(0, o.away - dt); slide(o, t);
-    if (t === o.home && Math.hypot(o.x - t[0], o.y - t[1]) < 0.01) { o.x = t[0]; o.y = t[1]; o.home = o.aside = null; }
+    if (!o.seat) continue;
+    const t = o.away > 0 ? o.aside : o.seat; o.away = Math.max(0, o.away - dt); slide(o, t);
+    if (t === o.seat && Math.hypot(o.x - t[0], o.y - t[1]) < 0.01) { o.x = t[0]; o.y = t[1]; o.seat = o.aside = null; }
   }
 }
 
 /* Changement de lieu : aucun trajet ne reste en cours */
 export function resetGadgets() {
   GAD.ride = null; GAD.lift = false; GAD.last = null;
-  if (W.C.gadgets.length && todo().every(g => tried().includes(g.group || g.id))) prog(W.id).gadAll = true;   /* une sauvegarde d'avant les souvenirs */
+  if (W.C.gadgets.length && complete()) prog(W.id).gadAll = true;   /* une sauvegarde d'avant les souvenirs */
   updateGadgetLine();
 }
 
@@ -283,7 +285,7 @@ export function updateGadgetLine() {
   const el = $('gadLine'); let t = '';
   if (W.C && W.C.gadgets.length && EXPRESS.mode === 'story') {
     const all = todo(), n = all.filter(g => tried().includes(g.group || g.id)).length;
-    t = n < all.length ? `🖐 À essayer ici : ${n}/${all.length}. Explore : une pastille orange apparaît près de ce qui s'actionne. Touche cette ligne pour ouvrir le carnet du lieu.` : `🖐 Tu as tout essayé ici : ${all.length}/${all.length}`;
+    t = n < all.length ? `🖐 À essayer ${W.floors ? 'à cet étage' : 'ici'} : ${n}/${all.length}. Explore : une pastille orange apparaît près de ce qui s'actionne. Touche cette ligne pour ouvrir le carnet du lieu.` : `🖐 Tu as tout essayé ${W.floors ? 'à cet étage' : 'ici'} : ${all.length}/${all.length}`;
     const Z = curPuzzle(); if (Z) t += ` • 🗿 Dalles : ${Z.rule}`;
   }
   if (t !== GAD.text) { GAD.text = t; el.textContent = t; el.classList.toggle('show', !!t); }

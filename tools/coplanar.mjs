@@ -1,7 +1,7 @@
 /* Cherche, dans chaque ville, les faces qui clignoteraient à l'écran : deux dessus horizontaux de couleurs différentes, dans le même plan, qui se recouvrent.
    (Deux faces coplanaires se disputent chaque pixel : l'image scintille dès que la caméra bouge.) Lancé par npm test ; seul : node tools/coplanar.mjs [ville…]
    Ne sont pas vues : les faces verticales, et les pièces animées (C.anim). */
-import { CITIES, CITY_ORDER, PLACES, QUESTS } from '../src/cities/index.js';
+import { CITIES, CITY_ORDER, floorsOf, PLACES, QUESTS } from '../src/cities/index.js';
 import { FURNITURE } from '../src/game/furniture.js';
 import { maisonSave, whyNot } from '../src/game/maison.js';
 import { prog } from '../src/game/save.js';
@@ -27,7 +27,7 @@ const full = m => {
   return m.build();
 };
 let bad = 0;
-const all = [...CITIES, ...PLACES].filter(c => !only.length || only.includes(c.id)).map(c => ({ id: c.id, build: () => c.build() })), home = PLACES.find(c => c.id === 'maison');
+const all = [...CITIES, ...PLACES].filter(c => !only.length || only.includes(c.id)).flatMap(c => floorsOf(c).map(n => ({ id: c.floors ? `${c.id}, étage ${n}` : c.id, build: () => c.build(n) }))), home = PLACES.find(c => c.id === 'maison');
 if (all.some(c => c.id === 'maison')) all.push({ id: 'maison complète', build: () => full(home) });
 for (const c of all) {
   const C = c.build(), F = [];

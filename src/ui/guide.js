@@ -20,7 +20,7 @@ export function guideSay({ text, clue = false, tale = '', aid = '', btn = '', fn
   if (key === GUIDE.key) return;
   const T = $('guideText'), fresh = T.dataset.txt !== text; GUIDE.key = key; T.dataset.txt = text;
   T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > 130); T.classList.toggle('words', !T.querySelector('.g-lx, .g-ly'));   /* words : pas de ligne à faire clignoter, seulement des mots */
-  T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y'));
+  T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y')); T.classList.toggle('miss-z', !!miss && GUIDE.axis.includes('z'));
   for (const [id, txt] of [['guideTale', tale], ['guideMiss', miss || aid]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
   $('guideDots').innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => `<i class="${i < dots[0] ? 'done' : i === dots[0] ? 'cur' : ''}"></i>`).join('') : ''; $('guideDots').hidden = !dots;
@@ -32,7 +32,7 @@ export function guideSay({ text, clue = false, tale = '', aid = '', btn = '', fn
 }
 
 /* Un message éphémère, à la place de la phrase le temps de le lire ; '' : on l'efface.
-   axis : c'est une erreur de coordonnées, sur 'x', 'y' ou 'xy' ; l'énoncé reste alors affiché, et la ligne à revoir clignote. */
+   axis : c'est une erreur de coordonnées, sur 'x', 'y', 'xy', ou 'z' (l'étage) ; l'énoncé reste alors affiché, et la ligne à revoir clignote. */
 export function guideNote(msg, tone = '', axis = null) { Object.assign(GUIDE, { note: msg, tone, axis, left: msg ? Math.min(9, 2.2 + msg.length * 0.05) : 0 }); }
 export const guideNoting = () => !!GUIDE.note;
 export function tickNote(dt) { if (GUIDE.left > 0 && (GUIDE.left -= dt) <= 0) GUIDE.note = ''; }

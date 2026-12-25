@@ -14,9 +14,9 @@
     /* le casse-tête se joue sur la table : on le résout, puis on la quitte */
     if (!G.TABLE.g) break; if (!G.solveTable()) { issues.push('casse-tête : pas de solution'); G.closeTable(); return; } G.closeTable(); }
   };
-  for (const id of G.CITY_ORDER) {
-    localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
-    const W = G.W, C = W.C, P = W.player, issues = [];
+  for (const [id, floor, last] of G.CITY_ORDER.flatMap(c => G.floorsOf(G.CITY_DEFS[c]).map((f, i, all) => [c, f, i === all.length - 1]))) {   /* un immeuble : étage par étage */
+    localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true, floor });
+    const tried0 = (G.prog(id).gad || []).length, W = G.W, C = W.C, P = W.player, issues = [];
     let sides = 0;
     if (!C.gadgets.length && !C.passages.length) continue;
     const go = (x, y) => { P.x = x; P.y = y; P.path = null; G.step(1 / 30); };
@@ -91,11 +91,12 @@
       }
     }
     const n = C.gadgets.filter(g => !(g.item || g.plate) || g.first).length;
-    if (C.gadgets.length && (G.prog(id).gad || []).length !== n) issues.push(`${(G.prog(id).gad || []).length} manipulations notées sur ${n}`);
-    const due = 3 + C.gadgets.reduce((s, g) => s + (g.bonus || 0), 0);
+    const tried = (G.prog(id).gad || []).length - tried0; if (C.gadgets.length && tried !== n) issues.push(`${tried} manipulations notées sur ${n}`);
+    if (last && G.W.floors && tried0 + n !== G.W.floors.tries) issues.push(`floors.tries annonce ${G.W.floors.tries} manipulations, il y en a ${tried0 + n}`);
+    const due = (last ? 3 : 0) + C.gadgets.reduce((s, g) => s + (g.bonus || 0), 0);
     if (C.gadgets.length && G.prog(id).coins !== coins0 + due) issues.push(`tout essayé : ${G.prog(id).coins - coins0} pièce(s) au lieu de ${due}`);
     /* 2 bis. les pièges. Tout est essayé : plus aucun passage gardé ne mord. */
-    const traps = () => G.prog(id).traps || 0, fresh = () => { G.loadCity(id, { quiet: true, snap: true }); return G.W.player; };
+    const traps = () => G.prog(id).traps || 0, fresh = () => { G.loadCity(id, { quiet: true, snap: true, floor }); return G.W.player; };
     const stay = (Q, x, y, sec) => { for (let k = 0; k < sec * 30; k++) { if (!G.HAZ.fall) { Q.x = x; Q.y = y; } G.step(1 / 30); } };
     const guards = C.hazards.filter(h => h.kind === 'guard'), mid = z => [(z[0] + z[2]) / 2, (z[1] + z[3]) / 2];
     for (const h of guards) { const n0 = traps(); stay(P, ...mid(h.zone), 0.3); if (traps() !== n0) issues.push('passage gardé : il mord encore, tout essayé'); }
@@ -169,7 +170,7 @@
         solveDlg(); G.placeBeacon(end); if (G.W.frozen) issues.push('poursuite : le détective reste figé');
       }
     }
-    G.loadCity(id, { quiet: true, snap: true });   /* une ville neuve (les essais de pièges ont changé la précédente), toutes grilles ouvertes : leurs énigmes sont vérifiées plus haut */
+    G.loadCity(id, { quiet: true, snap: true, floor });   /* une ville neuve (les essais de pièges ont changé la précédente), toutes grilles ouvertes : leurs énigmes sont vérifiées plus haut */
     for (const g of G.W.C.gates) g.open = true;
     G.NAV.build(G.W.C);
     for (const d of C.passages) if (G.CITY_ORDER.includes(d.to)) reach({ ...d, r: 0.7 }, `passage « ${d.name} »`); else issues.push(`passage « ${d.name} » : lieu inconnu ${d.to}`);
@@ -184,7 +185,7 @@
     { G.loadCity(id, { quiet: true, snap: true }); const W2 = G.W;
       for (const f of G.SAC.finds) if (f.sign && G.onTrack(f.x, f.y, 0.45)) issues.push(`${f.name} est planté sur le trajet d'une manipulation`);
       for (const g of [...G.SIDE.givers, ...(G.SIDE.dog ? [G.SIDE.dog] : [])]) if (G.onTrack(g.x, g.y, 0.45)) issues.push(`${g.name || 'le chien perdu'} attend sur le trajet d'une manipulation`); }
-    out.push({ city: id, gadgets: n, sides, passages: C.passages.length, issues });
+    out.push({ city: floor ? `${id} ${floor}` : id, gadgets: n, sides, passages: C.passages.length, issues });
   }
   return out;
 })()

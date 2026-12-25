@@ -28,7 +28,7 @@ export const BOXES = {
   booth: { label: '☎️ Fouiller la cabine', in: ['Un numéro griffonné, à moitié effacé.', 'Un vieux ticket de bus.', 'Personne au bout du fil.'] }
 };
 
-const keyOf = l => `${l.k}@${l.x.toFixed(1)},${l.y.toFixed(1)}`;
+const keyOf = l => `${l.k}@${l.x.toFixed(1)},${l.y.toFixed(1)}${W.floor ? `@${W.floor}` : ''}`;
 const opened = l => (prog(W.id).opened || []).includes(keyOf(l));
 export const boxes = () => W.C.looks.filter(l => BOXES[l.k]);
 export const canOpen = l => EXPRESS.mode === 'story' && !!BOXES[l.k] && !opened(l);
@@ -41,8 +41,8 @@ export function addGift(C, x, y, s, col, rib, k = 'gift') {
 }
 /* Des caisses, là où il manque de quoi fouiller : sur un sol plat, accessible, loin des points de l'enquête, des gens et des passages étroits. La grille de passage est déjà faite : on la refait avec elles. */
 export function plantBoxes(C, keep) {
-  let n = (C.mini ? 3 : WANT) - C.looks.filter(l => BOXES[l.k]).length; if (n <= 0 || C.fixedView || C.autoSteps || C.home || C.table || C.house) return;   /* ni chez soi, ni sur la table de Pythagoria, ni sur l'île du départ */
-  const rnd = mulberry32(hashStr('caisses-' + C.id)), [x0, y0, size] = C.view, seen = NAV.reachable(C.spawn.x, C.spawn.y), put = [];
+  let n = (C.mini ? 3 : W.floors ? 2 : WANT) - C.looks.filter(l => BOXES[l.k]).length; if (n <= 0 || C.fixedView || C.autoSteps || C.home || C.table || C.house) return;   /* ni chez soi, ni sur la table de Pythagoria, ni sur l'île du départ */
+  const rnd = mulberry32(hashStr('caisses-' + C.id + (W.floor || ''))), [x0, y0, size] = C.view, seen = NAV.reachable(C.spawn.x, C.spawn.y), put = [];
   const far = (list, x, y, d) => list.every(o => Math.hypot((o.x ?? o[0]) - x, (o.y ?? o[1]) - y) > d), ring = (x, y, r) => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [x + Math.cos(k * Math.PI / 4) * r, y + Math.sin(k * Math.PI / 4) * r]);
   for (let t = 0; t < 6000 && n > 0; t++) {
     const x = x0 + rnd() * size, y = y0 + rnd() * size, free = (u, v) => NAV.free(u, v) && !!seen[NAV.cell(u, v)];
@@ -62,7 +62,7 @@ export function boxAction() {
   return best && { kind: 'box', o: best, label: BOXES[best.k].label };
 }
 export function openBox(l) {
-  const p = prog(W.id), P = W.player, order = boxes().sort((a, b) => hashStr(W.id + keyOf(a)) - hashStr(W.id + keyOf(b))), coin = order.indexOf(l) < COINS, list = BOXES[l.k].in;
+  const p = prog(W.id), P = W.player, order = boxes().sort((a, b) => hashStr(W.id + keyOf(a)) - hashStr(W.id + keyOf(b))), coin = order.indexOf(l) < (W.floors ? 1 : COINS), list = BOXES[l.k].in;
   P.yaw = Math.atan2(l.y - P.y, l.x - P.x); P.anim = 'inspect'; P.animT = 0.9; if (l.gift) l.gift.open = true;
   (p.opened || (p.opened = [])).push(keyOf(l)); if (coin) p.coins++; saveGame(); renderProgress();
   if (coin) { SFX.ok(); burstConfetti(l.x, l.y); } else SFX.click();

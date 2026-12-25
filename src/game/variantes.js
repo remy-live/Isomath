@@ -85,7 +85,7 @@ function build(id, i, k) {
       const f = family(t), c = f && make(f === 'nombre' ? easy(id, v) : f === 'oppose' ? ['oppose', 'relatif'] : f === 'produit' && v <= 0 ? ['relatif'] : [f], v, k); if (!c) continue;
       L[j] = `${name} : ${c.t}.`; H.push(`${name} : ${c.h}`);
     }
-    return H.length ? out(L.join(' '), H.join(' ')) : null;
+    return H.length ? out(L.join(' '), [...sentences(st.hint).filter(s => /étage/i.test(s)), ...H].join(' ')) : null;
   }
   const lit = pt(x, y), hits = clue.split(lit).length - 1, pts = clue.match(new RegExp(PT, 'g')) || [];
   const mid = clue.match(new RegExp(`milieu (?:du segment qui relie|de) ${PT} et ${PT}`));

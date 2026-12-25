@@ -363,6 +363,90 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon • Origine O a
 - **Indice** : L'opposé de −6 est 6. L'opposé de 3 est −3.
 - **Ce qu'on apprend** : Le Raton Relatif ! « Moins par moins… je m'y perds moi-même. Voilà la mine du Compas ! »
 
+## 🏨 Le Grand Hôtel — « Drôle de nuit au Grand Hôtel »
+
+Identifiant : `hotel` • pièce à retrouver : le capuchon doré • 6 étages, de −2 à 3 • 1 ascenseur
+
+> Le capuchon doré du Compas a disparu de sa vitrine ! L'hôtel a six étages, et le voleur aime l'ascenseur.
+
+### Étape 1 — Le réceptionniste (5e)
+
+- **Énoncé** : Le réceptionniste t'attend dans le hall, au point (3 ; 4).
+- **Réponse** : aller en **étage 0, (3 ; 4)** et inspecter (témoin : Le réceptionniste).
+- **Indice** : Le hall, c'est l'étage 0 : tu y es déjà. Abscisse 3, ordonnée 4.
+- **Ce qu'on apprend** : « Un petit dormeur masqué a pris l'ascenseur ! La gouvernante l'a vu, juste au-dessus. »
+
+### Étape 2 — La gouvernante (5e)
+
+- **Énoncé** : La gouvernante. Étage : 1. Abscisse : 8. Ordonnée : 7.
+- **Réponse** : aller en **étage 1, (8 ; 7)** et inspecter (témoin : La gouvernante).
+- **Indice** : D'abord l'étage : va dans l'ascenseur et appuie sur 1. Ensuite, cherche le 8 rouge et le 7 bleu.
+- **Ce qu'on apprend** : « Il a sauté sur tous les lits ! Puis il est descendu sous le hall, à la buanderie. »
+
+### Étape 3 — La lingère (5e)
+
+- **Énoncé** : La lingère. Étage : −1. Abscisse : 7. Ordonnée : 3.
+- **Réponse** : aller en **étage −1, (7 ; 3)** et inspecter (témoin : La lingère).
+- **Indice** : L'étage −1 est un étage sous le hall. Dans l'ascenseur, appuie sur −1.
+- **Ce qu'on apprend** : « Il a fait la sieste dans mes serviettes, et il est remonté de trois étages. »
+
+### Étape 4 — Le pianiste (5e)
+
+- **Énoncé** : Le pianiste. Étage : −1 + 3. Abscisse : 8. Ordonnée : 6.
+- **Réponse** : aller en **étage 2, (8 ; 6)** et inspecter (témoin : Le pianiste).
+- **Indice** : L'étage : pars de −1 et monte de 3. Tu passes par 0, puis 1.
+- **Ce qu'on apprend** : « Il ronflait sur mon piano ! Le caniche de la directrice l'a poursuivi jusqu'au parking. »
+
+### Étape 5 — Le caniche de la directrice (5e)
+
+- **Énoncé** : Le caniche. Étage : 1 − 3. Abscisse : 3. Ordonnée : 7. Ramène-le à la directrice, à l'étage 0, en (7 ; 3).
+- **Livraison** : le caniche. Bon animal en **étage −2, (3 ; 7)** ; leurres en (7 ; 7), (3 ; 8).
+- **Destinataire** : La directrice, en étage 0, (7 ; 3).
+- **Indice** : L'étage : pars de 1 et descends de 3. Tu passes par 0, puis −1.
+- **Ce qu'on apprend** : « Mon Pompon ! Il a trois poils gris dans la gueule. Le voleur dort sûrement sous les étoiles. »
+
+### Étape 6 — Le voleur (5e)
+
+- **Énoncé** : Le voleur dort. Étage : −2 + 5. Abscisse : 9 − 2. Ordonnée : 2 × 2.
+- **Réponse** : aller en **étage 3, (7 ; 4)** et inspecter (témoin : Le Loir Ronfleur).
+- **Indice** : L'étage : pars de −2 et monte de 5. Puis 9 − 2 en abscisse, et 2 × 2 en ordonnée.
+- **Ce qu'on apprend** : Le Loir Ronfleur bâille : « Le capuchon doré ? C'est mon bonnet de nuit… Bon, d'accord, reprends-le. »
+
+### Manipulations — étage −2 (le parking)
+
+- 🚧 **La barrière** (lever) : Combien de places sont libres ? → **10** (Un quart des places est libre : 40 ÷ 4.)
+- 🔌 **La borne de recharge** (brancher) : Dans combien de minutes sera-t-elle à 80 % ? → **36** (De 20 à 80, il manque 60 % : 6 fois 10 %.)
+
+### Manipulations — étage −1 (la buanderie)
+
+- 🫧 **Les machines à laver** (lancer) : Combien de fois faut-il lancer les quatre machines ensemble ? → **3** (Les quatre ensemble lavent 28 kg. Combien de fois 28 dans 84 ?)
+- 🌡️ **La chaudière** (régler) : De combien de degrés l'a-t-elle réchauffée ? → **48** (De 12 à 60 : 60 − 12.)
+- 👔 **Le fer à repasser** (prendre) : Combien de minutes pour tout repasser ? → **42** (10 chemises : 30 minutes. 4 chemises : 12 minutes.)
+
+### Manipulations — étage 0 (le hall)
+
+- 🛎️ **La sonnette** (appuyer sur) : Combien de secondes met-il pour aller de l'étage −2 à l'étage 3 ? → **10** (De −2 à 3, il y a 5 étages à monter.)
+- 🚪 **La porte tambour** (pousser) : De combien de degrés tourne-t-elle ? → **180** (Un tour complet, c'est 360 degrés.)
+- 🧳 **Le chariot à bagages** (monter sur) : Combien de kilos porte-t-il ? → **55** (4 × 12 = 48, puis on ajoute 7.)
+
+### Manipulations — étage 1 (les chambres)
+
+- 🛏️ **Le lit qui rebondit** (sauter sur) : À combien de centimètres monte le troisième saut ? → **20** (80, puis 40, puis…)
+- 🛁 **La baignoire** (faire couler) : En combien de minutes se remplit-elle ? → **10** (Combien de fois 15 dans 150 ?)
+- 🔑 **Les clés égarées** (ramasser) : 3 objets à ramasser. Trois clés : les chambres 11, 12 et 13. Le premier chiffre, c'est l'étage.
+
+### Manipulations — étage 2 (la salle de bal)
+
+- 🎹 **Le piano** (jouer du) : Combien de minutes de valse, en tout ? → **10** (4 × 2 minutes, et 4 × 30 secondes, qui font 2 minutes.)
+- 🪩 **La boule à facettes** (allumer) : Combien de tours fait-elle en 3 minutes ? → **15** (3 fois 5 tours.)
+- 🥂 **La pyramide de coupes** (remplir) : Combien de coupes en tout ? → **30** (16, puis 9, puis 4, puis 1.)
+
+### Manipulations — étage 3 (le toit)
+
+- 🏊 **Le plongeoir** (sauter du) : Quelle est son aire, en mètres carrés ? → **40** (Longueur × largeur.)
+- 🔭 **Le télescope** (regarder dans) : Combien de mètres séparent le sol du parking, à l'étage −2, du sol du toit, à l'étage 3 ? → **15** (De −2 à 3, il y a 5 étages.)
+- 💡 **L'enseigne lumineuse** (allumer) : Combien d'heures reste-t-elle allumée ? → **11** (De 20 h à minuit, puis de minuit à 7 h.)
+
 ## ⇄ Les Deux-Rives — « L'Hermine aux Vecteurs »
 
 Identifiant : `rives` • pièce à retrouver : la molette • 1 carreau = 100 m • Fleuve : x = 9

@@ -6,7 +6,8 @@ import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { CHAPTERS } from '../game/adventure-chapters.js';
 import { advGoto, advSave } from '../game/adventure.js';
-import { fmtPt, toWorld } from '../game/coords.js';
+import { placeOf, toWorld } from '../game/coords.js';
+import { spotsAt } from '../game/delivery.js';
 import { TEMPLATES, TIER_LVL } from '../game/express-cases.js';
 import { caseContext, EXPRESS, newCaseFrom, setMode } from '../game/express.js';
 import { FETES } from '../game/fetes.js';
@@ -47,8 +48,7 @@ const tr = (...tds) => el('tr', {}, ...tds.map(t => (t && t.tagName === 'TD' ? t
 function goStep(id, k) {
   if (EXPRESS.mode !== 'story') setMode('story');
   const p = prog(id); p.step = k; p.fails = 0; saveGame();
-  loadCity(id, { quiet: true });   /* on recharge la ville : témoins, animaux et objets se remettent en place pour cette étape */
-  const st = QUESTS[id].steps[k];
+  const st = QUESTS[id].steps[k]; loadCity(id, { quiet: true, floor: st && (st.deliver ? spotsAt(st).floor : st.floor) });   /* on recharge la ville : témoins, animaux et objets se remettent en place pour cette étape */
   if (OPT.onAnswer && st && st.at && !st.deliver) { const t = toWorld(st.at); Object.assign(W.player, { x: t[0], y: t[1], z: W.C.zAt(t[0], t[1]), path: null }); }
   updateCard(); renderProgress();
 }
@@ -71,7 +71,7 @@ function build() {
     const q = QUESTS[id], d = CITY_DEFS[id];
     story.append(tr(el('td', { className: 'tt-name', textContent: `${d.icon} ${d.label}` }), ...Array.from({ length: maxSteps }, (_, k) => {
       const st = q.steps[k]; if (!st) return el('td', { className: 'tt-none' });
-      return el('td', {}, cell(`s:${id}:${k}`, `${st.deliver ? '🐾' : st.who ? '💬' : '📍'} ${st.lvl}`, `${st.title} — ${fmtPt(...toWorld(st.at))}${st.quiz ? ' — avec question' : ''}`, () => goStep(id, k)));
+      return el('td', {}, cell(`s:${id}:${k}`, `${st.deliver ? '🐾' : st.who ? '💬' : '📍'} ${st.lvl}`, `${st.title} — ${placeOf(st.at, st.floor)}${st.quiz ? ' — avec question' : ''}`, () => goStep(id, k)));
     })));
   }
   const opt = el('label', { className: 'tt-opt' }, el('input', { type: 'checkbox', checked: OPT.onAnswer, onchange: e => { OPT.onAnswer = e.target.checked; } }), ' arriver directement sur le point de réponse');

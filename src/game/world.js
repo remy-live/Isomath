@@ -11,7 +11,7 @@ import { colDist, colPush } from '../world/kit.js';
 import { pathAt } from '../world/paths.js';
 
 export const SPEED = { walk: 1.6, run: 2.8 };   /* le détective, en carreaux par seconde */
-export const W = { C: null, id: '', mesh: null, player: null, walkers: [], npcs: [], vehicles: [], boats: [], anim: [], smoke: [], time: 0, pets: [] };
+export const W = { C: null, id: '', mesh: null, player: null, walkers: [], npcs: [], vehicles: [], boats: [], anim: [], smoke: [], time: 0, pets: [], floor: 0, floors: null };   /* floor, floors : l'étage où l'on est, et les étages du lieu (game/etages.js) */
 
 /* une réaction passagère du personnage : 'cheer' (bras en l'air) ou 'think' (main sur la tête) */
 export function emote(p, k, dur = 1.8) { p.emote = { k, until: W.time + dur }; }

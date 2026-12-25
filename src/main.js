@@ -1,5 +1,5 @@
 /* Point d'entrée : boucle de jeu et démarrage. */
-import { CITY_DEFS, CITY_ORDER, QUESTS } from './cities/index.js';
+import { CITY_DEFS, CITY_ORDER, floorsOf, QUESTS } from './cities/index.js';
 import { $ } from './core/dom.js';
 import { M4 } from './core/math3d.js';
 import { clamp, fmtCoord, fmtFr } from './core/util.js';
@@ -15,12 +15,13 @@ import { chessCheck, chessMoves, parseFen } from './game/chess.js';
 import { CHRONO, tickChrono } from './game/chrono.js';
 import { codeClear, CODES } from './game/codes.js';
 import { CFG, viewLocked } from './game/config.js';
-import { toMath, toWorld } from './game/coords.js';
+import { onFloor, toMath, toWorld } from './game/coords.js';
 import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { COURSE, courseTalk, startCourse, tickCourse } from './game/course.js';
-import { DELIV, followDelivery, releaseDelivery, syncDelivery, tickHome } from './game/delivery.js';
+import { DELIV, followDelivery, releaseDelivery, spotsAt, syncDelivery, tickHome } from './game/delivery.js';
 import { startDepart } from './game/depart.js';
 import { PASS, tickDoor } from './game/door.js';
+import { ASC, floorHidden, goFloor, inLift, liftSpot, tickFloors } from './game/etages.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, newCaseFrom, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
 import { updateFauna } from './game/fauna.js';
@@ -77,6 +78,7 @@ import { guidePress, tickGuide } from './ui/guide.js';
 import { cityClock, cityUnlocked, openHome, playMode, storyCity, syncPas, tickCard, tickClock, updateCard } from './ui/hud.js';
 import { bindEvents, cameraMoved, curCam, enforceView, inputRaw, inputVec, onTap, recenter, set2D, setPov, tickPas, togglePas } from './ui/input.js';
 import { TROUSSE } from './ui/instruments.js';
+import { tickLiftPanel } from './ui/lift-panel.js';
 import { openLivres } from './ui/livres-panel.js';
 import { doMaison, enterMaison, PLACING, placingKey, startPlacing } from './ui/maison-panel.js';
 import { enterGame, openProfiles } from './ui/profiles-panel.js';
@@ -89,10 +91,11 @@ let lastT = performance.now(), fpsT = lastT, fpsN = 0;
 export function step(dt) {
   const e = Math.min(1, dt * 8.5), P = W.player;
   const raw = inputRaw();
-  updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt, raw.stick) : inputVec()));
+  updateSim(dt, S.dlg || ASC.ride ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt, raw.stick) : inputVec()));
   if (POV.on) updatePov(dt);
+  tickFloors(dt);
   trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickRun(dt); tickReveal(dt); tickPlan(); tickHail(); tickMaison(dt);
-  tickExpress(dt); tickDepart(dt); tickSimple(dt); tickPas(dt); enforceView();
+  tickExpress(dt); tickDepart(dt); tickSimple(dt); tickLiftPanel(); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt); tickHome(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
   if (S.follow && !W.C.fixedView) { S.tCx = P.x; S.tCy = P.y; }   /* fixedView (l'Entrepôt) : la caméra reste sur toute la salle */
@@ -105,8 +108,8 @@ export function render(dt) {
   resizeOverlay(vis);
   const cam = curCam(), inst = [];
   collectInstances(inst, cam, vis);
-  const statics = [{ mesh: W.mesh }]; if (S.showGrid || PLAN.on) statics.push({ mesh: W.gridMesh });
-  if (axesShown()) W.axes.forEach(a => { if (a.k > 0) { const { ox, oy } = W.C.math; inst.push({ mesh: a.mesh, M: a.k === 1 ? M4.I() : M4.mul(M4.T(ox, oy, 0), a.i ? M4.S(1, a.k, 1) : M4.S(a.k, 1, 1), M4.T(-ox, -oy, 0)), air: true, noLine: true }); } });
+  const away = floorHidden(), statics = away ? [] : [{ mesh: W.mesh }]; if (!away && (S.showGrid || PLAN.on)) statics.push({ mesh: W.gridMesh });
+  if (!away && axesShown()) W.axes.forEach(a => { if (a.k > 0) { const { ox, oy } = W.C.math; inst.push({ mesh: a.mesh, M: a.k === 1 ? M4.I() : M4.mul(M4.T(ox, oy, 0), a.i ? M4.S(1, a.k, 1) : M4.S(a.k, 1, 1), M4.T(-ox, -oy, 0)), air: true, noLine: true }); } });
   /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
   const T0 = curTheme(), T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
   /* W.C.bg : un lieu impose la couleur de ce qui l'entoure (le noir de l'espace, l'ombre d'une galerie souterraine) */
@@ -160,7 +163,7 @@ export function boot() {
   if (profilesOn()) { const one = profiles().length === 1 && curProfile(); if (takePicked() || (one && one.seen)) enterGame(); else openProfiles(); }
   else if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { leaveDepart, LECONS, notionsOf, lessonFor, startLesson, boxes, canOpen, bilan, openSuivi, recordMiss, recordSolved, themeOf, isDone, variante, stepHint, boxAction, openBox, setPlan, PLAN, vehicleBox, placeVehicle, replay, finishRun, houseRecord, starSum, turntable, DEPART, SIMPLE, MARKS, startDepart, skipDepart, setSimple, chooseSimple, departTap, guidePress, inSight, clearView, parseFen, chessMoves, chessCheck, BOOKS, PUZZLES, bookSave, openLivres, enterMaison, goMaison, putFurniture, whyNot, maisonSave, petSave, petMet, adoptPet, leavePet, walkPet, startPlacing, PLACING, placingKey, maisonTargets, doMaison, solvedCount, roomOpen, TROPHIES, FURNITURE, ANIMALS, trophyParts, saveGame, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, updateCard, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, newCaseFrom, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  window.IsoMacro = { floorsOf, goFloor, ASC, onFloor, spotsAt, inLift, liftSpot, leaveDepart, LECONS, notionsOf, lessonFor, startLesson, boxes, canOpen, bilan, openSuivi, recordMiss, recordSolved, themeOf, isDone, variante, stepHint, boxAction, openBox, setPlan, PLAN, vehicleBox, placeVehicle, replay, finishRun, houseRecord, starSum, turntable, DEPART, SIMPLE, MARKS, startDepart, skipDepart, setSimple, chooseSimple, departTap, guidePress, inSight, clearView, parseFen, chessMoves, chessCheck, BOOKS, PUZZLES, bookSave, openLivres, enterMaison, goMaison, putFurniture, whyNot, maisonSave, petSave, petMet, adoptPet, leavePet, walkPet, startPlacing, PLACING, placingKey, maisonTargets, doMaison, solvedCount, roomOpen, TROPHIES, FURNITURE, ANIMALS, trophyParts, saveGame, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, updateCard, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, newCaseFrom, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
   requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

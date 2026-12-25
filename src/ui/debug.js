@@ -6,8 +6,8 @@ import { $ } from '../core/dom.js';
 import { CHAPTERS } from '../game/adventure-chapters.js';
 import { ADV, advAnswer, advChapters, advGoto, advSave, advSkip } from '../game/adventure.js';
 import { CFG } from '../game/config.js';
-import { fmtPt, toWorld } from '../game/coords.js';
-import { DELIV } from '../game/delivery.js';
+import { fmtPt, placeOf, toWorld } from '../game/coords.js';
+import { DELIV, spotsAt } from '../game/delivery.js';
 import { TEMPLATES, TIER_LVL } from '../game/express-cases.js';
 import { caseContext, EXPRESS, exSave, newCaseFrom, setMode } from '../game/express.js';
 import { curStep, solveStep } from '../game/investigation.js';
@@ -52,7 +52,7 @@ function answerText() {
   if (EXPRESS.mode === 'story') {
     const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step];
     if (!st) return 'Enquête terminée.';
-    return `Étape ${p.step + 1}/${q.steps.length} « ${st.title} » → ${st.deliver ? `bon animal ${fmtPt(...toWorld(st.deliver.spots[0]))}, à donner en ${fmtPt(...toWorld(st.at))}` : fmtPt(...toWorld(st.at))}${st.quiz ? ` • QCM : ${st.quiz.opts[st.quiz.ok]}` : ''}`;
+    return `Étape ${p.step + 1}/${q.steps.length} « ${st.title} » → ${st.deliver ? `bon animal ${placeOf(st.deliver.spots[0], spotsAt(st).floor)}, à donner en ${placeOf(st.at, st.floor)}` : placeOf(st.at, st.floor)}${st.quiz ? ` • QCM : ${st.quiz.opts[st.quiz.ok]}` : ''}`;
   }
   const c = EXPRESS.cur; if (!c) return 'Pas d\'affaire en cours.';
   const pts = c.at ? [c.at] : c.targets ? c.targets : c.cats ? c.goalCells : c.deliver ? [c.deliver.spots[0], c.deliver.to.at] : [];

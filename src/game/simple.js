@@ -10,7 +10,8 @@ import { SFX } from './audio.js';
 import { stepClue, stepHint } from './calc.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
-import { DELIV } from './delivery.js';
+import { DELIV, spotsAt } from './delivery.js';
+import { ASC, floorName, inLift, liftLevel, liftSpot } from './etages.js';
 import { catWay, EXPRESS } from './express.js';
 import { unread } from './gadgets.js';
 import { HUNT } from './hunt.js';
@@ -31,6 +32,7 @@ import { W } from './world.js';
 import { clearMarks, MARKS } from '../render/guide-marks.js';
 import { guideHide, guideNote, guideNoting, guideSay, tickNote } from '../ui/guide.js';
 import { cardActs, cardView } from '../ui/hud.js';
+import { cueFloor } from '../ui/lift-panel.js';
 import { PLACING } from '../ui/maison-panel.js';
 
 /* help : 0 rien, 1 l'indice, 2 l'accompagnement ; offer : le jeu propose son aide ; from : d'où l'on est parti (« Fouiller » n'apparaît qu'après avoir marché) ;
@@ -53,6 +55,7 @@ const NEWS = [
   { id: 'regle', tool: 'btnRuler', name: 'La règle', text: 'Nouvel outil : la règle ! Touche deux points, elle te donne la distance.' },
   { id: 'brouillon', tool: 'btnDraft', name: 'Le brouillon', text: 'Nouvel outil : le brouillon ! C\'est le plan de la ville, pour dessiner dessus.' },
   { id: 'calculatrice', tool: 'btnCalc', name: 'La calculatrice', text: 'Nouvel outil : la calculatrice ! Elle fait les calculs trop longs.' },
+  { id: 'etage', when: () => { const st = curStep(); return !!W.floors && !!st && floorOf(st) !== W.floor; }, text: 'Nouvel indice : l\'étage ! Entre dans l\'ascenseur, et choisis. L\'étage 0, c\'est le hall ; dessous, ce sont −1 et −2.' },
   { id: 'passants', when: () => W.walkers.some(w => w.quiz), text: 'Des passants ont un « ? ». Touche-les : une bonne réponse rapporte une pièce.' },
   { id: 'services', when: () => SIDE.givers.some(g => !g.done), text: 'Un habitant qui te fait signe a besoin d\'aide. À toi de voir !' },
   { id: 'chasse', when: () => HUNT.items.some(q => !q.found), text: 'C\'est la fête ! Des objets dorés sont cachés dans la ville : ramasse-les.' }
@@ -93,6 +96,8 @@ function goal() {
     way: cats, sub: EXPRESS.mode === 'aventure' ? $('caseMeta').textContent : '', dots: d && d.cases.length ? [d.idx, d.cases.length] : null };
 }
 
+/* l'étage où aller pour cette étape (game/etages.js) */
+const floorOf = st => (st.deliver && !(DELIV.carried && DELIV.carried.good) ? spotsAt(st).floor : st.floor) ?? 0;
 /* les points où aller pour cette étape, l'un après l'autre : le papier et le message codé, l'animal à ramener, puis le point de l'énigme */
 function wayOf(st) {
   if (st.deliver) return DELIV.carried && DELIV.carried.good ? st.at || st.deliver.to.at : st.deliver.spots[0];
@@ -106,8 +111,13 @@ const reach = p => { const [x, y] = toWorld(p), P = W.player; return NAV.free(x,
 function lead(st, cat) {
   if (cat) { MARKS.ring = cat; const p = tableCell(), here = p && p[0] === cat[0] && p[1] === cat[1]; return here ? 'C\'est cette case !' : `La case (${cat[0]} ; ${cat[1]}) : suis la flèche jaune.`; }
   const r = unread(); if (r) { Object.assign(MARKS, { red: null, blue: null, ring: toMath(r.x, r.y) }); return 'Suis la flèche jaune, et lis le graphique.'; }
+  const f = floorOf(st);
+  if (W.floors && f !== W.floor) {   /* d'abord le bon étage */
+    if (inLift()) { clearMarks(); cueFloor(f); return `Appuie sur ${num(f)}.`; }
+    Object.assign(MARKS, { red: null, blue: null, ring: liftSpot() }); return 'D\'abord l\'étage : va dans l\'ascenseur.';
+  }
   const g = wayOf(st); if (W.C.coords === false) { MARKS.ring = g; return 'Suis la flèche jaune.'; }   /* un lieu où l'on ne se repère pas avec les axes */
-  const m = toMath(W.player.x, W.player.y), [a, b] = g, k = g.join(), okX = Math.abs(m[0] - a) < 0.35, okY = Math.abs(m[1] - b) < 0.35;
+  const m = toMath(W.player.x, W.player.y), [a, b] = g, k = [W.floor, ...g].join(), okX = Math.abs(m[0] - a) < 0.35, okY = Math.abs(m[1] - b) < 0.35;
   if (!SIMPLE.way || SIMPLE.way.k !== k) { const mid = [a, Math.round(m[1])]; SIMPLE.way = { k, mid: !okX && !okY && reach(mid) ? mid : null }; }   /* calculé une fois par point : chercher un chemin est long */
   if (SIMPLE.way.mid && !okX) { Object.assign(MARKS, { red: a, blue: null, ring: SIMPLE.way.mid }); return `D'abord, va jusqu'au ${num(a)} rouge.`; }
   Object.assign(MARKS, { red: a, blue: b, ring: g });
@@ -136,7 +146,7 @@ function actions(g) {
   if (it.kind === 'solve') return { btn: st.who ? 'Parler' : 'Fouiller', fn, side: [] };
   if (it.label && (st ? forward(it, st, step) : useful(it))) return { btn: it.kind === 'npc' ? 'Parler' : bare(it.label), fn, side: [] };
   const moved = Math.hypot(P.x - SIMPLE.from[0], P.y - SIMPLE.from[1]) > 0.4;
-  return { btn: st && st.at && !st.deliver && !P.path && moved && SIMPLE.help < 2 ? (st.who ? 'C\'est ici !' : 'Fouiller') : '', fn: miss, side: chip(it) };
+  return { btn: st && st.at && !st.deliver && !P.path && moved && SIMPLE.help < 2 && !inLift() ? (st.who ? 'C\'est ici !' : 'Fouiller') : '', fn: miss, side: chip(it) };
 }
 /* Se tromper ne coûte rien : le jeu dit où l'on est (sa réponse passe par la bulle), et l'on continue. */
 function miss() { SIMPLE.errs++; doAction(true); if (SIMPLE.errs >= 2) SIMPLE.offer = true; SIMPLE.from = [W.player.x, W.player.y]; }
@@ -146,7 +156,8 @@ const busy = () => !!S.dlg || !!TABLE.g || !!PLACING.id;
 export function tickSimple(dt) {
   if (!SIMPLE.on || DEPART.on) return;
   if (busy()) { if (!S.dlg) guideHide(); return; }
-  tickNote(dt); const g = goal(), st = g.st, v = cardView();
+  if (ASC.ride) { guideNote(''); guideSay({ text: ASC.to > ASC.from ? 'On monte !' : 'On descend !', sub: floorName(Math.round(liftLevel())) }); return; }
+  cueFloor(null); tickNote(dt); const g = goal(), st = g.st, v = cardView();
   if (g.key !== SIMPLE.key) { Object.assign(SIMPLE, { key: g.key, t: 0, errs: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
   MARKS.me = !!st && !!st.at && W.C.coords !== false; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1;
   if (lesson(g) || news(st ? st.tool : g.tool)) return;

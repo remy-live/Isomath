@@ -3,8 +3,8 @@
 (async () => {
   const G = window.IsoMacro, out = [];
   localStorage.clear(); G.setMode('story');
-  for (const id of G.CITY_ORDER) {
-    G.loadCity(id, { quiet: true, snap: true });
+  for (const [id, floor] of G.CITY_ORDER.flatMap(c => G.floorsOf(G.CITY_DEFS[c]).map(f => [c, f]))) {   /* un immeuble : étage par étage */
+    G.loadCity(id, { quiet: true, snap: true, floor });
     const P = G.W.player, C = G.W.C, issues = []; let trips = 0;
     G.QUESTS[id].steps.forEach((st, i) => {
       const w = st.who && G.W.npcs.find(n => n.id === st.who.id); if (!w) return;
@@ -27,7 +27,7 @@
       for (let k = 0; k < 2400 && !back; k++) { G.updateFauna(1 / 30); if (Math.hypot(o.x - x, o.y - y) > 1) { back = 1; if (near > 0.05 || o.near > 0.05) issues.push(`${o.kind} disparaît d'un coup (taille ${near.toFixed(2)} puis ${o.near.toFixed(2)})`); } near = o.near; x = o.x; y = o.y; }
       if (!back) issues.push(`${o.kind} ne revient jamais`);
     }
-    out.push({ city: id, trips, issues });
+    out.push({ city: floor ? `${id} ${floor}` : id, trips, issues });
   }
   return out;
 })()

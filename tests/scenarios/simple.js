@@ -9,6 +9,7 @@
   const act = hurry => {
     run(3); if (S.dlg) { talk(); run(2); return; }
     if (G.TABLE.g) { G.solveTable(); run(60); return; }
+    const cue = document.querySelector('#liftPanel:not([hidden]) .cue'); if (cue) { cue.click(); run(170); return; }   /* l'ascenseur du Grand Hôtel : le bouton de l'étage clignote */
     const main = el('btnGuide'), alt = el('btnGuideAlt'), txt = el('guideText').textContent;
     if (/^(Nouvel|Des passants|Un habitant|C'est la fête)/.test(txt) || (!main.hidden && /Oui, montre-moi/.test(main.textContent))) { press(main); return; }
     if (!alt.hidden && /moi/.test(alt.textContent)) { press(alt); return; }

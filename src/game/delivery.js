@@ -7,12 +7,14 @@
    Bouton « Laisser repartir » (touche L) : l'animal qui suit le détective retourne tout seul au point où on l'a trouvé ; un animal échangé aussi. */
 import { SFX } from './audio.js';
 import { LOOKS } from './characters.js';
-import { toWorld } from './coords.js';
+import { onFloor, toWorld } from './coords.js';
 import { NAV } from './nav.js';
 import { W } from './world.js';
 import { toast } from '../ui/toast.js';
 
-export const DELIV = { obj: null, items: [], carried: null, npc: null };
+export const DELIV = { obj: null, items: [], carried: null, npc: null, kept: null };   /* kept : l'animal qu'on emmène d'un étage à l'autre (le point où on l'a trouvé) */
+/* Dans un immeuble (game/etages.js), les animaux ne sont pas forcément à l'étage de leur maître : deliver.floor dit le leur */
+export const spotsAt = d => ({ floor: d.deliver.floor ?? d.floor });
 
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const toWhom = n => `à ${n[0].toLowerCase()}${n.slice(1)}`.replace(/^à le /, 'au ').replace(/^à les /, 'aux ');
@@ -21,6 +23,9 @@ const toWhom = n => `à ${n[0].toLowerCase()}${n.slice(1)}`.replace(/^à le /, '
 export function resetDelivery() { W.pets = W.pets.filter(d => !d.deliv); W.npcs = W.npcs.filter(n => !n.deliv); DELIV.items = []; DELIV.carried = null; DELIV.obj = null; DELIV.npc = null; }
 
 /* destinataire : le témoin de l'étape (grande enquête), ou un personnage créé pour l'affaire express */
+/* on vient de changer d'étage : il a pris l'ascenseur avec nous */
+export function keepCarried(it) { DELIV.kept = it && it.spot; }
+
 const receiverOf = d => d.deliver.to || { name: d.who.name, at: d.at };
 
 /* appelé à chaque image avec l'objectif en cours : (re)crée les animaux quand l'objectif change */
@@ -35,17 +40,19 @@ export function syncDelivery(goal) {
     DELIV.npc = { kind: 'npc', deliv: true, id: 'deliv-to', name: cap(to.name), look: LOOKS[to.look], x, y, z: W.C.zAt(x, y), yaw: Math.atan2(P.y - y, P.x - x), yaw0: 0, sc: 1.15, seed: x * 3 + y, phase: 0, mv: 0, step: -1, hidden: false };
     W.npcs.push(DELIV.npc);
   }
-  DELIV.items = d.deliver.spots.map((sp, i) => {
-    const [x, y] = toWorld(sp), it = d.deliver.item;
-    const pet = { kind: it.kind || 'cat', deliv: true, col: it.col, col2: it.col2, x, y, z: W.C.zAt(x, y), yaw: i * 1.3, phase: 0, mv: 0, seed: 21 + i, sc: 1, sit: true };
+  const kept = DELIV.kept, P0 = W.player; DELIV.kept = null;
+  DELIV.items = d.deliver.spots.filter(sp => onFloor(spotsAt(d)) || sp === kept).map(sp => {
+    const i = d.deliver.spots.indexOf(sp), [x, y] = sp === kept ? [P0.x, P0.y] : toWorld(sp), it = d.deliver.item;
+    const pet = { kind: it.kind || 'cat', deliv: true, col: it.col, col2: it.col2, x, y, z: W.C.zAt(x, y), yaw: i * 1.3, phase: 0, mv: 0, seed: 21 + i, sc: 1, sit: sp !== kept };
     W.pets.push(pet);
     return { pet, spot: sp, good: i === 0, home: null };   /* home : le chemin du retour, quand il rentre à sa place */
   });
+  DELIV.carried = DELIV.items.find(it => it.spot === kept) || null;
 }
 
 /* le destinataire de la livraison, s'il est tout près, ou si l'on est au point où l'énigme dit qu'il attend */
 function nearReceiver() {
-  const n = DELIV.npc; if (!n) return null;
+  const n = DELIV.npc; if (!n || !onFloor(DELIV.obj)) return null;
   const r = receiverOf(DELIV.obj), P = W.player, [x, y] = toWorld(r.at);
   return Math.hypot(P.x - n.x, P.y - n.y) < 0.9 || Math.hypot(P.x - x, P.y - y) < 0.55 ? r : null;
 }
@@ -84,7 +91,8 @@ function sendHome(it) {
 
 export function releaseDelivery() {
   const c = DELIV.carried; if (!c) return;
-  DELIV.carried = null; sendHome(c); SFX.click();
+  DELIV.carried = null; SFX.click();
+  if (onFloor(spotsAt(DELIV.obj))) sendHome(c); else { W.pets = W.pets.filter(d => d !== c.pet); DELIV.items = DELIV.items.filter(it => it !== c); }   /* il reprend l'ascenseur tout seul */
   toast('Il retourne à sa place. Tu peux en chercher un autre.');
 }
 

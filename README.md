@@ -156,6 +156,7 @@ src/
     express.js        affaires express et défi du jour : chrono, étoiles, niveau, export
     suspects.js       ★ les chats voleurs à attraper dans les affaires express
     simple.js         l'interface simple : la phrase du moment, l'aide, le gros bouton, les nouveautés une par une
+    etages.js         les étages d'un immeuble et son ascenseur
     ile.js            la Clairière : jouer une suite de scènes sur l'île vide
     depart.js         ★ le départ guidé : ses treize scènes ; lecons.js : ★ les leçons, une par notion
     plan.js           le bouton Plan ; fouille.js : ★ ce qu'on ouvre dans le décor, et ce qu'il y a dedans
@@ -182,6 +183,7 @@ src/
     grid-city.js      générateur de ville quadrillée (îlots, trottoirs, canal, ponts)
     landmarks.js      monuments (musée, gare, mairie, phare…)
     lieu.js           ★ un LIEU (site sans rues ou intérieur fermé), posé à la main : makeLieu et sa trousse L
+    immeuble.js       l'extérieur d'un immeuble à étages : façades, rue, socle
     lieu-fx.js        petites animations des manipulations (jaillissement, flammes, objets à ramasser…)
     paths.js transpose.js
   geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
@@ -591,7 +593,7 @@ C'est l'idée de tout le jeu, dans tous les modes : **une phrase, « Aide-moi »
 - **Écrire un énoncé** : une ou deux phrases courtes. L'énoncé donne les deux calculs sous la forme exacte « Abscisse : … Ordonnée : … », pour un déplacement « Pars du point (9 ; 4). Abscisse : 5 de plus. Ordonnée : la même. » ; l'indice donne la méthode, sans la réponse ; la réplique (`found`) réagit et mène à la suite, sans refaire le calcul. Un énoncé qui dépasse 135 caractères est trop long.
 - **Les leçons** (`game/lecons.js`) : personne n'applique une notion sans l'avoir vue plus simplement. La première fois qu'une étape en demande une (`lessonFor(st)`, d'après l'énoncé), la bulle propose de s'entraîner : une minute sur la Clairière, de petits nombres et un dessin, puis on revient à l'enquête, au même endroit. « Je sais déjà » la passe. On les retrouve toutes à l'accueil, « S'entraîner ». L'interface complète ne les propose pas d'elle-même.
 - **Écrire une leçon** : une entrée de `LECONS` — on montre (`montre`), puis deux à cinq essais (`essai`, `nombre`), du dessin complet à l'énoncé seul. `re` (ou `need`) dit ce qui la réclame dans un énoncé. Chaque essai a un indice, un tracé (`aide`) quand il tient sur l'île, et une réponse différente de la précédente.
-- **Tests** : `lecons.js` (chaque leçon : une erreur, l'aide, le bon point, le retour ; les réponses sont recalculées à partir du texte), `depart.js` (le départ se finit sans connaître un geste), `simple.js` (un joueur qui ne comprend rien finit les 67 enquêtes et les affaires express en suivant l'aide), `bulle.js` (la bulle tient toujours dans l'écran), `decor.js` (fouiller, Plan, erreurs). Les autres scénarios tournent avec `interface=complete`.
+- **Tests** : `lecons.js` (chaque leçon : une erreur, l'aide, le bon point, le retour ; les réponses sont recalculées à partir du texte), `depart.js` (le départ se finit sans connaître un geste), `simple.js` (un joueur qui ne comprend rien finit toutes les enquêtes et les affaires express en suivant l'aide), `bulle.js` (la bulle tient toujours dans l'écran), `decor.js` (fouiller, Plan, erreurs). Les autres scénarios tournent avec `interface=complete`.
 
 ## Refaire, fouiller, suivre (v68)
 
@@ -601,3 +603,13 @@ C'est l'idée de tout le jeu, dans tous les modes : **une phrase, « Aide-moi »
 - **Suivi** (`game/suivi.js`, page `ui/suivi-panel.js`, Menu puis « Parents et enseignants », ou l'écran « Qui joue ? ») : par notion (`NOTIONS`, reconnue dans l'énoncé), les énigmes réussies du premier coup, les erreurs, l'aide ; les sortes d'erreurs ; le temps de jeu ; les records de la maison. Tout reste dans la sauvegarde de l'appareil.
 - **Objets en 3D dans l'interface** (`ui/vitrine.js`) : `<canvas data-model="trophee:hameau">` puis `fillModels(panneau)` pour une vignette ; `turntable(quoi, taille)` pour un objet qui tourne.
 - **Un véhicule arrêté sur le point visé** (`giveWay`, `game/world.js`) : le détective se met à l'abri, le laisse partir, puis va à son point (`tests/scenarios/vehicules.js`).
+
+## Un immeuble à étages (v70)
+
+Le Grand Hôtel (`cities/hotel.js`) a six étages, de −2 à 3, et un ascenseur. On y repère un point avec trois nombres : l'étage, l'abscisse, l'ordonnée.
+
+- **Déclarer des étages** : la définition du lieu porte `floors` (`min`, `max`, `H` la hauteur d'un étage, `cab` la cabine, `names`, `tries` le nombre de manipulations tous étages réunis, et les pièces de l'extérieur : `facade(n)`, `ground()`, `base()`). `build(n)` construit l'étage `n`, avec `makeLieu`. L'étage d'une étape est `floor` (0 par défaut) ; celui des animaux d'une livraison, `deliver.floor` : un animal prend l'ascenseur avec le détective.
+- **Un seul étage vit à la fois** (`game/etages.js`), `W.floor`, toujours à la hauteur 0 du monde. `goFloor(n)` recharge le lieu à l'étage voulu (`loadCity(id, { floor, stay: true })` : la caméra et l'enquête ne bougent pas), puis joue le trajet : la cabine part de la hauteur de l'étage quitté, et l'on voit passer chaque palier. `goFloor(n, false)` y va tout de suite (tests, debug). `onFloor(étape)` dit si elle se joue ici.
+- **Ce qui se voit** : sous l'étage courant, les façades des autres ; à l'arrière, la rue ; le long de la gaine, l'axe des étages et ses numéros. Le panneau (`ui/lift-panel.js`) s'ouvre dans la cabine, le plus haut étage en haut.
+- **Énoncés** : « Étage : −1 + 3. Abscisse : 8. Ordonnée : 6. » La ligne de l'étage est verte (`ui/paint.js`). Bon point au mauvais étage : le jeu le dit (`MISSES.etage`, `game/express.js`), et l'aide mène d'abord à l'ascenseur (`game/simple.js`).
+- **Tests** : `floorsOf(définition)` donne les étages d'un lieu ; les scénarios et `npm run coplanar` les parcourent tous.

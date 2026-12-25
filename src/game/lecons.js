@@ -32,7 +32,7 @@ const ROUGE = { place: 'clairiere', axes: [1, 0] }, ROUGE0 = { place: 'clairiere
 const negatif = p => !!p && p.some(c => c < 0);
 
 export const LECONS = {
-  relatifs: { name: 'les nombres négatifs', need: st => negatif(st.at) || (st.deliver && negatif(st.deliver.spots[0])), place: 'clairiere0', axes: [1, 1, 0, 0], grid: false, scenes: [
+  relatifs: { name: 'les nombres négatifs', need: st => negatif(st.at) || negatif([st.floor || 0]) || (st.deliver && negatif(st.deliver.spots[0])), place: 'clairiere0', axes: [1, 1, 0, 0], grid: false, scenes: [
     montre('Tu connais la droite et le haut. Mais de l\'autre côté de 0, qu\'y a-t-il ?', null, depart(1, 1)),
     essai('À gauche de 0, on compte −1, −2, −3. Va jusqu\'à l\'abscisse −2 !', [-2, 0], '−2, c\'est 2 pas à gauche de 0.', { grow: [2], only: 0, bravo: 'Oui ! −2, c\'est 2 à gauche de 0.' }),
     essai('Sous 0, c\'est pareil : −1, −2, −3. Va jusqu\'à l\'ordonnée −3 !', [0, -3], '−3, c\'est 3 pas sous 0.', { grow: [3], only: 1, bravo: 'Oui ! −3, c\'est 3 en dessous de 0.' }),

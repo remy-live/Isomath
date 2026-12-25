@@ -15,7 +15,7 @@
   const help = where => { for (const w of ['indice', 'accompagnement']) if (!el('btnGuideAlt').hidden && /moi/.test(el('btnGuideAlt').textContent)) { el('btnGuideAlt').click(); look(`${where}, ${w}`); } };
   const close = () => { for (let k = 0; k < 6 && G.S.dlg; k++) G.closeDlgForTest(); };
   document.head.insertAdjacentHTML('beforeend', '<style>*{animation:none!important;transition:none!important}</style>');   /* on mesure la bulle posée, pas en train d'arriver */
-  G.SAVE.seen = ['regle', 'brouillon', 'calculatrice', 'passants', 'services', 'chasse']; G.SAVE.lecons = Object.keys(G.LECONS); G.setSimple(true); G.setMode('story');
+  G.SAVE.seen = ['etage', 'regle', 'brouillon', 'calculatrice', 'passants', 'services', 'chasse']; G.SAVE.lecons = Object.keys(G.LECONS); G.setSimple(true); G.setMode('story');
   for (const id of G.CITY_ORDER) {
     issues = []; worst = 0; const p = G.prog(id); p.intro = true; G.loadCity(id, { quiet: true, snap: true }); close();
     for (let i = 0; i < G.QUESTS[id].steps.length; i++) { p.step = i; G.updateCard(); look(`étape ${i + 1}`); help(`étape ${i + 1}`); }

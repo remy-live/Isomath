@@ -9,6 +9,7 @@ import sousmarin from './sousmarin.js';
 import piscine from './piscine.js';
 import gymnase from './gymnase.js';
 import theatre from './theatre.js';
+import hotel from './hotel.js';
 import hopital from './hopital.js';
 import supermarche from './supermarche.js';
 import biblio from './biblio.js';
@@ -74,12 +75,15 @@ import tour from './tour.js';
 import clairiere, { clairiere0 } from './clairiere.js';
 import maison from './maison.js';
 
-export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, piscine, gymnase, theatre, restaurant, pirate, sousmarin, aquarium, labo, metro, musee, jungle, temple, totem, usine, station, foret, nuages, bonbons, abysses, glaces, robots, dinos];
+export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, hotel, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, piscine, gymnase, theatre, restaurant, pirate, sousmarin, aquarium, labo, metro, musee, jungle, temple, totem, usine, station, foret, nuages, bonbons, abysses, glaces, robots, dinos];
 export const CITY_ORDER = CITIES.map(c => c.id);
 /* lieux fermés du mode Aventure, la maison du détective et l'île du départ guidé : chargés comme une ville, mais hors de la grande enquête (absents de CITY_ORDER) */
 export const PLACES = [entrepot, boutique, tour, maison, clairiere, clairiere0];
 export const CITY_DEFS = Object.fromEntries([...CITIES, ...PLACES].map(c => [c.id, c]));
 export const QUESTS = Object.fromEntries([...CITIES, ...PLACES].map(c => [c.id, c.quest]));
+
+/* les étages d'un immeuble (game/etages.js), du plus bas au plus haut ; [0] pour tous les autres lieux */
+export const floorsOf = c => (c.floors ? Array.from({ length: c.floors.max - c.floors.min + 1 }, (_, i) => c.floors.min + i) : [0]);
 
 /* « sept », « six »… pour les textes qui parlent du nombre de villes */
 export const NB_TXT = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'][CITIES.length] || String(CITIES.length);

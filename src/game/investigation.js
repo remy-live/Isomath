@@ -1,13 +1,14 @@
 /* Enquête : étapes, témoins, objets à regarder, passants, bouton d'action. */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { clamp, fmtCoord, TAU } from '../core/util.js';
+import { clamp, TAU } from '../core/util.js';
 import { advAction, doAdvAction } from './adventure.js';
 import { petFrom, petName, petSave } from './animals.js';
 import { SFX } from './audio.js';
 import { stepCalc } from './calc.js';
-import { fmtPt, toMath, toWorld } from './coords.js';
-import { DELIV, deliveryAction, doDeliveryAction } from './delivery.js';
+import { fmtPt, onFloor, placeOf, toMath, toWorld } from './coords.js';
+import { DELIV, deliveryAction, doDeliveryAction, spotsAt } from './delivery.js';
+import { ASC } from './etages.js';
 import { catAction, countError, doCatAction, explainMiss, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
 import { EXTRA_LINES } from './extras.js';
 import { figAction } from './figprops.js';
@@ -119,7 +120,7 @@ export function solveStep() {
 }
 
 /* Bilan de fin d'enquête : le chemin parcouru, étape par étape, avec les étoiles (interface complète) */
-const reviewPage = (q, p) => ({ who: `📋 Bilan : ${q.title}`, text: `Ton enquête, étape par étape :\n${q.steps.map((st, i) => `${i + 1}. ${st.title} — ${st.at ? `(${fmtCoord(st.at[0])} ; ${fmtCoord(st.at[1])})` : ''} ${'★'.repeat(p.stars[i] || 0)}`).join('\n')}` });
+const reviewPage = (q, p) => ({ who: `📋 Bilan : ${q.title}`, text: `Ton enquête, étape par étape :\n${q.steps.map((st, i) => `${i + 1}. ${st.title} — ${st.at ? placeOf(st.at, st.floor) : ''} ${'★'.repeat(p.stars[i] || 0)}`).join('\n')}` });
 
 /* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) ; st : la dernière étape, si sa réplique n'a pas encore été dite */
 export function chapterDone(pov, st = null) {
@@ -170,7 +171,7 @@ export function findInteract() {
   const ca = catAction(); if (ca) return ca;   /* Pythagoria : poser ou reprendre un chat */
   const sa = sideAction(); if (sa) return sa;   /* quête d'un passant : prendre ou rendre le chien */
   const P = W.player, st = curStep(), n = nearNpc();
-  if (st && !st.deliver) { const t = toWorld(st.at); if (Math.hypot(P.x - t[0], P.y - t[1]) <= (st.r || 0.55) || (n && st.who && n.id === st.who.id)) return { kind: 'solve' }; }
+  if (st && !st.deliver && onFloor(st)) { const t = toWorld(st.at); if (Math.hypot(P.x - t[0], P.y - t[1]) <= (st.r || 0.55) || (n && st.who && n.id === st.who.id)) return { kind: 'solve' }; }
   /* après l'objectif en cours (jamais masqué), avant les conversations : objet doré de la chasse de fête, porte d'un bâtiment */
   const ha = huntAction(); if (ha) return ha;
   const dr = doorAction(); if (dr) return dr;
@@ -291,7 +292,7 @@ export function doAction(forceInspect) {
     const wrong = cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne.` : '';
     if (!story) { expressWrong((wrong || rien) + cost); return; }
     const p = prog(W.id), calc = stepCalc(W.id, p.step), trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
-    const miss = !trap && !cell && st.at ? explainMiss({ at: st.at }, toMath(P.x, P.y)) : null; if (miss) recordMiss(miss.kind);
+    const miss = !trap && !cell && st.at ? explainMiss({ at: st.at, floor: st.deliver && !DELIV.carried ? spotsAt(st).floor : st.floor }, toMath(P.x, P.y)) : null; if (miss) recordMiss(miss.kind);
     toast((trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : wrong || (miss ? miss.text : rien)) + cost, 'warn', miss && miss.axis);
     p.fails++; saveGame(); if (p.fails >= 2) $('caseHint').classList.add('show');
   } else toast('Rien de spécial ici.');
@@ -305,6 +306,7 @@ export function tableCell() {
 }
 
 export function walkTo(x, y, cb) {
+  if (ASC.ride) return;   /* dans l'ascenseur, on attend l'arrivée */
   const P = W.player, go = (u, v) => NAV.pathAmong(W.npcs.filter(n => !n.hidden), P.x, P.y, u, v); let path = go(x, y);
   if (!path) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) path = go(...NAV.pos(c)); }   /* on a touché un bâtiment ou un arbre : il va juste à côté */
   if (!path) { toast('Le détective ne peut pas aller là.', 'warn'); return; }

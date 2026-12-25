@@ -4,9 +4,10 @@ import { GRID } from '../core/util.js';
 import { resetAmbiance } from './ambiance.js';
 import { LOOKS, OUTFITS } from './characters.js';
 import { resetChase } from './chase.js';
-import { fmtPt, toWorld } from './coords.js';
+import { fmtPt, onFloor, toWorld } from './coords.js';
 import { resetCourse } from './course.js';
-import { resetDelivery } from './delivery.js';
+import { resetDelivery, spotsAt } from './delivery.js';
+import { leaveFloor } from './etages.js';
 import { caseContext, EXPRESS, onCityLoaded } from './express.js';
 import { spawnExtras } from './extras.js';
 import { spawnFauna } from './fauna.js';
@@ -81,14 +82,23 @@ function contactShadows(C) {
   }
 }
 
+/* la vue de départ d'une ville */
+function frameCity(def, x, y, snap) {
+  if (POV.on) enterPov();   /* la vue derrière le détective repart dans le dos du personnage */
+  S.tYaw = def.yaw; S.tPitch = def.pitch; S.is2D = false; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = baseZoom(def);
+  clearDraft(); PLAN.on = false; S.cx = S.tCx = x; S.cy = S.tCy = y;
+  if (snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
+}
+
 export function loadCity(id, opts = {}) {
-  if (W.mesh) { GLR.free(W.mesh); GLR.free(W.gridMesh); W.axes.forEach(a => GLR.free(a.mesh)); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
-  const def = CITY_DEFS[id], C = def.build(); S.cz = 0;   /* la caméra revient au niveau du sol (la Tour la fait monter avec l'ascenseur) */
+  if (W.mesh) { leaveFloor(W.mesh, opts.stay); GLR.free(W.gridMesh); W.axes.forEach(a => GLR.free(a.mesh)); GLR.free(W.shadow); W.anim.forEach(a => GLR.free(a.mesh)); }
+  const def = CITY_DEFS[id]; W.floors = def.floors || null; W.floor = opts.floor || 0;   /* stay : on change seulement d'étage (game/etages.js) */
+  const C = def.build(W.floor); S.cz = 0;   /* la caméra revient au niveau du sol (la Tour la fait monter avec l'ascenseur) */
   C.mini = !!def.mini;   /* mini-ville : une prise en main, sans services des passants ni chasse de fête (trop peu de place) */
   C.life = lifeOf(id); if (C.life < 5) C.spots = [];   /* ce qui vit autour de l'enquête arrive peu à peu (game/simple.js) */
   W.C = C; W.id = id; W.smoke = [];
   const q = QUESTS[id], p = prog(id);
-  const keep = q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(pt => toWorld(pt));
+  const keep = q.steps.flatMap(st => [...(onFloor(st) ? [st.at] : []), ...(st.deliver && onFloor(spotsAt(st)) ? st.deliver.spots : [])]).map(pt => toWorld(pt));
   decorate(C, keep);
   festive(C, currentFete(), keep);
   contactShadows(C);
@@ -99,7 +109,7 @@ export function loadCity(id, opts = {}) {
      qui le borde : un témoin placé là passe au coin d'en face, où on le voit en arrivant. */
   const eye = [-Math.sin(def.yaw), -Math.cos(def.yaw)], hidden = o => Math.abs(o[0]) > 0.4 && Math.abs(o[1]) > 0.4 && Math.abs(eye[0]) > 0.3 && Math.abs(eye[1]) > 0.3 && o[0] * eye[0] > 0 && o[1] * eye[1] > 0;
   q.steps.forEach((st, i) => {
-    if (!st.who) return;
+    if (!st.who || !onFloor(st)) return;
     const t = toWorld(st.at), exact = NAV.free(t[0], t[1]) && !C.roadAt(t[0], t[1]) && !C.npcs.some(n => Math.hypot(n.x - t[0], n.y - t[1]) < 0.3), off = hidden(st.who.off) ? [-st.who.off[0], -st.who.off[1]] : st.who.off; let x = t[0] + (exact ? 0 : off[0]), y = t[1] + (exact ? 0 : off[1]);
     if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) [x, y] = NAV.pos(c); }
     const who = st.who;
@@ -121,15 +131,13 @@ export function loadCity(id, opts = {}) {
   if (!NAV.free(sx, sy)) { const c = NAV.nearest(NAV.cell(sx, sy)); if (c >= 0) [sx, sy] = NAV.pos(c); }
   W.player = { kind: 'player', x: sx, y: sy, z: C.zAt(sx, sy), yaw: C.spawn.yaw || 0, look: OUTFITS[S.outfit].look, sc: 1.12, seed: 1, phase: 0, mv: 0, path: null, pi: 0 };
   dressPlayer(); spawnHomePets();
-  if (POV.on) enterPov();   /* la vue derrière le détective repart dans le dos du personnage */
-  S.tYaw = def.yaw; S.tPitch = def.pitch; S.is2D = false; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = baseZoom(def);
-  clearDraft(); resetPlan(); PLAN.on = false;
-  S.cx = S.tCx = sx; S.cy = S.tCy = sy; S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
-  if (opts.snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
+  S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
+  resetPlan(); if (!opts.stay) frameCity(def, sx, sy, opts.snap);
   syncToggles(); renderProgress(); updateCard();
   if (!def.place) SAVE.last = id;   /* on ne reprend pas une partie dans l'Entrepôt */
   saveGame();
-  onCityLoaded(); restoreBoxes();
+  if (!opts.stay) onCityLoaded();
+  restoreBoxes();
   const X = caseContext();
   scanRides(); C.wander = C.wander.filter(w => !onTrack(w.x, w.y));   /* personne ne s'arrête là où passe un tracteur ou un wagonnet */
   spawnSideQuests(C, X); spawnHunt(C, keep); resetGadgets(); resetHazards(); resetAmbiance(); resetCourse(); resetChase();

@@ -10,8 +10,9 @@
     for (const g of G.W.C.gates) g.open = true;   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) : ici, on vérifie l'enquête, grilles ouvertes */
     G.NAV.build(G.W.C);
     const W = G.W, C = W.C, q = G.QUESTS[id], rep = { city: id, tris: Math.round(W.mesh.tris), cols: C.col.length, walkers: W.walkers.length, wander: C.wander.length, issues: [] };
-    // 1. quest targets reachable & standable
-    q.steps.forEach((st, i) => {
+    // 1. quest targets reachable & standable (étage par étage dans un immeuble)
+    for (const f of G.floorsOf(G.CITY_DEFS[id])) { G.goFloor(f, false); q.steps.forEach((st, i) => {
+      if (!G.onFloor(st)) return; const C = W.C;
       const t = [st.at[0] + C.math.ox, st.at[1] + C.math.oy], r = st.r || 0.55;
       let best = 1e9; for (let a = 0; a < 24; a++) for (const rr of [0, r * 0.4, r * 0.8]) { const x = t[0] + Math.cos(a / 24 * 6.283) * rr, y = t[1] + Math.sin(a / 24 * 6.283) * rr; if (G.NAV.free(x, y)) best = Math.min(best, rr); }
       if (best > r) rep.issues.push(`step ${i}: aucune case libre à moins de r de la cible`);
@@ -19,7 +20,8 @@
       if (!p) rep.issues.push(`step ${i}: pas de chemin`);
       else { const e = p[p.length - 1], d = Math.hypot(e[0] - t[0], e[1] - t[1]); if (d > r) rep.issues.push(`step ${i}: chemin finit à ${d.toFixed(2)} de la cible (r=${r})`); }
       if (st.who) { const n = W.npcs.find(k => k.id === st.who.id); const d = Math.hypot(n.x - t[0], n.y - t[1]); if (d > Math.max(1.6, r + 0.2)) rep.issues.push(`step ${i}: témoin à ${d.toFixed(2)}`); if (!G.NAV.free(n.x, n.y)) rep.issues.push(`step ${i}: témoin dans un obstacle`); }
-    });
+    }); }
+    G.goFloor(0, false);
     // 2. simulation 150 s
     const s0 = W.vehicles.map(v => v.s), prog = W.vehicles.map(() => 0), maxStop = W.vehicles.map(() => 0), stopT = W.vehicles.map(() => 0);
     let hits = 0, inCol = 0, inWater = 0, walkMoved = W.walkers.map(() => 0), vv = 0;
@@ -43,11 +45,12 @@
     rep.pedCarHits = hits; rep.carCarOverlap = vv; rep.walkerInObstacle = inCol; rep.walkerInWater = inWater; rep.walkMin = Math.min(...walkMoved).toFixed(1);
     // 3. play the quest
     for (let i = 0; i < q.steps.length; i++) {
+      G.step(1 / 30); G.goFloor((q.steps[i].deliver ? G.spotsAt(q.steps[i]) : q.steps[i]).floor ?? 0, false);
       const st = q.steps[i], t = [st.at[0] + C.math.ox, st.at[1] + C.math.oy], P = W.player;
       // wrong try first on step 0
       if (st.deliver) {   /* livraison : prendre le bon animal puis le donner au témoin */
-        G.step(1 / 30); const a0 = G.toWorld(st.deliver.spots[0]); P.x = a0[0]; P.y = a0[1]; P.path = null; G.doAction();
-        const n = W.npcs.find(k => k.id === st.who.id); P.x = n.x + 0.3; P.y = n.y; G.doAction();
+        G.step(1 / 30); const a0 = G.toWorld(st.deliver.spots[0]); P.x = a0[0]; P.y = a0[1]; P.path = null; G.doAction(); if (G.goFloor(st.floor ?? 0, false)) G.step(1 / 30);   /* l'animal prend l'ascenseur avec nous */
+        const n = W.npcs.find(k => k.id === st.who.id); W.player.x = n.x + 0.3; W.player.y = n.y; G.doAction();
       } else { const p = G.NAV.path(P.x, P.y, t[0], t[1]); const e = p[p.length - 1]; P.x = e[0]; P.y = e[1]; P.path = null; G.doAction();
         for (let k = 0; k < 480 && !G.S.dlg; k++) G.step(1 / 30);   /* le détective rejoint d'abord le témoin sur son trottoir, et laisse passer les véhicules */
         const wn = st.who && W.npcs.find(q => q.id === st.who.id); if (G.S.dlg && wn && !wn.cat && Math.hypot(wn.x - P.x, wn.y - P.y) > 1.15) rep.issues.push(`step ${i}: témoin interrogé de loin`); }

@@ -6,7 +6,7 @@ import { angDiff, fmtCoord, hashStr, mulberry32 } from '../core/util.js';
 import { advGoto, leaveAdventure, onAdvCity } from './adventure.js';
 import { SFX } from './audio.js';
 import { CFG } from './config.js';
-import { toMath, toWorld } from './coords.js';
+import { onFloor, toMath, toWorld } from './coords.js';
 import { unlockedBy } from './cosmetics.js';
 import { startDepart } from './depart.js';
 import { makeCase, TIER_LVL } from './express-cases.js';
@@ -249,6 +249,8 @@ const MISSES = {
   signe: { axis: 'xy', long: ': les nombres sont bons, mais pas les signes. Avec un signe −, on va de l\'autre côté de l\'axe.', court: 'Les nombres sont bons. Regarde les signes −.' },
   ordonnee: { axis: 'y', long: ': ton abscisse est la bonne, mais pas ton ordonnée.', court: 'Ton abscisse est bonne. Regarde l\'ordonnée.' },
   abscisse: { axis: 'x', long: ': ton ordonnée est la bonne, mais pas ton abscisse.', court: 'Ton ordonnée est bonne. Regarde l\'abscisse.' },
+  etage: { axis: 'z', long: ': le point est le bon, mais pas l\'étage. Prends l\'ascenseur !', court: 'Le point est bon, mais pas l\'étage. Prends l\'ascenseur !' },
+  autre: { axis: 'z', long: ': commence par l\'étage. Prends l\'ascenseur !', court: 'Regarde d\'abord l\'étage, et prends l\'ascenseur.' },
   loin: { axis: '', long: ': ce n\'est pas la cachette. Relis l\'indice.', court: 'Rien ici. Relis les deux nombres.' }
 };
 export function missKind(T, m) {
@@ -262,7 +264,7 @@ export function missKind(T, m) {
 /* Rend { text, axis, kind }, ou null quand il n'y a pas de point à trouver. L'interface simple parle plus court : l'étiquette du détective dit déjà où il est. */
 export function explainMiss(c, m) {
   if (!c || (!c.at && !c.targets)) return null;
-  const r = [Math.round(m[0]), Math.round(m[1])], kind = missKind(c.at || nearestTarget() || c.targets[0], m), M = MISSES[kind], P = kind === 'entre' ? m : r;
+  const T = c.at || nearestTarget() || c.targets[0], r = [Math.round(m[0]), Math.round(m[1])], kind = onFloor(c) ? missKind(T, m) : Math.hypot(m[0] - T[0], m[1] - T[1]) < 0.55 ? 'etage' : 'autre', M = MISSES[kind], P = kind === 'entre' ? m : r;
   const d = kind !== 'entre' && c.diagnose && c.diagnose(r); if (d) return { text: d, axis: '', kind };
   return { text: S.calm ? M.court : `Tu es en (${fmtCoord(P[0])} ; ${fmtCoord(P[1])})${kind === 'entre' ? ',' : ''} ${M.long}`, axis: M.axis, kind };
 }

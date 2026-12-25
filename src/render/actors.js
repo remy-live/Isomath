@@ -5,6 +5,7 @@ import { pushAdv } from '../game/adventure.js';
 import { PERSON_K } from '../game/characters.js';
 import { COURSE } from '../game/course.js';
 import { pushDoor } from '../game/door.js';
+import { drawFloors, floorHidden } from '../game/etages.js';
 import { figProps } from '../game/figprops.js';
 import { pushSteps } from '../game/footprints.js';
 import { HUNT } from '../game/hunt.js';
@@ -569,6 +570,7 @@ export function collectInstances(I, cam, vis) {
   const on = cam.persp
     ? (x, y) => { const d = cam.depth([x, y, 0.25]); if (d < -1) return false; if (d < 4) return true; const p = cam.proj(x, y, 0.25); return p.x > -vis.W * 0.25 && p.x < vis.W * 1.25 && p.y > -vis.H * 0.5 && p.y < vis.H * 1.5; }
     : (x, y) => { const p = cam.proj(x, y, 0); return p.x > -80 && p.y > -120 && p.x < vis.W + 80 && p.y < vis.H + 80; };
+  drawFloors(I); if (floorHidden()) { pushPerson(I, W.player, t); return; }   /* un immeuble : les autres étages, l'ascenseur ; en chemin, l'étage d'arrivée attend (game/etages.js) */
   pushPlates(I, cam);   /* les nombres des axes, peints au sol : en premier, pour que les ombres des personnages passent dessus */
   for (const v of W.vehicles) if (on(v.x, v.y)) pushVehicle(I, v, C);
   for (const b of W.boats) {

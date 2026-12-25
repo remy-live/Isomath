@@ -46,6 +46,7 @@ export const ITEMS = [
   { id: 's_foire', slot: 'hat', label: '🎡 Haut-de-forme de forain', lieu: 'foire', set: { hat: 'top', hatCol: '#dc2626' } },
   { id: 's_gare', slot: 'hat', label: '🚉 Casquette de chef de gare', lieu: 'gare', set: { hat: 'cap', hatCol: '#b91c1c' } },
   { id: 's_gymnase', slot: 'coat', label: '🤸 Survêtement du gymnase', lieu: 'gymnase', set: { coat: '#f97316', collar: '#ffffff', pant: '#1e293b' } },
+  { id: 's_hotel', slot: 'coat', label: '🏨 Veste de groom', lieu: 'hotel', set: { coat: '#b91c1c', collar: '#facc15', pant: '#1f2937' } },
   { id: 's_hopital', slot: 'coat', label: '🏥 Blouse d\'infirmier', lieu: 'hopital', set: { coat: '#ffffff', collar: '#38bdf8', pant: '#bae6fd' } },
   { id: 's_jardin', slot: 'coat', label: '🌷 Tablier de jardinier', lieu: 'jardin', set: { coat: '#65a30d', collar: '#fef9c3', pant: '#78350f' } },
   { id: 's_labo', slot: 'coat', label: '🔬 Blouse de laborantin', lieu: 'labo', set: { coat: '#f8fafc', collar: '#a3e635' } },

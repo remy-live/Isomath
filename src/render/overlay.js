@@ -4,6 +4,7 @@ import { clamp, fmtFr, TAU } from '../core/util.js';
 import { advLabels } from '../game/adventure.js';
 import { AMB } from '../game/ambiance.js';
 import { fmtPt, toMath, toWorld } from '../game/coords.js';
+import { ASC } from '../game/etages.js';
 import { EXPRESS } from '../game/express.js';
 import { figProps } from '../game/figprops.js';
 import { gadgetMarks, stepGadget } from '../game/gadgets.js';
@@ -101,6 +102,7 @@ export function drawOverlay(cam, vis, dt) {
   const tooFar = o => cam.persp && Math.hypot(o.x - W.player.x, o.y - W.player.y) > 8;
   const c = octx, C = W.C, P = W.player, t = W.time; LAB.taken = [];
   c.setTransform(vis.dpr, 0, 0, vis.dpr, 0, 0); c.clearRect(0, 0, vis.W, vis.H);
+  if (ASC.ride) return;   /* dans l'ascenseur : ni étiquettes ni repères */
   drawWeather(c, vis, dt, C.indoor || S.plain ? 'beau' : S.weather);   /* sous les étiquettes, qui restent lisibles */
   const pr = (x, y, z = 0) => cam.proj(x, y, z), gz = (x, y) => Math.max(C.zAt(x, y), -0.14);
   /* lumières de la nuit */

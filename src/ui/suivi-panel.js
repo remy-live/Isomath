@@ -9,7 +9,7 @@ import { SAVE, starSum } from '../game/save.js';
 import { NOTIONS } from '../game/suivi.js';
 
 const ERRORS = {
-  inverse: 'Échange l\'abscisse et l\'ordonnée', signe: 'Oublie ou change un signe −', ordonnee: 'Trouve l\'abscisse, mais se trompe d\'ordonnée', abscisse: 'Trouve l\'ordonnée, mais se trompe d\'abscisse',
+  etage: 'Oublie de changer d\'étage', autre: 'Cherche au mauvais étage', inverse: 'Échange l\'abscisse et l\'ordonnée', signe: 'Oublie ou change un signe −', ordonnee: 'Trouve l\'abscisse, mais se trompe d\'ordonnée', abscisse: 'Trouve l\'ordonnée, mais se trompe d\'abscisse',
   entre: 'S\'arrête entre deux points du quadrillage', loin: 'Se trompe sur les deux nombres, ou fouille au hasard'
 };
 const s = n => (n > 1 ? 's' : '');
