@@ -53,7 +53,7 @@ export function arcPts(a, b, h, n = 16) {
   return Array.from({ length: n + 1 }, (_, i) => { const u = i / n; return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, (a[2] || 0) + ((b[2] || 0) - (a[2] || 0)) * u + 4 * h * u * (1 - u)]; });
 }
 
-/* o : half (demi-côté du lieu, en carreaux), origin ('centre' ou 'coin'), salle (true : intérieur fermé), ground (couleur du sol),
+/* o : size (le côté du monde qui le contient, 18 carreaux par défaut : à agrandir quand half dépasse 8), half (demi-côté du lieu, en carreaux), origin ('centre' ou 'coin'), salle (true : intérieur fermé), ground (couleur du sol),
    bg (couleur du vide autour d'une salle, ou du ciel autour d'un site), shape((x, y) → dans le lieu ?, repère de l'énigme : salle ronde, en L…), seed, walkers,
    crowd (les gens du lieu : tenues de LOOKS ou rôles de passants, voir crowdLook), dust (couleur de la sciure ou du sable que soulèvent les pas), leaves (nombre de feuilles qui tombent),
    coords: false (les noms des endroits s'affichent sans coordonnées : un lieu où l'on ne se repère pas avec les axes), autoSteps (les étapes se valident en arrivant sur place),
@@ -118,7 +118,7 @@ export const MEUBLES = {
 };
 
 export function makeLieu(id, o) {
-  const C = newCity(id), h = o.half, a = 9 - h, b = 9 + h, ox = o.origin === 'coin' ? a : 9, oy = ox, rnd = mulberry32(o.seed || 7);
+  const C = newCity(id, o.size), mid = C.size / 2, h = o.half, a = mid - h, b = mid + h, ox = o.origin === 'coin' ? a : mid, oy = ox, rnd = mulberry32(o.seed || 7);
   const waters = [], figes = [], lavas = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
   /* Décors peints au sol : deux décors de couleurs différentes qui se recouvrent ne sont jamais à la même hauteur (ils clignoteraient).
      Chacun passe un niveau au-dessus de ceux qu'il recouvre ; quatre niveaux au plus, sous l'ombre de contact des bâtiments (0,0076) et le quadrillage (0,011). */
@@ -482,6 +482,6 @@ export function makeLieu(id, o) {
     }
   };
   /* où flânent les promeneurs : partout où l'on peut marcher (le chargement retire les points pris par un objet) */
-  for (let i = -h; i < h; i++) for (let j = -h; j < h; j++) { const x = 9 + i + 0.5 + (rnd() - 0.5) * 0.4, y = 9 + j + 0.5 + (rnd() - 0.5) * 0.4; if (C.inside(x, y)) C.wander.push({ x, y }); }
+  for (let i = -h; i < h; i++) for (let j = -h; j < h; j++) { const x = mid + i + 0.5 + (rnd() - 0.5) * 0.4, y = mid + j + 0.5 + (rnd() - 0.5) * 0.4; if (C.inside(x, y)) C.wander.push({ x, y }); }
   return { C, L };
 }

@@ -1,6 +1,5 @@
 /* Chargement d'une ville : géométrie, ombres, témoins, acteurs, caméra. */
 import { CITY_DEFS, QUESTS } from '../cities/index.js';
-import { GRID } from '../core/util.js';
 import { resetAmbiance } from './ambiance.js';
 import { lifeOf } from './bulle.js';
 import { LOOKS, OUTFITS } from './characters.js';
@@ -50,7 +49,7 @@ export function buildHelpers(C) {
     const z = (C.terraced ? zz : Math.min(zz, 0)) + 0.011, h = w / 2, vert = x0 === x1;   /* ville en terrasses : le quadrillage suit chaque niveau */
     gl.push({ verts: vert ? [[x0 - h, y0, z], [x0 + h, y0, z], [x0 + h, y1, z], [x0 - h, y1, z]] : [[x0, y0 - h, z], [x1, y0 - h, z], [x1, y0 + h, z], [x0, y0 + h, z]], color: '#0f172a', alpha: 0.15, noEdge: true, n: [0, 0, 1], kind: 1.05 });   /* sorte 1,05 : le quadrillage (render/gl.js le garde lisible sous la neige) */
   };
-  for (let i = 0; i <= GRID; i++) for (let s = 0; s < GRID; s += 0.5) {
+  for (let i = 0; i <= C.size; i++) for (let s = 0; s < C.size; s += 0.5) {
     seg(i, s, i, s + 0.5, (i - ox) % 3 === 0 ? 0.034 : 0.018); seg(s, i, s + 0.5, i, (i - oy) % 3 === 0 ? 0.034 : 0.018);
   }
   const z = 0.03, [A0, A1] = C.land, L = A1 + 0.75;

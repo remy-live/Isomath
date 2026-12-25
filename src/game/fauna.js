@@ -3,19 +3,19 @@
    - canards sur l'eau : une cane suivie de ses canetons, qui nage d'un point d'eau à l'autre ;
    - chats qui font la sieste au soleil et remuent la queue.
    Dessin : render/actors.js (pushBird, pushDuck, pushPet). */
-import { angDiff, clamp, GRID, mulberry32, TAU, WATER_Z } from '../core/util.js';
+import { angDiff, clamp, mulberry32, TAU, WATER_Z } from '../core/util.js';
 import { NAV } from './nav.js';
 import { W } from './world.js';
 
 const FLEE = 0.75;          /* distance à laquelle un pigeon s'envole */
 
-const isWater = (C, x, y) => x > 0.3 && y > 0.3 && x < GRID - 0.3 && y < GRID - 0.3 && C.zAt(x, y) <= (C.waterZ ?? WATER_Z) + 0.001;
+const isWater = (C, x, y) => x > 0.3 && y > 0.3 && x < C.size - 0.3 && y < C.size - 0.3 && C.zAt(x, y) <= (C.waterZ ?? WATER_Z) + 0.001;
 
 /* points d'eau assez loin des berges et des ponts */
 function waterSpots(C, rnd) {
   const out = [];
   for (let t = 0; t < 1500 && out.length < 40; t++) {
-    const x = rnd() * GRID, y = rnd() * GRID;
+    const x = rnd() * C.size, y = rnd() * C.size;
     if ([[0, 0], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].every(([dx, dy]) => isWater(C, x + dx, y + dy))) out.push([x, y]);
   }
   return out;
@@ -41,7 +41,7 @@ export function spawnFauna(C) {
       F.birds.push({ x, y, z: C.zAt(x, y), yaw: rnd() * TAU, st: 'peck', t: rnd() * 2, seed: rnd() * 10, col: ['#94a3b8', '#64748b', '#cbd5e1', '#78716c'][Math.floor(rnd() * 4)], home: g, fly: null });
     }
   });
-  if (C.seagulls) for (let i = 0; i < C.seagulls; i++) F.birds.push({ x: rnd() * GRID, y: rnd() * GRID, z: 2.2 + rnd() * 1.2, yaw: 0, st: 'glide', t: 0, seed: rnd() * 10, col: '#f8fafc', gull: true, cx: 3 + rnd() * 12, cy: 3 + rnd() * 12, R: 1.5 + rnd() * 2.5, w: (0.25 + rnd() * 0.2) * (rnd() < 0.5 ? 1 : -1) });
+  if (C.seagulls) for (let i = 0; i < C.seagulls; i++) F.birds.push({ x: rnd() * C.size, y: rnd() * C.size, z: 2.2 + rnd() * 1.2, yaw: 0, st: 'glide', t: 0, seed: rnd() * 10, col: '#f8fafc', gull: true, cx: 3 + rnd() * 12, cy: 3 + rnd() * 12, R: 1.5 + rnd() * 2.5, w: (0.25 + rnd() * 0.2) * (rnd() < 0.5 ? 1 : -1) });
   if (C.fete && C.fete.id === 'halloween') for (let i = 0; i < 6; i++) F.birds.push({ x: 0, y: 0, z: 1.4 + rnd() * 0.9, yaw: 0, st: 'glide', t: 0, seed: rnd() * 10, col: '#1f2937', gull: true, bat: true, cx: 3 + rnd() * 12, cy: 3 + rnd() * 12, R: 1 + rnd() * 2, w: (0.7 + rnd() * 0.5) * (rnd() < 0.5 ? 1 : -1) });
   for (let f = 0; f < Math.min(2, Math.floor(F.water.length / 6)); f++) {
     const [x, y] = F.water[Math.floor(rnd() * F.water.length)], mom = { x, y, yaw: rnd() * TAU, tgt: null, seed: rnd() * 10, mom: true };
@@ -53,8 +53,8 @@ export function spawnFauna(C) {
   F.sky = [];
   if (!C.indoor && !C.noDecor && !C.mini) {
     const a = rnd() * TAU;
-    F.sky.push({ kind: 'flock', x: rnd() * GRID, y: rnd() * GRID, z: 3.4 + rnd(), yaw: a, v: 1.1 + rnd() * 0.5, seed: rnd() * 10, n: 5 + Math.floor(rnd() * 3) });
-    F.sky.push({ kind: 'balloon', x: rnd() * GRID, y: rnd() * GRID, z: 4.6 + rnd(), yaw: a + 1.3, v: 0.16 + rnd() * 0.08, seed: rnd() * 10, cols: [['#dc2626', '#fde68a'], ['#2563eb', '#f8fafc'], ['#16a34a', '#fde047'], ['#7c3aed', '#f9a8d4']][Math.floor(rnd() * 4)] });
+    F.sky.push({ kind: 'flock', x: rnd() * C.size, y: rnd() * C.size, z: 3.4 + rnd(), yaw: a, v: 1.1 + rnd() * 0.5, seed: rnd() * 10, n: 5 + Math.floor(rnd() * 3) });
+    F.sky.push({ kind: 'balloon', x: rnd() * C.size, y: rnd() * C.size, z: 4.6 + rnd(), yaw: a + 1.3, v: 0.16 + rnd() * 0.08, seed: rnd() * 10, cols: [['#dc2626', '#fde68a'], ['#2563eb', '#f8fafc'], ['#16a34a', '#fde047'], ['#7c3aed', '#f9a8d4']][Math.floor(rnd() * 4)] });
     for (const w of C.wander.filter(q => NAV.free(q.x, q.y)).sort(() => rnd() - 0.5).slice(0, 7)) F.sky.push({ kind: 'butterfly', ax: w.x, ay: w.y, x: w.x, y: w.y, z: 0.3, yaw: 0, seed: rnd() * 10, col: ['#f59e0b', '#f472b6', '#60a5fa', '#fde047', '#a78bfa'][Math.floor(rnd() * 5)] });
   }
   const catSpots = C.wander.filter(w => NAV.free(w.x, w.y)).sort(() => rnd() - 0.5).slice(0, C.napCats ?? 2);
@@ -65,7 +65,7 @@ export function spawnFauna(C) {
 }
 
 const SKY_OUT = 10;   /* jusqu'où vole le décor du ciel au-delà du bord, en carreaux : vu de haut, il semble encore au-dessus de la ville */
-const outside = o => Math.max(-o.x, -o.y, o.x - GRID, o.y - GRID);
+const outside = o => Math.max(-o.x, -o.y, o.x - W.C.size, o.y - W.C.size);
 
 export function updateFauna(dt) {
   const F = W.fauna; if (!F) return;
@@ -106,8 +106,8 @@ export function updateFauna(dt) {
     }
     o.x += Math.cos(o.yaw) * o.v * dt; o.y += Math.sin(o.yaw) * o.v * dt;
     if (outside(o) > SKY_OUT) {   /* parti au loin : il revient par le bord opposé, sur une autre route */
-      o.yaw += (Math.random() - 0.5) * 0.8; const off = (Math.random() - 0.5) * GRID * 0.7;
-      o.x = GRID / 2 - Math.sin(o.yaw) * off; o.y = GRID / 2 + Math.cos(o.yaw) * off;
+      o.yaw += (Math.random() - 0.5) * 0.8; const off = (Math.random() - 0.5) * C.size * 0.7;
+      o.x = C.size / 2 - Math.sin(o.yaw) * off; o.y = C.size / 2 + Math.cos(o.yaw) * off;
       while (outside(o) < SKY_OUT - 0.1) { o.x -= Math.cos(o.yaw) * 0.1; o.y -= Math.sin(o.yaw) * 0.1; }
     }
     o.near = clamp((SKY_OUT - outside(o)) / 4, 0.001, 1);   /* il rapetisse en s'éloignant : jamais de disparition d'un coup */

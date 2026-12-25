@@ -4,7 +4,7 @@
    - loin des autres obstacles, de façon à ne jamais fermer un passage ;
    - loin des points d'enquête, des témoins, des lieux nommés et du départ du détective.
    Une ville peut s'en passer (C.noDecor, ex. Pythagoria dont chaque case compte) ou ajouter ses propres points interdits (C.keepClear). */
-import { GRID, mulberry32 } from '../core/util.js';
+import { mulberry32 } from '../core/util.js';
 import { posterAt } from '../game/posters.js';
 import { colDist, PROP } from './kit.js';
 
@@ -14,7 +14,7 @@ const BIKE_COLS = ['#dc2626', '#2563eb', '#16a34a', '#f59e0b', '#0f766e', '#7c3a
 
 /* (x, y) est-il au milieu d'un espace libre de rayon r ? */
 function open(C, x, y, r) {
-  if (x < r + 0.3 || y < r + 0.3 || x > GRID - r - 0.3 || y > GRID - r - 0.3) return false;
+  if (x < r + 0.3 || y < r + 0.3 || x > C.size - r - 0.3 || y > C.size - r - 0.3) return false;
   for (let k = 0; k < 16; k++) {
     const a = k / 16 * Math.PI * 2;
     for (const rr of [0, r * 0.5, r]) {
@@ -34,7 +34,7 @@ export function decorate(C, keep = []) {
   const clear = [...keep, ...(C.keepClear || []), ...C.pois.map(p => [p.x, p.y]), ...C.wander.map(w => [w.x, w.y]), [C.spawn.x, C.spawn.y]];
   const n = C.decorCount ?? 12;
   for (let t = 0; t < 900 && placed.length < n; t++) {
-    const x = 0.8 + rnd() * (GRID - 1.6), y = 0.8 + rnd() * (GRID - 1.6);
+    const x = 0.8 + rnd() * (C.size - 1.6), y = 0.8 + rnd() * (C.size - 1.6);
     if (!far(x, y, 2.2) || clear.some(p => Math.hypot(p[0] - x, p[1] - y) < 0.95)) continue;
     if (!open(C, x, y, 0.85)) continue;
     const kind = KINDS[placed.length % KINDS.length], ang = Math.round(rnd() * 4) * Math.PI / 2 + (rnd() - 0.5) * 0.3;

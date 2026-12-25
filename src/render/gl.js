@@ -78,8 +78,8 @@ export const GLR = (() => {
     ${SWAY}
     void main(){ vec4 w = uM * vec4(aPos, 1.0); w.xyz = sway(w.xyz, step(0.1, fract(aKind))); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind;
       vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); vSunDir = normalize(vec3(-uSun.x, -uSun.y, 1.0)); gl_Position = uVP * w; }`;
-  const VS_D = `attribute vec3 aPos; uniform vec2 uSun; varying float vZ;
-    void main(){ vZ = aPos.z; gl_Position = vec4((aPos.x + uSun.x * aPos.z - 9.0) / 14.0, (aPos.y + uSun.y * aPos.z - 9.0) / 14.0, 1.0 - clamp(aPos.z / ${SM_Z}, 0.0, 1.0) * 2.0, 1.0); }`;
+  const VS_D = `attribute vec3 aPos; uniform vec2 uSun, uBox; varying float vZ;
+    void main(){ vZ = aPos.z; gl_Position = vec4((aPos.x + uSun.x * aPos.z - uBox.x) / uBox.y, (aPos.y + uSun.y * aPos.z - uBox.x) / uBox.y, 1.0 - clamp(aPos.z / ${SM_Z}, 0.0, 1.0) * 2.0, 1.0); }`;
   const FS_D = `precision highp float; varying float vZ;
     void main(){ float h = clamp(vZ / ${SM_Z}, 0.0, 1.0) * 255.0; gl_FragColor = vec4(floor(h) / 255.0, fract(h), 0.0, 1.0); }`;
   const FS_F = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -89,7 +89,7 @@ export const GLR = (() => {
     #endif
     uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
-    uniform sampler2D uSM; uniform vec4 uSh;
+    uniform sampler2D uSM; uniform vec4 uSh; uniform vec2 uBox;
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
     float lit(vec2 uv, float bias){ vec4 t = texture2D(uSM, uv); return step((t.r + t.g / 255.0) * ${SM_Z}, max(vS.z, 0.0) + bias); }   /* la carte part du sol (0) : plus bas (plage, quais), une case vide n'est pas une ombre */
     void main(){
@@ -134,7 +134,7 @@ export const GLR = (() => {
              qui glisse sans à-coup. Le bord de l'ombre est un dégradé large de trois cases (ni escalier, ni pointillé sous un objet fin).
              La marge (bias) évite qu'une surface se fasse de l'ombre à elle-même ; elle est plus grande sur les murs,
              où une case de la carte couvre plusieurs centimètres de hauteur. */
-          vec2 p = ((vS.xy - 9.0) / 28.0 + 0.5) * ${SM_SIZE}.0 - 0.5, f = fract(p), b0 = (floor(p) + 0.5) / ${SM_SIZE}.0; float e = 1.0 / ${SM_SIZE}.0;
+          vec2 p = ((vS.xy - uBox.x) / (2.0 * uBox.y) + 0.5) * ${SM_SIZE}.0 - 0.5, f = fract(p), b0 = (floor(p) + 0.5) / ${SM_SIZE}.0; float e = 1.0 / ${SM_SIZE}.0;
           /* face presque parallèle aux rayons : la marge grandit (sinon elle se zèbre de sa propre ombre, comme un feuillage rond au soleil couchant) ;
              face tournée à l'opposé du soleil : elle est à l'ombre, d'un seul ton */
           float facing = dot(n, vSunDir);
@@ -232,10 +232,10 @@ export const GLR = (() => {
     pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
     pw = prog(VS_W, FS_W, ['aPos', 'aA']);
     ps = prog(VS_S, FS_S, ['aPos']);
-    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uBox']);
     uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind']);
     /* carte d'ombre : une texture où l'on dessine les hauteurs vues du soleil (refaite quand la ville ou le soleil change) */
-    pd = prog(VS_D, FS_D, ['aPos']); uni(pd, UD, ['uSun']);
+    pd = prog(VS_D, FS_D, ['aPos']); uni(pd, UD, ['uSun', 'uBox']);
     sm.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, sm.tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SM_SIZE, SM_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
@@ -306,20 +306,21 @@ export const GLR = (() => {
   const IDENT = M4.I(), ONE = [1, 1, 1, 1], NOCLIP = [-1e4, -1e4, 1e4, 1e4];
   /* statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?, air?}] (air : vole, donc pas découpé au bord de la ville comme une voiture qui en sort) ; o.T = ambiance */
   /* dessine les hauteurs des bâtiments et du décor vues du soleil ; seulement si la ville ou le soleil a changé */
-  function shadowMap(statics, sun) {
+  const box = size => [size / 2, size / 2 + 5];   /* le carré que couvre la carte d'ombre : son milieu, son demi-côté (le monde, et cinq carreaux autour pour les ombres longues) */
+  function shadowMap(statics, sun, size) {
     const key = statics.length && statics[0].mesh.fill.b;
     if (sm.key === key && sm.sx === sun[0] && sm.sy === sun[1]) return;
     sm.key = key; sm.sx = sun[0]; sm.sy = sun[1];
     gl.bindFramebuffer(gl.FRAMEBUFFER, sm.fbo); gl.viewport(0, 0, SM_SIZE, SM_SIZE);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(pd); attribs(1); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2f(UD.uSun, sun[0], sun[1]);
+    gl.useProgram(pd); attribs(1); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2f(UD.uSun, sun[0], sun[1]); gl.uniform2f(UD.uBox, ...box(size));
     for (const s of statics) { const b = s.mesh.fill; if (!b.n) continue; gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.drawArrays(gl.TRIANGLES, 0, b.n); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   function frame(cam, o, statics, insts, shadow) {
     const VW = o.view || canvas.width, VH = o.view || canvas.height;   /* view : un carré de view pixels dans le coin (ui/vitrine.js) */
     const T = o.T, ink = o.mode === 2, shaded = !lite && sm.ok && !ink && T.shadow > 0;
-    if (shaded) shadowMap(statics, T.sun);
+    if (shaded) shadowMap(statics, T.sun, o.size);
     gl.viewport(0, 0, VW, VH);
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -335,7 +336,7 @@ export const GLR = (() => {
     setM(U.uVP, cam.vp); gl.uniform3fv(U.uL, T.light); gl.uniform1i(U.uMode, o.mode);
     gl.uniform3fv(U.uTint, T.tint); gl.uniform1f(U.uSat, T.sat ?? 1); gl.uniform1f(U.uSnow, T.snow || 0);
     gl.uniform1f(U.uAutumn, T.autumn || 0); gl.uniform1f(U.uNight, T.night || T.glow || 0); gl.uniform1f(U.uSepia, T.sepia || 0); gl.uniform1f(U.uSpring, T.spring || 0);
-    gl.uniform2f(U.uSun, T.sun[0], T.sun[1]); gl.uniform2f(U.uWind, o.time, o.wind ?? 1);
+    gl.uniform2f(U.uSun, T.sun[0], T.sun[1]); gl.uniform2f(U.uBox, ...box(o.size || 18)); gl.uniform2f(U.uWind, o.time, o.wind ?? 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm.tex); gl.uniform1i(U.uSM, 0);
     gl.uniform4f(U.uSh, T.shadowCol[0], T.shadowCol[1], T.shadowCol[2], shaded ? Math.min(0.5, T.shadow * 2.2) : 0);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);

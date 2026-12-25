@@ -1,7 +1,7 @@
 /* Le bouton « Plan » : un appui, et l'on voit la ville de dessus, axes droits (les abscisses vers la droite, les ordonnées vers le haut),
    juste assez large pour voir ensemble le détective et les nombres des deux axes ; un second appui rend la vue d'avant, même angle et même grossissement.
    On marche, on touche et on demande de l'aide dans les deux. En plan, glisser déplace la vue : rien ne la remet de travers. */
-import { angDiff, BASE_SCALE, clamp } from '../core/util.js';
+import { angDiff, BASE_SCALE, clamp, GRID } from '../core/util.js';
 import { DEPART } from './ile.js';
 import { POV } from './pov.js';
 import { REV } from './reveal.js';
@@ -12,6 +12,9 @@ import { syncToggles } from '../ui/hud.js';
 import { PITCH_MAX, setPov } from '../ui/input.js';
 
 export const PLAN = { on: false, back: null, free: false };   /* back : la vue à rendre ; free : le joueur a bougé ou grossi le plan lui-même, on ne le recadre plus jusqu'à ce qu'il marche */
+
+/* jusqu'où l'on peut s'éloigner : toute la ville, même la plus grande */
+export const zoomMin = () => 0.4 * GRID / W.C.size;
 
 export const axesShown = () => S.showAxes || (PLAN.on && W.C.coords !== false);
 
@@ -37,7 +40,7 @@ export function planFrame() {
 export function tickPlan() {
   if (!PLAN.on || DEPART.on || REV.cur) return;   /* le départ tient sa caméra, une découverte aussi */
   if (PLAN.free) { if (!W.player.path) return; PLAN.free = false; }
-  const f = planFrame(), r = guideRoom(), k = clamp(Math.min((r.w - 12 - BTNS) / f.w, (r.h - 12) / f.h) / BASE_SCALE, 0.4, 3);
+  const f = planFrame(), r = guideRoom(), k = clamp(Math.min((r.w - 12 - BTNS) / f.w, (r.h - 12) / f.h) / BASE_SCALE, zoomMin(), 3);
   const left = window.innerHeight < 560 && window.innerWidth > window.innerHeight;   /* téléphone couché : les boutons sont à gauche */
   S.follow = false; S.tCx = f.x + (left ? -1 : 1) * BTNS / 2 / (k * BASE_SCALE); S.tCy = f.y; S.tZoom = k;
 }

@@ -78,6 +78,7 @@ const SHAPES = {
   cristal: (c, d) => [socle('#334155'), ...[0, 1, 2].map(k => { const a = k * Math.PI / 3 + Math.PI / 6; return rod([-Math.cos(a) * 0.085, 0, 0.12 - Math.sin(a) * 0.085], [Math.cos(a) * 0.085, 0, 0.12 + Math.sin(a) * 0.085], 0.01, c); }), ...Array.from({ length: 6 }, (_, k) => { const a = k * Math.PI / 3 + Math.PI / 6; return ball(Math.cos(a) * 0.085, 0, 0.12 + Math.sin(a) * 0.085, 0.017, d); })],
   robot: (c, d) => [...[-0.025, 0.025].map(x => box(x, 0, 0, 0.03, 0.035, 0.04, '#475569')), box(0, 0, 0.04, 0.1, 0.07, 0.08, c), box(0, 0, 0.125, 0.07, 0.06, 0.055, c), ...[-0.017, 0.017].map(x => ball(x, -0.031, 0.155, 0.01, d)), rod([0, 0, 0.18], [0, 0, 0.21], 0.004, '#475569'), ball(0, 0, 0.215, 0.011, d), ...[-1, 1].map(s => rod([s * 0.055, 0, 0.11], [s * 0.075, 0, 0.055], 0.01, '#475569'))],
   cle: (c, d) => [socle('#7f1d1d'), ...hoop(0.035, 0.19, 0.011, [c], 10), rod([0, 0, 0.155], [0, 0, 0.03], 0.011, c), box(0.022, 0, 0.035, 0.04, 0.014, 0.016, c), box(0.018, 0, 0.065, 0.03, 0.014, 0.016, c), box(-0.055, 0, 0.09, 0.05, 0.012, 0.075, d), rod([-0.03, 0, 0.18], [-0.055, 0, 0.165], 0.005, c)],
+  fleche: (c, d) => [cyl(0, 0, 0, 0.09, 0.02, '#f3f6fb'), cone(0, 0, 0.02, 0.05, 0.24, '#f3f6fb', 12), ...hoop(0.075, 0.09, 0.012, [c], 14), ...hoop(0.055, 0.15, 0.01, [d], 14), ball(0, 0, 0.27, 0.018, c)],
   oeuf: (c, d) => [makeArcBlockPart(0, 0, 0.03, 0.065, 0, TAU, 0, 0.03, '#a16207', '#ca8a04'), blob(0, 0, 0.1, 0.06, 0.06, 0.08, c), ...[[0.03, -0.045, 0.12], [-0.035, -0.04, 0.09], [0, -0.045, 0.15]].map(([x, y, z]) => ball(x, y, z, 0.013, d))]
 };
 
@@ -104,7 +105,7 @@ export const TROPHIES = {
   totem: ['Le petit Totem', 'totem', '#b45309', '#15803d'], usine: ['L\'engrenage de l\'usine', 'engrenage', '#94a3b8', '#f97316'], station: ['Le satellite Kepler', 'satellite', '#facc15', '#1d4ed8'],
   foret: ['Le champignon enchanté', 'champignon', '#dc2626', '#f8fafc'], nuages: ['Le nuage en coton', 'nuage', '#f8fafc', '#e0f2fe'], bonbons: ['La sucette royale', 'sucette', '#ec4899', '#fef9c3'],
   abysses: ['Le coquillage nacré', 'coquillage', '#f9a8d4', '#fdf2f8'], glaces: ['Le flocon de cristal', 'cristal', '#7dd3fc', '#e0f2fe'], robots: ['Le robot miniature', 'robot', '#94a3b8', '#22d3ee'],
-  dinos: ['L\'œuf de dinosaure', 'oeuf', '#fde68a', '#84cc16']
+  dinos: ['L\'œuf de dinosaure', 'oeuf', '#fde68a', '#84cc16'], neopolis: ['La Flèche de Néopolis', 'fleche', '#22d3ee', '#e879f9']
 };
 
 /* les morceaux d'un trophée, posés autour de (0 ; 0) */

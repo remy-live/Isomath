@@ -1,23 +1,26 @@
 /* Navigation : grille de passage (obstacles, chaussées) et recherche de chemin A*. */
-import { clamp, GRID, lerp } from '../core/util.js';
+import { clamp, lerp } from '../core/util.js';
 import { colDist } from '../world/kit.js';
 
 export const NAV = {
-  N: 144, cs: GRID / 144, cost: null, g: null, par: null, st: null,
+  N: 0, cs: 1 / 8, cost: null, g: null, par: null, st: null,   /* cs : huit cases par carreau ; N : le nombre de cases d'un côté */
   build(C) {
-    const N = this.N, cs = this.cs, m = cs * 0.45, cost = this.cost = new Float32Array(N * N);
+    const cs = this.cs, N = this.N = Math.round(C.size / cs), m = cs * 0.45, cost = this.cost = new Float32Array(N * N), M = 0.135, near = v => clamp(Math.floor(v / cs), 0, N - 1);
     this.g = new Float32Array(N * N); this.par = new Int32Array(N * N); this.st = new Uint8Array(N * N);
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = (i + 0.5) * cs, y = (j + 0.5) * cs;
       let c = (C.blocked(x, y) || !C.inside(x, y) || [[-m, -m], [m, -m], [-m, m], [m, m]].some(([a, b]) => C.blocked(x + a, y + b))) ? 0 : 1;   /* une case dont un coin est dans l'eau ou un mur n'est pas praticable */
-      if (c) for (const k of C.col) if (colDist(k, x, y) < 0.135) { c = 0; break; }
       if (c) { const r = C.roadAt(x, y); c = r === 1 ? 9 : r === 2 ? 1.2 : (C.softAt ? C.softAt(x, y) : 1); }
       cost[j * N + i] = c;
+    }
+    for (const k of C.col) {   /* chaque obstacle ferme les cases autour de lui */
+      const R = (k.r ?? Math.hypot(k.hw, k.hd)) + M, x0 = k.cx ?? k.x, y0 = k.cy ?? k.y;
+      for (let j = near(y0 - R); j <= near(y0 + R); j++) for (let i = near(x0 - R); i <= near(x0 + R); i++) if (cost[j * N + i] > 0 && colDist(k, (i + 0.5) * cs, (j + 0.5) * cs) < M) cost[j * N + i] = 0;
     }
   },
   cell(x, y) { const N = this.N; return clamp(Math.floor(y / this.cs), 0, N - 1) * N + clamp(Math.floor(x / this.cs), 0, N - 1); },
   pos(c) { const N = this.N; return [((c % N) + 0.5) * this.cs, (Math.floor(c / N) + 0.5) * this.cs]; },
-  free(x, y) { return x > 0 && y > 0 && x < GRID && y < GRID && this.cost[this.cell(x, y)] > 0; },
+  free(x, y) { const L = this.N * this.cs; return x > 0 && y > 0 && x < L && y < L && this.cost[this.cell(x, y)] > 0; },
   nearest(c, maxR = 14) {
     const N = this.N, cost = this.cost; if (cost[c] > 0) return c;
     const ci = c % N, cj = Math.floor(c / N); let best = -1, bd = 1e9;

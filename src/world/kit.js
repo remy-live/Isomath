@@ -12,11 +12,12 @@ export const PAL = {
   skirtA: '#7c8b9c', skirtB: '#64748b', mark: '#ffffff', sand: '#fde68a', prom: '#eadfc8', cobble: '#dfd6c5', quay: '#d6cfc2'
 };
 
-export function newCity(id) {
-  return { id, ground: [], parts: [], col: [], looks: [], lamps: [], pois: [], npcs: [], spots: [], anim: [], traffic: [], boats: [], crosswalks: [], chimneys: [],
-    wander: [], shops: [], labels: [], gadgets: [], passages: [], gates: [], hazards: [], checkpoints: [], glows: [], fords: [], dust: null, leaves: 0, math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, GRID + 0.02, GRID + 0.02], lane: 1, inside: () => true,
+/* size : le côté du monde, en carreaux. 18 pour presque tous ; un très grand monde en demande plus (cities/neopolis.js) */
+export function newCity(id, size = GRID) {
+  return { id, size, ground: [], parts: [], col: [], looks: [], lamps: [], pois: [], npcs: [], spots: [], anim: [], traffic: [], boats: [], crosswalks: [], chimneys: [],
+    wander: [], shops: [], labels: [], gadgets: [], passages: [], gates: [], hazards: [], checkpoints: [], glows: [], fords: [], dust: null, leaves: 0, math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, size + 0.02, size + 0.02], lane: 1, inside: () => true,
     /* land : les axes et leurs graduations vont de land[0] à land[1] ; view : [x0, y0, côté] du carré montré par la mini-carte (mini-villes, maison) */
-    land: [0, GRID], view: [0, 0, GRID] };
+    land: [0, size], view: [0, 0, size] };
 }
 
 /* --- sols --- */

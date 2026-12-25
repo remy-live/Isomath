@@ -71,6 +71,7 @@ export const ITEMS = [
   { id: 's_volcan', slot: 'hat', label: '🌋 Casque de vulcanologue', lieu: 'volcan', set: { hat: 'helmet', hatCol: '#dc2626' } },
   { id: 's_glaces', slot: 'hat', label: '❄️ Bonnet des neiges', lieu: 'glaces', set: { hat: 'beret', hatCol: '#e0f2fe' } },
   { id: 's_robots', slot: 'hat', label: '🤖 Casque de robot', lieu: 'robots', set: { hat: 'helmet', hatCol: '#22d3ee' } },
+  { id: 's_neopolis', slot: 'coat', label: '🚀 Combinaison de l\'an 2326', lieu: 'neopolis', set: { coat: '#f1f5f9', collar: '#22d3ee', pant: '#475569' } },
   { id: 's_dinos', slot: 'hat', label: '🦕 Chapeau de paléontologue', lieu: 'dinos', set: { hat: 'fedora', hatCol: '#4d7c0f' } },
   { id: 'lutin', slot: 'hat', label: '🍄 Chapeau de lutin', lieu: 'foret', set: { hat: 'fedora', hatCol: '#dc2626' } },
   { id: 'zephyr', slot: 'hat', label: '☁️ Couronne des vents', lieu: 'nuages', set: { hat: 'crown', hatCol: '#7dd3fc' } },

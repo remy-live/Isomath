@@ -1,7 +1,7 @@
 /* Commandes : clavier, souris, tactile, manette virtuelle, caméra. */
 import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
-import { angDiff, BASE_SCALE, clamp, GRID } from '../core/util.js';
+import { angDiff, BASE_SCALE, clamp } from '../core/util.js';
 import { advTap } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { askHint } from '../game/bulle.js';
@@ -14,7 +14,7 @@ import { gadgetAt, useGadget } from '../game/gadgets.js';
 import { DEPART, departPlan, departTap, skipDepart } from '../game/ile.js';
 import { curStep, doAction, hailWalker, nearNpc, walkTo } from '../game/investigation.js';
 import { atMaison, maisonTap } from '../game/maison.js';
-import { PLAN, setPlan } from '../game/plan.js';
+import { PLAN, setPlan, zoomMin } from '../game/plan.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
 import { toggleRuler } from '../game/regle.js';
 import { revealLift } from '../game/reveal.js';
@@ -138,13 +138,12 @@ export function tilt(d) {
   SFX.click();
 }
 /* zoom : k > 1 rapproche */
-export function zoomBy(k) { if (POV.on) povZoom(1 / k); else { S.tZoom = clamp(S.tZoom * k, 0.4, 4.5); PLAN.free = PLAN.on; } }
+export function zoomBy(k) { if (POV.on) povZoom(1 / k); else { S.tZoom = clamp(S.tZoom * k, zoomMin(), 4.5); PLAN.free = PLAN.on; } }
 
 export function toggleMap() {
   if (PLAN.on) return;   /* le plan montre déjà la ville de haut */
-  if (POV.on) { setPov(false); S.follow = false; S.tZoom = Math.min(1.0, Math.min(GLR.size.W, GLR.size.H) / 760); S.tCx = 9; S.tCy = 9; return; }
-  if (S.follow && S.tZoom > 1.3) { S.follow = false; S.tZoom = Math.min(1.0, Math.min(GLR.size.W, GLR.size.H) / 760); S.tCx = 9; S.tCy = 9; }
-  else { S.follow = true; S.tZoom = 3.0; }
+  if (!POV.on && (!S.follow || S.tZoom <= 1.3)) { S.follow = true; S.tZoom = 3.0; return; }
+  setPov(false); S.follow = false; S.tZoom = clamp(Math.min(GLR.size.W, GLR.size.H) / (42 * W.C.size), zoomMin(), 1); S.tCx = S.tCy = W.C.size / 2;
 }
 
 export function bindEvents() {
@@ -208,7 +207,7 @@ export function bindEvents() {
     if (ptrs.size === 2 && pinch) {
       const [a, b] = [...ptrs.values()], d = Math.hypot(b.x - a.x, b.y - a.y), an = Math.atan2(b.y - a.y, b.x - a.x);
       if (POV.on) { povZoom(pinch.d / Math.max(20, d)); pinch.d = d; povLook(0, ((a.y + b.y) / 2 - pinch.my) * 0.5); pinch.my = (a.y + b.y) / 2; return; }
-      S.tZoom = clamp(pinch.zoom * d / Math.max(20, pinch.d), 0.4, 4.5); if (PLAN.on) { PLAN.free = true; return; } S.tYaw = pinch.yaw - angDiff(an, pinch.a);
+      S.tZoom = clamp(pinch.zoom * d / Math.max(20, pinch.d), zoomMin(), 4.5); if (PLAN.on) { PLAN.free = true; return; } S.tYaw = pinch.yaw - angDiff(an, pinch.a);
       S.tPitch = clamp(pinch.pitch + ((a.y + b.y) / 2 - pinch.my) * 0.006, PITCH_MIN, PITCH_MAX); return;
     }
     if (!moved && Math.hypot(dx, dy) < 3) { p.x -= dx; p.y -= dy; return; }
@@ -217,7 +216,7 @@ export function bindEvents() {
     if (btn !== 2 && !e.shiftKey && !PLAN.on) { S.tYaw -= dx * 0.008; S.tPitch = clamp(S.tPitch - dy * 0.006, PITCH_MIN, PITCH_MAX); }
     else {
       const s = BASE_SCALE * S.zoom, cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), sp = Math.max(0.3, Math.sin(S.pitch)), rx = -dx / s, uy = dy / (s * sp); PLAN.free = PLAN.on;
-      S.follow = false; S.tCx = clamp(S.tCx + rx * cy + uy * sy, -1, GRID + 1); S.tCy = clamp(S.tCy - rx * sy + uy * cy, -1, GRID + 1); S.cx = S.tCx; S.cy = S.tCy;
+      S.follow = false; S.tCx = clamp(S.tCx + rx * cy + uy * sy, -1, W.C.size + 1); S.tCy = clamp(S.tCy - rx * sy + uy * cy, -1, W.C.size + 1); S.cx = S.tCx; S.cy = S.tCy;
     }
   });
   const up = e => {

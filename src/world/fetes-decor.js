@@ -5,7 +5,7 @@
    Mêmes règles que world/decor.js : rien sur une chaussée ni un trottoir, chaque objet solide a son emprise, les points d'enquête restent dégagés.
    C.fete = { id, item, zone: [x, y] } sert au reste du jeu (passants costumés, chauves-souris, affaire express « chasse »). */
 import { M4 } from '../core/math3d.js';
-import { GRID, mulberry32 } from '../core/util.js';
+import { mulberry32 } from '../core/util.js';
 import { addGift } from '../game/fouille.js';
 import { bunnyParts, ghostParts, makeBasket, makeCauldron, makeChalet, makeEgg, makePumpkin, makeScarecrow, makeSnowman, makeXmasTree, starParts } from '../geom/fetes.js';
 import { makeBoxPart, makeGroupPart } from '../geom/primitives.js';
@@ -22,7 +22,7 @@ const TEXT = {
 
 /* (x, y) peut-il recevoir un objet de rayon r ? Sol plat, hors chaussée et hors trottoir (0,3 de marge), loin des obstacles et des points à garder */
 function spotFree(C, x, y, r, clear) {
-  if (x < 0.5 || y < 0.5 || x > GRID - 0.5 || y > GRID - 0.5 || C.blocked(x, y) || !C.inside(x, y) || Math.abs(C.zAt(x, y)) > 0.02) return false;
+  if (x < 0.5 || y < 0.5 || x > C.size - 0.5 || y > C.size - 0.5 || C.blocked(x, y) || !C.inside(x, y) || Math.abs(C.zAt(x, y)) > 0.02) return false;
   for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, px = x + Math.cos(a) * (r + 0.3), py = y + Math.sin(a) * (r + 0.3); if (C.roadAt(px, py) > 0 || C.blocked(px, py) || Math.abs(C.zAt(px, py)) > 0.02) return false; }
   return C.roadAt(x, y) === 0 && !C.col.some(c => colDist(c, x, y) < r + 0.1) && clear.every(p => Math.hypot(p[0] - x, p[1] - y) > r + p[2]);
 }
@@ -37,7 +37,7 @@ export function festive(C, fete, keep = []) {
   const ringPts = (x, y) => { const o = []; for (const [n, rr] of [[1, 0], [6, 0.45], [8, 0.8], [10, 1.15], [12, 1.5]]) for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + rr; o.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } return o; };
   let zone = C.feteLot || null, best = 5;   /* ville quadrillée : le square réservé par world/grid-city.js */
   for (let t = 0; t < 400 && !C.feteLot; t++) {
-    const x = 1.5 + rnd() * (GRID - 3), y = 1.5 + rnd() * (GRID - 3);
+    const x = 1.5 + rnd() * (C.size - 3), y = 1.5 + rnd() * (C.size - 3);
     /* autant de place que possible, mais pas trop loin du départ du détective */
     const n = ringPts(x, y).filter(p => ok(p[0], p[1], 0.2)).length - 0.5 * Math.hypot(x - C.spawn.x, y - C.spawn.y);
     if (n > best) { best = n; zone = [x, y]; }
@@ -70,7 +70,7 @@ export function festive(C, fete, keep = []) {
   /* --- objets disséminés dans le reste de la ville --- */
   const placed = [];
   for (let t = 0, n = 0; t < 4000 && n < 22; t++) {
-    const x = 0.7 + rnd() * (GRID - 1.4), y = 0.7 + rnd() * (GRID - 1.4);
+    const x = 0.7 + rnd() * (C.size - 1.4), y = 0.7 + rnd() * (C.size - 1.4);
     if ((zone && Math.hypot(zone[0] - x, zone[1] - y) < 2.2) || placed.some(p => Math.hypot(p[0] - x, p[1] - y) < 1.2) || !ok(x, y, 0.2)) continue;
     putFete(C, fete.id, n % 3, x, y);
     placed.push([x, y]); n++;

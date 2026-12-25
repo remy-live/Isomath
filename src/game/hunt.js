@@ -3,7 +3,7 @@
    On les ramasse avec le bouton d'action. Sous l'objectif, une ligne dit combien il en reste et à combien de carreaux se trouve
    le plus proche (à vol d'oiseau) : on s'en sert comme d'un jeu de « chaud ou froid ». Les six trouvés : 5 pièces.
    Sauvegarde par ville et par fête dans prog(id).hunt. Dessin : render/actors.js (objets qui tournent). */
-import { GRID, mulberry32 } from '../core/util.js';
+import { mulberry32 } from '../core/util.js';
 import { SFX } from './audio.js';
 import { EXPRESS } from './express.js';
 import { NAV } from './nav.js';
@@ -36,7 +36,7 @@ export function spawnHunt(C, keep) {
   /* cachettes : atteignables à pied, jamais sur une chaussée, à l'écart des points entiers (où se jouent les énigmes) */
   const seen = NAV.reachable(C.spawn.x, C.spawn.y), offRoad = (x, y) => [[0, 0], [0.15, 0], [-0.15, 0], [0, 0.15], [0, -0.15]].every(([dx, dy]) => C.roadAt(x + dx, y + dy) === 0);
   for (let t = 0; t < 30000 && HUNT.items.length < HUNT_N; t++) {
-    const x = 0.6 + rnd() * (GRID - 1.2), y = 0.6 + rnd() * (GRID - 1.2), m = [x - ox, y - oy];
+    const x = 0.6 + rnd() * (C.size - 1.2), y = 0.6 + rnd() * (C.size - 1.2), m = [x - ox, y - oy];
     if (!NAV.free(x, y) || !seen[NAV.cell(x, y)] || !offRoad(x, y) || Math.hypot(m[0] - Math.round(m[0]), m[1] - Math.round(m[1])) < 0.45) continue;
     if (HUNT.items.some(q => Math.hypot(q.x - x, q.y - y) < 1.8) || keep.some(p => Math.hypot(p[0] - x, p[1] - y) < 2.6) || [...C.npcs, ...SIDE.givers].some(n => Math.hypot(n.x - x, n.y - y) < 1.4) || Math.hypot(C.spawn.x - x, C.spawn.y - y) < 2) continue;
     if (C.col.some(k => colDist(k, x, y) < 0.3)) continue;
