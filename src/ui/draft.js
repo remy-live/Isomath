@@ -21,7 +21,7 @@ import { usesBag } from '../game/sacoche.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { bagHtml } from './bag.js';
-import { compassTip, drawTrousse, protMark, stretchRuler, texte, TROUSSE, TROUSSE_KINDS, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
+import { compassTip, drawTrousse, protMark, settleSize, stretch, texte, TROUSSE, TROUSSE_KINDS, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
 import { paint } from './paint.js';
 import { toast } from './toast.js';
 
@@ -293,14 +293,14 @@ function grab(kind, zone, p) {
   if (zone === 'swap') { o.rev = !o.rev; SFX.click(); return; }
   if (zone === 'dbl') { o.dbl = !o.dbl; SFX.click(); return; }
   if (zone === 'mark') { const m = protMark(p, planView()); setStrokes([...DRAFT.strokes, { col: DRAFT.color, pt: m.pt, mark: m.label }]); SFX.click(); return; }
-  DRAFT.drag = { kind, zone, off: [p[0] - o.x, p[1] - o.y], len: o.len, ang: Math.atan2(p[1] - o.y, p[0] - o.x), free: o.a };
+  DRAFT.drag = { kind, zone, off: [p[0] - o.x, p[1] - o.y], from: { ...o }, ang: Math.atan2(p[1] - o.y, p[0] - o.x), free: o.a };
   if (zone === 'trace') DRAFT.cur = { col: DRAFT.color, w: DRAFT.width, pts: [compassTip()], sweep: 0 };
 }
 function dragTo(p) {
   const g = DRAFT.drag, o = TROUSSE[g.kind];
   /* pendant le geste l'instrument suit le doigt, sans palier : l'aimant n'agit qu'au lâcher (voir settle) */
   if (g.zone === 'move') { o.x = p[0] - g.off[0]; o.y = p[1] - g.off[1]; if (g.kind === 'square') restSquare(o); return; }
-  if (g.zone === 'resize' && g.kind === 'ruler') { const along = q => q[0] * Math.cos(o.a) + q[1] * Math.sin(o.a); stretchRuler(g.len + along([p[0] - o.x, p[1] - o.y]) - along(g.off), W.C.view[2]); return; }
+  if (g.zone === 'resize' && g.kind !== 'compass') { stretch(g.kind, g.from, [p[0] - o.x - g.off[0], p[1] - o.y - g.off[1]], planView(), W.C.view[2]); return; }
   if (g.zone === 'resize') { o.r = Math.max(0.3, Math.hypot(p[0] - o.x, p[1] - o.y)); o.a = Math.atan2(p[1] - o.y, p[0] - o.x); return; }
   /* tourner (et tracer, pour le compas) : l'instrument tourne du même angle que le doigt autour de son point de pose */
   const now = Math.atan2(p[1] - o.y, p[0] - o.x), d = angDiff(now, g.ang); g.ang = now;
@@ -314,7 +314,7 @@ function dragTo(p) {
 /* au lâcher, l'aimant finit le geste : le point de pose sur un point ou un nœud tout proche, le zéro vers un point ou un cran de 15°,
    la mine du compas sur un point ou un demi-carreau */
 function settle(g) {
-  const o = TROUSSE[g.kind]; if (g.zone === 'resize' && g.kind === 'ruler') { o.len = Math.round(o.len); return; }   /* une règle s'arrête sur un carreau entier */
+  const o = TROUSSE[g.kind]; if (g.zone === 'resize' && g.kind !== 'compass') { settleSize(g.kind); return; }   /* une règle, une équerre s'arrêtent sur des carreaux entiers */
   if (!TROUSSE.magnet) return;
   if (g.zone === 'move') { if (!o.snap) [o.x, o.y] = snap([o.x, o.y], true, tol() * 0.6); }   /* portée courte : un instrument posé entre deux nœuds y reste */
   else if (g.zone === 'rotate') { if (g.kind !== 'compass') o.a = snapAngle(o, o.a); }   /* le compas, lui, tourne librement */

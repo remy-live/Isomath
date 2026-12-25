@@ -35,7 +35,13 @@
     const large = (prise().length * 0.02 * px); ok(large >= 32, `la prise de la règle est trop petite (${large.toFixed(0)} px)`);
     tire(2.9); ok(T.len === len + 3, `la règle ne s'allonge pas : ${len} puis ${T.len} carreaux`); tire(-2); ok(T.len === len + 1 && T.x === zero[0] && T.y === zero[1], 'la règle ne se raccourcit pas, ou son zéro bouge');
     tire(2 * V[2]); ok(T.len > V[2], 'la règle ne dépasse pas la largeur du plan'); ok(prise().length > 0, 'la règle sort du plan : on ne peut plus la saisir'); tire(-3); ok(T.len > 2 && Number.isInteger(T.len), 'la règle trop longue ne se raccourcit pas');
-    document.querySelector('[data-kit="ruler"]').click(); el('btnDraftClose').click(); await run(); }
+    document.querySelector('[data-kit="ruler"]').click();
+    /* l'équerre s'agrandit en tirant le milieu de son grand côté : l'angle droit ne bouge pas, chaque côté suit le doigt */
+    document.querySelector('[data-kit="square"]').click(); const Q = G.TROUSSE.square, coin = [Q.x, Q.y], a0 = Q.a1, b0 = Q.b1, prises = zone => { const l = []; for (let u = V[0]; u <= V[0] + V[2]; u += 0.1) for (let w = V[1]; w <= V[1] + V[2]; w += 0.1) if (G.trousseHit('square', [u, w], V) === zone) l.push([u, w]); return l; };
+    const tireQ = (dx, dy) => { const l = prises('resize'), m = [0, 1].map(i => l.reduce((s, q) => s + q[i], 0) / l.length); ev('pointerdown', ...m); for (let i = 1; i <= 6; i++) ev('pointermove', m[0] + dx * i / 6, m[1] + dy * i / 6); ev('pointerup', m[0] + dx, m[1] + dy); };
+    tireQ(1.05, 0.55); ok(Q.a1 === a0 + 2 && Q.b1 === b0 + 1 && Q.x === coin[0] && Q.y === coin[1], `l'équerre ne s'agrandit pas : ${a0} × ${b0} puis ${Q.a1} × ${Q.b1} carreaux`); tireQ(-V[2], -V[2]); ok(Q.a1 >= 2 && Q.a1 < a0 && Number.isInteger(Q.a1) && prises('flip').length > 0, 'l\'équerre ne se rétrécit pas, ou ses prises se cachent');
+    tireQ(V[2], V[2]); ok(Q.a1 === V[2] && prises('rotate').length > 0, 'la grande équerre ne se tourne plus : ses prises sont hors du plan');
+    document.querySelector('[data-kit="square"]').click(); el('btnDraftClose').click(); await run(); }
 
   /* 2. la règle */
   await menu('btnRuler'); ok(S.ruler && !seen(el('menuPanel')), 'la règle ne se prend pas'); const [a, b] = [[1, 1], [4, 5]].map(p => { const w = G.toWorld(p); return { x: w[0], y: w[1] }; }); S.rulerA = a; S.rulerB = b; await run();

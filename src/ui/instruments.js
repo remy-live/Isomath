@@ -45,11 +45,20 @@ function compassShape(o, k) {
   return { R, h, hx: R / 2, hy: -h, pas: { x: R + 32, y: -35, r: 13 } };
 }
 
-/* Les deux prises au bout de la règle : l'allonger, puis la tourner. Quand le bout sort du plan, elles reculent le long de la règle : on peut toujours les saisir. Rend leurs abscisses, dans le repère de la règle. */
-function rulerGrips(o, k, [x0, y0, size]) {
-  const end = o.len * k + RULER_M, m = 24 / k, d = [Math.cos(o.a), Math.sin(o.a)], mid = [o.x + d[1] * RULER_H / 2 / k, o.y - d[0] * RULER_H / 2 / k];
-  const room = Math.min(...[0, 1].map(i => (Math.abs(d[i]) < 1e-6 ? Infinity : ((d[i] > 0 ? [x0, y0][i] + size - m : [x0, y0][i] + m) - mid[i]) / d[i]))) * k;   /* jusqu'où le milieu de la règle reste dans le plan */
-  const turn = Math.max(GRIP * 2, Math.min(end + GRIP * 1.5, room)); return { stretch: turn - GRIP, turn };
+/* Les prises d'un instrument qu'on a allongé restent dans le plan : elles reculent le long de son bord quand son bout en sort, et l'on peut toujours les saisir.
+   Jusqu'où aller dans le plan, en pixels, en partant du point local (0, y) dans la direction a (en radians, dans le monde) */
+function room(o, y, a, k, [x0, y0, size]) {
+  const m = 24 / k, d = [Math.cos(a), Math.sin(a)], from = [o.x + Math.sin(o.a) * y / k, o.y - Math.cos(o.a) * y / k], lo = [x0, y0];
+  return Math.min(...[0, 1].map(i => (Math.abs(d[i]) < 1e-6 ? Infinity : ((d[i] > 0 ? lo[i] + size - m : lo[i] + m) - from[i]) / d[i]))) * k;
+}
+/* au bout de la règle : l'allonger, puis la tourner (leurs abscisses) */
+function rulerGrips(o, k, view) {
+  const turn = Math.max(GRIP * 2, Math.min(o.len * k + RULER_M + GRIP * 1.5, room(o, RULER_H / 2, o.a, k, view))); return { stretch: turn - GRIP, turn };
+}
+/* l'équerre : une prise pour tourner au bout de chaque côté (a et b : à quelle distance de l'angle droit), une pour l'agrandir contre le milieu du grand côté */
+function squareGrips(o, k, view) {
+  const A = o.a1 * k, B = o.b1 * k, h = Math.hypot(A, B), far = (L, a) => Math.max(GRIP * 2, Math.min(L + 28, room(o, 0, a, k, view)));
+  return { a: far(A, o.a), b: far(B, o.a + Math.PI / 2), stretch: [A / 2 + 28 * B / h, -B / 2 - 28 * A / h] };
 }
 /* où le doigt a-t-il pris l'instrument ? → nom de la prise, ou null */
 export function trousseHit(kind, p, view) {
@@ -63,7 +72,7 @@ export function trousseHit(kind, p, view) {
   if (kind === 'square') {
     const A = o.a1 * k, B = o.b1 * k;
     if (Math.hypot(lx - SQ_BTN, ly + SQ_BTN) < 22) return 'flip';
-    if (Math.hypot(lx - (A + 24), ly) < 28 || Math.hypot(lx, ly + B + 24) < 28) return 'rotate';
+    const g = squareGrips(o, k, view), near = (x, y) => Math.hypot(lx - x, ly - y) < GRIP / 2 + 3; if (near(...g.stretch)) return 'resize'; if (near(g.a, 0) || near(0, -g.b)) return 'rotate';
     return lx >= -6 && ly <= 6 && lx / A - ly / B <= 1.03 ? 'move' : null;
   }
   if (kind === 'compass') {
@@ -93,8 +102,15 @@ export function trousseGuides() {
   return out;
 }
 
-/* allonger la règle : son zéro ne bouge pas, son bout suit le doigt (len : en carreaux) */
-export function stretchRuler(len, full) { TROUSSE.ruler.len = clamp(len, 2, Math.ceil(full * Math.SQRT2)); }
+/* Allonger la règle, agrandir l'équerre : le zéro ou l'angle droit ne bouge pas. from : l'instrument tel qu'on l'a pris ; d : de combien le doigt a bougé, dans le monde ; full : le côté du plan entier. */
+export function stretch(kind, from, d, view, full) {
+  const o = TROUSSE[kind], u = d[0] * Math.cos(o.a) + d[1] * Math.sin(o.a), v = d[1] * Math.cos(o.a) - d[0] * Math.sin(o.a);
+  if (kind === 'ruler') { o.len = clamp(from.len + u, 2, Math.ceil(full * Math.SQRT2)); return; }
+  const min = Math.max(2, Math.ceil(130 / trousseK(view)));   /* plus petite, ses prises se toucheraient */
+  o.a1 = clamp(from.a1 + 2 * u, min, full); o.b1 = clamp(from.b1 + 2 * v, min, full);   /* la prise est au milieu du grand côté : elle suit le doigt */
+}
+/* au lâcher : des carreaux entiers */
+export function settleSize(kind) { const o = TROUSSE[kind]; for (const q of ['len', 'a1', 'b1']) if (o[q]) o[q] = Math.round(o[q]); }
 
 /* mine du compas, et position d'une graduation du rapporteur (deg : angle depuis son zéro géométrique, sens direct) */
 export const compassTip = () => { const o = TROUSSE.compass; return [o.x + o.r * Math.cos(o.a), o.y + o.r * Math.sin(o.a)]; };
@@ -126,7 +142,7 @@ function graduate(c, n, k, tick, text) {
 }
 /* un nombre sur… : ils ne se touchent pas quand les carreaux sont petits */
 const pas = k => [1, 2, 5, 10].find(n => n * k >= 24) || 20;
-/* la pastille à deux flèches : écarter, allonger */
+/* la pastille à deux flèches : écarter, allonger, agrandir */
 function stretchHandle(c, x, y, r) {
   c.beginPath(); c.fillStyle = '#fff'; c.strokeStyle = '#34495e'; c.lineWidth = 1.5; c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
   c.save(); c.translate(x, y); c.scale(r / 13, r / 13); c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round';
@@ -142,8 +158,8 @@ function drawRuler(c, o, k, view) {
 
 /* l'équerre de GéoMaster (style par défaut) : un gabarit qu'on regarde à travers, donc à moitié transparent et sans décor.
    Les graduations s'arrêtent là où le triangle devient trop étroit pour les loger. */
-function drawSquare(c, o, k) {
-  const A = o.a1 * k, B = o.b1 * k, fine = k >= 44;
+function drawSquare(c, o, k, view) {
+  const A = o.a1 * k, B = o.b1 * k, fine = k >= 44, g = squareGrips(o, k, view);
   c.beginPath(); c.moveTo(0, 0); c.lineTo(A, 0); c.lineTo(0, -B); c.closePath(); c.lineJoin = 'round';
   c.fillStyle = 'rgba(244, 233, 215, 0.5)'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgb(140, 70, 47)'; c.stroke();
   c.fillStyle = c.strokeStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 15px sans-serif';
@@ -160,7 +176,8 @@ function drawSquare(c, o, k) {
   c.save(); c.translate(SQ_BTN, -SQ_BTN);   /* bouton : un quart de tour autour de l'angle droit */
   c.beginPath(); c.roundRect(-14, -14, 28, 28, 6); c.fillStyle = '#D97D55'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = '#fff'; c.stroke();
   c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, 6, 0, Math.PI * 1.5); c.stroke(); c.beginPath(); c.moveTo(-2, -8.5); c.lineTo(1.5, -6); c.lineTo(-2, -3.5); c.stroke(); c.restore();
-  rotateHandle(c, A + 24, 0); rotateHandle(c, 0, -B - 24);
+  rotateHandle(c, g.a, 0, 2.4); rotateHandle(c, 0, -g.b, 2.4);
+  c.save(); c.translate(...g.stretch); c.rotate(-Math.atan2(A, B)); stretchHandle(c, 0, 0, 23); c.restore();   /* ses flèches vont en travers du grand côté */
 }
 
 /* le compas de GéoMaster (style par défaut) */
@@ -238,7 +255,7 @@ export function drawTrousse(c, N, view, live) {
   for (const kind of TROUSSE_KINDS) {
     const o = TROUSSE[kind]; if (!o.on) continue;
     c.save(); c.scale(s, s); c.translate((o.x - x0) * k, REF - (o.y - y0) * k); c.rotate(-o.a);
-    if (kind === 'ruler') drawRuler(c, o, k, view); else if (kind === 'square') drawSquare(c, o, k); else if (kind === 'compass') drawCompass(c, o, k, live === 'compass'); else drawProt(c, o);
+    if (kind === 'ruler') drawRuler(c, o, k, view); else if (kind === 'square') drawSquare(c, o, k, view); else if (kind === 'compass') drawCompass(c, o, k, live === 'compass'); else drawProt(c, o);
     c.restore();
   }
 }
