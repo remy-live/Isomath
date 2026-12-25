@@ -2,7 +2,7 @@
    2) Le bouton Plan : axes droits, détective et origine à l'écran, puis la même vue qu'avant. 3) Une erreur garde l'énoncé affiché et montre la coordonnée à revoir. */
 (async () => {
   const G = window.IsoMacro, W = G.W, S = G.S, el = id => document.getElementById(id), run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, out = [], near = (a, b) => Math.abs(a - b) < 0.02;
-  G.SAVE.seen = ['regle', 'brouillon', 'calculatrice', 'passants', 'services', 'chasse']; G.setSimple(true); G.setMode('story');
+  G.SAVE.seen = ['regle', 'brouillon', 'calculatrice', 'passants', 'services', 'chasse']; G.SAVE.lecons = Object.keys(G.LECONS); G.setSimple(true); G.setMode('story');
   for (const id of G.CITY_ORDER) {
     const issues = [], p = G.prog(id); Object.assign(p, { intro: true, opened: [], coins: 0 }); G.loadCity(id, { quiet: true, snap: true }); const P = W.player, seen = G.NAV.reachable(P.x, P.y), list = G.boxes(); let n = 0;
     for (const l of list) {

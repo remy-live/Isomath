@@ -110,7 +110,7 @@ function replan(p) {
   if (W.time - w.t < 0.8) return;
   const cars = W.vehicles.flatMap(v => [-1, -0.5, 0, 0.5, 1].map(k => ({ x: v.x + Math.cos(v.yaw) * v.spec.half * k, y: v.y + Math.sin(v.yaw) * v.spec.half * k }))), end = p.path[p.path.length - 1];
   const way = NAV.pathAmong([...W.npcs.filter(n => !n.hidden), ...W.walkers, ...cars], p.x, p.y, end[0], end[1]);
-  if (way) { p.path = way; p.pi = 0; }
+  if (way) { if (p.yield && p.yield.way === p.path) p.yield.way = way; p.path = way; p.pi = 0; }   /* pendant qu'il s'écarte (giveWay), c'est toujours vers son abri qu'il va */
   p.watch = null;
 }
 

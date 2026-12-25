@@ -18,7 +18,7 @@
     run(20);
   };
   const stuck = () => `bloqué sur « ${el('guideText').textContent.slice(0, 70)} », bouton « ${el('btnGuide').hidden ? '' : el('btnGuide').textContent} » en (${W.player.x.toFixed(1)} ; ${W.player.y.toFixed(1)})`;
-  G.setSimple(true); G.setMode('story');
+  G.SAVE.lecons = Object.keys(G.LECONS); G.setSimple(true); G.setMode('story');
   for (const id of window.SIMPLE_VILLES || G.CITY_ORDER) {
     const q = G.QUESTS[id], p = G.prog(id), issues = []; Object.assign(p, { step: 0, fails: 0, stars: [], intro: true, bag: [] });
     G.loadCity(id, { quiet: true }); run(5); let last = -1, tries = 0;

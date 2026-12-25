@@ -74,9 +74,9 @@ export function tickMeet(dt) {
   /* le témoin de l'étape en cours fait signe au détective quand il approche (n.alert, voir game/world.js) */
   const st = EXPRESS.mode === 'story' ? curStep() : null; for (const n of W.npcs) n.alert = !!st && !!st.who && n.id === st.who.id;
   const m = MEET.cur; if (!m) return;
-  const P = W.player, d = Math.hypot(m.n.x - P.x, m.n.y - P.y); m.t += dt;
+  const P = W.player, d = Math.hypot(m.n.x - P.x, m.n.y - P.y); m.t += P.yield ? dt * 0.4 : dt;   /* il s'est écarté pour laisser passer un véhicule (giveWay, game/world.js) : il viendra ensuite, on l'attend plus longtemps */
   if (S.dlg || EXPRESS.mode !== 'story') { MEET.cur = null; return; }
-  if (d < 0.8 || m.t > 5 || !P.path) { MEET.cur = null; if (d < 1.1 || P.path) { P.path = null; m.then(); } }
+  if (d < 0.8 || m.t > 5 || !(P.path || P.yield)) { MEET.cur = null; if (d < 1.1 || P.path || P.yield) { P.path = P.yield = null; m.then(); } }
 }
 
 /* Dans un lieu à épreuves (C.autoSteps), l'étape en cours se valide dès qu'on arrive à son point : on ne peut pas traverser tout le sanctuaire avec un objectif en retard. */

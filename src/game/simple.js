@@ -16,6 +16,7 @@ import { unread } from './gadgets.js';
 import { HUNT } from './hunt.js';
 import { DEPART } from './ile.js';
 import { curStep, doAction, findInteract, posterNote, tableCell } from './investigation.js';
+import { LECONS, lessonDone, lessonFor, startLesson } from './lecons.js';
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
 import { NAV } from './nav.js';
@@ -70,6 +71,13 @@ function tale(g) {
   const t = SIMPLE.tale; if (!t || t.key !== g.key) return '';
   if (SIMPLE.help || Math.hypot(W.player.x - SIMPLE.from[0], W.player.y - SIMPLE.from[1]) > 1.2) { SIMPLE.tale = null; return ''; }
   return t.text;
+}
+
+/* une étape qui demande une notion jamais vue : on propose d'abord de s'y entraîner (game/lecons.js) */
+function lesson(g) {
+  const id = EXPRESS.mode === 'story' && g.st && lessonFor(g.st); if (!id) return false;
+  guideSay({ text: `À savoir d'abord : ${LECONS[id].name}.\nOn s'entraîne ?`, tale: tale(g), btn: 'D\'accord', fn: () => { SFX.click(); startLesson(id); }, alt: 'Je sais déjà', altFn: () => { SFX.click(); lessonDone(id); }, dots: g.dots });
+  return true;
 }
 
 /* ---------- ce qu'il y a à faire ---------- */
@@ -141,7 +149,7 @@ export function tickSimple(dt) {
   tickNote(dt); const g = goal(), st = g.st, v = cardView();
   if (g.key !== SIMPLE.key) { Object.assign(SIMPLE, { key: g.key, t: 0, errs: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
   MARKS.me = !!st && !!st.at && W.C.coords !== false; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1;
-  if (news(st ? st.tool : g.tool)) return;
+  if (lesson(g) || news(st ? st.tool : g.tool)) return;
   const canLead = !!g.way || (!!st && !!wayOf(st)); SIMPLE.t += dt;
   if (canLead && SIMPLE.t > SLOW && SIMPLE.help < 2) SIMPLE.offer = true;
   if (SIMPLE.offer && !guideNoting()) {

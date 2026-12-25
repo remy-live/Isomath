@@ -14,7 +14,8 @@ export const typo = t => String(t)
   .replace(/\(([^()]{1,16}) ; ([^()]{1,16})\)/g, `($1${NB};${NB}$2)`)
   .replace(/ ([!?:;»])/g, `${NB}$1`).replace(/« /g, `«${NB}`)
   .replace(new RegExp(`(\\d) (?=(?:${UNITES})(?![\\wÀ-ÿ]))`, 'g'), `$1${NB}`)
-  .replace(/ = (?=\d)/g, ` =${NB}`);
+  .replace(/(^|[\s(])([a-zA-Z]|[a-z]\([a-z]\)) = /g, `$1$2${NB}=${NB}`)   /* « x = 2 », « f(x) = 2x + 1 » */
+  .replace(/(\d) ([×÷]) (?=[\d(])/g, `$1${NB}$2${NB}`).replace(/ = (?=\d)/g, ` =${NB}`);
 
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 

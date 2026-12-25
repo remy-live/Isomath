@@ -32,6 +32,7 @@ const LIMITS = {
     [r.models >= 5, `trop peu de modèles d'affaires utilisés : ${r.models}`]
   ],
   depart: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  lecons: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   simple: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   bulle: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   progression: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -80,6 +81,7 @@ async function play(name, file, { width = 900, height = 600, url = '?profils=0&i
 }
 /* L'interface simple, celle de tout le monde : le départ, un joueur qui ne comprend rien, la place que prend la bulle */
 await play('depart', 'depart.js', { width: 390, height: 780, url: '?profils=0' });
+for (const [width, height] of [[390, 780], [780, 360]]) await play('lecons', 'lecons.js', { width, height, url: '?profils=0', title: `lecons.js — ${width} × ${height}` });
 await play('simple', 'simple.js', { width: 390, height: 780, url: '?profils=0&fete=aucune' });
 for (const [width, height, fete] of [[390, 780, 'noel'], [780, 360, 'aucune']]) await play('decor', 'decor.js', { width, height, url: `?profils=0&fete=${fete}`, title: `decor.js — ${width} × ${height}, fête : ${fete}` });
 for (const [width, height] of [[360, 640], [780, 360], [820, 1180]]) await play('bulle', 'bulle.js', { width, height, url: '?profils=0&fete=aucune', title: `bulle.js — ${width} × ${height}` });

@@ -112,7 +112,7 @@ function aid() {
 
 function win() {
   const sc = scene(); DEPART.won = true; guideNote(''); guideHand(null); clearMarks(); MARKS.me = !!sc.me; SFX.ok(); burstConfetti(W.player.x, W.player.y);
-  if (sc.try) { if (sc.aide) draw([...(sc.prims || []), ...sc.aide]); const m = herePt(), side = m[0] > mid() ? -0.55 : 0.55; putCat(m[0] + side, m[1] + 0.2, side > 0 ? Math.PI : 0); DEPART.cat.hop = 1.2; }   /* trouvé : le chat sort de sa cachette */
+  if (sc.try) { if (sc.aide) draw([...(sc.prims || []), ...sc.aide]); const m = herePt(), side = m[0] > mid() ? -0.95 : 0.95; putCat(m[0] + side, m[1] + 0.2, side > 0 ? Math.PI : 0); DEPART.cat.hop = 1.2; }   /* trouvé : le chat sort de sa cachette */
   if (sc.won) sc.won(); faces(); if (sc.act) MARKS.faces = false;
   speak();
 }

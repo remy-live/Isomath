@@ -28,6 +28,7 @@ function card(p) {
   const stars = Object.values(p.save.cities || {}).reduce((a, c) => a + starSum(c), 0), n = solved(p.save), few = 'Pas encore assez d\'énigmes pour le dire.';
   return `<section class="suivi-card"><h3>${p.icon ? p.icon + ' ' : ''}${escHtml(p.name)}</h3><p class="suivi-nb">${n} enquête${s(n)} résolue${s(n)} • ${stars} ★ • ${duree(b.sec)}</p>
     <div class="suivi-blocs">${list('Ce qui va bien', b.good, few)}${list('À retravailler', b.hard, b.rows.length ? 'Rien pour l\'instant.' : few)}${list('Ses erreurs les plus fréquentes', b.errs, 'Aucune erreur notée.')}</div>
+    ${b.hard.length ? '<p class="suivi-note">Pour l\'aider : accueil, puis « S\'entraîner ». Chaque notion s\'y revoit en une minute.</p>' : ''}
     ${b.rows.length ? `<details class="method"><summary>Le détail, notion par notion</summary>${b.rows.map(r => `<div class="skill-row"><span>${r.label}</span><span class="skill-bar"><i style="width:${Math.round(r.k * 100)}%"></i></span><span>${r.ok}/${r.n}</span></div>`).join('')}<p class="suivi-note">Réussies du premier coup, sans se faire accompagner.</p></details>` : ''}
     ${b.since ? `<p class="suivi-note">Compté depuis le ${b.since.split('-').reverse().join('/')}.</p>` : ''}</section>`;
 }

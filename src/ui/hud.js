@@ -12,6 +12,7 @@ import { TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
 import { gadgetBook } from '../game/gadgets.js';
 import { curStep } from '../game/investigation.js';
+import { LECONS, startLesson } from '../game/lecons.js';
 import { loadCity } from '../game/loader.js';
 import { atMaison, maisonAllowed } from '../game/maison.js';
 import { PLAN } from '../game/plan.js';
@@ -92,6 +93,8 @@ export function renderHome() {
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
   document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('imposed', c.dataset.mode === CFG.mode));
   { const a = advSave(), n = advChapters().length, k = Object.keys(a.done).length; $('advMeta').textContent = k ? `${k}/${n} chapitres • ${Object.values(a.done).reduce((x, y) => x + y, 0)} ★` : `${n} chapitres`; }
+  $('leconRow').innerHTML = Object.entries(LECONS).map(([id, L]) => `<button class="city-chip${(SAVE.lecons || []).includes(id) ? ' done' : ''}" data-lecon="${id}"><b>${L.name[0].toUpperCase() + L.name.slice(1)}</b><small>${(SAVE.lecons || []).includes(id) ? '✔ Vue' : 'À découvrir'}</small></button>`).join('');
+  $('leconRow').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SFX.click(); SFX.ensure(); startLesson(b.dataset.lecon, true); }));
   const row = $('cityRow'); row.innerHTML = '';
   CITY_ORDER.forEach(id => {
     const b = document.createElement('button'), open = cityUnlocked(id), done = isDone(id), cp = prog(id), n = QUESTS[id].steps.length;

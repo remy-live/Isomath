@@ -156,7 +156,8 @@ src/
     express.js        affaires express et défi du jour : chrono, étoiles, niveau, export
     suspects.js       ★ les chats voleurs à attraper dans les affaires express
     simple.js         l'interface simple : la phrase du moment, l'aide, le gros bouton, les nouveautés une par une
-    depart.js         ★ le départ guidé : ses treize scènes
+    ile.js            la Clairière : jouer une suite de scènes sur l'île vide
+    depart.js         ★ le départ guidé : ses treize scènes ; lecons.js : ★ les leçons, une par notion
     plan.js           le bouton Plan ; fouille.js : ★ ce qu'on ouvre dans le décor, et ce qu'il y a dedans
     reprise.js        refaire une enquête : chrono, records ; variantes.js : les calculs qui changent à chaque reprise ; suivi.js : ce qui est réussi, ce qui bloque
     reveal.js         la découverte : la caméra plonge sur ce qu'on trouve ; sight.js : un point se voit-il, et d'où le voir ?
@@ -588,7 +589,9 @@ C'est l'idée de tout le jeu, dans tous les modes : **une phrase, « Aide-moi »
 - **Le graphique d'une étape** : `see: 'graphique'` (le nom du gadget). Son nom s'affiche au-dessus de lui, l'aide y mène d'abord, et l'interface simple l'ouvre avec la question de l'étape.
 - **Le départ** (`game/depart.js`) se joue sur la Clairière (`cities/clairiere.js`), une île presque vide : on marche ; l'axe des abscisses pousse, puis l'axe des ordonnées, puis le quadrillage (`W.axes[i].k`) ; l'île se relève en 3D et une maison sort de terre ; on tourne, on zoome, on touche Plan, on finit seul. Il se joue en plein jour, sans fête ni neige (`S.plain`), puis mène à la première ville. Qui reste bloqué 14 secondes voit « Montre-moi ».
 - **Écrire un énoncé** : une ou deux phrases courtes. L'énoncé donne les deux calculs sous la forme exacte « Abscisse : … Ordonnée : … », pour un déplacement « Pars du point (9 ; 4). Abscisse : 5 de plus. Ordonnée : la même. » ; l'indice donne la méthode, sans la réponse ; la réplique (`found`) réagit et mène à la suite, sans refaire le calcul. Un énoncé qui dépasse 135 caractères est trop long.
-- **Tests** : `depart.js` (le départ se finit sans connaître un geste), `simple.js` (un joueur qui ne comprend rien finit les 67 enquêtes et les affaires express en suivant l'aide), `bulle.js` (la bulle tient toujours dans l'écran), `decor.js` (fouiller, Plan, erreurs). Les autres scénarios tournent avec `interface=complete`.
+- **Les leçons** (`game/lecons.js`) : personne n'applique une notion sans l'avoir vue plus simplement. La première fois qu'une étape en demande une (`lessonFor(st)`, d'après l'énoncé), la bulle propose de s'entraîner : une minute sur la Clairière, de petits nombres et un dessin, puis on revient à l'enquête, au même endroit. « Je sais déjà » la passe. On les retrouve toutes à l'accueil, « S'entraîner ». L'interface complète ne les propose pas d'elle-même.
+- **Écrire une leçon** : une entrée de `LECONS` — on montre (`montre`), puis deux à cinq essais (`essai`, `nombre`), du dessin complet à l'énoncé seul. `re` (ou `need`) dit ce qui la réclame dans un énoncé. Chaque essai a un indice, un tracé (`aide`) quand il tient sur l'île, et une réponse différente de la précédente.
+- **Tests** : `lecons.js` (chaque leçon : une erreur, l'aide, le bon point, le retour ; les réponses sont recalculées à partir du texte), `depart.js` (le départ se finit sans connaître un geste), `simple.js` (un joueur qui ne comprend rien finit les 67 enquêtes et les affaires express en suivant l'aide), `bulle.js` (la bulle tient toujours dans l'écran), `decor.js` (fouiller, Plan, erreurs). Les autres scénarios tournent avec `interface=complete`.
 
 ## Refaire, fouiller, suivre (v68)
 
