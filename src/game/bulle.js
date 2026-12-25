@@ -10,9 +10,9 @@ import { donnees, FIND, finding, findView, forgetFind } from './cherche.js';
 import { toMath, toWorld } from './coords.js';
 import { courseLine } from './course.js';
 import { DELIV, releaseDelivery, spotsAt } from './delivery.js';
-import { ASC, floorName, inLift, liftLevel, liftSpot, liftWorks } from './etages.js';
+import { ASC, enterLift, floorName, inLift, liftLevel, liftSpot, liftWorks } from './etages.js';
 import { EXPRESS, expressHint } from './express.js';
-import { puzzleLine, unread } from './gadgets.js';
+import { GAD, puzzleLine, unread } from './gadgets.js';
 import { HUNT, huntLine } from './hunt.js';
 import { DEPART } from './ile.js';
 import { curStep, doAction, findInteract, posterNote, tableCell } from './investigation.js';
@@ -148,7 +148,7 @@ function actions(g) {
   if (it.kind === 'solve') return { btn: st.who ? 'Parler' : 'Fouiller', fn, side: [] };
   if (it.label && (st ? forward(it, st, step) : useful(it))) return { btn: it.kind === 'npc' ? 'Parler' : bare(it.label), fn, side: [] };
   const moved = Math.hypot(P.x - BULLE.from[0], P.y - BULLE.from[1]) > 0.4;
-  return { btn: st && st.at && !st.deliver && !P.path && moved && BULLE.help < 2 && !inLift() ? (st.who ? 'C\'est ici !' : 'Fouiller') : '', fn: miss, side: chip(it) };
+  return { btn: st && st.at && !st.deliver && !P.path && !GAD.ride && moved && BULLE.help < 2 && !inLift() ? (st.who ? 'C\'est ici !' : 'Fouiller') : '', fn: miss, side: chip(it) };
 }
 /* Se tromper ne coûte rien : le jeu dit où l'on est (sa réponse passe par la bulle), et l'on continue. */
 function miss() { doAction(true); BULLE.from = [W.player.x, W.player.y]; }
@@ -173,6 +173,7 @@ export function tickBulle(dt) {
   const { side, ...main } = g.btn ? { btn: g.btn, fn: g.fn, side: g.free ? chip(findInteract()) : [] } : actions(g), acts = [...side, ...g.acts];
   if (g.tool) { const n = NEWS.find(q => q.id === g.tool); acts.push({ label: n.name, fn: () => $(n.tool).click() }); }
   if (DELIV.carried) acts.push({ label: 'Laisser l\'animal', fn: releaseDelivery });
+  if (liftWorks() && !inLift() && st) acts.push({ label: 'Prendre l\'ascenseur', fn: enterLift });
   const seek = BULLE.help === 2 && canLead && seeking(g, st); document.body.classList.toggle('seeking', seek);
   if (seek) { const { acts: more, ...look } = findView(g); guideSay({ text: g.text, clue: true, ...main, ...look, acts: [...acts, ...more], dots: g.dots }); return; }
   const help = BULLE.help === 0 && g.hint ? ['Aide-moi', 1] : BULLE.help < 2 && canLead ? [BULLE.help ? 'On cherche ensemble' : 'Aide-moi', 2] : null;

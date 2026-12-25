@@ -25,6 +25,7 @@ import { plantCodes, spawnCodes } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { spawnSideQuests } from './sidequests.js';
 import { baseZoom, S } from './state.js';
+import { startSurvol } from './survol.js';
 import { curTheme } from './themes.js';
 import { plantDecoys } from './traces.js';
 import { spawnActors, W } from './world.js';
@@ -135,7 +136,7 @@ export function loadCity(id, opts = {}) {
   syncToggles(); renderProgress();
   if (!def.place) SAVE.last = id;   /* on ne reprend pas une partie dans l'Entrepôt */
   saveGame();
-  if (!opts.stay) onCityLoaded();
+  if (!opts.stay) { startSurvol(!!def.survol && !opts.quiet); onCityLoaded(); }
   restoreBoxes();
   const X = caseContext();
   scanRides(); C.wander = C.wander.filter(w => !onTrack(w.x, w.y));   /* personne ne s'arrête là où passe un tracteur ou un wagonnet */

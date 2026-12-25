@@ -9,21 +9,24 @@ import { M4 } from '../core/math3d.js';
 import { clamp } from '../core/util.js';
 import { SFX } from './audio.js';
 import { lifeOf } from './bulle.js';
+import { LOOKS } from './characters.js';
 import { toMath, toWorld } from './coords.js';
 import { DELIV, keepCarried } from './delivery.js';
 import { EXPRESS } from './express.js';
+import { walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
 import { S } from './state.js';
 import { visiting } from './visit.js';
 import { W } from './world.js';
-import { pushBox } from '../render/actors.js';
+import { pushBox, pushPerson } from '../render/actors.js';
 import { GLR } from '../render/gl.js';
 import { pushPlate } from '../render/plates.js';
+import { cabineParts, porteParts } from '../world/cabine.js';
 
 /* t : le temps du trajet (négatif : les portes se ferment) ; z : la hauteur de la cabine, vue de l'étage d'arrivée ; lots : les étages dessinés, faces : les façades, une fois construits */
-export const ASC = { id: '', ride: false, from: 0, to: 0, t: 0, dur: 0, z: 0, heard: 0, lots: new Map(), faces: new Map() };
-const DOORS = 0.45, GREEN = '#15803d';
+export const ASC = { id: '', ride: false, from: 0, to: 0, t: 0, dur: 0, z: 0, heard: 0, door: 0, lots: new Map(), faces: new Map() };   /* door : de 0 (portes fermées) à 1 (ouvertes) */
+const DOORS = 0.7, GREEN = '#15803d', GASTON = { kind: 'npc', look: LOOKS.liftier, sc: 1.12, seed: 4.2, phase: 0, mv: 0 };
 
 /* l'étage où se trouve la cabine, au dixième près pendant un trajet */
 export const liftLevel = () => (W.floors ? W.floor + ASC.z / W.floors.H : 0);
@@ -31,6 +34,16 @@ export const liftLevel = () => (W.floors ? W.floor + ASC.z / W.floors.H : 0);
 export const floorHidden = () => ASC.ride && Math.round(liftLevel()) !== ASC.to;
 export const inLift = () => { if (!W.floors) return false; const [x, y] = toMath(W.player.x, W.player.y), [x0, y0, x1, y1] = W.floors.cab; return x > x0 && x < x1 && y > y0 && y < y1; };
 export const liftSpot = () => { const [x0, y0, x1, y1] = W.floors.cab; return [(x0 + x1) / 2, (y0 + y1) / 2]; };
+/* le détective est-il à moins de r carreaux de l'entrée ? */
+const nearLift = r => { const [x, y] = toWorld([liftSpot()[0], W.floors.cab[1]]); return Math.hypot(W.player.x - x, W.player.y - y) < r; };
+/* On touche l'ascenseur : le détective y entre. Rend vrai si le doigt était dessus. */
+export function liftTap(sx, sy, cam) {
+  if (!liftWorks() || ASC.ride) return false;
+  const [x0, y0, x1, y1] = W.floors.cab, on = z => { const p = cam.unproj(sx, sy, z), [x, y] = toMath(p.x, p.y); return x > x0 - 0.1 && x < x1 + 0.1 && y > y0 - 0.1 && y < y1 + 0.1; };
+  if (![0, 0.25, 0.5, 0.75, 1].some(on)) return false;
+  if (!inLift()) enterLift(); return true;
+}
+export function enterLift() { SFX.click(); const [x, y] = toWorld(liftSpot()); walkTo(x, y); }
 /* L'ascenseur ne sert qu'à la grande enquête : une affaire express se joue sur un seul étage. */
 export const liftWorks = () => !!W.floors && EXPRESS.mode === 'story';
 export const floorName = n => `Étage ${String(n).replace('-', '−')}`;
@@ -68,10 +81,13 @@ export function goFloor(n, ride = true) {
 }
 
 export function tickFloors(dt) {
+  if (!W.floors) return;
+  const open = ASC.ride ? 0 : liftWorks() && (inLift() || nearLift(1.5)) ? 1 : 0; if (open && ASC.door < 0.02) SFX.tone(660, 0.12, 'sine', 0.03);   /* les portes s'ouvrent quand on approche */
+  ASC.door += clamp(open - ASC.door, -dt / DOORS * 1.4, dt / DOORS * 1.4);
   if (!ASC.ride) return;
   ASC.t += dt; const u = clamp(ASC.t / ASC.dur, 0, 1), e = u * u * (3 - 2 * u); ASC.z = (ASC.from - ASC.to) * W.floors.H * (1 - e); W.player.z = S.cz = ASC.z;
   const at = Math.round(liftLevel()); if (at !== ASC.heard) { ASC.heard = at; SFX.tone(392 + 40 * at, 0.09, 'triangle', 0.04); }
-  if (ASC.t >= ASC.dur + DOORS) { Object.assign(ASC, { ride: false, z: 0 }); W.player.z = S.cz = 0; SFX.tone(1046, 0.3, 'sine', 0.06); SFX.tone(1318, 0.4, 'sine', 0.05, 0.12); }
+  if (ASC.t >= ASC.dur) { Object.assign(ASC, { ride: false, z: 0 }); W.player.z = S.cz = 0; SFX.tone(1046, 0.3, 'sine', 0.06); SFX.tone(1318, 0.4, 'sine', 0.05, 0.12); walkTo(W.C.spawn.x, W.C.spawn.y); }   /* ding ! il sort de la cabine */
 }
 
 /* À chaque image : les façades des étages du dessous, la rue, l'étage que l'on traverse, la gaine et ses numéros, la cabine */
@@ -82,17 +98,17 @@ export function drawFloors(I) {
   for (let n = F.min; n < top; n++) still(face(n, () => F.facade(n)), z(n));
   if (top >= 0) still(face('rue', F.ground), z(0));
   still(face('socle', F.base), z(F.min));
-  const { ox, oy } = W.C.math, [x0, y0, x1, y1] = F.cab, cx = ox + (x0 + x1) / 2, cy = oy + (y0 + y1) / 2, w = x1 - x0, d = y1 - y0, post = 0.05;
-  /* la gaine : quatre montants, de l'étage où l'on est jusqu'au toit, et le numéro de chaque étage à sa hauteur */
-  const G0 = M4.T(cx, cy, z(top)), tall = z(F.max) + H * 0.9 - z(top);
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) pushBox(I, G0, post, post, tall, '#b08d3c', sx * w / 2, sy * d / 2, 0);
-  for (let n = top + 1; n <= F.max; n++) for (const [sx, sy, tx, ty] of [[w, post, 0, -d / 2], [w, post, 0, d / 2], [post, d, -w / 2, 0], [post, d, w / 2, 0]]) pushBox(I, M4.T(cx, cy, z(n)), sx, sy, 0.05, '#d4af37', tx, ty, 0, true);
-  pushBox(I, M4.T(cx + w / 2 + 0.06, cy - d / 2, z(top)), 0.035, 0.035, z(F.max) - z(top) + 0.75, GREEN, 0, 0, 0, true);   /* l'axe des étages, et ses numéros */
+  const { ox, oy } = W.C.math, [x0, y0, x1, y1] = F.cab, cx = ox + (x0 + x1) / 2, cy = oy + (y0 + y1) / 2, w = x1 - x0, d = y1 - y0;
+  /* la gaine : deux rails au fond, de l'étage où l'on est jusqu'au toit ; l'axe des étages, et le numéro de chacun à sa hauteur */
+  const tall = z(F.max) + H * 0.9 - z(top); for (const s of [-1, 1]) pushBox(I, M4.T(cx, cy, z(top)), 0.045, 0.045, tall, '#b08d3c', s * w / 2, d / 2, 0);
+  for (let n = top + 1; n <= F.max; n++) pushBox(I, M4.T(cx, cy, z(n)), w, 0.045, 0.045, '#d4af37', 0, d / 2, 0, true);
+  pushBox(I, M4.T(cx + w / 2 + 0.06, cy - d / 2, z(top)), 0.035, 0.035, z(F.max) - z(top) + 0.75, GREEN, 0, 0, 0, true);
   const plate = (n, x, y, h, s) => pushPlate(I, String(n).replace('-', '−'), GREEN, M4.mul(M4.T(x, y, h), M4.RZ(-S.yaw), M4.RX(Math.PI / 2), M4.S(s, s, 1)));
   for (let n = top; n <= F.max; n++) plate(n, cx + w / 2 + 0.34, cy - d / 2, z(n) + 0.42, n === top ? 1.9 : 1.25);
   for (let n = F.min; n < top; n++) plate(n, ox - 0.28, oy - 0.28, z(n) + H * 0.5, 1.25);
-  /* la cabine : un plancher doré, un fond vitré, un toit fin, et deux grilles basses qui s'ouvrent à l'arrivée */
-  const M = M4.T(cx, cy, ASC.z), open = !ASC.ride ? 1 : ASC.t < 0 ? -ASC.t / DOORS : clamp((ASC.t - ASC.dur) / DOORS, 0, 1), iw = w - 0.12, id = d - 0.12;
-  pushBox(I, M, iw, id, 0.02, '#7f1d1d', 0, 0, 0.004); pushBox(I, M, iw, 0.03, 0.75, '#e8d9a8', 0, id / 2, 0.02); pushBox(I, M, iw, 0.04, 0.05, '#d4af37', 0, id / 2, 0.77);
-  for (const s of [-1, 1]) { pushBox(I, M, 0.035, 0.035, 0.8, '#d4af37', s * iw / 2, -id / 2, 0.02); pushBox(I, M, 0.03, id, 0.04, '#d4af37', s * iw / 2, 0, 0.79); pushBox(I, M, iw / 2 * (1 - 0.86 * open), 0.03, 0.26, '#d4af37', s * (iw / 2 - iw / 4 * (1 - 0.86 * open)), -id / 2, 0.02); }
+  /* la cabine (world/cabine.js), ses deux portes qui coulissent, et Gaston, le liftier */
+  I.push({ mesh: face('cabine', () => cabineParts(w, d)), M: M4.T(cx, cy, ASC.z), air: true });
+  for (const s of [-1, 1]) I.push({ mesh: face('porte', () => porteParts(w)), M: M4.T(cx + s * (w / 4 + ASC.door * (w / 2 - 0.12)), cy - d / 2 - 0.045, ASC.z), air: true });
+  const P = W.player, gx = cx + w / 2 - 0.3, gy = cy + d / 2 - 0.3, near = nearLift(2.4);
+  pushPerson(I, { ...GASTON, x: gx, y: gy, z: ASC.z, yaw: near ? Math.atan2(P.y - gy, P.x - gx) : -Math.PI / 2, anim: inLift() ? (ASC.ride ? '' : 'talk') : near ? 'wave' : '' }, W.time);
 }

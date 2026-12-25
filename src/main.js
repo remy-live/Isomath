@@ -59,6 +59,7 @@ import { SOKO_LEVELS, solveSoko } from './game/sokoban-core.js';
 import { SOKO, sokoDone } from './game/sokoban.js';
 import { baseZoom, S, TELE } from './game/state.js';
 import { recordMiss, recordSolved, themeOf } from './game/suivi.js';
+import { tickSurvol } from './game/survol.js';
 import { closeTable, resetTable, solveTable, TABLE, tableTap, tableTargets } from './game/tabletop.js';
 import { curTheme, cycleTheme, THEMES } from './game/themes.js';
 import { pushTraces, traceKnown } from './game/traces.js';
@@ -104,7 +105,11 @@ export function step(dt) {
   if (S.follow && !W.C.fixedView) { [S.tCx, S.tCy] = S.aim || [P.x, P.y]; }   /* fixedView (l'Entrepôt) : la caméra reste sur toute la salle */
   S.yaw += (S.tYaw - S.yaw) * e; S.pitch += (S.tPitch - S.pitch) * e; S.zoom += (S.tZoom - S.zoom) * e;
   S.cx += (S.tCx - S.cx) * Math.min(1, dt * 6); S.cy += (S.tCy - S.cy) * Math.min(1, dt * 6);
+  tickSurvol(dt);
 }
+
+/* Un lieu peut imposer la couleur de ce qui l'entoure. Quand c'est un ciel clair, il suit l'heure : la nuit, c'est le ciel de la nuit. */
+const cielDe = (C, T) => (!C.bg || (T.night && C.bg[2] > 0.6) ? {} : { bg: C.bg, sky: [C.bg, C.bg] });
 
 export function render(dt) {
   const vis = GLR.resize(); tickVitrine(dt);
@@ -116,7 +121,7 @@ export function render(dt) {
   /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
   const T0 = curTheme(), T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
   /* W.C.bg : un lieu impose la couleur de ce qui l'entoure (le noir de l'espace, l'ombre d'une galerie souterraine) */
-  GLR.frame(cam, { T: { ...T, ...(W.C.indoor ? { snow: 0, autumn: 0, spring: 0 } : W.C.noSnow ? { snow: 0 } : {}), ...(W.C.bg ? { bg: W.C.bg, sky: [W.C.bg, W.C.bg] } : {}) }, mode: S.plain ? 0 : S.mode, clip: W.C.clip, size: W.C.size, time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
+  GLR.frame(cam, { T: { ...T, ...(W.C.indoor ? { snow: 0, autumn: 0, spring: 0 } : W.C.noSnow ? { snow: 0 } : {}), ...cielDe(W.C, T) }, mode: S.plain ? 0 : S.mode, clip: W.C.clip, size: W.C.size, time: W.time, wind: W.C.indoor || W.C.fete ? 0 : S.weather === 'orage' ? 2.2 : 1 }, statics, inst, W.shadow);
   drawOverlay(cam, vis, dt); tickGuide(cam, dt);
   updateMiniMap(performance.now()); updateDebug(); tickClock(); tickBag(); syncPas();
   TELE.inst = inst.length;

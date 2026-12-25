@@ -8,6 +8,7 @@ import { askHint } from '../game/bulle.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { toMath, toWorld } from '../game/coords.js';
 import { releaseDelivery } from '../game/delivery.js';
+import { liftTap } from '../game/etages.js';
 import { EXPRESS, newCase, setTier } from '../game/express.js';
 import { tapBox } from '../game/fouille.js';
 import { gadgetAt, useGadget } from '../game/gadgets.js';
@@ -116,6 +117,7 @@ export function onTap(sx, sy) {
   W.hailed = null;   /* un clic ailleurs : le passant qu'on avait hélé repart */
   for (const k of W.walkers) { const q = cam.proj(k.x, k.y, k.z + 0.25); if (Math.hypot(sx - q.x, sy - q.y) < 22) { if (!k.quiz) break; hailWalker(k); return; } }   /* un passant qui a une question : il s'arrête et attend le détective */
   { const f = codeAt(sx, sy, cam); if (f) { walkTo(f.sx, f.sy, () => { const a = codeAction(); if (a && a.o === f) doCodeAction(f); }); return; } }   /* un message codé ou un papier : on y va et on s'en sert */
+  if (liftTap(sx, sy, cam)) return;   /* l'ascenseur d'un immeuble : on y entre */
   if (tapBox(sx, sy, cam)) return;   /* un cadeau, une poubelle… : on y va et on l'ouvre */
   const g = gadgetAt(sx, sy, cam); if (g) { useGadget(g); return; }   /* un clic sur un objet qui s'actionne, ou sur sa pastille : on y va et on l'actionne */
   const q = snapPt(w), near = Math.hypot(q.x - w.x, q.y - w.y) < 0.35; walkTo(near ? q.x : w.x, near ? q.y : w.y);   /* près d'un croisement, on se pose pile dessus */

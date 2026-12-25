@@ -125,7 +125,7 @@ function axisLabels(c, N, { X, Y, size }) {
   /* ni sous la flèche de l'axe, ni coupées par le bord du plan */
   c.font = `800 ${px}px sans-serif`; c.lineJoin = 'round'; c.lineWidth = 5 * u; c.strokeStyle = 'rgba(243,241,234,0.95)';
   for (let g = C.land[0]; g <= C.land[1]; g++) {
-    if ((g - ox) % every === 0 && g !== ox && X(g) > 8 && X(g) < N - 34 * u) mot(fmtCoord(g - ox), X(g), ly, 'center', '#b91c1c', 'top');
+    if ((g - ox) % every === 0 && g !== ox && X(g) > 34 * u && X(g) < N - 34 * u) mot(fmtCoord(g - ox), X(g), ly, 'center', '#b91c1c', 'top');
     if ((g - oy) % every === 0 && g !== oy && Y(g) > 34 * u && Y(g) < N - 8) mot(fmtCoord(g - oy), lx, Y(g), 'left', '#1d4ed8', 'middle');
   }
   /* le nom et la flèche de chaque axe, du côté des valeurs croissantes */
@@ -147,12 +147,20 @@ function pill(c, N, txt, x, y, bg, fg, px, border) {
 
 /* projections d'un point sur les deux axes, en pointillé ; avec « read », la valeur lue s'affiche sur chaque axe */
 function project(c, N, g, p, col, read) {
-  const { ox, oy } = W.C.math, u = N / 1024 * (N >= 600 ? texte() : 1), ax = clamp(g.Y(oy), 0, N), ay = clamp(g.X(ox), 0, N), x = g.X(p[0]), y = g.Y(p[1]);
+  const { ox, oy } = W.C.math, u = N >= 600 ? N / 1024 * texte() : N / 240, ax = clamp(g.Y(oy), 0, N), ay = clamp(g.X(ox), 0, N), x = g.X(p[0]), y = g.Y(p[1]);
   c.strokeStyle = col; c.lineWidth = Math.max(1, 2 * u); c.setLineDash([Math.max(2, 7 * u), Math.max(2, 6 * u)]);
   c.beginPath(); c.moveTo(x, y); c.lineTo(x, ax); c.moveTo(x, y); c.lineTo(ay, y); c.stroke(); c.setLineDash([]);
   if (!read) return;
   pill(c, N, fmtCoord(p[0] - ox), x, ax + 19 * u, col, '#fff', 20 * u);
   pill(c, N, fmtCoord(p[1] - oy), ay + 24 * u, y, col, '#fff', 20 * u);
+}
+
+/* le détective : un jeton blanc de rayon r, avec une flèche dans sa direction, et une onde qui bat pour qu'on le trouve d'un coup d'œil */
+function drawMe(c, x, y, a, r) {
+  const t = performance.now() / 1500 % 1;
+  c.fillStyle = `rgba(23,32,42,${0.34 * (1 - t)})`; c.beginPath(); c.arc(x, y, r * (1 + 1.3 * t), 0, TAU); c.fill();
+  c.fillStyle = '#fff'; c.strokeStyle = '#17202a'; c.lineWidth = r * 0.24; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
+  c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = '#17202a'; c.beginPath(); c.moveTo(r * 0.72, 0); c.lineTo(-r * 0.5, r * 0.52); c.lineTo(-r * 0.22, 0); c.lineTo(-r * 0.5, -r * 0.52); c.closePath(); c.fill(); c.restore();
 }
 
 /* le plan complet (fond, repères de l'énigme, tracés et points, détective, instruments) sur un canevas carré de taille N */
@@ -162,7 +170,7 @@ function drawPlan(cv) {
   c.drawImage(base, (V[0] - fx) * kb, base.height - (V[1] + V[2] - fy) * kb, V[2] * kb, V[2] * kb, 0, 0, N, N);
   if (big) axisLabels(c, N, g);
   else {   /* miniature : le quadrillage et les axes de la carte de fond y deviennent des fils ; on les repasse en épais, avec les flèches et une graduation sur trois */
-    c.strokeStyle = 'rgba(71,85,105,0.3)'; c.lineWidth = N / 260; for (let k = W.C.land[0]; k <= W.C.land[1]; k++) { c.beginPath(); c.moveTo(X(k), 0); c.lineTo(X(k), N); c.moveTo(0, Y(k)); c.lineTo(N, Y(k)); c.stroke(); }
+    c.strokeStyle = 'rgba(71,85,105,0.3)'; c.lineWidth = N / 260; const pas = full > 24 ? 6 : 3; for (let k = W.C.land[0]; k <= W.C.land[1]; k++) { if (full > 24 && (k - W.C.math.ox) % pas) continue; c.beginPath(); c.moveTo(X(k), 0); c.lineTo(X(k), N); c.moveTo(0, Y(k)); c.lineTo(N, Y(k)); c.stroke(); }
     const { ox, oy } = W.C.math, lw = Math.max(3, N / 70), ay = clamp(Y(oy), lw, N - lw), ax = clamp(X(ox), lw, N - lw), ar = lw * 2.6;
     c.lineWidth = lw; c.strokeStyle = '#d13448'; c.beginPath(); c.moveTo(0, ay); c.lineTo(N, ay); c.stroke();
     c.strokeStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 0); c.lineTo(ax, N); c.stroke();
@@ -170,8 +178,8 @@ function drawPlan(cv) {
     c.fillStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 0); c.lineTo(ax - ar * 0.6, ar); c.lineTo(ax + ar * 0.6, ar); c.fill();
     c.font = `800 ${Math.round(N / 13)}px sans-serif`; c.lineWidth = N / 60; c.strokeStyle = 'rgba(255,255,255,0.95)'; c.textBaseline = 'middle';
     for (let g = W.C.land[0]; g <= W.C.land[1]; g++) {
-      if ((g - ox) % 3 === 0 && g !== ox && X(g) > N * 0.08 && X(g) < N * 0.9) { c.textAlign = 'center'; c.fillStyle = '#b91c1c'; const y = ay > N * 0.85 ? ay - N / 14 : ay + N / 14; c.strokeText(fmtCoord(g - ox), X(g), y); c.fillText(fmtCoord(g - ox), X(g), y); }
-      if ((g - oy) % 3 === 0 && g !== oy && Y(g) > N * 0.1 && Y(g) < N * 0.92) { c.textAlign = ax < N * 0.15 ? 'left' : 'right'; c.fillStyle = '#1d4ed8'; const x = ax < N * 0.15 ? ax + N / 28 : ax - N / 28; c.strokeText(fmtCoord(g - oy), x, Y(g)); c.fillText(fmtCoord(g - oy), x, Y(g)); }
+      if ((g - ox) % pas === 0 && g !== ox && X(g) > N * 0.08 && X(g) < N * 0.9) { c.textAlign = 'center'; c.fillStyle = '#b91c1c'; const y = ay > N * 0.85 ? ay - N / 14 : ay + N / 14; c.strokeText(fmtCoord(g - ox), X(g), y); c.fillText(fmtCoord(g - ox), X(g), y); }
+      if ((g - oy) % pas === 0 && g !== oy && Y(g) > N * 0.1 && Y(g) < N * 0.92) { c.textAlign = ax < N * 0.15 ? 'left' : 'right'; c.fillStyle = '#1d4ed8'; const x = ax < N * 0.15 ? ax + N / 28 : ax - N / 28; c.strokeText(fmtCoord(g - oy), x, Y(g)); c.fillText(fmtCoord(g - oy), x, Y(g)); }
     }
   }
   if (W.C.fete && W.C.fete.zone) { c.font = `${N * 0.075}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(W.C.fete.item.icon, X(W.C.fete.zone[0]), Y(W.C.fete.zone[1])); }   /* la zone de fête */
@@ -207,11 +215,7 @@ function drawPlan(cv) {
       s.pts.forEach((p, i) => (i ? c.lineTo(X(p[0]), Y(p[1])) : c.moveTo(X(p[0]), Y(p[1])))); c.stroke();
     }
   }
-  /* le détective : une flèche orientée dans sa direction */
-  const r = Math.max(6, N / 60), a = -P.yaw;
-  c.save(); c.translate(X(P.x), Y(P.y)); c.rotate(a);
-  c.fillStyle = '#17202a'; c.strokeStyle = '#fff'; c.lineWidth = Math.max(2, N / 300);
-  c.beginPath(); c.moveTo(r * 1.4, 0); c.lineTo(-r, r * 0.9); c.lineTo(-r * 0.45, 0); c.lineTo(-r, -r * 0.9); c.closePath(); c.fill(); c.stroke(); c.restore();
+  drawMe(c, X(P.x), Y(P.y), -P.yaw, (big ? 13 : 9.5) * N / (cv.clientWidth || N));
   if (!big) return;
   drawTrousse(c, N, V, DRAFT.drag && DRAFT.drag.zone === 'resize' ? DRAFT.drag.kind : null);
   for (const [name, x, y, col] of labels) { c.font = `800 ${19 * u}px sans-serif`; pill(c, N, name, x + c.measureText(name).width / 2 + 22 * u, y - 24 * u, '#fff', '#17202a', 19 * u, col); }   /* les noms restent lisibles par-dessus les instruments */

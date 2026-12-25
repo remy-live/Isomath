@@ -17,6 +17,8 @@
     if ((m = t.match(/f\(x\) = (\d+)x(?: ([+−]) (\d+))?\. Va à l'abscisse f\((\d+)\)/))) return m[1] * m[4] + (m[2] === '+' ? 1 : -1) * (m[3] || 0); if ((m = t.match(/f\(x\) = (\d+)x ([+−]) (\d+)\. Quel nombre donne (\d+)/))) return (m[4] - (m[2] === '+' ? 1 : -1) * m[3]) / m[1];
     if ((m = t.match(/solution de (\d*)x(?: ([+−]) (\d+))? = (\d+)/))) return (m[4] - (m[2] === '+' ? 1 : -1) * (m[3] || 0)) / (m[1] || 1);
     if ((m = t.match(/moyenne de ([\d ;]+)\./))) { const n = serie(m[1]); return n.reduce((a, b) => a + b) / n.length; } if ((m = t.match(/à la médiane de ([\d ;]+)\./))) return serie(m[1]).sort((a, b) => a - b)[1]; if ((m = t.match(/l'étendue de ([\d ;]+)\./))) { const n = serie(m[1]); return Math.max(...n) - Math.min(...n); }
+    if ((m = t.match(/Petits côtés : (\d) et (\d)\. .*CARRÉ/))) return m[1] ** 2 + m[2] ** 2; if ((m = t.match(/Grand côté : (\d+)\. Un petit côté : (\d+)/))) return Math.sqrt(m[1] ** 2 - m[2] ** 2);
+    if ((m = t.match(/somme est (\d+), leur différence est (\d+)\. Va à l'abscisse : le plus (grand|petit)/))) return (Number(m[1]) + (m[3] === 'grand' ? 1 : -1) * m[2]) / 2;
     return (m = t.match(/(?:abscisse|ordonnée) ([−\d√][^a-z.]*?)[.!\s]*$/)) ? val(m[1]) : null; };
   const pts = t => [...t.matchAll(/\(([−\d]+) ; ([−\d]+)\)/g)].map(m => [num(m[1]), num(m[2])]), grille = (a, b) => { const l = []; for (let x = a; x <= b; x++) for (let y = a; y <= b; y++) l.push([x, y]); return l; };
   const point = t => { const p = pts(t), [A, B, E] = p; let m;
@@ -27,6 +29,7 @@
     if (/ à (\d) carreaux de .* ET /.test(' ' + t.replace('À', 'à'))) { const r = Number(t.match(/À (\d)/)[1]); m = t.match(/Ordonnée : plus (grande|petite) que (\d+)/); const l = grille(0, 6).filter(q => p.every(c => Math.abs(Math.hypot(q[0] - c[0], q[1] - c[1]) - r) < 1e-9) && (m[1] === 'grande' ? q[1] > m[2] : q[1] < m[2])); return l.length === 1 ? l[0] : null; }
     if ((m = t.match(/Va à (\d) carreaux de .*(Abscisse|Ordonnée) : plus (grande|petite) que/))) { const k = m[2] === 'Abscisse' ? 0 : 1, q = [...A]; q[k] += (m[3] === 'grande' ? 1 : -1) * m[1]; return q; }
     if (/Pars du point/.test(t)) return ['Abscisse', 'Ordonnée'].map((w, k) => { const d = t.match(new RegExp(`${w} : (?:la même|(\\d) de (plus|moins))`)); return A[k] + (d[1] ? (d[2] === 'plus' ? 1 : -1) * d[1] : 0); });
+    if ((m = t.match(/agrandit (\d) fois/))) return p[1].map(c => c * m[1]); if (/réduit de moitié/.test(t)) return p[1].map(c => c / 2); if ((m = t.match(/somme est (\d+), leur différence est (\d+)\. Abscisse/))) return [(+m[1] + +m[2]) / 2, (m[1] - m[2]) / 2];
     if ((m = t.match(/Abscisse : ([−\d]+)\. Ordonnée : ([−\d]+)/))) return [num(m[1]), num(m[2])]; return p.length === 1 ? A : null; };
   /* ce qui donnerait la réponse : un tracé qui s'arrête sur elle, ou son nombre dans l'indice (s'il n'est pas déjà dans l'énoncé) */
   const bouts = pr => (pr[0] === 'pt' ? [pr[1]] : pr[0] === 'seg' || pr[0] === 'vec' ? [pr[1], pr[2]] : pr[0] === 'poly' ? pr[1] : []);

@@ -11,7 +11,7 @@ import { makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { makeLieu } from '../world/lieu.js';
 
 const MUR = '#f3e7d3', MUR2 = '#dcc6a4', BOIS = '#8a5a33', BOIS2 = '#a8703d', PARQUET = '#e3c79b', PARQUET2 = '#d9b985', HERBE = '#a8cf8e', DALLE = '#dcd6c8', ETAGE = 0.5;
-const COLS = 17, LEVELS = [[1.02, 9.86], [0.72, 9.76], [0.42, 9.66], [0.12, 9.56]], CLAIR = '#fdf1da';   /* l'étagère, en gradins : quatre planches de dix-sept places, soit 68 trophées au plus (tests/scenarios/maison.js y veille) [hauteur, ordonnée], de plus en plus avancées pour qu'aucune ne cache la suivante */
+const COLS = 18, LEVELS = [[1.02, 9.86], [0.72, 9.76], [0.42, 9.66], [0.12, 9.56]], CLAIR = '#fdf1da';   /* l'étagère, en gradins : quatre planches de dix-huit places, soit 72 trophées au plus (tests/scenarios/maison.js y veille) [hauteur, ordonnée], de plus en plus avancées pour qu'aucune ne cache la suivante */
 
 export default {
   id: 'maison', place: true, mini: true,

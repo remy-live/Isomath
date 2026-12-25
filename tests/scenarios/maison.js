@@ -24,7 +24,7 @@
       if (K.answer) { const v = K.answer(q); ok(Number.isInteger(v) && v >= 0 && v < 1000, `${name} : pas de réponse unique (${v})`); }
       else { const st = K.start(q), keys = K.solve(q); ok(keys && keys.length, `${name} : pas de solution`); for (const k of keys || []) K.tap(q, st, k); ok(st.done, `${name} : la solution n'est pas acceptée`); }
     } catch (e) { issues.push(`${name} : ${e.message}`); } }); }
-  ok(G.CITY_ORDER.length <= 68, 'l\'étagère des trophées n\'a que 68 places') ; ok( new Set(G.BOOKS.map(b => b.id)).size === G.BOOKS.length, 'deux livres portent le même nom');
+  ok(G.CITY_ORDER.length <= 72, 'l\'étagère des trophées n\'a que 72 places') ; ok( new Set(G.BOOKS.map(b => b.id)).size === G.BOOKS.length, 'deux livres portent le même nom');
   /* ce que les solveurs ne jouent pas : un essai manqué puis une reprise, une autre solution valable, les messages, le moteur d'échecs */
   { const Z = G.PUZZLES, tr = G.BOOKS.find(b => b.id === 'riviere').puzzles[1], st = Z.traversee.start(tr);
     Z.traversee.tap(tr, st, 'b'); ok(st.fail, 'partir à vide devrait laisser le loup avec la chèvre'); ok(Z.traversee.tap(tr, st, 'b') === '' && !st.fail && st.boat === 0, 'après un drame, le premier toucher doit seulement tout remettre en place');

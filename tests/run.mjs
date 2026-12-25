@@ -35,6 +35,7 @@ const LIMITS = {
   lecons: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   chercher: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   interface: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  ascenseur: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   novice: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   bulle: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   progression: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -96,6 +97,8 @@ for (const [width, height, fete] of [[390, 780, 'noel'], [780, 360, 'aucune']]) 
 for (const [width, height] of [[360, 640], [780, 360], [820, 1180]]) await play('bulle', 'bulle.js', { width, height, url: '?profils=0&fete=aucune', title: `bulle.js — ${width} × ${height}` });
 /* Une seule interface : chaque outil, chaque vue, chaque réglage et le debug s'y atteignent */
 for (const [width, height] of [[390, 780], [780, 360], [1366, 768]]) await play('interface', 'interface.js', { width, height, title: `interface.js — ${width} × ${height}` });
+/* L'ascenseur d'un immeuble : on le touche, on entre, on choisit l'étage */
+for (const [width, height] of [[360, 640], [780, 360]]) await play('ascenseur', 'ascenseur.js', { width, height, title: `ascenseur.js — ${width} × ${height}` });
 /* Tout le reste du jeu */
 for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['aventure', 'aventure.js']]) await play(name, file);
 await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisit ses fêtes : aucune n'est imposée */

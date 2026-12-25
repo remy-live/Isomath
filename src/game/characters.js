@@ -133,6 +133,7 @@ export const LOOKS = {
   astronome: { coat: '#4c1d95', pant: '#1f2937', skin: '#f3d2c1', hair: '#9ca3af', collar: '#f8fafc' },
   botaniste: { coat: '#15803d', pant: '#f8fafc', skin: '#e0ac69', hair: '#78350f', collar: '#bbf7d0', long: true, apron: true },
   peintre: { coat: '#f8fafc', pant: '#1d4ed8', skin: '#f6d5b0', hair: '#b45309', collar: '#f59e0b', hat: 'beret', hatCol: '#111827', apron: true },
+  liftier: { coat: '#b91c1c', pant: '#1f2937', skin: '#e0ac69', hair: '#1f2937', collar: '#facc15', hat: 'cap', hatCol: '#b91c1c' },
   /* les gens de Néopolis, en 2326 : combinaisons claires, cheveux de toutes les couleurs */
   neoA: { coat: '#f1f5f9', pant: '#475569', skin: '#f3d2c1', hair: '#22d3ee', collar: '#22d3ee' },
   neoB: { coat: '#c4b5fd', pant: '#4c1d95', skin: '#c68642', hair: '#e879f9', collar: '#fdf4ff', long: true },

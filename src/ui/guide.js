@@ -5,6 +5,7 @@ import { $, escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
+import { liftWidth } from './lift-panel.js';
 import { paint, paintClue } from './paint.js';
 
 const GUIDE = { fn: null, alt: null, acts: [], step: null, hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
@@ -49,8 +50,9 @@ export function guideHand(kind, at = null) { GUIDE.hand = kind && { kind, at }; 
 /* La vue se centre dans la place que laisse la bulle : au-dessus d'elle, ou à sa gauche sur un téléphone couché. Rend { w, h } : cette place. */
 export function guideRoom() {
   const w = window.innerWidth, h = window.innerHeight, on = $('guide').classList.contains('show') && !S.dlg, b = on ? $('guide').getBoundingClientRect() : null;
-  if (b && h < 560 && w > h) { GUIDE.side = b.left / 2 - w / 2; GUIDE.push = h * 0.5 - h * 0.52; return { w: b.left, h }; }
-  const low = b ? b.top : h; GUIDE.side = 0; GUIDE.push = 24 + (low - 24) / 2 - h * 0.52; return { w, h: low - 24 };
+  const lift = liftWidth() / 2;   /* le panneau de l'ascenseur, à gauche */
+  if (b && h < 560 && w > h) { GUIDE.side = b.left / 2 - w / 2 + lift; GUIDE.push = h * 0.5 - h * 0.52; return { w: b.left, h }; }
+  const low = b ? b.top : h; GUIDE.side = lift; GUIDE.push = 24 + (low - 24) / 2 - h * 0.52; return { w, h: low - 24 };
 }
 
 /* À chaque image : la main suit son point quand la vue bouge */

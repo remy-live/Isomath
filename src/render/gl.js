@@ -24,7 +24,7 @@ export const placeParts = (parts, dx, dy, ang = 0, s = 1, dz = 0) => {
   return transformParts(parts, v => [dx + (v[0] * c - v[1] * sn) * s, dy + (v[0] * sn + v[1] * c) * s, dz + v[2] * s]);
 };
 
-/* « Nature » d'une face, déduite de sa couleur : 1 chaussée, 2 trottoir/pavés, 3 vitre ou lumière (s'allume la nuit) */
+/* « Nature » d'une face, déduite de sa couleur : 1 chaussée, 2 trottoir/pavés, 3 vitre ou lumière (s'allume la nuit). Et 4, à donner soi-même (face.kind) : un néon, qui garde sa couleur dans la nuit */
 export const KIND_BY_COLOR = {
   '#d5dce3': 1, '#e9dcc0': 1, '#eadfc8': 1, '#ffffff': 1, '#e2ddd4': 1,
   '#efeadf': 2, '#dfd6c5': 2, '#e7e2d5': 2, '#cfc7b8': 2, '#e3e4de': 2,
@@ -148,7 +148,7 @@ export const GLR = (() => {
           l *= smoothstep(-0.02, 0.14, facing);
           c = mix(c, uSh.rgb, uSh.a * (1.0 - l));
         }
-        if (uNight > 0.0 && vK > 2.5) c = mix(c, vec3(1.0, 0.86, 0.48), uNight);
+        if (uNight > 0.0 && vK > 2.5) c = mix(c, vK > 3.5 ? vC.rgb : vec3(1.0, 0.86, 0.48), uNight);
       }
       gl_FragColor = vec4(c, vC.a * (abs(vK - 1.05) < 0.01 ? 1.0 + 1.3 * uSnow : 1.0));   /* sur la neige, le quadrillage (sorte 1,05) est tracé plus fort */
     }`;

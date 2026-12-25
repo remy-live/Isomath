@@ -57,6 +57,14 @@ const tour = (deg, dit, hint, why, o) => () => {
   const O = [R(2, 4), R(2, 4)], [dx, dy] = un([[2, 0], [0, 2], [-2, 0], [0, -2]]), a = Math.round(Math.atan2(dy, dx) * 180 / Math.PI), t = (a + deg) * Math.PI / 180, B = [O[0] + Math.round(2 * Math.cos(t)), O[1] + Math.round(2 * Math.sin(t))], A = [O[0] + dx, O[1] + dy];
   return { text: `Pars de ${P(A)}. ${dit.replace('O', P(O))}`, goal: B, data: [cercle(O, 2), pt(O), pt(A)], sol: [['arc', O, 2, a, a + deg]], hint, why, ...o };
 };
+/* agrandir k fois depuis (0 ; 0) */
+const agrandi = (k, ok, o) => cherche(() => {
+  const A = [R(0, 3), R(0, 3)], B = A.map(c => k * c); if (!ici(B) || !ok(...A)) return null;
+  return { text: `On agrandit ${k} fois depuis (0 ; 0). Où arrive ${P(A)} ?`, goal: B, data: [fleche([0, 0], A), pt(A)], hint: `Multiplie les deux nombres par ${k}. Ou continue la flèche tout droit, ${k} fois plus loin.`, sol: [fleche([0, 0], B)], why: `${A[0]} × ${k} = ${B[0]}, et ${A[1]} × ${k} = ${B[1]}.`, ...o };
+});
+/* deux nombres g > p, dont on connaît la somme et la différence */
+const paire = ({ text, but }) => cherche(() => { const g = R(2, 6), p = R(1, 5), s = g + p, d = g - p; if (d < 1 || d === g || d === p || s === g) return null;
+  return { text: text(s, d), ...but(g, p), hint: `Ajoute la somme et la différence : ${s} + ${d}. C'est deux fois le plus grand. L'autre s'en déduit.`, sol: [], why: `${s} + ${d} = ${2 * g}, donc ${g}. Et ${s} − ${g} = ${p}.` }; });
 const milieu = (ok, o) => cherche(() => {
   const A = [R(0, 6), R(0, 6)], B = [R(0, 6), R(0, 6)], dx = Math.abs(A[0] - B[0]), dy = Math.abs(A[1] - B[1]), M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; if (dx % 2 || dy % 2 || !ok(dx, dy)) return null;
   return { text: `Va au milieu de ${P(A)} et ${P(B)}.`, goal: M, data: [pt(A), pt(B)], aide: [seg(A, B)], sol: [seg(A, B)], ...(dx && dy
@@ -118,6 +126,10 @@ export const LECONS = {
     essais: [tour(180, 'Fais un demi-tour autour de O.', 'Un demi-tour, c\'est la moitié du cercle.', 'Un demi-tour : on arrive juste en face.', { dessin: true }),
       tour(-90, 'Fais un quart de tour autour de O, dans le sens des aiguilles d\'une montre.', 'Un quart de tour, c\'est un quart du cercle. Les aiguilles vont de 12 à 3, puis à 6.', 'Un quart du cercle, comme la grande aiguille en 15 minutes.', { dessin: true }),
       tour(90, 'Fais un quart de tour autour de O, dans le sens inverse des aiguilles d\'une montre.', 'Le sens inverse : comme une aiguille qui recule, de 12 à 9, puis à 6.', 'Un quart du cercle, en reculant.', {})] },
+  agrandir: { name: 'agrandir depuis un point', rappel: 'Agrandir 2 fois depuis (0 ; 0) : on multiplie les deux nombres par 2.', re: /agrandit|homothétie/,
+    montre: [montre('Agrandir 2 fois depuis (0 ; 0) : on va tout droit, 2 fois plus loin.', [fleche([0, 0], [2, 1]), tiret([2, 1], [4, 2]), pt([2, 1]), pt([4, 2], '2 fois plus loin')], [5, 0])],
+    essais: [() => agrandi(2, (x, y) => !x !== !y, { dessin: true }), () => agrandi(2, (x, y) => x && y, { dessin: true }), () => agrandi(3, (x, y) => x && y),
+      () => cherche(() => { const B = [R(0, 3), R(0, 3)], A = B.map(c => 2 * c); return !B[0] || !B[1] ? null : { text: `On réduit de moitié depuis (0 ; 0). Où arrive ${P(A)} ?`, goal: B, data: [tiret([0, 0], A), pt(A)], hint: 'De moitié : on divise les deux nombres par 2.', sol: [fleche([0, 0], B)], why: `${A[0]} ÷ 2 = ${B[0]}, et ${A[1]} ÷ 2 = ${B[1]}.` }; })] },
   glisse: { name: 'la translation', rappel: 'Tout le monde fait le même déplacement.', re: /translation|parallélogramme/,
     montre: [montre('Une translation : tout le monde fait le même déplacement.', [fleche([1, 1], [3, 2]), fleche([1, 4], [3, 5]), pt([1, 1], 'A'), pt([3, 2], 'B')], [5, 1])],
     essais: [() => glisse({ dessin: true }), () => glisse(),
@@ -159,6 +171,15 @@ export const LECONS = {
     montre: [montre('Ce carré a 9 carreaux. Son côté mesure 3, car 3 × 3 = 9. On écrit √9 = 3.', carre(3), [5, 2])],
     essais: [() => { const v = R(2, 6); return { text: `Va à l'abscisse √${v * v}.`, v, hint: `Quel nombre, multiplié par lui-même, donne ${v * v} ?`, sol: carre(v), why: `${v} × ${v} = ${v * v}.` }; },
       () => cherche(() => { const n = R(2, 9), v = R(1, 6), b = v - n; return !b ? null : { text: `Va à l'abscisse √${n * n} ${op(b)}.`, v, hint: `Cherche d'abord √${n * n}. Puis ${b > 0 ? 'ajoute' : 'enlève'} ${Math.abs(b)}.`, sol: [], why: `√${n * n} = ${n}, et ${n} ${op(b)} = ${v}.` }; })] },
+  pythagore: { name: 'le triangle rectangle', rappel: 'Les carrés des deux petits côtés font ensemble le carré du grand.', re: /triangle rectangle|hypoténuse|carreaux exactement/, ...ROUGE,
+    montre: [montre('Un angle droit. 3² + 4² = 9 + 16 = 25, et 25 = 5². Le grand côté mesure 5.', [['poly', [[0, 0], [4, 0], [4, 3]]], pt([4, 0], 'l\'angle droit')], [5, 2])],
+    essais: [
+      () => { const [a, b] = un([[1, 1], [1, 2], [2, 1]]); return { text: `Angle droit. Petits côtés : ${a} et ${b}. Va à l'abscisse : le CARRÉ du grand côté.`, v: a * a + b * b, hint: `Ajoute les carrés : ${a} × ${a}, et ${b} × ${b}.`, sol: [['poly', [[0, 0], [a, 0], [a, b]]]], why: `${a * a} + ${b * b} = ${a * a + b * b}.` }; },
+      () => { const [g, a, b] = un([[5, 4, 3], [5, 3, 4], [10, 8, 6], [13, 12, 5]]); return { text: `Angle droit. Grand côté : ${g}. Un petit côté : ${a}. Va à l'abscisse : l'autre petit côté.`, v: b, hint: `Son carré, c'est ${g * g} − ${a * a}. Quel nombre, multiplié par lui-même, donne cela ?`, sol: [], why: `${g * g} − ${a * a} = ${b * b}, et ${b} × ${b} = ${b * b}.` }; }] },
+  sommediff: { name: 'la somme et la différence', rappel: 'Somme plus différence : cela fait deux fois le plus grand.', re: /[Ll]eur somme est.*différence est/,
+    montre: [montre('5 et 2 : leur somme est 7, leur différence est 3. Et 7 + 3 = 10 : deux fois le plus grand !', [pt([5, 0], '5'), pt([2, 0], '2')], [3, 2])],
+    essais: [() => paire({ text: (s, d) => `Deux nombres. Leur somme est ${s}, leur différence est ${d}. Va à l'abscisse : le plus grand.`, but: g => ({ v: g }) }), () => paire({ text: (s, d) => `Deux nombres. Leur somme est ${s}, leur différence est ${d}. Va à l'abscisse : le plus petit.`, but: (g, p) => ({ v: p }) }),
+      () => paire({ text: (s, d) => `Leur somme est ${s}, leur différence est ${d}. Abscisse : le plus grand. Ordonnée : l'autre.`, but: (g, p) => ({ goal: [g, p] }) })] },
   moyenne: { name: 'moyenne, médiane, étendue', rappel: 'Moyenne : on additionne, puis on partage. Médiane : au milieu, une fois rangés.', re: /moyenne|médiane|étendue/, ...ROUGE,
     montre: [montre('Moyenne de 2 et 6 : on additionne, 2 + 6 = 8, puis on partage en 2. C\'est 4.', [seg([2, 2], [6, 2]), ...rang(2, 6), pt([4, 2], 'la moyenne')], [3, 4])],
     essais: [() => cherche(() => { const l = [R(1, 9), R(1, 9), R(1, 9)], s = l[0] + l[1] + l[2], v = s / 3; return v % 1 || v > 6 || l.includes(v) ? null : { text: `Va à l'abscisse : la moyenne de ${liste(l)}.`, v, hint: 'Ajoute les trois nombres, puis partage en 3.', sol: [], why: `${l.join(' + ')} = ${s}, et ${s} ÷ 3 = ${v}.` }; }),

@@ -19,7 +19,7 @@ const doux = u => u * u * (3 - 2 * u), monte = (u, k) => Math.min(1, u / k, (1 -
 
 export default {
   id: 'neopolis',
-  label: 'Néopolis, 2326', icon: '🚀', meta: '1 carreau = 100 m • origine au centre, de −16 à 16', yaw: 0.7, pitch: 0.84, showGrid: true, showAxes: true,
+  label: 'Néopolis, 2326', icon: '🚀', meta: '1 carreau = 100 m • origine au centre, de −16 à 16', yaw: 0.7, pitch: 0.84, showGrid: true, showAxes: true, survol: true,
   build() {
     const { C, L } = makeLieu('neopolis', { size: 40, half: 16, salle: true, bg: '#bfdcff', seed: 2326, walkers: 16, crowd: ['neoA', 'neoB', 'neoC', 'neoD', 'ingenieure', 'neoA', 'cosmonaute', 'neoC'], shape: (x, y) => Math.hypot(x, y) < R });
     const X = L.X, Y = L.Y, rnd = mulberry32(2326), P = (...parts) => C.parts.push(...parts), T = (x, y, z) => M4.T(X(x), Y(y), z);
@@ -65,13 +65,13 @@ export default {
     for (const [a, b] of [[[6.35, 3.2], [5.1, 4.15]], [[3.2, 6.35], [4.15, 5.1]]]) { L.rod([...a, 1.5], [...b, 1.5], 0.09, NACRE); L.rod([...a, 1.62], [...b, 1.62], 0.06, VERRE); }   /* les passerelles de verre */
     soucoupe(11.0, 2.2, 3.4, CYAN); soucoupe(2.2, 11.0, 2.8, ROSE);
     for (let k = 0; k < 4; k++) { const w = 1.15 - 0.26 * k, z = k * 0.6; P(makeBoxPart(X(7.9) - w, Y(7.9) - w, z, 2 * w, 2 * w, 0.6, k % 2 ? VERRE : VERRE2, '#86cf8f')); for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) P(makeBallPart(X(7.9 + sx * (w - 0.13)), Y(7.9 + sy * (w - 0.13)), z + 0.7, 0.12, 7, 4, '#3f9a4a')); }
-    P(makePyramid(X(7.9), Y(7.9), 2.4, 0.34, 0.34, 0.6, CYAN)); L.solidRect(7.9, 7.9, 2.3, 2.3);
+    P(makePyramid(X(7.9), Y(7.9), 2.4, 0.24, 0.24, 1.1, CYAN)); L.solidRect(7.9, 7.9, 2.3, 2.3);
     L.poi('La Tour torsadée', 4.6, 4.6, 6.2, 'La Tour torsadée : 13 étages géants, et chacun tourne de 7,5° par rapport à celui du dessous. Du premier au dernier : 12 × 7,5 = 90°, un quart de tour.');
     L.poi("L'Arcologie", 7.9, 7.9, 3.3, "L'Arcologie : une pyramide-village. Quatre jardins carrés empilés, 60 000 habitants, et pas une seule voiture au sol.");
     L.poi('La tour-soucoupe', 11.0, 2.2, 4.4, 'La tour-soucoupe : son disque fait 240 m de diamètre. Il tourne si lentement que personne ne renverse son thé.');
 
     /* ---------- les Jardins suspendus (− ; +) : le lac, l'île volante et sa cascade, la serre, les arbres-tours ---------- */
-    L.pond(-4.4, 4.4, 1.5, 1.35, '#7dd3fc');
+    L.pond(-4.3, 4.3, 1.3, 1.2, '#7dd3fc');
     P(makeBlobPart(X(-4.4), Y(4.7), 3.0, 1.0, 0.85, 0.5, 14, 5, '#a8a29e'), makeCylPart(X(-4.4), Y(4.7), 3.06, 1.04, 0.22, 20, '#8d877c', '#7cc27f', { smooth: true }), makeCylPart(X(-4.6), Y(4.95), 3.28, 0.05, 0.3, 6, '#7c5a3a', '#7c5a3a'), makeBallPart(X(-4.6), Y(4.95), 3.75, 0.3, 9, 6, '#4f9a4a'), makeBallPart(X(-4.05), Y(5.05), 3.45, 0.19, 8, 5, '#65b05c'), makeCylPart(X(-4.25), Y(4.15), 3.29, 0.3, 0.012, 12, VERRE, '#bae6fd'));
     P(makeCylPart(X(-4.2), Y(3.75), 0, 0.13, 3.2, 10, '#bae6fd', '#e0f2fe', { smooth: true, alpha: 0.55 }));
     for (let k = 0; k < 7; k++) L.anim([makeBallPart(0, 0, 0, 0.06, 5, 3, '#ffffff')], t => { const u = (t * 0.55 + k / 7) % 1; return T(-4.2 + 0.09 * Math.sin(k * 2.4), 3.75 + 0.09 * Math.cos(k * 2.4), 3.2 * (1 - u * u)); });
@@ -102,6 +102,10 @@ export default {
     L.anim([makeCylPart(0, 0, 0, 0.02, 0.2, 5, ACIER, ACIER), makeRotZBox(0, 0, 0.18, 0.5, 0.06, 0.1, 0, ROSE, NACRE, { includeBottom: true })], t => M4.mul(T(-4.5, -4.5, 2.8), M4.RZ(t * 1.4)));
     P(makeVaultPart(X(-11.0), Y(-2.7), 0, 1.9, 0.85, 0.95, 12, '#cbd5e1'), makeVaultPart(X(-10.35), Y(-2.7), 0, 0.12, 0.89, 0.99, 12, CYAN)); L.box(-10.03, -2.7, 0.03, 1.2, 0.6, NUIT, { ghost: true }); L.solidRect(-11.0, -2.7, 1.95, 1.75);
     P(makeCylPart(X(-6.8), Y(-2.4), 0, 0.2, 0.12, 10, ACIER, ACIER, { smooth: true }), makeCylPart(X(-6.8), Y(-2.4), 0.12, 0.05, 0.75, 6, ACIER, ACIER)); L.anim([makeDomePart(0, 0, -0.28, 0.55, 0.55, -0.24, 16, 3, NACRE, { closeBottom: true }), makeRodPart([0, 0, -0.28], [0, 0, 0.16], 0.015, ACIER), makeBallPart(0, 0, 0.18, 0.05, 6, 4, ROSE)], t => M4.mul(T(-6.8, -2.4, 1.15), M4.RZ(t * 0.35), M4.RY(0.7))); L.solidCirc(-6.8, -2.4, 0.22);
+    for (const [dx, dy, r] of [[0, 0, 0.42], [0.85, 0.3, 0.34], [0.2, 0.85, 0.3]]) { P(makeBallPart(X(-4.9 + dx), Y(-9.3 + dy), r + 0.12, r, 12, 8, NACRE, { band: OR }), makeCylPart(X(-4.9 + dx), Y(-9.3 + dy), 0, r * 0.6, 0.2, 10, ACIER, ACIER, { smooth: true })); L.solidCirc(-4.9 + dx, -9.3 + dy, r); }   /* les sphères de carburant */
+    P(makeCylPart(X(11.4), Y(11.4), 0, 0.42, 0.5, 14, NUIT, '#475569', { smooth: true }), makeCylPart(X(11.4), Y(11.4), 0.5, 0.3, 0.3, 14, CYAN, NACRE, { smooth: true }), ...[-0.1, 0.1].map(d => makeCylPart(X(11.4 + d), Y(11.4), 0.8, 0.012, 16, 4, ACIER, ACIER))); L.solidCirc(11.4, 11.4, 0.45);   /* l'ascenseur orbital : deux câbles tendus jusqu'à la station, et sa cabine */
+    L.anim([makeCylPart(0, 0, 0, 0.19, 0.34, 12, NACRE, CYAN, { smooth: true, closeBottom: true }), makeCylPart(0, 0, 0.1, 0.195, 0.12, 12, VERRE2, VERRE2, { smooth: true })], t => { const u = (t * 0.03) % 2; return T(11.4, 11.4, 0.8 + 14 * doux(u < 1 ? u : 2 - u)); });
+    L.poi("L'ascenseur orbital", 11.4, 11.4, 2.2, "L'ascenseur orbital : un câble de 36 000 km jusqu'à la station. À 300 km/h, le voyage dure 120 heures, soit 5 jours.", [11, 11]);
     L.poi('Le spatioport', nx, ny, 4.6, 'Le spatioport : trois départs par jour pour la Lune, un par semaine pour Mars.', [-8, -10]);
     L.poi('Le hangar', -11.0, -2.7, 1.3, 'Le hangar : on y répare les astronefs. 190 m de long, 170 m de large.', [-9, -3]);
 
@@ -117,7 +121,23 @@ export default {
     L.poi('Titan, le robot géant', rx, ry, 3.3, 'Titan mesure 300 m. Il pèse 9 × 10⁵ tonnes : neuf cent mille.', [8, -9]);
     L.poi('La fabrique de drones', 11.0, -2.7, 1.9, 'La fabrique de drones : 15 drones toutes les 4 minutes, donc 225 par heure.');
     L.poi('Le laboratoire du temps', 2.7, -10.8, 1.9, 'Le laboratoire du temps : on y remonte de vieilles pendules. Pour le reste, les savants cherchent encore.');
+    ronde(5.2, -9.9, 0.42, [[1, 1.1], [0.8, 0.8]]); ronde(5.0, 9.8, 0.4, [[1, 1.7], [0.8, 1.2]]);
+    [[0.46, CYAN, [1, 0]], [0.36, OR, [0.4, 1]], [0.26, ROSE, [0, 1]]].forEach(([r, col, [ax, ay]], i) => L.anim([makeRingPart(0, 0, r - 0.03, r, -0.02, 0.04, [NACRE, col], null, 22)], t => M4.mul(T(2.7, -10.8, 2.25), M4.RX(ax * t * 0.8 + i), M4.RY(ay * t * 1.1))));   /* la sphère armillaire du laboratoire */
+    const PISTE = [6.2, -6.2, 3.5, 4.1], boucle = M4.mul(T(PISTE[0], PISTE[1], PISTE[3]), M4.RX(0.16), M4.RY(0.1));   /* la piste de course, en plein ciel */
+    L.anim([makeRingPart(0, 0, PISTE[2] - 0.2, PISTE[2] - 0.16, 0, 0.05, [ROSE, NACRE], null, 48), makeRingPart(0, 0, PISTE[2] + 0.16, PISTE[2] + 0.2, 0, 0.05, [CYAN, NACRE], null, 48)], () => boucle);   /* deux rails de lumière : on voit la ville au travers */
+    for (let k = 0; k < 6; k++) L.anim([makeBlobPart(0, 0, 0.07, 0.16, 0.07, 0.04, 9, 4, [ROSE, OR, CYAN, VERT, NACRE, VIOLET][k]), makeBoxPart(-0.15, -0.06, 0.05, 0.05, 0.12, 0.07, NUIT, NUIT, { includeBottom: true })], t => { const a = k * 0.55 + t * (0.62 + 0.03 * k) + 0.25 * Math.sin(t * 0.3 + k * 2); return M4.mul(boucle, M4.RZ(a), M4.T(PISTE[2] + (k % 2 ? 0.07 : -0.07), 0, 0.02), M4.RZ(Math.PI / 2)); });
     for (let k = 0; k < 5; k++) { const a0 = k * TAU / 5; L.anim([makeBoxPart(-0.07, -0.05, -0.03, 0.14, 0.1, 0.06, NACRE, CYAN, { includeBottom: true }), ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(q => makeCylPart(q[0] * 0.11, q[1] * 0.1, 0.02, 0.055, 0.012, 8, ROSE, ROSE, { closeBottom: true }))], t => { const u = (t * 0.09 + k / 5) % 1, r = 0.5 + 3.2 * Math.sin(u * Math.PI); return M4.mul(T(11.0 - r * Math.abs(Math.cos(a0)), -2.7 - r * Math.sin(a0) * 0.9, 1.8 + 1.6 * Math.sin(u * Math.PI)), M4.RZ(a0 + u * 3)); }); }   /* les drones qui sortent de la fabrique et y rentrent */
+
+    /* ---------- autour de la cité : les logis en arc, avec leurs toits-jardins ; les trouées laissent voir le vide ---------- */
+    const logis = (a0, a1, toits, mur, baie) => {
+      const n = Math.round((a1 - a0) / 6.5), d = Math.PI / 180;
+      for (let i = 0; i < n; i++) { const u = (a0 + (a1 - a0) * i / n) * d, v = (a0 + (a1 - a0) * (i + 1) / n) * d, h = 0.75 + 0.45 * ((i * 3 + n) % 4);
+        L.arcBlock(0, 0, 14.75, 15.75, u, v, 2, h, mur, { top: toits[i % toits.length] });
+        for (let z = 0.22; z < h - 0.2; z += 0.36) L.arcBlock(0, 0, 14.72, 15.78, u + 0.012, v - 0.012, 2, 0.17, baie, { z, ghost: true }); }
+    };
+    const JARDINS = ['#86cf8f', '#5cae63', '#a7dba0'];
+    for (const a of [12, 52]) { logis(a, a + 26, [NACRE, ...JARDINS.slice(0, 1)], NACRE, VERRE2); logis(a + 90, a + 116, JARDINS, '#e7f3e8', '#5fbfa8'); logis(a + 180, a + 206, [ACIER, '#64748b'], '#cbd5e1', '#334155'); }
+    logis(-25, -12, [PERLE, ROSE], NACRE, VIOLET); logis(-79, -60, [PERLE, '#c4b5fd'], NACRE, VIOLET);
 
     /* ---------- le mobilier des avenues : des lampes qui flottent, des arbres, des bancs ---------- */
     for (let k = 0; k < 16; k++) {
@@ -126,7 +146,7 @@ export default {
       L.anim([makeBallPart(0, 0, 0, 0.09, 8, 5, '#ecfeff'), makeRingPart(0, 0, 0.12, 0.15, -0.01, 0.02, [k % 2 ? CYAN : ROSE], null, 14)], t => T(x, y, 0.62 + 0.04 * Math.sin(t * 1.6 + k)));
     }
     for (let k = 0; k < 12; k++) { const a = (k + 0.5) * TAU / 12, x = Math.cos(a) * 3.25, y = Math.sin(a) * 3.25; if (Math.abs(x) < 1 || Math.abs(y) < 1) continue; P(makeCylPart(X(x), Y(y), 0, 0.2, 0.12, 12, NACRE, '#7c5a3a', { smooth: true }), makeCylPart(X(x), Y(y), 0.12, 0.03, 0.25, 6, '#7c5a3a', '#7c5a3a'), makeBallPart(X(x), Y(y), 0.55, 0.22, 9, 5, k % 2 ? '#5cae63' : '#f9a8d4')); L.solidCirc(x, y, 0.21); }
-    L.scatter(1.5, (x, y) => { const r = Math.hypot(x, y); return x < -1 && y > 1 && ((r > 14 && r < 16) || (r > 9.8 && r < 11.8)) && Math.hypot(x + 7.9, y - 7.9) > 2.1 && [[-10.9, 2.7], [-2.4, 10.9], [-10.7, 9.6], [-5, 9], [-8, 6]].every(q => Math.hypot(x - q[0], y - q[1]) > 1.1); }, (x, y, i) => { const h = 0.35 + rnd() * 0.25; P(makeCylPart(X(x), Y(y), 0, 0.03, h, 6, '#7c5a3a', '#7c5a3a'), makeBallPart(X(x), Y(y), h + 0.14, 0.2, 8, 5, ['#4f9a4a', '#65b05c', '#f9a8d4'][i % 3])); L.solidCirc(x, y, 0.12); });
+    L.scatter(1.5, (x, y) => { const r = Math.hypot(x, y); return x < -1 && y > 1 && r > 9.8 && r < 11.8 && Math.hypot(x + 7.9, y - 7.9) > 2.1 && [[-10.9, 2.7], [-2.4, 10.9], [-10.7, 9.6], [-5, 9], [-8, 6]].every(q => Math.hypot(x - q[0], y - q[1]) > 1.1); }, (x, y, i) => { const h = 0.35 + rnd() * 0.25; P(makeCylPart(X(x), Y(y), 0, 0.03, h, 6, '#7c5a3a', '#7c5a3a'), makeBallPart(X(x), Y(y), h + 0.14, 0.2, 8, 5, ['#4f9a4a', '#65b05c', '#f9a8d4'][i % 3])); L.solidCirc(x, y, 0.12); });
 
     /* ---------- l'aérotrain : le rail sur ses pylônes, les quatre gares, quatre rames qui avancent ensemble d'un quart de tour ---------- */
     P(makeRingPart(X(0), Y(0), RAIL - 0.09, RAIL + 0.09, HAUT - 0.14, 0.09, [NACRE], null, 96), makeRingPart(X(0), Y(0), RAIL - 0.03, RAIL + 0.03, HAUT - 0.05, 0.03, [CYAN], null, 96));
@@ -229,7 +249,7 @@ export default {
       game: { kind: 'hanoi', n: 4, skin: { nom: ['anneau', 'anneaux'], cols: [OR, CYAN, ROSE, VIOLET] } }, done: 'Quinze coups : 2⁴ − 1. Personne ne peut faire mieux.' });
 
     /* ---------- six cristaux d'énergie, éparpillés dans toute la cité ---------- */
-    [[14.4, 6.4], [6.0, 14.2], [-6.2, 14.2], [-14.3, -1.6], [-1.8, -14.6], [14.5, -3.2]].forEach(([x, y], i) => {
+    [[13.2, 5.6], [5.6, 13.2], [-5.6, 13.2], [-14.2, -1.6], [-1.8, -14.2], [14.2, -2.8]].forEach(([x, y], i) => {
       const q = L.gadget({ id: 'cristal' + i, group: 'cristaux', first: i === 0, item: true, x, y, r: 0.45, name: i === 0 ? "Les cristaux d'énergie" : "Un cristal d'énergie", verb: 'Ramasser', icon: '💎',
         done: 'Six cristaux ! Un cristal éclaire 10⁴ maisons : à eux six, 60 000 maisons.' });
       fxItem(L, q, [makeBlobPart(0, 0, 0.14, 0.06, 0.06, 0.14, 6, 4, [CYAN, ROSE, OR, VERT, VIOLET, CYAN][i])]);
@@ -248,9 +268,12 @@ export default {
     L.cast(9.9, 9.9, 'Un enfant de Néopolis', 'neoC', '« Mon cousin de 2026 dit que chez lui les voitures roulent par terre. N\'importe quoi ! »');
     L.spot(0, -14.6, 0.9, '🏙️', 'Le bord du monde', 'La cité fait 3,3 km de large. Dessous : 2 km de vide, et les nuages.');
     L.course(1.8, 9.6, 'Le moniteur à réaction', 'neoA');
-    L.chase(4, -14, 'Turbo le chapardeur', { col: '#e879f9', col2: '#22d3ee', boast: 'Mes chaussures ont des réacteurs. Attrape-moi si tu peux !' });
+    L.chase(3, -12, 'Turbo le chapardeur', { col: '#e879f9', col2: '#22d3ee', boast: 'Mes chaussures ont des réacteurs. Attrape-moi si tu peux !' });
     L.spawn(0, -10.4);
     L.dress({ on: 'tout', mix: [['ficus', 2, '#3f9a4a', NACRE], ['massif', 2, ROSE, CYAN], ['buisson', 2, '#5cae63']], n: 16, gap: 3, keep: (x, y) => Math.abs(x) > 1.2 && Math.abs(y) > 1.2 });
+    /* la nuit, Néopolis brille : ses vitres s'éclairent, ses lignes de lumière gardent leur couleur */
+    const allume = p => { for (const q of p.subParts || []) allume(q); for (const f of p.faces || []) f.kind = f.color === VERRE || f.color === VERRE2 ? 3 : [CYAN, ROSE, OR, VERT, '#ecfeff', '#5fbfa8'].includes(f.color) ? 4 : f.kind; };
+    C.parts.forEach(allume); C.ground.forEach(f => { if (f.color === CYAN || f.color === ROSE) f.kind = 4; }); for (const a of C.anim) a.parts.forEach(allume);
     return C;
   },
   quest: {

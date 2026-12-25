@@ -22,6 +22,13 @@
   await ferme(); const yaw = S.tYaw; await menu('btnRotL'); await menu('btnRotL'); await menu('btnRotR'); ok(Math.abs(S.tYaw - yaw - Math.PI / 4) < 1e-6, 'la ville ne tourne pas de 45°'); await menu('btnRecenter'); ok(Math.abs(Math.sin(S.tYaw - yaw)) < 1e-6 && S.follow, 'Recentrer ne rend pas la vue de départ');
   ok(/étoile|★/.test(el('starCount').textContent) && /\d+ h/.test(el('hudClock').textContent), 'le menu ne montre ni les étoiles ni l\'heure'); await menu('btnRotR'); ok(/^2\/\d+ • .+ \(\de\)$/.test(el('iciObjectif').textContent.replace(/[\u00a0\u202f]/g, ' ')) && el('iciVille').textContent.includes('carreau'), `le menu ne dit pas où l'on en est : ${el('iciObjectif').textContent}`); await ferme(); ok(!seen(el('menuPanel')), 'le menu ne se ferme pas'); end('menu');
 
+  /* la petite carte : on y voit tout de suite le détective, là où il est, et elle s'agrandit */
+  { const mini = el('miniCv'), c = mini.getContext('2d'), k = mini.width / mini.clientWidth, jeton = () => { const [x0, y0, size] = W.C.view, x = (W.player.x - x0) / size * mini.width, y = (1 - (W.player.y - y0) / size) * mini.width, px = (dx, dy) => c.getImageData(Math.round(x + dx * k), Math.round(y + dy * k), 1, 1).data;
+      let n = 0; for (let i = 0; i < 24; i++) { const d = px(9.5 * Math.cos(i * Math.PI / 12), 9.5 * Math.sin(i * Math.PI / 12)); if (d[0] < 70 && d[1] < 80 && d[2] < 90) n++; } return n; };
+    ok(mini.clientWidth >= 120, `la petite carte est trop petite (${mini.clientWidth} px)`);
+    for (const p of [[1, 1], [6, 5]]) { const [x, y] = G.toWorld(p); Object.assign(W.player, { x, y, path: null }); await run(12); await new Promise(r => setTimeout(r, 250)); G.render(1 / 60); ok(jeton() >= 20, `on ne voit pas le détective sur la petite carte, en (${p.join(' ; ')})`); }
+    await touche(el('miniMap'), 'la petite carte'); ok(seen(el('draftModal')) && el('draftCv').clientWidth > 1.4 * mini.clientWidth, 'la petite carte ne s\'agrandit pas'); el('btnDraftClose').click(); await run(); }
+
   /* 2. la règle */
   await menu('btnRuler'); ok(S.ruler && !seen(el('menuPanel')), 'la règle ne se prend pas'); const [a, b] = [[1, 1], [4, 5]].map(p => { const w = G.toWorld(p); return { x: w[0], y: w[1] }; }); S.rulerA = a; S.rulerB = b; await run();
   ok(/500 m, soit 5 carreaux/.test(el('guide').textContent.replace(/[\u00a0\u202f]/g, ' ')), `la mesure ne se lit pas : ${el('guide').textContent.slice(0, 120)}`); await touche(bouton('Effacer'), 'Effacer'); ok(!S.rulerA && S.ruler, 'Effacer ne vide pas la règle'); await touche(bouton('Ranger la règle'), 'Ranger la règle'); ok(!S.ruler, 'la règle ne se range pas'); end('règle');
@@ -32,6 +39,11 @@
   await touche(el('btnPas'), 'l\'œil'); ok(G.POV.on && seen(el('joy')), 'pas de manette dans « Dans ses pas »'); await run(60); ok(G.povReserve().sec < 119, 'la réserve ne se compte pas'); await touche(el('btnPlan'), 'Plan'); ok(G.PLAN.on && !G.POV.on, 'le plan ne remplace pas la vue de dos');
   await touche(el('btnPas'), 'l\'œil'); ok(G.POV.on && !G.PLAN.on, 'la vue de dos ne remplace pas le plan'); await touche(el('btnPas'), 'l\'œil'); ok(!G.POV.on && Math.abs(S.tYaw - avant[0]) < 1e-6 && Math.abs(S.tPitch - avant[1]) < 1e-6, 'on ne retrouve pas sa vue'); ok(!seen(el('joy')), 'la manette reste');
   G.setPov(true); G.povReserve().sec = 0.01; await run(4); ok(!G.POV.on, 'la vue ne s\'arrête pas quand la réserve est vide'); end('vues');
+
+  /* l'arrivée dans un très grand monde : on le voit en entier derrière l'introduction, puis la vue descend jusqu'au détective (game/survol.js) */
+  { G.setMode('story'); Object.assign(G.prog('neopolis'), { intro: false, step: 0 }); G.loadCity('neopolis'); await run(20); const cam = G.curCam(), bords = [0, 1, 2, 3].map(i => cam.proj(20 + 15 * Math.cos(i * Math.PI / 2), 20 + 15 * Math.sin(i * Math.PI / 2), 0));
+    ok(!!S.dlg && bords.every(q => q.x > 0 && q.x < innerWidth && q.y > 0 && q.y < innerHeight), 'le grand monde ne se voit pas en entier à l\'arrivée'); G.closeDlgForTest(); await run(130);
+    ok(!S.dlg && Math.abs(S.zoom - S.tZoom) < 0.02 && Math.hypot(S.cx - W.player.x, S.cy - W.player.y) < 0.2 && Math.abs(S.yaw - S.tYaw) < 0.02, 'la vue ne descend pas jusqu\'au détective'); end('arrivée'); }
 
   /* 4. la manette et le chrono */
   await menu('btnManette'); ok(on('btnManette') && seen(el('joy')) && G.SAVE.manette, 'la manette ne vient pas'); await ferme(); const j = el('joy').getBoundingClientRect(), g = el('guide').getBoundingClientRect(); ok(j.bottom <= g.top + 1 || j.right <= g.left + 1 || j.left >= g.right - 1, 'la manette est sur la bulle'); await menu('btnManette'); ok(!seen(el('joy')), 'la manette ne part pas');

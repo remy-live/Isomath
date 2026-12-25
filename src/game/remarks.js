@@ -7,7 +7,7 @@ import { curProfile } from './profiles.js';
 import { prog } from './save.js';
 import { W } from './world.js';
 
-export const VERSION = 'v74';
+export const VERSION = 'v75';
 const KEY = 'isomacro-remarques';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { who: '', list: [] }; } catch (e) { return { who: '', list: [] }; } };
 const write = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* stockage indisponible : la remarque reste dans la page jusqu'à sa fermeture */ } };
