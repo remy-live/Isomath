@@ -109,7 +109,7 @@ export default {
     L.cast(2.0, -6.0, 'Un interne', 'veterinaire', "« Huit patients ce matin, douze cet après-midi : dix en moyenne par demi-journée. »");
     L.cast(3.0, -1.6, 'Une kiné', 'sportif', "« Trois séries de 15 flexions, deux fois par jour : 90 flexions quotidiennes. »");
     L.cast(2.4, 5.0, 'Un jeune papa', 'vacancier', "« Ma fille est née il y a 36 heures : un jour et demi, déjà ! »");
-    L.chase(0, 2, 'Sparadrap le chapardeur', { col: '#f8fafc', col2: '#dc2626', boast: 'Je me suis fait un plâtre. Pour voir.' });
+    L.chase(2, 3, 'Sparadrap le chapardeur', { col: '#f8fafc', col2: '#dc2626', boast: 'Je me suis fait un plâtre. Pour voir.' });
     L.spawn(0, -6.4);
     L.dress({ on: 'tout', gap: 1.8, mix: [['plante', 3], ['ficus', 2], ['fauteuil', 3, '#38bdf8'], ['fauteuil', 1, '#34d399'], ['poubelle', 2, '#94a3b8'], ['tabouret', 1, '#38bdf8'], ['bonbonne', 1, '#22c55e']], n: 16 });   /* la salle est meublée : petit mobilier rond posé loin de tout ce qui sert à l'enquête */
     return C;

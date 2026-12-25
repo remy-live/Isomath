@@ -118,7 +118,7 @@ export default {
     L.cast(5.4, 2.2, 'Un meunier', 'meunier', "« Pour trouver un antécédent, je résous une équation : 3x − 2 = 13, donc 3x = 15, donc x = 5. »");
     L.spot(7, 3.2, 0.9, '☁️', "L'île aux nuages", "L'île fait 28 m de côté et flotte à 3 000 m d'altitude. On y fabrique le vent, la pluie et les arcs-en-ciel.");
     L.course(5.2, 1.4, 'La fée messagère', 'fee');
-    L.chase(11.2, 11.6, 'Zéphyr le courant d\'air', { col: '#38bdf8', col2: '#f8fafc', boast: 'Je file comme le vent : en x secondes, je fais 3x mètres !' });
+    L.chase(11, 13, 'Zéphyr le courant d\'air', { col: '#38bdf8', col2: '#f8fafc', boast: 'Je file comme le vent : en x secondes, je fais 3x mètres !' });
     L.spawn(7, 1.0);
     L.dress({ mix: [['buisson', 3, '#86c98a', '#f9a8d4'], ['massif', 2, '#f472b6', '#fde047'], ['rocher', 1, '#e2e8f0', '#cbd5e1'], ['buisson', 2, '#9bd6a0', '#ffffff']], n: 10 });
     L.details({ step: 0.6, mix: [['fleur', 4, ['#f472b6', '#facc15', '#60a5fa', '#ffffff']], ['touffe', 4, ['#9bd6a0', '#86c98a']], ['caillou', 1, ['#e2e8f0']], [null, 3, ['']]] });

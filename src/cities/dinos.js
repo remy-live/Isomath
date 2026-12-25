@@ -114,7 +114,7 @@ export default {
     L.cast(3.4, 3.0, 'Un chaman', 'chaman', "« Multiplier par 1 000, c'est décaler chaque chiffre de trois rangs vers la gauche : 4,5 devient 4 500. »");
     L.spot(3.2, 2.4, 0.9, '🦕', 'Le pays des dinosaures', 'La vallée fait 28 m de côté. On y compte en millions d\'années, et l\'on mesure tout à l\'échelle.');
     L.course(7.2, 1.6, 'La jeune paléontologue', 'exploratrice');
-    L.chase(6.6, 10.4, 'Compso le petit dinosaure', { col: '#65a30d', col2: '#fde047', boast: 'Je cours à 60 km par heure : un kilomètre par minute !' });
+    L.chase(7, 10, 'Compso le petit dinosaure', { col: '#65a30d', col2: '#fde047', boast: 'Je cours à 60 km par heure : un kilomètre par minute !' });
     L.spawn(2, 1.0);
     L.dress({ mix: [['fougere', 5], ['rocher', 3, ROCHE, ROCHE2], ['souche', 1], ['tronc', 1], ['buisson', 2, '#3f9a52', '#f97316']], n: 11 });
     L.details({ step: 0.55, mix: [['touffe', 4, ['#8fc27a', '#7fb56a']], ['caillou', 2, [ROCHE, '#a8a29e']], ['herbier', 2, ['#4d9a4f']], ['champignon', 1, ['#b45309']], [null, 3, ['']]] });

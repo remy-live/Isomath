@@ -108,7 +108,7 @@ export default {
     L.cast(3.8, 5.4, 'Une exploratrice', 'exploratrice', "« Sur un graphique, je cherche d'abord ce que dit chaque axe : ici les heures en bas, les degrés à gauche. »");
     L.spot(7, 2.2, 0.9, '❄️', 'Le château des glaces', 'La banquise fait 28 m de côté. Le château est bâti sur une terrasse de glace, 1 m plus haut : deux escaliers y montent.');
     L.course(8.4, 1.8, 'La petite patineuse', 'skieuse');
-    L.chase(1.2, 9.8, 'Glaçon le renard blanc', { col: '#f8fafc', col2: '#93c5fd', boast: 'Je cours un tour de banquise en 1 min 30 : ça fait 90 secondes !' });
+    L.chase(1, 10, 'Glaçon le renard blanc', { col: '#f8fafc', col2: '#93c5fd', boast: 'Je cours un tour de banquise en 1 min 30 : ça fait 90 secondes !' });
     L.spawn(7, 1.0);
     /* la terrasse du château : un étage de glace dans le coin du fond, deux escaliers */
     const poser = L.relief({ H: 0.5, col: NEIGE, wall: GLACE2, terrasses: [[8, 8, 14, 14, 1]], stairs: [{ x: 9, y: 7.5, L: 0, up: [0, 1], name: 'Escalier du château' }, { x: 7.5, y: 10.5, L: 0, up: [1, 0], name: 'Escalier de la patinoire' }] });

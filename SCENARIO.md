@@ -419,7 +419,7 @@ Identifiant : `hotel` • pièce à retrouver : le capuchon doré • 6 étages,
 
 ### Manipulations — étage −1 (la buanderie)
 
-- 🫧 **Les machines à laver** (lancer) : Combien de fois faut-il lancer les quatre machines ensemble ? → **3** (Les quatre ensemble lavent 28 kg. Combien de fois 28 dans 84 ?)
+- 👕 **Les machines à laver** (lancer) : Combien de fois faut-il lancer les quatre machines ensemble ? → **3** (Les quatre ensemble lavent 28 kg. Combien de fois 28 dans 84 ?)
 - 🌡️ **La chaudière** (régler) : De combien de degrés l'a-t-elle réchauffée ? → **48** (De 12 à 60 : 60 − 12.)
 - 👔 **Le fer à repasser** (prendre) : Combien de minutes pour tout repasser ? → **42** (10 chemises : 30 minutes. 4 chemises : 12 minutes.)
 
@@ -427,7 +427,7 @@ Identifiant : `hotel` • pièce à retrouver : le capuchon doré • 6 étages,
 
 - 🛎️ **La sonnette** (appuyer sur) : Combien de secondes met-il pour aller de l'étage −2 à l'étage 3 ? → **10** (De −2 à 3, il y a 5 étages à monter.)
 - 🚪 **La porte tambour** (pousser) : De combien de degrés tourne-t-elle ? → **180** (Un tour complet, c'est 360 degrés.)
-- 🧳 **Le chariot à bagages** (monter sur) : Combien de kilos porte-t-il ? → **55** (4 × 12 = 48, puis on ajoute 7.)
+- 👜 **Le chariot à bagages** (monter sur) : Combien de kilos porte-t-il ? → **55** (4 × 12 = 48, puis on ajoute 7.)
 
 ### Manipulations — étage 1 (les chambres)
 
@@ -438,7 +438,7 @@ Identifiant : `hotel` • pièce à retrouver : le capuchon doré • 6 étages,
 ### Manipulations — étage 2 (la salle de bal)
 
 - 🎹 **Le piano** (jouer du) : Combien de minutes de valse, en tout ? → **10** (4 × 2 minutes, et 4 × 30 secondes, qui font 2 minutes.)
-- 🪩 **La boule à facettes** (allumer) : Combien de tours fait-elle en 3 minutes ? → **15** (3 fois 5 tours.)
+- 💃 **La boule à facettes** (allumer) : Combien de tours fait-elle en 3 minutes ? → **15** (3 fois 5 tours.)
 - 🥂 **La pyramide de coupes** (remplir) : Combien de coupes en tout ? → **30** (16, puis 9, puis 4, puis 1.)
 
 ### Manipulations — étage 3 (le toit)

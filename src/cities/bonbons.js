@@ -114,7 +114,7 @@ export default {
     L.cast(11.0, 8.6, 'Un marmiton', 'cuisinier', "« 25 %, c'est un quart. 50 %, c'est la moitié. 10 %, on divise par 10. Avec ça, on calcule presque tout. »");
     L.spot(7, 3.4, 0.9, '🍭', 'Le royaume des bonbons', 'Le royaume fait 28 m de côté. Tout s\'y mange, sauf les habitants… et les murs des maisons, par politesse.');
     L.course(8.4, 2.0, 'Le petit mitron', 'cuisinier');
-    L.chase(1.2, 9.6, 'Croque-Noisette', { col: '#92400e', col2: '#fde047', boast: 'J\'ai mangé un quart du gâteau, puis la moitié du reste. Il en reste… euh…' });
+    L.chase(1, 10, 'Croque-Noisette', { col: '#92400e', col2: '#fde047', boast: 'J\'ai mangé un quart du gâteau, puis la moitié du reste. Il en reste… euh…' });
     L.spawn(7, 1.0);
     L.dress({ mix: [['buisson', 3, MENTHE, ROSE], ['massif', 2, ROSE, CITRON], ['rocher', 2, GLACE, '#fbcfe8'], ['buisson', 2, '#fbcfe8', FRAISE]], n: 10 });
     L.details({ step: 0.6, mix: [['caillou', 3, [FRAISE, CITRON, MENTHE, '#38bdf8', '#a855f7']], ['fleur', 2, [ROSE, GLACE, CITRON]], ['touffe', 2, [MENTHE, '#a7f3d0']], [null, 4, ['']]] });

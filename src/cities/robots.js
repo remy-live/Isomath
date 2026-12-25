@@ -113,7 +113,7 @@ export default {
     L.cast(4.4, 6.2, 'Un opérateur', 'operateur', "« Une courbe qui n'est pas une droite : la fonction n'est pas affine. Ici, c'est un carré qui se cache. »");
     L.spot(7, 2.4, 0.9, '🤖', 'La planète des robots', 'La base fait 28 m de côté. Les robots y comptent en puissances et parlent avec des lettres.');
     L.course(8.4, 1.8, 'Le robot coursier', 'cosmonaute');
-    L.chase(1.0, 8.4, 'Bip-Bip le robot farceur', { col: '#22d3ee', col2: '#facc15', boast: 'J\'avance de 2ⁿ mètres au n-ième pas. Au dixième, je suis déjà loin !' });
+    L.chase(1, 9, 'Bip-Bip le robot farceur', { col: '#22d3ee', col2: '#facc15', boast: 'J\'avance de 2ⁿ mètres au n-ième pas. Au dixième, je suis déjà loin !' });
     L.spawn(7, 1.0);
     L.dress({ on: 'tout', mix: [['futs', 3], ['touret', 2], ['pneus', 1], ['tubes', 2], ['rocher', 2, ACIER, ACIER2]], n: 9 });
     L.details({ on: 'tout', step: 0.6, mix: [['caillou', 3, [ACIER, ACIER2, '#e2e8f0']], ['cratere', 1, [SOL2]], ['gravats', 1, [ACIER2]], [null, 5, ['']]] });

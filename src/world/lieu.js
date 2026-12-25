@@ -288,7 +288,7 @@ export function makeLieu(id, o) {
       C.course = { x: X(x), y: Y(y), name };
       C.npcs.push({ id: 'course', name, look: LOOKS[look], x: X(x), y: Y(y), yaw: Math.atan2(-y, -x), step: -1, extra: true, alert: true, act: courseTalk });
     },
-    /* un chapardeur à poursuivre (game/chase.js) : il annonce son trajet, on l'attend avec une balise au point d'arrivée. count : nombre de déplacements */
+    /* un chapardeur à poursuivre (game/chase.js), à un point entier (une balise ne se pose que là) : il annonce son trajet, on l'attend avec une balise au point d'arrivée. count : nombre de déplacements */
     chase(x, y, name, o = {}) {
       C.npcs.push({ id: 'chase' + C.npcs.length, name, ...THIEF(name, o.col || '#57534e', o.col2 || '#292524'), x: X(x), y: Y(y), home: [X(x), Y(y)], yaw: Math.atan2(-y, -x), step: -1, extra: true, act: chaseTalk,
         count: o.count || 3, boast: o.boast || 'Je suis le plus rapide du coin.' });

@@ -125,7 +125,7 @@ export default {
     L.cast(3.8, 5.4, 'Un jeune plongeur', 'nageur', "« Quand une droite descend, c'est que le nombre devant x est négatif. Regarde le graphique des plongeurs ! »");
     L.spot(7, 3.2, 0.9, '🐚', 'La cité sous les mers', 'La cité est posée à 40 m sous la surface. Ses habitants comptent les profondeurs avec des nombres négatifs.');
     L.course(8.4, 1.8, 'La petite messagère', 'surfeuse');
-    L.chase(1.2, 10.8, 'Bernard le crabe pressé', { col: '#dc2626', col2: '#fde047', boast: 'Je marche de travers, mais je calcule droit : −3 × (−3) = 9 !' });
+    L.chase(1, 12, 'Bernard le crabe pressé', { col: '#dc2626', col2: '#fde047', boast: 'Je marche de travers, mais je calcule droit : −3 × (−3) = 9 !' });
     L.spawn(7, 1.0);
     L.dress({ on: 'tout', mix: [['rocher', 4, PIERRE, PIERRE2], ['jarre', 2], ['rocher', 2, '#a3b8b4', '#8aa09c'], ['bouee', 1]], n: 9 });
     L.details({ on: 'tout', step: 0.6, mix: [['coquillage', 4, ['#fdf2f8', NACRE, '#fde68a']], ['caillou', 3, [PIERRE, PIERRE2]], ['herbier', 2, [ALGUE, ALGUE2]], [null, 4, ['']]] });

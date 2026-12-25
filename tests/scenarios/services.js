@@ -10,7 +10,7 @@
     const W = G.W, P = W.player, issues = [], p = G.prog(id), go = (x, y) => { P.x = x; P.y = y; P.path = null; G.step(1 / 30); };
     const giv = G.SIDE.givers;
     if (W.C.mini) { if (giv.length) issues.push('services dans une mini-ville'); out.push({ city: id, issues }); continue; }
-    if (giv.length < (W.C.table ? 1 : 2)) issues.push(`seulement ${giv.length} service(s)`);
+    if (giv.length < (W.C.table || W.floors ? 1 : 2)) issues.push(`seulement ${giv.length} service(s)`);
     for (const g of giv) {
       const path = G.NAV.path(W.C.spawn.x, W.C.spawn.y, g.x, g.y);
       if (!path || Math.hypot(path[path.length - 1][0] - g.x, path[path.length - 1][1] - g.y) > 0.4) issues.push(`${g.quest} : habitant inaccessible`);
