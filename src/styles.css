@@ -51,10 +51,11 @@ body.loading > :not(.splash) { visibility: hidden !important; } body:not(.loadin
 /* Réglages verrouillés par la page d'accueil (game/config.js) */
 body.lock-2d .slider-row, body.lock-vue #btnTop, body.lock-vue .menu-turn, body.lock-ville #homeCities, body.lock-mode .mode-card:not(.imposed), body.lock-mode #btnHome,
 body.lock-design #btnDesign { display: none !important; }
-/* Mode classe : la bulle lisible au vidéoprojecteur */
-body.classe .guide { width: min(880px, calc(100vw - 24px)); } body.classe .guide p { font-size: 30px; } body.classe .guide small { font-size: 21px; } body.classe .guide-btn, body.classe .guide-alt { font-size: 24px; } body.classe .draft-hint { font-size: 18px; }
+/* Mode classe : la bulle lisible au vidéoprojecteur ; sur un téléphone, debout, juste un peu plus grande : la ville doit rester visible */
+@media (min-height: 560px) { body.classe .guide p { font-size: clamp(24px, 3vw, 30px); } }
+@media (min-height: 560px) and (min-width: 700px) { body.classe .guide { width: min(880px, calc(100vw - 24px)); } body.classe .guide small { font-size: 21px; } body.classe .guide-btn, body.classe .guide-alt { font-size: 24px; } }
 
-body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-text { font-size: 20px; } body.classe .dlg-opt { font-size: 18px; padding: 12px; } body.classe .dlg-why { font-size: 16px; }
+body.classe .draft-hint { font-size: 18px; } body.classe .dlg { width: min(860px, calc(100vw - 24px)); } body.classe .dlg-text { font-size: 20px; } body.classe .dlg-opt { font-size: 18px; padding: 12px; } body.classe .dlg-why { font-size: 16px; }
 
 .pbtn { border: 1px solid var(--border-strong); background: #fff; color: var(--ink); font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 .pbtn:hover { background: #f1f5f9; }
@@ -472,6 +473,8 @@ body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; 
 .guide-zoom { display: none; position: fixed; right: 12px; top: 78px; z-index: 26; flex-direction: column; gap: 10px; } .guide-zoom.show, body:not(.depart) .guide-zoom { display: flex; } .guide.off ~ .guide-zoom { display: none !important; }
 .guide-zoom [hidden] { display: none; } .guide-zoom .btn-plan { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 66px; height: 66px; margin-left: -5px; } .guide-zoom .btn-plan[hidden] { display: none; } .btn-plan small { font-size: 13px; line-height: 1; margin-top: 1px; } .guide-zoom .btn-plan[aria-pressed="true"] { background: #fef9c3; box-shadow: 0 0 0 3px #facc15, var(--shadow-md); }
 .guide-zoom button { width: 56px; height: 56px; border-radius: 50%; border: none; background: #fff; color: var(--ink); font-family: inherit; font-size: 30px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
+/* petit téléphone debout, avec l'œil : quatre boutons en carré, pour ne pas descendre jusqu'à une bulle haute */
+@media (max-height: 700px) and (orientation: portrait) { .guide-zoom:has(#btnPas:not([hidden])) { flex-flow: row wrap; justify-content: flex-end; width: 134px; } }
 .guide-step { display: flex; align-items: center; gap: 8px; } .guide-step > button:not(.guide-btn) { flex: none; width: 56px; height: 56px; border-radius: 50%; border: 2px solid currentColor; background: #fff; color: inherit; font-family: inherit; font-size: 32px; font-weight: 800; line-height: 1; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .guide-step output { flex: 1; min-width: 56px; text-align: center; font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; } .guide-step .guide-btn { flex: 1.6; } .guide-step[data-axis="x"] { color: #c81e3a; } .guide-step[data-axis="y"] { color: #1558d6; } .guide-step[data-axis="z"] { color: #15803d; }
 /* téléphone couché : la bulle à droite, la ville à gauche */
@@ -486,7 +489,7 @@ body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; 
 
 @media (max-height: 700px) and (orientation: portrait) { .guide { padding: 12px 14px; gap: 9px; } .guide p { font-size: 19px; } .guide p.long { font-size: 17px; } .guide .g-lx, .guide .g-ly, .guide .g-lz { margin-top: 4px; padding: 4px 10px; } .guide-btn, .guide-alt { min-height: 52px; } }
 @media (max-height: 560px) and (orientation: landscape) { .guide { left: auto; right: 12px; bottom: 8px; transform: none; width: min(340px, 44vw); max-height: calc(100vh - 74px); padding: 10px 12px; gap: 8px; border-radius: 20px; } .guide p { font-size: 17px; } .guide p.long { font-size: 15.5px; } .guide small, .guide #guideMiss { font-size: 13.5px; } .guide .g-lx, .guide .g-ly, .guide .g-lz { margin-top: 4px; padding: 3px 10px; } .guide-btn, .guide-alt { min-height: 48px; font-size: 16px; } .guide-acts button { min-height: 40px; font-size: 15px; padding: 0 12px; } .guide.pop { animation: none; }
-  .guide-zoom { right: auto; left: 128px; top: 12px; flex-direction: row; } body:has(#miniMap[hidden]):not(:has(#liftPanel:not([hidden]))) .guide-zoom { left: 12px; } .guide:has(.guide-step:not([hidden])) .guide-dots { display: none; } .guide-step > button:not(.guide-btn) { width: 48px; height: 48px; } .guide-step output { min-width: 44px; font-size: 28px; }
+  .guide-zoom { right: auto; left: calc(var(--carte) + 24px); top: 12px; flex-direction: row; } body:has(#miniMap[hidden]):not(:has(#liftPanel:not([hidden]))) .guide-zoom { left: 12px; } .guide:has(.guide-step:not([hidden])) .guide-dots { display: none; } .guide-step > button:not(.guide-btn) { width: 48px; height: 48px; } .guide-step output { min-width: 44px; font-size: 28px; }
   /* le brouillon : les réglages à gauche, le plan aussi haut que l'écran, l'énoncé à droite */
   .draft-box { flex-direction: row; height: calc(100vh - 12px); max-height: none; padding: 8px; overflow: visible; } .draft-bar { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: 116px; } #btnDraftClose { order: 0; margin: 0; } .draft-cols { flex-wrap: wrap; order: 1; justify-content: center; }
   .draft-body { flex-direction: row; min-width: 0; } .draft-tools { flex-direction: column; flex-wrap: nowrap; width: 72px; overflow-y: auto; } .draft-tool { flex: none; min-height: 52px; } #draftCv { width: calc(100vh - 30px); height: calc(100vh - 30px); align-self: flex-start; } .draft-side { width: clamp(120px, calc(100vw - 100vh - 230px), 260px); max-height: calc(100vh - 30px); } .draft-goal-clue { font-size: 16px; } }
