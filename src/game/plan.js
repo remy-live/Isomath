@@ -2,7 +2,7 @@
    juste assez large pour voir ensemble le détective et les nombres des deux axes ; un second appui rend la vue d'avant, même angle et même grossissement.
    On marche, on touche et on demande de l'aide dans les deux. En plan, glisser déplace la vue : rien ne la remet de travers. */
 import { angDiff, BASE_SCALE, clamp } from '../core/util.js';
-import { DEPART } from './depart.js';
+import { DEPART } from './ile.js';
 import { POV } from './pov.js';
 import { REV } from './reveal.js';
 import { S } from './state.js';

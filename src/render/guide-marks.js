@@ -2,7 +2,7 @@
    le rond jaune où aller, l'étiquette qui dit où est le détective, le médaillon du chat. Réglés par game/depart.js et game/simple.js. */
 import { fmtCoord, TAU } from '../core/util.js';
 import { toMath, toWorld } from '../game/coords.js';
-import { DEPART } from '../game/depart.js';
+import { DEPART } from '../game/ile.js';
 import { axesShown, PLAN } from '../game/plan.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';

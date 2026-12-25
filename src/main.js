@@ -19,7 +19,7 @@ import { toMath, toWorld } from './game/coords.js';
 import { coinsLeft, currentGrade, useItem } from './game/cosmetics.js';
 import { COURSE, courseTalk, startCourse, tickCourse } from './game/course.js';
 import { DELIV, followDelivery, releaseDelivery, syncDelivery, tickHome } from './game/delivery.js';
-import { DEPART, departTap, skipDepart, startDepart, tickDepart } from './game/depart.js';
+import { startDepart } from './game/depart.js';
 import { PASS, tickDoor } from './game/door.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, fmtT, newCaseFrom, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
@@ -31,6 +31,7 @@ import { FURNITURE } from './game/furniture.js';
 import { doGadget, fireGadget, GAD, gadgetAction, gadgetAt, gadgetBeside, onTrack, passageAction, tickGadgets, useGadget } from './game/gadgets.js';
 import { HAZ, tickHazards } from './game/hazards.js';
 import { HUNT, huntAction, updateHuntLine } from './game/hunt.js';
+import { DEPART, departTap, skipDepart, tickDepart } from './game/ile.js';
 import { curStep, doAction, findInteract, hailWalker, tickAutoSteps, tickHail, tickMeet, walkTo } from './game/investigation.js';
 import { LIFT } from './game/lift-core.js';
 import { loadCity } from './game/loader.js';
@@ -104,7 +105,7 @@ export function render(dt) {
   const cam = curCam(), inst = [];
   collectInstances(inst, cam, vis);
   const statics = [{ mesh: W.mesh }]; if (S.showGrid || PLAN.on) statics.push({ mesh: W.gridMesh });
-  if (axesShown()) W.axes.forEach((a, i) => { if (a.k > 0) { const { ox, oy } = W.C.math; inst.push({ mesh: a.mesh, M: a.k === 1 ? M4.I() : M4.mul(M4.T(ox, oy, 0), i ? M4.S(1, a.k, 1) : M4.S(a.k, 1, 1), M4.T(-ox, -oy, 0)), air: true, noLine: true }); } });
+  if (axesShown()) W.axes.forEach(a => { if (a.k > 0) { const { ox, oy } = W.C.math; inst.push({ mesh: a.mesh, M: a.k === 1 ? M4.I() : M4.mul(M4.T(ox, oy, 0), a.i ? M4.S(1, a.k, 1) : M4.S(a.k, 1, 1), M4.T(-ox, -oy, 0)), air: true, noLine: true }); } });
   /* à l'intérieur d'une maison (C.indoor) : ni neige ni feuilles d'automne sur le sol et les meubles */
   const T0 = curTheme(), T = T0.cycle ? cycleTheme(W.time) : T0; S.T = T;   /* « Journée qui passe » : l'ambiance dépend de l'heure */
   /* W.C.bg : un lieu impose la couleur de ce qui l'entoure (le noir de l'espace, l'ombre d'une galerie souterraine) */

@@ -53,7 +53,8 @@ export function buildHelpers(C) {
     seg(i, s, i, s + 0.5, (i - ox) % 3 === 0 ? 0.034 : 0.018); seg(s, i, s + 0.5, i, (i - oy) % 3 === 0 ? 0.034 : 0.018);
   }
   const z = 0.03, [A0, A1] = C.land, L = A1 + 0.75;
-  ax.push({ verts: [[A0, oy - 0.04, z], [L, oy - 0.04, z], [L, oy + 0.04, z], [A0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1], kind: MARK },
+  for (const [x0, x1] of A0 < ox ? [[A0, ox], [ox, L]] : [[A0, L]]) ax.push({ verts: [[x0, oy - 0.04, z], [x1, oy - 0.04, z], [x1, oy + 0.04, z], [x0, oy + 0.04, z]], color: '#d13448', noEdge: true, n: [0, 0, 1], kind: MARK });
+  ax.push(
     { verts: [[L, oy - 0.16, z], [L + 0.34, oy, z], [L, oy + 0.16, z]], color: '#d13448', noEdge: true, n: [0, 0, 1], kind: MARK },
     ...Array.from({ length: A1 - A0 + 1 }, (_, n) => { const i = A0 + n, y0 = i, y1 = i < A1 ? i + 1 : L, zz = (C.terraced ? Math.max(0, C.zAt(ox + 0.05, Math.min(A1 - 0.01, i + 0.5))) : 0) + z;   /* axe des ordonnées, niveau par niveau */
       return { verts: [[ox - 0.04, y0, zz], [ox + 0.04, y0, zz], [ox + 0.04, y1, zz], [ox - 0.04, y1, zz]], color: '#1f6feb', noEdge: true, n: [0, 0, 1], kind: MARK }; }),
@@ -63,8 +64,9 @@ export function buildHelpers(C) {
     ax.push({ verts: [[i - 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy - 0.11, z + 0.001], [i + 0.03, oy + 0.11, z + 0.001], [i - 0.03, oy + 0.11, z + 0.001]], color: '#9f1239', noEdge: true, n: [0, 0, 1], kind: MARK },
       { verts: [[ox - 0.11, i - 0.03, z + 0.001], [ox + 0.11, i - 0.03, z + 0.001], [ox + 0.11, i + 0.03, z + 0.001], [ox - 0.11, i + 0.03, z + 0.001]], color: '#1e40af', noEdge: true, n: [0, 0, 1], kind: MARK });
   }
-  const red = new Set(['#d13448', '#9f1239']), of = f => GLR.mesh([{ faces: ax.filter(f) }]);
-  return { grid: GLR.mesh([{ faces: gl }]), axes: [{ mesh: of(f => red.has(f.color)), k: 1 }, { mesh: of(f => !red.has(f.color)), k: 1 }] };   /* l'axe des abscisses, l'axe des ordonnées ; k : ce qu'on en voit, de 0 à 1 (le départ les fait pousser) */
+  /* quatre demi-axes : les abscisses, les ordonnées, puis leurs côtés négatifs (vides quand l'origine est dans le coin) ; k : ce qu'on en voit, de 0 à 1 (sur la Clairière, ils poussent : game/ile.js) */
+  const red = new Set(['#d13448', '#9f1239']), half = (i, neg) => ({ i, k: 1, mesh: GLR.mesh([{ faces: ax.filter(f => { const o = i ? oy : ox, mid = f.verts.reduce((a, v) => a + v[i], 0) / f.verts.length; return red.has(f.color) === !i && (mid < o - 0.05) === neg; }) }]) });
+  return { grid: GLR.mesh([{ faces: gl }]), axes: [half(0, false), half(1, false), half(0, true), half(1, true)] };
 }
 
 /* Ombre de contact : un liseré sombre au sol autour de chaque bâtiment, pour qu'il ait l'air posé et non collé sur le plan */

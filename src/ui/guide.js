@@ -10,18 +10,18 @@ import { paint, paintClue } from './paint.js';
 const GUIDE = { fn: null, alt: null, acts: [], hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
 
 /* text : la phrase, ou l'énoncé (clue : il se lit ligne par ligne) ; tale : l'histoire, en petit, au-dessus ; btn / fn : le gros bouton ; alt / altFn : le bouton discret, à sa gauche ;
-   acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »).
+   aid : un coup de pouce, dessous ; acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »).
    Un message en cours (guideNote) prend la place de la phrase ; une erreur s'écrit dessous, et la ligne à revoir clignote. */
-export function guideSay({ text, clue = false, tale = '', btn = '', fn = null, alt = '', altFn = null, acts = [], sub = '', dots = null, ok = false }) {
+export function guideSay({ text, clue = false, tale = '', aid = '', btn = '', fn = null, alt = '', altFn = null, acts = [], sub = '', dots = null, ok = false }) {
   const miss = GUIDE.note && GUIDE.axis !== null ? GUIDE.note : '';
   if (GUIDE.note && !miss) { text = GUIDE.note; clue = false; ok = ok || GUIDE.tone === 'ok'; sub = tale = ''; }
   if (miss) tale = sub = '';
-  const key = [text, clue, tale, miss, btn, alt, ok, sub, dots, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts });
+  const key = [text, clue, tale, miss, aid, btn, alt, ok, sub, dots, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts });
   if (key === GUIDE.key) return;
   const T = $('guideText'), fresh = T.dataset.txt !== text; GUIDE.key = key; T.dataset.txt = text;
   T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > 130); T.classList.toggle('words', !T.querySelector('.g-lx, .g-ly'));   /* words : pas de ligne à faire clignoter, seulement des mots */
   T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y'));
-  for (const [id, txt] of [['guideTale', tale], ['guideMiss', miss]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
+  for (const [id, txt] of [['guideTale', tale], ['guideMiss', miss || aid]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
   $('guideDots').innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => `<i class="${i < dots[0] ? 'done' : i === dots[0] ? 'cur' : ''}"></i>`).join('') : ''; $('guideDots').hidden = !dots;
   $('guideActs').innerHTML = acts.map((a, i) => `<button data-i="${i}">${escHtml(a.label)}</button>`).join(''); $('guideActs').hidden = !acts.length;
