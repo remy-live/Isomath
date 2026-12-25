@@ -25,6 +25,7 @@ import { bindTestTable, openTestTable } from './debug-table.js';
 import { applyDesign } from './design.js';
 import { renderProgress } from './hud.js';
 import { PITCH_MAX, setPov } from './input.js';
+import { openGrandPrix } from './kart-panel.js';
 
 const DBG = { on: false, built: false };
 /* la fenêtre : position, taille et état réduit, gardés d'une session à l'autre (à part de la sauvegarde du jeu) */
@@ -121,7 +122,7 @@ function tabRows(tab) {
   const view = (yaw, pitch) => { setPov(false); setPlan(false); S.tYaw = yaw; S.tPitch = pitch; };
   const check = (label, key, then = () => {}) => el('label', {}, el('input', { type: 'checkbox', checked: !!S[key], onchange: e => { S[key] = e.target.checked; then(); } }), ' ' + label);
   if (tab === 'aller') return [
-    row('Mode', ...Object.entries(MODES).filter(([m]) => m !== 'daily' && m !== 'depart').map(([m, l]) => { const b = btn(l, () => setMode(m)); if (m === EXPRESS.mode) b.classList.add('green'); return b; })),
+    row('Mode', ...Object.entries(MODES).filter(([m]) => m !== 'daily' && m !== 'depart').map(([m, l]) => { const b = btn(l, () => setMode(m)); if (m === EXPRESS.mode) b.classList.add('green'); return b; }), btn('Grand Prix', () => openGrandPrix())),
     row('Réponse', btn('M\'y poser', () => { const a = answerPoint(); if (a) { const t = toWorld(a); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; } })),
     row('Libre', check('traverser les murs', 'noclip'), check('clic = téléportation', 'tapTeleport'))];
   if (tab === 'enquete') return [

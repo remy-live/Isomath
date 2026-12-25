@@ -243,14 +243,15 @@ export function pushPerson(I, p, time) {
   const bank = clamp((p.turn || 0) * 0.045, -0.2, 0.2) * mv;
   const lean = (p.run ? 0.22 : 0.07) * mv + (a === 'inspect' ? 0.42 : 0) + (elder ? 0.16 : 0) + (a === 'phone' ? 0.06 : 0);
   /* tilt : il bascule en arrière (touché par une flèche) ; squash : il est aplati (la boule de pierre) — voir game/hazards.js */
-  const sq = p.squash ?? 1, R = M4.mul(M4.T(p.x, p.y, p.z), M4.RZ(p.yaw), M4.RY(-(p.tilt || 0)), M4.S(sc * (1 + (1 - sq) * 0.5), sc * (1 + (1 - sq) * 0.5), sc * sq));
+  /* M : il est assis dans un bolide (kart/bolides.js), c'est lui qui le porte */
+  const sq = p.squash ?? 1, sit = !!p.M, R = M4.mul(p.M || M4.mul(M4.T(p.x, p.y, p.z), M4.RZ(p.yaw), M4.RY(-(p.tilt || 0))), M4.S(sc * (1 + (1 - sq) * 0.5), sc * (1 + (1 - sq) * 0.5), sc * sq));
   const Pv = M4.mul(R, M4.T(0, 0.007 * mv * Math.cos(ph) + 0.006 * shift, 0.165 + bounce - 0.004 * Math.abs(shift)), M4.RX(bank + 0.03 * shift), M4.RZ(hipYaw));
   const B = M4.mul(Pv, M4.RZ(shYaw - hipYaw), M4.RY(lean), M4.RX(-0.02 * shift));
-  pushShadow(I, p.x, p.y, p.z, 0.12 * sc);
+  if (!p.M) pushShadow(I, p.x, p.y, p.z, 0.12 * sc);
   for (const s of [1, -1]) {
-    const lp = ph + (s > 0 ? 0 : Math.PI), fwd = Math.cos(lp), th = A * Math.sin(lp);
+    const lp = ph + (s > 0 ? 0 : Math.PI), fwd = Math.cos(lp), th = sit ? 1.45 : A * Math.sin(lp);
     const swing = Math.max(0, fwd), stance = clamp(0.5 - fwd * 1.5, 0, 1);
-    const kn = mv * (0.12 + (p.run ? 1.5 : 1.05) * Math.pow(swing, 1.3)) + 0.06 * idle * Math.max(0, -s * shift);
+    const kn = sit ? 0.35 : mv * (0.12 + (p.run ? 1.5 : 1.05) * Math.pow(swing, 1.3)) + 0.06 * idle * Math.max(0, -s * shift);
     const Jh = M4.mul(Pv, M4.T(0, s * 0.034 * bw, 0), M4.RY(-th));
     pushBox(I, Jh, 0.05, 0.05, 0.085, L.pant, 0, 0, -0.04, true);
     const Jk = M4.mul(Jh, M4.T(0, 0, -0.08), M4.RY(kn));
@@ -282,7 +283,7 @@ export function pushPerson(I, p, time) {
   /* tête : regarde autour à l'arrêt, baisse les yeux sur son téléphone, hoche la tête en écoutant */
   let hy = (1 - mv) * 0.4 * Math.sin(time * 0.6 + seed * 3), hp = 0;
   /* un personnage à l'arrêt tourne la tête vers le détective qui s'approche (progressivement : pas de sursaut) */
-  const Pl = W.player, dP = Pl && p !== Pl ? Math.hypot(Pl.x - p.x, Pl.y - p.y) : 9, notice = clamp((1.7 - dP) / 0.6, 0, 1) * idle;
+  const Pl = W.player, dP = Pl && p !== Pl && !p.M ? Math.hypot(Pl.x - p.x, Pl.y - p.y) : 9, notice = clamp((1.7 - dP) / 0.6, 0, 1) * idle;
   if (notice > 0) hy = lerp(hy, clamp(angDiff(Math.atan2(Pl.y - p.y, Pl.x - p.x), p.yaw), -1.1, 1.1), notice);
   if (a === 'inspect') hp = 0.25; else if (a === 'phone' || a === 'watch') { hp = 0.35; hy *= 0.2; } else if (a === 'listen') { hp = 0.08 + 0.08 * Math.sin(time * 4 + seed); hy = 0; } else if (a === 'talk' || a === 'chat') hy = 0.15 * Math.sin(time * 1.3 + seed);
   /* la tête reste tournée vers l'avant pendant que les épaules balancent, et compense l'inclinaison du buste */
@@ -308,6 +309,7 @@ export function pushPerson(I, p, time) {
     let ua = -A * 0.9 * Math.sin(ap) + 0.04 * breath, el = 0.2 + mv * (p.run ? 1.25 : 0.25 + 0.4 * fw), spread = 0.03 * idle;
     if (a === 'cheer') { ua = 2.85; el = 0.2 + 0.25 * Math.sin(time * 11 + s); spread = -0.28; }   /* les deux bras en l'air */
     else if (a === 'hang') { ua = 3.05; el = 0.05; spread = -0.05; }   /* suspendu par les bras (trapèze, tyrolienne, liane) */
+    else if (sit) { ua = 1.12 + s * 0.22 * (p.vire || 0); el = 0.5; spread = 0.12; }   /* les mains sur le volant, qui tournent avec lui */
     else if (a === 'fly') { ua = 1.57 + 1.45; el = 0; spread = -0.1; }   /* les bras en avant, comme un boulet */
     else if (s === -1) {
       if (a === 'think') { ua = 2.25; el = 2.05 + 0.1 * Math.sin(time * 5); }   /* la main sur la tête */
@@ -369,8 +371,8 @@ export function pushPet(I, d, time) {
   if (isSmallPet(d.kind)) { pushSmallPet(I, d, time); return; }
   const cat = d.kind === 'cat', sc = (d.sc || 1) * PERSON_K * (d.breed === 'small' ? 0.72 : 1), mv = d.mv || 0, ph = (d.phase || 0) * 1.6;
   const lg = d.breed === 'long' ? 1.45 : 1, lh = d.breed === 'long' ? 0.6 : 1;   /* teckel : long et bas sur pattes */
-  const R = M4.mul(M4.T(d.x, d.y, d.z), M4.RZ(d.yaw), M4.S(sc));
-  pushShadow(I, d.x, d.y, d.z, 0.09 * sc, 0.05 * sc, d.yaw);
+  const R = M4.mul(d.M || M4.mul(M4.T(d.x, d.y, d.z), M4.RZ(d.yaw)), M4.S(sc));   /* M : au volant d'un bolide */
+  if (!d.M) pushShadow(I, d.x, d.y, d.z, 0.09 * sc, 0.05 * sc, d.yaw);
   const sit = d.sit ? 1 : 0, trot = mv * Math.abs(Math.sin(ph)), breathe = (1 - mv) * Math.sin(time * 2.4 + (d.seed || 0));
   /* trot : le corps rebondit à chaque foulée et tangue un peu ; au repos, il respire */
   const Bd = M4.mul(R, M4.T(0, 0, 0.075 - 0.046 * (1 - lh) + 0.012 * trot + 0.002 * breathe), M4.RY(-0.5 * sit + 0.07 * mv * Math.sin(ph * 2)), M4.RX(d.nap ? 0 : 0.05 * mv * Math.sin(ph)));

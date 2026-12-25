@@ -1,4 +1,4 @@
-/* La vitrine : un objet du jeu, seul, en 3D, dans une petite toile (trophées, meubles, animaux de la maison ; l'objet gagné à la fin d'une enquête).
+/* La vitrine : un objet du jeu, seul, en 3D, dans une petite toile (trophées, meubles, animaux de la maison ; bolides du Grand Prix ; l'objet gagné à la fin d'une enquête).
    C'est le vrai moteur qui le dessine, dans un coin de la scène, juste avant l'image suivante ; on recopie ce coin dans la toile, et la scène se redessine par-dessus.
    Une vignette est dessinée une fois, quelques-unes par image ; un plateau tournant l'est à chaque image tant qu'il est dans la page : on le fait tourner au doigt. */
 import { M4 } from '../core/math3d.js';
@@ -7,6 +7,7 @@ import { furnitureOf } from '../game/furniture.js';
 import { THEMES } from '../game/themes.js';
 import { trophyParts } from '../game/trophies.js';
 import { makeCylPart } from '../geom/primitives.js';
+import { COULEURS, lookJoueur, pushBolide } from '../kart/bolides.js';
 import { pushPet } from '../render/actors.js';
 import { flattenParts, GLR, makeCamera } from '../render/gl.js';
 
@@ -15,7 +16,8 @@ const rug = f => [makeCylPart(0, 0, 0, 0.74, 0.012, 36, f.rug[0], f.rug[0], { sm
 const SORTS = {
   trophee: id => ({ parts: trophyParts(id) }),
   meuble: id => { const f = furnitureOf(id); return { parts: f.rug ? rug(f) : f.make() }; },
-  animal: id => ({ box: [0.17, 0.25], insts: t => { const I = []; pushPet(I, { ...petLook(id), x: 0, y: 0, z: 0, yaw: -0.5, phase: 0, mv: 0, seed: 1, sc: 1.4, sit: false }, t); return I; } })
+  animal: id => ({ box: [0.17, 0.25], insts: t => { const I = []; pushPet(I, { ...petLook(id), x: 0, y: 0, z: 0, yaw: -0.5, phase: 0, mv: 0, seed: 1, sc: 1.4, sit: false }, t); return I; } }),
+  bolide: id => { const [style, c] = id.split('/'), [col, col2] = COULEURS[c]; return { box: [0.42, 0.62], insts: t => { const I = []; pushBolide(I, { id: 0, style, col, col2, look: lookJoueur(), x: 0, y: 0, z: 0, sol: 0, yaw: -0.5, v: 0, roule: 0, volant: 0, glisse: 0 }, t); return I; } }; }   /* 'bolide:requin/2' : une carrosserie et sa couleur */
 };
 const model = key => { const [k, id] = key.split(':'); return SORTS[k](id); };
 

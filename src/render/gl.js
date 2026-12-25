@@ -72,12 +72,14 @@ export const GLR = (() => {
   /* Ombres portées : SM_Z = plus grande hauteur ; la carte d'ombre est une « carte des hauteurs vue du soleil ».
      Un point (x, y, z) s'y lit en (x + sun.x·z, y + sun.y·z) : s'il y a là quelque chose de plus haut que lui, il est à l'ombre. */
   const SM_Z = '10.0', SM_SIZE = 2048;
+  /* la brume (kart/scene.js) : vD, la distance à la caméra ; uBrume = 0, il n'y en a pas (toutes les vues des villes) */
+  const BRUME = `uniform float uBrume; uniform vec3 uFond; float clair(float d){ float q = d * uBrume; return exp(-q * q); }`;
   const VS_F = `attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol; attribute float aKind;
     uniform mat4 uVP, uM; uniform vec4 uInst; uniform vec2 uSun;
-    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK, vD; varying vec3 vS; varying vec3 vSunDir;
     ${SWAY}
     void main(){ vec4 w = uM * vec4(aPos, 1.0); w.xyz = sway(w.xyz, step(0.1, fract(aKind))); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind;
-      vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); vSunDir = normalize(vec3(-uSun.x, -uSun.y, 1.0)); gl_Position = uVP * w; }`;
+      vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); vSunDir = normalize(vec3(-uSun.x, -uSun.y, 1.0)); gl_Position = uVP * w; vD = gl_Position.w; }`;
   const VS_D = `attribute vec3 aPos; uniform vec2 uSun, uBox; varying float vZ;
     void main(){ vZ = aPos.z; gl_Position = vec4((aPos.x + uSun.x * aPos.z - uBox.x) / uBox.y, (aPos.y + uSun.y * aPos.z - uBox.x) / uBox.y, 1.0 - clamp(aPos.z / ${SM_Z}, 0.0, 1.0) * 2.0, 1.0); }`;
   const FS_D = `precision highp float; varying float vZ;
@@ -90,7 +92,8 @@ export const GLR = (() => {
     uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
     uniform sampler2D uSM; uniform vec4 uSh; uniform vec2 uBox;
-    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
+    ${BRUME}
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK, vD; varying vec3 vS; varying vec3 vSunDir;
     float lit(vec2 uv, float bias){ vec4 t = texture2D(uSM, uv); return step((t.r + t.g / 255.0) * ${SM_Z}, max(vS.z, 0.0) + bias); }   /* la carte part du sol (0) : plus bas (plage, quais), une case vide n'est pas une ombre */
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
@@ -150,12 +153,13 @@ export const GLR = (() => {
         }
         if (uNight > 0.0 && vK > 2.5) c = mix(c, vK > 3.5 ? vC.rgb : vec3(1.0, 0.86, 0.48), uNight);
       }
+      if (vK < 4.5) c = mix(uFond, c, clair(vD));   /* sorte 5 : une lumière lointaine (étoile, lune, lampe), que la brume ne cache pas */
       gl_FragColor = vec4(c, vC.a * (abs(vK - 1.05) < 0.01 ? 1.0 + 1.3 * uSnow : 1.0));   /* sur la neige, le quadrillage (sorte 1,05) est tracé plus fort */
     }`;
   /* Contours épaissis à l'écran ; fonctionne en projection orthographique et en perspective */
   const VS_L = `attribute vec3 aPos; attribute vec3 aOther; attribute float aSide;
     uniform mat4 uVP, uM; uniform vec2 uView; uniform float uW;
-    varying vec2 vW;
+    varying vec2 vW; varying float vD;
     ${SWAY}
     void main(){
       float sw = step(1.5, abs(aSide)), side = sign(aSide);
@@ -167,18 +171,19 @@ export const GLR = (() => {
       vec2 d = (pb - pa) * uView; float l = length(d);
       d = l > 1e-5 ? d / l : vec2(1.0, 0.0);
       vec2 nrm = vec2(-d.y, d.x) * side * uW;
-      gl_Position = vec4((pa + nrm / uView) * a.w, a.z - 0.0005 * a.w, a.w);
+      gl_Position = vec4((pa + nrm / uView) * a.w, a.z - 0.0005 * a.w, a.w); vD = a.w;
     }`;
   const FS_L = `#ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
     #else
     precision mediump float;
     #endif
-    uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW;
+    ${BRUME}
+    uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW; varying float vD;
     void main(){ if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
-      gl_FragColor = uCol; }`;
-  const VS_W = `attribute vec3 aPos; attribute float aA; uniform mat4 uVP; varying vec2 vW; varying float vA;
-    void main(){ vW = aPos.xy; vA = aA; gl_Position = uVP * vec4(aPos, 1.0); }`;
+      gl_FragColor = vec4(uCol.rgb, uCol.a * clair(vD * 2.6)); }`;   /* au loin, les contours s'effacent avant les couleurs */
+  const VS_W = `attribute vec3 aPos; attribute float aA; uniform mat4 uVP; varying vec2 vW; varying float vA, vD;
+    void main(){ vW = aPos.xy; vA = aA; gl_Position = uVP * vec4(aPos, 1.0); vD = gl_Position.w; }`;
   /* L'eau se calcule en haute précision : ses vagues sont des sinus de (position × fréquence + temps). En précision moyenne (16 bits sur beaucoup
      de tablettes et de téléphones), ces grands nombres n'ont plus assez de chiffres : les vagues deviennent des pavés, surtout loin de l'origine, vers les bords. */
   const FS_W = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -187,7 +192,8 @@ export const GLR = (() => {
     precision mediump float;
     #endif
     uniform float uT, uGlint; uniform vec3 uWA, uWB, uGl; uniform int uMode; uniform vec4 uClip;
-    varying vec2 vW; varying float vA;
+    ${BRUME}
+    varying vec2 vW; varying float vA, vD;
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
       float w = sin(vW.x * 2.6 + uT * 1.2) * 0.5 + sin(vW.y * 3.4 - uT * 0.9 + vW.x * 0.8) * 0.5 + sin((vW.x - vW.y) * 6.1 + uT * 1.9) * 0.25;
@@ -203,7 +209,7 @@ export const GLR = (() => {
         float h = mod(gl_FragCoord.y + floor((w + 1.5) * 2.0) * 3.0, 7.0);
         if (h < 1.1) c *= 0.78;
       }
-      gl_FragColor = vec4(c, vA);
+      gl_FragColor = vec4(mix(uFond, c, clair(vD)), vA);
     }`;
   /* Ciel en dégradé, dessiné derrière tout en vue perspective */
   const VS_K = `attribute vec2 aP; varying float vY; void main(){ vY = aP.y; gl_Position = vec4(aP, 0.999, 1.0); }`;
@@ -232,8 +238,8 @@ export const GLR = (() => {
     pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
     pw = prog(VS_W, FS_W, ['aPos', 'aA']);
     ps = prog(VS_S, FS_S, ['aPos']);
-    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uBox']);
-    uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uBox', 'uBrume', 'uFond']);
+    uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind', 'uBrume', 'uFond']);
     /* carte d'ombre : une texture où l'on dessine les hauteurs vues du soleil (refaite quand la ville ou le soleil change) */
     pd = prog(VS_D, FS_D, ['aPos']); uni(pd, UD, ['uSun', 'uBox']);
     sm.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, sm.tex);
@@ -244,7 +250,7 @@ export const GLR = (() => {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sm.tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
     sm.ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip']);
+    uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip', 'uBrume', 'uFond']);
     uni(ps, US, ['uVP', 'uCol', 'uClip']);
     pk = prog(VS_K, FS_K, ['aP']);
     uni(pk, UK, ['uTop', 'uHor', 'uLow', 'uHz']);
@@ -324,15 +330,16 @@ export const GLR = (() => {
     gl.viewport(0, 0, VW, VH);
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (cam.persp) {
-      const sky = skyColors(T);
+    const sky = cam.persp && skyColors(T);
+    if (sky) {
       gl.useProgram(pk); attribs(1); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
       gl.uniform3fv(UK.uTop, sky.top); gl.uniform3fv(UK.uHor, sky.hor); gl.uniform3fv(UK.uLow, sky.low); gl.uniform1f(UK.uHz, cam.horizonNdc);
       gl.bindBuffer(gl.ARRAY_BUFFER, skyBuf); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     }
     /* 1. faces opaques */
-    gl.useProgram(pf); attribs(4);
+    const brume = V => { gl.uniform1f(V.uBrume, o.brume || 0); gl.uniform3fv(V.uFond, sky ? sky.hor : T.bg); };
+    gl.useProgram(pf); attribs(4); brume(U);
     setM(U.uVP, cam.vp); gl.uniform3fv(U.uL, T.light); gl.uniform1i(U.uMode, o.mode);
     gl.uniform3fv(U.uTint, T.tint); gl.uniform1f(U.uSat, T.sat ?? 1); gl.uniform1f(U.uSnow, T.snow || 0);
     gl.uniform1f(U.uAutumn, T.autumn || 0); gl.uniform1f(U.uNight, T.night || T.glow || 0); gl.uniform1f(U.uSepia, T.sepia || 0); gl.uniform1f(U.uSpring, T.spring || 0);
@@ -363,12 +370,12 @@ export const GLR = (() => {
     }
     /* 3. eau animée */
     gl.depthMask(false);
-    gl.useProgram(pw); attribs(2);
+    gl.useProgram(pw); attribs(2); brume(UW);
     setM(UW.uVP, cam.vp); gl.uniform1f(UW.uT, o.time); gl.uniform1f(UW.uGlint, T.glint ?? 1); gl.uniform1i(UW.uMode, o.mode);
     gl.uniform3fv(UW.uWA, T.waterA); gl.uniform3fv(UW.uWB, T.waterB); gl.uniform3fv(UW.uGl, T.glintCol); gl.uniform4fv(UW.uClip, o.clip || NOCLIP);
     for (const s of statics) if (s.mesh.water) drawWater(s.mesh.water);
     /* 4. contours */
-    gl.useProgram(pl); attribs(3);
+    gl.useProgram(pl); attribs(3); brume(UL);
     setM(UL.uVP, cam.vp); gl.uniform2f(UL.uView, VW, VH); gl.uniform2f(UL.uWind, o.time, o.wind ?? 1);
     gl.uniform1f(UL.uW, (ink ? 1.25 : 0.8) * dpr);
     gl.uniform4fv(UL.uCol, ink ? [0.11, 0.13, 0.15, 0.95] : T.lineCol);

@@ -25,6 +25,7 @@ import { prog, SAVE, saveGame } from '../game/save.js';
 import { baseZoom, fingers, S } from '../game/state.js';
 import { closeTable, resetTable, TABLE, tableAt, tableTap, tableTargets } from '../game/tabletop.js';
 import { W } from '../game/world.js';
+import { KART } from '../kart/grand-prix.js';
 import { GLR, makeCamera } from '../render/gl.js';
 import { toggleBag } from './bag.js';
 import { renderCalcPanel } from './calc-panel.js';
@@ -240,7 +241,7 @@ export function bindEvents() {
   jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend);
 
   window.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || KART.on) return;   /* la course a ses propres touches (ui/kart-panel.js) */
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
     if (sleeping()) return;

@@ -6,7 +6,7 @@
      vue     '2d' (plan vu de dessus) | 'iso' (perspective isométrique) | 'derriere' (caméra dans le dos du détective ;
              sinon cette vue se gagne avec les affaires à 3 étoiles, voir game/reward.js)
      verrou  liste parmi 'vue', 'ville', 'mode', 'design', ou 'tout' : l'élève ne peut plus changer ces réglages
-     mode    'enquete' | 'express' | 'defi' | 'depart' | 'aventure'         ville  identifiant de ville (grid, radial, coastal, medieval, zero, rives)
+     mode    'enquete' | 'express' | 'defi' | 'depart' | 'aventure' | 'kart' (circuit : plage, montagne, ville, volcan, neopolis)         ville  identifiant de ville (grid, radial, coastal, medieval, zero, rives)
      niveau  '6e' | '5e' | '4e' | 'auto' (affaires express)    theme  identifiant d'ambiance (jour, pastel, encre, soir, nuit, hiver, automne, ancien)
      leger   1 : affichage léger                               classe 1 : mode classe (vidéoprojecteur)
      intro   0 : pas d'écran d'accueil (« Comment veux-tu jouer ? »), on joue tout de suite
@@ -32,9 +32,10 @@ function readConfig() {
   return {
     vue: ['2d', 'iso', 'derriere'].includes(vue) ? vue : null,
     lock,
-    mode: { enquete: 'story', story: 'story', express: 'express', defi: 'daily', daily: 'daily', tuto: 'depart', depart: 'depart', aventure: 'aventure' }[mode] || null,
+    mode: { enquete: 'story', story: 'story', express: 'express', defi: 'daily', daily: 'daily', tuto: 'depart', depart: 'depart', aventure: 'aventure', kart: 'kart' }[mode] || null,
     ville: low(get('ville')) || null,
     niveau: { '6e': 1, '5e': 2, '4e': 3, auto: 'auto' }[niveau] || null,
+    circuit: low(get('circuit')) || null,
     theme: low(get('theme')) || null,
     leger: yes(get('leger')),
     classe: yes(get('classe')),

@@ -24,7 +24,10 @@ import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { fingers, S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
 import { W } from '../game/world.js';
+import { CIRCUITS } from '../kart/circuits.js';
+import { kartSave } from '../kart/grand-prix.js';
 import { closeDlg, openDlg } from './dialog.js';
+import { openGrandPrix } from './kart-panel.js';
 import { hail } from './paint.js';
 import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
@@ -86,6 +89,7 @@ export function renderHome() {
   renderProfileChip(); $('btnMaison').style.display = maisonAllowed() ? '' : 'none';
   $('storyMeta').textContent = isDone(sc) && !replaying(sc) ? 'Toutes les villes sont résolues : refais celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
   $('btnStart').textContent = started() ? 'Continuer' : 'Commencer';
+  { const k = kartSave(), n = CIRCUITS.filter(c => k.circuits[c.id]).length; $('kartMeta').textContent = n ? `${n}/${CIRCUITS.length} circuits • ${CIRCUITS.reduce((s, c) => s + ((k.circuits[c.id] || {}).etoiles || 0), 0)} ★` : 'Cinq circuits'; }
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
   document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('imposed', c.dataset.mode === CFG.mode));
@@ -115,6 +119,7 @@ export function openHome() { closeDlg(true); renderHome(); $('homeModal').classL
 /* Lance un mode depuis l'accueil ; city : ville choisie sur la frise (grande enquête) */
 export function playMode(mode, city) {
   SFX.ensure(); $('homeModal').classList.remove('show'); document.body.classList.add('started'); closeDlg(true);
+  if (mode === 'kart') { openGrandPrix(CFG.circuit); return; }
   if (mode !== 'story') { setMode(mode); return; }
   if (!city && !started()) { setMode('depart'); return; }   /* toute première partie : le départ guidé */
   const id = city || storyCity();

@@ -36,6 +36,7 @@ const LIMITS = {
   chercher: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   interface: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   etapes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  kart: r => [[r.issues.length === 0, r.issues.slice(0, 5).join(' ; ')]],
   ascenseur: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   novice: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   bulle: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
@@ -102,6 +103,8 @@ for (const [width, height] of [[390, 780], [780, 360], [1366, 768]]) await play(
 for (const [width, height] of [[360, 640], [780, 360]]) await play('etapes', 'etapes.js', { width, height, title: `etapes.js — ${width} × ${height}` });
 /* L'ascenseur d'un immeuble : on le touche, on entre, on choisit l'étage */
 for (const [width, height] of [[360, 640], [780, 360]]) await play('ascenseur', 'ascenseur.js', { width, height, title: `ascenseur.js — ${width} × ${height}` });
+/* Le Grand Prix : les calculs, chaque circuit couru en entier, les commandes, les écrans, le retour en ville */
+for (const [width, height] of [[360, 640], [390, 780], [780, 360], [1366, 768]]) await play('kart', 'kart.js', { width, height, title: `kart.js — ${width} × ${height}` });
 /* Tout le reste du jeu */
 for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['aventure', 'aventure.js']]) await play(name, file);
 await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisit ses fêtes : aucune n'est imposée */

@@ -195,7 +195,8 @@
         <span class="home-who"><button class="pbtn" id="btnMaison">🏡 Ma maison</button><button class="pbtn" id="btnProfil" style="display:none"></button><span class="home-grade" id="homeGrade"></span></span>
       </header>
       <p class="home-intro" id="homeIntro"></p>
-      <div class="home-main"><div class="mode-card main" data-mode="story"><b>La grande enquête</b><span class="mode-meta" id="storyMeta"></span><button class="pbtn green" id="btnStart">Continuer</button></div></div>
+      <div class="home-main"><div class="mode-card main" data-mode="story"><b>La grande enquête</b><span class="mode-meta" id="storyMeta"></span><button class="pbtn green" id="btnStart">Continuer</button></div>
+        <div class="mode-card" data-mode="kart"><b>Le Grand Prix</b><p>Une course de karts : la bonne réponse donne un turbo !</p><span class="mode-meta" id="kartMeta"></span><button class="pbtn" id="btnKart">Courir</button></div></div>
       <details class="home-fold" id="homeModes"><summary>Autres jeux</summary><div class="mode-cards">
         <div class="mode-card" data-mode="express"><b>Affaire express</b><p>Une énigme courte, à ton niveau.</p>
           <span class="seg-group lvl-seg" id="expLvls" aria-label="Niveau"><button class="seg-btn" data-tier="auto" title="Le niveau s'adapte à tes réussites">Auto</button><button class="seg-btn" data-tier="1">6e</button><button class="seg-btn" data-tier="2">5e</button><button class="seg-btn" data-tier="3">4e</button></span>
@@ -259,6 +260,8 @@
     <div class="panel-head"><span>🎒 Sacoche</span><button class="pbtn" id="btnCloseBag" aria-label="Fermer la sacoche">✕</button></div>
     <div class="bag-body" id="bagBody"></div>
   </aside>
+
+  <div class="kart" id="kart" hidden></div>
 
   <div class="toast" id="toast"></div>
 

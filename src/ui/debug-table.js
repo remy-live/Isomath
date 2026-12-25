@@ -17,10 +17,12 @@ import { jumpTo } from '../game/save.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
+import { CIRCUITS } from '../kart/circuits.js';
 import { WEATHERS } from '../render/weather.js';
 import { applyDesign, applyFete } from './design.js';
 import { renderProgress } from './hud.js';
 import { PITCH_MAX, setPov } from './input.js';
+import { essayerGrandPrix } from './kart-panel.js';
 import { toast } from './toast.js';
 
 const KEY = 'isomacro_teste';
@@ -82,6 +84,11 @@ function build() {
   const done = advSave().done, adv = el('table', { className: 'tt' }, el('tr', {}, ...['N°', 'Chapitre', 'Genre', 'Lieu', '★'].map(t => el('th', { textContent: t }))));
   CHAPTERS.forEach((c, i) => adv.append(tr(String(i + 1), cell(`a:${c.id}`, `${c.icon} ${c.title}`, c.intro, () => advGoto(i)), TYPES[c.type] || c.type, c.city ? CITY_DEFS[c.city].label : 'Géomé-Ville', '★'.repeat(done[c.id] || 0))));
   body.append(section("L'aventure des nombres", 'Un clic lance le chapitre, même s\'il n\'est pas encore débloqué.', el('div', { className: 'tt-scroll' }, adv)));
+
+  /* --- le Grand Prix : une ligne par circuit --- */
+  const gp = el('table', { className: 'tt' }, el('tr', {}, ...['Circuit', 'Course', 'Dernier tour', 'Podium'].map(t => el('th', { textContent: t }))));
+  for (const C of CIRCUITS) gp.append(tr(el('td', { className: 'tt-name', textContent: C.nom }), ...[['depart', 'Partir'], ['tour', 'Dernier tour'], ['podium', 'Arrivée']].map(([k, t]) => el('td', {}, cell(`k:${C.id}:${k}`, t, `${C.nom} : ${t.toLowerCase()}`, () => essayerGrandPrix(C.id, k))))));
+  body.append(section('Le Grand Prix', 'Tous les circuits sont ouverts pendant le debug. « Arrivée » joue la course d\'un coup, sans une erreur.', el('div', { className: 'tt-scroll' }, gp)));
 
   /* --- affaires express : une ligne par modèle, une case par niveau --- */
   const ex = el('table', { className: 'tt' }, el('tr', {}, el('th', { textContent: 'Modèle' }), ...[1, 2, 3].map(t => el('th', { textContent: TIER_LVL[t] }))));

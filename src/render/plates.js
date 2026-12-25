@@ -31,7 +31,7 @@ const GLYPH = {
 };
 const H = 0.19, ADV = 0.135, PEN = 0.02;   /* hauteur d'un chiffre, pas d'un chiffre au suivant, demi-épaisseur du trait (en carreaux) */
 const MESH = new Map(), TALL = 0.41, MARGE = 0.07, TICK = 0.11;   /* hauteur d'une plaque et largeur de son liseré ; demi-longueur d'une graduation */
-const wide = txt => 0.24 + 0.13 * txt.length + MARGE;   /* largeur d'une plaque, liseré compris : elle s'élargit pour « 12 » ou « −3 » */
+export const plateWidth = txt => 0.24 + 0.13 * txt.length + MARGE;   /* largeur d'une plaque, liseré compris : elle s'élargit pour « 12 » ou « −3 » */
 
 const roundRect = (w, h, r, z, col) => {
   const pts = [];
@@ -43,7 +43,7 @@ const roundRect = (w, h, r, z, col) => {
 /* la plaque d'un texte, centrée à l'origine, à plat : un liseré blanc, le fond de couleur, les chiffres blancs, dans cet ordre et dans le même plan */
 function plateMesh(txt, col) {
   const key = txt + col; if (MESH.has(key)) return MESH.get(key);
-  const w = wide(txt), faces = [roundRect(w, TALL, 0.11, 0, '#ffffff'), roundRect(w - MARGE, TALL - MARGE, 0.08, 0, col)], z = 0;
+  const w = plateWidth(txt), faces = [roundRect(w, TALL, 0.11, 0, '#ffffff'), roundRect(w - MARGE, TALL - MARGE, 0.08, 0, col)], z = 0;
   [...txt].forEach((ch, i) => {
     const x0 = (i - (txt.length - 1) / 2) * ADV - 0.28 * H, P = p => [x0 + p[0] * H, (p[1] - 0.5) * H];
     for (const line of GLYPH[ch] || []) {
@@ -73,7 +73,7 @@ export function pushPlates(I, cam) {
   const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z), R), alpha: true, noLine: true, air: true }); };   /* air : le dernier nombre dépasse un peu du bord de la ville, il reste entier */
   /* Une plaque se pose contre son axe, juste après la graduation, sans jamais le recouvrir : son écart dépend du côté qu'elle lui présente
      (tournée d'un quart de tour, c'est sa longueur qui est en travers). spanX, spanY : ses demi-dimensions le long des abscisses et des ordonnées. */
-  const spanX = txt => (lying ? TALL : wide(txt)) * big / 2, spanY = txt => (lying ? wide(txt) : TALL) * big / 2, gap = TICK + 0.04, out = C.gridOut || C.mini ? -1 : 1;   /* out : sur la plage d'une mini-ville, ou dans le vide autour d'une île ronde, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */
+  const spanX = txt => (lying ? TALL : plateWidth(txt)) * big / 2, spanY = txt => (lying ? plateWidth(txt) : TALL) * big / 2, gap = TICK + 0.04, out = C.gridOut || C.mini ? -1 : 1;   /* out : sur la plage d'une mini-ville, ou dans le vide autour d'une île ronde, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */
   const axes = axesShown() && !PLAN.on, seen = (i, o, a, b) => (i >= o ? i - o <= W.axes[a].k * (A1 - o) : o - i <= W.axes[b].k * (o - A0));   /* plan : les nombres sont écrits à l'écran, plus gros (render/guide-marks.js) */
   for (let i = A0; axes && i <= A1; i++) {   /* sans les axes, il ne reste que les nombres peints du lieu (dalles, cadran) */
     if ((i - ox) % step !== 0) continue;

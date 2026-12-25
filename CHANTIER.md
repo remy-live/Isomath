@@ -132,6 +132,7 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v75 : **Néopolis**, 69e enquête, un très grand monde du futur (33 carreaux de large ; `C.size`, `game/survol.js`, néons la nuit) ; trois leçons de plus (agrandir, triangle rectangle, somme et différence). **L'ascenseur** du Grand Hôtel refait : cabine meublée, liftier, portes, on la touche pour entrer, panneau avec le nom de chaque étage, parking compris. **La petite carte** : plus grande, on y voit tout de suite le détective. **L'énoncé** reste affiché pendant toute l'aide, et une livraison dit quoi faire quand on a trouvé l'animal. **Les étapes** : pastilles cochées en haut de la bulle, liste des étapes validées, que l'on peut relire et refaire.
 - v76 : la règle du plan s'allonge et se raccourcit (poignée ↔ au bout, `stretch`) ; ses poignées restent dans le plan ; les instruments sont dessinés plus grands sur un petit écran (`trousseK`).
 - v77 : l'équerre s'agrandit elle aussi, en tirant le milieu de son grand côté.
+- v78 : **le Grand Prix des nombres** (`src/kart/`, `ui/kart-panel.js`), une course de karts à six en trois tours sur cinq circuits (plage, montagne, ville la nuit, volcan, piste arc-en-ciel de Néopolis) ; à chaque porte, un calcul et trois réponses, du niveau Tables au niveau 3e. Cinq bolides, six couleurs, trois vitesses, aide à la conduite, podium, étoiles et records.
 
 ## Reste à faire
 

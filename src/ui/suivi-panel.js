@@ -30,6 +30,7 @@ function card(p) {
     <div class="suivi-blocs">${list('Ce qui va bien', b.good, few)}${list('À retravailler', b.hard, b.rows.length ? 'Rien pour l\'instant.' : few)}${list('Ses erreurs les plus fréquentes', b.errs, 'Aucune erreur notée.')}</div>
     ${b.hard.length ? '<p class="suivi-note">Pour l\'aider : accueil, puis « S\'entraîner ». Chaque notion s\'y revoit en une minute.</p>' : ''}
     ${b.rows.length ? `<details class="method"><summary>Le détail, notion par notion</summary>${b.rows.map(r => `<div class="skill-row"><span>${r.label}</span><span class="skill-bar"><i style="width:${Math.round(r.k * 100)}%"></i></span><span>${r.ok}/${r.n}</span></div>`).join('')}<p class="suivi-note">Réussies du premier coup, sans se faire accompagner.</p></details>` : ''}
+    ${p.save.kart && p.save.kart.courses ? `<p class="suivi-note">Grand Prix : ${p.save.kart.courses} course${s(p.save.kart.courses)}, ${p.save.kart.justes} calcul${s(p.save.kart.justes)} juste${s(p.save.kart.justes)} sur ${p.save.kart.poses}.</p>` : ''}
     ${b.since ? `<p class="suivi-note">Compté depuis le ${b.since.split('-').reverse().join('/')}.</p>` : ''}</section>`;
 }
 

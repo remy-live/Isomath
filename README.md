@@ -17,6 +17,8 @@ Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui
 
 **⛰ Mont-Gradin** est bâtie sur **trois terrasses** (altitudes 0 m, 12 m et 24 m) reliées par cinq **escaliers** ; pas de voitures. Le quadrillage suit chaque niveau. Quatre bâtiments y ont une **porte 🚪** : on « entre » avec le bouton d'action pour une **épreuve** de trois questions tirées au hasard sur le thème du lieu (Bibliothèque : décimaux et fractions ; Horlogerie : heures et angles ; Atelier du géomètre : périmètre, aire, angles ; Salle du Trésor : priorités, relatifs, facteur manquant). Une étoile par bonne réponse, le meilleur score est gardé, chaque nouvelle étoile rapporte une pièce. C'est un écran d'épreuve : on ne se promène pas à l'intérieur. Pour en ajouter : `C.doors` dans une ville et une entrée dans `game/trials.js`.
 
+**🏁 Le Grand Prix des nombres** (mode `kart`, une carte de l'accueil) : une course de karts à part des villes, cinq circuits, cinq concurrents ; à chaque porte, un calcul et trois réponses : on passe par la bonne. Voir « Le Grand Prix ».
+
 **🧮 L'aventure des nombres** (mode `aventure`, à côté de la grande enquête) : un scénario de calcul, d'abord en 19 chapitres (`game/adventure-chapters.js`).
 1. le départ guidé ; 2. retrouver des cases de la table de Pythagoria ; 3. **cadeaux multiples** (table 2, 3, 5, 6, 9 ou 10, choisie au début du chapitre ou imposée par le réglage `table`) ; 4-5. **compléments à 10 puis à 100** ;
 6-8. **l'Entrepôt**, un lieu fermé façon Sokoban : on pousse les caisses sur les dalles (bouton d'action, « Annuler le coup », « Recommencer ») ; 9-11. **caisses somme et produit** (poser les deux caisses de produit 24 et de somme 10 : 6 et 4, pas 8 et 3) ; 12-13. **égalités à trous** ;
@@ -115,7 +117,7 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 |---|---|
 | `vue` | `2d` (plan vu de dessus), `iso` (isométrique), `derriere` (caméra dans le dos du détective, gratuite dans ce cas) |
 | `verrou` | `vue`, `ville`, `mode`, `design`, ou `tout` : les boutons correspondants disparaissent |
-| `mode` | `depart` (le départ guidé ; `tuto` marche encore), `enquete`, `express`, `defi` |
+| `mode` | `depart` (le départ guidé ; `tuto` marche encore), `enquete`, `express`, `defi`, `aventure`, `kart` (avec `circuit` : `plage`, `montagne`, `ville`, `volcan` ou `neopolis`) |
 | `ville` | `hameau`, `chemins`, `village`, `grid`, `radial`, `coastal`, `medieval`, `zero`, `rives`, `pytha`, `manoir`, `tortue`, `gradin`, `butte`, `mega`, `foire`, `college`, `plage`, `montagne`, `chateau`, `garage`, `galeries`, `zoo`, `cirque`, `parc`, `metro`, `jungle`, `usine`, `station`, et les lieux `chapiteau`, `temple` |
 | `niveau` | `6e`, `5e`, `4e`, `auto` (affaires express) |
 | `theme` | `jour`, `pastel`, `encre`, `soir`, `nuit`, `hiver`, `automne`, `ancien`, `noel`, `halloween`, `paques` |
@@ -177,6 +179,7 @@ src/
     nav.js            grille de passage et chemins (A*)
     loader.js         chargement d'une ville
     save.js state.js audio.js coords.js
+  kart/               le Grand Prix : circuits.js ★ (les cinq circuits), calculs.js ★ (les calculs des portes, par niveau), et le moteur de la course
   world/              construire une ville (decor.js : décor automatique ; fetes-decor.js : décor des fêtes)
     kit.js            sols, obstacles, mobilier (PROP), objets à regarder
     grid-city.js      générateur de ville quadrillée (îlots, trottoirs, canal, ponts)
@@ -628,3 +631,15 @@ Néopolis, 2326 (`cities/neopolis.js`) : une ville ronde qui flotte au-dessus de
 - **L'arrivée** (`survol: true` dans la définition, `game/survol.js`) : le monde se voit en entier derrière l'introduction, puis la vue descend en tournant jusqu'au détective ; elle se dépêche dès qu'il marche.
 - **La nuit** : la « nature » d'une face (`face.kind`, `render/gl.js`) fait briller une vitre (3, lumière chaude) ou un néon (4, il garde sa couleur). Un lieu dont le ciel est clair (`bg`) prend le ciel de la nuit quand elle tombe.
 - **Ses leçons** : agrandir depuis un point, le triangle rectangle, la somme et la différence.
+
+## Le Grand Prix (v78)
+
+Une course de karts en trois tours, à six. À chaque porte, un calcul et trois passages de couleur : la bonne réponse donne un turbo (trois de suite, un super turbo), une mauvaise fait tourner sur soi-même et montre l'égalité juste. Tant que `KART.on` est vrai, `main.js` fait vivre et dessine la course à la place de la ville ; en sortant, la ville est là où on l'a laissée.
+
+- **Un circuit** (`kart/circuits.js`) est une fiche : `points` (la ligne du milieu, `[x, y, hauteur]`, dans un carré de 64), `w` (la demi-largeur), puis, en parts du tour, `portes`, `turbos` (part, file), `sauts` (tremplins) et `pieces` (part, file, combien) ; le ciel, la `brume`, les couleurs de la piste et la musique. `kart/piste.js` en tire une courbe fermée régulière : tout se repère par l'avancée `s` et l'écart `d` (positif à gauche). Garder au moins 5 carreaux entre deux morceaux de piste, ou une hauteur d'écart pour un pont.
+- **Son décor** (`kart/decors.js`) : `relief` (la hauteur du sol loin de la piste), `teinte`, et `monter(A)` qui pose des objets avec `A.semer`, `A.poser` et des animations avec `A.anims`.
+- **Les calculs** (`kart/calculs.js`), par niveau : Tables, 6e, 5e, 4e, 3e. Chaque sorte rend l'énoncé, la réponse et de vraies erreurs d'élèves. Le test refait chaque calcul de son côté : un énoncé d'une forme nouvelle s'ajoute aussi à `verifie` (`tests/scenarios/kart.js`).
+- **Conduire** (`kart/conduite.js`) : le kart avance seul, on ne fait que tourner (moitié gauche ou droite de l'écran, flèches). Avec l'aide à la conduite, il suit la route et l'on choisit seulement sa file ; toucher une réponse suffit. Sans elle, on tient le volant. Les concurrents se trompent aussi (`juste`, `kart/bolides.js`) ; ils attendent un peu qui est loin derrière, et rattrapent un peu qui est loin devant.
+- **La brume** (`o.brume` donné à `GLR.frame`) fond le lointain dans le ciel ; elle vaut 0 dans les villes. Nature de face 5 (`face.kind`) : une lumière que la brume ne cache pas.
+- **Ce qui est gardé** (`SAVE.kart`) : les réglages, et par circuit la meilleure place, le meilleur temps à chaque vitesse, les étoiles. Un circuit s'ouvre quand on a fini une course sur le précédent. La page Suivi donne le nombre de calculs justes.
+- **Essayer** : tableau de test, « Le Grand Prix » (départ, dernier tour, arrivée de chaque circuit). `KART.auto` (vrai ou faux) fait conduire les tests, en répondant juste ou faux.
