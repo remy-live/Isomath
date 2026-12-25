@@ -382,8 +382,8 @@ export const GLR = (() => {
     setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);
     for (const s of statics) drawFill(s.mesh.alpha);
    
-    gl.uniform4fv(U.uClip, o.clip || NOCLIP);
     for (const it of insts) {
+      gl.uniform4fv(U.uClip, it.air ? NOCLIP : o.clip || NOCLIP);
       if (!it.alpha) { if (it.mesh.alpha.n) { setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, 0); drawFill(it.mesh.alpha); } continue; }
       setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, it.flat ? 1 : 0);
       drawFill(it.mesh.fill); drawFill(it.mesh.alpha);

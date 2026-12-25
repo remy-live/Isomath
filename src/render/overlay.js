@@ -22,7 +22,7 @@ import { tableTargets } from '../game/tabletop.js';
 import { curTheme } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
-import { drawGuideMarks, MARKS } from './guide-marks.js';
+import { drawGuideMarks, MARKS, meBox } from './guide-marks.js';
 import { drawWeather } from './weather.js';
 import { beacons } from '../ui/draft.js';
 import { guideTells } from '../ui/guide.js';
@@ -342,6 +342,7 @@ export function drawOverlay(cam, vis, dt) {
       c.fillStyle = '#fff'; c.font = '900 12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(SIDE.active === g ? '…' : '!', q.x, q.y - 3.5); }
     if (d < 2.2) label(g, g.name, q.x, q.y + 15, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 38 - d);
   }
+  { const b = meBox(cam); if (b) LAB.taken.push(b); }   /* le nom d'un lieu ne passe pas sous l'étiquette du détective */
   placeLabels(c, vis, t); drawGuideMarks(c, cam, vis, t);
   /* repère du détective (visible même derrière un bâtiment) ; vu de dessus au départ, son portrait le remplace */
   if (!MARKS.faces) { const q = pr(P.x, P.y, P.z + 0.62), b = Math.sin(t * 4) * 2.5; c.fillStyle = '#f59e0b'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x - 7, q.y - 9 + b); c.lineTo(q.x + 7, q.y - 9 + b); c.lineTo(q.x, q.y + 1 + b); c.closePath(); c.stroke(); c.fill(); }

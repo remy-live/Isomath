@@ -44,7 +44,7 @@ const MARK = 1.02;   /* la sorte des marques du repère (axes, graduations) : la
 export function buildHelpers(C) {
   const gl = [], ax = [], { ox, oy } = C.math;
   const seg = (x0, y0, x1, y1, w) => {
-    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2; if (!C.inside(mx, my)) return;
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, [a, b] = C.land; if (!C.inside(mx, my) && !(C.gridOut && Math.min(x0, y0) >= a && Math.max(x1, y1) <= b)) return;
     if (C.stepped && C.stepped(mx, my)) return;   /* pas de trait sur un escalier : posé à plat, il flotterait au-dessus des marches */
     const zz = C.zAt(mx, my); if (zz < -0.2) return;
     const z = (C.terraced ? zz : Math.min(zz, 0)) + 0.011, h = w / 2, vert = x0 === x1;   /* ville en terrasses : le quadrillage suit chaque niveau */

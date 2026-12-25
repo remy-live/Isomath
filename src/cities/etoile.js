@@ -8,9 +8,9 @@ import { circlePts, makePath } from '../world/paths.js';
 
 export default {
   id: 'radial',
-  label: "Place de l'Étoile", icon: '◎', meta: 'Anneaux : 300 m et 600 m • 6 avenues', yaw: 0.0, pitch: 0.8, showGrid: false, showAxes: false,
+  label: "Place de l'Étoile", icon: '◎', meta: 'Anneaux : 300 m et 600 m • 6 avenues', yaw: 0.0, pitch: 0.8, showGrid: true, showAxes: true,
   build() {
-    const C = newCity('radial');
+    const C = newCity('radial'); C.gridOut = true; C.clip = [-1.4, -1.4, 19.2, 19.2];   /* l'île est ronde : le quadrillage continue dans le vide, jusqu'aux axes */
     const O = 9, R = 8.95, pal = PAL, D2R = Math.PI / 180;
     const pol = (r, a, t = 0) => [O + Math.cos(a) * r - Math.sin(a) * t, O + Math.sin(a) * r + Math.cos(a) * t];
     C.inside = (x, y) => Math.hypot(x - O, y - O) < R - 0.06;

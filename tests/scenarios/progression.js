@@ -167,6 +167,7 @@
   G.setMode('story');
   { /* la découverte : au bon point la caméra plonge, la trace apparaît et reste, le détective recule d'un pas ; puis la vue revient */
     const run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, drawn = () => { const I = []; G.pushTraces(I); return I.length; };
+    for (const id of G.CITY_ORDER) { const d = G.CITY_DEFS[id]; if (!d.showAxes && id !== 'pytha' && id !== 'totem') issues.push(`${id} : les énoncés donnent des coordonnées, mais on ne voit pas les axes`); }   /* Pythagoria a sa table, le Totem ses runes */
     for (const id of G.CITY_ORDER) G.QUESTS[id].steps.forEach((st, i) => { if (st.trace && !G.traceKnown(st.trace)) issues.push(`trace inconnue : ${id}, étape ${i + 1} (« ${st.trace} »)`); if (st.trace && st.who) issues.push(`${id}, étape ${i + 1} : une trace et un témoin au même point`); });
     const id = 'hameau', p = G.prog(id); p.intro = true; p.step = 1; G.loadCity(id, { quiet: true, snap: true }); G.closeDlgForTest();
     const st = G.QUESTS[id].steps[1], t = G.toWorld(st.at), P = G.W.player, cat = G.W.npcs.find(n => n.cat);

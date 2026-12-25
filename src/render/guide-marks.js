@@ -73,8 +73,14 @@ function planRules(c, cam) {
   word(c, 'O', x, y, size, '#17202a');
 }
 
+/* la place de l'étiquette du détective, à l'écran : au-dessus de sa tête, ou de son portrait */
+const faceR = cam => Math.max(22, cam.scale * 0.34);
+function meSpot(cam) { const P = W.player, q = cam.proj(P.x, P.y, P.z + 0.5 * (P.sc || 1)); return [q.x, q.y - (MARKS.faces ? faceR(cam) + 18 : PLAN.on ? 40 : 32)]; }
+/* cette place, à garder libre des noms de lieux (render/overlay.js) ; null : pas d'étiquette */
+export function meBox(cam) { if (!MARKS.me || S.dlg) return null; const [x, y] = meSpot(cam); return [x - 52, y - 14, x + 52, y + 14]; }
+
 export function drawGuideMarks(c, cam, vis, t) {
-  const C = W.C, P = W.player, [A0, A1] = C.land, pr = (x, y, z = 0.05) => cam.proj(x, y, z), k = 0.5 + 0.5 * Math.sin(t * 4), big = Math.max(17, cam.scale * 0.25), face = Math.max(22, cam.scale * 0.34);
+  const C = W.C, P = W.player, [A0, A1] = C.land, pr = (x, y, z = 0.05) => cam.proj(x, y, z), k = 0.5 + 0.5 * Math.sin(t * 4), big = Math.max(17, cam.scale * 0.25), face = faceR(cam);
   const line = (a, b, col) => { const p = pr(...a), q = pr(...b); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 9; c.setLineDash([]); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke();
     c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([12, 10]); c.lineDashOffset = -t * 30; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; };
   if (DEPART.on && MARKS.faces) axisNames(c, cam);
@@ -90,7 +96,7 @@ export function drawGuideMarks(c, cam, vis, t) {
   if (MARKS.faces) { for (const k of W.pets) { const q = pr(k.x, k.y); catFace(c, q.x, q.y - Math.abs(Math.sin(k.phase * 0.5)) * 4, face * 0.87); } const q = pr(P.x, P.y); detectiveFace(c, q.x, q.y - Math.abs(Math.sin(P.phase)) * 3 * P.mv, face); }
   else if (PLAN.on) { const q = pr(P.x, P.y); detectiveFace(c, q.x, q.y, Math.max(17, Math.min(26, cam.scale * 0.5))); }
   if (MARKS.me && !S.dlg) {   /* où est le détective, au plus près : l'étiquette change pendant qu'il marche */
-    const m = toMath(P.x, P.y), q = pr(P.x, P.y, P.z + 0.5 * (P.sc || 1)); pointTag(c, q.x, q.y - (MARKS.faces ? face + 18 : PLAN.on ? 40 : 32), Math.round(m[0] / MARKS.unit) * MARKS.unit, Math.round(m[1] / MARKS.unit) * MARKS.unit, 16);
+    const m = toMath(P.x, P.y), [x, y] = meSpot(cam); pointTag(c, x, y, Math.round(m[0] / MARKS.unit) * MARKS.unit, Math.round(m[1] / MARKS.unit) * MARKS.unit, 16);
   }
   if (MARKS.medal) {   /* une médaille d'or : de loin, un point qui brille ; de près, on lit ce qui y est gravé */
     const m = MARKS.medal, q = pr(m.x, m.y, m.z), r = cam.scale * 0.27;
