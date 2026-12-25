@@ -82,7 +82,7 @@ export function drawGuideMarks(c, cam, vis, t) {
   if (MARKS.red !== null) { const x = C.math.ox + MARKS.red; line([x, C.math.oy], [x, A1], RED); badge(c, pr(x, C.math.oy - 0.5), fmtCoord(MARKS.red), RED, big + 3 * k); }
   if (MARKS.blue !== null) { const y = C.math.oy + MARKS.blue; line([C.math.ox, y], [A1, y], BLUE); badge(c, pr(C.math.ox - 0.5, y), fmtCoord(MARKS.blue), BLUE, big + 3 * k); }
   const goal = MARKS.ring && toWorld(MARKS.ring);
-  if (goal && !awayArrow(c, vis, pr(goal[0], goal[1]), t)) {
+  if (goal && (DEPART.on || !awayArrow(c, vis, pr(goal[0], goal[1]), t))) {   /* le départ montre toujours toute l'île */
     const q = pr(goal[0], goal[1]), r = Math.max(20, cam.scale * 0.42), f = Math.max(0.35, Math.sin(cam.pitch));
     c.fillStyle = 'rgba(250,204,21,0.45)'; c.strokeStyle = '#f59e0b'; c.lineWidth = 4; c.beginPath(); c.ellipse(q.x, q.y, r * 0.8, r * 0.8 * f, 0, 0, TAU); c.fill(); c.stroke();
     const u = (t * 0.9) % 1; c.globalAlpha = 1 - u; c.lineWidth = 3; c.beginPath(); c.ellipse(q.x, q.y, r * (0.8 + u * 0.7), r * (0.8 + u * 0.7) * f, 0, 0, TAU); c.stroke(); c.globalAlpha = 1;

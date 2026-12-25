@@ -127,7 +127,7 @@ export function chapterDone(pov, st = null) {
   burstConfetti(W.player.x, W.player.y);
   const text = (run.again ? 'Enquête refaite, détective !' : all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est complet ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective !` : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or.`) + `\n${run.text}`;
   const buttons = [...(maisonAllowed() ? [{ label: '🏡 Voir chez moi', cls: '', fn: () => enterMaison() }] : []), { label: 'Rester ici', cls: '' }];   /* « Rester ici » ou la ville suivante en dernier : c'est le bouton mis en avant */
-  if (next) buttons.push({ label: `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
+  if (next) buttons.push({ label: SIMPLE.on ? 'Ville suivante' : `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
   const pet = petFrom(W.id), gain = maisonAllowed() && !run.again ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
   const res = { who: all && !run.again ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, tale: st ? spoken(st) : '', model: gain ? trophyParts(W.id) : null, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
   /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */

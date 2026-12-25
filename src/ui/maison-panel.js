@@ -7,6 +7,7 @@ import { SFX } from '../game/audio.js';
 import { coinsLeft } from '../game/cosmetics.js';
 import { furnitureOf } from '../game/furniture.js';
 import { atMaison, CAM_KEYS, canStore, forSale, goMaison, maisonAllowed, maisonSave, newRooms, nextRoom, patPet, placeName, putFurniture, rebuildMaison, solvedCount, stockOf, storeFurniture, turnFurniture, whyNot } from '../game/maison.js';
+import { setPlan } from '../game/plan.js';
 import { curProfile } from '../game/profiles.js';
 import { isDone, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
@@ -109,7 +110,7 @@ export const placingGhost = () => { const p = PLACING.id && point(); return p ? 
 /* sur un téléphone, droit ou couché, on pose vu de dessus : les nombres des axes y sont les plus grands */
 const smallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 600;
 export function startPlacing(id, move = null) {
-  setPov(false);
+  setPov(false); setPlan(false);   /* poser un meuble a sa propre vue */
   PLACING.cam = PLACING.cam || Object.fromEntries(CAM_KEYS.map(k => [k, S[k]]));
   Object.assign(PLACING, { id, move, v: ['', ''], f: 0, r: move ? move.r || 0 : 0, top: smallScreen() }); W.frozen = true; W.player.path = null;
   document.body.classList.add('placing'); $('placeBar').classList.add('show');

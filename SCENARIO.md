@@ -19,14 +19,14 @@ Identifiant : `hameau` • pièce à retrouver : la première vis • 1 carreau 
 
 ### Étape 2 — L'abscisse change (6e)
 
-- **Énoncé** : Le voleur a la même ordonnée que le croisement (3 ; 3), mais son abscisse vaut 5. Où est-il allé ?
+- **Énoncé** : Le voleur est parti du croisement (3 ; 3). Ordonnée : la même. Abscisse : 5.
 - **Réponse** : aller en **(5 ; 3)** et inspecter.
 - **Indice** : L'ordonnée reste 3 : garde le même chemin. L'abscisse 5 se lit sur l'axe rouge.
 - **Ce qu'on apprend** : De la farine par terre ! C'est bien le point (5 ; 3).
 
 ### Étape 3 — L'ordonnée change (6e)
 
-- **Énoncé** : Le voleur se cache au point d'abscisse 3 et d'ordonnée 5.
+- **Énoncé** : Le voleur se cache tout près. Abscisse : 3. Ordonnée : 5.
 - **Réponse** : aller en **(3 ; 5)** et inspecter (témoin : Le Chaton Farine).
 - **Indice** : Reviens au croisement (3 ; 3), puis monte jusqu'au 5 bleu.
 - **Ce qu'on apprend** : Le Chaton Farine ! « Je voulais juste un croissant. Tiens, ta recette, et une vis du Compas d'Or. »
@@ -54,14 +54,14 @@ Identifiant : `chemins` • pièce à retrouver : la deuxième vis • 1 carreau
 
 ### Étape 3 — Deux carreaux plus loin (6e)
 
-- **Énoncé** : Depuis (6 ; 3), l'abscisse du voleur a augmenté de 2. Son ordonnée n'a pas changé.
+- **Énoncé** : Pars du croisement (6 ; 3). Abscisse : 2 de plus. Ordonnée : la même.
 - **Réponse** : aller en **(8 ; 3)** et inspecter.
 - **Indice** : Abscisse : 6 + 2. L'ordonnée reste 3.
 - **Ce qu'on apprend** : Encore un pétale ! 6 + 2 = 8 : c'est bien le point (8 ; 3).
 
 ### Étape 4 — Le dernier croisement (6e)
 
-- **Énoncé** : Le voleur se cache au dernier croisement : son abscisse et son ordonnée valent 6 toutes les deux.
+- **Énoncé** : Le voleur se cache au dernier croisement. Abscisse : 6. Ordonnée : 6 aussi.
 - **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : Le Chat Pétale).
 - **Indice** : Le 6 rouge et le 6 bleu : c'est le croisement le plus loin du 0.
 - **Ce qu'on apprend** : Le Chat Pétale ! « C'était pour offrir. Tiens, le bouquet, et une vis du Compas d'Or. »
@@ -89,7 +89,7 @@ Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m 
 
 ### Étape 3 — Les traces de pattes (6e)
 
-- **Énoncé** : Depuis (9 ; 4), l'abscisse augmente de 5, puis l'ordonnée augmente de 5. Où mènent les traces ?
+- **Énoncé** : Pars du point (9 ; 4). Abscisse : 5 de plus. Ordonnée : 5 de plus.
 - **Réponse** : aller en **(14 ; 9)** et inspecter (témoin : L'épicière).
 - **Indice** : Abscisse : 9 + 5. Ordonnée : 4 + 5.
 - **Ce qu'on apprend** : « Un chat masqué ? Il est passé devant mon épicerie, oui ! »
@@ -284,7 +284,7 @@ Identifiant : `medieval` • pièce à retrouver : la pointe sèche • 1 carrea
 
 ### Étape 2 — Le raccourci de Pythagore (4e)
 
-- **Énoncé** : Depuis la fontaine (9 ; 5), l'abscisse diminue de 4, puis l'ordonnée augmente de 3. Où est l'ombre ?
+- **Énoncé** : Pars de la fontaine (9 ; 5). Abscisse : 4 de moins. Ordonnée : 3 de plus.
 - **Réponse** : aller en **(5 ; 8)** et inspecter.
 - **Indice** : Abscisse : 9 − 4. Ordonnée : 5 + 3.
 - **Ce qu'on apprend** : Au pied du pont, une inscription est gravée dans la pierre…
@@ -308,7 +308,7 @@ Identifiant : `medieval` • pièce à retrouver : la pointe sèche • 1 carrea
 
 ### Étape 5 — Cinq cents mètres de la Chapelle (4e)
 
-- **Énoncé** : Elle se cache à 5 carreaux de la Chapelle (9 ; 12). Son abscisse vaut 13, son ordonnée est plus grande que 12.
+- **Énoncé** : Elle se cache à 5 carreaux de la Chapelle (9 ; 12). Abscisse : 13. Ordonnée : plus grande que 12.
 - **Réponse** : aller en **(13 ; 15)** et inspecter (témoin : La Fouine Médiatrice).
 - **Indice** : Écart des abscisses : 13 − 9 = 4. Cherche l'écart d des ordonnées : 4² + d² = 5².
 - **Ce qu'on apprend** : La Fouine Médiatrice ! « Trois, quatre, cinq… encore ce triangle ! Prends la pointe du Compas. »
@@ -342,7 +342,7 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon • Origine O a
 
 ### Étape 4 — Additionner des relatifs (5e)
 
-- **Énoncé** : Il était en (3 ; −3). Il ajoute −9 à son abscisse et 6 à son ordonnée. Où est-il ?
+- **Énoncé** : Pars du point (3 ; −3). Abscisse : ajoute −9. Ordonnée : ajoute 6.
 - **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : L'arbitre du Stade).
 - **Indice** : Abscisse : 3 + (−9). Ordonnée : (−3) + 6.
 - **Ce qu'on apprend** : « Il vient de filer vers le point opposé à celui d'ici ! »
@@ -358,7 +358,7 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon • Origine O a
 
 ### Étape 6 — Les opposés (5e)
 
-- **Énoncé** : Trouve le point dont l'abscisse et l'ordonnée sont les opposées de celles de (−6 ; 3).
+- **Énoncé** : Pars du point (−6 ; 3). Abscisse : l'opposé de −6. Ordonnée : l'opposé de 3.
 - **Réponse** : aller en **(6 ; −3)** et inspecter (témoin : Le Raton Relatif).
 - **Indice** : L'opposé de −6 est 6. L'opposé de 3 est −3.
 - **Ce qu'on apprend** : Le Raton Relatif ! « Moins par moins… je m'y perds moi-même. Voilà la mine du Compas ! »
@@ -401,7 +401,7 @@ Identifiant : `rives` • pièce à retrouver : la molette • 1 carreau = 100 m
 
 ### Étape 5 — Le dernier bond (4e)
 
-- **Énoncé** : Dernier bond, depuis (10 ; 15) : son abscisse diminue de 4, son ordonnée diminue de 6.
+- **Énoncé** : Dernier bond ! Pars du point (10 ; 15). Abscisse : 4 de moins. Ordonnée : 6 de moins.
 - **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : L'Hermine Vecteur).
 - **Indice** : Abscisse : 10 − 4. Ordonnée : 15 − 6.
 - **Ce qu'on apprend** : L'Hermine Vecteur ! « Tu m'as suivie à la trace… Tiens, voilà la molette du Compas d'Or ! »
@@ -415,14 +415,14 @@ Identifiant : `pytha` • pièce à retrouver : la boîte à mines • Case = ab
 
 ### Étape 1 — Première empreinte (6e)
 
-- **Énoncé** : Une empreinte de patte est sur la case 3 × 4 : abscisse 3, ordonnée 4.
+- **Énoncé** : Une empreinte de patte est sur la case 3 × 4. Abscisse : 3. Ordonnée : 4.
 - **Réponse** : aller en **(3 ; 4)** et inspecter (témoin : Le maître d'école).
 - **Indice** : Le 3 rouge, puis le 4 bleu. Cette case vaut 3 × 4 = 12.
 - **Ce qu'on apprend** : « Le chat est passé en récitant : 12, 24, 36… Il comptait de 12 en 12 ! »
 
 ### Étape 2 — Le facteur qui manque (6e)
 
-- **Énoncé** : Le chat est sur la case d'abscisse 8 qui vaut 56. Quelle est son ordonnée ?
+- **Énoncé** : Le chat est sur une case qui vaut 56. Abscisse : 8. Ordonnée : à toi de la trouver !
 - **Réponse** : aller en **(8 ; 7)** et inspecter (témoin : La libraire).
 - **Indice** : 8 × ? = 56. Récite la table de 8.
 - **Ce qu'on apprend** : « Il a traversé en courant ! 8 × 7 = 56, bien vu, détective. »
@@ -473,7 +473,7 @@ Identifiant : `manoir` • pièce à retrouver : l'anneau • 1 carreau = 2 m �
 
 ### Étape 2 — La cuisinière (6e)
 
-- **Énoncé** : La cuisinière a la même ordonnée que le majordome (2 ; 5), mais son abscisse vaut 10.
+- **Énoncé** : Pars du majordome (2 ; 5). Ordonnée : la même. Abscisse : 10.
 - **Réponse** : aller en **(10 ; 5)** et inspecter (témoin : La cuisinière).
 - **Indice** : Garde l'ordonnée 5, et traverse le salon tout droit.
 - **Ce qu'on apprend** : « J'ai entendu un tiroir grincer dans le bureau ! »
@@ -481,7 +481,7 @@ Identifiant : `manoir` • pièce à retrouver : l'anneau • 1 carreau = 2 m �
 
 ### Étape 3 — Le tiroir du bureau (5e)
 
-- **Énoncé** : Depuis la cuisinière (10 ; 5), l'abscisse diminue de 4, puis l'ordonnée augmente de 3.
+- **Énoncé** : Pars de la cuisinière (10 ; 5). Abscisse : 4 de moins. Ordonnée : 3 de plus.
 - **Réponse** : aller en **(6 ; 8)** et inspecter.
 - **Indice** : Abscisse : 10 − 4. Ordonnée : 5 + 3. On entre dans le bureau par le salon.
 - **Ce qu'on apprend** : Te voilà dans le bureau. Un tiroir est ouvert… et il y a des traces de pattes !
@@ -504,7 +504,7 @@ Identifiant : `manoir` • pièce à retrouver : l'anneau • 1 carreau = 2 m �
 
 ### Étape 6 — La cachette (5e)
 
-- **Énoncé** : « Mon abscisse est le triple de 3. Mon ordonnée vaut 2 de plus que mon abscisse. »
+- **Énoncé** : Le coupable se cache ici. Abscisse : le triple de 3. Ordonnée : 2 de plus que l'abscisse.
 - **Réponse** : aller en **(9 ; 11)** et inspecter (témoin : Le Chat Baignoire).
 - **Indice** : Abscisse : 3 × 3. Ordonnée : ce nombre, plus 2.
 - **Ce qu'on apprend** : Le Chat Baignoire, derrière le panier à linge ! « Voilà le collier, et l'anneau du Compas d'Or. »
@@ -524,7 +524,7 @@ Identifiant : `tortue` • pièce à retrouver : la pointe de rechange • 1 car
 
 ### Étape 2 — Sur le chemin du bas (6e)
 
-- **Énoncé** : Depuis (5 ; 5), l'abscisse du voleur a augmenté de 8. Son ordonnée n'a pas changé.
+- **Énoncé** : Pars du croisement (5 ; 5). Abscisse : 8 de plus. Ordonnée : la même.
 - **Réponse** : aller en **(13 ; 5)** et inspecter.
 - **Indice** : Abscisse : 5 + 8. L'ordonnée reste 5.
 - **Ce qu'on apprend** : Des empreintes dans le sable !
@@ -582,7 +582,7 @@ Identifiant : `gradin` • pièce à retrouver : la vis du pivot • 1 carreau =
 
 ### Étape 3 — L'horloger (6e)
 
-- **Énoncé** : L'horloger a la même ordonnée que (9 ; 9), mais une abscisse plus grande de 5.
+- **Énoncé** : L'horloger. Pars du point (9 ; 9). Abscisse : 5 de plus. Ordonnée : la même.
 - **Réponse** : aller en **(14 ; 9)** et inspecter (témoin : L'horloger).
 - **Indice** : L'ordonnée reste 9. Abscisse : 9 + 5.
 - **Ce qu'on apprend** : « Il est passé en courant ! Il a fait peur au chat de la bibliothécaire. »
@@ -633,7 +633,7 @@ Identifiant : `butte` • pièce à retrouver : la bague striée • 1 carreau =
 
 ### Étape 3 — Au premier étage (5e)
 
-- **Énoncé** : Depuis (16 ; 2), l'abscisse diminue de 4, puis l'ordonnée augmente de 10. Monte l'escalier !
+- **Énoncé** : Pars du point (16 ; 2). Abscisse : 4 de moins. Ordonnée : 10 de plus. Monte l'escalier !
 - **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : La jardinière).
 - **Indice** : Abscisse : 16 − 4. Ordonnée : 2 + 10. Les escaliers sont au milieu de chaque côté.
 - **Ce qu'on apprend** : « Il est passé par ici ! Il a fait peur au chat du jardinier, qui s'est sauvé. »
@@ -676,7 +676,7 @@ Identifiant : `mega` • pièce à retrouver : l'écrou • 1 carreau = 100 m �
 
 ### Étape 2 — En taxi (6e)
 
-- **Énoncé** : Depuis (3 ; 3), le taxi a gardé la même ordonnée. L'abscisse a été multipliée par 5.
+- **Énoncé** : Le taxi est parti du carrefour (3 ; 3). Abscisse : 5 fois plus grande. Ordonnée : la même.
 - **Réponse** : aller en **(15 ; 3)** et inspecter.
 - **Indice** : Abscisse : 3 × 5. L'ordonnée reste 3.
 - **Ce qu'on apprend** : Un ticket de taxi par terre ! Il y a un message au dos.
@@ -699,7 +699,7 @@ Identifiant : `mega` • pièce à retrouver : l'écrou • 1 carreau = 100 m �
 
 ### Étape 5 — Vers le Théâtre (5e)
 
-- **Énoncé** : Depuis (12 ; 6), l'abscisse diminue de 6, puis l'ordonnée augmente de 9. Où est-il ?
+- **Énoncé** : Pars du point (12 ; 6). Abscisse : 6 de moins. Ordonnée : 9 de plus.
 - **Réponse** : aller en **(6 ; 15)** et inspecter.
 - **Indice** : Abscisse : 12 − 6. Ordonnée : 6 + 9.
 - **Ce qu'on apprend** : Des traces de pattes devant le Théâtre ! Sur l'affiche, il y a un mot…
@@ -726,7 +726,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m 
 
 ### Étape 2 — Le prix des tickets (6e)
 
-- **Énoncé** : 3 tickets à 2 € et 1 ticket à 6 € : le prix total est l'abscisse. L'ordonnée est 9.
+- **Énoncé** : Abscisse : le prix total de 3 tickets à 2 € et 1 ticket à 6 €. Ordonnée : 9.
 - **Réponse** : aller en **(12 ; 9)** et inspecter.
 - **Indice** : 3 × 2, puis ajoute 6.
 - **Ce qu'on apprend** : Un ticket déchiré, au pied du Kiosque ! « Il voulait faire un tour de manège. »
@@ -734,14 +734,14 @@ Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m 
 
 ### Étape 3 — Quatre tours de roue (5e)
 
-- **Énoncé** : Le voleur a fait 4 tours de 90 secondes. La durée totale, en minutes, est l'abscisse. L'ordonnée est 9.
+- **Énoncé** : Le voleur a fait 4 tours de 90 secondes. Abscisse : la durée totale, en minutes. Ordonnée : 9.
 - **Réponse** : aller en **(6 ; 9)** et inspecter (témoin : Le forain de la Grande Roue).
 - **Indice** : 4 × 90 secondes, puis divise par 60 : il y a 60 secondes dans une minute.
 - **Ce qu'on apprend** : « Quatre tours de Grande Roue, oui ! Puis il a demandé de la barbe à papa. »
 
 ### Étape 4 — Un quart, un dixième (5e)
 
-- **Énoncé** : Le stand de barbe à papa : son abscisse est 25 % de 60, son ordonnée est le dixième de 60.
+- **Énoncé** : Le stand de barbe à papa. Abscisse : 25 % de 60. Ordonnée : le dixième de 60.
 - **Réponse** : aller en **(15 ; 6)** et inspecter (témoin : La marchande de barbe à papa).
 - **Indice** : 25 %, c'est un quart : 60 ÷ 4. Le dixième : 60 ÷ 10.
 - **Ce qu'on apprend** : « Il m'a pris la plus grosse ! Il voulait essayer les autos tamponneuses. »
@@ -756,7 +756,7 @@ Identifiant : `foire` • pièce à retrouver : le ressort • 1 carreau = 10 m 
 
 ### Étape 6 — Le chien de la gaufrière (6e)
 
-- **Énoncé** : Le chien de la gaufrière est là où l'abscisse est la moitié de 12, l'ordonnée le double de 6. Ramène-le en (9 ; 6).
+- **Énoncé** : Le chien de la gaufrière. Abscisse : la moitié de 12. Ordonnée : le double de 6. Ramène-le en (9 ; 6).
 - **Livraison** : le chien de la gaufrière. Bon animal en **(6 ; 12)** ; leurres en (12 ; 6), (6 ; 6).
 - **Destinataire** : La gaufrière, en (9 ; 6).
 - **Indice** : Abscisse : 12 ÷ 2. Ordonnée : 2 × 6.
@@ -896,7 +896,7 @@ Identifiant : `plage` • pièce à retrouver : la vis • 1 carreau = 10 m • 
 
 ### Étape 4 — Le chien du pêcheur (6e)
 
-- **Énoncé** : Le chien a la même ordonnée que le pêcheur (13 ; 9). Son abscisse vaut 9 de moins. Ramène-le au pêcheur.
+- **Énoncé** : Le chien du pêcheur (13 ; 9). Ordonnée : la même. Abscisse : 9 de moins. Ramène-le au pêcheur.
 - **Livraison** : le chien du pêcheur. Bon animal en **(4 ; 9)** ; leurres en (9 ; 4), (4 ; 7).
 - **Destinataire** : Le pêcheur, en (13 ; 9).
 - **Indice** : L'ordonnée reste 9. Abscisse : 13 − 9.
@@ -971,7 +971,7 @@ Identifiant : `montagne` • pièce à retrouver : la molette dorée • 1 carre
 
 ### Étape 4 — Le chien de la skieuse (5e)
 
-- **Énoncé** : Le chien a la même abscisse que la skieuse (9 ; 5). Son ordonnée vaut 5 − (−2). Ramène-le à la skieuse.
+- **Énoncé** : Le chien de la skieuse (9 ; 5). Abscisse : la même. Ordonnée : 5 − (−2). Ramène-le à la skieuse.
 - **Livraison** : le chien de la skieuse. Bon animal en **(9 ; 7)** ; leurres en (9 ; 3), (7 ; 5).
 - **Destinataire** : La skieuse, en (9 ; 5).
 - **Indice** : Soustraire −2, c'est ajouter 2.
@@ -987,7 +987,7 @@ Identifiant : `montagne` • pièce à retrouver : la molette dorée • 1 carre
 
 ### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : Son abscisse et son ordonnée valent toutes les deux l'écart, en degrés, entre 3 °C et −12 °C.
+- **Énoncé** : Abscisse : l'écart, en degrés, entre 3 °C et −12 °C. Ordonnée : le même nombre.
 - **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Bouquetin Oméga).
 - **Indice** : De −12 à 0, puis de 0 à 3 : ajoute les deux.
 - **Ce qu'on apprend** : Le Bouquetin Oméga, derrière le Pic ! « Bêêê… Je voulais régler la météo. Tiens, ta molette. »
@@ -1052,7 +1052,7 @@ Identifiant : `chateau` • pièce à retrouver : la charnière • 1 carreau = 
 
 ### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : Le voleur se cache là où l'abscisse vaut −7 + 5 et l'ordonnée 3 − 7.
+- **Énoncé** : Le voleur se cache. Abscisse : −7 + 5. Ordonnée : 3 − 7.
 - **Réponse** : aller en **(−2 ; −4)** et inspecter (témoin : Le Chat Blason).
 - **Indice** : Pars de −7 et monte de 5. Puis pars de 3 et descends de 7.
 - **Ce qu'on apprend** : Le Chat Blason, derrière la forge ! « Tu comptes bien, pour un deux-pattes. Voilà la charnière. »
@@ -1087,7 +1087,7 @@ Identifiant : `garage` • pièce à retrouver : l'écrou papillon • 1 carreau
 
 ### Étape 2 — Le plein pour 200 km (6e)
 
-- **Énoncé** : La voiture consomme 6 litres pour 100 km. L'abscisse : le nombre de litres pour 200 km. L'ordonnée : 3.
+- **Énoncé** : La voiture consomme 6 litres pour 100 km. Abscisse : le nombre de litres pour 200 km. Ordonnée : 3.
 - **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : Le pompiste).
 - **Indice** : 200 km, c'est 2 fois 100 km : il faut 2 fois plus de litres.
 - **Ce qu'on apprend** : « Douze litres tout rond ! Puis il est allé laver sa voiture. »
@@ -1124,7 +1124,7 @@ Identifiant : `garage` • pièce à retrouver : l'écrou papillon • 1 carreau
 
 ### Étape 7 — Dix minutes à 90 km/h (5e)
 
-- **Énoncé** : Il roule à 90 km/h. Son abscisse et son ordonnée valent les kilomètres parcourus en 10 minutes.
+- **Énoncé** : Il roule à 90 km/h. Abscisse : les kilomètres parcourus en 10 minutes. Ordonnée : le même nombre.
 - **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Cambouis).
 - **Indice** : En 60 minutes, il fait 90 km. 10 minutes, c'est 6 fois moins.
 - **Ce qu'on apprend** : Le Chat Cambouis, au Contrôle Technique ! « Contrôle raté… Tenez, votre écrou papillon. »
@@ -1217,7 +1217,7 @@ Identifiant : `zoo` • pièce à retrouver : la rondelle • 1 carreau = 20 m �
 
 ### Étape 4 — Le chien de la fermière (6e)
 
-- **Énoncé** : Le chien a la même abscisse que la fermière (5 ; 3), et une ordonnée trois fois plus grande. Ramène-le-lui.
+- **Énoncé** : Le chien de la fermière (5 ; 3). Abscisse : la même. Ordonnée : trois fois plus grande. Ramène-le-lui.
 - **Livraison** : le chien de la fermière. Bon animal en **(5 ; 9)** ; leurres en (9 ; 5), (3 ; 9).
 - **Destinataire** : La fermière, en (5 ; 3).
 - **Indice** : L'abscisse reste 5. Ordonnée : 3 × 3.
@@ -1233,7 +1233,7 @@ Identifiant : `zoo` • pièce à retrouver : la rondelle • 1 carreau = 20 m �
 
 ### Étape 6 — Le voleur (6e)
 
-- **Énoncé** : Le voleur se cache là où l'abscisse vaut 2 × 7 et l'ordonnée la moitié de 6.
+- **Énoncé** : Le voleur se cache. Abscisse : 2 × 7. Ordonnée : la moitié de 6.
 - **Réponse** : aller en **(14 ; 3)** et inspecter (témoin : Le Chat Rayure).
 - **Indice** : 2 × 7, puis 6 ÷ 2.
 - **Ce qu'on apprend** : Le Chat Rayure ! « Je voulais juste voir le lionceau. Tiens, ta rondelle. »
@@ -1278,7 +1278,7 @@ Identifiant : `cirque` • pièce à retrouver : la vis de réglage • 1 carrea
 
 ### Étape 3 — Devant les cages (5e)
 
-- **Énoncé** : Depuis (−3 ; −3), l'abscisse diminue de 2, puis l'ordonnée augmente de 3.
+- **Énoncé** : Pars du point (−3 ; −3). Abscisse : 2 de moins. Ordonnée : 3 de plus.
 - **Réponse** : aller en **(−5 ; 0)** et inspecter.
 - **Indice** : Abscisse : −3 − 2. Ordonnée : −3 + 3.
 - **Ce qu'on apprend** : Des poils de chat dans la sciure… et le caniche du clown a disparu, lui aussi !
@@ -1301,7 +1301,7 @@ Identifiant : `cirque` • pièce à retrouver : la vis de réglage • 1 carrea
 
 ### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : « Mon abscisse est l'opposé de −4. Mon ordonnée est le résultat de 4 − 3. »
+- **Énoncé** : Le voleur se cache. Abscisse : l'opposé de −4. Ordonnée : 4 − 3.
 - **Réponse** : aller en **(4 ; 1)** et inspecter (témoin : Le Chat Funambule).
 - **Indice** : L'opposé de −4, c'est 4.
 - **Ce qu'on apprend** : Le Chat Funambule ! « Tiens, ta vis… et celle du Compas d'Or. » Le Grand Chapiteau est ouvert !
@@ -1473,7 +1473,7 @@ Identifiant : `camping` • pièce à retrouver : la bague de serrage • 1 carr
 
 ### Étape 4 — Le chien de la campeuse (6e)
 
-- **Énoncé** : Le chien a la même ordonnée que la campeuse (11 ; 4). Son abscisse est le tiers de 15. Ramène-le-lui.
+- **Énoncé** : Le chien de la campeuse (11 ; 4). Ordonnée : la même. Abscisse : le tiers de 15. Ramène-le-lui.
 - **Livraison** : le chien de la campeuse. Bon animal en **(5 ; 4)** ; leurres en (3 ; 4), (4 ; 5).
 - **Destinataire** : La campeuse, en (11 ; 4).
 - **Indice** : Abscisse : 15 ÷ 3. L'ordonnée reste 4.
@@ -1530,7 +1530,7 @@ Identifiant : `stade` • pièce à retrouver : la vis de blocage • 1 carreau 
 
 ### Étape 4 — Le chien de la soigneuse (6e)
 
-- **Énoncé** : Le chien a la même ordonnée que la soigneuse (12 ; 9). Son abscisse est 6 fois plus petite. Ramène-le-lui.
+- **Énoncé** : Le chien de la soigneuse (12 ; 9). Ordonnée : la même. Abscisse : 6 fois plus petite. Ramène-le-lui.
 - **Livraison** : le chien de la soigneuse. Bon animal en **(2 ; 9)** ; leurres en (4 ; 9), (2 ; 3).
 - **Destinataire** : La soigneuse, en (12 ; 9).
 - **Indice** : Abscisse : 12 ÷ 6. L'ordonnée reste 9.
@@ -1586,7 +1586,7 @@ Identifiant : `gare` • pièce à retrouver : la vis moletée • 1 carreau = 1
 
 ### Étape 4 — Le chien du voyageur (6e)
 
-- **Énoncé** : Le voyageur est en (13 ; 5). Son chien : abscisse 13 − 8, ordonnée 5 + 3. Ramène-le-lui.
+- **Énoncé** : Le voyageur est en (13 ; 5). Son chien. Abscisse : 13 − 8. Ordonnée : 5 + 3. Ramène-le-lui.
 - **Livraison** : le chien du voyageur. Bon animal en **(5 ; 8)** ; leurres en (5 ; 5), (13 ; 8).
 - **Destinataire** : Le voyageur, en (13 ; 5).
 - **Indice** : Calcule les deux nombres : l'abscisse d'abord.
@@ -1643,7 +1643,7 @@ Identifiant : `aeroport` • pièce à retrouver : la branche brisée • 1 carr
 
 ### Étape 4 — Le chien du douanier (5e)
 
-- **Énoncé** : Le douanier est en (13 ; 6). Son chien : abscisse 13 − 8, ordonnée 6 − (−4). Ramène-le-lui.
+- **Énoncé** : Le douanier est en (13 ; 6). Son chien. Abscisse : 13 − 8. Ordonnée : 6 − (−4). Ramène-le-lui.
 - **Livraison** : le chien du douanier. Bon animal en **(5 ; 10)** ; leurres en (10 ; 5), (5 ; 6).
 - **Destinataire** : Le douanier, en (13 ; 6).
 - **Indice** : Soustraire −4, c'est ajouter 4.
@@ -1755,7 +1755,7 @@ Identifiant : `desert` • pièce à retrouver : la goupille d'argent • 1 carr
 
 ### Étape 4 — Le chien de la nomade (6e)
 
-- **Énoncé** : Le chien a la même ordonnée que la nomade (3 ; 12). Son abscisse est trois fois plus grande. Ramène-le-lui.
+- **Énoncé** : Le chien de la nomade (3 ; 12). Ordonnée : la même. Abscisse : trois fois plus grande. Ramène-le-lui.
 - **Livraison** : le chien de la nomade. Bon animal en **(9 ; 12)** ; leurres en (3 ; 4), (9 ; 4).
 - **Destinataire** : La nomade, en (3 ; 12).
 - **Indice** : Abscisse : 3 × 3. L'ordonnée reste 12.
@@ -1867,7 +1867,7 @@ Identifiant : `marche` • pièce à retrouver : la rondelle de cuivre • 1 car
 
 ### Étape 4 — Le chien de la fleuriste (6e)
 
-- **Énoncé** : Le chien a la même ordonnée que la fleuriste (4 ; 12). Son abscisse vaut 4 × 2,5. Ramène-le-lui.
+- **Énoncé** : Le chien de la fleuriste (4 ; 12). Ordonnée : la même. Abscisse : 4 × 2,5. Ramène-le-lui.
 - **Livraison** : le chien de la fleuriste. Bon animal en **(10 ; 12)** ; leurres en (8 ; 10), (10 ; 9).
 - **Destinataire** : La fleuriste, en (4 ; 12).
 - **Indice** : 4 × 2,5 : quatre fois deux et demi. L'ordonnée reste 12.
@@ -1988,7 +1988,7 @@ Identifiant : `ruines` • pièce à retrouver : le fil à plomb • 1 carreau =
 
 ### Étape 4 — Le chat de la mosaïste (4e)
 
-- **Énoncé** : La mosaïste est en (10 ; 11). Son chat : 3 de moins en abscisse, 4 de moins en ordonnée. Rapporte-le-lui.
+- **Énoncé** : La mosaïste est en (10 ; 11). Son chat. Abscisse : 3 de moins. Ordonnée : 4 de moins. Rapporte-le-lui.
 - **Livraison** : le chat de la mosaïste. Bon animal en **(7 ; 7)** ; leurres en (6 ; 8), (13 ; 7).
 - **Destinataire** : La mosaïste, en (10 ; 11).
 - **Indice** : Abscisse : 10 − 3. Ordonnée : 11 − 4.
@@ -2054,7 +2054,7 @@ Identifiant : `farwest` • pièce à retrouver : la chaîne d'arpenteur • 1 c
 
 ### Étape 4 — Le chien du cow-boy (5e)
 
-- **Énoncé** : Le cow-boy est en (8 ; 4). Son chien : abscisse 150 % de 8, ordonnée 50 % de 4. Ramène-le-lui.
+- **Énoncé** : Le cow-boy est en (8 ; 4). Son chien. Abscisse : 150 % de 8. Ordonnée : 50 % de 4. Ramène-le-lui.
 - **Livraison** : le chien du cow-boy. Bon animal en **(12 ; 2)** ; leurres en (4 ; 2), (12 ; 6).
 - **Destinataire** : Le cow-boy, en (8 ; 4).
 - **Indice** : 150 % de 8, c'est 8 et encore la moitié de 8.
@@ -2112,7 +2112,7 @@ Identifiant : `volcan` • pièce à retrouver : le niveau à bulle • 1 carrea
 
 ### Étape 4 — Le chien du géologue (4e)
 
-- **Énoncé** : Le géologue est en (−4 ; −4). Son chien : abscisse (−4) × (−1,5), ordonnée (−4) × (−1). Ramène-le-lui.
+- **Énoncé** : Le géologue est en (−4 ; −4). Son chien. Abscisse : (−4) × (−1,5). Ordonnée : (−4) × (−1). Ramène-le-lui.
 - **Livraison** : le chien du géologue. Bon animal en **(6 ; 4)** ; leurres en (−6 ; 4), (−6 ; −4).
 - **Destinataire** : Le géologue, en (−4 ; −4).
 - **Indice** : Deux nombres négatifs : leur produit est positif.
@@ -2169,7 +2169,7 @@ Identifiant : `vignoble` • pièce à retrouver : le mètre pliant • 1 carrea
 
 ### Étape 4 — Le chien du vendangeur (6e)
 
-- **Énoncé** : Le vendangeur est en (2 ; 10). Son chien : abscisse 5 × 2, ordonnée les six cinquièmes de 10. Ramène-le-lui.
+- **Énoncé** : Le vendangeur est en (2 ; 10). Son chien. Abscisse : 5 × 2. Ordonnée : les six cinquièmes de 10. Ramène-le-lui.
 - **Livraison** : le chien du vendangeur. Bon animal en **(10 ; 12)** ; leurres en (10 ; 8), (5 ; 12).
 - **Destinataire** : Le vendangeur, en (2 ; 10).
 - **Indice** : Un cinquième de 10, c'est 2 : prends-en six.
@@ -2397,7 +2397,7 @@ Identifiant : `biblio` • pièce à retrouver : la réglette des dixièmes • 
 
 ### Étape 4 — Le chat du conteur (6e)
 
-- **Énoncé** : Le conteur est en (11 ; 3). Son chat : abscisse 4,6 + 6,4, ordonnée 9,5 − 1,5. Rapporte-le-lui.
+- **Énoncé** : Le conteur est en (11 ; 3). Son chat. Abscisse : 4,6 + 6,4. Ordonnée : 9,5 − 1,5. Rapporte-le-lui.
 - **Livraison** : le chat du conteur. Bon animal en **(11 ; 8)** ; leurres en (11 ; 7), (10 ; 8).
 - **Destinataire** : Le conteur, en (11 ; 3).
 - **Indice** : 6 dixièmes et 4 dixièmes font une unité.
@@ -2447,14 +2447,14 @@ Identifiant : `supermarche` • pièce à retrouver : le poids étalon • 1 car
 
 ### Étape 2 — La caissière (4e)
 
-- **Énoncé** : La caissière. Pour x = 3, son abscisse vaut 2x − 10 et son ordonnée vaut x − 6.
+- **Énoncé** : La caissière. Calcule avec x = 3. Abscisse : 2x − 10. Ordonnée : x − 6.
 - **Réponse** : aller en **(−4 ; −3)** et inspecter (témoin : La caissière).
 - **Indice** : Remplace x par 3 : 2 × 3 − 10, puis 3 − 6.
 - **Ce qu'on apprend** : « Un petit animal aux joues gonflées ! Il a filé vers la boulangerie. »
 
 ### Étape 3 — Le boulanger (4e)
 
-- **Énoncé** : Le boulanger. Pour x = −2, son abscisse vaut 3 − x et son ordonnée vaut x² + 1.
+- **Énoncé** : Le boulanger. Calcule avec x = −2. Abscisse : 3 − x. Ordonnée : x² + 1.
 - **Réponse** : aller en **(5 ; 5)** et inspecter (témoin : Le boulanger).
 - **Indice** : Soustraire −2, c'est ajouter 2. Et (−2)², c'est 4.
 - **Ce qu'on apprend** : « Il m'a chipé un croissant ! Le chat de la poissonnière l'a pris en chasse. »
@@ -2462,7 +2462,7 @@ Identifiant : `supermarche` • pièce à retrouver : le poids étalon • 1 car
 
 ### Étape 4 — Le chat de la poissonnière (4e)
 
-- **Énoncé** : Le chat. Pour x = 4 : abscisse 2x − 6, ordonnée 3 − x. Rapporte-le à la poissonnière, en (−5 ; 1).
+- **Énoncé** : Le chat. Calcule avec x = 4. Abscisse : 2x − 6. Ordonnée : 3 − x. Rapporte-le à la poissonnière, en (−5 ; 1).
 - **Livraison** : le chat de la poissonnière. Bon animal en **(2 ; −1)** ; leurres en (2 ; 1), (−2 ; −1).
 - **Destinataire** : La poissonnière, en (−5 ; 1).
 - **Indice** : Remplace x par 4 : 2 × 4 − 6, puis 3 − 4.
@@ -2470,7 +2470,7 @@ Identifiant : `supermarche` • pièce à retrouver : le poids étalon • 1 car
 
 ### Étape 5 — Le voleur (4e)
 
-- **Énoncé** : Le voleur est dans la réserve. Pour x = −3 : abscisse 2x, ordonnée x² − 3.
+- **Énoncé** : Le voleur est dans la réserve. Calcule avec x = −3. Abscisse : 2x. Ordonnée : x² − 3.
 - **Réponse** : aller en **(−6 ; 6)** et inspecter (témoin : Le Hamster Promo).
 - **Indice** : 2 × (−3), puis (−3)² − 3. Attention : (−3)² est positif.
 - **Ce qu'on apprend** : Le Hamster Promo, les joues pleines ! « Mmpf… Che pecherai mes noichettes autrement. Tiens, ton poids. »
@@ -2567,7 +2567,7 @@ Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban • 1 
 
 ### Étape 3 — Le plongeur (6e)
 
-- **Énoncé** : Le plongeur. Son abscisse correspond à 30 m, son ordonnée à 10 m. Un carreau, c'est 2,5 m.
+- **Énoncé** : Le plongeur. Un carreau, c'est 2,5 m. Abscisse : les carreaux dans 30 m. Ordonnée : les carreaux dans 10 m.
 - **Réponse** : aller en **(12 ; 4)** et inspecter (témoin : Le plongeur).
 - **Indice** : 30 ÷ 2,5, puis 10 ÷ 2,5. Pense à : 4 × 2,5 = 10.
 - **Ce qu'on apprend** : « Elle m'a éclaboussé, puis elle a filé vers le toboggan, un chien derrière elle ! »
@@ -2671,14 +2671,14 @@ Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches �
 
 ### Étape 2 — Le régisseur (3e)
 
-- **Énoncé** : Le régisseur. Avec f(x) = 3x − 9, son abscisse est f(1) et son ordonnée est f(4).
+- **Énoncé** : Le régisseur. On donne f(x) = 3x − 9. Abscisse : f(1). Ordonnée : f(4).
 - **Réponse** : aller en **(−6 ; 3)** et inspecter (témoin : Le régisseur).
 - **Indice** : f(1) : remplace x par 1, donc 3 × 1 − 9. Fais pareil avec 4.
 - **Ce qu'on apprend** : « Un oiseau qui répétait toutes mes phrases ! Il a traversé la scène. »
 
 ### Étape 3 — La costumière (3e)
 
-- **Énoncé** : La costumière. Avec g(x) = x² − 3, son abscisse est g(3) et son ordonnée est g(−3).
+- **Énoncé** : La costumière. On donne g(x) = x² − 3. Abscisse : g(3). Ordonnée : g(−3).
 - **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : La costumière).
 - **Indice** : g(3) = 3² − 3. Et (−3)² est positif : (−3) × (−3).
 - **Ce qu'on apprend** : « Il m'a pris une plume de chapeau ! Et un chien a bondi derrière lui. »
@@ -2686,7 +2686,7 @@ Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches �
 
 ### Étape 4 — Le chien du metteur en scène (3e)
 
-- **Énoncé** : Le chien. Avec h(x) = −2x + 1 : abscisse h(3), ordonnée h(−2). Ramène-le au metteur en scène, en (0 ; −2).
+- **Énoncé** : Le chien. On donne h(x) = −2x + 1. Abscisse : h(3). Ordonnée : h(−2). Ramène-le au metteur en scène, en (0 ; −2).
 - **Livraison** : le chien du metteur en scène. Bon animal en **(−5 ; 5)** ; leurres en (5 ; 5), (−5 ; −3).
 - **Destinataire** : Le metteur en scène, en (0 ; −2).
 - **Indice** : h(3) = −2 × 3 + 1. Et −2 × (−2) = 4.
@@ -2694,7 +2694,7 @@ Identifiant : `theatre` • pièce à retrouver : le compas à pointes sèches �
 
 ### Étape 5 — Le voleur (3e)
 
-- **Énoncé** : Le voleur. Avec k(x) = 2x + 1 : son abscisse a pour image 1, son ordonnée est k(2,5).
+- **Énoncé** : Le voleur. On donne k(x) = 2x + 1. Abscisse : l'antécédent de 1. Ordonnée : k(2,5).
 - **Réponse** : aller en **(0 ; 6)** et inspecter (témoin : Le Perroquet Image).
 - **Indice** : Quel x donne 2x + 1 = 1 ? Pour l'ordonnée : 2 × 2,5 + 1.
 - **Ce qu'on apprend** : Le Perroquet Image ! « Image, image ! Coco voulait tracer des ronds. Tiens, ton compas. »
@@ -2894,14 +2894,14 @@ Identifiant : `aquarium` • pièce à retrouver : le fil de sonde • 1 carreau
 
 ### Étape 2 — Le plongeur (3e)
 
-- **Énoncé** : Le plongeur. Son abscisse est la solution de 2x + 10 = 0, son ordonnée celle de 3x − 6 = 0.
+- **Énoncé** : Le plongeur. Abscisse : la solution de 2x + 10 = 0. Ordonnée : la solution de 3x − 6 = 0.
 - **Réponse** : aller en **(−5 ; 2)** et inspecter (témoin : Le plongeur).
 - **Indice** : 2x = −10 : combien vaut x ? Puis 3x = 6.
 - **Ce qu'on apprend** : « Une bête ronde, gonflée, pleine de piquants ! Elle a filé vers les méduses. »
 
 ### Étape 3 — La biologiste (3e)
 
-- **Énoncé** : La biologiste. Son abscisse est la solution de 4x − 3 = 2x + 9, son ordonnée celle de x ÷ 2 = −1.
+- **Énoncé** : La biologiste. Abscisse : la solution de 4x − 3 = 2x + 9. Ordonnée : la solution de x ÷ 2 = −1.
 - **Réponse** : aller en **(6 ; −2)** et inspecter (témoin : La biologiste).
 - **Indice** : Enlève 2x des deux côtés : 2x − 3 = 9. Pour l'ordonnée : x est le double de −1.
 - **Ce qu'on apprend** : « Il s'est dégonflé d'un coup en me voyant ! Le chien du gardien a aboyé. »
@@ -3038,7 +3038,7 @@ Identifiant : `metro` • pièce à retrouver : la goupille • 1 carreau = 5 m 
 
 ### Étape 4 — Le chien de la voyageuse (6e)
 
-- **Énoncé** : Le chien a la même ordonnée que la voyageuse (5 ; 11). Son abscisse est le double. Ramène-le-lui.
+- **Énoncé** : Le chien de la voyageuse (5 ; 11). Ordonnée : la même. Abscisse : le double. Ramène-le-lui.
 - **Livraison** : le chien de la voyageuse. Bon animal en **(10 ; 11)** ; leurres en (10 ; 6), (5 ; 6).
 - **Destinataire** : La voyageuse, en (5 ; 11).
 - **Indice** : Abscisse : 2 × 5. L'ordonnée reste 11 : il est sur le même quai.
@@ -3151,7 +3151,7 @@ Identifiant : `jungle` • pièce à retrouver : le miroir de visée • 1 carre
 
 ### Étape 3 — Le gué (5e)
 
-- **Énoncé** : Depuis (0 ; −3), l'abscisse augmente de 3, puis l'ordonnée augmente de 2.
+- **Énoncé** : Pars du point (0 ; −3). Abscisse : 3 de plus. Ordonnée : 2 de plus.
 - **Réponse** : aller en **(3 ; −1)** et inspecter.
 - **Indice** : Abscisse : 0 + 3. Ordonnée : −3 + 2.
 - **Ce qu'on apprend** : Des empreintes sur les pierres… Sur l'autre rive, le chaman agite les bras !
@@ -3174,7 +3174,7 @@ Identifiant : `jungle` • pièce à retrouver : le miroir de visée • 1 carre
 
 ### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : « Mon abscisse est le résultat de −2 − 3. Mon ordonnée est l'opposé de −4. »
+- **Énoncé** : Le voleur se cache. Abscisse : −2 − 3. Ordonnée : l'opposé de −4.
 - **Réponse** : aller en **(−5 ; 4)** et inspecter (témoin : Le Chat Liane).
 - **Indice** : Pars de −2 et descends de 3. L'opposé de −4, c'est 4.
 - **Ce qu'on apprend** : Le Chat Liane ! « Voilà le miroir. » Et regarde : la porte du temple perdu est ouverte !
@@ -3241,7 +3241,7 @@ Identifiant : `temple` • pièce à retrouver : la clé de serrage • 1 carrea
 
 ### Étape 6 — Le voleur (6e)
 
-- **Énoncé** : « Mon abscisse : 81 ÷ 9. Mon ordonnée : 56 ÷ 8. »
+- **Énoncé** : Le voleur se cache. Abscisse : 81 ÷ 9. Ordonnée : 56 ÷ 8.
 - **Réponse** : aller en **(9 ; 7)** et inspecter (témoin : Le Chat des Ruines).
 - **Indice** : 9 × ? = 81. Puis 8 × ? = 56.
 - **Ce qu'on apprend** : Le Chat des Ruines ! « Voilà la clé. » Pour sortir, il reste trois portes : lis la stèle !
@@ -3345,7 +3345,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon • 1 carreau = 10 m �
 
 ### Étape 3 — Par boîtes de 12 (6e)
 
-- **Énoncé** : On range 108 pièces par boîtes de 12. Le nombre de boîtes est l'abscisse, et aussi l'ordonnée.
+- **Énoncé** : On range 108 pièces par boîtes de 12. Abscisse : le nombre de boîtes. Ordonnée : le même nombre.
 - **Réponse** : aller en **(9 ; 9)** et inspecter.
 - **Indice** : 12 × 10 = 120 : c'est trop. Essaie 12 × 9.
 - **Ce qu'on apprend** : Une caisse pleine de poils ! Et une fiche : « Sur 200 pièces, 3 % ont un défaut. »
@@ -3375,7 +3375,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon • 1 carreau = 10 m �
 
 ### Étape 7 — Le pupitre de réglage (3e)
 
-- **Énoncé** : Avec f(x) = 3x − 4 : l'abscisse est l'image de 4, l'ordonnée est l'antécédent de 32.
+- **Énoncé** : On donne f(x) = 3x − 4. Abscisse : l'image de 4. Ordonnée : l'antécédent de 32.
 - **Réponse** : aller en **(8 ; 12)** et inspecter.
 - **Indice** : Image de 4 : 3 × 4 − 4. Antécédent de 32 : quel x donne 3x − 4 = 32 ?
 - **Ce qu'on apprend** : Une étiquette tachée d'huile : « Pense à la cuve et aux horaires de l'usine. »
@@ -3417,7 +3417,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 2 — Neuf heures en orbite (5e)
 
-- **Énoncé** : La station fait un tour de la Terre en 90 minutes. Les tours faits en 9 heures : l'abscisse, et aussi l'ordonnée.
+- **Énoncé** : La station fait un tour de la Terre en 90 minutes. Abscisse : les tours faits en 9 heures. Ordonnée : le même nombre.
 - **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : Le cosmonaute).
 - **Indice** : 9 heures, c'est 9 × 60 = 540 minutes. Combien de fois 90 dans 540 ?
 - **Ce qu'on apprend** : « Il a mangé ma purée en tube ! Et il a pris un scaphandre de 90 kg. »
@@ -3431,7 +3431,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 4 — Compte à rebours (6e)
 
-- **Énoncé** : Il est 14 h 45, la fusée décolle à 14 h 57. Les minutes qui restent : l'abscisse, et aussi l'ordonnée.
+- **Énoncé** : Il est 14 h 45. La fusée décolle à 14 h 57. Abscisse : les minutes qui restent. Ordonnée : le même nombre.
 - **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : L'astronome).
 - **Indice** : 57 − 45.
 - **Ce qu'on apprend** : « Il a mis des poils sur mon télescope ! Il parlait de salades… »
@@ -3481,7 +3481,7 @@ Identifiant : `foret` • pièce à retrouver : la baguette • 1 carreau = 2 m 
 
 ### Étape 2 — Le lutin meunier (3e)
 
-- **Énoncé** : La machine du meunier fait f(x) = 2x + 1. Il est en abscisse f(3), en ordonnée f(1).
+- **Énoncé** : La machine du meunier fait f(x) = 2x + 1. Abscisse : f(3). Ordonnée : f(1).
 - **Réponse** : aller en **(7 ; 3)** et inspecter (témoin : Le lutin meunier).
 - **Indice** : f(3) : remplace x par 3, donc 2 × 3 + 1. Fais pareil avec 1.
 - **Ce qu'on apprend** : « Quelqu'un s'est servi de ma machine cette nuit : il en est sorti 11 ! »
@@ -3489,14 +3489,14 @@ Identifiant : `foret` • pièce à retrouver : la baguette • 1 carreau = 2 m 
 
 ### Étape 3 — Des paillettes dans la mousse (3e)
 
-- **Énoncé** : Avec f(x) = 2x + 1 : quel nombre donne 11 ? C'est l'abscisse. L'ordonnée est f(4,5).
+- **Énoncé** : On donne f(x) = 2x + 1. Abscisse : le nombre qui donne 11. Ordonnée : f(4,5).
 - **Réponse** : aller en **(5 ; 10)** et inspecter.
 - **Indice** : 2x + 1 = 11 : enlève 1, puis partage en 2. Et 2 × 4,5 + 1.
 - **Ce qu'on apprend** : Des paillettes d'or, et un mot : « Lis le grand graphique des fées. — Maître Hibou »
 
 ### Étape 4 — Maître Hibou (3e)
 
-- **Énoncé** : Maître Hibou. Sur le grand graphique : l'image de 2 est son abscisse, l'antécédent de 4 est son ordonnée.
+- **Énoncé** : Maître Hibou. Regarde le grand graphique. Abscisse : l'image de 2. Ordonnée : l'antécédent de 4.
 - **Réponse** : aller en **(10 ; 8)** et inspecter (témoin : Maître Hibou).
 - **Indice** : Image de 2 : pars de 2 en bas, et monte jusqu'à la droite. Antécédent de 4 : pars de 4 à gauche.
 - **Ce qu'on apprend** : « Hou, hou ! Un farfadet a filé, la baguette sous le bras. La brodeuse l'a vu. »
@@ -3504,7 +3504,7 @@ Identifiant : `foret` • pièce à retrouver : la baguette • 1 carreau = 2 m 
 
 ### Étape 5 — Le chat de la brodeuse (3e)
 
-- **Énoncé** : Avec f(x) = 2x + 1, le chat est en abscisse f(6). En ordonnée : le nombre qui donne 15. Rapporte-le en (8 ; 5).
+- **Énoncé** : Le chat. On donne f(x) = 2x + 1. Abscisse : f(6). Ordonnée : le nombre qui donne 15. Rapporte-le en (8 ; 5).
 - **Livraison** : le chat de la brodeuse. Bon animal en **(13 ; 7)** ; leurres en (13 ; 8), (13 ; 5).
 - **Destinataire** : La brodeuse, en (8 ; 5).
 - **Indice** : 2 × 6 + 1. Puis 2x + 1 = 15 : enlève 1, partage en 2.
@@ -3545,7 +3545,7 @@ Identifiant : `nuages` • pièce à retrouver : la couronne • 1 carreau = 2 m
 
 ### Étape 2 — La meunière (3e)
 
-- **Énoncé** : La machine à vent fait f(x) = 3x − 2. La meunière est en abscisse f(2), en ordonnée f(4).
+- **Énoncé** : La machine à vent fait f(x) = 3x − 2. Abscisse : f(2). Ordonnée : f(4).
 - **Réponse** : aller en **(4 ; 10)** et inspecter (témoin : La meunière).
 - **Indice** : f(2) : remplace x par 2, donc 3 × 2 − 2. Fais pareil avec 4.
 - **Ce qu'on apprend** : « J'ai vu tomber une plume de la couronne ! »
@@ -3553,14 +3553,14 @@ Identifiant : `nuages` • pièce à retrouver : la couronne • 1 carreau = 2 m
 
 ### Étape 3 — Une plume sur le pré (3e)
 
-- **Énoncé** : Avec f(x) = 3x − 2 : quel nombre donne 13 ? C'est l'abscisse. L'ordonnée est 1,5 × 6.
+- **Énoncé** : On donne f(x) = 3x − 2. Abscisse : le nombre qui donne 13. Ordonnée : 1,5 × 6.
 - **Réponse** : aller en **(5 ; 9)** et inspecter.
 - **Indice** : 3x − 2 = 13 : ajoute 2, puis partage en 3. Et 1,5 × 6 : six fois un et demi.
 - **Ce qu'on apprend** : Une plume dorée, et un mot : « Lis le graphique du météorologue. — L'astronome »
 
 ### Étape 4 — L'astronome (3e)
 
-- **Énoncé** : L'astronome. Sur le graphique du météorologue : l'image de 12 est son abscisse, l'antécédent de 3 est son ordonnée.
+- **Énoncé** : L'astronome. Regarde le graphique du météorologue. Abscisse : l'image de 12. Ordonnée : l'antécédent de 3.
 - **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : L'astronome).
 - **Indice** : Image de 12 : pars de 12 en bas, et monte jusqu'à la droite. Antécédent de 3 : pars de 3 à gauche.
 - **Ce qu'on apprend** : « Un voleur a couru sous l'arc-en-ciel ! Le berger l'a croisé. »
@@ -3568,7 +3568,7 @@ Identifiant : `nuages` • pièce à retrouver : la couronne • 1 carreau = 2 m
 
 ### Étape 5 — Le chien du berger (3e)
 
-- **Énoncé** : Avec f(x) = 3x − 2 : quel nombre donne 4 ? C'est l'abscisse du chien. L'ordonnée : 1,5 × 4. Ramène-le en (12 ; 10).
+- **Énoncé** : Le chien. On donne f(x) = 3x − 2. Abscisse : le nombre qui donne 4. Ordonnée : 1,5 × 4. Ramène-le en (12 ; 10).
 - **Livraison** : le chien du berger. Bon animal en **(2 ; 6)** ; leurres en (2 ; 8), (3 ; 6).
 - **Destinataire** : Le berger des nuages, en (12 ; 10).
 - **Indice** : 3x − 2 = 4 : ajoute 2, puis partage en 3. Et quatre fois un et demi.
@@ -3609,7 +3609,7 @@ Identifiant : `bonbons` • pièce à retrouver : la recette • 1 carreau = 2 m
 
 ### Étape 2 — Le confiseur (5e)
 
-- **Énoncé** : La machine ajoute 3, puis multiplie par 2. Le confiseur : mets 2 pour l'abscisse, mets 0 pour l'ordonnée.
+- **Énoncé** : La machine du confiseur ajoute 3, puis multiplie par 2. Abscisse : mets 2 dedans. Ordonnée : mets 0 dedans.
 - **Réponse** : aller en **(10 ; 6)** et inspecter (témoin : Le confiseur).
 - **Indice** : Avec 2 : 2 + 3 = 5, puis 5 × 2. Avec 0 : 0 + 3 = 3, puis 3 × 2.
 - **Ce qu'on apprend** : « Le voleur a utilisé ma machine : il en est sorti 16 ! »
@@ -3673,7 +3673,7 @@ Identifiant : `abysses` • pièce à retrouver : le trident • 1 carreau = 2 m
 
 ### Étape 2 — La gardienne des bulles (4e)
 
-- **Énoncé** : La machine à bulles fait f(x) = −2x + 8. La gardienne est en abscisse f(−1), en ordonnée f(1).
+- **Énoncé** : La machine à bulles fait f(x) = −2x + 8. Abscisse : f(−1). Ordonnée : f(1).
 - **Réponse** : aller en **(10 ; 6)** et inspecter (témoin : La gardienne des bulles).
 - **Indice** : f(−1) : −2 × (−1) + 8. Moins par moins, cela fait plus !
 - **Ce qu'on apprend** : « Quelqu'un s'est servi de ma machine cette nuit : il en est sorti zéro bulle ! »
@@ -3681,14 +3681,14 @@ Identifiant : `abysses` • pièce à retrouver : le trident • 1 carreau = 2 m
 
 ### Étape 3 — Des écailles dans le sable (4e)
 
-- **Énoncé** : Avec f(x) = −2x + 8 : quel nombre donne 0 ? C'est l'abscisse. L'ordonnée est f(−2).
+- **Énoncé** : On donne f(x) = −2x + 8. Abscisse : le nombre qui donne 0. Ordonnée : f(−2).
 - **Réponse** : aller en **(4 ; 12)** et inspecter.
 - **Indice** : Il faut que 2x = 8. Et −2 × (−2) + 8.
 - **Ce qu'on apprend** : Des écailles brillantes, et un galet gravé : « Lis le graphique des plongeurs. »
 
 ### Étape 4 — Le scaphandrier (4e)
 
-- **Énoncé** : Le scaphandrier. Sur le graphique : l'image de 4 est son abscisse, l'antécédent de 9 est son ordonnée.
+- **Énoncé** : Le scaphandrier. Regarde le graphique. Abscisse : l'image de 4. Ordonnée : l'antécédent de 9.
 - **Réponse** : aller en **(8 ; 2)** et inspecter (témoin : Le scaphandrier).
 - **Indice** : Image de 4 : pars de 4 en bas, et monte jusqu'à la droite. Antécédent de 9 : pars de 9 à gauche.
 - **Ce qu'on apprend** : « Une ombre a filé entre les coraux ! Et la dresseuse cherche son poisson-chat. »
@@ -3737,7 +3737,7 @@ Identifiant : `glaces` • pièce à retrouver : le sceptre • 1 carreau = 2 m 
 
 ### Étape 2 — Le pêcheur (6e)
 
-- **Énoncé** : La machine prend la moitié, puis ajoute 1,5. Le pêcheur : mets 7 pour l'abscisse, mets 5 pour l'ordonnée.
+- **Énoncé** : La machine du pêcheur prend la moitié, puis ajoute 1,5. Abscisse : mets 7 dedans. Ordonnée : mets 5 dedans.
 - **Réponse** : aller en **(5 ; 4)** et inspecter (témoin : Le pêcheur).
 - **Indice** : La moitié de 7, c'est 3,5 ; ajoute 1,5. La moitié de 5, c'est 2,5 ; ajoute 1,5.
 - **Ce qu'on apprend** : « Quelqu'un s'est servi de ma machine : il en est sorti 2,5 ! »
@@ -3745,7 +3745,7 @@ Identifiant : `glaces` • pièce à retrouver : le sceptre • 1 carreau = 2 m 
 
 ### Étape 3 — Des traces dans la neige (6e)
 
-- **Énoncé** : La moitié, puis plus 1,5 : quel nombre donne 2,5 ? C'est l'abscisse. L'ordonnée : 0,1 × 100.
+- **Énoncé** : La machine prend la moitié, puis ajoute 1,5. Abscisse : le nombre qui donne 2,5. Ordonnée : 0,1 × 100.
 - **Réponse** : aller en **(2 ; 10)** et inspecter.
 - **Indice** : À l'envers : 2,5 − 1,5, puis le double. Et 0,1 × 100 : cent fois un dixième.
 - **Ce qu'on apprend** : Des traces de pattes, et un glaçon gravé : « Lis le graphique des températures. »
@@ -3809,14 +3809,14 @@ Identifiant : `robots` • pièce à retrouver : la puce • 1 carreau = 2 m •
 
 ### Étape 3 — Une flaque d'huile (4e)
 
-- **Énoncé** : Une trace d'huile. Avec f(x) = 3(x + 2), son abscisse est f(−1) et son ordonnée est f(2).
+- **Énoncé** : Une trace d'huile. On donne f(x) = 3(x + 2). Abscisse : f(−1). Ordonnée : f(2).
 - **Réponse** : aller en **(3 ; 12)** et inspecter.
 - **Indice** : f(−1) : −1 + 2 = 1, puis 3 × 1. f(2) : 2 + 2 = 4, puis 3 × 4.
 - **Ce qu'on apprend** : Une flaque d'huile, et un boulon gravé : « Lis le graphique du saut. »
 
 ### Étape 4 — Le mécano (3e)
 
-- **Énoncé** : Le mécano. Sur le graphique du saut : l'image de 2 est son abscisse, l'image de 4 est son ordonnée.
+- **Énoncé** : Le mécano. Regarde le graphique du saut. Abscisse : l'image de 2. Ordonnée : l'image de 4.
 - **Réponse** : aller en **(2 ; 8)** et inspecter (témoin : Le mécano).
 - **Indice** : Pars de 2 en bas, et monte jusqu'à la courbe. Fais pareil avec 4.
 - **Ce qu'on apprend** : « Un petit robot a filé avec la puce ! L'opératrice l'a vu sur ses écrans. »

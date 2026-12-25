@@ -30,7 +30,7 @@ import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
 import { guidePush } from './guide.js';
 import { updateMaisonCard } from './maison-panel.js';
-import { hail } from './paint.js';
+import { hail, paint } from './paint.js';
 import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
 
@@ -131,7 +131,7 @@ function updateExpressCard() {
   $('caseChapter').textContent = d ? `Défi du jour • affaire ${d.idx + 1}/${d.cases.length}` : `Express • ${e.solved} résolue${e.solved > 1 ? 's' : ''}`;
   $('caseHint').textContent = c ? typo('💡 ' + c.hint) : '';
   if (live) {
-    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').textContent = typo(c.clue);
+    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').innerHTML = paint(c.clue);
     $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '⚡'; $('caseTitle').textContent = c ? 'Affaire classée !' : 'Affaires express';
@@ -145,14 +145,14 @@ function updateExpressCard() {
 function updateVisitCard() {
   const v = visitCard();
   $('caseDots').style.display = 'none'; $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
-  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = typo(v.clue); $('caseMeta').textContent = v.meta;
+  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').innerHTML = paint(v.clue); $('caseMeta').textContent = v.meta;
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
 }
 
 function updateAdvCard() {
   const v = advCard(), dots = $('caseDots');
   dots.style.display = 'none';   /* trop de chapitres pour une rangée de points : le numéro du chapitre suffit */
-  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').textContent = typo(v.clue);
+  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').innerHTML = paint(v.clue);
   $('caseHint').textContent = typo('💡 ' + v.hint); $('btnCaseHint').style.display = v.hint ? '' : 'none'; $('btnCaseHint').textContent = '💡 Indice';
   showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false); showBtn('btnAdvUndo', v.soko); showBtn('btnAdvReset', true);
   $('caseMeta').textContent = v.meta;
@@ -175,7 +175,7 @@ export function updateCard() {
   $('caseHint').classList.remove('show'); $('caseBody').scrollTop = 0;
   if (st) {
     $('caseLvl').textContent = st.lvl; $('caseTitle').textContent = `${p.step + 1}/${q.steps.length} • ${st.title}`;
-    $('caseClue').textContent = typo(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + stepHint(W.id, p.step)); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
+    $('caseClue').innerHTML = paint(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + stepHint(W.id, p.step)); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
   } else {
     $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
     $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : touche sa pastille dans la frise, en haut.`;

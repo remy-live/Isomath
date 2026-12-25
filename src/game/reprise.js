@@ -51,7 +51,7 @@ export function finishRun(id) {
   const p = prog(id), again = !!p.done, was = starSum({ best: p.best }), now = starSum({ stars: p.stars }), t = p.t, old = p.time;
   p.best = starsIn(p); p.done = true; if (t !== undefined && (!old || t < old)) p.time = t; delete p.t; saveGame();
   const other = houseRecord(id), max = maxStars(id), lines = [`${now} ★ sur ${max}`];
-  if (again && now > was) lines[0] += ` : ${now - was} de plus que la dernière fois !`; else if (again && now < was) lines[0] += `. Tu gardes tes ${was} ★.`;
+  if (again && now > was) lines[0] += ` : ${now - was} de plus qu'avant !`; else if (again && now < was) lines[0] += `. Tu gardes tes ${was} ★.`;
   if (t !== undefined) {
     const mine = old && t < old ? ' Ton record est battu !' : old ? ` Ton record : ${fmtTime(old)}.` : '';
     const house = !other || !curProfile() ? '' : p.time < other.time ? (t === p.time ? ' C\'est aussi le record de la maison !' : '') : ` Record de la maison : ${fmtTime(other.time)}, par ${other.name}.`;

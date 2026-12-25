@@ -156,7 +156,9 @@ src/
     express.js        affaires express et défi du jour : chrono, étoiles, niveau, export
     suspects.js       ★ les chats voleurs à attraper dans les affaires express
     simple.js         l'interface simple : la phrase du moment, l'aide, le gros bouton, les nouveautés une par une
-    depart.js         ★ le départ guidé : ses douze scènes
+    depart.js         ★ le départ guidé : ses treize scènes
+    plan.js           le bouton Plan ; fouille.js : ★ ce qu'on ouvre dans le décor, et ce qu'il y a dedans
+    reprise.js        refaire une enquête : chrono, records ; variantes.js : les calculs qui changent à chaque reprise ; suivi.js : ce qui est réussi, ce qui bloque
     reveal.js         la découverte : la caméra plonge sur ce qu'on trouve ; sight.js : un point se voit-il, et d'où le voir ?
     skills.js         ★ compétences et grades
     cosmetics.js      ★ garde-robe : objets, prix, grades requis
@@ -574,12 +576,25 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 
 C'est l'idée de tout le jeu, dans tous les modes : **une phrase, « Aide-moi », un gros bouton**. L'interface complète (fiche, barres, manette, mini-carte) reste pour qui la veut : Menu, puis « Interface simple » (`SAVE.ui`, ou le réglage `interface`).
 
-- **La bulle** (`ui/guide.js`) est le seul endroit à lire : la phrase du moment, les messages éphémères (`toast` y passe), l'indice, l'accompagnement. Les nombres y prennent la couleur de leur axe.
+- **La bulle** (`ui/guide.js`) est le seul endroit à lire : la phrase du moment, les messages éphémères (`toast` y passe), l'indice, l'accompagnement.
+- **La mise en forme des phrases** (`ui/paint.js`, bulle et dialogues) : les nombres et les mots « abscisse », « ordonnée », « axe rouge »… prennent la couleur de leur axe ; un énoncé s'affiche une phrase par ligne, « Abscisse : … » sur fond rouge, « Ordonnée : … » sur fond bleu, l'histoire en petit ; « détective » devient le prénom du joueur (« Bravo, détective ! » : écrire toujours cette adresse avec une virgule devant).
+- **Une erreur** (`MISSES`, `game/express.js`) ne remplace pas l'énoncé : elle s'écrit dessous, et la ligne à revoir clignote.
+- **La réplique** d'une étape sans question se lit en petit au-dessus de l'indice suivant (`tellTale`) ; pas de fenêtre à fermer.
+- **Le bouton Plan** (`game/plan.js`) : vue de dessus, axes droits, cadrée sur le détective et les deux axes ; un second appui rend la vue d'avant. En plan, glisser déplace la vue sans la tourner.
 - **`goal()`** (`game/simple.js`) dit ce qu'il y a à faire : l'étape de la grande enquête, ou ce qu'affiche la fiche dans les autres modes. Le gros bouton ne montre que ce qui fait avancer (`forward`, `useful`) ; le reste (regarder un objet, répondre à un passant, un outil) est un petit bouton.
 - **L'aide en deux temps** : « Aide-moi » montre l'indice, « Montre-moi » accompagne pas à pas, la ligne rouge de l'abscisse puis la bleue de l'ordonnée (`lead`, `render/guide-marks.js`). Après 45 secondes ou deux erreurs, le jeu la propose de lui-même.
 - **Étoiles** : une erreur ne coûte rien ; se faire accompagner jusqu'au bout coûte une étoile. En affaire express, pas de chrono : 3 étoiles du premier coup, 2 après une erreur ou un indice, 1 accompagné.
 - **Rien n'arrive d'un coup** : la vie de la ville s'ajoute ville après ville (`lifeOf`, `C.life` : passants et chasse de fête à la quatrième, services à la cinquième, curiosités à la sixième) ; un outil s'annonce la première fois qu'une étape s'en sert (`tool: 'regle' | 'brouillon' | 'calculatrice'`) et a son petit bouton pendant cette étape.
 - **Le graphique d'une étape** : `see: 'graphique'` (le nom du gadget). Son nom s'affiche au-dessus de lui, l'aide y mène d'abord, et l'interface simple l'ouvre avec la question de l'étape.
-- **Le départ** (`game/depart.js`) : la ville vue de dessus, on marche, on suit le rouge, puis le bleu, puis un point ; la ville se relève en 3D, on tourne, on zoome, on finit seul. Il se joue en plein jour, sans fête ni neige (`S.plain`). Il résout le Hameau. Qui reste bloqué 14 secondes voit « Montre-moi ».
-- **Écrire un énoncé** : une ou deux phrases courtes. L'énoncé donne les deux calculs (« Abscisse : … Ordonnée : … ») ; l'indice donne la méthode, sans la réponse ; la réplique (`found`) réagit et mène à la suite, sans refaire le calcul. Un énoncé qui dépasse 135 caractères est trop long.
-- **Tests** : `depart.js` (le départ se finit sans connaître un geste), `simple.js` (un joueur qui ne comprend rien finit les 67 enquêtes et les affaires express en suivant l'aide), `bulle.js` (la bulle tient toujours dans l'écran). Les autres scénarios tournent avec `interface=complete`.
+- **Le départ** (`game/depart.js`) se joue sur la Clairière (`cities/clairiere.js`), une île presque vide : on marche ; l'axe des abscisses pousse, puis l'axe des ordonnées, puis le quadrillage (`W.axes[i].k`) ; l'île se relève en 3D et une maison sort de terre ; on tourne, on zoome, on touche Plan, on finit seul. Il se joue en plein jour, sans fête ni neige (`S.plain`), puis mène à la première ville. Qui reste bloqué 14 secondes voit « Montre-moi ».
+- **Écrire un énoncé** : une ou deux phrases courtes. L'énoncé donne les deux calculs sous la forme exacte « Abscisse : … Ordonnée : … », pour un déplacement « Pars du point (9 ; 4). Abscisse : 5 de plus. Ordonnée : la même. » ; l'indice donne la méthode, sans la réponse ; la réplique (`found`) réagit et mène à la suite, sans refaire le calcul. Un énoncé qui dépasse 135 caractères est trop long.
+- **Tests** : `depart.js` (le départ se finit sans connaître un geste), `simple.js` (un joueur qui ne comprend rien finit les 67 enquêtes et les affaires express en suivant l'aide), `bulle.js` (la bulle tient toujours dans l'écran), `decor.js` (fouiller, Plan, erreurs). Les autres scénarios tournent avec `interface=complete`.
+
+## Refaire, fouiller, suivre (v68)
+
+- **Refaire une enquête** (`game/reprise.js`) : depuis la bulle d'une ville résolue. Rien ne se perd : `prog(id)` garde `done` (résolue), `best` (les meilleures étoiles, étape par étape) et `time` (le record). `isDone(id)` reste vrai pendant une reprise, `replaying(id)` dit qu'elle est en cours ; pour compter des étoiles, passer par `starSum`. Le chrono s'arrête dès qu'une fenêtre est ouverte, et ne se voit que pendant une reprise.
+- **Les calculs changent** (`game/variantes.js`) : les lieux restent les mêmes, l'énoncé est refait dans la même famille de calculs quand on sait le faire à coup sûr (un peu moins de la moitié des étapes) ; les autres gardent le leur. Une réplique (`found`) qui reprend le calcul d'origine empêche la variante. `tests/scenarios/variantes.js` refait chaque calcul à partir du texte.
+- **Fouiller le décor** (`game/fouille.js`) : `BOXES` liste les sortes d'objets qui s'ouvrent et leurs surprises ; trois pièces par ville, toujours aux mêmes endroits. `plantBoxes` pose des caisses là où il manque de quoi fouiller. Un cadeau ou une caisse se pose avec `addGift` (couvercle animé).
+- **Suivi** (`game/suivi.js`, page `ui/suivi-panel.js`, Menu puis « Parents et enseignants », ou l'écran « Qui joue ? ») : par notion (`NOTIONS`, reconnue dans l'énoncé), les énigmes réussies du premier coup, les erreurs, l'aide ; les sortes d'erreurs ; le temps de jeu ; les records de la maison. Tout reste dans la sauvegarde de l'appareil.
+- **Objets en 3D dans l'interface** (`ui/vitrine.js`) : `<canvas data-model="trophee:hameau">` puis `fillModels(panneau)` pour une vignette ; `turntable(quoi, taille)` pour un objet qui tourne.
+- **Un véhicule arrêté sur le point visé** (`giveWay`, `game/world.js`) : le détective se met à l'abri, le laisse partir, puis va à son point (`tests/scenarios/vehicules.js`).
