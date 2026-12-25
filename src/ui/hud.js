@@ -19,7 +19,7 @@ import { PLAN } from '../game/plan.js';
 import { POV } from '../game/pov.js';
 import { fmtTime, houseRecord, maxStars } from '../game/reprise.js';
 import { fmtReserve, povAvailable, povFree, povReserve } from '../game/reward.js';
-import { isDone, lastCity, prog, replaying, resetSave, SAVE, saveGame, starsIn, starSum } from '../game/save.js';
+import { isDone, lastCity, prog, reached, replaying, resetSave, SAVE, saveGame, starsIn, starSum } from '../game/save.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { fingers, S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
@@ -48,7 +48,7 @@ export function syncPas() {
 /* Une ville de la grande enquête s'ouvre quand la précédente est finie (ou si on y a déjà commencé). Barre de debug ouverte : tout est ouvert. */
 export function cityUnlocked(id) {
   const i = CITY_ORDER.indexOf(id);
-  return i <= 0 || S.debug || isDone(CITY_ORDER[i - 1]) || isDone(id) || prog(id).step > 0 || (CFG.lock.has('ville') && CFG.ville === id);
+  return i <= 0 || S.debug || isDone(CITY_ORDER[i - 1]) || isDone(id) || reached(prog(id)) > 0 || (CFG.lock.has('ville') && CFG.ville === id);
 }
 
 /* Ville où reprendre la grande enquête : la ville actuelle si elle est en cours, sinon la première non terminée */
@@ -71,6 +71,7 @@ export function renderProgress() {
 /* « Où en suis-je ? », sous les étoiles du menu : l'objectif et son niveau, la ville et son échelle */
 export function renderIci() {
   const g = goal(), d = CITY_DEFS[W.id], lvl = g.st && g.st.lvl;
+  $('btnEtapes').disabled = !g.dots || g.dots[2] === undefined;   /* dans une enquête, on ouvre d'ici la liste de ses étapes */
   $('iciObjectif').textContent = typo(g.title + (lvl ? ` (${lvl})` : '')); $('iciVille').textContent = typo([`${d.icon} ${d.label}`, d.meta].filter(Boolean).join(' • '));
 }
 
@@ -97,7 +98,7 @@ export function renderHome() {
     const b = document.createElement('button'), open = cityUnlocked(id), done = isDone(id), cp = prog(id), n = QUESTS[id].steps.length;
     b.className = 'city-chip' + (done ? ' done' : id === sc ? ' cur' : '');
     b.disabled = !open;
-    b.innerHTML = `<b>${CITY_DEFS[id].icon} ${CITY_DEFS[id].label}</b><small>${done ? cityScore(id) : !open ? '🔒 Fermée' : cp.step ? `En cours • ${cp.step}/${n}` : 'Ouverte'}</small>`;
+    b.innerHTML = `<b>${CITY_DEFS[id].icon} ${CITY_DEFS[id].label}</b><small>${done ? cityScore(id) : !open ? '🔒 Fermée' : reached(cp) ? `En cours • ${reached(cp)}/${n}` : 'Ouverte'}</small>`;
     b.addEventListener('click', () => { SFX.click(); playMode('story', id); });
     row.appendChild(b);
   });
@@ -141,7 +142,7 @@ export function renderBook() {
   CITY_ORDER.forEach(id => { html += `<span class="piece ${isDone(id) ? 'got' : ''}">${isDone(id) ? '✔' : '○'} ${QUESTS[id].piece}</span>`; });
   html += `</div><p style="font-size:12px;color:var(--muted)">Les ${NB_TXT} morceaux du Compas d'Or. Chaque ville cache un voleur… et un morceau. Les pièces 💰 se gagnent en répondant aux passants marqués d'un « ? » : chacun ne pose qu'une seule question.</p></details>`;
   CITY_ORDER.forEach(id => {
-    const q = QUESTS[id], p = prog(id), C = CITY_DEFS[id], n = isDone(id) ? q.steps.length : p.step, stars = starsIn(p);
+    const q = QUESTS[id], p = prog(id), C = CITY_DEFS[id], n = isDone(id) ? q.steps.length : reached(p), stars = starsIn(p);
     html += `<div class="book-city"><span>${C.icon} ${C.label} — ${q.title}</span><span>${n}/${q.steps.length}${p.time ? ` • ⏱ ${fmtTime(p.time)}` : ''} • ${p.coins} 💰 • curiosités ${p.spots.length}</span></div>`;
     for (let i = 0; i < n; i++) { const st = q.steps[i]; html += `<div class="book-item"><b>${'★'.repeat(stars[i] || 1)}${'☆'.repeat(3 - (stars[i] || 1))} ${st.title} <span>(${st.lvl})</span></b><span>${st.found}</span></div>`; }
   });

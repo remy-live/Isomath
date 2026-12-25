@@ -17,7 +17,7 @@
   <button class="menu-btn" id="btnMenu" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">☰<span class="lbl">Menu</span></button>
   <div class="menu-panel" id="menuPanel" role="menu" aria-label="Menu">
     <button class="menu-me" id="btnGrade" role="menuitem" title="Ouvrir le carnet"><b id="gradeLbl">🔰 Stagiaire</b><span id="starCount">0★</span><span id="hudClock" title="L'heure qu'il est en ville">🕑 8 h 00</span></button>
-    <p class="menu-ici"><b id="iciObjectif"></b><span id="iciVille"></span></p>
+    <button class="menu-ici" id="btnEtapes" role="menuitem" title="Les étapes de l'enquête"><b id="iciObjectif"></b><span id="iciVille"></span></button>
     <button class="menu-row" id="btnHome" role="menuitem">🏠 Accueil</button>
     <button class="menu-row" id="btnMaisonMenu" role="menuitem">🏡 Ma maison</button>
     <button class="menu-row" id="btnBook" role="menuitem">📓 Mon carnet</button>
@@ -50,7 +50,7 @@
     </details>
   </div>
 
-  <div class="guide" id="guide"><div class="guide-dots" id="guideDots" hidden></div><span class="guide-time" id="guideTime" hidden></span><small id="guideTale" hidden></small><p id="guideText" role="status"></p><small id="guideMiss" hidden></small><small id="guideSub" hidden></small><div class="guide-step" id="guideStep" role="group" aria-label="Ta réponse" hidden><button id="btnStepLess" aria-label="Un de moins">−</button><output id="guideStepVal"></output><button id="btnStepMore" aria-label="Un de plus">+</button><button class="guide-btn" id="btnStepOk">Valider</button></div><div class="guide-acts" id="guideActs" hidden></div>
+  <div class="guide" id="guide"><button class="guide-dots" id="guideDots" aria-label="Les étapes de l'enquête" hidden></button><span class="guide-time" id="guideTime" hidden></span><small id="guideTale" hidden></small><p id="guideText" role="status"></p><small id="guideMiss" hidden></small><small id="guideSub" hidden></small><div class="guide-step" id="guideStep" role="group" aria-label="Ta réponse" hidden><button id="btnStepLess" aria-label="Un de moins">−</button><output id="guideStepVal"></output><button id="btnStepMore" aria-label="Un de plus">+</button><button class="guide-btn" id="btnStepOk">Valider</button></div><div class="guide-acts" id="guideActs" hidden></div>
     <div class="guide-row" id="guideRow"><button class="guide-alt" id="btnGuideAlt"></button><button class="guide-btn" id="btnGuide"></button></div></div>
   <div class="lift-panel" id="liftPanel" role="group" aria-label="L'ascenseur" hidden></div><div class="floor-chip" id="floorChip" hidden></div>
   <button class="guide-skip" id="btnGuideSkip">Passer</button>
@@ -171,6 +171,13 @@
       <h1 id="profilTitle">Qui joue ?</h1>
       <div id="profilBody"></div>
       <button class="suivi-link" id="btnSuiviProfil">Suivi des joueurs (pour les parents)</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="etapesModal">
+    <div class="modal-box" role="dialog" aria-labelledby="etapesTitle">
+      <div class="panel-head"><span id="etapesTitle"></span><button class="pbtn" id="btnCloseEtapes" aria-label="Fermer">✕</button></div>
+      <div class="modal-body"><p class="etapes-sum" id="etapesSum"></p><div class="etapes" id="etapesList"></div></div>
     </div>
   </div>
 

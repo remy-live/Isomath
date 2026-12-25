@@ -17,7 +17,7 @@
     if ((m = t.match(/f\(x\) = (\d+)x(?: ([+−]) (\d+))?\. Va à l'abscisse f\((\d+)\)/))) return m[1] * m[4] + (m[2] === '+' ? 1 : -1) * (m[3] || 0); if ((m = t.match(/f\(x\) = (\d+)x ([+−]) (\d+)\. Quel nombre donne (\d+)/))) return (m[4] - (m[2] === '+' ? 1 : -1) * m[3]) / m[1];
     if ((m = t.match(/solution de (\d*)x(?: ([+−]) (\d+))? = (\d+)/))) return (m[4] - (m[2] === '+' ? 1 : -1) * (m[3] || 0)) / (m[1] || 1);
     if ((m = t.match(/moyenne de ([\d ;]+)\./))) { const n = serie(m[1]); return n.reduce((a, b) => a + b) / n.length; } if ((m = t.match(/à la médiane de ([\d ;]+)\./))) return serie(m[1]).sort((a, b) => a - b)[1]; if ((m = t.match(/l'étendue de ([\d ;]+)\./))) { const n = serie(m[1]); return Math.max(...n) - Math.min(...n); }
-    if ((m = t.match(/Petits côtés : (\d) et (\d)\. .*CARRÉ/))) return m[1] ** 2 + m[2] ** 2; if ((m = t.match(/Grand côté : (\d+)\. Un petit côté : (\d+)/))) return Math.sqrt(m[1] ** 2 - m[2] ** 2);
+    if ((m = t.match(/carré d'un petit côté : (\d)\. Le carré de l'autre : (\d)/))) return Number(m[1]) + Number(m[2]); if ((m = t.match(/Grand côté : (\d+)\. Un petit côté : (\d+)/))) return Math.sqrt(m[1] ** 2 - m[2] ** 2);
     if ((m = t.match(/somme est (\d+), leur différence est (\d+)\. Va à l'abscisse : le plus (grand|petit)/))) return (Number(m[1]) + (m[3] === 'grand' ? 1 : -1) * m[2]) / 2;
     return (m = t.match(/(?:abscisse|ordonnée) ([−\d√][^a-z.]*?)[.!\s]*$/)) ? val(m[1]) : null; };
   const pts = t => [...t.matchAll(/\(([−\d]+) ; ([−\d]+)\)/g)].map(m => [num(m[1]), num(m[2])]), grille = (a, b) => { const l = []; for (let x = a; x <= b; x++) for (let y = a; y <= b; y++) l.push([x, y]); return l; };

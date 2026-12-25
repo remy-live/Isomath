@@ -13,7 +13,7 @@ import { caseContext, EXPRESS, newCaseFrom, setMode } from '../game/express.js';
 import { FETES } from '../game/fetes.js';
 import { loadCity } from '../game/loader.js';
 import { setPlan } from '../game/plan.js';
-import { prog, saveGame } from '../game/save.js';
+import { jumpTo } from '../game/save.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
@@ -48,7 +48,7 @@ const tr = (...tds) => el('tr', {}, ...tds.map(t => (t && t.tagName === 'TD' ? t
 
 function goStep(id, k) {
   if (EXPRESS.mode !== 'story') setMode('story');
-  const p = prog(id); p.step = k; p.fails = 0; saveGame();
+  jumpTo(id, k);
   const st = QUESTS[id].steps[k]; loadCity(id, { quiet: true, floor: st && (st.deliver ? spotsAt(st).floor : st.floor) });   /* on recharge la ville : témoins, animaux et objets se remettent en place pour cette étape */
   if (OPT.onAnswer && st && st.at && !st.deliver) { const t = toWorld(st.at); Object.assign(W.player, { x: t[0], y: t[1], z: W.C.zAt(t[0], t[1]), path: null }); }
   renderProgress();

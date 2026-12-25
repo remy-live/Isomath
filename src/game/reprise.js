@@ -18,8 +18,8 @@ export const maxStars = id => QUESTS[id].steps.length * 3;
 export const fmtTime = s => { const n = Math.max(1, Math.round(s)), m = Math.floor(n / 60); return m ? `${m} min${n % 60 ? ` ${String(n % 60).padStart(2, '0')} s` : ''}` : `${n} s`; };
 
 export function replay(id) {
-  const p = prog(id); if (!isDone(id)) return;
-  Object.assign(p, { done: true, best: starsIn(p), round: (p.round || 0) + 1, step: 0, fails: 0, stars: [], met: [], t: 0, intro: true });
+  const p = prog(id); if (!isDone(id)) return; delete p.back;
+  Object.assign(p, { done: true, best: starsIn(p), round: (p.round || 0) + 1, redo: {}, step: 0, fails: 0, stars: [], met: [], t: 0, intro: true });
   emptyBag(id); saveGame(); loadCity(id);
 }
 
@@ -34,7 +34,8 @@ export function askReplay(id = W.id) {
 export function tickRun(dt) {
   if (document.querySelector('.modal-backdrop.show')) return; tickSuivi(dt);   /* le temps passé à jouer : pour la page du parent */
   if (EXPRESS.mode !== 'story' || !QUESTS[W.id] || S.dlg || !curStep()) return;
-  const p = prog(W.id); if (p.t === undefined && p.step === 0) p.t = 0;   /* une enquête commencée avant le chrono n'a pas de temps */
+  const p = prog(W.id); if (p.back !== undefined) return;   /* une étape refaite à part ne compte pas dans le temps */
+  if (p.t === undefined && p.step === 0) p.t = 0;   /* une enquête commencée avant le chrono n'a pas de temps */
   if (p.t !== undefined) p.t += dt;
 }
 /* le chrono à montrer : seulement quand on refait une enquête (la première fois, on prend son temps) */

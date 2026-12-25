@@ -4,7 +4,7 @@
    Chaque fabrique part du nombre à trouver : son calcul tombe juste par construction, et tests/scenarios/variantes.js le refait de son côté. */
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { hashStr, mulberry32 } from '../core/util.js';
-import { prog } from './save.js';
+import { roundOf } from './save.js';
 import { sentences } from '../ui/paint.js';
 
 const M = '−', fr = n => String(Math.round(n * 1000) / 1000).replace('.', ',').replace('-', M), par = n => (n < 0 ? `(${fr(n)})` : fr(n)), pt = (x, y) => `(${fr(x)} ; ${fr(y)})`;
@@ -109,7 +109,7 @@ function build(id, i, k) {
 }
 
 const memo = new Map();
-export function variante(id, i, round = prog(id).round || 0) {
+export function variante(id, i, round = roundOf(id, i)) {
   if (!round) return null; const key = [id, i, round].join('|');
   if (!memo.has(key)) {
     const r = mulberry32(hashStr('variante-' + key)), k = (a, b) => a + Math.floor(r() * (b - a + 1)); let v = null;

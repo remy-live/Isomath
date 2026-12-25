@@ -5,7 +5,7 @@
 import { QUESTS } from '../cities/index.js';
 import { mulberry32 } from '../core/util.js';
 import { CFG } from './config.js';
-import { prog, SAVE } from './save.js';
+import { roundOf, SAVE } from './save.js';
 import { S } from './state.js';
 import { variante } from './variantes.js';
 
@@ -169,7 +169,7 @@ export function calcPair(at, lvl, types, r) {
 const memo = new Map();
 export function stepCalc(id, i) {
   const st = QUESTS[id].steps[i], set = calcSetting(); if (!st || set.freq === 'jamais' || !calcable(id, st)) return null;
-  const key = [id, i, set.freq, set.types.join(), seedOf(), prog(id).round || 0].join('|'); if (memo.has(key)) return memo.get(key);
+  const key = [id, i, set.freq, set.types.join(), seedOf(), roundOf(id, i)].join('|'); if (memo.has(key)) return memo.get(key);
   const r = mulberry32(hash(key)), p = CALC_FREQS.find(f => f[0] === set.freq)[2];
   let out = null;
   if (r() < p) {

@@ -1,23 +1,24 @@
 /* Ce qu'il y a à faire en ce moment, en données : c'est la seule source de l'énoncé et de l'indice, pour la bulle (game/bulle.js) comme pour le brouillon (ui/draft.js).
    goal() rend { key (change quand l'objectif change), title, text (l'énoncé), hint (l'indice, '' s'il n'y en a pas), st (l'étape ou l'affaire, quand il y a un point à trouver), tool (l'outil conseillé),
-   btn / fn (le gros bouton, quand le jeu n'attend pas un point), free (on se promène : le gros bouton n'empêche pas de regarder autour), acts (les petits boutons { label, fn }), way (la case d'un chat), recall (l'énoncé, rappelé en petit au-dessus), step (la même pour les deux temps d'une livraison), carry (un animal suit le détective), sub (une ligne plus petite), dots ([étape, nombre d'étapes]) } */
+   btn / fn (le gros bouton, quand le jeu n'attend pas un point), free (on se promène : le gros bouton n'empêche pas de regarder autour), acts (les petits boutons { label, fn }), way (la case d'un chat), recall (l'énoncé, rappelé en petit au-dessus), step (la même pour les deux temps d'une livraison), carry (un animal suit le détective), sub (une ligne plus petite), dots ([étape, nombre d'étapes, combien sont validées : dans une enquête, on peut alors les revoir (ui/etapes-panel.js)]) } */
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { advCard, advDirty, advReset, advUndo } from './adventure.js';
 import { SFX } from './audio.js';
 import { stepCalc, stepClue, stepHint } from './calc.js';
 import { DELIV, deliverTo } from './delivery.js';
+import { leaveRevisit, revisiting } from './etapes.js';
 import { catWay, chronoOn, EXPRESS, expressAnswer, expressReveal, fmtT, newCase } from './express.js';
-import { curStep, reviewPage } from './investigation.js';
+import { curStep } from './investigation.js';
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
 import { askReplay, maxStars } from './reprise.js';
 import { bagItems } from './sacoche.js';
-import { isDone, prog, starSum } from './save.js';
+import { isDone, prog, reached, starSum } from './save.js';
 import { S } from './state.js';
 import { visitCard, visiting } from './visit.js';
 import { W } from './world.js';
 import { bagUsed, openFigure, openMethod, toggleBag } from '../ui/bag.js';
-import { openDlg } from '../ui/dialog.js';
+import { openEtapes } from '../ui/etapes-panel.js';
 import { maisonGoal } from '../ui/maison-panel.js';
 
 /* Une livraison a deux temps : trouver l'animal, puis l'apporter à quelqu'un. Dès qu'un animal suit le détective, l'objectif devient de l'apporter ; l'énoncé reste au-dessus, en petit, pour vérifier que c'est le bon. */
@@ -28,13 +29,15 @@ function carrying(g) {
 }
 
 /* la grande enquête : l'étape en cours, ou l'enquête résolue */
+export const stepKey = (id, n) => id + (n < QUESTS[id].steps.length ? n : 'fin');
 function storyGoal() {
   const q = QUESTS[W.id], p = prog(W.id), n = p.step, st = curStep();
-  if (st) return { key: W.id + n, title: `${n + 1}/${q.steps.length} • ${st.title}`, text: stepClue(W.id, n), hint: stepHint(W.id, n), st, tool: st.tool, dots: [n, q.steps.length], acts: stepActs(st) };
+  const again = revisiting(), stop = again && { label: p.back < q.steps.length ? `Revenir à l'étape ${p.back + 1}` : 'Arrêter', fn: leaveRevisit };
+  if (st) return { key: stepKey(W.id, n), title: `${n + 1}/${q.steps.length} • ${st.title}`, text: stepClue(W.id, n), hint: stepHint(W.id, n), st, tool: st.tool, dots: [n, q.steps.length, reached(p)], acts: [...(again ? [stop] : []), ...stepActs(st)], sub: again ? `Tu refais l'étape ${n + 1}.` : '' };
   const next = CITY_ORDER.find(id => !isDone(id)), got = starSum(p), max = maxStars(W.id);
-  return { key: W.id + 'fin', title: 'Affaire résolue !', hint: '', free: true, btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); },
+  return { key: stepKey(W.id, n), title: 'Affaire résolue !', dots: [n, n, n], hint: '', free: true, btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); },
     text: `${next ? 'Affaire résolue !' : 'Tu as résolu toutes les enquêtes. Bravo, détective !'} Ici, tu as ${got} étoiles sur ${max}.${got < max ? ' Tu peux faire mieux !' : ''}`,
-    acts: [{ label: 'Refaire l\'enquête', fn: () => { SFX.click(); askReplay(); } }, { label: 'Le bilan', fn: () => { SFX.click(); openDlg([reviewPage(W.id)]); } }] };
+    acts: [{ label: 'Refaire l\'enquête', fn: () => { SFX.click(); askReplay(); } }, { label: 'Le bilan', fn: openEtapes }] };
 }
 /* ce qui accompagne une étape : l'objet à regarder (une courbe, une horloge, un domino…), la méthode, la sacoche */
 function stepActs(st) {

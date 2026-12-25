@@ -9,11 +9,8 @@
 import { $ } from '../core/dom.js';
 import { setMode } from './express.js';
 import { DEPART, leaveDepart, playScenes, putHero } from './ile.js';
-import { loadCity } from './loader.js';
-import { NAV } from './nav.js';
+import { hereNow, loadCity, returnTo } from './loader.js';
 import { SAVE, saveGame } from './save.js';
-import { S } from './state.js';
-import { W } from './world.js';
 import { openHome, storyCity } from '../ui/hud.js';
 
 /* ---------- le hasard ---------- */
@@ -174,7 +171,7 @@ export const LECONS = {
   pythagore: { name: 'le triangle rectangle', rappel: 'Les carrés des deux petits côtés font ensemble le carré du grand.', re: /triangle rectangle|hypoténuse|carreaux exactement/, ...ROUGE,
     montre: [montre('Un angle droit. 3² + 4² = 9 + 16 = 25, et 25 = 5². Le grand côté mesure 5.', [['poly', [[0, 0], [4, 0], [4, 3]]], pt([4, 0], 'l\'angle droit')], [5, 2])],
     essais: [
-      () => { const [a, b] = un([[1, 1], [1, 2], [2, 1]]); return { text: `Angle droit. Petits côtés : ${a} et ${b}. Va à l'abscisse : le CARRÉ du grand côté.`, v: a * a + b * b, hint: `Ajoute les carrés : ${a} × ${a}, et ${b} × ${b}.`, sol: [['poly', [[0, 0], [a, 0], [a, b]]]], why: `${a * a} + ${b * b} = ${a * a + b * b}.` }; },
+      () => { const a = R(1, 4), b = R(1, 6 - a); return { text: `Angle droit. Le carré d'un petit côté : ${a}. Le carré de l'autre : ${b}. Va à l'abscisse : le carré du grand côté.`, v: a + b, hint: 'Les carrés des deux petits côtés font ensemble le carré du grand : ajoute-les.', sol: [], why: `${a} + ${b} = ${a + b}.` }; },
       () => { const [g, a, b] = un([[5, 4, 3], [5, 3, 4], [10, 8, 6], [13, 12, 5]]); return { text: `Angle droit. Grand côté : ${g}. Un petit côté : ${a}. Va à l'abscisse : l'autre petit côté.`, v: b, hint: `Son carré, c'est ${g * g} − ${a * a}. Quel nombre, multiplié par lui-même, donne cela ?`, sol: [], why: `${g * g} − ${a * a} = ${b * b}, et ${b} × ${b} = ${b * b}.` }; }] },
   sommediff: { name: 'la somme et la différence', rappel: 'Somme plus différence : cela fait deux fois le plus grand.', re: /[Ll]eur somme est.*différence est/,
     montre: [montre('5 et 2 : leur somme est 7, leur différence est 3. Et 7 + 3 = 10 : deux fois le plus grand !', [pt([5, 0], '5'), pt([2, 0], '2')], [3, 2])],
@@ -204,13 +201,12 @@ export const lessonToReview = key => ORDRE.find(id => again()[id] !== undefined 
 
 /* Jouer une leçon, puis revenir d'où l'on vient : même ville, même étage, même endroit. key : l'étape en cours ; home : choisie depuis l'accueil, on y revient, la liste ouverte */
 export function startLesson(id, { key = '', home = false } = {}) {
-  const L = LECONS[id], Q = W.player, back = { city: W.id, floor: W.floor, x: Q.x, y: Q.y, yaw: Q.yaw };
+  const L = LECONS[id], back = hereNow();
   const fin = montre(() => (DEPART.missed ? 'Ce n\'est pas encore sûr : on y reviendra. Bravo d\'avoir essayé !' : home ? 'Tu sais faire ! Bravo, détective !' : 'Tu sais faire ! On retourne à l\'enquête.'), null, [3, 3], { btn: home ? 'Terminé' : 'C\'est parti', enter: null });
   playScenes([...L.montre, ...L.essais.map(faire => ({ view: 'dessus', walk: true, me: true, clue: true, try: true, rappel: L.rappel, faire })), fin], { place: L.place, axes: L.axes, grid: L.grid, end: skipped => {
     if (DEPART.missed && !skipped) lessonAgain([id], key); else lessonForget(id);
     lessonDone(id); leaveDepart(); setMode('story');
     if (home) { loadCity(storyCity(), { quiet: true, snap: true }); openHome(); $('homeLecons').open = true; return; }
-    loadCity(back.city, { quiet: true, snap: true, floor: back.floor });
-    if (NAV.free(back.x, back.y)) { Object.assign(W.player, { x: back.x, y: back.y, yaw: back.yaw }); S.cx = S.tCx = back.x; S.cy = S.tCy = back.y; }
+    returnTo(back);
   } });
 }

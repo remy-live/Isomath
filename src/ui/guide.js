@@ -11,7 +11,7 @@ import { paint, paintClue } from './paint.js';
 const GUIDE = { fn: null, alt: null, acts: [], step: null, hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
 
 /* text : la phrase, ou l'énoncé (clue : il se lit ligne par ligne) ; tale : l'histoire, en petit, au-dessus (un message l'efface) ; recall : l'énoncé rappelé en petit, au même endroit (rien ne l'efface) ; btn / fn : le gros bouton ; alt / altFn : le bouton discret, à sa gauche ;
-   aid : un coup de pouce, dessous ; step : un nombre à régler avec − et +, puis à valider { axis ('x', 'y' ou 'z', sa couleur), v (ce qu'on affiche), move(±1), ok } ; acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »).
+   aid : un coup de pouce, dessous ; step : un nombre à régler avec − et +, puis à valider { axis ('x', 'y' ou 'z', sa couleur), v (ce qu'on affiche), move(±1), ok } ; acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes, combien sont validées] : avec ce dernier nombre, les étapes validées sont cochées, et l'on peut toucher la ligne pour les revoir ; ok : la bulle passe au vert (« Bravo ! »).
    Un message en cours (guideNote) prend la place de la phrase ; mais un énoncé ne s'efface jamais : le message s'écrit dessous, et si c'est une erreur de coordonnées, la ligne à revoir clignote. */
 export function guideSay({ text, clue = false, tale = '', recall = '', aid = '', btn = '', fn = null, alt = '', altFn = null, acts = [], step = null, sub = '', dots = null, ok = false }) {
   const under = GUIDE.note && (clue || GUIDE.axis !== null) ? GUIDE.note : '', miss = GUIDE.axis !== null ? under : '';
@@ -23,7 +23,8 @@ export function guideSay({ text, clue = false, tale = '', recall = '', aid = '',
   T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y')); T.classList.toggle('miss-z', !!miss && GUIDE.axis.includes('z'));
   for (const [id, txt] of [['guideTale', recall || tale], ['guideMiss', under || aid]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
-  $('guideDots').innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => `<i class="${i < dots[0] ? 'done' : i === dots[0] ? 'cur' : ''}"></i>`).join('') : ''; $('guideDots').hidden = !dots;
+  const D = $('guideDots'), list = !!dots && dots[2] !== undefined; D.classList.toggle('list', list); D.disabled = !list; D.hidden = !dots;
+  D.innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => { const c = i === dots[0] ? 'cur' : i < (dots[2] ?? dots[0]) ? 'done' : ''; return `<i class="${c}">${!list ? '' : c === 'done' ? '✓' : i + 1}</i>`; }).join('') : '';
   if (step) { $('guideStepVal').textContent = step.v; $('guideStep').dataset.axis = step.axis; } $('guideStep').hidden = !step;
   $('guideActs').innerHTML = acts.map((a, i) => `<button data-i="${i}">${escHtml(a.label)}</button>`).join(''); $('guideActs').hidden = !acts.length;
   for (const [id, label] of [['btnGuide', btn], ['btnGuideAlt', alt]]) { $(id).textContent = label; $(id).hidden = !label; }

@@ -12,7 +12,7 @@ import { toWorld } from './coords.js';
 import { EXPRESS } from './express.js';
 import { NAV } from './nav.js';
 import { REV, revealK } from './reveal.js';
-import { prog } from './save.js';
+import { prog, stepDone } from './save.js';
 import { W } from './world.js';
 import { MESH } from '../render/actors.js';
 
@@ -106,7 +106,7 @@ export function pushTraces(I) {
   if (EXPRESS.mode !== 'story') return;
   const q = QUESTS[W.id], p = prog(W.id);
   q.steps.forEach((st, i) => {
-    const k = REV.cur && REV.cur.city === W.id && REV.cur.step === i ? revealK() : i < p.step ? 1 : 0; if (!st.trace || k <= 0) return;   /* celle qu'on vient de trouver apparaît pendant sa découverte */
+    const k = REV.cur && REV.cur.city === W.id && REV.cur.step === i ? revealK() : stepDone(p, i) ? 1 : 0; if (!st.trace || k <= 0) return;   /* celle qu'on vient de trouver apparaît pendant sa découverte */
     const [x, y] = toWorld(st.at); paint(I, st.trace, x, y, traceHeading(q, i), k);
   });
 }

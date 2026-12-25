@@ -6,7 +6,7 @@ import { petFrom, petName, petSave } from './animals.js';
 import { SFX } from './audio.js';
 import { ledThere, offerHelp, tellTale } from './bulle.js';
 import { stepCalc } from './calc.js';
-import { fmtPt, onFloor, placeOf, toMath, toWorld } from './coords.js';
+import { fmtPt, onFloor, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction, spotsAt } from './delivery.js';
 import { ASC } from './etages.js';
 import { catAction, countError, doCatAction, explainMiss, EXPRESS, expressSolve, expressStep, expressWrong } from './express.js';
@@ -24,7 +24,7 @@ import { finishRun } from './reprise.js';
 import { startReveal } from './reveal.js';
 import { earnPov } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
-import { isDone, prog, SAVE, saveGame } from './save.js';
+import { isDone, prog, reached, SAVE, saveGame, stepDone } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
 import { S, seeAll } from './state.js';
 import { recordMiss, recordSolved, themeOf } from './suivi.js';
@@ -87,14 +87,14 @@ export function tickAutoSteps() {
 }
 
 /* ce que dit le témoin, précédé de son nom ; ou ce que l'on voit */
-const spoken = st => (st.who && /^«/.test(st.found) ? `${st.who.name} : ${st.found}` : st.found);
+export const spoken = st => (st.who && /^«/.test(st.found) ? `${st.who.name} : ${st.found}` : st.found);
 
 /* le dessin de la solution d'une étape, dans la grande enquête ou une affaire ; null si ses nombres ont été changés (game/variantes.js) */
 export const proofOf = st => (st.proof && !(EXPRESS.mode === 'story' && variante(W.id, prog(W.id).step)) ? st.proof : null);
 
 export function solveStep() {
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }
-  const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
+  const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], again = p.back !== undefined, next = again ? p.back : p.step + 1, last = !again && next === q.steps.length, t = toWorld(st.at), P = W.player;
   S.proof = proofOf(st) && { prims: st.proof, t: 0 }; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
@@ -105,18 +105,16 @@ export function solveStep() {
   const done = () => {
     if (n) { n.talking = false; if (inBubble) n.talkUntil = W.time + 4; }
     const helped = ledThere(), errs = p.fails + S.quizFails; recordSolved(themeOf(st), errs, helped);
-    const stars = clamp(3 - (helped ? 1 : 0) - S.quizFails, 1, 3), pov = earnPov(stars);   /* se tromper ne coûte rien, se faire donner le point coûte une étoile */
-    p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); renderProgress();
+    const stars = clamp(3 - (helped ? 1 : 0) - S.quizFails, 1, 3), pov = again ? null : earnPov(stars);   /* se tromper ne coûte rien, se faire donner le point coûte une étoile */
+    p.stars[p.step] = again ? Math.max(stars, p.stars[p.step] || 0) : stars; p.step = next; delete p.back; p.fails = 0;   /* une étape refaite (game/etapes.js) : on reprend l'enquête où elle en était */
+    clearDraft(); saveGame(); renderProgress();
     if (last) chapterDone(pov, st.quiz ? null : st);
   };
   const who = st.who ? st.who.name : '';
-  if (inBubble) { tellTale(spoken(st)); done(); return; }
+  if (inBubble) { tellTale(spoken(st), next); done(); return; }
   if (!st.quiz) { done(); return; }   /* la fin de l'enquête : la dernière réplique et le résultat, dans une seule fenêtre */
   openDlg([{ who: who ? '❓ ' + who : '❓ Question du détective', tale: st.found, text: st.quiz.q, quiz: st.quiz }], done);
 }
-
-/* Bilan de fin d'enquête : le chemin parcouru, étape par étape, avec les étoiles (la bulle le propose une fois l'enquête résolue : game/objectif.js) */
-export const reviewPage = (id, q = QUESTS[id], p = prog(id)) => ({ who: `📋 Bilan : ${q.title}`, text: `Ton enquête, étape par étape :\n${q.steps.map((st, i) => `${i + 1}. ${st.title} — ${st.at ? placeOf(st.at, st.floor) : ''} ${'★'.repeat(p.stars[i] || 0)}`).join('\n')}` });
 
 /* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) ; st : la dernière étape, si sa réplique n'a pas encore été dite */
 export function chapterDone(pov, st = null) {
@@ -157,7 +155,7 @@ function homeLook() {
 /* Le nom d'un personnage ne s'affiche que si on le connaît : un témoin déjà trouvé, quelqu'un à qui l'on a parlé, ou quelqu'un qui propose une épreuve.
    Sinon il suffirait de lire les étiquettes pour trouver le témoin, sans calculer ses coordonnées. */
 const npcKey = n => n.id || n.name;
-export const knownNpc = n => seeAll() || !!n.act || !!n.express || (n.step !== undefined && n.step < prog(W.id).step) || prog(W.id).met.includes(npcKey(n));
+export const knownNpc = n => seeAll() || !!n.act || !!n.express || (n.step !== undefined && n.step < reached(prog(W.id))) || prog(W.id).met.includes(npcKey(n));
 const meet = n => { const m = prog(W.id).met; if (!m.includes(npcKey(n))) { m.push(npcKey(n)); saveGame(); } };
 
 export function findInteract() {
@@ -249,7 +247,7 @@ export function doAction(forceInspect) {
     if (n.act) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); n.act(n); return; }   /* un figurant qui propose une épreuve : moniteur d'orientation, chapardeur à poursuivre */
     /* On cherche un témoin et l'on s'adresse à celui d'une étape à venir : interroger tout le monde n'est pas calculer.
        Il ne dit rien, garde son nom, et l'essai compte comme une erreur (une fois par personne et par étape). */
-    if (EXPRESS.mode === 'story' && st && st.who && !st.deliver && n.step > p.step) {
+    if (EXPRESS.mode === 'story' && st && st.who && !st.deliver && n.step > p.step && !stepDone(p, n.step)) {
       n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
       const first = n.wrongAt !== p.step; n.wrongAt = p.step;
       if (first) { p.fails++; saveGame(); SFX.warn(); emote(P, 'think'); offerHelp(p.fails); }
@@ -261,7 +259,7 @@ export function doAction(forceInspect) {
     if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }
     n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
-    const text = n.step < p.step ? own.found : (n.cat ? '« Miaou ? »' : '« Bonjour, détective ! Je n\'ai rien remarqué d\'anormal pour l\'instant… Suis bien tes indices. »');
+    const text = stepDone(p, n.step) ? own.found : (n.cat ? '« Miaou ? »' : '« Bonjour, détective ! Je n\'ai rien remarqué d\'anormal pour l\'instant… Suis bien tes indices. »');
     openDlg([{ who: '💬 ' + n.name, text }], () => { n.talking = false; });
     return;
   }

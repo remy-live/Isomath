@@ -19,11 +19,11 @@ import { curStep, doAction, findInteract, posterNote, tableCell } from './invest
 import { LECONS, lessonDone, lessonFor, lessonForget, lessonToReview, notionsOf, startLesson } from './lecons.js';
 import { atMaison } from './maison.js';
 import { NAV } from './nav.js';
-import { goal } from './objectif.js';
+import { goal, stepKey } from './objectif.js';
 import { clearRuler, rulerText, toggleRuler } from './regle.js';
 import { povReserve } from './reward.js';
 import { hasItem } from './sacoche.js';
-import { prog, SAVE, saveGame } from './save.js';
+import { prog, SAVE, saveGame, stepDone } from './save.js';
 import { SIDE, sideLineText } from './sidequests.js';
 import { S, seeAll } from './state.js';
 import { TABLE } from './tabletop.js';
@@ -69,8 +69,8 @@ function news(tool) {
   guideSay({ text: fresh.text, btn: 'Continuer', fn: () => tell(fresh), ok: true }); return true;
 }
 
-/* Ce qu'on vient d'apprendre à l'étape en cours se lit dans la bulle, avec l'indice de l'étape suivante, jusqu'à ce que le détective s'en aille (game/investigation.js) */
-export function tellTale(text) { BULLE.tale = { key: W.id + (prog(W.id).step + 1), text }; }
+/* Ce qu'on vient d'apprendre à l'étape en cours se lit dans la bulle, avec l'indice de l'étape suivante (next), jusqu'à ce que le détective s'en aille (game/investigation.js) */
+export function tellTale(text, next) { BULLE.tale = { key: stepKey(W.id, next), text }; }
 function tale(g) {
   const t = BULLE.tale; if (!t || t.key !== g.key) return '';
   if (BULLE.help || Math.hypot(W.player.x - BULLE.from[0], W.player.y - BULLE.from[1]) > 1.2) { BULLE.tale = null; return ''; }
@@ -134,14 +134,14 @@ export function offerHelp(errs) { if (errs && errs % 2 === 0) BULLE.offer = true
 /* Il ne montre que ce qui fait avancer l'étape, ou ce que le joueur a sous la main et veut ouvrir (un cadeau, une poubelle : game/fouille.js). Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
 const FORWARD = new Set(['box', 'give', 'adv', 'sidePick', 'sideGive']);
 const forward = (it, st, step) => FORWARD.has(it.kind) || (it.kind === 'take' && (BULLE.help === 2 ? it.item.good : !DELIV.carried)) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'gadget' && it.o === unread())
-  || (it.kind === 'code' && it.o.step === step && !(it.o.sign && hasItem('n:' + step))) || (it.kind === 'npc' && !!st.who && it.o.step > step && BULLE.help < 2);   /* un inconnu, quand l'étape cherche un témoin : c'est peut-être lui */
+  || (it.kind === 'code' && it.o.step === step && !(it.o.sign && hasItem('n:' + step))) || (it.kind === 'npc' && !!st.who && it.o.step > step && !stepDone(prog(W.id), it.o.step) && BULLE.help < 2);   /* un inconnu, quand l'étape cherche un témoin : c'est peut-être lui */
 /* Quand le jeu n'attend pas un point (une affaire à question, l'aventure…), ce qui n'est là que pour l'ambiance n'est qu'un petit bouton. */
 const AMBIENT = new Set(['walker', 'npc', 'giver', 'gadget', 'look', 'pick']);
 const useful = it => !it.leave && (atMaison() || visiting() || !AMBIENT.has(it.kind) || (it.kind === 'look' && !!posterNote(it.o)) || (it.kind === 'pick' && BULLE.help === 2));   /* leave : la porte de sortie */
 const bare = label => label.replace(/^[^\p{L}«]+/u, '');
 /* le petit bouton de ce qui est à portée ; un objet à regarder, ou quelqu'un qui n'a rien de plus à dire : on peut le toucher, mais le jeu ne le propose pas */
 function chip(it) {
-  const p = prog(W.id), mute = (it.kind === 'npc' && it.o.step < p.step) || (it.kind === 'walker' && !(it.o.quiz && !p.asked.includes(it.o.idx))) || (it.kind === 'look' && !posterNote(it.o));
+  const p = prog(W.id), mute = (it.kind === 'npc' && stepDone(p, it.o.step)) || (it.kind === 'walker' && !(it.o.quiz && !p.asked.includes(it.o.idx))) || (it.kind === 'look' && !posterNote(it.o));
   return it.label && !mute ? [{ label: it.kind === 'npc' ? 'Parler' : bare(it.label), fn: () => doAction() }] : [];
 }
 function actions(g) {

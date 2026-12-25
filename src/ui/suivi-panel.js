@@ -5,7 +5,7 @@ import { $, escHtml } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { curProfile, profiles, saveOf } from '../game/profiles.js';
 import { fmtTime } from '../game/reprise.js';
-import { SAVE, starSum } from '../game/save.js';
+import { reached, SAVE, starSum } from '../game/save.js';
 import { NOTIONS } from '../game/suivi.js';
 
 const ERRORS = {
@@ -14,7 +14,7 @@ const ERRORS = {
 };
 const s = n => (n > 1 ? 's' : '');
 const duree = sec => { const m = Math.round(sec / 60), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')} de jeu` : `${m} min de jeu`; };
-const solved = save => CITY_ORDER.filter(id => { const c = (save.cities || {})[id]; return c && (c.done || c.step >= QUESTS[id].steps.length); }).length;
+const solved = save => CITY_ORDER.filter(id => { const c = (save.cities || {})[id]; return c && (c.done || reached(c) >= QUESTS[id].steps.length); }).length;
 
 /* Le bilan d'un joueur. Une notion « va bien » quand au moins sept énigmes sur dix sont réussies du premier coup, sans aide ; elle est « à retravailler » sous une sur deux. */
 export function bilan(save) {

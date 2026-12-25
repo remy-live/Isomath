@@ -15,7 +15,7 @@ import { curStep, solveStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
 import { setPlan } from '../game/plan.js';
 import { earnPov } from '../game/reward.js';
-import { prog, resetSave, saveGame } from '../game/save.js';
+import { jumpTo, prog, resetSave, saveGame } from '../game/save.js';
 import { S, TELE } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { debugVisit, visitKinds, visitShops } from '../game/visit.js';
@@ -125,9 +125,9 @@ function tabRows(tab) {
     row('Réponse', btn('M\'y poser', () => { const a = answerPoint(); if (a) { const t = toWorld(a); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; } })),
     row('Libre', check('traverser les murs', 'noclip'), check('clic = téléportation', 'tapTeleport'))];
   if (tab === 'enquete') return [
-    row('Étape', btn('◀', () => { const p = prog(W.id); p.step = Math.max(0, p.step - 1); saveGame(); renderProgress(); }),
+    row('Étape', btn('◀', () => { jumpTo(W.id, Math.max(0, prog(W.id).step - 1)); renderProgress(); }),
       btn('Valider', () => { if (EXPRESS.mode === 'story' && curStep()) solveStep(); }),
-      btn('▶', () => { const p = prog(W.id), n = QUESTS[W.id].steps.length; p.step = Math.min(n, p.step + 1); saveGame(); renderProgress(); })),
+      btn('▶', () => { jumpTo(W.id, Math.min(QUESTS[W.id].steps.length, prog(W.id).step + 1)); renderProgress(); })),
     row('Express', ...expressPicker()),
     row('Partie', btn('Tout effacer', () => { resetSave(); loadCity(W.id); setMode('story'); }))];
   if (tab === 'aventure') return [

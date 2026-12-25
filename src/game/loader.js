@@ -22,7 +22,7 @@ import { poiText } from './places.js';
 import { PLAN } from './plan.js';
 import { enterPov, POV } from './pov.js';
 import { plantCodes, spawnCodes } from './sacoche.js';
-import { isDone, prog, SAVE, saveGame } from './save.js';
+import { isDone, prog, SAVE, saveGame, stepDone } from './save.js';
 import { spawnSideQuests } from './sidequests.js';
 import { baseZoom, S } from './state.js';
 import { startSurvol } from './survol.js';
@@ -114,7 +114,7 @@ export function loadCity(id, opts = {}) {
     if (!NAV.free(x, y)) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) [x, y] = NAV.pos(c); }
     const who = st.who;
     C.npcs.push({ id: who.id, name: who.name, look: who.look ? LOOKS[who.look] : null, cat: !!who.cat, kind: who.kind, col: who.col, col2: who.col2, mask: who.mask, sit: who.sit,
-      sc: who.sc || 1, x, y, yaw: exact ? Math.atan2(eye[1], eye[0]) : Math.atan2(t[1] - y, t[0] - x), step: i, hidden: !!who.cat && p.step <= i });
+      sc: who.sc || 1, x, y, yaw: exact ? Math.atan2(eye[1], eye[0]) : Math.atan2(t[1] - y, t[0] - x), step: i, hidden: !!who.cat && !stepDone(p, i) });
   });
   C.wander = C.wander.filter(w => NAV.free(w.x, w.y));
   if (C.lieu) { const seen = NAV.reachable(C.spawn.x, C.spawn.y); C.wander = C.wander.filter(w => seen[NAV.cell(w.x, w.y)]); }   /* un lieu sème ses points de promenade partout : on retire ceux d'un enclos ou d'une salle fermée par une grille */
@@ -145,4 +145,11 @@ export function loadCity(id, opts = {}) {
     if (EXPRESS.mode === 'story' && !p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
     else toast(C.fete && C.fete.zone ? `${def.label} : ${currentFete().label} ! ${C.fete.name} : près du point ${fmtPt(...C.fete.zone.map(Math.round))}.` : def.label, C.fete ? 'ok' : undefined);
   }
+}
+
+/* Où l'on est, pour y revenir après une leçon, ou pour refaire une étape : même ville, même étage, même endroit */
+export const hereNow = () => ({ city: W.id, floor: W.floor, x: W.player.x, y: W.player.y, yaw: W.player.yaw });
+export function returnTo(back) {
+  loadCity(back.city, { quiet: true, snap: true, floor: back.floor }); if (!NAV.free(back.x, back.y)) return;
+  Object.assign(W.player, { x: back.x, y: back.y, yaw: back.yaw }); S.cx = S.tCx = back.x; S.cy = S.tCy = back.y;
 }

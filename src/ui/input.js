@@ -32,6 +32,7 @@ import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
+import { bindEtapes, closeEtapes, etapesOpen } from './etapes-panel.js';
 import { bindGuide, guideNote, guidePress } from './guide.js';
 import { openHome, playMode, renderBook, renderHome, renderIci, syncToggles } from './hud.js';
 import { bindLiftPanel } from './lift-panel.js';
@@ -84,7 +85,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || livresOpen() || maisonOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || livresOpen() || maisonOpen() || etapesOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -161,7 +162,7 @@ export function bindEvents() {
   $('btnChrono').addEventListener('click', () => { SFX.click(); SAVE.chrono = !SAVE.chrono; saveGame(); syncToggles(); });
   $('btnGuideSkip').addEventListener('click', skipDepart); $('btnTop').addEventListener('click', () => { if (viewLocked()) return; closePopups(); SFX.click(); setPlan(!PLAN.on); });
   $('btnPlan').addEventListener('click', () => { SFX.click(); if (DEPART.on) departPlan(); else setPlan(!PLAN.on); });
-  bindDraft();
+  bindDraft(); bindEtapes(closePopups);
   bindCalc(CFG.calculatrice);
   bindDebug();
   $('btnDraft').addEventListener('click', () => { closePopups(); openDraft(); });
@@ -256,7 +257,7 @@ export function bindEvents() {
     if (e.code === 'KeyC') { if (!e.repeat) { if (DRAFT.open) closeDraft(); else openDraft(); } return; }
     if (e.code === 'KeyB') { toggleBag(); } else if (e.code === 'KeyL') releaseDelivery(); else if (e.code === 'KeyR') toggleRuler(); else if (e.code === 'KeyM') toggleMap(); else if (e.code === 'KeyH') askHint();
     else if (e.code === 'KeyN' && !S.dlg && EXPRESS.mode === 'express' && !EXPRESS.running) newCase();
-    else if (e.code === 'Escape') { if (S.ruler) toggleRuler(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); closeRemarks(); closePopups(); }
+    else if (e.code === 'Escape') { if (S.ruler) toggleRuler(); if (DRAFT.open) closeDraft(); $('bookModal').classList.remove('show'); closeEtapes(); closeRemarks(); closePopups(); }
     keys.add(e.code);
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) S.follow = true;
   });
