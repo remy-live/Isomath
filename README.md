@@ -579,6 +579,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 
 C'est l'idée de tout le jeu, dans tous les modes : **une phrase, « Aide-moi », un gros bouton**. L'interface complète (fiche, barres, manette, mini-carte) reste pour qui la veut : Menu, puis « Interface simple » (`SAVE.ui`, ou le réglage `interface`).
 
+- **Au lancement**, la page porte la classe `loading` : seul l'écran de chargement (`.splash`, `index.html`) se voit, jusqu'à ce que `boot()` ait mis en place l'interface choisie.
 - **La bulle** (`ui/guide.js`) est le seul endroit à lire : la phrase du moment, les messages éphémères (`toast` y passe), l'indice, l'accompagnement.
 - **La mise en forme des phrases** (`ui/paint.js`, bulle et dialogues) : les nombres et les mots « abscisse », « ordonnée », « axe rouge »… prennent la couleur de leur axe ; un énoncé s'affiche une phrase par ligne, « Abscisse : … » sur fond rouge, « Ordonnée : … » sur fond bleu, l'histoire en petit ; « détective » devient le prénom du joueur (« Bravo, détective ! » : écrire toujours cette adresse avec une virgule devant).
 - **Une erreur** (`MISSES`, `game/express.js`) ne remplace pas l'énoncé : elle s'écrit dessous, et la ligne à revoir clignote.

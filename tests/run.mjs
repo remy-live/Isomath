@@ -132,12 +132,18 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   console.log(`\n▶ réglages imposés\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ vue 2D, ville, mode, niveau, verrous'}`);
   await page.close();
 }
+{ /* pendant le chargement (ici, sans JavaScript), on ne voit que l'écran de chargement : ni l'ancienne interface, ni la nouvelle */
+  const ctx = await browser.newContext({ viewport: { width: 900, height: 600 }, javaScriptEnabled: false }), page = await ctx.newPage(); await page.goto(GAME);
+  const seen = []; for (const sel of ['.topbar', '.case-card', '.bottom-left', '#viewSeg', '#btnMenu', '#miniMap', '.guide']) if (await page.locator(sel).first().isVisible()) seen.push(sel);
+  const bad = seen.length ? [`visible avant que le jeu soit prêt : ${seen.join(', ')}`] : []; if (!await page.locator('.splash').isVisible()) bad.push('pas d\'écran de chargement');
+  failures += bad.length; console.log(`\n▶ chargement\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ seul l\'écran de chargement se voit'}`); await ctx.close();
+}
 { /* profils : « Qui joue ? » au lancement, le départ guidé pour un nouveau joueur, une partie par joueur */
   const ctx = await browser.newContext({ viewport: { width: 900, height: 600 } }), page = await ctx.newPage();
   const errors = [], bad = []; page.on('pageerror', e => errors.push(e.message));
   const shown = id => page.evaluate(i => document.getElementById(i).classList.contains('show'), id), inDepart = () => page.evaluate(() => window.IsoMacro.DEPART.on);
   await page.goto(GAME); await page.waitForFunction(() => window.IsoMacro);
-  if (!await shown('profilModal') || await shown('homeModal')) bad.push('« Qui joue ? » devrait s\'ouvrir au premier lancement');
+  if (!await shown('profilModal') || await shown('homeModal')) bad.push('« Qui joue ? » devrait s\'ouvrir au premier lancement'); if (await page.locator('.splash').isVisible()) bad.push('l\'écran de chargement devrait s\'effacer');
   await page.fill('#profilName', 'Zoé'); await page.click('#profilForm button[type=submit]');
   if (!await inDepart()) bad.push('un nouveau joueur devrait commencer par le départ guidé');
   await page.click('#btnGuideSkip');

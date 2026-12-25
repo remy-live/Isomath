@@ -127,6 +127,7 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v70 (un immeuble et son ascenseur) : le Grand Hôtel, 68e enquête, six étages de −2 à 3 (`cities/hotel.js`, `game/etages.js`, `world/immeuble.js`, `ui/lift-panel.js`). Un chapardeur qu'un train ou un chariot a fait s'écarter ne perd plus son point de départ (`game/gadgets.js`) ; sept chapardeurs partaient d'un point hors du quadrillage, où aucune balise ne pouvait les attendre.
 - v71 : la place de l'Étoile montre ses axes et son quadrillage, prolongés dans le vide autour de l'île ronde (`C.gridOut`) ; les nombres des axes grossissent quand on s'éloigne ; un nom de lieu ne passe plus sous l'étiquette du détective.
 - v72 : l'aide ne donne plus la réponse. Leçons : essais tirés au hasard, exemple avec d'autres nombres, essai refait quand la réponse a été montrée ou trouvée en tâtonnant, notion proposée de nouveau quand elle n'est pas acquise. Enquêtes : « On cherche ensemble » (`game/cherche.js`), une coordonnée à la fois. La petite carte où l'on dessine revient dans l'interface simple et entre dans les leçons ; brouillon simplifié, nombres lisibles sur un téléphone, mise en page pour un téléphone couché. Sur la Clairière, on peut se tenir sur les points du bord (`marge`).
+- v73 : un écran de chargement au lancement ; l'interface complète ne s'aperçoit plus le temps que le jeu démarre.
 
 ## Reste à faire
 
