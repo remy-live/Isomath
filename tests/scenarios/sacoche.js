@@ -6,12 +6,12 @@
   /* la valeur d'une ligne décodée (« Abscisse : 27 ÷ 3 ») ; les jeux de lettres donnent leur réponse dans « answer » ci-dessous */
   const val = t => { const e = t.replace(/^[^:]*:\s*/, '').replace(/\s/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); try { return Function(`return ${e}`)(); } catch (x) { return NaN; } };
   const WORDS = { 'Abscisse : N + 🥚': 9, "Ordonnée : une demi-douzaine d'œufs": 6, 'Abscisse : ZONE': 11, 'Ordonnée : STEP': 7 };
+  const bouton = t => [...$('guideActs').children].find(b => b.textContent === t);   /* un petit bouton de la bulle */
   localStorage.clear(); G.setMode('story'); let places = 0;
   for (const id of G.CITY_ORDER) {
-    if (!G.usesBag(id)) { G.loadCity(id, { quiet: true, snap: true }); if ($('btnBag').style.display !== 'none') out.push({ city: id, issues: ['bouton Sacoche visible sans raison'] }); continue; }
+    if (!G.usesBag(id)) { G.loadCity(id, { quiet: true, snap: true }); G.step(1 / 30); if (bouton('La sacoche')) out.push({ city: id, issues: ['bouton Sacoche visible sans raison'] }); continue; }
     places++; G.loadCity(id, { quiet: true, snap: true });
     const W = G.W, C = W.C, P = W.player, q = G.QUESTS[id], issues = [], go = (x, y) => { P.x = x; P.y = y; P.path = null; G.step(1 / 30); };
-    if ($('btnBag').style.display === 'none') issues.push('bouton Sacoche absent');
     const busy = [...q.steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : [])]).map(G.toWorld), ...C.gadgets.map(g => [g.x, g.y])];
     q.steps.forEach((st, i) => {
       const c = st.code; if (!c) return;
@@ -38,13 +38,13 @@
       else { G.doAction(); if (!G.S.dlg || !$('dlgFig').querySelector('.code-msg')) issues.push(`${what} : le message ne s'affiche pas`); G.closeDlgForTest(); }
       if (G.bagItems().length !== (paper ? 2 : 1)) issues.push(`${what} : ${G.bagItems().length} objet(s) dans la sacoche`);
       /* l'étape en cours propose sa méthode */
-      G.prog(id).step = i; G.updateCard();
-      if ($('btnMethod').style.display === 'none') issues.push(`${what} : pas de bouton Méthode`);
-      else { $('btnMethod').click(); const d = $('met-' + c.kind); if (!d || !d.open || !$('bookModal').classList.contains('show')) issues.push(`${what} : la méthode ne s'ouvre pas`); $('bookModal').classList.remove('show'); }
-      $('btnBag').click(); if (!$('bagPanel').classList.contains('show') || $('bagBody').querySelectorAll('.bag-item').length !== (paper ? 2 : 1)) issues.push(`${what} : le panneau de la sacoche est incomplet`); $('btnCloseBag').click();
+      G.prog(id).step = i; G.step(1 / 30);
+      if (!bouton('La méthode')) issues.push(`${what} : pas de bouton Méthode`);
+      else { bouton('La méthode').click(); const d = $('met-' + c.kind); if (!d || !d.open || !$('bookModal').classList.contains('show')) issues.push(`${what} : la méthode ne s'ouvre pas`); $('bookModal').classList.remove('show'); }
+      if (!bouton('La sacoche')) issues.push(`${what} : pas de bouton Sacoche`); else bouton('La sacoche').click(); if (!$('bagPanel').classList.contains('show') || $('bagBody').querySelectorAll('.bag-item').length !== (paper ? 2 : 1)) issues.push(`${what} : le panneau de la sacoche est incomplet`); $('btnCloseBag').click();
     });
     /* rejouer l'enquête : la sacoche se vide, le papier revient dans le lieu */
-    G.prog(id).step = q.steps.length; G.updateCard(); $('btnCaseHint').click(); [...document.querySelectorAll('#dlgFoot .pbtn')].find(b => /C'est parti/.test(b.textContent)).click(); G.closeDlgForTest();
+    G.prog(id).step = q.steps.length; G.step(1 / 30); bouton('Refaire l\'enquête').click(); [...document.querySelectorAll('#dlgFoot .pbtn')].find(b => /C'est parti/.test(b.textContent)).click(); G.closeDlgForTest();
     if (G.bagItems().length) issues.push('rejouer ne vide pas la sacoche');
     if (G.SAC.finds.some(f => f.paper) && !G.codeFinds().some(f => f.paper)) issues.push('rejouer ne remet pas le papier dans le lieu');
     G.prog(id).step = 0;

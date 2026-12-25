@@ -71,12 +71,12 @@ function pill(c, text, x, y, o = {}) {
    à côté de son point si la place est prise. Elles évitent les pastilles (mark) et les panneaux de l'interface, et restent entières à l'écran.
    Un nom de lieu qui ne tient nulle part attend que l'on s'approche ; le nom d'un personnage à qui l'on peut parler (must) s'affiche toujours. */
 const LAB = { ask: [], taken: [], last: new Map(), hud: [], hudT: -1 };
-const HUD_BOXES = ['caseCard', 'miniMap', 'coordPill', 'btnAct', 'viewSeg', 'joy'];
+const HUD_BOXES = ['guide', 'miniMap', 'guideZoom', 'joy', 'btnMenu'];
 const label = (key, text, x, y, o, prio, must) => LAB.ask.push({ key, text, x, y, o, prio, must });
 const mark = (x, y, r) => LAB.taken.push([x - r, y - r, x + r, y + r]);
 const hits = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 function placeLabels(c, vis, t) {
-  if (t - LAB.hudT > 0.4 || t < LAB.hudT) { LAB.hudT = t; LAB.hud = [...HUD_BOXES.map($), ...document.querySelectorAll('.bar-group')].filter(e => e && e.checkVisibility()).map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }); }
+  if (t - LAB.hudT > 0.4 || t < LAB.hudT) { LAB.hudT = t; LAB.hud = [...HUD_BOXES.map($), $('btnMenu')].filter(e => e && e.checkVisibility()).map(e => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; }); }
   const last = LAB.last; LAB.last = new Map();
   for (const l of LAB.ask.sort((a, b) => b.prio - a.prio)) {
     c.font = l.o.font || '700 10.8px sans-serif'; const w = c.measureText(l.text).width / 2 + 7, h = (l.o.h || 18) / 2 + 1, side = w + 14;
@@ -216,8 +216,8 @@ export function drawOverlay(cam, vis, dt) {
     }
     for (const pm of S.proof.prims) if (pm[0] === 'pt') {
       const w = toWorld(pm[1]), q = pr(w[0], w[1], gz(w[0], w[1]) + 0.06);
-      c.fillStyle = '#15803d'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, (S.calm ? 8 : 6) * Math.min(1, k * 1.5), 0, TAU); c.fill(); c.stroke();
-      if (pm[2] && k > 0.6) pill(c, pm[2], q.x, q.y + (S.calm ? 24 : 17), { bg: '#15803d', fg: '#fff', noStroke: true, h: S.calm ? 24 : 16, font: S.calm ? '800 16px sans-serif' : '700 10.4px sans-serif' });
+      c.fillStyle = '#15803d'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(q.x, q.y, 8 * Math.min(1, k * 1.5), 0, TAU); c.fill(); c.stroke();
+      if (pm[2] && k > 0.6) pill(c, pm[2], q.x, q.y + 24, { bg: '#15803d', fg: '#fff', noStroke: true, h: 24, font: '800 16px sans-serif' });
     }
   }
   /* debug : emprises des objets solides (rouge) et cases interdites de la grille de déplacement (points) */
@@ -239,7 +239,6 @@ export function drawOverlay(cam, vis, dt) {
     const B = S.rulerB || S.hover;
     if (!B) {   /* au doigt, rien ne survole le plan : le premier point se montre seul, en attendant le second */
       const A = S.rulerA, q = pr(A.x, A.y, 0.06); c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(q.x, q.y, 6, 0, TAU); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
-      $('rulerText').textContent = `Premier point : ${fmtPt(A.x, A.y)}. Touche le second.`;
     } else {
       const A = S.rulerA, pA = pr(A.x, A.y, 0.06), pB = pr(B.x, B.y, 0.06), A3 = [A.x, A.y, 0.06], B3 = [B.x, B.y, 0.06], C3 = [B.x, A.y, 0.06];
       c.strokeStyle = '#f59e0b'; c.lineWidth = 2.2; c.setLineDash([5, 4]); polyline(c, cam, [A3, C3, B3], false); c.stroke(); c.setLineDash([]);
@@ -247,20 +246,19 @@ export function drawOverlay(cam, vis, dt) {
       for (const q of [pA, pB]) { c.fillStyle = '#1f6feb'; c.beginPath(); c.arc(q.x, q.y, 5, 0, TAU); c.fill(); }
       const dx = Math.abs(B.x - A.x), dy = Math.abs(B.y - A.y), d = Math.hypot(dx, dy) * 100;
       pill(c, `${fmtFr(d, d % 1 < 0.05 ? 0 : 1)} m`, (pA.x + pB.x) / 2, (pA.y + pB.y) / 2 - 12, { bg: '#1f6feb', fg: '#fff', noStroke: true });
-      $('rulerText').textContent = `${fmtPt(A.x, A.y)} → ${fmtPt(B.x, B.y)} : écart x = ${fmtFr(dx * 100, 0)} m • écart y = ${fmtFr(dy * 100, 0)} m • distance ≈ ${fmtFr(d, 1)} m`;
     }
   }
   /* noms des lieux */
   if (S.showLabels) {
     for (const lm of C.pois) {
-      if (S.calm && !guideTells(lm.name)) continue;   /* interface simple : seulement les lieux dont la phrase parle */
+      if (!seeAll() && !guideTells(lm.name)) continue;   /* seulement les lieux dont la phrase parle ; en debug, tous */
       if (tooFar(lm) || (C.lieu && !seeAll() && Math.hypot(lm.x - P.x, lm.y - P.y) > LABEL_R)) continue;   /* dans un lieu, les noms n'apparaissent qu'en s'approchant */
       const q = pr(lm.x, lm.y, lm.z + 0.3); if (q.x < -60 || q.y < -20 || q.x > vis.W + 60 || q.y > vis.H + 20) continue;
       label(lm, lm.ax !== undefined && lm.ax !== null && lm.ay !== null ? `${lm.name} ${fmtPt(lm.ax, lm.ay)}` : lm.name, q.x, q.y, {}, 20 - Math.hypot(lm.x - P.x, lm.y - P.y) / 10);
     }
-    if (S.calm) { const g = stepGadget(); if (g) { const q = pr(g.mark[0], g.mark[1], g.mark[2] + 0.25); label(g, g.name, q.x, q.y, {}, 30); } }   /* le graphique que l'étape demande de lire */
+    { const g = stepGadget(); if (g) { const q = pr(g.mark[0], g.mark[1], g.mark[2] + 0.25); label(g, g.name, q.x, q.y, {}, 30); } }   /* le graphique que l'étape demande de lire */
     for (const lb of C.labels) {
-      if (S.calm && !guideTells(lb.name)) continue;
+      if (!seeAll() && !guideTells(lb.name)) continue;
       if (lb.axis ? false : (!cam.persp && S.zoom < 1.25)) continue;
       if (tooFar(lb)) continue;
       const q = pr(lb.x, lb.y, lb.z + 0.2); if (q.x < -40 || q.y < -20 || q.x > vis.W + 40 || q.y > vis.H + 20) continue; label(lb, lb.name, q.x, q.y, { bg: lb.axis ? 'rgba(15,118,110,0.92)' : 'rgba(255,255,255,0.78)', fg: lb.axis ? '#fff' : '#334155', font: '700 10px sans-serif', h: 16, noStroke: true }, 10);
@@ -313,12 +311,11 @@ export function drawOverlay(cam, vis, dt) {
     c.globalAlpha = s.dim ? 0.55 : 1; c.fillStyle = s.sel ? '#f97316' : '#ffffff'; c.strokeStyle = s.sel ? '#9a3412' : '#334155'; c.lineWidth = 1.8;
     c.beginPath(); c.roundRect(q.x - w, q.y - 13, w * 2, 26, 13); c.fill(); c.stroke(); c.fillStyle = s.sel ? '#ffffff' : '#0f172a'; c.fillText(s.text, q.x, q.y + 1); c.globalAlpha = 1;
   }
-  /* témoins proches */
+  /* les gens dont on connaît le nom, quand on s'en approche ; un inconnu n'en a pas (game/npcs.js, knownNpc) */
   for (const n of W.npcs) {
-    if (n.hidden || S.calm) continue; const d = Math.hypot(n.x - P.x, n.y - P.y); if (d > 2.6) continue;   /* interface simple : le gros bouton dit déjà « Parler » */
+    const d = Math.hypot(n.x - P.x, n.y - P.y); if (n.hidden || d > 2.6 || !knownNpc(n)) continue;
     const q = pr(n.x, n.y, n.z + (n.cat ? 0.3 : 0.52)); if (q.x < -20 || q.y < -20 || q.x > vis.W + 20 || q.y > vis.H + 20) continue;
-    const known = knownNpc(n); if (!known && d >= 0.8) continue;   /* un inconnu : pas de nom, seulement la bulle quand on est assez près pour lui parler */
-    label(n, known ? (d < 0.8 ? '💬 ' : '') + n.name : '💬', q.x, q.y, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 10.4px sans-serif', h: 17 }, 40 - d, d < 0.8);
+    label(n, n.name, q.x, q.y, { bg: 'rgba(15,23,42,0.88)', fg: '#fff', noStroke: true, font: '700 13px sans-serif', h: 21 }, 40 - d, d < 0.8);
   }
   /* passants qui ont une question */
   { const asked = prog(W.id).asked;

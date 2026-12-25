@@ -38,12 +38,12 @@
   /* 2. un nouveau joueur arrive chez lui */
   localStorage.clear(); solve(0); G.setMode('story'); G.loadCity('grid', { quiet: true, snap: true }); talk();
   const last = G.SAVE.last; G.enterMaison(); ok(G.W.id === 'maison' && G.SAVE.last === last, 'la maison efface la dernière ville'); ok(G.S.dlg, 'pas d\'accueil la première fois'); talk();
-  ok(visible('maisonActs') && !visible('btnCaseHint'), 'la fiche de la maison n\'est pas la bonne');
+  steps(2); ok([...$('guideActs').children].map(b => b.textContent).join() === 'Meubles,Animaux,Trophées,Enquêter' && !visible('btnGuideAlt'), 'la bulle de la maison n\'est pas la bonne');
   ok(!['jardin', 'bureau', 'grenier'].some(G.roomOpen), 'des pièces sont déjà ouvertes');
   for (const [x, y, why] of [[1, 7, 'mur'], [2, 9, 'vitrine'], [9, 3, 'jardin'], [10, 7, 'bureau'], [0, 0, 'dehors'], [13, 13, 'dehors']]) ok(G.whyNot('fauteuil', x, y), `fauteuil accepté en (${x} ; ${y}) : ${why}`);
   const put = G.maisonSave().put, n0 = put.length;
   ok(['lit', 'bibliotheque'].every(id => put.some(q => q.id === id)), 'il manque le lit ou la bibliothèque à l\'emménagement');
-  G.startPlacing('fauteuil'); ok(visible('placeBar') && !visible('caseCard'), 'la barre de pose ne s\'affiche pas seule'); type('4;8'); steps(3);
+  G.startPlacing('fauteuil'); steps(1); ok(visible('placeBar') && !visible('guide'), 'la barre de pose ne s\'affiche pas seule'); type('4;8'); steps(3);
   ok($('placeX').textContent === '4' && $('placeY').textContent === '8' && !$('btnPlaceOk').disabled, 'les coordonnées écrites ne sont pas prises'); $('btnPlaceOk').click(); steps(2);
   const fa = put[n0]; ok(put.length === n0 + 1 && fa.x === 4 && fa.y === 8 && !visible('placeBar') && !G.W.frozen, 'le fauteuil n\'est pas posé en (4 ; 8)');
   ok(G.whyNot('table', 4, 8) && !G.whyNot('tapis', 4, 8), 'un tapis doit pouvoir aller sous un meuble, un meuble non');
@@ -86,7 +86,7 @@
   end('animaux');
 
   /* 5. on repart jouer */
-  G.goMaison(); ok(G.W.id === 'maison', 'on ne revient pas à la maison'); $('btnQuitMaison').click(); talk(); steps(2); ok(G.CITY_ORDER.includes(G.W.id) && !visible('maisonActs'), 'le bouton Enquêter ne ramène pas en ville');
+  G.goMaison(); ok(G.W.id === 'maison', 'on ne revient pas à la maison'); steps(1); [...$('guideActs').children].find(b => b.textContent === 'Enquêter').click(); talk(); steps(2); ok(G.CITY_ORDER.includes(G.W.id) && !/maison/i.test($('guideText').textContent), 'le bouton Enquêter ne ramène pas en ville');
   for (const m of ['express', 'aventure', 'depart']) { G.setMode('story'); G.goMaison(); G.setMode(m); talk(); steps(2); ok(G.W.id !== 'maison', `le mode ${m} se joue dans la maison`); }
   G.setMode('story'); end('repartir');
   localStorage.clear(); return out;

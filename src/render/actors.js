@@ -231,7 +231,7 @@ function pushFace(I, Hj, L, time, seed, o) {
 
 export function pushPerson(I, p, time) {
   const L = p.look, sc = (p.sc || 1) * PERSON_K, mv = p.mv || 0, ph = p.phase || 0, a = p.emote && time < p.emote.until ? p.emote.k : p.anim || '', seed = p.seed || 0, bw = L.body || 1;
-  const run = p.run ? 1.25 : 1, elder = L.acc === 'cane', kid = p.role === 'kid', idle = 1 - mv;
+  const elder = L.acc === 'cane', kid = p.role === 'kid', idle = 1 - mv;
   /* --- cycle de marche : ph avance avec la distance parcourue (les pieds ne glissent pas) ; un tour = deux pas ---
      bassin : monte au milieu de l'appui, descend à la pose du talon ; il tourne avec la jambe qui avance, les épaules en sens inverse ;
      jambe : la cuisse balance, le genou plie pendant que le pied passe en l'air, la cheville garde le pied à plat pendant l'appui ;

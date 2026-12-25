@@ -1,6 +1,6 @@
 /* Les figures posées dans la ville. Quand l'énoncé d'une étape s'accompagne d'une figure (une horloge arrêtée, un domino, deux affiches… : game/figures.js),
    elle est aussi dressée sur un chevalet, tout près de l'endroit où l'on vient de recevoir l'indice : le point de l'étape précédente, ou le départ.
-   On va la regarder (bouton d'action), comme on lirait une affiche ; le bouton de la fiche reste là pour qui est déjà loin. */
+   On va la regarder (bouton d'action), comme on lirait une affiche ; « Le dessin », dans la bulle, reste là pour qui est déjà loin. */
 import { QUESTS } from '../cities/index.js';
 import { stepCalc } from './calc.js';
 import { toWorld } from './coords.js';

@@ -1,10 +1,10 @@
-/* Exécuté DANS la page, avec l'interface simple. « On cherche ensemble » (game/cherche.js) : l'aide fait chercher, elle ne donne pas la réponse.
+/* Exécuté DANS la page. « On cherche ensemble » (game/cherche.js) : l'aide fait chercher, elle ne donne pas la réponse.
    1. Toutes les étapes : quand l'énoncé demande de raisonner, le jeu pose la question ; ce qu'il dessine et ce que dit l'indice ne donnent pas le point.
    2. Quelques étapes jouées : celui qui trouve garde ses étoiles ; celui qui demande la réponse en perd une, et le jeu proposera de revoir la notion.
    3. La petite carte où l'on dessine est là, à sa place, et s'ouvre. */
 (async () => {
   const G = window.IsoMacro, W = G.W, S = G.S, F = G.FIND, el = id => document.getElementById(id), run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, out = [], f = v => String(v).replace('.', ',').replace('-', '−');
-  el('homeModal').classList.remove('show'); G.setSimple(true); G.setMode('story'); G.SAVE.lecons = Object.keys(G.LECONS); G.SAVE.revoir = {}; G.SAVE.seen = ['regle', 'brouillon', 'calculatrice', 'etage', 'passants', 'services', 'chasse'];
+  el('homeModal').classList.remove('show'); G.setMode('story'); G.SAVE.lecons = Object.keys(G.LECONS); G.SAVE.revoir = {}; G.SAVE.seen = ['regle', 'brouillon', 'calculatrice', 'etage', 'pas', 'passants', 'services', 'chasse'];
   const over = (a, b) => a.width && b.width && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
 
   let chercher = 0, lire = 0;

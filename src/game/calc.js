@@ -10,7 +10,7 @@ import { S } from './state.js';
 import { variante } from './variantes.js';
 
 const LV = { '6e': 0, '5e': 1, '4e': 2, '3e': 3 };
-const M = '−', neg = n => (n < 0 ? M + -n : String(n)), fr = n => String(n).replace('.', ',').replace('-', M), par = n => (n < 0 ? `(${neg(n)})` : String(n));
+const M = '−', neg = n => (n < 0 ? M + -n : String(n)), fr = n => String(n).replace('.', ',').replace('-', M);
 const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a)), lcm = (a, b) => a * b / gcd(a, b);
 const isPrime = n => n > 1 && [2, 3, 5, 7, 11, 13].every(p => p === n || n % p);
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -112,7 +112,7 @@ export const CALCS = {
       if (!ps.length) return null; const [a, b] = ps[k(0, ps.length - 1)];
       return { t: `Abscisse : le plus petit multiple commun à ${a} et ${b} (autre que 0). Ordonnée : le plus grand diviseur commun à ${2 * y} et ${3 * y}.`, v: [lcm(a, b), gcd(2 * y, 3 * y)] };
     } },
-  /* une figure accompagne l'énoncé : fig = { kind, … } (game/figures.js), montrée par le bouton de la fiche — ici la droite y = mx + p sur [0 ; 12] */
+  /* une figure accompagne l'énoncé : fig = { kind, … } (game/figures.js), montrée par « Le dessin », dans la bulle — ici la droite y = mx + p sur [0 ; 12] */
   A9: { lv: '4e', label: 'La lecture d\'un graphique (les deux coordonnées)', method: ['Lire un graphique', 'Pour l\'image d\'un nombre, on part de ce nombre sur l\'axe horizontal, on rejoint la courbe, et on lit la hauteur sur l\'axe vertical. Pour un antécédent, on part de la hauteur sur l\'axe vertical, on rejoint la courbe, et on descend lire le nombre sur l\'axe horizontal.', 'Sur la droite qui passe par (0 ; 2) et (4 ; 4) : l\'image de 4 est 4 ; l\'antécédent de 2 est 0.'],
     both(x, y, k) {
       if (x < 0 || x > 12 || y < 0 || y > 12) return null;

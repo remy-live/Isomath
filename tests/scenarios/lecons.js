@@ -1,4 +1,4 @@
-/* Exécuté DANS la page, avec l'interface simple. Les leçons de la Clairière (game/lecons.js, game/ile.js).
+/* Exécuté DANS la page. Les leçons de la Clairière (game/lecons.js, game/ile.js).
    1. Les tirages : chaque sorte d'essai, tirée beaucoup de fois. La réponse est recalculée ici à partir de la phrase ; ni l'indice ni les tracés de l'aide ne la donnent.
    2. L'élève qui sait : la leçon se finit, sans rien refaire.
    3. L'élève qui ne sait pas : l'indice, un exemple avec d'autres nombres, la réponse ; puis l'essai recommence avec d'autres nombres, et trouver au hasard ne suffit pas.
@@ -6,7 +6,7 @@
 (async () => {
   const G = window.IsoMacro, D = G.DEPART, S = G.S, el = id => document.getElementById(id), run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, out = [], txt = id => (el(id).hidden ? '' : el(id).textContent.replace(/[\u00a0\u202f]/g, ' '));   /* sans les espaces insécables */
   document.head.insertAdjacentHTML('beforeend', '<style>*{animation:none!important;transition:none!important}</style>');
-  el('homeModal').classList.remove('show'); G.setSimple(true); G.setMode('story'); G.prog('village').intro = true; G.loadCity('village', { quiet: true, snap: true }); run(5); G.SAVE.lecons = []; G.SAVE.revoir = {};
+  el('homeModal').classList.remove('show'); G.setMode('story'); G.prog('village').intro = true; G.loadCity('village', { quiet: true, snap: true }); run(5); G.SAVE.lecons = []; G.SAVE.revoir = {};
 
   /* ---------- la réponse, recalculée à partir de la phrase ---------- */
   const js = t => t.replace(/−/g, '-').replace(/×/g, '*').replace(/²/g, '**2').replace(/³/g, '**3').replace(/√(\d+)/g, 'Math.sqrt($1)').replace(/10⁻¹/g, '0.1'), val = t => Function(`return ${js(t)}`)(), num = t => Number(t.replace('−', '-'));

@@ -1,4 +1,4 @@
-/* Le bouton « Plan » de l'interface simple : un appui, et l'on voit la ville de dessus, axes droits (les abscisses vers la droite, les ordonnées vers le haut),
+/* Le bouton « Plan » : un appui, et l'on voit la ville de dessus, axes droits (les abscisses vers la droite, les ordonnées vers le haut),
    juste assez large pour voir ensemble le détective et les nombres des deux axes ; un second appui rend la vue d'avant, même angle et même grossissement.
    On marche, on touche et on demande de l'aide dans les deux. En plan, glisser déplace la vue : rien ne la remet de travers. */
 import { angDiff, BASE_SCALE, clamp } from '../core/util.js';
@@ -22,7 +22,7 @@ export function setPlan(on) {
     PLAN.back = { yaw: S.tYaw, pitch: S.tPitch, zoom: S.tZoom }; PLAN.free = false;
     S.tYaw = S.yaw + angDiff(0, S.yaw); S.tPitch = PITCH_MAX;
   } else { S.tYaw = S.yaw + angDiff(PLAN.back.yaw, S.yaw); S.tPitch = PLAN.back.pitch; S.tZoom = PLAN.back.zoom; S.follow = true; }
-  PLAN.on = S.is2D = on; syncToggles();
+  PLAN.on = on; syncToggles();
 }
 
 const BTNS = 58;   /* la place des boutons ronds, sur le bord : ils ne cachent pas la ville */

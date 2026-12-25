@@ -33,12 +33,12 @@
     /* à l'écran : la première étape à calculer de la ville */
     const i0 = q.steps.findIndex((st, i) => G.stepCalc(id, i));
     if (i0 >= 0 && made % 5 === 1) {
-      G.loadCity(id, { quiet: true, snap: true }); G.prog(id).step = i0; G.prog(id).done = false; G.updateCard();
+      G.loadCity(id, { quiet: true, snap: true }); G.prog(id).step = i0; G.prog(id).done = false; G.step(1 / 30);
       const c = G.stepCalc(id, i0);
-      if (!$('caseClue').textContent.includes('(?')) issues.push(`étape ${i0 + 1} : la fiche n'affiche pas le calcul`);
-      if ($('btnMethod').style.display === 'none') issues.push(`étape ${i0 + 1} : pas de bouton Méthode`);
-      else { $('btnMethod').click(); const d = $('met-calc-' + c.kinds[0]); if (!d || !d.open) issues.push(`étape ${i0 + 1} : la fiche Méthode ${c.kinds[0]} ne s'ouvre pas`); $('bookModal').classList.remove('show'); }
-      G.prog(id).step = 0; G.updateCard();
+      if (!G.goal().text.includes('(?') || !$('guideText').textContent.includes('(?')) issues.push(`étape ${i0 + 1} : la bulle n'affiche pas le calcul`);
+      const met = [...$('guideActs').children].find(b => b.textContent === 'La méthode'); if (!met) issues.push(`étape ${i0 + 1} : pas de bouton Méthode`);
+      else { met.click(); const d = $('met-calc-' + c.kinds[0]); if (!d || !d.open) issues.push(`étape ${i0 + 1} : la fiche Méthode ${c.kinds[0]} ne s'ouvre pas`); $('bookModal').classList.remove('show'); }
+      G.prog(id).step = 0;
     }
     out.push({ city: id, issues });
   }

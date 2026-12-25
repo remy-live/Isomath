@@ -12,14 +12,15 @@
 import { $ } from '../core/dom.js';
 import { angDiff, clamp, fmtCoord, TAU } from '../core/util.js';
 import { SFX } from '../game/audio.js';
+import { askHint, hintShown } from '../game/bulle.js';
 import { toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
 import { DEPART, tryCard, tryHint } from '../game/ile.js';
+import { goal } from '../game/objectif.js';
 import { usesBag } from '../game/sacoche.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { bagHtml } from './bag.js';
-import { cardView } from './hud.js';
 import { compassTip, drawTrousse, protMark, TROUSSE, TROUSSE_KINDS, TROUSSE_REF, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
 import { paint } from './paint.js';
 import { toast } from './toast.js';
@@ -366,14 +367,15 @@ function syncDraftUi() {
   document.querySelectorAll('#draftWidths [data-w]').forEach(b => b.classList.toggle('active', Number(b.dataset.w) === DRAFT.width));
 }
 
-/* panneau de droite : l'objectif et l'indice de la fiche (qu'on ne voit plus derrière le brouillon), et les points posés */
+const draftGoal = () => { const g = goal(); return { title: g.title, clue: g.text, hint: g.hint && `💡 ${g.hint}`, shown: hintShown(), can: !!g.hint && !hintShown() }; };
+/* panneau de droite : l'énoncé et l'indice (la bulle est cachée derrière le brouillon), et les points posés */
 function syncSide() {
   if (!DRAFT.open) return;
-  const v = DEPART.on ? tryCard() : cardView(), hint = $('draftGoalHint'), btn = $('btnDraftHint');
+  const v = DEPART.on ? tryCard() : draftGoal(), hint = $('draftGoalHint'), btn = $('btnDraftHint');
   $('draftGoalTitle').textContent = v.title; $('draftGoalClue').innerHTML = paint(v.clue);
   $('draftBag').innerHTML = EXPRESS.mode === 'story' && usesBag(W.id) ? `<div class="draft-group">Ma sacoche</div>${bagHtml()}` : '';
   hint.textContent = v.hint; hint.classList.toggle('show', v.shown);
-  btn.style.display = v.can && !(S.calm && v.shown) ? '' : 'none'; btn.textContent = v.shown ? 'Masquer l\'indice' : '💡 Indice';
+  btn.style.display = v.can ? '' : 'none';
   const pts = DRAFT.strokes.filter(s => s.pt && !s.mark && !s.beacon), list = $('draftPts'); list.textContent = '';
   if (!pts.length) { const e = document.createElement('p'); e.className = 'draft-empty'; e.textContent = 'Outil Point : touche le plan pour poser A, B, C…'; list.appendChild(e); }
   pts.forEach((s, i) => {
@@ -398,11 +400,11 @@ export function bindDraft() {
   };
   group('Tracer', DRAFT_TOOLS, 'tool'); group('Trousse', TROUSSE_TOOLS, 'kit');
   const mag = document.createElement('button'); mag.className = 'draft-tool magnet'; mag.id = 'btnDraftMagnet'; mag.title = 'Aimant : les points et les instruments s\'accrochent aux points et au quadrillage'; mag.innerHTML = MAGNET_ICON; mag.append('Aimant'); tools.appendChild(mag);
-  const more = document.createElement('button'); more.className = 'draft-tool'; more.id = 'btnDraftMore'; more.innerHTML = svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'); more.append('Plus'); tools.appendChild(more);   /* interface simple : cinq outils d'abord (styles.css), les autres à la demande */
+  const more = document.createElement('button'); more.className = 'draft-tool'; more.id = 'btnDraftMore'; more.innerHTML = svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'); more.append('Plus'); tools.appendChild(more);   /* cinq outils d'abord (styles.css), tout le reste à la demande */
   DRAFT_COLORS.forEach(col => { const b = document.createElement('button'); b.className = 'draft-col'; b.dataset.col = col; b.style.background = col; b.setAttribute('aria-label', 'Couleur ' + col); cols.appendChild(b); });
   tools.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
-    if (b === more) tools.classList.add('all');
+    if (b === more) document.querySelector('.draft-box').classList.add('all');
     else if (b.dataset.tool) DRAFT.tool = DRAFT.tool === b.dataset.tool ? null : b.dataset.tool;   /* un outil se pose en recliquant dessus : il reste la main */
     else if (b.dataset.kit) trousseToggle(b.dataset.kit, planView()); else TROUSSE.magnet = !TROUSSE.magnet;
     SFX.click(); syncDraftUi(); redraw();
@@ -411,7 +413,7 @@ export function bindDraft() {
   $('draftWidths').addEventListener('click', ev => { const b = ev.target.closest('[data-w]'); if (b) { DRAFT.width = Number(b.dataset.w); syncDraftUi(); } });
   $('miniMap').addEventListener('click', openDraft);
   $('btnDraftClose').addEventListener('click', closeDraft);
-  $('btnDraftHint').addEventListener('click', () => { if (DEPART.on) tryHint(); else $('btnCaseHint').click(); syncSide(); });   /* le même indice que sur la fiche, avec les mêmes conséquences */
+  $('btnDraftHint').addEventListener('click', () => { if (DEPART.on) tryHint(); else askHint(); syncSide(); });   /* le même indice que dans la bulle, avec les mêmes conséquences */
   $('btnDraftClear').addEventListener('click', () => { if (DRAFT.strokes.length) setStrokes([]); SFX.click(); });   /* « Tout effacer » s'annule aussi */
   $('btnDraftUndo').addEventListener('click', undoDraft); $('btnDraftRedo').addEventListener('click', redoDraft);
   document.addEventListener('keydown', ev => {   /* Ctrl+Z, Ctrl+Y ou Ctrl+Maj+Z quand le brouillon est ouvert */

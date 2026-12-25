@@ -20,11 +20,10 @@ export const POV_PITCH_MIN = 0.08, POV_PITCH_MAX = 1.25, POV_DIST_MIN = 0.7, POV
 
 export function enterPov() {
   const P = W.player;
-  POV.on = true; POV.head = POV.tHead = P.yaw; POV.camDist = POV.dist; POV.camPitch = POV.pitch;
+  POV.on = true; POV.back = { yaw: S.tYaw, pitch: S.tPitch }; POV.head = POV.tHead = P.yaw; POV.camDist = POV.dist; POV.camPitch = POV.pitch;
 }
 export function leavePov() {
-  POV.on = false;
-  S.tYaw = S.yaw = Math.PI / 2 - POV.head;     // la vue du dessus garde la même orientation
+  POV.on = false; S.tYaw = S.yaw = POV.back.yaw; S.tPitch = POV.back.pitch;   /* on retrouve la ville comme on l'avait laissée */
 }
 
 const STICK_DEAD = 0.25, STICK_TURN = 1.25;   /* manette tactile : zone morte latérale, vitesse de virage au maximum (rad/s) */

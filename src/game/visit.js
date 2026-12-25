@@ -14,7 +14,7 @@ import { S } from './state.js';
 import { W } from './world.js';
 import { pushPerson } from '../render/actors.js';
 import { openDlg } from '../ui/dialog.js';
-import { renderProgress, updateCard } from '../ui/hud.js';
+import { renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 export const VISIT = { from: null, vendor: null };   /* from : { city, door, name, kind } tant qu'on est dans un magasin */
@@ -77,7 +77,6 @@ function enterShop(from) {
   VISIT.vendor = { x, y, z: 0, yaw: -Math.PI / 2, name: '', look: LOOKS[LOOK_OF[from.kind]], sc: 1, seed: 0.37, anim: '', mv: 0, phase: 0 };
   /* toute la salle à l'écran, comme dans l'aventure */
   S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);
-  updateCard();
 }
 
 /* debug : entrer tout de suite, sans porte. Dans un magasin de la ville (poi), ou dans une salle d'un type donné (on ressortira où l'on était). */
@@ -121,7 +120,6 @@ function buy() {
     const first = !(p.shops || (p.shops = [])).includes(f.name);
     if (first) { p.shops.push(f.name); p.coins++; saveGame(); renderProgress(); }
     openDlg([{ who, text: `« Merci, et bonne journée ! »${tries ? '' : ' Sans une seule erreur !'}${first ? '\n+1 💰 pour ton premier achat ici.' : '\nTu peux racheter autre chose : les articles changent à chaque fois.'}` }]);
-    updateCard();
   });
 }
 

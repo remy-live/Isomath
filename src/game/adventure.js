@@ -20,13 +20,12 @@ import { loadCity } from './loader.js';
 import { NAV } from './nav.js';
 import { isDone, lastCity, SAVE, saveGame } from './save.js';
 import { coinLabel, fewestCoins, SHOP_COINS, SHOP_PLACE, SHOP_ROOM } from './shop-core.js';
-import { SIMPLE } from './simple.js';
 import { initSoko, pushSoko, setSokoLevel, SOKO, sokoAtExit, sokoDeadEnd, sokoDone, sokoLabels, sokoPush, sokoTarget, sokoUndo, stopSoko } from './sokoban.js';
 import { S } from './state.js';
 import { emote, W } from './world.js';
 import { pushBox, pushDisc, pushPerson, pushPet, pushShadow, pushVehicle, vehicleSpec } from '../render/actors.js';
 import { openDlg } from '../ui/dialog.js';
-import { renderProgress, updateCard } from '../ui/hud.js';
+import { renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 import { colCirc, colDist } from '../world/kit.js';
 
@@ -155,7 +154,7 @@ export function onAdvCity() {
       /* revenu en cours de chapitre : on se retrouve dans la cabine, à l'étage où l'on s'était arrêté (le hall n'est relié à la cabine qu'au niveau 0) */
       if (LIFT.floor !== 0) Object.assign(W.player, { x: (LIFT.cab[0] + LIFT.cab[2]) / 2, y: (LIFT.cab[1] + LIFT.cab[3]) / 2, z: LIFT.z, path: null });
       ADV.st = { ...base, inside: true }; briefed = base.briefed; ADV.st.briefed = true;
-      S.tCx = S.cx = 2.4; S.tCy = S.cy = 3.4; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.2) / 380, 1, 3.2);   /* la cage au milieu de l'écran, loin de la fiche */
+      S.tCx = S.cx = 2.4; S.tCy = S.cy = 3.4; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.2) / 380, 1, 3.2);   /* la cage au milieu de l'écran, loin de la bulle */
     } else {
       const door = toWorld(ch.at);
       ADV.st = { ...base, inside: false, door }; briefed = !!kept;
@@ -182,10 +181,9 @@ export function onAdvCity() {
     const page = { who: `${ch.icon} ${ch.title}`, text: ADV.st && ADV.st.inside ? ch.inside : ch.intro };
     /* choix de la table (sauf si elle est imposée par le réglage « table ») : le chapitre est remis en place avec la table choisie */
     if (ch.tables && !TABLES.includes(CFG.table)) page.buttons = TABLES.map(t => ({ label: `Table de ${t}`, cls: t === advTable() ? 'green' : '', fn: () => { if (t !== advTable()) { advSave().table = t; saveGame(); clearChapter(); enterChapter(true); } } }));
-    if (SIMPLE.on && !page.buttons && page.text === advCard().clue) { /* la bulle dit déjà tout */ }
-    else if (PASS.cur) PASS.cur.after = () => openDlg([page]); else openDlg([page]);   /* on vient de passer une porte : la consigne attend que l'écran se soit rouvert */
+    const show = () => { if (page.buttons || page.text !== advCard().clue) openDlg([page]); };   /* sinon, la bulle le dit déjà */
+    if (PASS.cur) PASS.cur.after = show; else show();   /* on vient de passer une porte : la consigne attend que l'écran se soit rouvert */
   }
-  updateCard();
 }
 
 /* Pose n objets solides et renvoie [{ x, y, col }]. Chaque objet doit rester accessible une fois TOUS les objets posés :
@@ -265,11 +263,11 @@ export function advAction() {
 
 export function doAdvAction(a) {
   const st = ADV.st, ch = chapter();
-  const oops = msg => { st.errors++; SFX.warn(); emote(W.player, 'think'); toast(msg, 'warn'); updateCard(); };
+  const oops = msg => { st.errors++; SFX.warn(); emote(W.player, 'think'); toast(msg, 'warn'); };
   if (a.push) {
     /* étoiles de l'Entrepôt : le nombre de coups, comparé à celui du solveur (par) */
     if (sokoPush(a.push.k, a.push.dc, a.push.dr) && sokoDone()) { const par = SOKO.def.par || SOKO.moves; completeChapter(SOKO.moves <= par + 2 ? 0 : SOKO.moves <= par * 2 ? 1 : 3, `${SOKO.moves} coups (on peut y arriver en ${par}).`); }
-    updateCard(); return;
+    return;
   }
   if (a.exit) { completeChapter(st.errors); return; }
   if (a.shop) { const poi = W.C.pois.find(q => q.name === ch.poi); passDoor(() => { SHOP_PLACE.kind = ch.shop; ADV.keep = st; loadCity('boutique', { quiet: true }); }, { door: st.door, face: poi.face }); return; }
@@ -280,7 +278,7 @@ export function doAdvAction(a) {
     openDlg([{ who: "🔼 Le panneau de l'ascenseur", text: `${r.text}\nTape le numéro de cet étage.`, num: { answer: r.target, hint: r.hint, signed: true, onGood: tries => { st.errors += tries; r.ok = true; return 0; } } }], () => {
       if (!r.ok) return;
       LIFT.floor = r.target; st.round++; SFX.ok();
-      if (st.round >= st.rounds.length) completeChapter(st.errors, st.errors ? '' : 'Tous les étages trouvés du premier coup !'); else { toast('🔼 En route ! Lis la demande suivante pendant le trajet.', 'ok'); updateCard(); }
+      if (st.round >= st.rounds.length) completeChapter(st.errors, st.errors ? '' : 'Tous les étages trouvés du premier coup !'); else { toast('🔼 En route ! Lis la demande suivante pendant le trajet.', 'ok'); }
     });
     return;
   }
@@ -303,7 +301,7 @@ export function doAdvAction(a) {
   if (a.wait) {
     const r = curRound();
     if (a.wait[0] !== r.target[0] || a.wait[1] !== r.target[1]) { oops(`Le voleur n'arrive pas ici. ${r.hint}`); return; }
-    st.round++; SFX.ok(); if (st.round >= st.rounds.length) completeChapter(st.errors); else { toast('✔ Il arrive bien là… et repart aussitôt !', 'ok'); updateCard(); }
+    st.round++; SFX.ok(); if (st.round >= st.rounds.length) completeChapter(st.errors); else { toast('✔ Il arrive bien là… et repart aussitôt !', 'ok'); }
     return;
   }
   if (a.coin) { if (st.tray.length < 12) { st.tray.push(a.coin); SFX.click(); } else toast('Le plateau est plein.', 'warn'); return; }
@@ -312,14 +310,14 @@ export function doAdvAction(a) {
   if (a.hide) {   /* à deux : le trésor est caché, le détective revient au départ pour ne rien trahir, et on passe l'appareil */
     st.pt = a.hide; const C = W.C; Object.assign(W.player, { x: C.spawn.x, y: C.spawn.y, z: C.zAt(C.spawn.x, C.spawn.y), path: null }); SFX.ok();
     openDlg([{ who: '🙈 Trésor caché !', text: "Le détective est revenu à son point de départ. Passe l'appareil au deuxième joueur : à lui de retrouver le trésor en posant des questions." }]);
-    updateCard(); return;
+    return;
   }
   if (a.ask) {   /* le point mystère : deux questions fermées (chacune coupe en deux ce qui reste possible), ou annoncer le point où l'on se tient */
     const here = toMath(W.player.x, W.player.y).map(Math.round), buttons = [];
     const q = (axis, word, i) => {
       const [lo, hi] = st[axis]; if (lo === hi) return;
       const m = Math.floor((lo + hi) / 2);
-      buttons.push({ label: `${word} > ${m} ?`, cls: '', fn: () => { st.asked++; const yes = st.pt[i] > m; st[axis] = yes ? [m + 1, hi] : [lo, m]; toast(`${word} supérieure à ${m} ? ${yes ? 'Oui.' : 'Non.'}`, 'ok'); updateCard(); } });
+      buttons.push({ label: `${word} > ${m} ?`, cls: '', fn: () => { st.asked++; const yes = st.pt[i] > m; st[axis] = yes ? [m + 1, hi] : [lo, m]; toast(`${word} supérieure à ${m} ? ${yes ? 'Oui.' : 'Non.'}`, 'ok'); } });
     };
     q('X', 'Abscisse', 0); q('Y', 'Ordonnée', 1);
     buttons.push({ label: `Il est ici : ${pt(here[0], here[1])} !`, cls: 'green', fn: () => {
@@ -342,13 +340,13 @@ export function doAdvAction(a) {
     Object.assign(th, { x: target.x, y: target.y, z: W.C.zAt(target.x, target.y), mx: target.mx, my: target.my }); st.k++; SFX.ok();
     if (st.k >= st.route.length - 1) { const secs = Math.round(W.time - st.t0), slow = secs > 150; completeChapter(st.errors + (slow ? 1 : 0), `${st.errors ? `${st.errors} erreur${st.errors > 1 ? 's' : ''}` : 'Aucune erreur'}, ${secs} s${slow ? ' (plus de 2 min 30 : une étoile de moins)' : ''}.`); }
     else toast('✔ Il arrive bien là… mais il repart aussitôt !', 'ok');
-    updateCard(); return;
+    return;
   }
   if (a.cell) {
     const v = a.cell[0] * a.cell[1], want = st.rounds[st.round].v;
     if (v === want) { SFX.ok(); toast(`✔ ${a.cell[0]} × ${a.cell[1]} = ${v}`, 'ok'); st.round++; if (st.round >= st.rounds.length) completeChapter(st.errors); }
     else oops(`Cette case vaut ${a.cell[0]} × ${a.cell[1]} = ${v} : ce n'est pas ${want}.`);
-    updateCard(); return;
+    return;
   }
   if (a.code) {
     openDlg([{ who: `${ch.icon} ${ch.title}`, text: st.text, num: { answer: st.answer, hint: st.hint, onGood: tries => { st.errors = tries; st.solved = true; return 0; } } }], () => { if (st.solved) completeChapter(st.errors); });
@@ -363,17 +361,16 @@ export function doAdvAction(a) {
     if (total === r.sum) { st.round++; st.total = 0; if (st.round >= st.rounds.length) completeChapter(st.errors); }
     else if (!left().some(q => total + q.v <= r.sum)) toast("Plus aucun objet ne convient : il faut recommencer (bouton « Recommencer »).", 'warn');
     else toast(`✔ Total : ${r.unit(total)}.`, 'ok');
-    updateCard(); return;
+    return;
   }
   if (!r.ok(it, rest)) { oops(r.why(it, rest)); return; }
   take();
   const before = st.round; skipEmptyRounds();
   if (st.round >= st.rounds.length) completeChapter(st.errors);
   else toast(st.round !== before ? '✔ Bien joué ! Manche suivante.' : `✔ ${it.label} : c'est un bon.`, 'ok');
-  updateCard();
 }
 
-export function advUndo() { if (chapter().type === 'soko' && ADV.st && !ADV.st.done && sokoUndo()) updateCard(); }
+export function advUndo() { if (chapter().type === 'soko' && ADV.st && !ADV.st.done) sokoUndo(); }
 export function advReset() { if (EXPRESS.mode === 'aventure') { clearChapter(); enterChapter(true); } }
 /* debug : valider le chapitre sans le jouer */
 export function advSkip() { if (EXPRESS.mode === 'aventure' || ADV.inDepart) { ADV.inDepart = false; EXPRESS.mode = 'aventure'; if (!ADV.st) ADV.st = { errors: 0 }; completeChapter(0); } }
@@ -389,7 +386,7 @@ export function tickAdv() {
     S.cz = LIFT.z;
   }
   if (ADV.st.done || !SOKO.on || !sokoDeadEnd()) return;
-  ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast("Impasse ! Ce n'était pas le bon résultat : reviens au carrefour.", 'warn'); updateCard();
+  ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast("Impasse ! Ce n'était pas le bon résultat : reviens au carrefour.", 'warn');
 }
 
 /* ---------- fin d'un chapitre ---------- */
@@ -403,7 +400,7 @@ function seatClients() {
 /* client servi : le suivant avance, ou le chapitre se termine */
 function nextClient(msg) {
   const st = ADV.st; st.k++; st.tray = []; SFX.ok(); seatClients();
-  if (st.k < st.clients.length) { toast(`${msg} Au client suivant !`, 'ok'); updateCard(); return; }
+  if (st.k < st.clients.length) { toast(`${msg} Au client suivant !`, 'ok'); return; }
   /* à la boulangerie l'objectif est double : la monnaie juste, et avec le moins de pièces possible (sinon, une étoile de moins) */
   if (chapter().shop !== 'bakery') completeChapter(st.errors, st.errors ? '' : 'Tous les prix justes du premier coup !');
   else completeChapter(st.errors + (st.extra ? 1 : 0), st.extra ? `Monnaie juste pour tout le monde. ${st.extra} fois, tu aurais pu la rendre avec moins de pièces et de billets : une étoile de moins.` : 'Monnaie juste pour tout le monde, et toujours avec le moins de pièces possible !');
@@ -412,7 +409,7 @@ function nextClient(msg) {
    avec plus de pièces que nécessaire est acceptée, mais coûte une étoile au bilan. */
 function giveChange() {
   const st = ADV.st, c = st.clients[st.k], due = c.pay - c.price, sum = st.tray.reduce((a, b) => a + b, 0);
-  if (sum !== due) { st.errors++; SFX.warn(); emote(W.player, 'think'); toast(`Tu rends ${euros(sum)}. Ajouté au prix, cela fait ${euros(c.price + sum)} : ce n'est pas ce que le client a donné.`, 'warn'); updateCard(); return; }
+  if (sum !== due) { st.errors++; SFX.warn(); emote(W.player, 'think'); toast(`Tu rends ${euros(sum)}. Ajouté au prix, cela fait ${euros(c.price + sum)} : ce n'est pas ce que le client a donné.`, 'warn'); return; }
   if (st.tray.length > fewestCoins(due)) st.extra++;
   nextClient(`✔ ${euros(c.price)} + ${euros(due)} = ${euros(c.pay)}.`);
 }
@@ -430,11 +427,11 @@ export function advTap(sx, sy, cam) {
 /* ---------- chapitres « tasks » (adventure-time.js) : ce que leurs dialogues peuvent faire ---------- */
 function nextTask() {
   const st = ADV.st; st.i++;
-  if (st.i >= st.steps.length) completeChapter(st.errors + S.quizFails - st.f0, st.note || ''); else updateCard();   /* les mauvais choix d'un quiz sont comptés par le dialogue (S.quizFails) */
+  if (st.i >= st.steps.length) completeChapter(st.errors + S.quizFails - st.f0, st.note || '');   /* les mauvais choix d'un quiz sont comptés par le dialogue (S.quizFails) */
 }
 const TASK_API = {
   tries: n => { ADV.st.errors += n; return 0; },
-  oops: msg => { ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast(msg, 'warn'); updateCard(); },
+  oops: msg => { ADV.st.errors++; SFX.warn(); emote(W.player, 'think'); toast(msg, 'warn'); },
   /* le trajet en bus : on voit le bus rouler de l'arrêt au terminus (rue d'abord le long des abscisses, puis des ordonnées), la caméra le suit ;
      sans animation (réglage du système, ou PASS.instant pour les tests), on arrive tout de suite */
   ride(at, clock, note) {
@@ -469,7 +466,7 @@ function completeChapter(errors, note) {
   const ch = chapter(), s = advSave(), stars = starsFor(errors), gain = Math.max(0, stars - (s.done[ch.id] || 0)) * 10, last = ADV.i >= CHAPTERS.length - 1;
   if (ADV.st) ADV.st.done = true;
   s.done[ch.id] = Math.max(s.done[ch.id] || 0, stars); if (!last) s.cur = Math.max(s.cur, ADV.i + 1);
-  SAVE.xp = (SAVE.xp || 0) + gain; saveGame(); renderProgress(); updateCard();
+  SAVE.xp = (SAVE.xp || 0) + gain; saveGame(); renderProgress();
   burstConfetti(W.player.x, W.player.y); SFX.ok(); emote(W.player, 'cheer', 3); if (last) fireworks();
   const text = `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}  ${note || (errors ? `${errors} erreur${errors > 1 ? 's' : ''}.` : 'Sans une seule erreur !')}${gain ? ` +${gain} XP.` : ''}`
     + (last ? "\nC'était le dernier chapitre : l'aventure est terminée. Bravo ! Tu peux rejouer n'importe quel chapitre pour gagner les étoiles qui te manquent." : `\nChapitre suivant : ${CHAPTERS[ADV.i + 1].icon} ${CHAPTERS[ADV.i + 1].title}.`);

@@ -15,8 +15,8 @@ import { TROPHIES } from '../game/trophies.js';
 import { emote, W } from '../game/world.js';
 import { makeCamera } from '../render/gl.js';
 import { closeDlg, openDlg } from './dialog.js';
-import { playMode, renderProgress, updateCard } from './hud.js';
-import { PITCH_MAX, setPov } from './input.js';
+import { playMode, renderProgress } from './hud.js';
+import { closePopups, PITCH_MAX, setPov } from './input.js';
 import { bindLivres, openLivres } from './livres-panel.js';
 import { toast } from './toast.js';
 import { fillModels, turntable } from './vitrine.js';
@@ -37,14 +37,12 @@ export function enterMaison() {
   else if (!was && m.fresh.length) toast(m.fresh.length > 1 ? `🏆 ${m.fresh.length} nouveaux trophées sur l'étagère !` : `🏆 Nouveau trophée : ${TROPHIES[m.fresh[0]][0]} !`, 'ok');
 }
 
-export function updateMaisonCard() {
-  const p = curProfile(), n = nextRoom(), k = solvedCount(), left = n ? n.need - k : 0;
-  $('caseDots').style.display = 'none'; $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
-  for (const id of ['btnAnswer', 'btnReveal', 'btnNextCase']) $(id).classList.remove('show');
-  $('caseLvl').textContent = '🏡'; $('caseChapter').textContent = 'Chez moi'; $('caseTitle').textContent = p ? `La maison de ${p.name}` : 'Ma maison';
-  $('caseClue').textContent = typo(n ? `Encore ${left} enquête${s(left)} à résoudre pour ouvrir ${n.name}.` : 'Ta maison est complète : salon, jardin, bureau et grenier.');
-  $('caseMeta').textContent = `${coinsLeft()} 💰 • ${k}/${CITY_ORDER.length} trophées • ${petSave().home.length}/${MAX_PETS} animaux`;
-  $('maisonActs').classList.add('show');
+/* ce que dit la bulle, chez soi (game/objectif.js) */
+export function maisonGoal() {
+  const p = curProfile(), n = nextRoom(), k = solvedCount(), left = n ? n.need - k : 0, go = tab => () => { SFX.click(); openMaison(tab); };
+  return { key: 'maison' + W.id, title: p ? `La maison de ${p.name}` : 'Ma maison', hint: '', sub: `${coinsLeft()} 💰 • ${k}/${CITY_ORDER.length} trophées • ${petSave().home.length}/${MAX_PETS} animaux`,
+    text: n ? `Encore ${left} enquête${s(left)} à résoudre pour ouvrir ${n.name}.` : 'Ta maison est complète : salon, jardin, bureau et grenier.',
+    acts: [{ label: 'Meubles', fn: go('meubles') }, { label: 'Animaux', fn: go('animaux') }, { label: 'Trophées', fn: go('trophees') }, { label: 'Enquêter', fn: () => { SFX.click(); playMode('story'); } }] };
 }
 
 /* ---------- le panneau ---------- */
@@ -88,7 +86,7 @@ export function renderMaison() {
   const body = $('maisonBody'); body.innerHTML = PANES[tab](); $('maisonCoins').textContent = `${coinsLeft()} 💰`;
   document.querySelectorAll('#maisonTabs .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   const on = (attr, f) => body.querySelectorAll(`[data-${attr}]`).forEach(b => b.addEventListener('click', () => { SFX.click(); f(b.dataset[attr]); }));
-  const redo = () => { rebuildMaison(); renderMaison(); updateCard(); };
+  const redo = () => { rebuildMaison(); renderMaison(); };
   on('put', id => { const f = furnitureOf(id), miss = stockOf(id) > 0 ? 0 : f.price - coinsLeft(); if (miss > 0) { SFX.warn(); toast(`Il te manque ${miss} 💰 pour : ${f.label}.`, 'warn'); return; } closeMaison(); startPlacing(id); });
   on('adopt', id => { if (adoptPet(id)) { SFX.ok(); toast(`${petName(id)} s'installe chez toi !`, 'ok'); redo(); } });
   on('leave', id => { leavePet(id); toast(`${petName(id)} retourne au refuge. Tu peux le reprendre quand tu veux.`); redo(); });
@@ -119,7 +117,7 @@ export function startPlacing(id, move = null) {
 /* Toute la maison dans la place que laisse la barre, avec les axes et le quadrillage : c'est là qu'on lit les coordonnées. Sur un téléphone tenu droit, on la voit d'abord de dessus : les nombres y sont plus grands. */
 function fitView() {
   const def = CITY_DEFS[W.id], w = window.innerWidth, h = window.innerHeight, bar = $('placeBar').getBoundingClientRect(), side = bar.left > w * 0.4, aw = side ? bar.left : w, ah = side ? h : bar.top;
-  S.showGrid = S.showAxes = true; S.follow = false; S.is2D = PLACING.top; S.tYaw = PLACING.top ? 0 : def.yaw; S.tPitch = PLACING.top ? PITCH_MAX : def.pitch;
+  S.showGrid = S.showAxes = true; S.follow = false; S.tYaw = PLACING.top ? 0 : def.yaw; S.tPitch = PLACING.top ? PITCH_MAX : def.pitch;
   S.tZoom = PLACING.top ? Math.min(aw / 15.6, ah / 15.4) / BASE_SCALE : Math.min(aw / 20.6, ah / 16.4) / BASE_SCALE;
   const mid = (W.C.land[0] + W.C.land[1]) / 2, cam = makeCamera(S.tYaw, S.tPitch, mid, mid, 0, BASE_SCALE * S.tZoom, w / 2, h * 0.52, w, h), c = cam.unproj(w - aw / 2, h * 1.04 - ah / 2, 0);   /* le point à viser pour que le milieu du terrain tombe au milieu de la place libre */
   S.tCx = c.x; S.tCy = c.y;
@@ -127,7 +125,7 @@ function fitView() {
 function stopPlacing() {
   const { cx, cy, zoom, yaw, pitch } = S; Object.assign(S, PLACING.cam, { cx, cy, zoom, yaw, pitch }); PLACING.cam = null; PLACING.id = PLACING.move = null; W.frozen = !!S.dlg;   /* la caméra revient en douceur */
   document.body.classList.remove('placing'); $('placeBar').classList.remove('show');
-  updateCard(); renderProgress();
+  renderProgress();
 }
 
 function renderPlacing(err) {
@@ -188,11 +186,9 @@ function sleep() {
 }
 
 export function bindMaison() {
-  for (const id of ['btnMaison', 'btnMaisonMenu']) $(id).addEventListener('click', () => { SFX.click(); document.querySelectorAll('.pop-panel.show').forEach(e => e.classList.remove('show')); enterMaison(); });
+  for (const id of ['btnMaison', 'btnMaisonMenu']) $(id).addEventListener('click', () => { SFX.click(); closePopups(); enterMaison(); });
   $('btnMaisonMenu').style.display = maisonAllowed() ? '' : 'none';
-  document.querySelectorAll('#maisonActs [data-tab]').forEach(b => b.addEventListener('click', () => { SFX.click(); openMaison(b.dataset.tab); }));
   document.querySelectorAll('#maisonTabs [data-tab]').forEach(b => b.addEventListener('click', () => { SFX.click(); openMaison(b.dataset.tab); }));
-  $('btnQuitMaison').addEventListener('click', () => { SFX.click(); playMode('story'); });
   bindLivres();
   $('btnCloseMaison').addEventListener('click', closeMaison);
   $('maisonModal').addEventListener('click', e => { if (e.target === $('maisonModal')) closeMaison(); });

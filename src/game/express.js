@@ -1,10 +1,10 @@
 /* Affaires express et défi du jour : déroulement, chrono, étoiles, suspects attrapés, niveau qui s'adapte.
    Les énigmes elles-mêmes sont dans express-cases.js. */
 import { CITY_ORDER } from '../cities/index.js';
-import { $ } from '../core/dom.js';
-import { angDiff, fmtCoord, hashStr, mulberry32 } from '../core/util.js';
+import { angDiff, hashStr, mulberry32 } from '../core/util.js';
 import { advGoto, leaveAdventure, onAdvCity } from './adventure.js';
 import { SFX } from './audio.js';
+import { ledThere, offerHelp } from './bulle.js';
 import { CFG } from './config.js';
 import { onFloor, toMath, toWorld } from './coords.js';
 import { unlockedBy } from './cosmetics.js';
@@ -17,10 +17,9 @@ import { leaveMaison } from './maison.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
 import { startReveal } from './reveal.js';
-import { earnPov, povUnlockPage } from './reward.js';
+import { earnPov } from './reward.js';
 import { SAVE, saveGame } from './save.js';
-import { ledThere, SIMPLE } from './simple.js';
-import { GRADES, MASTER, recordSkill } from './skills.js';
+import { GRADES, recordSkill } from './skills.js';
 import { S } from './state.js';
 import { recordMiss } from './suivi.js';
 import { SUSPECTS } from './suspects.js';
@@ -28,8 +27,7 @@ import { leaveVisit } from './visit.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
-import { renderProgress, updateCard } from '../ui/hud.js';
-import { setPov } from '../ui/input.js';
+import { renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 /* mode : 'story' (grande enquête), 'express' (affaires à la suite), 'daily' (défi du jour : 5 affaires identiques pour tous) ou 'depart' (le départ guidé, voir depart.js) */
@@ -131,8 +129,6 @@ function begin(c) {
   /* repères dessinés dès le début (point mystère, témoins…) : la caméra va les montrer ; bouger le détective la ramène sur lui */
   const pts = (c.marks || []).filter(m => m[0] === 'pt').map(m => toWorld(m[1]));
   if (pts.length && !POV.on) { S.follow = false; S.tCx = pts.reduce((s, p) => s + p[0], 0) / pts.length; S.tCy = pts.reduce((s, p) => s + p[1], 0) / pts.length; }
-  $('caseHint').classList.remove('show'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
-  updateCard();
 }
 
 export function newCase() {
@@ -149,7 +145,7 @@ export function setMode(m) {
   leaveVisit();   /* on ne change pas de mode depuis l'intérieur d'un magasin : retour dans la rue d'abord */
   if (m === 'aventure') { removeCats(); removeSuspect(); S.proof = null; advGoto(); return; }
   leaveAdventure();
-  if (m === 'story') { removeCats(); EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); updateCard(); return; }
+  if (m === 'story') { removeCats(); EXPRESS.mode = 'story'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.proof = null; removeSuspect(); return; }
   if (m === 'daily') { startDaily(); return; }
   if (m === 'depart') { removeCats(); removeSuspect(); S.proof = null; startDepart(); return; }
   newCase();
@@ -159,7 +155,7 @@ export function setTier(t) {
   const e = exSave();
   if (t === 'auto') e.auto = true; else { e.auto = false; e.tier = t; }
   e.up = e.down = 0; saveGame();
-  if (EXPRESS.mode === 'express') newCase(); else updateCard();
+  if (EXPRESS.mode === 'express') newCase();
 }
 
 /* Après chaque ville chargée */
@@ -217,9 +213,9 @@ export function catAction() {
 }
 
 export function doCatAction(a) {
-  if (a.kind === 'pick') { a.cat.at = null; a.cat.v = 0; SFX.click(); toast(`${a.cat.def.name[0].toUpperCase() + a.cat.def.name.slice(1)} te suit à nouveau.`); updateCard(); return; }
+  if (a.kind === 'pick') { a.cat.at = null; a.cat.v = 0; SFX.click(); toast(`${a.cat.def.name[0].toUpperCase() + a.cat.def.name.slice(1)} te suit à nouveau.`); return; }
   const v = a.cell[0] * a.cell[1];
-  if (!a.cat.def.accepts(v)) { EXPRESS.errs++; SFX.warn(); toast(a.cat.def.refuse(v), 'warn'); if (EXPRESS.errs >= 2) $('caseHint').classList.add('show'); return; }
+  if (!a.cat.def.accepts(v)) { EXPRESS.errs++; SFX.warn(); toast(a.cat.def.refuse(v), 'warn'); offerHelp(EXPRESS.errs); return; }
   a.cat.at = a.cell; a.cat.v = v; SFX.talk();
   if (EXPRESS.cats.some(k => !k.at)) { toast(`Miaou ! ${a.cat.def.name[0].toUpperCase() + a.cat.def.name.slice(1)} s'installe sur ${v}.`, 'ok'); return; }
   const r = EXPRESS.cur.judge(EXPRESS.cats.map(k => ({ i: k.at[0], j: k.at[1], v: k.v })));
@@ -229,7 +225,7 @@ export function doCatAction(a) {
 }
 
 /* une erreur qui n'est pas une inspection (mauvaise livraison…) */
-export function countError() { EXPRESS.errs++; if (EXPRESS.errs >= 2) $('caseHint').classList.add('show'); }
+export function countError() { EXPRESS.errs++; offerHelp(EXPRESS.errs); }
 
 /* une inspection au mauvais endroit ; msg : ce qu'on dit quand l'affaire n'a pas de point à expliquer */
 export function expressWrong(msg) {
@@ -239,19 +235,19 @@ export function expressWrong(msg) {
   const miss = explainMiss(EXPRESS.cur, m);
   if (miss) recordMiss(miss.kind);
   toast(miss ? miss.text : msg, 'warn', miss && miss.axis);
-  if (EXPRESS.errs >= 2) $('caseHint').classList.add('show');
+  offerHelp(EXPRESS.errs);
 }
 
 /* Erreurs expliquées. Où s'est-on trompé, en m au lieu de T ? kind : la sorte d'erreur (le suivi les compte : game/suivi.js) ; axis : la coordonnée à revoir ('x', 'y', 'xy' ; '' : ni l'une ni l'autre) */
 const MISSES = {
-  entre: { axis: '', long: 'entre deux points du quadrillage : mets-toi sur un croisement.', court: 'Tu es entre deux points : mets-toi sur un croisement.' },
-  inverse: { axis: 'xy', long: ': tu as inversé l\'abscisse et l\'ordonnée. On écrit toujours l\'abscisse en premier.', court: 'Tu as échangé les deux nombres : l\'abscisse d\'abord !' },
-  signe: { axis: 'xy', long: ': les nombres sont bons, mais pas les signes. Avec un signe −, on va de l\'autre côté de l\'axe.', court: 'Les nombres sont bons. Regarde les signes −.' },
-  ordonnee: { axis: 'y', long: ': ton abscisse est la bonne, mais pas ton ordonnée.', court: 'Ton abscisse est bonne. Regarde l\'ordonnée.' },
-  abscisse: { axis: 'x', long: ': ton ordonnée est la bonne, mais pas ton abscisse.', court: 'Ton ordonnée est bonne. Regarde l\'abscisse.' },
-  etage: { axis: 'z', long: ': le point est le bon, mais pas l\'étage. Prends l\'ascenseur !', court: 'Le point est bon, mais pas l\'étage. Prends l\'ascenseur !' },
-  autre: { axis: 'z', long: ': commence par l\'étage. Prends l\'ascenseur !', court: 'Regarde d\'abord l\'étage, et prends l\'ascenseur.' },
-  loin: { axis: '', long: ': ce n\'est pas la cachette. Relis l\'indice.', court: 'Rien ici. Relis les deux nombres.' }
+  entre: { axis: '', text: 'Tu es entre deux points : mets-toi sur un croisement.' },
+  inverse: { axis: 'xy', text: 'Tu as échangé les deux nombres : l\'abscisse d\'abord !' },
+  signe: { axis: 'xy', text: 'Les nombres sont bons. Regarde les signes −.' },
+  ordonnee: { axis: 'y', text: 'Ton abscisse est bonne. Regarde l\'ordonnée.' },
+  abscisse: { axis: 'x', text: 'Ton ordonnée est bonne. Regarde l\'abscisse.' },
+  etage: { axis: 'z', text: 'Le point est bon, mais pas l\'étage. Prends l\'ascenseur !' },
+  autre: { axis: 'z', text: 'Regarde d\'abord l\'étage, et prends l\'ascenseur.' },
+  loin: { axis: '', text: 'Rien ici. Relis les deux nombres.' }
 };
 export function missKind(T, m) {
   const u = T.some(c => c % 1) ? 0.5 : 1, r = m.map(c => Math.round(c / u) * u);
@@ -261,19 +257,16 @@ export function missKind(T, m) {
   if (r[1] === T[1]) return 'abscisse';
   return Math.abs(r[0]) === Math.abs(T[0]) && Math.abs(r[1]) === Math.abs(T[1]) ? 'signe' : 'loin';
 }
-/* Rend { text, axis, kind }, ou null quand il n'y a pas de point à trouver. L'interface simple parle plus court : l'étiquette du détective dit déjà où il est. */
+/* Rend { text, axis, kind }, ou null quand il n'y a pas de point à trouver. L'étiquette du détective dit déjà où il est. */
 export function explainMiss(c, m) {
   if (!c || (!c.at && !c.targets)) return null;
-  const T = c.at || nearestTarget() || c.targets[0], r = [Math.round(m[0]), Math.round(m[1])], kind = onFloor(c) ? missKind(T, m) : Math.hypot(m[0] - T[0], m[1] - T[1]) < 0.55 ? 'etage' : 'autre', M = MISSES[kind], P = kind === 'entre' ? m : r;
+  const T = c.at || nearestTarget() || c.targets[0], r = [Math.round(m[0]), Math.round(m[1])], kind = onFloor(c) ? missKind(T, m) : Math.hypot(m[0] - T[0], m[1] - T[1]) < 0.55 ? 'etage' : 'autre', M = MISSES[kind];
   const d = kind !== 'entre' && c.diagnose && c.diagnose(r); if (d) return { text: d, axis: '', kind };
-  return { text: S.calm ? M.court : `Tu es en (${fmtCoord(P[0])} ; ${fmtCoord(P[1])})${kind === 'entre' ? ',' : ''} ${M.long}`, axis: M.axis, kind };
+  return { text: M.text, axis: M.axis, kind };
 }
 
-export function expressHint() {
-  const h = $('caseHint'), c = EXPRESS.cur;
-  if (!h.classList.contains('show') && EXPRESS.running) { EXPRESS.hints++; if (c && c.hintMarks) S.proof = { prims: [...(c.marks || []), ...c.hintMarks], t: 0 }; }   /* l'indice se dessine aussi sur le plan */
-  h.classList.toggle('show'); $('caseCard').classList.remove('collapsed');
-}
+/* un indice vient d'être demandé : il compte, et il se dessine aussi sur le plan */
+export function expressHint() { const c = EXPRESS.cur; EXPRESS.hints++; if (c.hintMarks) S.proof = { prims: [...(c.marks || []), ...c.hintMarks], t: 0 }; }
 
 /* Répondre à une affaire à QCM */
 export function expressAnswer() {
@@ -294,14 +287,16 @@ export function expressReveal() {
   else expressSolve();
 }
 
-/* Interface simple : pas de chrono. Trois étoiles du premier coup, deux après une erreur ou un indice, une quand on s'est fait accompagner. */
-function starsFor(t, par, pen) { if (SIMPLE.on) return ledThere() ? 1 : pen ? 2 : 3; return pen === 0 && t <= par ? 3 : pen <= 1 && t <= par * 2 ? 2 : 1; }
+/* Le chronomètre des affaires, à la demande (Menu, Réglages) : les étoiles comptent alors aussi le temps */
+export const chronoOn = () => !!SAVE.chrono;
+/* Trois étoiles du premier coup, deux après une erreur ou un indice, une quand on s'est fait donner le point. */
+function starsFor(t, par, pen) { if (ledThere()) return 1; if (!chronoOn()) return pen ? 2 : 3; return pen === 0 && t <= par ? 3 : pen <= 1 && t <= par * 2 ? 2 : 1; }
 
 function nextSuspect(e) {
   const free = SUSPECTS.filter(s => !e.suspects.includes(s.id));
   const sp = free.length ? free[Math.floor(Math.random() * free.length)] : SUSPECTS[Math.floor(Math.random() * SUSPECTS.length)];
-  const isNew = free.length > 0; if (isNew) e.suspects.push(sp.id);
-  return { sp, isNew };
+  if (free.length) e.suspects.push(sp.id);
+  return sp;
 }
 
 function adapt(e, stars) {
@@ -321,7 +316,7 @@ export function expressSolve() {
     if (left > 0) {
       const w = toWorld(t); burstConfetti(w[0], w[1]); SFX.ok();
       S.proof = { prims: EXPRESS.found.map(f => ['pt', f, '✔']), t: 1 };
-      toast(`✔ Bien vu ! Encore ${left} case${left > 1 ? 's' : ''} à trouver.`, 'ok'); updateCard(); return;
+      toast(`✔ Bien vu ! Encore ${left} case${left > 1 ? 's' : ''} à trouver.`, 'ok'); return;
     }
   }
   EXPRESS.running = false; W.player.path = null;
@@ -334,27 +329,26 @@ export function expressSolve() {
   if (EXPRESS.revealed) {
     openDlg([{ who: '👁 Solution', text: c.found, buttons: [{ label: 'Affaire suivante →', cls: 'green', fn: () => (d ? dailyNext() : newCase()) }] }]);
     if (d) { d.total += t; d.stars.push(0); }
-    updateCard(); return;
+    return;
   }
-  const stars = starsFor(t, EXPRESS.par, pen), { sp, isNew } = nextSuspect(e);
+  const stars = starsFor(t, EXPRESS.par, pen), sp = nextSuspect(e);
   spawnSuspect(sp, spot);
   e.solved++; e.coins += stars;
   const sk = recordSkill(e.skills, c.id, stars);
   e.log.push({ d: new Date().toISOString(), city: W.id, lvl: c.lvl, title: c.title, t: Math.round(t), stars, errs: pen, daily: d ? d.key : '' });
   if (e.log.length > 400) e.log.splice(0, e.log.length - 400);
-  const lvlMsg = d ? '' : adapt(e, stars), pov = SIMPLE.on ? null : earnPov(stars);
-  saveGame(); renderProgress(); updateCard();
-  const score = `⏱ ${fmtT(t)} (objectif ${fmtT(EXPRESS.par)}) • ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${pen ? ` • ${pen} erreur${pen > 1 ? 's' : ''} ou indice${pen > 1 ? 's' : ''}` : ''}`;
-  const skMsg = !sk ? '' : sk.mastered ? `\n✔ Compétence maîtrisée : ${sk.skill.label} !` : `\n🧠 ${sk.skill.label} : ${Math.min(sk.count, MASTER)}/${MASTER}${stars < 2 ? ' (il faut au moins 2 ★ pour progresser)' : ''}`;
+  const lvlMsg = d ? '' : adapt(e, stars), pov = earnPov(stars);
+  saveGame(); renderProgress();
+  const score = [`${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`, `+${stars} 💰`, pov && pov.text, chronoOn() && `⏱ ${fmtT(t)} (objectif ${fmtT(EXPRESS.par)})`].filter(Boolean).join(' • ');
+  const skMsg = sk && sk.mastered ? `\n✔ Compétence maîtrisée : ${sk.skill.label} !` : '';   /* les autres progrès, et les suspects attrapés, se lisent dans le carnet */
   const promo = sk && sk.promoted ? `\n\n🎉 Promotion : tu deviens ${sk.promoted.icon} ${sk.promoted.label} !${unlockedBy(GRADES.indexOf(sk.promoted)).length ? ' Nouveau dans la garde-robe : ' + unlockedBy(GRADES.indexOf(sk.promoted)).join(', ') + '.' : ''}` : '';
-  const text = SIMPLE.on ? `${c.found}\n\n${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${lvlMsg}${promo}` : `${c.found}\n\n${score} • +${stars} 💰${pov ? '\n' + pov.text : ''}${skMsg}${isNew ? `\n🐾 Nouveau suspect dans ton carnet (${e.suspects.length}/${SUSPECTS.length}).` : ''}${lvlMsg}${promo}`;
+  const text = `${c.found}\n\n${score}${skMsg}${lvlMsg}${promo}`;
   let buttons;
   if (d) {
     d.total += t; d.stars.push(stars);
     buttons = d.idx < d.cases.length - 1 ? [{ label: `Affaire ${d.idx + 2}/${d.cases.length} →`, cls: 'green', fn: dailyNext }] : [{ label: 'Voir le résultat du défi →', cls: 'green', fn: dailyDone }];
   } else buttons = [{ label: 'Pause', cls: '' }, { label: 'Affaire suivante →', cls: 'green', fn: newCase }];
-  const res = { who: SIMPLE.on ? 'Suspect attrapé !' : `🚨 Suspect attrapé : ${sp.name}`, text, buttons };
-  openDlg(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res]);
+  openDlg([{ who: 'Suspect attrapé !', text, buttons }]);
 }
 
 /* ---------- Défi du jour : même ville et mêmes affaires pour toute la classe ---------- */
@@ -371,7 +365,7 @@ export function startDaily(key = todayKey()) {
   loadCity(city, { quiet: true });   /* on repart du point de départ de la ville : même trajet pour tout le monde */
   EXPRESS.daily.cases = dailyCases(key);
   begin(EXPRESS.daily.cases[0]);
-  toast(SIMPLE.on ? `Défi du jour : ${EXPRESS.daily.cases.length} affaires à résoudre !` : `Défi du jour : ${EXPRESS.daily.cases.length} affaires, le chrono tourne !`, 'ok');
+  toast(`Défi du jour : ${EXPRESS.daily.cases.length} affaires${chronoOn() ? ', le chrono tourne' : ' à résoudre'} !`, 'ok');
 }
 
 function dailyNext() { const d = EXPRESS.daily; if (!d) return newCase(); d.idx++; begin(d.cases[d.idx]); }
@@ -385,12 +379,9 @@ function dailyDone() {
     if (rec.best === null || d.total < rec.best) { msg = rec.best === null ? '' : '\n🏅 Nouveau record du jour !'; rec.best = Math.round(d.total); rec.stars = got; }
     saveGame();
   }
-  const [y, m, dd] = d.key.split('-');
-  const text = SIMPLE.on ? `Défi terminé ! ${got} étoile${got > 1 ? 's' : ''} sur ${max}.` : `Défi du ${dd}/${m}/${y} terminé en ${fmtT(d.total)} avec ${got} étoile${got > 1 ? 's' : ''} sur ${max}.${msg}` +
-    (rec.best !== null ? `\nTon meilleur temps aujourd'hui : ${fmtT(rec.best)}.` : '') + (revealed ? '\n(Solutions affichées : ce passage ne compte pas.)' : '') +
-    '\nCompare ton temps avec ta classe : tout le monde a les mêmes affaires aujourd\'hui.';
+  const text = `Défi terminé ! ${got} étoile${got > 1 ? 's' : ''} sur ${max}, en ${fmtT(d.total)}.${msg}${rec.best !== null ? `\nTon meilleur temps aujourd'hui : ${fmtT(rec.best)}.` : ''}${revealed ? '\n(Solutions affichées : ce passage ne compte pas.)' : ''}\nToute la classe a les mêmes affaires aujourd'hui.`;
   openDlg([{ who: '📅 Défi du jour', text, buttons: [{ label: 'Rejouer le défi', cls: '', fn: () => startDaily(d.key) }, { label: 'Affaires express →', cls: 'green', fn: newCase }] }]);
-  EXPRESS.mode = 'express'; EXPRESS.daily = null; EXPRESS.cur = null; updateCard();
+  EXPRESS.mode = 'express'; EXPRESS.daily = null; EXPRESS.cur = null;
 }
 
 /* ---------- Export des résultats (pour l'enseignant) ---------- */

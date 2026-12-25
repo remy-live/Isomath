@@ -9,11 +9,11 @@
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp, fmtCoord } from '../core/util.js';
 import { SFX } from './audio.js';
+import { resetBulle } from './bulle.js';
 import { toMath, toWorld } from './coords.js';
 import { explainMiss, EXPRESS } from './express.js';
 import { burstConfetti, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
-import { setSimple, wantsSimple } from './simple.js';
 import { S } from './state.js';
 import { W } from './world.js';
 import { clearMarks, MARKS } from '../render/guide-marks.js';
@@ -81,7 +81,7 @@ export const putHero = (u, v, yaw = 1.57) => { const [x, y] = toWorld([u, v]); O
 /* list : les scènes ; place : le côté de l'île ; axes : ce qu'on voit déjà de chaque axe (0 ou 1) ; end() : quand c'est fini, ou passé (end(true)) */
 export function playScenes(list, { place = 'clairiere', axes = 1, grid = true, end }) {
   $('homeModal').classList.remove('show'); document.body.classList.add('started', 'guided', 'depart');
-  EXPRESS.mode = 'depart'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.calm = S.plain = true; setPov(false); loadCity(place, { quiet: true, snap: true });
+  EXPRESS.mode = 'depart'; EXPRESS.running = false; EXPRESS.cur = null; EXPRESS.daily = null; S.plain = true; setPov(false); loadCity(place, { quiet: true, snap: true });
   W.C.decoys = []; S.showLabels = false; S.showGrid = grid; W.axes.forEach((a, i) => { a.k = Array.isArray(axes) ? axes[i] || 0 : axes; });   /* rien que ce dont on parle */
   Object.assign(DEPART, { on: true, list, end, i: 0, redo: 0, missed: false, cat: null, run: null }); S.yaw = S.tYaw = 0; S.pitch = S.tPitch = FLAT; guideNote('');
   enterScene(); DEPART.move = null;
@@ -186,7 +186,7 @@ function next() {
 /* On quitte l'île : par un autre mode, par « Passer », ou parce que c'est fini */
 export function leaveDepart() {
   if (!DEPART.on) return;
-  DEPART.on = S.plain = false; S.showLabels = true; S.proof = null; guideNote(''); guideHide(); showCat(false); document.body.classList.remove('depart'); $('guideZoom').classList.remove('show'); tools(null); setSimple(wantsSimple());
+  DEPART.on = S.plain = false; S.showLabels = true; S.proof = null; guideNote(''); guideHide(); showCat(false); document.body.classList.remove('depart'); $('guideZoom').classList.remove('show'); tools(null); resetBulle();
 }
 export function skipDepart() { SFX.click(); DEPART.end(true); }
 

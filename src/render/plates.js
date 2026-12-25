@@ -64,7 +64,7 @@ export const pushPlate = (I, txt, col, M) => I.push({ mesh: plateMesh(txt, col),
 /* À chaque image : les plaques des deux axes (une graduation sur trois quand la ville est vue de loin, sauf si on y lit des coordonnées à écrire), l'origine, les nombres des dalles */
 export function pushPlates(I, cam) {
   const C = W.C, P = W.player, { ox, oy } = C.math, [A0, A1] = C.land, step = cam.persp || C.mini || A1 - A0 <= 10 || S.zoom >= 1.5 || PLACING.id ? 1 : 3, seenAt = cam.persp ? 1 : 26 / (cam.scale * TALL),   /* seenAt : la taille qu'il faut pour lire un nombre de loin */
-    big = PLACING.id || (S.calm && C.mini) ? (A0 < ox ? 1.15 : 1.5) : S.calm ? Math.max(1.3, Math.min(step === 1 ? 1.5 : 3, seenAt)) : 1, z = 0.036;   /* au-dessus des axes (0,03) et de leurs graduations ; big : on pose un meuble ou l'on débute, il faut pouvoir lire chaque nombre de loin */
+    big = PLACING.id || C.mini ? (A0 < ox ? 1.15 : 1.5) : Math.max(1.3, Math.min(step === 1 ? 1.5 : 3, seenAt)), z = 0.036;   /* au-dessus des axes (0,03) et de leurs graduations ; big : on pose un meuble ou l'on débute, il faut pouvoir lire chaque nombre de loin */
   /* le quart de tour qui fait lire le texte de gauche à droite à l'écran */
   const o = cam.proj(P.x, P.y, 0); let rot = 0, best = -Infinity;
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = cam.proj(P.x + Math.cos(a), P.y + Math.sin(a), 0), d = q.x - o.x; if (d > best) { best = d; rot = a; } }
@@ -73,7 +73,7 @@ export function pushPlates(I, cam) {
   const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z), R), alpha: true, noLine: true, air: true }); };   /* air : le dernier nombre dépasse un peu du bord de la ville, il reste entier */
   /* Une plaque se pose contre son axe, juste après la graduation, sans jamais le recouvrir : son écart dépend du côté qu'elle lui présente
      (tournée d'un quart de tour, c'est sa longueur qui est en travers). spanX, spanY : ses demi-dimensions le long des abscisses et des ordonnées. */
-  const spanX = txt => (lying ? TALL : wide(txt)) * big / 2, spanY = txt => (lying ? wide(txt) : TALL) * big / 2, gap = TICK + 0.04, out = C.gridOut || (S.calm && C.mini) ? -1 : 1;   /* out : sur la plage d'une mini-ville, ou dans le vide autour d'une île ronde, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */
+  const spanX = txt => (lying ? TALL : wide(txt)) * big / 2, spanY = txt => (lying ? wide(txt) : TALL) * big / 2, gap = TICK + 0.04, out = C.gridOut || C.mini ? -1 : 1;   /* out : sur la plage d'une mini-ville, ou dans le vide autour d'une île ronde, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */
   const axes = axesShown() && !PLAN.on, seen = (i, o, a, b) => (i >= o ? i - o <= W.axes[a].k * (A1 - o) : o - i <= W.axes[b].k * (o - A0));   /* plan : les nombres sont écrits à l'écran, plus gros (render/guide-marks.js) */
   for (let i = A0; axes && i <= A1; i++) {   /* sans les axes, il ne reste que les nombres peints du lieu (dalles, cadran) */
     if ((i - ox) % step !== 0) continue;

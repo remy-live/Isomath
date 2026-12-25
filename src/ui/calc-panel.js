@@ -2,7 +2,6 @@
 import { $ } from '../core/dom.js';
 import { CALC_FREQS, CALCS, calcSetting, setCalc } from '../game/calc.js';
 import { saveGame } from '../game/save.js';
-import { updateCard } from './hud.js';
 
 export function renderCalcPanel() {
   const set = calcSetting(), body = $('coordsBody'), dis = set.locked ? ' disabled' : '';
@@ -15,6 +14,6 @@ export function renderCalcPanel() {
   body.innerHTML = html;
   body.onchange = () => {
     setCalc(body.querySelector('[name=calcFreq]:checked').value, [...body.querySelectorAll('[name=calcType]:checked')].map(c => c.value));
-    saveGame(); updateCard();
+    saveGame();
   };
 }

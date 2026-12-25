@@ -95,8 +95,8 @@
   try { G.evaluate('5 ÷ 0'); issues.push('calculatrice : division par zéro acceptée'); } catch (err) { /* attendu */ }
   /* erreurs expliquées */
   const c = { at: [3, 7] };
-  if (!/inversé/.test(G.explainMiss(c, [7, 3]).text)) issues.push('erreur : inversion abscisse/ordonnée non détectée');
-  if (!/abscisse est la bonne/.test(G.explainMiss(c, [3, 5]).text)) issues.push('erreur : abscisse juste non signalée');
+  if (!/échangé les deux nombres/.test(G.explainMiss(c, [7, 3]).text)) issues.push('erreur : inversion abscisse/ordonnée non détectée');
+  if (!/abscisse est bonne/.test(G.explainMiss(c, [3, 5]).text)) issues.push('erreur : abscisse juste non signalée');
   if (!/entre deux points/.test(G.explainMiss(c, [3.5, 5.5]).text)) issues.push('erreur : position hors quadrillage non signalée');
   /* compétences et grade */
   G.setMode('express'); const e = G.exSave(); let r;
@@ -125,11 +125,10 @@
   } else issues.push('chats : affaire introuvable');
   G.setMode('story');
   /* vue « Dans ses pas » : fermée sans réserve, gagnée avec 3 étoiles, qui se vide en l'utilisant */
-  G.closeDlgForTest(); const rv = G.povReserve(); rv.sec = 0; rv.seen = false; G.setPov(false);
+  G.closeDlgForTest(); const rv = G.povReserve(); rv.sec = 0; G.setPov(false);
   G.togglePas(true); if (G.POV.on) issues.push('dans ses pas : ouverte sans réserve');
   if (G.earnPov(2)) issues.push('dans ses pas : gagnée avec 2 étoiles');
-  const won = G.earnPov(3); if (!won || !won.first || rv.sec !== 120) issues.push('dans ses pas : 3 étoiles ne rapportent pas 2 minutes');
-  if (G.earnPov(3).first) issues.push('dans ses pas : annonce de déblocage répétée');
+  const won = G.earnPov(3); if (!won || !/\+2 min/.test(won.text) || rv.sec !== 120) issues.push('dans ses pas : 3 étoiles ne rapportent pas 2 minutes');
   rv.sec = 0.5; G.togglePas(true); if (!G.POV.on) issues.push('dans ses pas : refusée malgré la réserve');
   for (let i = 0; i < 30; i++) G.step(1 / 30);
   if (G.POV.on || rv.sec !== 0) issues.push('dans ses pas : la réserve ne se vide pas');
@@ -169,24 +168,22 @@
     const run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, drawn = () => { const I = []; G.pushTraces(I); return I.length; };
     for (const id of G.CITY_ORDER) { const d = G.CITY_DEFS[id]; if (!d.showAxes && id !== 'pytha' && id !== 'totem') issues.push(`${id} : les énoncés donnent des coordonnées, mais on ne voit pas les axes`); }   /* Pythagoria a sa table, le Totem ses runes */
     for (const id of G.CITY_ORDER) G.QUESTS[id].steps.forEach((st, i) => { if (st.trace && !G.traceKnown(st.trace)) issues.push(`trace inconnue : ${id}, étape ${i + 1} (« ${st.trace} »)`); if (st.trace && st.who) issues.push(`${id}, étape ${i + 1} : une trace et un témoin au même point`); });
-    const id = 'hameau', p = G.prog(id); p.intro = true; p.step = 1; G.loadCity(id, { quiet: true, snap: true }); G.closeDlgForTest();
+    const id = 'hameau', p = G.prog(id); p.intro = true; p.step = 1; G.loadCity(id, { quiet: true, snap: true }); G.closeDlgForTest(); run(200);   /* le temps que le message d'avant s'efface de la bulle */
     const st = G.QUESTS[id].steps[1], t = G.toWorld(st.at), P = G.W.player, cat = G.W.npcs.find(n => n.cat);
     const n0 = drawn();   /* les indices parasites, eux, sont là dès l'arrivée ; la trace de l'étape, non */
     if (!G.W.C.decoys.length || !n0) issues.push('indices parasites : aucun dans le Hameau');
     if (!cat || !cat.hidden) issues.push('voleur : il devrait rester caché tant qu\'on ne l\'a pas trouvé');
     P.x = t[0]; P.y = t[1]; P.path = null; run(3); G.doAction();
-    if (!G.S.dlg || !G.REV.cur) issues.push('découverte : pas de fenêtre ou pas de plongée au bon point');
+    if (G.S.dlg || !G.REV.cur || p.step !== 2) issues.push('découverte : sans question, pas de fenêtre, mais une plongée au bon point et l\'étape suivante');
     else {
       if (!(G.S.tZoom > 3.2) || G.S.follow) issues.push('découverte : la caméra ne plonge pas sur le point');
-      if (!document.querySelector('#dlgFig .dlg-trace')) issues.push('découverte : la trace n\'est pas dessinée dans la fenêtre');
       run(40);
       if (drawn() <= n0) issues.push('découverte : la trace n\'apparaît pas');
       if (Math.hypot(P.x - t[0], P.y - t[1]) < 0.15) issues.push('découverte : le détective reste debout sur la trace');
-      if (document.getElementById('btnRecenter').classList.contains('show')) issues.push('découverte : le bouton Recentrer ne doit pas s\'afficher');
-      while (G.S.dlg) G.doAction();
-      run(40);
-      if (G.REV.cur || !G.S.follow || Math.abs(G.S.tZoom - 3) > 0.01) issues.push('découverte : la vue ne revient pas après la fenêtre');
-      if (p.step !== 2 || drawn() <= n0) issues.push('trace : elle devrait rester au sol une fois trouvée');
+      if (!document.getElementById('guideTale').checkVisibility() || !document.getElementById('guideTale').textContent) issues.push('découverte : la réplique ne se lit pas dans la bulle');
+      run(60);
+      if (G.REV.cur || !G.S.follow || Math.abs(G.S.tZoom - G.baseZoom(G.CITY_DEFS[id])) > 0.01) issues.push('découverte : la vue ne revient pas');
+      if (drawn() <= n0) issues.push('trace : elle devrait rester au sol une fois trouvée');
     }
     const c = G.toWorld(G.QUESTS[id].steps[2].at); P.x = c[0]; P.y = c[1] - 0.3; P.path = null; run(3); G.doAction(); run(60);
     if (!cat || cat.hidden) issues.push('voleur : il ne sort pas de sa cachette quand on le trouve');

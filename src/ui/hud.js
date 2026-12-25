@@ -1,37 +1,31 @@
-/* Interface : fiche d'enquête, boutons de villes, carnet. */
+/* Interface : le menu, l'accueil et sa frise des villes, le carnet. Ce qu'il y a à faire se lit dans la bulle (game/bulle.js). */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $, escHtml } from '../core/dom.js';
 import { hm, typo } from '../core/util.js';
-import { advCard, advChapters, advClock, advDirty, advSave } from '../game/adventure.js';
+import { advChapters, advClock, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
-import { CALCS, calcSetting, stepClue, stepHint } from '../game/calc.js';
+import { CALCS, calcSetting } from '../game/calc.js';
 import { CODES } from '../game/codes.js';
 import { CFG, viewLocked } from '../game/config.js';
 import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
-import { EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
+import { chronoOn, EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
 import { gadgetBook } from '../game/gadgets.js';
-import { curStep } from '../game/investigation.js';
 import { LECONS, startLesson } from '../game/lecons.js';
 import { loadCity } from '../game/loader.js';
-import { atMaison, maisonAllowed } from '../game/maison.js';
+import { maisonAllowed } from '../game/maison.js';
+import { goal } from '../game/objectif.js';
 import { PLAN } from '../game/plan.js';
 import { POV } from '../game/pov.js';
 import { fmtTime, houseRecord, maxStars } from '../game/reprise.js';
-import { fmtReserve, povFree, povReserve } from '../game/reward.js';
+import { fmtReserve, povAvailable, povFree, povReserve } from '../game/reward.js';
 import { isDone, lastCity, prog, replaying, resetSave, SAVE, saveGame, starsIn, starSum } from '../game/save.js';
-import { sideLineText } from '../game/sidequests.js';
-import { SIMPLE, wantsSimple } from '../game/simple.js';
 import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
-import { S } from '../game/state.js';
+import { fingers, S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
-import { visitCard, visiting } from '../game/visit.js';
 import { W } from '../game/world.js';
-import { syncBag } from './bag.js';
 import { closeDlg, openDlg } from './dialog.js';
-import { guidePush } from './guide.js';
-import { updateMaisonCard } from './maison-panel.js';
-import { hail, paint } from './paint.js';
+import { hail } from './paint.js';
 import { renderProfileChip } from './profiles-panel.js';
 import { toast } from './toast.js';
 
@@ -39,20 +33,16 @@ const setOn = (id, on) => { const b = $(id); b.classList.toggle('active', !!on);
 
 export function syncToggles() {
   setOn('btnAxes', S.showAxes); setOn('btnGrid', S.showGrid); setOn('btnLabels', S.showLabels); setOn('btnGps', S.gps);
-  setOn('btnAudio', !S.muted); setOn('btnTop', S.is2D); setOn('btnSimple', SIMPLE.on); setOn('btnClasse', S.classe); setOn('btnRuler', S.ruler);
-  $('rulerBanner').classList.toggle('show', S.ruler); $('gl').classList.toggle('tool', S.ruler);
-  $('coordPill').style.display = S.gps || S.ruler ? '' : 'none';
-  $('btnVille').setAttribute('aria-pressed', String(!POV.on && !S.is2D)); $('btnDessus').setAttribute('aria-pressed', String(!POV.on && !!S.is2D)); $('btnPas').setAttribute('aria-pressed', String(POV.on));
+  setOn('btnAudio', !S.muted); setOn('btnTop', PLAN.on); setOn('btnClasse', S.classe); setOn('btnRuler', S.ruler); setOn('btnManette', !!SAVE.manette); setOn('btnChrono', chronoOn());
+  $('gl').classList.toggle('tool', S.ruler); $('joy').hidden = !(SAVE.manette || (POV.on && fingers()));   /* la manette : à la demande, et toujours dans « Dans ses pas », où l'on ne vise pas le sol du doigt */
   $('btnPlan').setAttribute('aria-pressed', String(PLAN.on)); $('btnPlan').hidden = viewLocked() || !!(W.C && W.C.fixedView);
-  syncPas();
 }
 
-/* Libellé du bouton « Dans ses pas » : cadenas, réserve disponible, ou compte à rebours pendant qu'on l'utilise */
+/* Le bouton « Dans ses pas » (l'œil) : il apparaît quand on a gagné du temps (game/reward.js), avec ce qu'il en reste. Appelé à chaque image. */
 export function syncPas() {
-  const free = povFree(), sec = povReserve().sec, ok = free || sec > 0;
-  const txt = free ? '👁' : ok ? `👁 · ${fmtReserve(sec)}` : '🔒', [icon, ...rest] = txt.split(' ');
-  if ($('pasLbl').dataset.txt !== txt) { $('pasLbl').dataset.txt = txt; $('pasLbl').innerHTML = `${icon} <span class="vlbl">Dans ses </span>pas${rest.length ? ' ' + rest.join(' ') : ''}`; }   /* écran étroit : « pas » tout court (.vlbl) */
-  $('btnPas').classList.toggle('ready', ok);
+  const b = $('btnPas'), free = povFree(), txt = free ? '' : fmtReserve(povReserve().sec);
+  b.hidden = viewLocked() || EXPRESS.mode === 'depart' || !(POV.on || free || (povAvailable() && (SAVE.seen || []).includes('pas')));
+  if ($('pasTime').textContent !== txt) $('pasTime').textContent = txt; b.setAttribute('aria-pressed', String(POV.on));
 }
 
 /* Une ville de la grande enquête s'ouvre quand la précédente est finie (ou si on y a déjà commencé). Barre de debug ouverte : tout est ouvert. */
@@ -71,11 +61,17 @@ export function storyCity() {
 
 const totalStars = () => CITY_ORDER.reduce((a, id) => a + starSum(prog(id)), 0);
 
-/* Étoiles, pièces et grade (barre du haut), et l'accueil s'il est ouvert */
+/* Étoiles, pièces et grade (en tête du menu), et l'accueil s'il est ouvert */
 export function renderProgress() {
   const g = GRADES[currentGrade()];
   $('starCount').textContent = `${totalStars()}★ ${coinsLeft()}💰 ${SAVE.xp || 0} XP`; $('gradeLbl').textContent = `${g.icon} ${g.label}`;
   if ($('homeModal').classList.contains('show')) renderHome();
+}
+
+/* « Où en suis-je ? », sous les étoiles du menu : l'objectif et son niveau, la ville et son échelle */
+export function renderIci() {
+  const g = goal(), d = CITY_DEFS[W.id], lvl = g.st && g.st.lvl;
+  $('iciObjectif').textContent = typo(g.title + (lvl ? ` (${lvl})` : '')); $('iciVille').textContent = typo([`${d.icon} ${d.label}`, d.meta].filter(Boolean).join(' • '));
 }
 
 /* a-t-on déjà commencé la grande enquête ? */
@@ -119,7 +115,7 @@ export function openHome() { closeDlg(true); renderHome(); $('homeModal').classL
 export function playMode(mode, city) {
   SFX.ensure(); $('homeModal').classList.remove('show'); document.body.classList.add('started'); closeDlg(true);
   if (mode !== 'story') { setMode(mode); return; }
-  if (!city && wantsSimple() && !started()) { setMode('depart'); return; }   /* toute première partie : le départ guidé */
+  if (!city && !started()) { setMode('depart'); return; }   /* toute première partie : le départ guidé */
   const id = city || storyCity();
   if (EXPRESS.mode !== 'story') setMode('story');
   if (id !== W.id) { loadCity(id); return; }   /* le chargement ouvre l'introduction de la ville */
@@ -127,96 +123,10 @@ export function playMode(mode, city) {
   if (!p.intro && !isDone(id)) { p.intro = true; saveGame(); openDlg([{ who: '📁 ' + q.title, text: q.intro }]); }
 }
 
-const showBtn = (id, on) => $(id).classList.toggle('show', !!on);
-
-function updateExpressCard() {
-  const c = EXPRESS.cur, e = exSave(), d = EXPRESS.daily, live = EXPRESS.running && c;
-  $('caseDots').style.display = 'none';
-  $('caseChapter').textContent = d ? `Défi du jour • affaire ${d.idx + 1}/${d.cases.length}` : `Express • ${e.solved} résolue${e.solved > 1 ? 's' : ''}`;
-  $('caseHint').textContent = c ? typo('💡 ' + c.hint) : '';
-  if (live) {
-    $('caseLvl').textContent = c.lvl; $('caseTitle').textContent = c.title; $('caseClue').innerHTML = paint(c.clue);
-    $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
-  } else {
-    $('caseLvl').textContent = '⚡'; $('caseTitle').textContent = c ? 'Affaire classée !' : 'Affaires express';
-    $('caseClue').textContent = c ? 'Bien joué, détective ! Lance l\'affaire suivante quand tu es prêt.' : 'Une énigme, une à deux minutes : trouve la cachette, attrape le suspect, bats ton temps. Le niveau s\'adapte à tes réussites.';
-    $('btnCaseHint').style.display = 'none'; $('caseHint').classList.remove('show');
-  }
-  showBtn('btnAnswer', live && c.quiz); showBtn('btnReveal', live && S.classe); showBtn('btnNextCase', !live && !d); $('btnNextCase').textContent = 'Affaire suivante →';
-  $('caseMeta').textContent = live ? `Objectif : ${fmtT(EXPRESS.par)} pour 3 ★` : (e.auto ? `Niveau automatique : ${TIER_LVL[e.tier]}` : `Niveau choisi : ${TIER_LVL[e.tier]}`);
-}
-
-function updateVisitCard() {
-  const v = visitCard();
-  $('caseDots').style.display = 'none'; $('caseHint').classList.remove('show'); $('btnCaseHint').style.display = 'none';
-  $('caseLvl').textContent = '🛍️'; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').innerHTML = paint(v.clue); $('caseMeta').textContent = v.meta;
-  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
-}
-
-function updateAdvCard() {
-  const v = advCard(), dots = $('caseDots');
-  dots.style.display = 'none';   /* trop de chapitres pour une rangée de points : le numéro du chapitre suffit */
-  $('caseLvl').textContent = v.icon; $('caseChapter').textContent = v.chapter; $('caseTitle').textContent = v.title; $('caseClue').innerHTML = paint(v.clue);
-  $('caseHint').textContent = typo('💡 ' + v.hint); $('btnCaseHint').style.display = v.hint ? '' : 'none'; $('btnCaseHint').textContent = '💡 Indice';
-  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false); showBtn('btnAdvUndo', v.soko); showBtn('btnAdvReset', true);
-  $('caseMeta').textContent = v.meta;
-}
-
-export function updateCard() {
-  syncBag();
-  showBtn('btnAdvUndo', false); showBtn('btnAdvReset', false); $('maisonActs').classList.remove('show');
-  if (EXPRESS.mode === 'aventure') { updateAdvCard(); return; }
-  if (EXPRESS.mode === 'depart') return;
-  if (EXPRESS.mode !== 'story') { updateExpressCard(); return; }
-  if (visiting()) { updateVisitCard(); return; }
-  if (atMaison()) { updateMaisonCard(); return; }
-  $('caseDots').style.display = '';
-  showBtn('btnAnswer', false); showBtn('btnReveal', false); showBtn('btnNextCase', false);
-  const q = QUESTS[W.id], p = prog(W.id), st = curStep(), def = CITY_DEFS[W.id];
-  $('caseChapter').textContent = q.title; $('caseMeta').textContent = typo(def.meta);
-  const dots = $('caseDots'); dots.innerHTML = '';
-  q.steps.forEach((_, i) => { const d = document.createElement('span'); d.className = 'dot' + (i < p.step ? ' done' : i === p.step ? ' cur' : ''); dots.appendChild(d); });
-  $('caseHint').classList.remove('show'); $('caseBody').scrollTop = 0;
-  if (st) {
-    $('caseLvl').textContent = st.lvl; $('caseTitle').textContent = `${p.step + 1}/${q.steps.length} • ${st.title}`;
-    $('caseClue').innerHTML = paint(stepClue(W.id, p.step)); $('caseHint').textContent = typo('💡 ' + stepHint(W.id, p.step)); $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '💡 Indice';
-  } else {
-    $('caseLvl').textContent = '✔'; $('caseTitle').textContent = 'Affaire résolue !';
-    $('caseClue').textContent = `Tu as retrouvé ${q.piece} du Compas d'Or. Explore librement la ville, cherche les curiosités, ou passe à la ville suivante : touche sa pastille dans la frise, en haut.`;
-    $('btnCaseHint').style.display = ''; $('btnCaseHint').textContent = '↺ Refaire';
-  }
-}
-
-/* Un nouvel énoncé se signale, une fois : la fiche se déplie, son fond jaunit puis s'éteint et son halo bat deux fois (.fresh, styles.css).
-   L'énoncé change pendant le dialogue de réussite : on attend que tout soit refermé pour que l'élève le voie. En Aventure, le compteur
-   de l'énoncé bouge sans cesse : seul un nouveau titre compte. */
-let seenClue = '';
-export function tickCard() {
-  { const w = window.innerWidth, h = window.innerHeight, c = $('caseCard'), small = w < 700 && h > w && !c.classList.contains('collapsed') && c.checkVisibility(), low = small ? c.getBoundingClientRect().bottom : 0;
-    const want = small ? Math.max(0, low + (h - 120 - low) / 2 - h * 0.52) : guidePush(); S.cardPush = (S.cardPush || 0) + (want - (S.cardPush || 0)) * 0.12; }   /* la vue se centre dans la place libre sous la fiche (ui/input.js, curCam) */
-  const title = $('caseTitle').textContent, key = EXPRESS.mode + W.id + title + (EXPRESS.mode === 'aventure' ? '' : $('caseClue').textContent);
-  if (key === seenClue || S.dlg || document.querySelector('.modal-backdrop.show')) return;
-  seenClue = key;
-  const c = $('caseCard'); c.classList.remove('collapsed', 'fresh'); $('btnFoldCase').textContent = '−';
-  void c.offsetWidth; c.classList.add('fresh');   /* relire la largeur fait repartir l'animation */
-}
-
-/* L'horloge de la ville, dans la barre du haut : une minute de jeu toutes les deux secondes et demie, de 8 h à 20 h, puis la journée recommence.
+/* L'horloge de la ville, en tête du menu : une minute de jeu toutes les deux secondes et demie, de 8 h à 20 h, puis la journée recommence.
    Quand un chapitre impose son heure (fiches horaires), c'est elle qui s'affiche. */
 export const cityClock = () => advClock() ?? 8 * 60 + Math.floor(W.time / 2.5) % 720;
 export function tickClock() { const el = $('hudClock'), txt = `🕑 ${hm(cityClock())}`; if (el.textContent !== txt) el.textContent = txt; }
-
-/* ce que la fiche affiche en ce moment, pour le rappeler ailleurs (panneau du brouillon) */
-export const cardView = () => { const h = $('caseHint'), b = $('btnCaseHint'); return { title: $('caseTitle').textContent, clue: $('caseClue').textContent, hint: h.textContent, shown: h.classList.contains('show'), can: b.style.display !== 'none' && b.textContent.includes('Indice') }; };
-
-/* les boutons que la fiche propose en ce moment : l'interface simple les montre dans sa bulle */
-const ACTS = { btnAnswer: ['Répondre', true], btnReveal: ['Révéler'], btnNextCase: ['Affaire suivante', true], btnAdvUndo: ['Annuler le coup'], btnAdvReset: ['Recommencer'] };   /* true : c'est ce qui fait avancer, donc le gros bouton */
-const idle = id => id.startsWith('btnAdv') && !advDirty();   /* rien à annuler pour l'instant */
-export const cardActs = () => [...Object.entries(ACTS).filter(([id]) => $(id).classList.contains('show') && !idle(id)).map(([id, [label, main]]) => ({ label, main, fn: () => $(id).click() })),
-  ...($('maisonActs').classList.contains('show') ? [...$('maisonActs').children].map(b => ({ label: b.lastChild.textContent.trim(), fn: () => b.click() })) : [])];
-
-export function foldCardOnSmall() { if (atMaison()) return;   /* chez soi, la fiche porte les boutons Meubles, Animaux, Trophées : elle reste ouverte */
-  if ((window.innerWidth < 700 || window.innerHeight < 560) && !$('caseCard').classList.contains('collapsed')) { $('caseCard').classList.add('collapsed'); $('btnFoldCase').textContent = '+'; } }
 
 export function renderBook() {
   const body = $('bookBody'), here = gadgetBook(); let html = '';
@@ -255,7 +165,7 @@ export function renderBook() {
   html += `<div class="export-row"><input id="pupilName" maxlength="40" placeholder="Prénom et classe (ex. : Léo 5e B)" value="${e.name.replace(/"/g, '&quot;')}"><button class="pbtn" id="btnCopyRes">📋 Copier</button><button class="pbtn" id="btnDlRes">⬇ Fichier CSV</button></div>`;
   html += `<p style="font-size:11.5px;color:var(--muted)">${e.log.length} affaire${e.log.length > 1 ? 's' : ''} enregistrée${e.log.length > 1 ? 's' : ''} (date, ville, niveau, temps, étoiles). Le fichier s'ouvre dans un tableur.</p>`;
   html += '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="pbtn red" id="btnResetAll">Tout recommencer</button></div>';
-  /* les méthodes, à la fin : une fiche par sorte d'énigme, à relire quand on veut (le bouton « Méthode » de la fiche ouvre la bonne) */
+  /* les méthodes, à la fin : une fiche par sorte d'énigme, à relire quand on veut (« La méthode », dans la bulle, ouvre la bonne) */
   html += '<div class="book-city"><span>📖 Méthodes</span><span>à relire quand tu veux</span></div>';
   for (const [id, K] of Object.entries(CODES)) html += `<details class="method" id="met-${id}"><summary>${K.icon} ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`;
   if (calcSetting().freq !== 'jamais') for (const id of calcSetting().types) { const K = CALCS[id]; html += `<details class="method" id="met-calc-${id}"><summary>🔢 ${K.method[0]}</summary><p>${K.method[1]}</p><p class="ex"><b>Exemple.</b> ${K.method[2]}</p></details>`; }
@@ -284,6 +194,3 @@ export async function saveCsv(filename, data) {
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
   a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
-
-/* Ligne « Service » : la quête de passant en cours */
-export function updateSideLine() { const t = sideLineText(), el = $('sideLine'); el.textContent = typo(t || ''); el.classList.toggle('show', !!t); }

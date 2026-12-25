@@ -29,45 +29,6 @@ export function animCarousel(C, p) {
   C.anim.push({ parts, fn: t => at(p, 0.09, M4.RZ(t * 0.7)) });
 }
 
-/* le bateau pirate : la coque se balance sous son portique (repère « bateaupirate ») */
-export function animPirateShip(C, p) {
-  const parts = [makeRodPart([0, 0, 0], [-0.3, 0, -0.62], 0.02, '#475569'), makeRodPart([0, 0, 0], [0.3, 0, -0.62], 0.02, '#475569'),
-    makeBoxPart(-0.46, -0.14, -0.8, 0.92, 0.28, 0.16, '#7c2d12', '#92400e', { includeBottom: true }), makeBoxPart(-0.58, -0.1, -0.7, 0.14, 0.2, 0.14, '#7c2d12', '#92400e', { includeBottom: true }),
-    makeBoxPart(0.44, -0.1, -0.7, 0.14, 0.2, 0.14, '#7c2d12', '#92400e', { includeBottom: true }), makeRodPart([0, 0, -0.64], [0, 0, -0.2], 0.012, '#f8fafc'), makeBoxPart(0, -0.005, -0.4, 0.18, 0.01, 0.14, '#111827', '#111827')];
-  C.anim.push({ parts, fn: t => at(p, 1.05, M4.RY(Math.sin(t * 1.3) * 0.75)) });
-}
-
-/* la tour de chute : la nacelle monte lentement le long du mât, puis tombe (repère « tourchute ») */
-export function animDropTower(C, p) {
-  const parts = [makeCylPart(0, 0, 0, 0.3, 0.12, 12, '#dc2626', '#fde047', { closeBottom: true })];
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; parts.push(makeBoxPart(Math.cos(a) * 0.26 - 0.04, Math.sin(a) * 0.26 - 0.04, 0.12, 0.08, 0.08, 0.1, '#1e3a8a', '#93c5fd')); }
-  C.anim.push({ parts, fn: t => { const u = (t * 0.13) % 1, z = u < 0.7 ? u / 0.7 : u < 0.8 ? 1 : 1 - Math.min(1, (u - 0.8) / 0.07); return at(p, 0.3 + z * 1.7, M4.I()); } });
-}
-
-/* les tasses : le plateau tourne dans un sens, chaque tasse dans l'autre (repère « tasses ») */
-export function animCups(C, p) {
-  for (let i = 0; i < 5; i++) {
-    const a = i / 5 * TAU, col = ['#f472b6', '#38bdf8', '#facc15', '#4ade80', '#fb923c'][i];
-    const parts = [makeCylPart(0, 0, 0, 0.15, 0.14, 10, col, '#f8fafc'), makeBoxPart(0.15, -0.02, 0.04, 0.06, 0.04, 0.07, col, col)];
-    C.anim.push({ parts, fn: t => M4.mul(M4.T(p.x, p.y, 0.1), M4.RZ(t * 0.6 + a), M4.T(0.42, 0, 0), M4.RZ(-t * 2.2)) });
-  }
-}
-
-/* le wagon des montagnes russes : il suit la boucle ovale des rails, plus vite dans la descente (repère « montagnesrusses ») */
-export function animCoaster(C, p) {
-  const cars = [0, 0.28, 0.56].map((d, i) => ({ d, parts: [makeBoxPart(-0.1, -0.07, 0, 0.2, 0.14, 0.1, ['#dc2626', '#facc15', '#2563eb'][i], '#1f2937', { includeBottom: true })] }));
-  /* la voie : un ovale dont un bout monte haut ; s est l'angle le long de l'ovale */
-  const pos = s => [Math.cos(s) * 0.66, Math.sin(s) * 0.42, 0.42 + 0.34 * Math.cos(s)];
-  for (const c of cars) C.anim.push({ parts: c.parts, fn: t => { const s = t * 0.9 - 0.35 * Math.sin(t * 0.9) - c.d, q = pos(s), n = pos(s + 0.05); return M4.mul(M4.T(p.x + q[0], p.y + q[1], q[2]), M4.RZ(Math.atan2(n[1] - q[1], n[0] - q[0]))); } });
-}
-
-/* le trapèze : la barre et sa voltigeuse se balancent entre les deux mâts (repère « trapeze ») */
-export function animTrapeze(C, p) {
-  const parts = [makeRodPart([0, -0.16, 0], [0, -0.16, -0.5], 0.008, '#f8fafc'), makeRodPart([0, 0.16, 0], [0, 0.16, -0.5], 0.008, '#f8fafc'), makeRodPart([0, -0.18, -0.5], [0, 0.18, -0.5], 0.014, '#facc15'),
-    makeBoxPart(-0.04, -0.05, -0.72, 0.08, 0.1, 0.22, '#ec4899', '#f8fafc', { includeBottom: true }), makeBoxPart(-0.04, -0.04, -0.82, 0.08, 0.08, 0.1, '#f3d2c1', '#78350f', { includeBottom: true })];
-  C.anim.push({ parts, fn: t => at(p, 1.3, M4.RY(Math.sin(t * 1.6) * 0.7)) });
-}
-
 /* ---------- animaux ----------
    Un quadrupède est fait d'un corps, d'une tête articulée (elle hoche en marchant) et de quatre pattes qui se balancent par paires en diagonale.
    Tout est décrit tourné vers les x croissants : corps et tête en boîtes [x, y, z, largeur, profondeur, hauteur, couleur] ; la tête autour de son pivot. */

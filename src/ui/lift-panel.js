@@ -1,5 +1,5 @@
 /* Le panneau de l'ascenseur (game/etages.js) : un bouton par étage, le plus haut en haut, comme sur un axe vertical. Il s'ouvre quand le détective est dans la cabine ;
-   pendant le trajet, l'étage que l'on passe s'allume. Et, dans l'interface simple, l'étage où l'on est, écrit en haut de l'écran. */
+   pendant le trajet, l'étage que l'on passe s'allume. Et, l'étage où l'on est, écrit en haut de l'écran. */
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { ASC, goFloor, inLift, liftLevel, liftWorks } from '../game/etages.js';
@@ -9,7 +9,7 @@ import { W } from '../game/world.js';
 const PANEL = { key: '', chip: '', cue: null };
 const num = n => String(n).replace('-', '−');
 
-/* le bouton à montrer quand le jeu accompagne le joueur (game/simple.js) ; null : aucun */
+/* le bouton à montrer quand le jeu accompagne le joueur (game/bulle.js) ; null : aucun */
 export const cueFloor = n => { PANEL.cue = n; };
 
 export function tickLiftPanel() {

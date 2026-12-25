@@ -7,7 +7,7 @@ const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 
 const half = (n, x0) => PIPS[n].map(k => `<circle cx="${x0 + 22 + (k % 3) * 28}" cy="${22 + Math.floor(k / 3) * 28}" r="8.5" fill="#0f172a"/>`).join('');
 const affiche = (x, nom, expr) => `<g transform="translate(${x} 8) rotate(${x ? 2 : -2} 70 80)"><rect width="140" height="150" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><circle cx="70" cy="12" r="4" fill="#dc2626"/><text x="70" y="42" text-anchor="middle" fill="#92400e" font-size="12">AFFICHE ${nom}</text><text x="70" y="92" text-anchor="middle" fill="#0f172a" font-size="${expr.length > 11 ? 16 : 19}">${expr}</text><text x="70" y="128" text-anchor="middle" fill="#92400e" font-size="11">Rendez-vous ici</text></g>`;
 
-/* chaque sorte de figure : son icône (sur le bouton de la fiche), son titre, la phrase qui dit comment la regarder, son dessin */
+/* chaque sorte de figure : son icône (en tête du dessin), son titre, la phrase qui dit comment la regarder, son dessin */
 const FIGS = {
   droite: { icon: '📈', title: 'Le graphique de la fonction g', how: 'Image : on part de l\'axe horizontal, on rejoint la droite, on lit la hauteur. Antécédent : on part de la hauteur, on rejoint la droite, on descend.',
     html: f => graphSvg({ f: x => f.m * x + f.p, name: 'g' }) },

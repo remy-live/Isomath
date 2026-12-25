@@ -73,7 +73,7 @@ export function whyNot(id, x, y, skip = null) {
 
 /* ---------- bâtir ---------- */
 /* ce qui fait la vue : gardé quand la maison est rebâtie, et pendant qu'on pose un meuble (ui/maison-panel.js) */
-export const CAM_KEYS = ['yaw', 'pitch', 'zoom', 'cx', 'cy', 'tYaw', 'tPitch', 'tZoom', 'tCx', 'tCy', 'follow', 'is2D', 'showGrid', 'showAxes'];
+export const CAM_KEYS = ['yaw', 'pitch', 'zoom', 'cx', 'cy', 'tYaw', 'tPitch', 'tZoom', 'tCx', 'tCy', 'follow', 'showGrid', 'showAxes'];
 /* Rebâtit la maison après un changement, sans bouger ni le détective, ni la caméra, ni les animaux */
 export function rebuildMaison() {
   const P = W.player, was = { x: P.x, y: P.y, yaw: P.yaw }, pets = new Map(W.pets.filter(d => d.petId).map(d => [d.petId, d]));

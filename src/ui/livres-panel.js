@@ -6,14 +6,14 @@ import { SFX } from '../game/audio.js';
 import { bookDone, BOOKS, kindOf, puzzleSolved } from '../game/books.js';
 import { coinsLeft } from '../game/cosmetics.js';
 import { PUZZLES } from '../game/puzzles.js';
-import { renderProgress, updateCard } from './hud.js';
+import { renderProgress } from './hud.js';
 import { furnitureDlg } from './maison-panel.js';
 
 /* p : le meuble où on lit ; b, i : le livre ouvert et son énigme ; st : l'état d'un dessin qu'on touche ; val : le nombre écrit ; ok : résolue */
 const V = { p: null, b: null, i: 0, st: null, val: '', msg: '', cls: '', hint: false, ok: false };
 export const livresOpen = () => $('livresModal').classList.contains('show');
 export function openLivres(p) { V.p = p || null; V.b = null; render(); $('livresModal').classList.add('show'); }
-const closeLivres = () => { $('livresModal').classList.remove('show'); updateCard(); };
+const closeLivres = () => { $('livresModal').classList.remove('show'); };
 
 function openPuzzle(b, i) { const K = PUZZLES[kindOf(b, i)]; Object.assign(V, { b, i, st: K.start ? K.start(b.puzzles[i]) : null, val: '', msg: '', cls: '', hint: false, ok: false }); render(); $('livresBody').scrollTop = 0; }
 /* la première énigme pas encore résolue après la i-ième (ou -1 : le livre est fini) */

@@ -4,7 +4,6 @@
    Chaque manipulation essayée est notée dans la sauvegarde (prog(ville).gad) : toutes essayées, le lieu offre des pièces.
    Passages : les portes qui mènent d'un lieu à un autre (du campement au chapiteau), ouvertes quand le lieu d'arrivée est débloqué. */
 import { CITY_DEFS } from '../cities/index.js';
-import { $ } from '../core/dom.js';
 import { clamp } from '../core/util.js';
 import { SFX } from './audio.js';
 import { souvenirOf } from './cosmetics.js';
@@ -24,7 +23,7 @@ import { toast } from '../ui/toast.js';
 import { colDist } from '../world/kit.js';
 
 const ALL_COINS = 3;   /* pièces offertes quand tout a été essayé dans un lieu */
-export const GAD = { ride: null, text: '', tracks: [] };
+export const GAD = { ride: null, tracks: [] };
 
 const tried = () => prog(W.id).gad || (prog(W.id).gad = []);
 const todo = () => W.C.gadgets.filter(g => !(g.item || g.plate) || g.first);   /* un groupe d'objets à ramasser, ou de dalles, compte pour une manipulation */
@@ -117,7 +116,7 @@ function note(g) {
     const gift = souvenirOf(W.id); prog(W.id).coins += ALL_COINS; prog(W.id).gadAll = true;
     toast(`🖐 Tu as tout essayé ici : +${ALL_COINS} 💰${gift ? ` • souvenir gagné : ${gift.label} (dans ta garde-robe)` : ''}`, 'ok');
   }
-  saveGame(); updateGadgetLine();
+  saveGame();
 }
 
 function trigger(g) {
@@ -151,7 +150,6 @@ function press(g) {
     Z.done = true; Z.gate.open = true; Z.gate.t0 = W.time; NAV.build(C); SFX.ok(); emote(P, 'cheer', 1.4);
     openDlg([{ who: `🗿 La dalle ${g.value}`, text: Z.yes }]);
     if (!curPuzzle()) note(C.gadgets.find(q => q.plate && q.first) || g);
-    updateGadgetLine();
   } else { SFX.warn(); emote(P, 'think'); toast(`La dalle ${g.value} s'enfonce… et rien ne bouge. ${Z.why(g.value)}`, 'warn'); }
 }
 
@@ -169,7 +167,7 @@ export function doGadget(g) {
       ...g.choose.opts().map(o => ({ label: o.label, fn: () => fireGadget(g, o.value) }))] }]);
     return;
   }
-  if (g.figure && (known || (S.calm && g === stepGadget()))) { openDlg([{ who, text: g === stepGadget() ? curStep().clue : g.again, html: g.figure }], () => trigger(g)); return; }   /* une figure à lire : on la relit autant qu'on veut ; l'interface simple la montre tout de suite à qui en a besoin pour son étape */
+  if (g.figure && (known || g === stepGadget())) { openDlg([{ who, text: g === stepGadget() ? curStep().clue : g.again, html: g.figure }], () => trigger(g)); return; }   /* une figure à lire : on la relit autant qu'on veut ; on la montre tout de suite à qui en a besoin pour son étape */
   if (known) { trigger(g); if (g.again) toast(`${g.icon} ${g.again}`); return; }
   if (g.game) {   /* un casse-tête à résoudre pour l'actionner : il se joue dans le décor, sur une table (game/tabletop.js) */
     openDlg([{ who, text: g.text }, { who: '🎲 ' + g.name, text: g.game.rule }], () => openTable(g, won => { if (won) { SAVE.xp = (SAVE.xp || 0) + 5; trigger(g); } }));
@@ -270,7 +268,6 @@ function comeBack(dt) {
 export function resetGadgets() {
   GAD.ride = null; GAD.lift = false; GAD.last = null;
   if (W.C.gadgets.length && complete()) prog(W.id).gadAll = true;   /* une sauvegarde d'avant les souvenirs */
-  updateGadgetLine();
 }
 
 /* Le carnet du lieu (ui/hud.js) : ce qu'on a déjà essayé porte son nom, le reste n'est qu'un « ??? » à découvrir */
@@ -280,16 +277,8 @@ export function gadgetBook() {
   return { items: todo().map(g => ({ icon: g.icon, name: g.name, done: got.includes(g.group || g.id) })), traps: W.C.hazards.length ? prog(W.id).traps || 0 : null };
 }
 
-/* Ligne sous l'objectif : combien de manipulations il reste à essayer dans ce lieu */
-export function updateGadgetLine() {
-  const el = $('gadLine'); let t = '';
-  if (W.C && W.C.gadgets.length && EXPRESS.mode === 'story') {
-    const all = todo(), n = all.filter(g => tried().includes(g.group || g.id)).length;
-    t = n < all.length ? `🖐 À essayer ${W.floors ? 'à cet étage' : 'ici'} : ${n}/${all.length}. Explore : une pastille orange apparaît près de ce qui s'actionne. Touche cette ligne pour ouvrir le carnet du lieu.` : `🖐 Tu as tout essayé ${W.floors ? 'à cet étage' : 'ici'} : ${all.length}/${all.length}`;
-    const Z = curPuzzle(); if (Z) t += ` • 🗿 Dalles : ${Z.rule}`;
-  }
-  if (t !== GAD.text) { GAD.text = t; el.textContent = t; el.classList.toggle('show', !!t); }
-}
+/* la règle du sol piégé où l'on est, sous l'énoncé (game/bulle.js) */
+export function puzzleLine() { const Z = curPuzzle(); return Z ? `Les dalles : ${Z.rule}.` : ''; }
 
 /* Les pastilles des manipulations (render/overlay.js). Elles n'apparaissent que de près : à l'élève d'explorer le lieu pour trouver ce qui s'actionne.
    Barre de debug ouverte, on les voit toutes. */

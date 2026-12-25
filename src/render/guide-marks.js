@@ -1,5 +1,5 @@
 /* Les repères du guide, dessinés sur la scène : la ligne rouge d'une abscisse, la ligne bleue d'une ordonnée, chacune partant de son nombre,
-   le rond jaune où aller, l'étiquette qui dit où est le détective, le médaillon du chat. Réglés par game/depart.js et game/simple.js. */
+   le rond jaune où aller, l'étiquette qui dit où est le détective, le médaillon du chat. Réglés par game/depart.js et game/bulle.js. */
 import { fmtCoord, TAU } from '../core/util.js';
 import { toMath, toWorld } from '../game/coords.js';
 import { DEPART } from '../game/ile.js';
@@ -80,7 +80,7 @@ function meSpot(cam) { const P = W.player, q = cam.proj(P.x, P.y, P.z + 0.5 * (P
 export function meBox(cam) { if (!MARKS.me || S.dlg) return null; const [x, y] = meSpot(cam); return [x - 52, y - 14, x + 52, y + 14]; }
 
 export function drawGuideMarks(c, cam, vis, t) {
-  const C = W.C, P = W.player, [A0, A1] = C.land, pr = (x, y, z = 0.05) => cam.proj(x, y, z), k = 0.5 + 0.5 * Math.sin(t * 4), big = Math.max(17, cam.scale * 0.25), face = faceR(cam);
+  const C = W.C, P = W.player, [, A1] = C.land, pr = (x, y, z = 0.05) => cam.proj(x, y, z), k = 0.5 + 0.5 * Math.sin(t * 4), big = Math.max(17, cam.scale * 0.25), face = faceR(cam);
   const line = (a, b, col) => { const p = pr(...a), q = pr(...b); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 9; c.setLineDash([]); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke();
     c.strokeStyle = col; c.lineWidth = 5; c.setLineDash([12, 10]); c.lineDashOffset = -t * 30; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0; };
   if (DEPART.on && MARKS.faces) axisNames(c, cam);

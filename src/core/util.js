@@ -60,6 +60,4 @@ export function rgbToHex(r, g, b) {
 
 export function adjustHex(hex, mul) { const [r, g, b] = hexToRgb(hex); return rgbToHex(r * mul, g * mul, b * mul); }
 
-export function mixHex(a, b, t) { const A = hexToRgb(a), B = hexToRgb(b); return rgbToHex(lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)); }
-
 export const tintOf = (hex, a = 1) => { const c = hexToRgb(hex); return [c[0] / 255, c[1] / 255, c[2] / 255, a]; };

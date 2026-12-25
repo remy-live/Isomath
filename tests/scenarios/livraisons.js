@@ -23,8 +23,8 @@
     take(st.deliver.spots[1]); bring();
     if (p.fails !== 1) issues.push('mauvais animal accepté ou erreur non comptée');
     take(st.deliver.spots[0]); bring();
-    const dlg = document.getElementById('dlgWho').textContent;
-    if (!G.S.dlg || !dlg.includes(st.who.name)) issues.push('bonne livraison sans effet');
+    /* une question, posée par le destinataire ; sinon l'étape est finie tout de suite, et sa réplique se lit dans la bulle */
+    if (st.quiz ? !G.S.dlg || !document.getElementById('dlgWho').textContent.includes(st.who.name) : p.step !== k + 1) issues.push('bonne livraison sans effet');
     while (G.S.dlg) { const b = document.querySelector('#dlgFoot .pbtn') || document.querySelector('#dlgOpts .dlg-opt'); if (!b) break; b.click(); }
     if (p.step !== k + 1 && !G.S.dlg) issues.push('étape non terminée');
     out.push({ city: id, issues });

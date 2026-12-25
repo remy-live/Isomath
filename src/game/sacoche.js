@@ -14,7 +14,7 @@ import { EXPRESS } from './express.js';
 import { NAV } from './nav.js';
 import { prog, saveGame } from './save.js';
 import { emote, W } from './world.js';
-import { flashBag, openBag, syncBag } from '../ui/bag.js';
+import { openBag } from '../ui/bag.js';
 import { openDlg } from '../ui/dialog.js';
 import { toast } from '../ui/toast.js';
 import { colCirc } from '../world/kit.js';
@@ -77,14 +77,14 @@ export function doCodeAction(f) {
   const P = W.player, bag = bagOf(W.id), K = CODES[f.kind];
   P.yaw = Math.atan2(f.y - P.y, f.x - P.x); P.anim = 'inspect'; P.animT = 0.6;
   if (f.paper) {
-    bag.push(f.key); saveGame(); SFX.ok(); emote(P, 'cheer', 1); syncBag(); flashBag();
+    bag.push(f.key); saveGame(); SFX.ok(); emote(P, 'cheer', 1);
     toast(`🎒 Dans ta sacoche : ${f.name}. Ouvre-la quand tu veux (bouton Sacoche).`, 'ok');
     return;
   }
   const who = `${f.icon} ${f.name[0].toUpperCase()}${f.name.slice(1)}`;
   if (K.blank && !hasItem('p:' + f.kind)) { openDlg([{ who, text: K.blank }]); return; }
   const key = 'n:' + f.step, isNew = !bag.includes(key);
-  if (isNew) { bag.push(key); saveGame(); syncBag(); flashBag(); }
+  if (isNew) { bag.push(key); saveGame(); }
   openDlg([{ who, text: `${f.read} ${isNew ? 'Le message est maintenant dans ta sacoche.' : 'Le message est déjà dans ta sacoche.'}`, html: `<div class="code-msg">${codeHtml(f.kind, f.msg)}</div>`,
     buttons: [{ label: '🎒 Ouvrir la sacoche', cls: '', fn: openBag }, { label: 'OK', cls: 'green' }] }]);
 }

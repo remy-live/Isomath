@@ -1,7 +1,7 @@
-/* « On cherche ensemble » : l'aide de l'interface simple quand le point n'est pas écrit dans l'énoncé (un milieu, un symétrique, un calcul…). Elle ne donne pas la réponse : elle fait chercher.
+/* « On cherche ensemble » : l'aide quand le point n'est pas écrit dans l'énoncé (un milieu, un symétrique, un calcul…). Elle ne donne pas la réponse : elle fait chercher.
    Une question à la fois — l'étage s'il y en a, l'abscisse, puis l'ordonnée. Le joueur règle la ligne rouge ou la ligne bleue avec − et +, puis valide. Ce que dit l'énoncé est dessiné, rien de plus.
    Une erreur rappelle la méthode ; après TROP erreurs, on peut voir la réponse : cela coûte une étoile, et le jeu proposera de revoir la notion (game/lecons.js).
-   Ce que l'énoncé donne déjà n'est pas demandé : game/simple.js montre alors les lignes, pour apprendre à les suivre. */
+   Ce que l'énoncé donne déjà n'est pas demandé : game/bulle.js montre alors les lignes, pour apprendre à les suivre. */
 import { clamp, fmtCoord } from '../core/util.js';
 import { SFX } from './audio.js';
 import { toMath, toWorld } from './coords.js';
@@ -61,7 +61,7 @@ export function checkFind() {
 /* « Voir la réponse » : le dessin de la solution, et les nombres */
 function reveal(st) { SFX.click(); FIND.seen = true; if (EXPRESS.mode === 'story') lessonAgain(notionsOf(st), FIND.step); const p = proofOf(st); if (p) S.proof = { prims: p, t: 0 }; }
 
-/* Ce que la bulle montre pendant qu'on cherche (ui/guide.js) ; les lignes suivent la réponse en cours, et la vue suit les lignes. g : l'étape (game/simple.js) */
+/* Ce que la bulle montre pendant qu'on cherche (ui/guide.js) ; les lignes suivent la réponse en cours, et la vue suit les lignes. g : l'étape (game/bulle.js) */
 export function findView(g) {
   const F = FIND, a = F.todo[F.i], A = AXES[a], place = q => (F.seen || !F.todo.includes(q) || F.todo.indexOf(q) < F.i ? F.at[q] : q === a ? F.v : null);
   Object.assign(MARKS, { red: place('x'), blue: place('y'), ring: F.seen ? [F.at.x, F.at.y] : null });

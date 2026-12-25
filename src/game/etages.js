@@ -1,5 +1,5 @@
 /* Les étages : un lieu à plusieurs niveaux et son ascenseur (le Grand Hôtel, cities/hotel.js). L'abscisse, l'ordonnée, et un troisième nombre : l'étage.
-   Voir aussi le panneau des boutons (ui/lift-panel.js) et l'aide (game/simple.js).
+   Voir aussi le panneau des boutons (ui/lift-panel.js) et l'aide (game/bulle.js).
    La définition du lieu porte floors : { min, max, H (hauteur d'un étage), cab: [x0, y0, x1, y1] (la cabine, repère de l'énigme), names (étage → son nom), tries (combien de manipulations, tous étages réunis),
    facade(n) et ground() (les murs extérieurs d'un étage, la rue : world/immeuble.js) }, et build(n) construit l'étage n. Une étape dit le sien : floor (0 par défaut).
    Un seul étage vit à la fois, W.floor : ses gens, ses objets, sa grille de déplacement. Il est toujours à la hauteur 0 du monde ; ceux du dessous ne montrent que leur façade.
@@ -8,11 +8,14 @@ import { CITY_DEFS } from '../cities/index.js';
 import { M4 } from '../core/math3d.js';
 import { clamp } from '../core/util.js';
 import { SFX } from './audio.js';
+import { lifeOf } from './bulle.js';
 import { toMath, toWorld } from './coords.js';
 import { DELIV, keepCarried } from './delivery.js';
 import { EXPRESS } from './express.js';
 import { loadCity } from './loader.js';
+import { atMaison } from './maison.js';
 import { S } from './state.js';
+import { visiting } from './visit.js';
 import { W } from './world.js';
 import { pushBox } from '../render/actors.js';
 import { GLR } from '../render/gl.js';
@@ -42,11 +45,21 @@ const meshOf = C => GLR.mesh([{ faces: C.ground }, ...C.parts]);
 const lot = n => { if (!ASC.lots.has(n)) ASC.lots.set(n, meshOf(CITY_DEFS[W.id].build(n))); return ASC.lots.get(n); };
 const face = (k, make) => { if (!ASC.faces.has(k)) ASC.faces.set(k, GLR.mesh(make())); return ASC.faces.get(k); };
 
+/* reconstruire l'étage n sans quitter le lieu : la caméra ne bouge pas, et l'animal qu'on ramène suit. Rend le détective tel qu'il était. */
+function reload(n) {
+  const was = W.player, cam = { yaw: S.yaw, tYaw: S.tYaw, pitch: S.pitch, tPitch: S.tPitch, zoom: S.zoom, tZoom: S.tZoom, follow: S.follow }, animal = DELIV.carried;
+  ASC.from = W.floor; ASC.to = n; loadCity(W.id, { quiet: true, floor: n, stay: true }); Object.assign(S, cam); keepCarried(animal); return was;
+}
+/* La vie de la ville suit ce qu'on a le droit de voir : la barre de debug s'ouvre ou se ferme, ou l'on passe à la « vue de l'élève » (ui/debug.js) */
+export function refreshLife() {
+  if (!W.C || EXPRESS.mode !== 'story' || atMaison() || visiting() || ASC.ride || W.C.life === lifeOf(W.id)) return;
+  const { x, y, z, yaw } = reload(W.floor); Object.assign(W.player, { x, y, z, yaw, path: null });
+}
+
 /* Aller à l'étage n. ride = false : tout de suite, sans le trajet (la barre de debug, les tests). */
 export function goFloor(n, ride = true) {
   const F = W.floors; if (!F || ASC.ride || n === W.floor || n < F.min || n > F.max) return false;
-  const from = W.floor, was = W.player, cam = { yaw: S.yaw, tYaw: S.tYaw, pitch: S.pitch, tPitch: S.tPitch, zoom: S.zoom, tZoom: S.tZoom, follow: S.follow }, animal = DELIV.carried;
-  ASC.from = from; ASC.to = n; loadCity(W.id, { quiet: true, floor: n, stay: true }); Object.assign(S, cam); keepCarried(animal);
+  const from = W.floor, was = reload(n);
   const [x, y] = ride ? [was.x, was.y] : toWorld(liftSpot()); Object.assign(W.player, { x, y, z: 0, yaw: was.yaw, path: null }); S.cx = S.tCx = x; S.cy = S.tCy = y;
   if (!ride) return true;
   for (let k = Math.min(from, n); k <= Math.max(from, n); k++) if (k !== n) lot(k);   /* construits avant de partir : le trajet ne saccade pas */

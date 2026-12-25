@@ -52,9 +52,9 @@
         G.step(1 / 30); const a0 = G.toWorld(st.deliver.spots[0]); P.x = a0[0]; P.y = a0[1]; P.path = null; G.doAction(); if (G.goFloor(st.floor ?? 0, false)) G.step(1 / 30);   /* l'animal prend l'ascenseur avec nous */
         const n = W.npcs.find(k => k.id === st.who.id); W.player.x = n.x + 0.3; W.player.y = n.y; G.doAction();
       } else { const p = G.NAV.path(P.x, P.y, t[0], t[1]); const e = p[p.length - 1]; P.x = e[0]; P.y = e[1]; P.path = null; G.doAction();
-        for (let k = 0; k < 480 && !G.S.dlg; k++) G.step(1 / 30);   /* le détective rejoint d'abord le témoin sur son trottoir, et laisse passer les véhicules */
+        for (let k = 0; k < 480 && !G.S.dlg && G.prog(id).step === i; k++) G.step(1 / 30);   /* le détective rejoint d'abord le témoin sur son trottoir, et laisse passer les véhicules */
         const wn = st.who && W.npcs.find(q => q.id === st.who.id); if (G.S.dlg && wn && !wn.cat && Math.hypot(wn.x - P.x, wn.y - P.y) > 1.15) rep.issues.push(`step ${i}: témoin interrogé de loin`); }
-      if (!G.S.dlg) { rep.issues.push(`step ${i}: action sans dialogue (d=${Math.hypot(P.x - t[0], P.y - t[1]).toFixed(2)})`); break; }
+      if (!G.S.dlg && G.prog(id).step === i) { rep.issues.push(`step ${i}: rien ne se passe à la bonne place (d=${Math.hypot(P.x - t[0], P.y - t[1]).toFixed(2)})`); break; }
       let guard = 0;
       while (G.S.dlg && guard++ < 10) {
         /* la question de l'étape reçoit sa bonne réponse */

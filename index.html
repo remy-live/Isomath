@@ -14,43 +14,32 @@
   <canvas id="gl" class="full"></canvas>
   <canvas id="ov" class="full"></canvas>
 
-  <header class="topbar">
-    <div class="bar-group">
-      <div class="brand"><span class="brand-dot"></span><span>IsoMacro</span></div>
-      <button class="tbtn gold" id="btnGrade" title="Tes étoiles et ton grade de détective : ouvre le carnet"><span id="starCount">0★</span><span id="gradeLbl">🔰 Stagiaire</span></button>
-      <button class="tbtn" id="btnBook" aria-label="Carnet" title="Carnet d'enquête">📓<span class="lbl">Carnet</span></button>
-      <button class="tbtn" id="btnBag" aria-label="Sacoche" title="Ta sacoche : ce que tu as trouvé dans cette enquête (touche B)" style="display:none">🎒<span class="lbl">Sacoche</span><b class="tb-n" id="bagN"></b></button>
-      <button class="tbtn" id="btnNote" aria-label="Écrire une remarque" title="Une remarque, un bug, une idée ? Écris-la ici : elle est gardée dans le rapport">💬<span class="lbl">Remarque</span></button>
-      <span class="tbtn clock" id="hudClock" title="L'heure qu'il est en ville">🕑 8 h 00</span>
-    </div>
-    <div class="bar-group">
-      <button class="tbtn" id="btnTools" aria-label="Outils" aria-expanded="false" aria-controls="toolsPanel">🔧<span class="lbl">Outils</span></button>
-      <button class="tbtn" id="btnMenu" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">☰<span class="lbl">Menu</span></button>
-    </div>
-  </header>
-
-  <div class="pop-panel tools-panel" id="toolsPanel" role="menu" aria-label="Outils">
-    <button class="tool-row" id="btnRuler" role="menuitem"><span class="tool-key">R</span><span><b>Règle</b><small>Mesurer entre deux points du plan</small></span></button>
-    <button class="tool-row" id="btnCalc" role="menuitem"><span class="tool-key">K</span><span><b>Calculatrice</b><small>+ − × ÷, carré, racine carrée</small></span></button>
-    <button class="tool-row" id="btnDraft" role="menuitem"><span class="tool-key">C</span><span><b>Brouillon</b><small>Dessiner sur le plan, gommer, couleurs</small></span></button>
-  </div>
-
-  <div class="pop-panel menu-panel" id="menuPanel" role="menu" aria-label="Menu">
-    <div class="menu-sec">Jouer</div>
+  <button class="menu-btn" id="btnMenu" aria-label="Menu" aria-expanded="false" aria-controls="menuPanel">☰<span class="lbl">Menu</span></button>
+  <div class="menu-panel" id="menuPanel" role="menu" aria-label="Menu">
+    <button class="menu-me" id="btnGrade" role="menuitem" title="Ouvrir le carnet"><b id="gradeLbl">🔰 Stagiaire</b><span id="starCount">0★</span><span id="hudClock" title="L'heure qu'il est en ville">🕑 8 h 00</span></button>
+    <p class="menu-ici"><b id="iciObjectif"></b><span id="iciVille"></span></p>
     <button class="menu-row" id="btnHome" role="menuitem">🏠 Accueil</button>
     <button class="menu-row" id="btnMaisonMenu" role="menuitem">🏡 Ma maison</button>
-    <button class="menu-row" id="btnBookMenu" role="menuitem">📓 Mon carnet</button>
+    <button class="menu-row" id="btnBook" role="menuitem">📓 Mon carnet</button>
     <button class="menu-row" id="btnDesign" role="menuitem">🎨 Ambiance et tenue</button>
-    <div class="menu-sec">Affichage</div>
-    <button class="menu-row tog" id="btnTop" role="menuitemcheckbox">Vue de dessus<i></i></button>
     <button class="menu-row tog" id="btnAudio" role="menuitemcheckbox">Son<i></i></button>
-    <button class="menu-row tog" id="btnSimple" role="menuitemcheckbox">Interface simple<i></i></button>
-    <details class="menu-fold"><summary class="menu-sec">Autres réglages</summary>
+    <details class="menu-fold"><summary class="menu-sec">Outils</summary>
+    <button class="menu-row tog" id="btnRuler" role="menuitemcheckbox">📏 Règle<i></i></button>
+    <button class="menu-row" id="btnCalc" role="menuitem">🔢 Calculatrice</button>
+    <button class="menu-row" id="btnDraft" role="menuitem">✏️ Brouillon : dessiner sur le plan</button>
+    </details>
+    <details class="menu-fold"><summary class="menu-sec">La vue</summary>
+    <button class="menu-row tog" id="btnTop" role="menuitemcheckbox">Vue de dessus<i></i></button>
+    <div class="menu-turn" role="group" aria-label="Tourner la ville"><button class="menu-row" id="btnRotL" aria-label="Tourner de 45° vers la gauche">⟲ Tourner</button><button class="menu-row" id="btnRecenter">Recentrer</button><button class="menu-row" id="btnRotR" aria-label="Tourner de 45° vers la droite">Tourner ⟳</button></div>
     <button class="menu-row tog" id="btnAxes" role="menuitemcheckbox">Axes gradués<i></i></button>
     <button class="menu-row tog" id="btnGrid" role="menuitemcheckbox">Quadrillage<i></i></button>
     <button class="menu-row tog" id="btnLabels" role="menuitemcheckbox">Noms des lieux<i></i></button>
     <button class="menu-row tog" id="btnGps" role="menuitemcheckbox">Coordonnées du détective<i></i></button>
-    <button class="menu-row" id="btnNoteMenu" role="menuitem">💬 Écrire une remarque</button>
+    </details>
+    <details class="menu-fold"><summary class="menu-sec">Réglages</summary>
+    <button class="menu-row tog" id="btnManette" role="menuitemcheckbox">Manette à l'écran<i></i></button>
+    <button class="menu-row tog" id="btnChrono" role="menuitemcheckbox">Chronomètre des affaires<i></i></button>
+    <button class="menu-row" id="btnNote" role="menuitem">💬 Écrire une remarque</button>
     <button class="menu-row" id="btnHelp" role="menuitem">❓ Aide et touches</button>
     </details>
     <details class="menu-fold"><summary class="menu-sec">Parents et enseignants</summary>
@@ -61,59 +50,17 @@
     </details>
   </div>
 
-  <aside class="case-card" id="caseCard">
-    <div class="case-head">
-      <div class="case-title-wrap"><span class="lvl-badge" id="caseLvl">6e</span><span class="case-title" id="caseTitle"></span></div>
-      <div style="display:flex;align-items:center;gap:6px"><span class="case-timer" id="caseTimer"></span><button class="pbtn" id="btnFoldCase" title="Réduire / Ouvrir" style="padding:3px 9px">−</button></div>
-    </div>
-    <div class="case-body" id="caseBody">
-      <div class="case-chapter"><span id="caseChapter"></span><span class="dots" id="caseDots"></span></div>
-      <p class="case-clue" id="caseClue"></p>
-      <div class="case-hint" id="caseHint"></div>
-      <div class="side-line" id="sideLine"></div>
-      <div class="side-line hunt" id="huntLine"></div>
-      <div class="side-line hunt" id="gadLine"></div>
-      <div class="side-line course" id="courseLine"></div>
-      <div class="maison-acts" id="maisonActs"><button class="pbtn green" data-tab="meubles"><i>🛋️</i>Meubles</button><button class="pbtn" data-tab="animaux"><i>🐾</i>Animaux</button><button class="pbtn" data-tab="trophees"><i>🏆</i>Trophées</button><button class="pbtn blue" id="btnQuitMaison"><i>🔎</i>Enquêter</button></div>
-      <div class="exp-actions" id="expActions">
-        <button class="pbtn blue" id="btnAnswer">✍️ Répondre</button>
-        <button class="pbtn classe-only" id="btnReveal" title="Montrer la solution à toute la classe">👁 Révéler</button>
-        <button class="pbtn green" id="btnNextCase">Affaire suivante →</button>
-        <button class="pbtn" id="btnAdvUndo" title="Annuler le dernier coup (Ctrl+Z)">↶ Annuler le coup</button>
-        <button class="pbtn" id="btnAdvReset">⟲ Recommencer</button>
-      </div>
-      <div class="case-meta">
-        <span id="caseMeta"></span>
-        <div style="display:flex;gap:4px"><button class="pbtn" id="btnFigure" title="Ce qu'il faut regarder pour cette étape" aria-label="La figure à regarder" style="display:none">📈</button><button class="pbtn" id="btnMethod" title="La méthode, dans ton carnet : la consulter est gratuit" style="display:none">📖 Méthode</button><button class="pbtn" id="btnCaseHint">💡 Indice</button></div>
-      </div>
-    </div>
-  </aside>
-
   <div class="guide" id="guide"><div class="guide-dots" id="guideDots" hidden></div><span class="guide-time" id="guideTime" hidden></span><small id="guideTale" hidden></small><p id="guideText" role="status"></p><small id="guideMiss" hidden></small><small id="guideSub" hidden></small><div class="guide-step" id="guideStep" role="group" aria-label="Ta réponse" hidden><button id="btnStepLess" aria-label="Un de moins">−</button><output id="guideStepVal"></output><button id="btnStepMore" aria-label="Un de plus">+</button><button class="guide-btn" id="btnStepOk">Valider</button></div><div class="guide-acts" id="guideActs" hidden></div>
     <div class="guide-row" id="guideRow"><button class="guide-alt" id="btnGuideAlt"></button><button class="guide-btn" id="btnGuide"></button></div></div>
   <div class="lift-panel" id="liftPanel" role="group" aria-label="L'ascenseur" hidden></div><div class="floor-chip" id="floorChip" hidden></div>
   <button class="guide-skip" id="btnGuideSkip">Passer</button>
   <div class="guide-hand" id="guideHand" aria-hidden="true"><svg viewBox="0 0 48 60" width="58" height="72"><path d="M19 6a5 5 0 0 1 10 0v20l11 3a6 6 0 0 1 4.5 6.6L42 50a7 7 0 0 1-7 6H23a8 8 0 0 1-6.5-3.4L6.3 38a4.6 4.6 0 0 1 7-5.8L19 37z" fill="#fff" stroke="#17202a" stroke-width="2.6" stroke-linejoin="round"/></svg><i></i><i></i></div>
-  <div class="guide-zoom" id="guideZoom" role="group" aria-label="La vue"><button id="btnPlan" class="btn-plan" aria-pressed="false" aria-label="Plan : la ville vue de dessus, axes droits"><svg viewBox="0 0 32 28" width="34" height="30" aria-hidden="true"><path d="M7 22H26" stroke="#c81e3a" stroke-width="3.6" stroke-linecap="round"/><path d="M24 16.8 30.5 22 24 27.2z" fill="#c81e3a"/><path d="M7 22V7" stroke="#1558d6" stroke-width="3.6" stroke-linecap="round"/><path d="M1.8 9 7 1.5 12.2 9z" fill="#1558d6"/><circle cx="18" cy="12" r="3" fill="#17202a"/></svg><small>Plan</small></button><button id="btnZoomIn" aria-label="Se rapprocher">+</button><button id="btnZoomOut" aria-label="S'éloigner">−</button></div>
+  <div class="guide-zoom" id="guideZoom" role="group" aria-label="La vue"><button id="btnPlan" class="btn-plan" aria-pressed="false" aria-label="Plan : la ville vue de dessus, axes droits"><svg viewBox="0 0 32 28" width="34" height="30" aria-hidden="true"><path d="M7 22H26" stroke="#c81e3a" stroke-width="3.6" stroke-linecap="round"/><path d="M24 16.8 30.5 22 24 27.2z" fill="#c81e3a"/><path d="M7 22V7" stroke="#1558d6" stroke-width="3.6" stroke-linecap="round"/><path d="M1.8 9 7 1.5 12.2 9z" fill="#1558d6"/><circle cx="18" cy="12" r="3" fill="#17202a"/></svg><small>Plan</small></button><button id="btnPas" class="btn-plan btn-pas" aria-pressed="false" aria-label="Dans ses pas : la vue derrière le détective" hidden><svg viewBox="0 0 32 28" width="34" height="26" aria-hidden="true"><path d="M3 14c4-7 8-10 13-10s9 3 13 10c-4 7-8 10-13 10S7 21 3 14z" fill="none" stroke="#17202a" stroke-width="2.8" stroke-linejoin="round"/><circle cx="16" cy="14" r="4.6" fill="#1558d6"/></svg><span id="pasTime"></span></button><button id="btnZoomIn" aria-label="Se rapprocher">+</button><button id="btnZoomOut" aria-label="S'éloigner">−</button></div>
 
-  <div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>
+  <div class="joy" id="joy" hidden><div class="joy-knob" id="joyKnob"></div></div>
 
-  <div class="bottom-left">
-    <button class="minimap" id="miniMap" title="Brouillon : agrandir le plan pour dessiner (C)" aria-label="Ouvrir le brouillon"><canvas id="miniCv" width="320" height="320"></canvas><span>Dessiner</span></button>
-    <div class="ruler-banner" id="rulerBanner"><span id="rulerText">Règle : clique un premier point</span><button class="pbtn" id="btnClearRuler" style="padding:2px 7px">Effacer</button><button class="pbtn" id="btnCloseRuler" style="padding:2px 7px" aria-label="Ranger la règle">✕</button></div>
-    <div class="coord-pill" id="coordPill"><span id="coordText">📍 —</span><span id="snapBadge" style="color:var(--blue);font-weight:700"></span></div>
-  </div>
-
-  <div class="view-wrap">
-    <div class="view-seg" id="viewSeg" role="group" aria-label="Point de vue">
-      <button class="view-btn" id="btnVille" aria-pressed="true" title="La vue de biais, comme une maquette">◆ <span class="vlbl">Vue </span>iso</button>
-      <button class="view-btn" id="btnDessus" aria-pressed="false" title="Le plan vu de dessus : x vers la droite, y vers le haut">▦ <span class="vlbl">Vue de </span>dessus</button>
-      <button class="view-btn" id="btnPas" aria-pressed="false" title="La vue dans le dos du détective : elle se gagne avec les affaires à 3 étoiles (V)"><span id="pasLbl">🔒 <span class="vlbl">Dans ses </span>pas</span></button>
-    </div>
-    <button class="view-rot" id="btnRotL" title="Tourner la ville de 45° vers la gauche" aria-label="Tourner de 45° vers la gauche">⟲</button>
-    <button class="view-rot" id="btnRotR" title="Tourner la ville de 45° vers la droite" aria-label="Tourner de 45° vers la droite">⟳</button>
-    <button class="view-recenter" id="btnRecenter" aria-label="Recentrer" title="Revenir derrière le détective, vue normale">⌖<span class="lbl"> Recentrer</span></button>
-  </div>
+  <!-- la petite carte où l'on dessine -->
+  <button class="minimap" id="miniMap" title="Brouillon : agrandir le plan pour dessiner (C)" aria-label="Ouvrir le brouillon"><canvas id="miniCv" width="320" height="320"></canvas><span>Dessiner</span></button>
 
   <div class="place-bar" id="placeBar" role="group" aria-label="Poser un meuble">
     <b id="placeName"></b>
@@ -122,7 +69,6 @@
     <div class="table-btns"><button class="pbtn" id="btnPlaceNo">✕ Annuler</button><button class="pbtn" id="btnPlaceView">▦ Dessus</button><button class="pbtn" id="btnPlaceTurn">⟳ Tourner</button><button class="pbtn green" id="btnPlaceOk">✔ Poser</button></div>
   </div>
   <div class="table-bar" id="tableBar" role="group" aria-label="Casse-tête"><b id="tableGoal"></b><span id="tableInfo"></span><span id="tableMsg"></span><div class="table-btns"><button class="pbtn" id="btnTableReset">↺ Recommencer</button><button class="pbtn blue" id="btnTableQuit">✕ Plus tard</button></div></div>
-  <div class="act-wrap"><button class="free-btn" id="btnFree" title="L'animal qui te suit retourne à sa place (touche L)">↩️ Laisser repartir l'animal</button><button class="act-btn" id="btnAct"><span class="act-key">Espace</span><span id="actLbl">🔍 Inspecter ici</span></button></div>
 
   <aside class="side-panel" id="coordsPanel">
     <div class="panel-head"><span>🔢 Coordonnées à calculer</span><button class="pbtn" id="btnCloseCoords" style="padding:3px 9px">✕</button></div>
@@ -183,7 +129,7 @@
         <aside class="draft-side">
           <b class="draft-goal-title" id="draftGoalTitle"></b>
           <p class="draft-goal-clue" id="draftGoalClue"></p>
-          <div class="case-hint" id="draftGoalHint"></div>
+          <div class="draft-hint" id="draftGoalHint"></div>
           <button class="pbtn" id="btnDraftHint">💡 Indice</button>
           <div id="draftBag"></div>
           <div class="draft-group">Mes points</div>
@@ -264,12 +210,12 @@
         <div class="keys">
           <span><span class="kbd">Z Q S D</span> <span class="kbd">↑ ← ↓ →</span></span><span>Se déplacer (<span class="kbd">Maj</span> pour courir)</span>
           <span><span class="kbd">Clic</span> / toucher le sol</span><span>Le détective s'y rend tout seul</span>
-          <span><span class="kbd">Espace</span> ou <span class="kbd">E</span></span><span>Le gros bouton d'action : inspecter, parler, prendre, donner</span>
+          <span><span class="kbd">Espace</span> ou <span class="kbd">E</span></span><span>Le gros bouton de la bulle</span>
           <span><span class="kbd">L</span></span><span>Laisser repartir l'animal qui te suit : il retourne à sa place</span>
           <span><span class="kbd">F</span></span><span>Inspecter le sol même si quelqu'un est à côté</span>
           <span><span class="kbd">Glisser</span></span><span>Tourner et incliner la ville (clic droit ou Maj : déplacer le plan)</span>
           <span><span class="kbd">Molette</span> / pincer</span><span>Zoomer</span>
-          <span><span class="kbd">V</span></span><span>Vue « Dans ses pas » : elle se gagne, 2 minutes par affaire à 3 étoiles</span>
+          <span><span class="kbd">V</span></span><span>Vue « Dans ses pas » : elle se gagne, 2 minutes à chaque fois que tu as 3 étoiles</span>
           <span><span class="kbd">M</span></span><span>Vue d'ensemble de la ville</span>
           <span><span class="kbd">R</span> <span class="kbd">K</span> <span class="kbd">C</span></span><span>Outils : règle, calculatrice, brouillon</span>
           <span><span class="kbd">H</span></span><span>Indice</span>

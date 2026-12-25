@@ -128,10 +128,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v71 : la place de l'Étoile montre ses axes et son quadrillage, prolongés dans le vide autour de l'île ronde (`C.gridOut`) ; les nombres des axes grossissent quand on s'éloigne ; un nom de lieu ne passe plus sous l'étiquette du détective.
 - v72 : l'aide ne donne plus la réponse. Leçons : essais tirés au hasard, exemple avec d'autres nombres, essai refait quand la réponse a été montrée ou trouvée en tâtonnant, notion proposée de nouveau quand elle n'est pas acquise. Enquêtes : « On cherche ensemble » (`game/cherche.js`), une coordonnée à la fois. La petite carte où l'on dessine revient dans l'interface simple et entre dans les leçons ; brouillon simplifié, nombres lisibles sur un téléphone, mise en page pour un téléphone couché. Sur la Clairière, on peut se tenir sur les points du bord (`marge`).
 - v73 : un écran de chargement au lancement ; l'interface complète ne s'aperçoit plus le temps que le jeu démarre.
+- v74 : **une seule interface**. L'ancienne (fiche, barres, bouton d'action, pastille) est retirée de la page, du style et du code, avec le réglage `interface` et `SAVE.ui`. Ce qu'elle faisait seule est passé dans la bulle ou le menu : « Dans ses pas » (l'œil, avec son temps), la règle, tourner et recentrer, étoiles, grade, XP et heure, manette et chronomètre à la demande, « Révéler » en mode classe, « Le bilan », l'aventure, la course, la chasse. `goal()` (`game/objectif.js`) est la seule source de l'énoncé ; une seule vue de dessus (`PLAN`). Debug entier : tout ouvert d'emblée, la ville suit quand on l'ouvre, le ferme ou coche « vue de l'élève ». Code mort supprimé (animations de manèges d'avant la v31, trace en image…).
 
 ## Reste à faire
 
 - Décors : bâtiments et personnages restent en cubes (choix de Rémy).
 
-- Les figures (horloge, domino, affiches…) s'ouvrent depuis la fiche : elles ne sont pas des objets posés dans la ville.
+- Les figures (horloge, domino, affiches…) s'ouvrent depuis la bulle : elles ne sont pas des objets posés dans la ville.
 - Vérifier à l'œil, en jouant, les trajets où l'on est emmené (seules des images fixes ont été regardées).

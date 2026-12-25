@@ -32,10 +32,6 @@ export function toLocalPx(o, p, k) {
   const dx = (p[0] - o.x) * k, dy = (p[1] - o.y) * k, ca = Math.cos(o.a), sa = Math.sin(o.a);
   return [dx * ca + dy * sa, dx * sa - dy * ca];
 }
-export function fromLocalPx(o, lx, ly, k) {
-  const ca = Math.cos(o.a), sa = Math.sin(o.a);
-  return [o.x + (lx * ca + ly * sa) / k, o.y + (lx * sa - ly * ca) / k];
-}
 
 const segDist = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1, t = clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1); return Math.hypot(ax + dx * t - px, ay + dy * t - py); };
 

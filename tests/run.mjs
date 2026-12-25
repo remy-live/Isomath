@@ -34,7 +34,8 @@ const LIMITS = {
   depart: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   lecons: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   chercher: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
-  simple: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  interface: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  novice: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   bulle: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   progression: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   livraisons: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -64,12 +65,18 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
 let failures = 0;
-async function play(name, file, { width = 900, height = 600, url = '?profils=0&interface=complete', title = file } = {}) {
+/* dans la page : on part de l'accueil */
+const start = neuf => {
+  const G = window.IsoMacro; localStorage.clear();
+  if (!neuf) { G.SAVE.lecons = Object.keys(G.LECONS); G.SAVE.seen = ['regle', 'brouillon', 'calculatrice', 'etage', 'pas', 'passants', 'services', 'chasse']; G.prog('hameau').intro = true; }
+  document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click();
+};
+async function play(name, file, { width = 900, height = 600, url = '?profils=0&fete=aucune', title = file, neuf = false } = {}) {   /* neuf : un tout nouveau joueur ; sinon, il a déjà commencé, et connaît les notions et les outils */
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(GAME + url);
   await page.waitForFunction(() => window.IsoMacro);
-  await page.evaluate(() => { localStorage.clear(); document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click(); });
+  await page.evaluate(start, neuf);
   const reports = await page.evaluate(await readFile(path.join(root, 'tests/scenarios', file), 'utf8'));
   console.log(`\n▶ ${title}`);
   for (const r of reports) {
@@ -80,21 +87,24 @@ async function play(name, file, { width = 900, height = 600, url = '?profils=0&i
   for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
   await page.close();
 }
-/* L'interface simple, celle de tout le monde : le départ, un joueur qui ne comprend rien, la place que prend la bulle */
-await play('depart', 'depart.js', { width: 390, height: 780, url: '?profils=0' });
+/* Le départ, les leçons, l'aide, un joueur qui ne comprend rien, la place que prend la bulle */
+await play('depart', 'depart.js', { width: 390, height: 780, url: '?profils=0', neuf: true });
 for (const [width, height] of [[390, 780], [780, 360]]) await play('lecons', 'lecons.js', { width, height, url: '?profils=0', title: `lecons.js — ${width} × ${height}` });
 for (const [width, height] of [[390, 780], [780, 360]]) await play('chercher', 'chercher.js', { width, height, url: '?profils=0&fete=aucune', title: `chercher.js — ${width} × ${height}` });
-await play('simple', 'simple.js', { width: 390, height: 780, url: '?profils=0&fete=aucune' });
+await play('novice', 'novice.js', { width: 390, height: 780, url: '?profils=0&fete=aucune' });
 for (const [width, height, fete] of [[390, 780, 'noel'], [780, 360, 'aucune']]) await play('decor', 'decor.js', { width, height, url: `?profils=0&fete=${fete}`, title: `decor.js — ${width} × ${height}, fête : ${fete}` });
 for (const [width, height] of [[360, 640], [780, 360], [820, 1180]]) await play('bulle', 'bulle.js', { width, height, url: '?profils=0&fete=aucune', title: `bulle.js — ${width} × ${height}` });
-/* L'interface complète : tout le reste du jeu */
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['fetes', 'fetes.js'], ['aventure', 'aventure.js']]) await play(name, file);
+/* Une seule interface : chaque outil, chaque vue, chaque réglage et le debug s'y atteignent */
+for (const [width, height] of [[390, 780], [780, 360], [1366, 768]]) await play('interface', 'interface.js', { width, height, title: `interface.js — ${width} × ${height}` });
+/* Tout le reste du jeu */
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['aventure', 'aventure.js']]) await play(name, file);
+await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisit ses fêtes : aucune n'est imposée */
 /* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
 { const some = 'grid,marche,totem,sousmarin,pytha,theatre,hotel';
   for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto(GAME + '?profils=0&interface=complete'); await page.waitForFunction(() => window.IsoMacro);
-    await page.evaluate(v => { localStorage.clear(); document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click(); if (v) window.AFFICHAGE_VILLES = v.split(','); }, process.env.AFFICHAGE === 'tout' ? '' : cities);
+    await page.goto(GAME + '?profils=0'); await page.waitForFunction(() => window.IsoMacro); await page.evaluate(start, false);
+    await page.evaluate(v => { if (v) window.AFFICHAGE_VILLES = v.split(','); }, process.env.AFFICHAGE === 'tout' ? '' : cities);
     console.log(`\n▶ affichage.js — ${width} × ${height}`);
     for (const r of await page.evaluate(await readFile(path.join(root, 'tests/scenarios/affichage.js'), 'utf8'))) { const bad = LIMITS.affichage(r).filter(([ok]) => !ok).map(([, m]) => m); failures += bad.length; console.log(`  ${bad.length ? '✘' : '✔'} ${r.city.padEnd(9)} ${bad.join(' • ')}`); }
     for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
@@ -107,6 +117,7 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   await page.goto(GAME + '?debug=1&profils=0');
   const started = await page.waitForFunction(() => window.IsoMacro && window.IsoMacro.W.C, null, { timeout: 8000 }).then(() => true, () => false);
   const bad = started ? [] : ['le jeu ne démarre pas avec ?debug=1'];
+  if (started && !(await page.evaluate(() => window.IsoMacro.W.C.life === 99))) bad.push('la ville n\'est pas ouverte en entier dès le lancement');
   if (started) {
     const n = await page.evaluate(() => { document.getElementById('btnStart')?.click(); const pb = t => [...document.querySelectorAll('#debugBar .pbtn')].find(b => b.textContent.includes(t)); pb('Divers').click(); pb('Tableau de test').click(); return document.querySelectorAll('#testBody .tt-cell').length; });
     if (n < 100) bad.push(`tableau de test : ${n} case(s) seulement`);
@@ -123,16 +134,16 @@ for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective'
   await page.waitForFunction(() => window.IsoMacro && window.IsoMacro.EXPRESS.cur);
   const r = await page.evaluate(() => {
     const G = window.IsoMacro; G.setPov(true); for (let i = 0; i < 10; i++) G.step(1 / 30);
-    return { city: G.W.id, is2D: G.S.is2D, pov: G.POV.on, mode: G.EXPRESS.mode, lvl: G.EXPRESS.cur.lvl, modal: document.getElementById('homeModal').classList.contains('show'),
-      hidden: getComputedStyle(document.getElementById('viewSeg').parentNode).display === 'none' };
+    return { city: G.W.id, plan: G.PLAN.on, pov: G.POV.on, mode: G.EXPRESS.mode, lvl: G.EXPRESS.cur.lvl, modal: document.getElementById('homeModal').classList.contains('show'),
+      hidden: ['btnPlan', 'btnPas', 'btnTop', 'btnRecenter'].every(id => !document.getElementById(id).checkVisibility() && getComputedStyle(document.getElementById(id).closest('.menu-turn') || document.getElementById(id)).display === 'none') };
   });
-  const bad = [[r.city === 'zero', 'ville imposée'], [r.is2D && !r.pov, 'vue 2D verrouillée'], [r.mode === 'express' && r.lvl === '5e', 'mode et niveau imposés'], [!r.modal, 'écran d\'accueil'], [r.hidden, 'boutons verrouillés masqués']].filter(([ok]) => !ok).map(([, m]) => m);
+  const bad = [[r.city === 'zero', 'ville imposée'], [r.plan && !r.pov, 'vue 2D verrouillée'], [r.mode === 'express' && r.lvl === '5e', 'mode et niveau imposés'], [!r.modal, 'écran d\'accueil'], [r.hidden, 'boutons verrouillés masqués']].filter(([ok]) => !ok).map(([, m]) => m);
   for (const e of errors) bad.push('erreur JavaScript : ' + e);
   failures += bad.length;
   console.log(`\n▶ réglages imposés\n  ${bad.length ? '✘ ' + bad.join(' • ') : '✔ vue 2D, ville, mode, niveau, verrous'}`);
   await page.close();
 }
-{ /* pendant le chargement (ici, sans JavaScript), on ne voit que l'écran de chargement : ni l'ancienne interface, ni la nouvelle */
+{ /* pendant le chargement (ici, sans JavaScript), on ne voit que l'écran de chargement */
   const ctx = await browser.newContext({ viewport: { width: 900, height: 600 }, javaScriptEnabled: false }), page = await ctx.newPage(); await page.goto(GAME);
   const seen = []; for (const sel of ['.topbar', '.case-card', '.bottom-left', '#viewSeg', '#btnMenu', '#miniMap', '.guide']) if (await page.locator(sel).first().isVisible()) seen.push(sel);
   const bad = seen.length ? [`visible avant que le jeu soit prêt : ${seen.join(', ')}`] : []; if (!await page.locator('.splash').isVisible()) bad.push('pas d\'écran de chargement');

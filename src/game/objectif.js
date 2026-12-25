@@ -1,0 +1,59 @@
+/* Ce qu'il y a à faire en ce moment, en données : c'est la seule source de l'énoncé et de l'indice, pour la bulle (game/bulle.js) comme pour le brouillon (ui/draft.js).
+   goal() rend { key (change quand l'objectif change), title, text (l'énoncé), hint (l'indice, '' s'il n'y en a pas), st (l'étape ou l'affaire, quand il y a un point à trouver), tool (l'outil conseillé),
+   btn / fn (le gros bouton, quand le jeu n'attend pas un point), free (on se promène : le gros bouton n'empêche pas de regarder autour), acts (les petits boutons { label, fn }), way (la case d'un chat), sub (une ligne plus petite), dots ([étape, nombre d'étapes]) } */
+import { CITY_ORDER, QUESTS } from '../cities/index.js';
+import { advCard, advDirty, advReset, advUndo } from './adventure.js';
+import { SFX } from './audio.js';
+import { stepCalc, stepClue, stepHint } from './calc.js';
+import { catWay, chronoOn, EXPRESS, expressAnswer, expressReveal, fmtT, newCase } from './express.js';
+import { curStep, reviewPage } from './investigation.js';
+import { loadCity } from './loader.js';
+import { atMaison } from './maison.js';
+import { askReplay, maxStars } from './reprise.js';
+import { bagItems } from './sacoche.js';
+import { isDone, prog, starSum } from './save.js';
+import { S } from './state.js';
+import { visitCard, visiting } from './visit.js';
+import { W } from './world.js';
+import { bagUsed, openFigure, openMethod, toggleBag } from '../ui/bag.js';
+import { openDlg } from '../ui/dialog.js';
+import { maisonGoal } from '../ui/maison-panel.js';
+
+/* la grande enquête : l'étape en cours, ou l'enquête résolue */
+function storyGoal() {
+  const q = QUESTS[W.id], p = prog(W.id), n = p.step, st = curStep();
+  if (st) return { key: W.id + n, title: `${n + 1}/${q.steps.length} • ${st.title}`, text: stepClue(W.id, n), hint: stepHint(W.id, n), st, tool: st.tool, dots: [n, q.steps.length], acts: stepActs(st) };
+  const next = CITY_ORDER.find(id => !isDone(id)), got = starSum(p), max = maxStars(W.id);
+  return { key: W.id + 'fin', title: 'Affaire résolue !', hint: '', free: true, btn: next && 'Ville suivante', fn: () => { SFX.click(); loadCity(next); },
+    text: `${next ? 'Affaire résolue !' : 'Tu as résolu toutes les enquêtes. Bravo, détective !'} Ici, tu as ${got} étoiles sur ${max}.${got < max ? ' Tu peux faire mieux !' : ''}`,
+    acts: [{ label: 'Refaire l\'enquête', fn: () => { SFX.click(); askReplay(); } }, { label: 'Le bilan', fn: () => { SFX.click(); openDlg([reviewPage(W.id)]); } }] };
+}
+/* ce qui accompagne une étape : l'objet à regarder (une courbe, une horloge, un domino…), la méthode, la sacoche */
+function stepActs(st) {
+  const calc = stepCalc(W.id, prog(W.id).step), acts = [];
+  if (calc && calc.figs.length) acts.push({ label: calc.figs.length > 1 ? 'Les dessins' : 'Le dessin', fn: openFigure });
+  if (st.code || calc) acts.push({ label: 'La méthode', fn: openMethod });
+  if (bagUsed() && bagItems().length) acts.push({ label: 'La sacoche', fn: toggleBag });
+  return acts;
+}
+/* une affaire express, ou une affaire du défi du jour */
+function caseGoal() {
+  const c = EXPRESS.cur, d = EXPRESS.daily, dots = d && d.cases.length ? [d.idx, d.cases.length] : null;
+  if (!c || !EXPRESS.running) return { key: EXPRESS.mode + W.id + (c ? 'fin' : ''), title: c ? 'Affaire classée !' : 'Affaires express', hint: '', dots, acts: [], btn: d ? '' : 'Affaire suivante', fn: () => { SFX.click(); newCase(); },
+    text: c ? 'Bien joué, détective ! Lance l\'affaire suivante quand tu es prêt.' : 'Une énigme courte, à ton niveau.' };
+  return { key: EXPRESS.mode + W.id + c.title + c.clue, title: c.title, text: c.clue, hint: c.hint || '', st: c.deliver ? c : curStep(), tool: c.tool, way: catWay(), dots, sub: chronoOn() ? `⏱ ${fmtT(EXPRESS.t)} • 3 ★ en moins de ${fmtT(EXPRESS.par)}` : '',
+    btn: c.quiz ? 'Répondre' : '', fn: () => { SFX.click(); expressAnswer(); }, acts: S.classe ? [{ label: 'Révéler', fn: () => { SFX.click(); expressReveal(); } }] : [] };
+}
+/* l'aventure des nombres */
+function advGoal() {
+  const v = advCard();
+  return { key: 'aventure' + v.i + v.title, title: v.title, text: v.clue, hint: v.hint || '', sub: v.meta, acts: advDirty() ? [...(v.soko ? [{ label: 'Annuler le coup', fn: advUndo }] : []), { label: 'Recommencer', fn: () => { SFX.click(); advReset(); } }] : [] };
+}
+/* dans un magasin */
+const visitGoal = () => { const v = visitCard(); return { key: 'visite' + W.id + v.title, title: v.title, text: v.clue, hint: '', sub: v.meta, acts: [] }; };
+
+export function goal() {
+  if (EXPRESS.mode === 'aventure') return advGoal();
+  if (EXPRESS.mode !== 'story') return caseGoal();
+  return visiting() ? visitGoal() : atMaison() ? maisonGoal() : storyGoal();
+}

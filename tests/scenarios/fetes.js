@@ -3,6 +3,7 @@
    et les portes des bâtiments mènent à une épreuve complète. */
 (async () => {
   const G = window.IsoMacro, out = [];
+  G.S.debug = true;   /* la chasse est là d'emblée, même dans les premières villes (C.life) */
   for (const f of ['noel', 'halloween', 'paques']) for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.S.fete = f; G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
     for (const g of G.W.C.gates) g.open = true;   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) */
@@ -47,5 +48,5 @@
     out.push({ city: `${f} ${id}`, issues });
   }
   G.S.fete = 'auto';
-  return out;
+  G.S.debug = false; return out;
 })()

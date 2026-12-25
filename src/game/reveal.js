@@ -1,6 +1,6 @@
 /* La découverte : au moment où l'on trouve le bon point, la caméra plonge dessus et ce qui s'y cachait apparaît
    (une trace au sol, le voleur qui sort de sa cachette). Tant que la fenêtre de l'indice est ouverte, la vue reste là,
-   remontée pour que le point se lise au-dessus de la fenêtre ; ensuite elle revient d'où elle venait. Dans l'interface simple, il n'y a pas de fenêtre :
+   remontée pour que le point se lise au-dessus de la fenêtre ; ensuite elle revient d'où elle venait. Sans question, il n'y a pas de fenêtre :
    la réplique se lit dans la bulle, la vue reste sur la découverte le temps de la voir, et rend la main dès que le joueur repart.
    Avant ce moment, rien n'est visible : en vue isométrique tout se voit de loin, et une trace posée d'avance se trouverait sans calculer. */
 import { angDiff, clamp } from '../core/util.js';

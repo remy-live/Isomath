@@ -1,10 +1,10 @@
 /* Enquête : étapes, témoins, objets à regarder, passants, bouton d'action. */
-import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
-import { $ } from '../core/dom.js';
+import { CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { clamp, TAU } from '../core/util.js';
 import { advAction, doAdvAction } from './adventure.js';
 import { petFrom, petName, petSave } from './animals.js';
 import { SFX } from './audio.js';
+import { ledThere, offerHelp, tellTale } from './bulle.js';
 import { stepCalc } from './calc.js';
 import { fmtPt, onFloor, placeOf, toMath, toWorld } from './coords.js';
 import { DELIV, deliveryAction, doDeliveryAction, spotsAt } from './delivery.js';
@@ -22,14 +22,13 @@ import { NAV } from './nav.js';
 import { ASK_INTROS, CHATS, QEASY, QGEN } from './questions.js';
 import { finishRun } from './reprise.js';
 import { startReveal } from './reveal.js';
-import { earnPov, povUnlockPage } from './reward.js';
+import { earnPov } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
-import { ledThere, SIMPLE, tellTale } from './simple.js';
 import { S, seeAll } from './state.js';
 import { recordMiss, recordSolved, themeOf } from './suivi.js';
-import { traceHeading, traceSvg } from './traces.js';
+import { traceHeading } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TROPHIES, trophyParts } from './trophies.js';
 import { variante } from './variantes.js';
@@ -37,8 +36,8 @@ import { doVisitAction, visitAction } from './visit.js';
 import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
-import { foldCardOnSmall, renderProgress, updateCard } from '../ui/hud.js';
-import { inputVec, setPov } from '../ui/input.js';
+import { renderProgress } from '../ui/hud.js';
+import { inputVec } from '../ui/input.js';
 import { doMaison, enterMaison } from '../ui/maison-panel.js';
 import { toast } from '../ui/toast.js';
 
@@ -100,43 +99,37 @@ export function solveStep() {
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
   SFX.ok(); burstConfetti(t[0], t[1]);
-  /* la caméra plonge sur ce qu'on vient de trouver : le témoin, le voleur, ou la trace qu'il a laissée. Interface simple, sans question : pas de fenêtre, la réplique se lit dans la bulle au-dessus de l'indice suivant. */
-  const inBubble = SIMPLE.on && !st.quiz && !last, hold = inBubble ? 2.8 : 0;
+  /* la caméra plonge sur ce qu'on vient de trouver : le témoin, le voleur, ou la trace qu'il a laissée. Sans question : pas de fenêtre, la réplique se lit dans la bulle au-dessus de l'indice suivant. */
+  const inBubble = !st.quiz && !last, hold = inBubble ? 2.8 : 0;
   if (n) startReveal(n.x, n.y, { hold, step: p.step }); else startReveal(t[0], t[1], { away: st.trace ? traceHeading(q, p.step) : null, hold, step: p.step });
   const done = () => {
     if (n) { n.talking = false; if (inBubble) n.talkUntil = W.time + 4; }
-    const helped = SIMPLE.on && ledThere(), errs = p.fails + S.quizFails; recordSolved(themeOf(st), errs, helped);
-    const stars = clamp(3 - (SIMPLE.on ? (helped ? 1 : 0) : p.fails) - S.quizFails, 1, 3), pov = SIMPLE.on ? null : earnPov(stars);   /* interface simple : se tromper ne coûte rien, se faire accompagner jusqu'au bout coûte une étoile */
-    p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderProgress();
-    if (last) chapterDone(pov, SIMPLE.on && !st.quiz ? st : null); else {
-      if (!SIMPLE.on) toast(pov ? pov.text : 'Nouvel indice ! Lis la fiche d\'enquête.', 'ok'); $('caseCard').classList.remove('collapsed'); $('btnFoldCase').textContent = '−';
-      if (pov && pov.first) openDlg([povUnlockPage(null, () => setPov(true))]);
-    }
+    const helped = ledThere(), errs = p.fails + S.quizFails; recordSolved(themeOf(st), errs, helped);
+    const stars = clamp(3 - (helped ? 1 : 0) - S.quizFails, 1, 3), pov = earnPov(stars);   /* se tromper ne coûte rien, se faire donner le point coûte une étoile */
+    p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); renderProgress();
+    if (last) chapterDone(pov, st.quiz ? null : st);
   };
   const who = st.who ? st.who.name : '';
   if (inBubble) { tellTale(spoken(st)); done(); return; }
-  if (SIMPLE.on && !st.quiz) { done(); return; }   /* la fin de l'enquête : la dernière réplique et le résultat, dans une seule fenêtre */
-  if (SIMPLE.on) { openDlg([{ who: who ? '❓ ' + who : '❓ Question du détective', tale: st.found, text: st.quiz.q, quiz: st.quiz }], done); return; }
-  const pages = [{ who: who ? '💬 ' + who : '🔍 Indice trouvé — ' + fmtPt(t[0], t[1]), text: st.found, html: st.trace ? traceSvg(st.trace) : null }];
-  if (st.quiz) pages.push({ who: who ? '❓ ' + who : '❓ Question du détective', text: st.quiz.q, quiz: st.quiz });
-  openDlg(pages, done);
+  if (!st.quiz) { done(); return; }   /* la fin de l'enquête : la dernière réplique et le résultat, dans une seule fenêtre */
+  openDlg([{ who: who ? '❓ ' + who : '❓ Question du détective', tale: st.found, text: st.quiz.q, quiz: st.quiz }], done);
 }
 
-/* Bilan de fin d'enquête : le chemin parcouru, étape par étape, avec les étoiles (interface complète) */
-const reviewPage = (q, p) => ({ who: `📋 Bilan : ${q.title}`, text: `Ton enquête, étape par étape :\n${q.steps.map((st, i) => `${i + 1}. ${st.title} — ${st.at ? placeOf(st.at, st.floor) : ''} ${'★'.repeat(p.stars[i] || 0)}`).join('\n')}` });
+/* Bilan de fin d'enquête : le chemin parcouru, étape par étape, avec les étoiles (la bulle le propose une fois l'enquête résolue : game/objectif.js) */
+export const reviewPage = (id, q = QUESTS[id], p = prog(id)) => ({ who: `📋 Bilan : ${q.title}`, text: `Ton enquête, étape par étape :\n${q.steps.map((st, i) => `${i + 1}. ${st.title} — ${st.at ? placeOf(st.at, st.floor) : ''} ${'★'.repeat(p.stars[i] || 0)}`).join('\n')}` });
 
 /* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) ; st : la dernière étape, si sa réplique n'a pas encore été dite */
 export function chapterDone(pov, st = null) {
-  const q = QUESTS[W.id], p = prog(W.id), run = finishRun(W.id), next = CITY_ORDER.find(id => !isDone(id)), all = !next;
+  const q = QUESTS[W.id], run = finishRun(W.id), next = CITY_ORDER.find(id => !isDone(id)), all = !next;
   burstConfetti(W.player.x, W.player.y);
   const text = (run.again ? 'Enquête refaite, détective !' : all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est complet ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective !` : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or.`) + `\n${run.text}`;
   const buttons = [...(maisonAllowed() ? [{ label: '🏡 Voir chez moi', cls: '', fn: () => enterMaison() }] : []), { label: 'Rester ici', cls: '' }];   /* « Rester ici » ou la ville suivante en dernier : c'est le bouton mis en avant */
-  if (next) buttons.push({ label: SIMPLE.on ? 'Ville suivante' : `Ville suivante : ${CITY_DEFS[next].label} →`, cls: 'green', fn: () => loadCity(next) });
+  if (next) buttons.push({ label: 'Ville suivante', cls: 'green', fn: () => loadCity(next) });
   const pet = petFrom(W.id), gain = maisonAllowed() && !run.again ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
   const res = { who: all && !run.again ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, tale: st ? spoken(st) : '', model: gain ? trophyParts(W.id) : null, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
   /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */
   fireworks(); emote(W.player, 'cheer', 4); for (const w of W.walkers) if (Math.hypot(w.x - W.player.x, w.y - W.player.y) < 5) emote(w, 'cheer', 4);
-  openDlg([...(SIMPLE.on ? [] : [reviewPage(q, p)]), ...(pov && pov.first ? [{ ...res, buttons: null }, povUnlockPage(buttons, () => setPov(true))] : [res])]);
+  openDlg([res]);
 }
 
 /* Message caché sur une affiche pour l'objectif en cours (étape d'enquête, affaire express), ou null */
@@ -247,7 +240,7 @@ export function doAction(forceInspect) {
   if (it.kind === 'solve') { reachWitness(solveStep); return; }
   if (it.kind === 'place' || it.kind === 'pick') { doCatAction(it); return; }
   if (it.kind === 'take' || it.kind === 'give') {
-    if (EXPRESS.mode === 'story') doDeliveryAction(it, solveStep, () => { const p = prog(W.id); p.fails++; if (p.fails >= 2) $('caseHint').classList.add('show'); });
+    if (EXPRESS.mode === 'story') doDeliveryAction(it, solveStep, () => { const p = prog(W.id); p.fails++; offerHelp(p.fails); });
     else doDeliveryAction(it, expressSolve, countError);
     return;
   }
@@ -259,8 +252,8 @@ export function doAction(forceInspect) {
     if (EXPRESS.mode === 'story' && st && st.who && !st.deliver && n.step > p.step) {
       n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
       const first = n.wrongAt !== p.step; n.wrongAt = p.step;
-      if (first) { p.fails++; saveGame(); SFX.warn(); emote(P, 'think'); if (p.fails >= 2) $('caseHint').classList.add('show'); }
-      openDlg([{ who: '💬 Mauvais témoin', text: SIMPLE.on ? '« Bonjour ! Ce n\'est pas moi que tu cherches. Regarde bien les deux nombres de l\'indice. »' : `« Bonjour, détective ! Ce n'est pas moi que tu cherches. »\n\n${first ? 'Ce n\'est pas le bon témoin : une erreur coûte une étoile.' : 'Tu lui as déjà parlé.'} Le témoin t'attend au point que donne l'indice : calcule ses coordonnées.` }], () => { n.talking = false; });
+      if (first) { p.fails++; saveGame(); SFX.warn(); emote(P, 'think'); offerHelp(p.fails); }
+      openDlg([{ who: '💬 Mauvais témoin', text: '« Bonjour ! Ce n\'est pas moi que tu cherches. Regarde bien les deux nombres de l\'indice. »' }], () => { n.talking = false; });
       return;
     }
     meet(n);
@@ -291,13 +284,13 @@ export function doAction(forceInspect) {
   P.anim = 'inspect'; P.animT = 0.8;
   if (st) {
     S.wrong = { x: P.x, y: P.y, t: 2.2 }; SFX.warn(); emote(P, 'think');
-    const story = EXPRESS.mode === 'story', cost = SIMPLE.on ? '' : ' Une erreur coûte une étoile.', cell = tableCell(), rien = `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis bien l'indice.`;
+    const story = EXPRESS.mode === 'story', cell = tableCell(), rien = `Rien d'anormal au point ${fmtPt(P.x, P.y)}… Relis bien l'indice.`;
     const wrong = cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne.` : '';
-    if (!story) { expressWrong((wrong || rien) + cost); return; }
+    if (!story) { expressWrong(wrong || rien); return; }
     const p = prog(W.id), calc = stepCalc(W.id, p.step), trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
     const miss = !trap && !cell && st.at ? explainMiss({ at: st.at, floor: st.deliver && !DELIV.carried ? spotsAt(st).floor : st.floor }, toMath(P.x, P.y)) : null; if (miss) recordMiss(miss.kind);
-    toast((trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : wrong || (miss ? miss.text : rien)) + cost, 'warn', miss && miss.axis);
-    p.fails++; saveGame(); if (p.fails >= 2) $('caseHint').classList.add('show');
+    toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : wrong || (miss ? miss.text : rien), 'warn', miss && miss.axis);
+    p.fails++; saveGame(); offerHelp(p.fails);
   } else toast('Rien de spécial ici.');
 }
 
@@ -314,5 +307,4 @@ export function walkTo(x, y, cb) {
   if (!path) { const c = NAV.nearest(NAV.cell(x, y)); if (c >= 0) path = go(...NAV.pos(c)); }   /* on a touché un bâtiment ou un arbre : il va juste à côté */
   if (!path) { toast('Le détective ne peut pas aller là.', 'warn'); return; }
   P.path = path; P.pi = 0; P.onArrive = cb || null; S.follow = true; S.dest = path[path.length - 1];
-  foldCardOnSmall();
 }

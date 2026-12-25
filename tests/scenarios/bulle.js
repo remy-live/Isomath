@@ -1,4 +1,4 @@
-/* Exécuté DANS la page, avec l'interface simple, à la taille d'écran courante. La bulle doit toujours tenir dans l'écran et laisser voir la ville :
+/* Exécuté DANS la page, à la taille d'écran courante. La bulle doit toujours tenir dans l'écran et laisser voir la ville :
    on affiche chaque étape de chaque enquête (la phrase, l'indice, l'accompagnement), puis des affaires express et tous les chapitres de l'aventure. */
 (async () => {
   const G = window.IsoMacro, el = id => document.getElementById(id), run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); }, out = [];
@@ -15,10 +15,10 @@
   const help = where => { for (const w of ['indice', 'accompagnement']) if (!el('btnGuideAlt').hidden && /moi/.test(el('btnGuideAlt').textContent)) { el('btnGuideAlt').click(); look(`${where}, ${w}`); } };
   const close = () => { for (let k = 0; k < 6 && G.S.dlg; k++) G.closeDlgForTest(); };
   document.head.insertAdjacentHTML('beforeend', '<style>*{animation:none!important;transition:none!important}</style>');   /* on mesure la bulle posée, pas en train d'arriver */
-  G.SAVE.seen = ['etage', 'regle', 'brouillon', 'calculatrice', 'passants', 'services', 'chasse']; G.SAVE.lecons = Object.keys(G.LECONS); G.setSimple(true); G.setMode('story');
+  G.SAVE.seen = ['etage', 'regle', 'brouillon', 'calculatrice', 'pas', 'passants', 'services', 'chasse']; G.SAVE.lecons = Object.keys(G.LECONS); G.setMode('story');
   for (const id of G.CITY_ORDER) {
     issues = []; worst = 0; const p = G.prog(id); p.intro = true; G.loadCity(id, { quiet: true, snap: true }); close();
-    for (let i = 0; i < G.QUESTS[id].steps.length; i++) { p.step = i; G.updateCard(); look(`étape ${i + 1}`); help(`étape ${i + 1}`); }
+    for (let i = 0; i < G.QUESTS[id].steps.length; i++) { p.step = i; look(`étape ${i + 1}`); help(`étape ${i + 1}`); }
     out.push({ city: id, issues, worst });
   }
   for (const id of ['grid', 'pytha']) {

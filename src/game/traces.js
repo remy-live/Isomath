@@ -138,12 +138,3 @@ export function plantDecoys(C, keep) {
     C.looks.push({ k: 'parasite', x, y, r: 0.4, name: d.name, text: d.text });
   }
 }
-
-/* la même trace, vue de dessus et agrandie, pour la fenêtre de l'indice */
-export function traceSvg(name) {
-  const f = v => Math.round(v * 1000) / 10;
-  const body = drawn(name).map(([kind, x, y, rx, ry, deg, col, o]) => kind === 'e'
-    ? `<ellipse cx="${f(x)}" cy="${f(-y)}" rx="${f(rx)}" ry="${f(ry)}" transform="rotate(${-deg} ${f(x)} ${f(-y)})" fill="${col}" opacity="${o}"/>`
-    : `<rect x="${f(x - rx)}" y="${f(-y - ry)}" width="${f(rx * 2)}" height="${f(ry * 2)}" transform="rotate(${-deg} ${f(x)} ${f(-y)})" fill="${col}" opacity="${o}"/>`).join('');
-  return `<svg class="dlg-trace" viewBox="-15 -13 60 26" role="img" aria-label="La trace trouvée, vue de près"><rect x="-15" y="-13" width="60" height="26" rx="3" fill="#b9a884"/>${body}</svg>`;
-}

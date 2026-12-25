@@ -5,6 +5,7 @@
   const G = window.IsoMacro, out = [];
   const click = sel => { const b = document.querySelector(sel); if (b) b.click(); return !!b; };
   const closeAll = () => { for (let i = 0; i < 6 && G.S.dlg; i++) if (!click('#dlgFoot .pbtn')) break; G.closeDlgForTest(); };
+  G.S.debug = true;   /* tout est là d'emblée, même dans les premières villes, où le jeu n'apporte les services que plus tard (C.life) */
   for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
     const W = G.W, P = W.player, issues = [], p = G.prog(id), go = (x, y) => { P.x = x; P.y = y; P.path = null; G.step(1 / 30); };
@@ -49,5 +50,5 @@
     if (G.SIDE.dog) issues.push('chien encore là une fois rendu');
     out.push({ city: id, issues });
   }
-  return out;
+  G.S.debug = false; return out;
 })()

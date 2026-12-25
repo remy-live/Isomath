@@ -16,7 +16,7 @@
        at: [x, y]                  → il faut aller au point et l'inspecter
        ou targets: [[x, y]…], need: n  → plusieurs bonnes cases, il faut en trouver n
        ou cats: [...], goalCells, judge  → des chats à poser sur des cases (voir Pythagoria)
-       ou quiz: { q, opts, ok, why } → on répond depuis la fiche ; marks : repères dessinés dès le début
+       ou quiz: { q, opts, ok, why } → on répond depuis la bulle ; marks : repères dessinés dès le début
        poster, posterMsg           → message griffonné sur une affiche (poster : l'objet à regarder, voir X.posters) : il faut d'abord la lire
        catchAt: [x, y]             → où apparaît le suspect une fois attrapé (par défaut : at)
        check()                     → vérifie, indépendamment du texte, que la réponse respecte l'énoncé (tests)

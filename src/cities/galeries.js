@@ -98,7 +98,7 @@ export default {
     for (const d of [-0.12, 0.12]) L.rod([ECH[0] + d, ECH[1] - 0.35, 0], [ECH[0] + d, ECH[1] + 0.2, 0.95], 0.014, '#b45309');
     for (let k = 1; k < 7; k++) L.rod([ECH[0] - 0.12, ECH[1] - 0.35 + k * 0.08, k * 0.135], [ECH[0] + 0.12, ECH[1] - 0.35 + k * 0.08, k * 0.135], 0.01, '#b45309');
     const echAt = u => { const k = u < 0.4 ? u / 0.4 : u < 0.6 ? 1 : (1 - u) / 0.4; return [ECH[0], ECH[1] - 0.55 + 0.45 * k, 0.6 * k, 1.57]; };
-    const echelle = L.gadget({ id: 'echelle', x: ECH[0], y: ECH[1] - 0.55, at: [ECH[0], 6.65, 1.3], r: 0.5, name: "L'échelle de la librairie", verb: 'Grimper', icon: '📚', dur: 5,
+    L.gadget({ id: 'echelle', x: ECH[0], y: ECH[1] - 0.55, at: [ECH[0], 6.65, 1.3], r: 0.5, name: "L'échelle de la librairie", verb: 'Grimper', icon: '📚', dur: 5,
       text: 'Une échelle de bois, appuyée contre le grand rayonnage. Ce rayonnage a 6 étagères de 35 livres chacune.',
       ask: { q: 'Combien de livres porte ce rayonnage ?', answer: 210, hint: '6 × 35 : calcule 6 × 30, puis 6 × 5.' },
       ride: { dur: 5, ease: false, at: u => { const q = echAt(u); return [X(q[0]), Y(q[1]), q[2], q[3]]; } }, landed: 'Tout en haut : « Les Éléments » d\'Euclide, treize livres en un seul.' });

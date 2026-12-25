@@ -5,7 +5,7 @@
   const texts = [], issues = [];
   G.setMode('depart'); run(5);
   if (!/croissant/.test(el('guideText').textContent)) issues.push('la première phrase du départ ne s\'affiche pas');
-  for (const id of ['caseCard', 'btnMenu', 'guideZoom']) if (el(id).checkVisibility()) issues.push(`au départ, ${id} ne devrait pas se voir`);
+  for (const id of ['btnMenu', 'guideZoom', 'miniMap', 'joy']) if (el(id).checkVisibility()) issues.push(`au départ, ${id} ne devrait pas se voir`);
   if (G.W.id !== 'clairiere' || G.W.axes.some(a => a.k) || G.S.showGrid) issues.push('au départ, l\'île devrait être vide : ni axes ni quadrillage');
   let last = -1, tries = 0; const seen = [];
   for (let k = 0; k < 400 && D.on; k++) {

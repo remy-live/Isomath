@@ -1,7 +1,6 @@
 /* Course d'orientation d'un site (world/lieu.js : L.course). Le moniteur donne trois balises, chacune par deux petits calculs (son abscisse, son ordonnée).
    L'élève calcule, pose ses balises lumineuses sur le plan du brouillon s'il veut, puis court : une balise est trouvée dès qu'il passe dessus. Le chrono tourne.
    Les points changent à chaque course ; ce sont toujours des points entiers, libres, que l'on peut atteindre à pied. */
-import { $ } from '../core/dom.js';
 import { fmtFr, mulberry32 } from '../core/util.js';
 import { SFX } from './audio.js';
 import { fmtPt, toMath } from './coords.js';
@@ -13,10 +12,10 @@ import { openDlg } from '../ui/dialog.js';
 import { renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
-export const COURSE = { on: false, t: 0, legs: [], par: 0, round: 0, text: '' };
+export const COURSE = { on: false, t: 0, legs: [], par: 0, round: 0};
 const N_LEGS = 3, REACH = 0.45, COINS = 2;
 
-export function resetCourse() { COURSE.on = false; COURSE.legs = []; COURSE.t = 0; updateCourseLine(); }
+export function resetCourse() { COURSE.on = false; COURSE.legs = []; COURSE.t = 0; }
 
 /* Un calcul dont le résultat est v, écrit comme au collège. Avec des nombres négatifs (repère centré), on travaille les relatifs. */
 export function calcFor(v, rnd) {
@@ -53,14 +52,14 @@ export function startCourse() {
   let d = 0, from = C.course; for (const l of legs) { d += Math.hypot(l.x - from.x, l.y - from.y); from = l; }
   for (const l of legs) { const m = toMath(l.x, l.y); l.mx = m[0]; l.my = m[1]; l.cx = calcFor(m[0], rnd); l.cy = calcFor(m[1], rnd); l.found = false; }
   COURSE.legs = legs; COURSE.t = 0; COURSE.on = true; COURSE.par = Math.round(d * 1.5 / SPEED.run + 90);   /* le temps d'un bon coureur qui fait quelques détours, plus une minute et demie pour les six calculs */
-  updateCourseLine(); SFX.ok(); return true;
+  SFX.ok(); return true;
 }
 
 function finish() {
   const p = prog(W.id), T = COURSE.t, stars = T <= COURSE.par ? 3 : T <= COURSE.par * 1.6 ? 2 : 1, first = !p.course, best = !p.course || T < p.course.best;
   COURSE.on = false; p.course = { best: best ? Math.round(T) : p.course.best, stars: Math.max(stars, (p.course && p.course.stars) || 0) };
   if (first) p.coins += COINS;
-  saveGame(); renderProgress(); updateCourseLine(); emote(W.player, 'cheer', 2);
+  saveGame(); renderProgress(); emote(W.player, 'cheer', 2);
   const sol = COURSE.legs.map((l, i) => `Balise ${i + 1} : ${l.cx} = ${fmtFr(l.mx, 0)} et ${l.cy} = ${fmtFr(l.my, 0)}, donc ${fmtPt(l.x, l.y)}.`).join('\n');
   openDlg([{ who: '🏃 ' + W.C.course.name, text: `« Les trois balises en ${clock(T)} ! ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}${best && !first ? ' Nouveau record !' : ''}${first ? ` +${COINS} 💰` : ''} »\n\n${sol}` }]);
 }
@@ -77,22 +76,18 @@ export function courseTalk(n) {
   openDlg([{ who, text: `« Une course d'orientation, ça te dit ? Je cache trois balises et je te donne leur position… par un calcul. À toi de trouver chaque abscisse et chaque ordonnée, puis de courir jusqu'au bon point ! Astuce : pose tes balises lumineuses sur le plan du brouillon, elles te guideront. »${p.course ? `\n\nTon record ici : ${clock(p.course.best)} ${'★'.repeat(p.course.stars)}.` : ''}`,
     buttons: [{ label: 'Plus tard' }, { label: 'C\'est parti !', cls: 'green', fn: () => {
       if (!startCourse()) { toast('Pas assez de place ici pour cacher trois balises.', 'warn'); return; }
-      openDlg([{ who, text: `« Top chrono ! »\n\n${clues()}\n\nLes calculs restent affichés sous ton objectif.` }]);
+      openDlg([{ who, text: `« Top chrono ! »\n\n${clues()}\n\nLes calculs restent affichés dans la bulle.` }]);
     } }] }]);
 }
 
 export function tickCourse(dt) {
   if (!COURSE.on || S.dlg) return;
-  const P = W.player, was = Math.floor(COURSE.t); COURSE.t += dt;
+  const P = W.player; COURSE.t += dt;
   for (const [i, l] of COURSE.legs.entries()) if (!l.found && Math.hypot(P.x - l.x, P.y - l.y) < REACH) {
     l.found = true; SFX.ok(); emote(P, 'cheer', 1); toast(`🚩 Balise ${i + 1} trouvée : ${fmtPt(l.x, l.y)} !`, 'ok');
     if (COURSE.legs.every(q => q.found)) { finish(); return; }
   }
-  if (Math.floor(COURSE.t) !== was) updateCourseLine();
 }
 
-export function updateCourseLine() {
-  const el = $('courseLine'); if (!el) return;
-  const t = COURSE.on ? `🏃 Course d'orientation : ${COURSE.legs.filter(l => l.found).length}/${COURSE.legs.length} • ${clock(COURSE.t)}\n${COURSE.legs.map((l, i) => `${l.found ? '✔' : '○'} Balise ${i + 1} : x = ${l.cx} ; y = ${l.cy}`).join('\n')}` : '';
-  if (t !== COURSE.text) { COURSE.text = t; el.textContent = t; el.classList.toggle('show', !!t); }
-}
+/* la course en cours, sous l'énoncé (game/bulle.js) : le temps, et les calculs des balises qui restent */
+export const courseLine = () => (COURSE.on ? `Course : ${COURSE.legs.filter(l => l.found).length}/${COURSE.legs.length} • ${clock(COURSE.t)}\n${COURSE.legs.map((l, i) => (l.found ? '' : `Balise ${i + 1} : abscisse ${l.cx}, ordonnée ${l.cy}`)).filter(Boolean).join('\n')}` : '');

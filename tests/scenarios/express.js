@@ -38,7 +38,7 @@
       else if (c.deliver) { const go = g => { const t = G.toWorld(g); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; }; G.step(1 / 30); go(c.deliver.spots[0]); G.doAction(); const n = W.npcs.find(k => k.deliv); W.player.x = n.x + 0.3; W.player.y = n.y; G.doAction(); }
       else if (c.cats) for (const g of c.goalCells) { const t = G.toWorld(g); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; G.doAction(); }
       else if (c.targets) for (const tg of c.targets.slice(0, c.need)) { const t = G.toWorld(tg); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; G.doAction(); }
-      else { G.EXPRESS.running && document.getElementById('btnAnswer').click(); [...document.querySelectorAll('#dlgOpts .dlg-opt')][c.quiz.ok].click(); click('#dlgFoot .pbtn.green'); }
+      else { G.step(1 / 30); G.EXPRESS.running && document.getElementById('btnGuide').click(); [...document.querySelectorAll('#dlgOpts .dlg-opt')][c.quiz.ok].click(); click('#dlgFoot .pbtn.green'); }
       if (!G.EXPRESS.running && /Suspect attrapé/.test(document.getElementById('dlgWho').textContent)) solved++;
       else issues.push(`${c.id} : affaire non résolue`);
       for (let g = 0; g < 4 && G.S.dlg && !G.EXPRESS.running; g++) click('#dlgFoot .pbtn.green');   /* le résultat peut avoir plusieurs pages (première récompense) */

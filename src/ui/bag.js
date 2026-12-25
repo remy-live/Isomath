@@ -1,10 +1,10 @@
-/* La sacoche à l'écran : son bouton dans la barre du haut, son panneau (qu'on peut laisser ouvert en jouant), et le bouton « Méthode » de la fiche.
+/* La sacoche à l'écran : son panneau, qu'on peut laisser ouvert en jouant ; la bulle la propose quand elle sert (game/objectif.js), et la touche B l'ouvre.
    Le contenu vient de game/sacoche.js. */
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 import { stepCalc } from '../game/calc.js';
 import { EXPRESS } from '../game/express.js';
-import { figIcon, figPage } from '../game/figures.js';
+import { figPage } from '../game/figures.js';
 import { curStep } from '../game/investigation.js';
 import { bagItems, usesBag } from '../game/sacoche.js';
 import { prog } from '../game/save.js';
@@ -20,20 +20,18 @@ export function bagHtml() {
     : '<p class="bag-empty">Ta sacoche est vide. Ce que tu ramasses et les messages que tu relèves pendant l\'enquête se rangent ici.</p>';
 }
 
-export function renderBag() { if ($('bagPanel').classList.contains('show')) $('bagBody').innerHTML = bagHtml(); }
+function renderBag() { $('bagBody').innerHTML = bagHtml(); }
 export function openBag() { $('bagPanel').classList.add('show'); renderBag(); }
-export function toggleBag() { SFX.click(); if ($('bagPanel').classList.toggle('show')) renderBag(); }
+export function toggleBag() { if (!bagUsed()) return; SFX.click(); if ($('bagPanel').classList.toggle('show')) renderBag(); }
 
-/* le bouton n'existe que dans une enquête qui se sert de la sacoche ; « Méthode » accompagne l'étape qui en a une, le bouton des figures celle qui a un objet à regarder (une courbe, une horloge, un domino…) */
-export function syncBag() {
-  const story = EXPRESS.mode === 'story' && W.id, on = story && usesBag(W.id), n = on ? bagItems().length : 0, st = story ? curStep() : null;
-  $('btnBag').style.display = on ? '' : 'none'; $('bagN').textContent = n || ''; $('bagN').style.display = n ? '' : 'none';
-  if (!on) $('bagPanel').classList.remove('show');
-  const calc = st ? stepCalc(W.id, prog(W.id).step) : null;
-  $('btnMethod').style.display = st && (st.code || calc) ? '' : 'none'; $('btnFigure').style.display = calc && calc.figs.length ? '' : 'none'; if (calc && calc.figs.length) $('btnFigure').textContent = calc.figs.map(figIcon).join(' ');
-  renderBag();
+/* la sacoche ne sert que dans une enquête qui a des messages codés */
+export const bagUsed = () => EXPRESS.mode === 'story' && !!W.id && usesBag(W.id);
+/* à chaque image : le panneau, resté ouvert, suit ce qu'on ramasse ; il se ferme quand l'enquête ne s'en sert pas */
+export function tickBag() {
+  const box = $('bagPanel'); if (!box.classList.contains('show')) return;
+  if (!bagUsed()) { box.classList.remove('show'); return; }
+  const n = `${W.id}${prog(W.id).step}|${bagItems().length}`; if (box.dataset.n !== n) { box.dataset.n = n; renderBag(); }
 }
-export function flashBag() { const b = $('btnBag'); b.classList.remove('fresh'); void b.offsetWidth; b.classList.add('fresh'); }
 
 /* la fiche « Méthode » de l'étape en cours, dans le Carnet : la consulter est gratuit */
 export function openMethod() {

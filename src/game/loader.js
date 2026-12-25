@@ -2,6 +2,7 @@
 import { CITY_DEFS, QUESTS } from '../cities/index.js';
 import { GRID } from '../core/util.js';
 import { resetAmbiance } from './ambiance.js';
+import { lifeOf } from './bulle.js';
 import { LOOKS, OUTFITS } from './characters.js';
 import { resetChase } from './chase.js';
 import { fmtPt, onFloor, toWorld } from './coords.js';
@@ -24,7 +25,6 @@ import { enterPov, POV } from './pov.js';
 import { plantCodes, spawnCodes } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { spawnSideQuests } from './sidequests.js';
-import { lifeOf } from './simple.js';
 import { baseZoom, S } from './state.js';
 import { curTheme } from './themes.js';
 import { plantDecoys } from './traces.js';
@@ -34,7 +34,7 @@ import { buildShadows } from '../render/shadows.js';
 import { dressPlayer } from '../ui/design.js';
 import { openDlg } from '../ui/dialog.js';
 import { clearDraft, resetPlan } from '../ui/draft.js';
-import { renderProgress, syncToggles, updateCard } from '../ui/hud.js';
+import { renderProgress, syncToggles } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 import { decorate } from '../world/decor.js';
 import { festive } from '../world/fetes-decor.js';
@@ -84,8 +84,8 @@ function contactShadows(C) {
 
 /* la vue de départ d'une ville */
 function frameCity(def, x, y, snap) {
+  S.tYaw = def.yaw; S.tPitch = def.pitch; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = baseZoom(def);
   if (POV.on) enterPov();   /* la vue derrière le détective repart dans le dos du personnage */
-  S.tYaw = def.yaw; S.tPitch = def.pitch; S.is2D = false; S.showGrid = def.showGrid; S.showAxes = def.showAxes; S.follow = true; S.tZoom = baseZoom(def);
   clearDraft(); PLAN.on = false; S.cx = S.tCx = x; S.cy = S.tCy = y;
   if (snap) { S.yaw = S.tYaw; S.pitch = S.tPitch; S.zoom = S.tZoom; }
 }
@@ -95,7 +95,7 @@ export function loadCity(id, opts = {}) {
   const def = CITY_DEFS[id]; W.floors = def.floors || null; W.floor = opts.floor || 0;   /* stay : on change seulement d'étage (game/etages.js) */
   const C = def.build(W.floor); S.cz = 0;   /* la caméra revient au niveau du sol (la Tour la fait monter avec l'ascenseur) */
   C.mini = !!def.mini;   /* mini-ville : une prise en main, sans services des passants ni chasse de fête (trop peu de place) */
-  C.life = lifeOf(id); if (C.life < 5) C.spots = [];   /* ce qui vit autour de l'enquête arrive peu à peu (game/simple.js) */
+  C.life = lifeOf(id); if (C.life < 5) C.spots = [];   /* ce qui vit autour de l'enquête arrive peu à peu (game/bulle.js) */
   W.C = C; W.id = id; W.smoke = [];
   const q = QUESTS[id], p = prog(id);
   const keep = q.steps.flatMap(st => [...(onFloor(st) ? [st.at] : []), ...(st.deliver && onFloor(spotsAt(st)) ? st.deliver.spots : [])]).map(pt => toWorld(pt));
@@ -133,7 +133,7 @@ export function loadCity(id, opts = {}) {
   dressPlayer(); spawnHomePets();
   S.proof = null; S.wrong = null; S.rulerA = S.rulerB = null; S.dest = null; S.confetti = [];
   resetPlan(); if (!opts.stay) frameCity(def, sx, sy, opts.snap);
-  syncToggles(); renderProgress(); updateCard();
+  syncToggles(); renderProgress();
   if (!def.place) SAVE.last = id;   /* on ne reprend pas une partie dans l'Entrepôt */
   saveGame();
   if (!opts.stay) onCityLoaded();

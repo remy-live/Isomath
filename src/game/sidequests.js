@@ -15,7 +15,7 @@ import { posterQuiz } from './posters.js';
 import { prog, saveGame } from './save.js';
 import { W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
-import { renderProgress, updateSideLine } from '../ui/hud.js';
+import { renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 
 const P = m => `(${fmtCoord(m[0])} ; ${fmtCoord(m[1])})`;
@@ -32,7 +32,7 @@ function spotNear(m) { const t = toWorld(m); if (NAV.free(t[0], t[1])) return t;
 /* X : contexte des affaires express (points atteignables, affiches, lieux), voir express.js caseContext */
 export function spawnSideQuests(C, X) {
   SIDE.givers = []; SIDE.dog = null; SIDE.active = null;
-  if (C.mini || C.life < 4 || W.floor) return;   /* dans un immeuble, ceux qui ont besoin d'aide attendent dans le hall */   /* C.life : l'interface simple n'apporte les services qu'après quelques villes (game/simple.js) */
+  if (C.mini || C.life < 4 || W.floor) return;   /* dans un immeuble, ceux qui ont besoin d'aide attendent dans le hall */   /* C.life : le jeu n'apporte les services qu'après quelques villes (game/bulle.js) */
   const rnd = mulberry32(C.id.length * 71 + 3), done = prog(W.id).side || [], taken = [];
   const papers = QUESTS[C.id].steps.flatMap(st => (st.code ? [st.code.sign.at, ...(st.code.paper ? [st.code.paper.at] : [])] : [])).map(toWorld);   /* les messages codés et leurs papiers : on n'attend pas devant */
   const pickK = minFrom => { for (let t = 0; t < 60; t++) { const k = X.K[Math.floor(rnd() * X.K.length)]; if (minFrom.every(m => Math.hypot(m[0] - k[0], m[1] - k[1]) > 4)) return k; } return null; };
@@ -58,7 +58,6 @@ export function spawnSideQuests(C, X) {
   /* le chien perdu attend à son point dès l'arrivée dans la ville : qui passe par là avant d'avoir parlé à son maître le voit déjà */
   const g = SIDE.givers.find(q => q.quest === 'chien' && !q.done), t = g && spotNear(g.dogAt);
   if (t) { SIDE.dog = { kind: 'dog', ...g.dog, x: t[0], y: t[1], z: C.zAt(t[0], t[1]), yaw: rnd() * 6.28, sit: true, sc: 0.9, mv: 0, phase: 0, seed: 4, carried: false, side: true, owner: g }; W.pets.push(SIDE.dog); }
-  updateSideLine();
 }
 
 /* Texte de la ligne « Service » sous l'objectif (ou null) */
@@ -72,7 +71,7 @@ export function sideLineText() {
 
 const reward = (g, n) => {
   const p = prog(W.id); p.coins += n; (p.side || (p.side = [])).push(g.quest); g.done = true; saveGame(); renderProgress();
-  SIDE.active = null; updateSideLine();
+  SIDE.active = null;
 };
 
 /* Parler à un habitant qui a un service à demander */
@@ -90,7 +89,7 @@ export function talkGiver(g) {
     const A = g.poster.look.poster, near = P(g.poster.m.map(Math.round));
     if (SIDE.active !== g) {
       openDlg([{ who: '👓 ' + g.name, text: `« J'ai oublié mes lunettes à la maison… L'affiche « ${A.title} » est collée près du point ${near}. Tu veux bien aller la lire pour moi ? J'aimerais savoir : ${A.ask.q.charAt(0).toLowerCase() + A.ask.q.slice(1)} »`,
-        buttons: [{ label: 'Pas maintenant', cls: '' }, { label: "J'y vais !", cls: 'green', fn: () => { close(); SIDE.active = g; updateSideLine(); } }] }], close);
+        buttons: [{ label: 'Pas maintenant', cls: '' }, { label: "J'y vais !", cls: 'green', fn: () => { close(); SIDE.active = g; } }] }], close);
       return;
     }
     const Q = posterQuiz(A, `C'est écrit sur l'affiche « ${A.title} ».`);
@@ -106,7 +105,7 @@ export function talkGiver(g) {
   openDlg([{ who: '🗺 ' + g.name, text: `« Excusez-moi, je suis perdu… Je cherche ${g.place.name}. Pouvez-vous me donner ses coordonnées ? »`, quiz: Q }], close);
 }
 
-function acceptDog(g) { SIDE.active = g; updateSideLine(); }
+function acceptDog(g) { SIDE.active = g; }
 
 /* Action possible ici pour une quête de passant (ou null) : prendre le chien, le rendre */
 export function sideAction() {
@@ -128,7 +127,7 @@ export function doSideAction(a) {
   const d = SIDE.dog, g = d.owner;
   if (a.kind === 'sidePick') {
     const known = SIDE.active === g, at = P(toMath(g.x, g.y).map(Math.round));
-    SIDE.active = g; d.carried = true; d.sit = false; updateSideLine();
+    SIDE.active = g; d.carried = true; d.sit = false;
     toast(known ? `${d.name} te suit ! Ramène-le à ${g.name}.` : `Sur son collier : « ${d.name}. Mon maître : ${g.name}, près de ${at}. » Il te suit !`, 'ok'); return;
   }
   W.pets.splice(W.pets.indexOf(d), 1); SIDE.dog = null;

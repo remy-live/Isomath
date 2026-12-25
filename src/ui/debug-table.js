@@ -12,14 +12,15 @@ import { TEMPLATES, TIER_LVL } from '../game/express-cases.js';
 import { caseContext, EXPRESS, newCaseFrom, setMode } from '../game/express.js';
 import { FETES } from '../game/fetes.js';
 import { loadCity } from '../game/loader.js';
+import { setPlan } from '../game/plan.js';
 import { prog, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
 import { WEATHERS } from '../render/weather.js';
 import { applyDesign, applyFete } from './design.js';
-import { renderProgress, updateCard } from './hud.js';
-import { PITCH_MAX, set2D, setPov } from './input.js';
+import { renderProgress } from './hud.js';
+import { PITCH_MAX, setPov } from './input.js';
 import { toast } from './toast.js';
 
 const KEY = 'isomacro_teste';
@@ -50,7 +51,7 @@ function goStep(id, k) {
   const p = prog(id); p.step = k; p.fails = 0; saveGame();
   const st = QUESTS[id].steps[k]; loadCity(id, { quiet: true, floor: st && (st.deliver ? spotsAt(st).floor : st.floor) });   /* on recharge la ville : témoins, animaux et objets se remettent en place pour cette étape */
   if (OPT.onAnswer && st && st.at && !st.deliver) { const t = toWorld(st.at); Object.assign(W.player, { x: t[0], y: t[1], z: W.C.zAt(t[0], t[1]), path: null }); }
-  updateCard(); renderProgress();
+  renderProgress();
 }
 
 function runCase(tpl, tier) {
@@ -93,8 +94,8 @@ function build() {
     chips(el('b', { textContent: 'Ambiance' }), ...THEMES.map((t, i) => cell(`t:${t.id}`, t.label || t.id, 'Ambiance', () => { S.theme = i; applyDesign(); }))),
     chips(el('b', { textContent: 'Météo' }), ...WEATHERS.map(w => cell(`w:${w.id}`, w.label, 'Météo', () => { S.weather = w.id; applyDesign(); }))),
     chips(el('b', { textContent: 'Fête' }), ...FETES.map(f => cell(`f:${f.id}`, f.label, 'La ville est reconstruite avec le décor de la fête', () => { S.fete = f.id; applyFete(); applyDesign(); loadCity(W.id, { quiet: true }); }))),
-    chips(el('b', { textContent: 'Vue' }), cell('v:iso', 'Ville', 'Vue de dessus inclinée', () => { setPov(false); set2D(false); S.tPitch = 0.62; }), cell('v:2d', 'Plan 2D', 'Vue en plan', () => { setPov(false); set2D(true); }),
-      cell('v:pov', 'Dans ses pas', 'Vue de derrière (libre tant que le debug est ouvert)', () => { setPov(true); }), cell('v:top', 'Dessus', 'Vue verticale', () => { setPov(false); S.tPitch = PITCH_MAX - 0.02; })),
+    chips(el('b', { textContent: 'Vue' }), cell('v:iso', 'Ville', 'Vue de dessus inclinée', () => { setPov(false); setPlan(false); S.tPitch = 0.62; }), cell('v:2d', 'Plan', 'La ville vue de dessus, axes droits', () => { setPlan(true); }),
+      cell('v:pov', 'Dans ses pas', 'Vue de derrière (libre tant que le debug est ouvert)', () => { setPov(true); }), cell('v:top', 'Dessus', 'Vue verticale', () => { setPov(false); setPlan(false); S.tPitch = PITCH_MAX - 0.02; })),
     chips(el('b', { textContent: 'Mode' }), cell('m:tuto', '🎓 Départ', 'Le départ guidé', () => setMode('depart')), cell('m:daily', '📅 Défi du jour', 'Les affaires du jour', () => setMode('daily')),
       cell('m:express', '⚡ Express', 'Une affaire au hasard', () => { if (CITY_DEFS[W.id].place) setMode('story'); setMode('express'); }), cell('m:story', '🗺️ Grande enquête', 'Reprendre l\'enquête', () => setMode('story')))));
   $('testCount').textContent = `${body.querySelectorAll('.tt-cell.seen').length} / ${body.querySelectorAll('.tt-cell').length} cases essayées`;

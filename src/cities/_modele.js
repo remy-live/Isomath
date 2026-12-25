@@ -10,7 +10,7 @@ import { gridCity, laneX, laneY } from '../world/grid-city.js';
 export default {
   id: 'modele',                 // identifiant unique (sert aussi de clé de sauvegarde : ne plus le changer ensuite)
   label: 'Ma Ville', icon: '★',
-  meta: '1 carreau = 100 m',    // rappel affiché en bas de la fiche d'enquête
+  meta: '1 carreau = 100 m',    // rappel affiché en tête du menu, avec le nom de la ville
   yaw: 0.7, pitch: 0.82,        // angle de caméra au chargement
   showGrid: true, showAxes: true,
 
@@ -61,7 +61,7 @@ export default {
         lvl: '6e', title: 'Le témoin', at: [9, 3],
         /* who : témoin (ou voleur) posté près du point, décalé de `off`. look = une clé de LOOKS (game/characters.js) */
         who: { id: 'temoin', name: 'Le directeur', look: 'maitre', off: [0.63, -0.63] },
-        clue: "Ce qu'affiche la fiche : l'énigme à résoudre. Ici : va au carrefour (9 ; 3).",
+        clue: "Ce qu'affiche la bulle : l'énigme à résoudre. Ici : va au carrefour (9 ; 3).",
         hint: "L'indice, montré à la demande ou après deux erreurs.",
         found: "Ce que dit le témoin quand on trouve le bon endroit."
       },

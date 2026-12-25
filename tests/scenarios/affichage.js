@@ -12,7 +12,7 @@
     const W = innerWidth, H = innerHeight, tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       if (!n.data.trim()) continue; const el = n.parentElement;
-      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('#debugBar, .toast, script, style')) continue;
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('#debugBar, .toast, script, style, .splash')) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
       for (const r of rg.getClientRects()) {
         if (r.width < 2 || r.height < 2) continue;
@@ -28,16 +28,14 @@
         if (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1) { add(where, `${short(n.data)} sort de l'écran`); break; }
         for (const fx of [0.05, 0.5, 0.95]) {
           const top = document.elementFromPoint(r.left + r.width * fx, r.top + r.height / 2);
-          if (top && ((top.closest('.case-meta') && el.closest('.case-body')) || (top.closest('.dlg-foot') && el.closest('.dlg-body')))) continue;   /* la fiche et le dialogue défilent sous leur dernière ligne */
+          if (top && top.closest('.dlg-foot') && el.closest('.dlg-body')) continue;   /* le dialogue défile sous sa dernière ligne */
           if (top && top !== el && !el.contains(top) && !top.contains(el) && !(top.closest('button') && top.closest('button') === el.closest('button'))) { add(where, `${short(n.data)} caché par ${nameOf(top)}`); break; }
         }
       }
     }
   }
-  if (navigator.maxTouchPoints) $('joy').classList.add('show');   /* au doigt : la manette est là aussi */
-  const HUD = ['.topbar', '#caseCard', '.bottom-left', '.view-wrap', '.act-wrap'].map(s => document.querySelector(s));
+  const HUD = ['btnMenu', 'guide', 'miniMap', 'guideZoom', 'floorChip'].map($);
   const hud = where => { for (const e of HUD) check(where, e); };
-  const card = () => { $('caseCard').classList.remove('collapsed'); };
   const frame = () => new Promise(r => requestAnimationFrame(() => r()));
   /* parcourt un dialogue page après page : chaque page est contrôlée avant et après la réponse */
   const dialogs = async where => {
@@ -59,40 +57,39 @@
     G.openDlg([{ who: '📁 ' + q.title, text: q.intro }]); await dialogs('introduction');
     let clue0 = '', hint0 = '';
     for (let i = 0; i < q.steps.length; i++) {
-      const st = q.steps[i]; G.step(1 / 30); G.goFloor((st.deliver ? G.spotsAt(st) : st).floor ?? 0, false); P = W.player; card(); G.step(1 / 30); await frame();
-      const clue = $('caseClue').textContent, hint = $('caseHint').textContent;
+      const st = q.steps[i]; G.step(1 / 30); G.goFloor((st.deliver ? G.spotsAt(st) : st).floor ?? 0, false); P = W.player; G.step(1 / 30); await frame();
+      const g = G.goal(), clue = g.text, hint = g.hint;
       if (clue === clue0) add(`étape ${i + 1}`, 'l\'énoncé n\'a pas changé'); if (hint === hint0) add(`étape ${i + 1}`, 'l\'indice n\'a pas changé');
-      if (!$('caseTitle').textContent.startsWith(`${i + 1}/${q.steps.length}`)) add(`étape ${i + 1}`, 'la fiche n\'annonce pas la bonne étape');
+      if (!g.title.startsWith(`${i + 1}/${q.steps.length}`) || $('guideDots').querySelectorAll('.done').length !== i) add(`étape ${i + 1}`, 'la bulle n\'annonce pas la bonne étape');
       clue0 = clue; hint0 = hint;
-      { const b = document.querySelector('.case-body').getBoundingClientRect(), c = $('caseClue').getBoundingClientRect(), m = document.querySelector('.case-meta').getBoundingClientRect(); if (c.bottom > Math.min(b.bottom, m.top) + 3) add(`étape ${i + 1}`, 'l\'énoncé ne tient pas dans la fiche'); }
-      hud(`étape ${i + 1}, énoncé`); $('btnCaseHint').click(); await frame();
-      if (!$('caseHint').checkVisibility()) add(`étape ${i + 1}`, 'le bouton Indice ne montre rien'); hud(`étape ${i + 1}, indice ouvert`); $('caseHint').classList.remove('show');
+      hud(`étape ${i + 1}, énoncé`); $('btnGuideAlt').click(); G.step(1 / 30); await frame();
+      if (!G.BULLE.help) add(`étape ${i + 1}`, '« Aide-moi » ne montre rien'); hud(`étape ${i + 1}, indice`);
       if (st.deliver) { const a = G.toWorld(st.deliver.spots[0]); P.x = a[0]; P.y = a[1]; P.path = null; G.doAction(); if (G.goFloor(st.floor ?? 0, false)) { P = W.player; G.step(1 / 30); } const n = W.npcs.find(k => k.id === st.who.id); P.x = n.x + 0.3; P.y = n.y; G.doAction(); }
-      else { const t = G.toWorld(st.at), p = G.NAV.path(P.x, P.y, t[0], t[1]), e = p ? p[p.length - 1] : t; P.x = e[0]; P.y = e[1]; P.path = null; G.doAction(); for (let k = 0; k < 240 && !G.S.dlg; k++) G.step(1 / 30); }
-      if (!G.S.dlg) { add(`étape ${i + 1}`, 'rien ne se passe à la bonne place'); break; }
+      else { const t = G.toWorld(st.at), p = G.NAV.path(P.x, P.y, t[0], t[1]), e = p ? p[p.length - 1] : t; P.x = e[0]; P.y = e[1]; P.path = null; G.doAction(); for (let k = 0; k < 240 && !G.S.dlg && G.prog(id).step === i; k++) G.step(1 / 30); }
+      if (!G.S.dlg && G.prog(id).step === i) { add(`étape ${i + 1}`, 'rien ne se passe à la bonne place'); break; }
       await dialogs(`étape ${i + 1}`);
       if (G.prog(id).step !== i + 1) { add(`étape ${i + 1}`, `l'enquête n'avance pas (${G.prog(id).step})`); break; }
     }
-    card(); hud('enquête finie');
+    G.step(1 / 30); hud('enquête finie');
     for (const f of G.floorsOf(G.CITY_DEFS[id])) { G.goFloor(f, false); P = W.player; for (const g of W.C.gadgets.filter(k => !k.plate && (!k.item || k.first))) { P.x = g.x; P.y = g.y; G.S.dlg && G.closeDlgForTest(); G.doGadget(g); await dialogs(`manipulation ${g.id}`); if (W.frozen) W.frozen = false; G.GAD.ride = null; } }
     out.push({ city: id, issues });
   }
   /* les panneaux et les autres modes, une fois */
   issues = []; seen.clear(); localStorage.clear(); G.setMode('story'); G.loadCity('grid', { quiet: true, snap: true }); if (G.S.dlg) G.closeDlgForTest(); await frame();
-  for (const [btn, panel, close] of [['btnMenu', 'menuPanel', 'btnMenu'], ['btnTools', 'toolsPanel', 'btnTools'], ['btnBook', 'bookModal', 'btnCloseBook'], ['btnHelp', 'helpModal', 'btnCloseHelp'], ['btnDesign', 'designPanel', 'btnCloseDesign'], ['btnCalc', 'calcPanel', 'btnCalcClose'], ['btnCoords', 'coordsPanel', 'btnCloseCoords'], ['btnDraft', 'draftModal', 'btnDraftClose'], ['btnHome', 'homeModal', 'btnCloseHome']]) {
+  for (const [btn, panel, close] of [['btnMenu', 'menuPanel', 'btnMenu'], ['btnBook', 'bookModal', 'btnCloseBook'], ['btnHelp', 'helpModal', 'btnCloseHelp'], ['btnDesign', 'designPanel', 'btnCloseDesign'], ['btnCalc', 'calcPanel', 'btnCalcClose'], ['btnCoords', 'coordsPanel', 'btnCloseCoords'], ['btnDraft', 'draftModal', 'btnDraftClose'], ['btnHome', 'homeModal', 'btnCloseHome']]) {
     $(btn).click(); await frame(); if (!$(panel).checkVisibility()) { add(panel, 'ne s\'ouvre pas'); continue; } check(panel, $(panel)); $(close).click(); await frame();
   }
   out.push({ city: 'panneaux', issues });
   /* la maison : sa fiche, ses trois onglets, la barre où l'on écrit des coordonnées, la bibliothèque et une énigme de chaque livre, avec son indice */
-  issues = []; seen.clear(); G.S.debug = true; G.maisonSave().intro = true; G.enterMaison(); if (G.S.dlg) G.closeDlgForTest(); await frame(); card(); hud('maison');
-  for (const t of ['meubles', 'animaux', 'trophees']) { document.querySelector(`#maisonActs [data-tab="${t}"]`).click(); await frame(); check(`maison, ${t}`, $('maisonModal')); $('btnCloseMaison').click(); }
+  issues = []; seen.clear(); G.S.debug = true; G.maisonSave().intro = true; G.enterMaison(); if (G.S.dlg) G.closeDlgForTest(); G.step(1 / 30); await frame(); hud('maison');
+  for (const t of ['meubles', 'animaux', 'trophees']) { G.openMaison(t); await frame(); check(`maison, ${t}`, $('maisonModal')); $('btnCloseMaison').click(); }
   G.startPlacing('fauteuil'); for (const k of '4;8') G.placingKey({ key: k, preventDefault() {} }); await frame(); check('maison, pose d\'un meuble', $('placeBar')); $('btnPlaceView').click(); await frame(); check('maison, pose vue de dessus', $('placeBar')); $('btnPlaceNo').click();
   G.openLivres(); await frame(); check('bibliothèque', $('livresModal'));
   for (const b of G.BOOKS) { document.querySelector(`[data-book="${b.id}"]`).click(); document.querySelector('[data-act="hint"]').click(); await frame(); check(`livre ${b.id}`, $('livresModal')); document.querySelector(`[data-go="${b.puzzles.length - 1}"]`).click(); await frame(); check(`livre ${b.id}, dernière énigme`, $('livresModal')); $('btnLivresBack').click(); }
   $('btnCloseLivres').click(); G.S.debug = false; G.setMode('story'); G.loadCity('grid', { quiet: true, snap: true }); if (G.S.dlg) G.closeDlgForTest();
   out.push({ city: 'maison', issues });
-  issues = []; seen.clear(); G.setMode('express'); await frame(); card(); hud('affaire express');
-  if (G.S.dlg) G.closeDlgForTest(); for (let k = 0; k < 12; k++) { card(); G.EXPRESS.cur && hud(`express ${G.EXPRESS.cur.id}`); $('btnCaseHint').click(); hud(`express ${G.EXPRESS.cur && G.EXPRESS.cur.id}, indice`); $('caseHint').classList.remove('show'); if (G.nextCase) G.nextCase(); else break; await frame(); }
+  issues = []; seen.clear(); G.setMode('express'); G.step(1 / 30); await frame(); hud('affaire express');
+  if (G.S.dlg) G.closeDlgForTest(); for (let k = 0; k < 12; k++) { G.setMode('express'); G.step(1 / 30); await frame(); hud(`express ${G.EXPRESS.cur.id}`); $('btnGuideAlt').click(); G.step(1 / 30); hud(`express ${G.EXPRESS.cur.id}, indice`); }
   G.setMode('story'); out.push({ city: 'express', issues });
   return out;
 })()

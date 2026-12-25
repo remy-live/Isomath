@@ -8,11 +8,12 @@ import { ADV, advAnswer, advChapters, advGoto, advSave, advSkip } from '../game/
 import { CFG } from '../game/config.js';
 import { fmtPt, placeOf, toWorld } from '../game/coords.js';
 import { DELIV, spotsAt } from '../game/delivery.js';
+import { refreshLife } from '../game/etages.js';
 import { TEMPLATES, TIER_LVL } from '../game/express-cases.js';
 import { caseContext, EXPRESS, exSave, newCaseFrom, setMode } from '../game/express.js';
 import { curStep, solveStep } from '../game/investigation.js';
 import { loadCity } from '../game/loader.js';
-import { POV } from '../game/pov.js';
+import { setPlan } from '../game/plan.js';
 import { earnPov } from '../game/reward.js';
 import { prog, resetSave, saveGame } from '../game/save.js';
 import { S, TELE } from '../game/state.js';
@@ -22,8 +23,8 @@ import { W } from '../game/world.js';
 import { WEATHERS } from '../render/weather.js';
 import { bindTestTable, openTestTable } from './debug-table.js';
 import { applyDesign } from './design.js';
-import { renderProgress, syncPas, updateCard } from './hud.js';
-import { PITCH_MAX, set2D, setPov } from './input.js';
+import { renderProgress } from './hud.js';
+import { PITCH_MAX, setPov } from './input.js';
 
 const DBG = { on: false, built: false };
 /* la fenêtre : position, taille et état réduit, gardés d'une session à l'autre (à part de la sauvegarde du jeu) */
@@ -52,7 +53,7 @@ function answerText() {
   if (EXPRESS.mode === 'story') {
     const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step];
     if (!st) return 'Enquête terminée.';
-    return `Étape ${p.step + 1}/${q.steps.length} « ${st.title} » → ${st.deliver ? `bon animal ${placeOf(st.deliver.spots[0], spotsAt(st).floor)}, à donner en ${placeOf(st.at, st.floor)}` : placeOf(st.at, st.floor)}${st.quiz ? ` • QCM : ${st.quiz.opts[st.quiz.ok]}` : ''}`;
+    return `Étape ${p.step + 1}/${q.steps.length} « ${st.title} » (${st.lvl}) → ${st.deliver ? `bon animal ${placeOf(st.deliver.spots[0], spotsAt(st).floor)}, à donner en ${placeOf(st.at, st.floor)}` : placeOf(st.at, st.floor)}${st.quiz ? ` • QCM : ${st.quiz.opts[st.quiz.ok]}` : ''}`;
   }
   const c = EXPRESS.cur; if (!c) return 'Pas d\'affaire en cours.';
   const pts = c.at ? [c.at] : c.targets ? c.targets : c.cats ? c.goalCells : c.deliver ? [c.deliver.spots[0], c.deliver.to.at] : [];
@@ -117,29 +118,29 @@ const TABS = [['aller', '🗺️ Aller'], ['enquete', '🔎 Enquête'], ['aventu
 const MODES = { story: 'Grande enquête', express: 'Affaires express', daily: 'Défi du jour', aventure: 'Aventure', depart: 'Départ' };
 
 function tabRows(tab) {
-  const view = (yaw, pitch) => { if (POV.on) setPov(false); if (S.is2D) set2D(false); S.tYaw = yaw; S.tPitch = pitch; };
-  const check = (label, key) => el('label', {}, el('input', { type: 'checkbox', checked: !!S[key], onchange: e => { S[key] = e.target.checked; } }), ' ' + label);
+  const view = (yaw, pitch) => { setPov(false); setPlan(false); S.tYaw = yaw; S.tPitch = pitch; };
+  const check = (label, key, then = () => {}) => el('label', {}, el('input', { type: 'checkbox', checked: !!S[key], onchange: e => { S[key] = e.target.checked; then(); } }), ' ' + label);
   if (tab === 'aller') return [
     row('Mode', ...Object.entries(MODES).filter(([m]) => m !== 'daily' && m !== 'depart').map(([m, l]) => { const b = btn(l, () => setMode(m)); if (m === EXPRESS.mode) b.classList.add('green'); return b; })),
     row('Réponse', btn('M\'y poser', () => { const a = answerPoint(); if (a) { const t = toWorld(a); W.player.x = t[0]; W.player.y = t[1]; W.player.path = null; } })),
     row('Libre', check('traverser les murs', 'noclip'), check('clic = téléportation', 'tapTeleport'))];
   if (tab === 'enquete') return [
-    row('Étape', btn('◀', () => { const p = prog(W.id); p.step = Math.max(0, p.step - 1); saveGame(); updateCard(); renderProgress(); }),
+    row('Étape', btn('◀', () => { const p = prog(W.id); p.step = Math.max(0, p.step - 1); saveGame(); renderProgress(); }),
       btn('Valider', () => { if (EXPRESS.mode === 'story' && curStep()) solveStep(); }),
-      btn('▶', () => { const p = prog(W.id), n = QUESTS[W.id].steps.length; p.step = Math.min(n, p.step + 1); saveGame(); updateCard(); renderProgress(); })),
+      btn('▶', () => { const p = prog(W.id), n = QUESTS[W.id].steps.length; p.step = Math.min(n, p.step + 1); saveGame(); renderProgress(); })),
     row('Express', ...expressPicker()),
     row('Partie', btn('Tout effacer', () => { resetSave(); loadCity(W.id); setMode('story'); }))];
   if (tab === 'aventure') return [
     row('Chapitre', select(advChapters(), EXPRESS.mode === 'aventure' ? ADV.i : advSave().cur, v => { $('homeModal').classList.remove('show'); document.body.classList.add('started'); advGoto(Number(v)); })),
     row('', btn('◀ Précédent', () => advGoto(Math.max(0, ADV.i - 1))), btn('Valider', advSkip), btn('Suivant ▶', () => advGoto(Math.min(advChapters().length - 1, ADV.i + 1))))];
   if (tab === 'vue') return [
-    row('Caméra', btn('Iso', () => view(0.7, 0.62)), btn('2D', () => set2D(true)), btn('Derrière', () => setPov(true)), btn('Dessus', () => view(S.tYaw, PITCH_MAX - 0.02)), btn('Rasante', () => view(S.tYaw, 0.3)),
+    row('Caméra', btn('Iso', () => view(0.7, 0.62)), btn('Plan', () => setPlan(true)), btn('Derrière', () => setPov(true)), btn('Dessus', () => view(S.tYaw, PITCH_MAX - 0.02)), btn('Rasante', () => view(S.tYaw, 0.3)),
       btn('⟲ 45°', () => { S.tYaw += Math.PI / 4; }), btn('Zoom −', () => { S.tZoom = Math.max(0.5, S.tZoom * 0.7); }), btn('Zoom +', () => { S.tZoom = Math.min(6, S.tZoom * 1.4); })),
     row('Ambiance', select(THEMES.map((t, i) => [i, t.label || t.id]), S.theme, v => { S.theme = Number(v); applyDesign(); }), select(WEATHERS.map(w => [w.id, w.label]), S.weather || 'beau', v => { S.weather = v; applyDesign(); })),
-    row('Afficher', check('vue de l\'élève (noms et pastilles comme lui)', 'vueEleve'), check('valeurs Pythagoria', 'tableShow'), check('zones bloquées', 'debugCol'))];
+    row('Afficher', check('vue de l\'élève (ce qu\'il voit, rien de plus)', 'vueEleve', refreshLife), check('valeurs Pythagoria', 'tableShow'), check('zones bloquées', 'debugCol'))];
   return [
     row('Tester', btn('📋 Tableau de test', openTestTable), el('span', { className: 'dbg-note', textContent: 'tout le jeu en un tableau cliquable (Ctrl+Maj+E)' })),
-    row('Gains', btn('+50 💰', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => { earnPov(3); syncPas(); }))];
+    row('Gains', btn('+50 💰', () => { exSave().coins += 50; saveGame(); renderProgress(); }), btn('+2 min Dans ses pas', () => earnPov(3)))];
 }
 
 function build() {
@@ -172,7 +173,7 @@ function expressPicker() {
 }
 
 export function toggleDebug(force) {
-  DBG.on = force ?? !DBG.on; S.debug = DBG.on; renderProgress();   /* barre ouverte : le debug passe avant les règles du jeu (vue « Dans ses pas » libre) */
+  DBG.on = force ?? !DBG.on; S.debug = DBG.on; renderProgress(); refreshLife();   /* barre ouverte : le debug passe avant les règles du jeu (vue « Dans ses pas » libre, toute la vie de la ville) */
   if (DBG.on && !DBG.built) build();
   $('debugBar').classList.toggle('show', DBG.on);
 }

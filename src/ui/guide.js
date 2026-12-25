@@ -1,6 +1,5 @@
-/* La bulle du guide : une seule phrase, en bas de l'écran, et un seul gros bouton. Elle remplace toute l'interface pendant le départ
-   (game/depart.js) et dans l'interface simple (game/simple.js). Une main animée montre le geste à faire.
-   Les messages éphémères (ui/toast.js) y passent aussi : il n'y a qu'un endroit à lire.
+/* La bulle : une seule phrase, en bas de l'écran, et un seul gros bouton. Ce qu'elle dit vient de game/bulle.js, ou de game/ile.js pendant le départ et les leçons.
+   Une main animée montre le geste à faire. Les messages éphémères (ui/toast.js) y passent aussi : il n'y a qu'un endroit à lire.
    Les couleurs des axes, l'énoncé ligne par ligne et le prénom du joueur : ui/paint.js. */
 import { $, escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
@@ -58,12 +57,13 @@ export function guideRoom() {
 export function tickGuide(cam, dt) {
   $('guide').classList.toggle('off', !!S.dlg);   /* un dialogue prend la place de la bulle */
   const room = $('guide').classList.contains('show') || S.sidePush ? guideRoom() : null;
-  S.sidePush = (S.sidePush || 0) + ((room ? GUIDE.side : 0) - (S.sidePush || 0)) * Math.min(1, dt * 6);
+  S.sidePush += ((room ? GUIDE.side : 0) - S.sidePush) * Math.min(1, dt * 6); S.push += (guidePush() - S.push) * 0.12;   /* la vue se centre dans la place que laisse la bulle (ui/input.js, curCam) */
+  if (room) { const b = $('guide').getBoundingClientRect(), v = b.height && b.left < 140 ? `${Math.round(window.innerHeight - b.top)}px` : '0px'; if (GUIDE.high !== v) { GUIDE.high = v; document.documentElement.style.setProperty('--bulle', v); } }   /* ce que la bulle occupe en bas à gauche : la manette se pose au-dessus */
   const m = GUIDE.hand; if (!m) return;
   const b = m.at instanceof window.Element && m.at.getBoundingClientRect(), q = b ? { x: b.left + b.width / 2, y: b.top + b.height * 0.82 } : m.at ? cam.proj(m.at[0], m.at[1], 0) : { x: cam.ox, y: cam.oy };
   $('guideHand').style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;
 }
-export const guidePush = () => ($('guide').classList.contains('show') && !S.dlg ? GUIDE.push : 0);
+const guidePush = () => ($('guide').classList.contains('show') && !S.dlg ? GUIDE.push : 0);
 
 /* − et + : un appui change le nombre d'un pas, un appui long le fait défiler */
 function bindStep(id, d) {

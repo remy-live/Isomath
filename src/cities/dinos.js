@@ -4,7 +4,7 @@
    Manipulations : la machine à compter les siècles (× 1 000), le graphique de croissance (proportionnalité : 2 dm par mois), le carnet des nids (tableau de proportionnalité),
    la frise du temps (millions d'années), le squelette à l'échelle, les calebasses (à transvaser), les vertèbres (tours de Hanoï) ; et les dents de dinosaure à ramasser. */
 import { M4 } from '../core/math3d.js';
-import { fmtCoord, mulberry32, TAU } from '../core/util.js';
+import { fmtCoord, TAU } from '../core/util.js';
 import { THIEF } from '../game/characters.js';
 import { makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { machineANombres, nbFr, panneauGraphique, porteEtFenetres } from '../world/conte.js';
@@ -19,7 +19,7 @@ export default {
   label: 'Le pays des dinosaures', icon: '🦕', meta: '1 carreau = 2 m • origine dans le coin de la vallée', yaw: 0.7, pitch: 0.84, showGrid: true, showAxes: true,
   build() {
     const { C, L } = makeLieu('dinos', { half: 7, origin: 'coin', ground: HERBE, seed: 967, leaves: true, walkers: 6, crowd: ['exploratrice', 'archeologue', 'guide', 'botaniste', 'chaman', 'kid'] });
-    const X = L.X, Y = L.Y, rnd = mulberry32(967), P = (...parts) => C.parts.push(...parts), rod = (a, b, r, col) => makeRodPart([X(a[0]), Y(a[1]), a[2]], [X(b[0]), Y(b[1]), b[2]], r, col, { sides: 8, smooth: true });
+    const X = L.X, Y = L.Y, P = (...parts) => C.parts.push(...parts), rod = (a, b, r, col) => makeRodPart([X(a[0]), Y(a[1]), a[2]], [X(b[0]), Y(b[1]), b[2]], r, col, { sides: 8, smooth: true });
     /* ---------- les pistes de terre, la mare ---------- */
     L.path([[2, 0.4], [2.4, 2.2], [4.6, 5.4], [7.4, 8.0], [9.7, 8.5]], 0.6, TERRE); L.path([[4.6, 5.4], [4.4, 8.6], [5.2, 9.3]], 0.5, TERRE); L.path([[7.4, 8.0], [10.4, 5.6], [11.2, 3.8]], 0.5, TERRE); L.path([[7.4, 8.0], [8.0, 11.6]], 0.45, TERRE);   /* la piste traverse la vallée en biais, du coin de l'entrée jusqu'à la mare */
     L.pond(11.6, 9.6, 1.4, 1.0);
