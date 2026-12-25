@@ -56,7 +56,8 @@ export function arcPts(a, b, h, n = 16) {
 /* o : half (demi-côté du lieu, en carreaux), origin ('centre' ou 'coin'), salle (true : intérieur fermé), ground (couleur du sol),
    bg (couleur du vide autour d'une salle, ou du ciel autour d'un site), shape((x, y) → dans le lieu ?, repère de l'énigme : salle ronde, en L…), seed, walkers,
    crowd (les gens du lieu : tenues de LOOKS ou rôles de passants, voir crowdLook), dust (couleur de la sciure ou du sable que soulèvent les pas), leaves (nombre de feuilles qui tombent),
-   coords: false (les noms des endroits s'affichent sans coordonnées : un lieu où l'on ne se repère pas avec les axes), autoSteps (les étapes se valident en arrivant sur place). */
+   coords: false (les noms des endroits s'affichent sans coordonnées : un lieu où l'on ne se repère pas avec les axes), autoSteps (les étapes se valident en arrivant sur place),
+   marge (de combien on peut marcher au-delà du quadrillage : sans elle, on ne se tient pas tout à fait sur les points du bord). */
 /* Un point le long d'un trajet dans l'espace : pts = [[x, y, z]…], k de 0 à 1 (à vitesse constante). Rend [x, y, z, cap]. */
 export function trajetAt(pts, k) {
   const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1], p[2] - pts[i][2])), len = seg.reduce((a, b) => a + b, 0);
@@ -135,9 +136,9 @@ export function makeLieu(id, o) {
   C.lieu = o.salle ? 'salle' : 'site'; C.noDecor = true; C.noExtras = true; C.crowd = o.crowd || null; C.dust = o.dust || null; C.leaves = o.leaves || 0; C.autoSteps = !!o.autoSteps; C.coords = o.coords !== false; C.nWalkers = o.walkers ?? (o.salle ? 5 : 9); C.pigeonGroups = o.salle ? 0 : 1;
   if (o.salle) C.indoor = true;
   if (o.salle || o.bg) C.bg = tintOf(o.bg || '#1f2430').slice(0, 3);   /* un site aussi peut imposer la couleur de ce qui l'entoure (le ciel autour d'une île volante) */
-  C.inside = (x, y) => x >= a && x <= b && y >= a && y <= b && shape(x, y);
+  const m = o.marge || 0; C.inside = (x, y) => x >= a - m && x <= b + m && y >= a - m && y <= b + m && shape(x, y);
   C.zAt = () => 0; C.roadAt = () => 0;
-  C.blocked = (x, y) => x < a + 0.06 || y < a + 0.06 || x > b - 0.06 || y > b - 0.06 || !shape(x, y) || gates.some(g => !g.open && inRect(g, x, y)) || ((waters.some(w => w(x, y)) || lavas.some(w => w(x, y))) && !dry.some(r => inRect(r, x, y)));
+  C.blocked = (x, y) => x < a - m + 0.06 || y < a - m + 0.06 || x > b + m - 0.06 || y > b + m - 0.06 || !shape(x, y) || gates.some(g => !g.open && inRect(g, x, y)) || ((waters.some(w => w(x, y)) || lavas.some(w => w(x, y))) && !dry.some(r => inRect(r, x, y)));
   /* ce que montre le plan (ui/draft.js) en un point : l'eau, les ponts et les gués, les allées, ce qui est hors du lieu */
   C.planAt = (x, y) => (!C.inside(x, y) ? '#d9d5ca' : dry.some(r => inRect(r, x, y)) ? '#d8c3a0' : lavas.some(w => w(x, y)) ? '#f6a45c' : figes.some(w => w.f(x, y)) ? figes.find(w => w.f(x, y)).col : waters.some(w => w(x, y)) ? '#9fd3f0' : trails.some(t => distToLine(t.P, x, y) < t.w / 2) ? '#eadfc4' : null);
   if (!o.salle) {   /* le terrain : un carré de sol posé sur son socle */

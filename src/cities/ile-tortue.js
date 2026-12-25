@@ -50,7 +50,7 @@ export default {
         deliver: { item: { name: 'le chien de la gardienne', kind: 'dog', col: '#f5f5f4', col2: '#d6d3d1' }, spots: [[9, 13], [5, 13], [13, 5]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien attend au milieu du segment qui relie (5 ; 13) et (13 ; 13). »` },
         clue: "Le chien est au milieu de (5 ; 13) et (13 ; 13). Ramène-le à la gardienne, en (13 ; 9).",
-        hint: "L'ordonnée reste 13. Abscisse du milieu : (5 + 13) ÷ 2.",
+        hint: "Les deux points ont la même ordonnée. Abscisse du milieu : (5 + 13) ÷ 2.",
         found: "« Écume ! Te voilà ! Il a flairé le voleur : de l'autre côté de l'île. »",
         proof: [['seg', [5, 13], [13, 13]], ['pt', [9, 13], 'le bon'], ['pt', [13, 9], '']] },
       { lvl: '5e', title: "De l'autre côté de l'île", at: [5, 9],
@@ -60,7 +60,7 @@ export default {
         proof: [['seg', [13, 9], [5, 9]], ['pt', [13, 9], ''], ['pt', [9, 9], 'centre'], ['pt', [5, 9], 'symétrique']] },
       { lvl: '5e', title: 'À égale distance', at: [9, 5], who: { id: 'chattortue', ...THIEF('Le Chat Corsaire', '#b45309', '#78350f'), off: [0.63, 0.63] },
         clue: "Le trésor est sur le chemin, à la même distance de (5 ; 5) et de (13 ; 5).",
-        hint: "C'est le milieu : (5 + 13) ÷ 2. L'ordonnée reste 5.",
+        hint: "Les deux points ont la même ordonnée. Abscisse du milieu : (5 + 13) ÷ 2.",
         found: "Le Chat Corsaire ! « Mon île déserte ne l'était pas assez… Tiens, la pointe de rechange du Compas. »",
         proof: [['seg', [5, 5], [13, 5]], ['pt', [5, 5], ''], ['pt', [13, 5], ''], ['pt', [9, 5], 'trésor']] }
     ]

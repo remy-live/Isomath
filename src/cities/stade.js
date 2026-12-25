@@ -110,7 +110,7 @@ export default {
         proof: [['pt', [2, 5], '(2 ; 5)']] },
       { lvl: '6e', title: "L'arbitre", at: [7, 7], who: { id: 'arbitre', name: "L'arbitre", look: 'arbitre', off: [0.3, -0.6] },
         clue: "L'arbitre est au milieu du segment qui relie les deux buts, (4,8 ; 7) et (9,2 ; 7).",
-        hint: "L'ordonnée reste 7. Abscisse du milieu : (4,8 + 9,2) ÷ 2.",
+        hint: "Les deux points ont la même ordonnée. Abscisse du milieu : (4,8 + 9,2) ÷ 2.",
         found: "« Le fuyard a filé vers le virage ! Et la soigneuse cherche son chien. »",
         proof: [['seg', [4.8, 7], [9.2, 7], 1], ['pt', [7, 7], 'milieu']] },
       { lvl: '6e', title: 'Le chien de la soigneuse', at: [12, 9], who: { id: 'livr', name: 'La soigneuse', look: 'veterinaire', off: [0.5, -0.4] },

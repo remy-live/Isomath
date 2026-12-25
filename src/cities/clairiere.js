@@ -12,7 +12,7 @@ export const MAISON = [4.2, 4];
 
 /* origin : 'coin' (les nombres vont de 0 à 6) ou 'centre' (de −3 à 3). L'île est la même : U place ce qui la décore, compté depuis son coin. */
 function ile(id, origin) {
-  const U = v => v + 6, { C, L } = makeLieu(id, { half: 3, origin, ground: HERBE, bg: MER, seed: 3, walkers: 0 }); C.clip = [U(-4), U(-4), U(10), U(10)];   /* les nombres des axes et les fleurs débordent du quadrillage */
+  const U = v => v + 6, { C, L } = makeLieu(id, { half: 3, origin, ground: HERBE, bg: MER, seed: 3, walkers: 0, marge: 0.4 }); C.clip = [U(-4), U(-4), U(10), U(10)];   /* les nombres des axes et les fleurs débordent du quadrillage */
   /* un contour arrondi, un peu irrégulier, de rayon moyen r */
   const rond = (r, n = 72) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, k = r + 0.13 * Math.sin(a * 5 + 1) + 0.08 * Math.sin(a * 9); return [U(2.8) + Math.cos(a) * k, U(2.8) + Math.sin(a) * k]; });
   const dessous = (pts, z0, z1, col) => pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; G.quad(C, [...p, z1], [...q, z1], [...q, z0], [...p, z0], col); });

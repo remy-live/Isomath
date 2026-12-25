@@ -26,9 +26,9 @@ export function setPlan(on) {
 }
 
 const BTNS = 58;   /* la place des boutons ronds, sur le bord : ils ne cachent pas la ville */
-/* le cadre : un rectangle du plan qui contient le détective et l'origine, avec un carreau de marge pour les nombres */
+/* le cadre : un rectangle du plan qui contient le détective (ou le point que le jeu montre : S.aim) et l'origine, avec un carreau de marge pour les nombres */
 export function planFrame() {
-  const C = W.C, P = W.player, [A0, A1] = C.land, { ox, oy } = C.math, far = 1.4;
+  const C = W.C, P = S.aim ? { x: S.aim[0], y: S.aim[1] } : W.player, [A0, A1] = C.land, { ox, oy } = C.math, far = 1.4;
   if (C.coords === false) return { x: P.x, y: P.y, w: 9, h: 9 };
   const span = (o, p) => { let lo = Math.floor(Math.min(o, p)) - 1, hi = Math.ceil(Math.max(o, p)) + 1; while (hi - lo < 7 && (hi < A1 + 1 || lo > A0 - 1)) { if (hi < A1 + 1) hi++; else lo--; } return [Math.max(lo, A0 - far), Math.min(hi, A1 + far)]; };
   const [x0, x1] = span(ox, P.x), [y0, y1] = span(oy, P.y);

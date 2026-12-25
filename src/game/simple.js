@@ -1,23 +1,24 @@
 /* L'interface simple : une phrase en bas, « Aide-moi », et un gros bouton. C'est celle de tout le jeu, dans tous les modes ; la fiche d'enquête,
    les barres et la manette (« Interface complète », dans le menu) restent pour qui les veut. Le choix est gardé dans la partie (SAVE.ui).
    À chaque image, goal() dit ce qu'il y a à faire (étape de la grande enquête, ou ce qu'affiche la fiche dans les autres modes), et la bulle le montre.
-   L'aide vient en deux temps : un indice, puis l'accompagnement pas à pas (la ligne rouge, puis la bleue). Si l'on cherche longtemps ou qu'on se trompe
-   deux fois, c'est le jeu qui la propose.
+   L'aide vient en deux temps : un indice, puis l'accompagnement. Quand le point est écrit dans l'énoncé, on suit la ligne rouge, puis la bleue ; quand il faut le trouver, le jeu ne le donne pas :
+   il fait chercher, une coordonnée à la fois (game/cherche.js). Si l'on cherche longtemps ou qu'on se trompe deux fois, c'est le jeu qui la propose.
    Rien n'arrive d'un coup : la vie de la ville (C.life, lu au chargement) et les outils s'ajoutent un par un, annoncés par une phrase (NEWS). */
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from './audio.js';
 import { stepClue, stepHint } from './calc.js';
+import { donnees, FIND, finding, findView, forgetFind } from './cherche.js';
 import { CFG } from './config.js';
 import { toMath, toWorld } from './coords.js';
 import { DELIV, spotsAt } from './delivery.js';
-import { ASC, floorName, inLift, liftLevel, liftSpot } from './etages.js';
+import { ASC, floorName, inLift, liftLevel, liftSpot, liftWorks } from './etages.js';
 import { catWay, EXPRESS } from './express.js';
 import { unread } from './gadgets.js';
 import { HUNT } from './hunt.js';
 import { DEPART } from './ile.js';
 import { curStep, doAction, findInteract, posterNote, tableCell } from './investigation.js';
-import { LECONS, lessonDone, lessonFor, startLesson } from './lecons.js';
+import { LECONS, lessonDone, lessonFor, lessonForget, lessonToReview, notionsOf, startLesson } from './lecons.js';
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
 import { NAV } from './nav.js';
@@ -38,12 +39,14 @@ import { PLACING } from '../ui/maison-panel.js';
 /* help : 0 rien, 1 l'indice, 2 l'accompagnement ; offer : le jeu propose son aide ; from : d'où l'on est parti (« Fouiller » n'apparaît qu'après avoir marché) ;
    tale : { key, text }, la réplique qu'on vient d'entendre, en petit au-dessus de l'indice suivant */
 export const SIMPLE = { on: false, key: '', t: 0, errs: 0, help: 0, offer: false, from: [0, 0], way: null, told: '', tale: null };
+/* s'est-il fait accompagner jusqu'au point, sans le trouver lui-même ? (une étoile de moins) */
+export const ledThere = () => SIMPLE.help === 2 && (!FIND.todo.length || FIND.seen);
 const SLOW = 45;   /* secondes de recherche avant de proposer de l'aide */
 
 export const wantsSimple = () => (CFG.interface || SAVE.ui) !== 'complete';
 export function setSimple(on) {
   SIMPLE.on = S.calm = on; SIMPLE.key = ''; clearMarks(); MARKS.me = false;
-  document.body.classList.toggle('guided', on); document.body.classList.toggle('simple', on); if (!on) guideHide();
+  document.body.classList.toggle('guided', on); document.body.classList.toggle('simple', on); if (!on) { guideHide(); $('miniMap').hidden = false; }
 }
 export function chooseSimple(on) { SAVE.ui = on ? 'simple' : 'complete'; saveGame(); setSimple(on); }
 
@@ -53,7 +56,7 @@ export const lifeOf = id => (EXPRESS.mode === 'depart' ? 0 : !SIMPLE.on ? 99 : E
 /* ---------- les nouveautés : chacune s'annonce une seule fois ---------- */
 const NEWS = [
   { id: 'regle', tool: 'btnRuler', name: 'La règle', text: 'Nouvel outil : la règle ! Touche deux points, elle te donne la distance.' },
-  { id: 'brouillon', tool: 'btnDraft', name: 'Le brouillon', text: 'Nouvel outil : le brouillon ! C\'est le plan de la ville, pour dessiner dessus.' },
+  { id: 'brouillon', tool: 'btnDraft', name: 'Dessiner', when: () => { const st = curStep(); return !!st && notionsOf(st).length > 0; }, text: 'Nouvel outil : la petite carte, en haut à gauche. Touche-la pour dessiner : des points, des traits, des cercles.' },
   { id: 'calculatrice', tool: 'btnCalc', name: 'La calculatrice', text: 'Nouvel outil : la calculatrice ! Elle fait les calculs trop longs.' },
   { id: 'etage', when: () => { const st = curStep(); return !!W.floors && !!st && floorOf(st) !== W.floor; }, text: 'Nouvel indice : l\'étage ! Entre dans l\'ascenseur, et choisis. L\'étage 0, c\'est le hall ; dessous, ce sont −1 et −2.' },
   { id: 'passants', when: () => W.walkers.some(w => w.quiz), text: 'Des passants ont un « ? ». Touche-les : une bonne réponse rapporte une pièce.' },
@@ -63,7 +66,7 @@ const NEWS = [
 const seen = () => SAVE.seen || (SAVE.seen = []);
 const tell = n => { seen().push(n.id); SIMPLE.told = W.id; saveGame(); SFX.click(); };
 function news(tool) {
-  const fresh = NEWS.find(n => !seen().includes(n.id) && (n.tool ? tool === n.id : EXPRESS.mode === 'story' && SIMPLE.told !== W.id && n.when()));   /* une nouveauté de la ville à la fois ; un outil, dès que l'étape s'en sert */
+  const fresh = NEWS.find(n => !seen().includes(n.id) && ((n.tool && tool === n.id) || (n.when && EXPRESS.mode === 'story' && SIMPLE.told !== W.id && n.when())));   /* une nouveauté de la ville à la fois ; un outil, dès que l'étape s'en sert */
   if (!fresh) return false;
   guideSay({ text: fresh.text, btn: 'Continuer', fn: () => tell(fresh), ok: true }); return true;
 }
@@ -76,10 +79,12 @@ function tale(g) {
   return t.text;
 }
 
-/* une étape qui demande une notion jamais vue : on propose d'abord de s'y entraîner (game/lecons.js) */
+/* une étape qui demande une notion jamais vue : on propose d'abord de s'y entraîner ; une notion mal comprise à une autre étape : on propose de la revoir (game/lecons.js) */
 function lesson(g) {
-  const id = EXPRESS.mode === 'story' && g.st && lessonFor(g.st); if (!id) return false;
-  guideSay({ text: `À savoir d'abord : ${LECONS[id].name}.\nOn s'entraîne ?`, tale: tale(g), btn: 'D\'accord', fn: () => { SFX.click(); startLesson(id); }, alt: 'Je sais déjà', altFn: () => { SFX.click(); lessonDone(id); }, dots: g.dots });
+  if (EXPRESS.mode !== 'story' || !g.st) return false;
+  const neuf = lessonFor(g.st), id = neuf || lessonToReview(g.key); if (!id) return false;
+  guideSay({ text: neuf ? `À savoir d'abord : ${LECONS[id].name}.\nOn s'entraîne ?` : `On revoit ça ensemble : ${LECONS[id].name} ?`, tale: tale(g), btn: 'D\'accord', fn: () => { SFX.click(); startLesson(id, { key: g.key }); },
+    alt: neuf ? 'Je sais déjà' : 'Non merci', altFn: () => { SFX.click(); lessonForget(id); lessonDone(id); }, dots: g.dots });
   return true;
 }
 
@@ -125,7 +130,10 @@ function lead(st, cat) {
   return okX ? `Puis va jusqu'au ${num(b)} bleu.` : okY ? `Va jusqu'au ${num(a)} rouge.` : `C'est là où le ${num(a)} rouge croise le ${num(b)} bleu.`;
 }
 
-function ask(v, level) { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.help = level; guideNote(''); if (level === 1 && !v.shown && v.can) $('btnCaseHint').click(); }   /* l'indice passe par la fiche : chaque mode y compte et y dessine le sien */
+/* le point est à trouver, et il ne l'est pas encore : on cherche ensemble */
+const seeking = (g, st) => !!st && !g.way && W.C.coords !== false && !unread() && !!wayOf(st) && finding(g.key, g.text, wayOf(st), W.floors && floorOf(st) !== W.floor ? floorOf(st) : null);
+
+function ask(v, level) { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.help = level; guideNote(''); if (level === 1 && !v.shown && v.can) $('btnCaseHint').click(); if (level === 1 && W.C.coords !== false) S.proof ||= donnees(v.clue); }   /* l'indice passe par la fiche : chaque mode y compte et y dessine le sien ; à défaut, on dessine ce que dit l'énoncé */
 
 /* ---------- le gros bouton ---------- */
 /* Il ne montre que ce qui fait avancer l'étape, ou ce que le joueur a sous la main et veut ouvrir (un cadeau, une poubelle : game/fouille.js). Le reste (regarder un objet, actionner une manipulation, répondre à un passant…) est un petit bouton. */
@@ -154,22 +162,25 @@ function miss() { SIMPLE.errs++; doAction(true); if (SIMPLE.errs >= 2) SIMPLE.of
 const busy = () => !!S.dlg || !!TABLE.g || !!PLACING.id;
 
 export function tickSimple(dt) {
+  S.aim = null;
   if (!SIMPLE.on || DEPART.on) return;
-  if (busy()) { if (!S.dlg) guideHide(); return; }
+  if (busy()) { if (!S.dlg) { guideHide(); $('miniMap').hidden = true; } return; }
   if (ASC.ride) { guideNote(''); guideSay({ text: ASC.to > ASC.from ? 'On monte !' : 'On descend !', sub: floorName(Math.round(liftLevel())) }); return; }
   cueFloor(null); tickNote(dt); const g = goal(), st = g.st, v = cardView();
-  if (g.key !== SIMPLE.key) { Object.assign(SIMPLE, { key: g.key, t: 0, errs: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
-  MARKS.me = !!st && !!st.at && W.C.coords !== false; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1;
+  if (g.key !== SIMPLE.key) { Object.assign(SIMPLE, { key: g.key, t: 0, errs: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); forgetFind(); document.body.classList.remove('seeking'); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
+  MARKS.me = !!st && !!st.at && W.C.coords !== false; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1; $('miniMap').hidden = !MARKS.me || (inLift() && liftWorks());   /* la petite carte où l'on dessine : quand il y a un point à trouver ; dans l'ascenseur, elle laisse la place aux boutons */
   if (lesson(g) || news(st ? st.tool : g.tool)) return;
   const canLead = !!g.way || (!!st && !!wayOf(st)); SIMPLE.t += dt;
   if (canLead && SIMPLE.t > SLOW && SIMPLE.help < 2) SIMPLE.offer = true;
   if (SIMPLE.offer && !guideNoting()) {
-    guideSay({ text: 'Tu veux qu\'on cherche ensemble ?', btn: 'Oui, montre-moi', fn: () => ask(v, 2), alt: 'Non merci', altFn: () => { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.errs = 0; }, dots: g.dots }); return;
+    guideSay({ text: 'Tu veux qu\'on cherche ensemble ?', btn: 'Oui', fn: () => ask(v, 2), alt: 'Non merci', altFn: () => { SFX.click(); SIMPLE.offer = false; SIMPLE.t = 0; SIMPLE.errs = 0; }, dots: g.dots }); return;
   }
   const { side, ...main } = g.btn ? { btn: g.btn, fn: g.fn, side: g.free ? chip(findInteract()) : [] } : actions(g), acts = [...side, ...g.acts];
   const tool = st ? st.tool : g.tool; if (tool) { const n = NEWS.find(q => q.id === tool); acts.push({ label: n.name, fn: () => $(n.tool).click() }); }
   if (st && st.code && bagItems().length) acts.push({ label: 'La sacoche', fn: () => $('btnBag').click() });
   if (DELIV.carried) acts.push({ label: 'Laisser l\'animal', fn: () => $('btnFree').click() });
-  const help = SIMPLE.help === 0 && g.hint ? ['Aide-moi', 1] : SIMPLE.help < 2 && canLead ? [SIMPLE.help ? 'Montre-moi' : 'Aide-moi', 2] : null;
+  const seek = SIMPLE.help === 2 && canLead && seeking(g, st); document.body.classList.toggle('seeking', seek);
+  if (seek) { const { acts: more, ...look } = findView(g); guideSay({ text: g.text, clue: true, ...main, ...look, acts: [...acts, ...more], dots: g.dots }); return; }
+  const help = SIMPLE.help === 0 && g.hint ? ['Aide-moi', 1] : SIMPLE.help < 2 && canLead ? [SIMPLE.help ? 'On cherche ensemble' : 'Aide-moi', 2] : null;
   guideSay({ text: SIMPLE.help === 2 && canLead ? lead(st, g.way) : SIMPLE.help === 1 ? g.hint : g.text, clue: !g.free && !(SIMPLE.help === 2 && canLead), tale: tale(g), ...main, alt: help ? help[0] : '', altFn: help && (() => ask(v, help[1])), acts, sub: sideLineText() || g.sub || '', dots: g.dots });
 }

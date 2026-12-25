@@ -93,8 +93,9 @@ export function renderHome() {
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
   document.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('imposed', c.dataset.mode === CFG.mode));
   { const a = advSave(), n = advChapters().length, k = Object.keys(a.done).length; $('advMeta').textContent = k ? `${k}/${n} chapitres • ${Object.values(a.done).reduce((x, y) => x + y, 0)} ★` : `${n} chapitres`; }
-  $('leconRow').innerHTML = Object.entries(LECONS).map(([id, L]) => `<button class="city-chip${(SAVE.lecons || []).includes(id) ? ' done' : ''}" data-lecon="${id}"><b>${L.name[0].toUpperCase() + L.name.slice(1)}</b><small>${(SAVE.lecons || []).includes(id) ? '✔ Vue' : 'À découvrir'}</small></button>`).join('');
-  $('leconRow').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SFX.click(); SFX.ensure(); startLesson(b.dataset.lecon, true); }));
+  { const vues = SAVE.lecons || [], again = SAVE.revoir || {}; $('leconRow').innerHTML = Object.entries(LECONS).map(([id, L]) => { const revoir = again[id] !== undefined, vue = vues.includes(id) && !revoir;
+    return `<button class="city-chip${vue ? ' done' : ''}" data-lecon="${id}"><b>${L.name[0].toUpperCase() + L.name.slice(1)}</b><small>${revoir ? 'À revoir' : vue ? '✔ Acquise' : 'À découvrir'}</small></button>`; }).join(''); }
+  $('leconRow').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SFX.click(); SFX.ensure(); startLesson(b.dataset.lecon, { home: true }); }));
   const row = $('cityRow'); row.innerHTML = '';
   CITY_ORDER.forEach(id => {
     const b = document.createElement('button'), open = cityUnlocked(id), done = isDone(id), cp = prog(id), n = QUESTS[id].steps.length;

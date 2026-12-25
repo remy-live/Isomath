@@ -14,12 +14,14 @@ import { angDiff, clamp, fmtCoord, TAU } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { toWorld } from '../game/coords.js';
 import { EXPRESS } from '../game/express.js';
+import { DEPART, tryCard, tryHint } from '../game/ile.js';
 import { usesBag } from '../game/sacoche.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { bagHtml } from './bag.js';
 import { cardView } from './hud.js';
 import { compassTip, drawTrousse, protMark, TROUSSE, TROUSSE_KINDS, TROUSSE_REF, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
+import { paint } from './paint.js';
 import { toast } from './toast.js';
 
 export const DRAFT = { strokes: [], past: [], future: [], tool: 'pen', color: '#1f2937', width: 3, open: false, cur: null, drag: null, base: null, baseCity: null, lastMini: 0, raf: 0, view: null, touch: new Map(), pinch: null, pan: null };
@@ -79,7 +81,7 @@ function zoomAt(p, f) { const [x0, y0, size] = planView(), full = W.C.view[2], n
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const mathPt = p => { const { ox, oy } = W.C.math; return `(${fmtCoord(p[0] - ox)} ; ${fmtCoord(p[1] - oy)})`; };
 
-/* fond du plan, dessiné une fois par ville dans un canevas hors écran (1024 px) : sol, eau, rues, parcs, bâtiments, arbres, axes */
+/* fond du plan, dessiné une fois par ville dans un canevas hors écran (1024 px) : sol, eau, rues, parcs, bâtiments, arbres, quadrillage et axes */
 function baseLayer() {
   if (DRAFT.baseCity === W.id && DRAFT.base) return DRAFT.base;
   const N = 1024, cv = document.createElement('canvas'); cv.width = cv.height = N * 2;   /* dessiné deux fois plus fin que l'écran : il reste net quand on zoome */
@@ -108,25 +110,29 @@ function baseLayer() {
   for (let g = h0; g <= h1; g++) { c.beginPath(); c.moveTo(0, Y(g)); c.lineTo(N, Y(g)); c.stroke(); }
   c.lineWidth = 3.5; c.strokeStyle = '#d13448'; c.beginPath(); c.moveTo(0, Y(oy)); c.lineTo(N, Y(oy)); c.stroke();
   c.strokeStyle = '#1f6feb'; c.beginPath(); c.moveTo(X(ox), 0); c.lineTo(X(ox), N); c.stroke();
-  /* graduations : contre l'axe, ou à l'intérieur du plan quand l'origine est au bord */
-  const lx = Math.max(X(ox) + 6, 6), ly = Math.min(Y(oy) + 6, N - 30);
-  c.font = '800 24px sans-serif'; c.textBaseline = 'top'; c.lineWidth = 5; c.strokeStyle = 'rgba(243,241,234,0.95)';
-  const every = size > 14 ? 2 : 1;   /* un plan plus petit laisse la place de tout graduer */
-  const inPlan = v => v > 8 && v < N - 8;   /* pas de graduation coupée par le bord du plan */
-  for (let g = C.land[0]; g <= C.land[1]; g++) {
-    if ((g - ox) % every === 0 && g !== ox && inPlan(X(g))) { c.textAlign = 'center'; c.fillStyle = '#b91c1c'; c.strokeText(fmtCoord(g - ox), X(g), ly); c.fillText(fmtCoord(g - ox), X(g), ly); }
-    if ((g - oy) % every === 0 && g !== oy && inPlan(Y(g))) { c.textAlign = 'left'; c.fillStyle = '#1d4ed8'; c.strokeText(fmtCoord(g - oy), lx, Y(g) - 13); c.fillText(fmtCoord(g - oy), lx, Y(g) - 13); }
-  }
-  /* le nom et la flèche de chaque axe, du côté des valeurs croissantes */
-  const ay = clamp(Y(oy), 8, N - 8), ax = clamp(X(ox), 8, N - 8);
-  c.fillStyle = '#d13448'; c.beginPath(); c.moveTo(N - 2, ay); c.lineTo(N - 24, ay - 11); c.lineTo(N - 24, ay + 11); c.fill();
-  c.fillStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 2); c.lineTo(ax - 11, 24); c.lineTo(ax + 11, 24); c.fill();
-  c.font = '800 22px sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(243,241,234,0.95)'; c.textBaseline = 'middle';
-  const name = (t, x, y, al, col) => { c.textAlign = al; c.fillStyle = col; c.strokeText(t, x, y); c.fillText(t, x, y); };
-  name('abscisses', N - 30, ay > N - 60 ? ay - 52 : ay > 60 ? ay - 22 : ay + 46, 'right', '#b91c1c');   /* axe en bas du plan : au-dessus des graduations */
-  name('ordonnées', ax < N - 190 ? ax + 60 : ax - 20, 16, ax < N - 190 ? 'left' : 'right', '#1d4ed8');
   DRAFT.base = cv; DRAFT.baseCity = W.id;
   return cv;
+}
+
+/* sur un petit écran, le plan est réduit : tout ce qui se lit y est écrit plus gros */
+const texte = () => clamp(620 / ($('draftCv').clientWidth || 620), 1, 1.8);
+
+/* Les nombres des axes et leurs noms, écrits par-dessus le plan : contre l'axe, ou au bord quand il est hors de vue (plan zoomé, origine dans un coin) */
+function axisLabels(c, N, { X, Y, size }) {
+  const { ox, oy } = W.C.math, C = W.C, u = N / 1024 * texte(), px = 24 * u, lx = clamp(X(ox) + 6 * u, 6 * u, N - 60 * u), ly = clamp(Y(oy) + 6 * u, 6 * u, N - 30 * u), every = size * texte() > 14 ? 2 : 1;
+  const mot = (t, x, y, al, col, base) => { c.textAlign = al; c.textBaseline = base; c.fillStyle = col; c.strokeText(t, x, y); c.fillText(t, x, y); };
+  /* ni sous la flèche de l'axe, ni coupées par le bord du plan */
+  c.font = `800 ${px}px sans-serif`; c.lineJoin = 'round'; c.lineWidth = 5 * u; c.strokeStyle = 'rgba(243,241,234,0.95)';
+  for (let g = C.land[0]; g <= C.land[1]; g++) {
+    if ((g - ox) % every === 0 && g !== ox && X(g) > 8 && X(g) < N - 34 * u) mot(fmtCoord(g - ox), X(g), ly, 'center', '#b91c1c', 'top');
+    if ((g - oy) % every === 0 && g !== oy && Y(g) > 34 * u && Y(g) < N - 8) mot(fmtCoord(g - oy), lx, Y(g), 'left', '#1d4ed8', 'middle');
+  }
+  /* le nom et la flèche de chaque axe, du côté des valeurs croissantes */
+  const ay = clamp(Y(oy), 8 * u, N - 8 * u), ax = clamp(X(ox), 8 * u, N - 8 * u);
+  c.fillStyle = '#d13448'; c.beginPath(); c.moveTo(N - 2, ay); c.lineTo(N - 24 * u, ay - 11 * u); c.lineTo(N - 24 * u, ay + 11 * u); c.fill();
+  c.fillStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 2); c.lineTo(ax - 11 * u, 24 * u); c.lineTo(ax + 11 * u, 24 * u); c.fill();
+  c.font = `800 ${22 * u}px sans-serif`;
+  mot('abscisses', N - 30 * u, ay > 60 * u ? ay - 22 * u : ay + 46 * u, 'right', '#b91c1c', 'middle'); mot('ordonnées', ax < N - 190 * u ? ax + 24 * u : ax - 20 * u, 16 * u, ax < N - 190 * u ? 'left' : 'right', '#1d4ed8', 'middle');
 }
 
 /* une étiquette en pastille, centrée en (x, y) et gardée dans le canevas */
@@ -140,7 +146,7 @@ function pill(c, N, txt, x, y, bg, fg, px, border) {
 
 /* projections d'un point sur les deux axes, en pointillé ; avec « read », la valeur lue s'affiche sur chaque axe */
 function project(c, N, g, p, col, read) {
-  const { ox, oy } = W.C.math, u = N / 1024, ax = clamp(g.Y(oy), 0, N), ay = clamp(g.X(ox), 0, N), x = g.X(p[0]), y = g.Y(p[1]);
+  const { ox, oy } = W.C.math, u = N / 1024 * (N >= 600 ? texte() : 1), ax = clamp(g.Y(oy), 0, N), ay = clamp(g.X(ox), 0, N), x = g.X(p[0]), y = g.Y(p[1]);
   c.strokeStyle = col; c.lineWidth = Math.max(1, 2 * u); c.setLineDash([Math.max(2, 7 * u), Math.max(2, 6 * u)]);
   c.beginPath(); c.moveTo(x, y); c.lineTo(x, ax); c.moveTo(x, y); c.lineTo(ay, y); c.stroke(); c.setLineDash([]);
   if (!read) return;
@@ -150,10 +156,12 @@ function project(c, N, g, p, col, read) {
 
 /* le plan complet (fond, repères de l'énigme, tracés et points, détective, instruments) sur un canevas carré de taille N */
 function drawPlan(cv) {
-  const N = cv.width, c = cv.getContext('2d'), big = N >= 600, V = big ? planView() : W.C.view, g = view(N, V), { X, Y } = g, u = N / 1024;
+  const N = cv.width, c = cv.getContext('2d'), big = N >= 600, V = big ? planView() : W.C.view, g = view(N, V), { X, Y } = g, u = N / 1024 * (big ? texte() : 1);
   const base = baseLayer(), [fx, fy, full] = W.C.view, kb = base.width / full;
   c.drawImage(base, (V[0] - fx) * kb, base.height - (V[1] + V[2] - fy) * kb, V[2] * kb, V[2] * kb, 0, 0, N, N);
-  if (!big) {   /* miniature : les axes de la carte de fond y deviennent des fils ; on les repasse en épais, avec leurs flèches et une graduation sur trois */
+  if (big) axisLabels(c, N, g);
+  else {   /* miniature : le quadrillage et les axes de la carte de fond y deviennent des fils ; on les repasse en épais, avec les flèches et une graduation sur trois */
+    c.strokeStyle = 'rgba(71,85,105,0.3)'; c.lineWidth = N / 260; for (let k = W.C.land[0]; k <= W.C.land[1]; k++) { c.beginPath(); c.moveTo(X(k), 0); c.lineTo(X(k), N); c.moveTo(0, Y(k)); c.lineTo(N, Y(k)); c.stroke(); }
     const { ox, oy } = W.C.math, lw = Math.max(3, N / 70), ay = clamp(Y(oy), lw, N - lw), ax = clamp(X(ox), lw, N - lw), ar = lw * 2.6;
     c.lineWidth = lw; c.strokeStyle = '#d13448'; c.beginPath(); c.moveTo(0, ay); c.lineTo(N, ay); c.stroke();
     c.strokeStyle = '#1f6feb'; c.beginPath(); c.moveTo(ax, 0); c.lineTo(ax, N); c.stroke();
@@ -167,10 +175,12 @@ function drawPlan(cv) {
   }
   if (W.C.fete && W.C.fete.zone) { c.font = `${N * 0.075}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(W.C.fete.item.icon, X(W.C.fete.zone[0]), Y(W.C.fete.zone[1])); }   /* la zone de fête */
   if (S.proof && S.proof.prims) {   /* points et segments de l'énigme (repère maths) */
-    c.strokeStyle = '#f59e0b'; c.fillStyle = '#f59e0b'; c.lineWidth = Math.max(1.5, N / 220);
+    c.strokeStyle = '#f59e0b'; c.fillStyle = '#f59e0b'; c.lineWidth = N / (big ? 220 : 80);
     for (const p of S.proof.prims) {
-      if (p[0] === 'pt') { const w = toWorld(p[1]); c.beginPath(); c.arc(X(w[0]), Y(w[1]), Math.max(3, N / 110), 0, TAU); c.fill(); if (big && p[2] && p[2].length <= 2) pill(c, N, p[2], X(w[0]) + 20 * u, Y(w[1]) - 20 * u, '#fff', '#7c2d12', 20 * u, '#f59e0b'); }
+      if (p[0] === 'pt') { const w = toWorld(p[1]); c.beginPath(); c.arc(X(w[0]), Y(w[1]), N / (big ? 110 : 32), 0, TAU); c.fill(); if (big && p[2] && (p[2].length <= 2 || DEPART.on)) pill(c, N, p[2], X(w[0]) + 20 * u, Y(w[1]) - 20 * u, '#fff', '#7c2d12', 20 * u, '#f59e0b'); }
       else if (p[0] === 'seg' || p[0] === 'vec' || p[0] === 'axis') { const a = toWorld(p[1]), b = toWorld(p[2]); c.setLineDash(p[3] || p[0] === 'axis' ? [5, 4] : []); c.beginPath(); c.moveTo(X(a[0]), Y(a[1])); c.lineTo(X(b[0]), Y(b[1])); c.stroke(); c.setLineDash([]); }
+      else if (p[0] === 'circ' || p[0] === 'arc') { const o = toWorld(p[1]), [a0, a1] = p[0] === 'arc' ? [p[3], p[4]].map(d => -d * Math.PI / 180) : [0, -TAU]; c.setLineDash(p[0] === 'circ' ? [5, 4] : []); c.beginPath(); c.arc(X(o[0]), Y(o[1]), p[2] * g.k, a0, a1, a1 < a0); c.stroke(); c.setLineDash([]); }
+      else if (p[0] === 'poly') { c.beginPath(); p[1].forEach((q, i) => { const w = toWorld(q); if (i) c.lineTo(X(w[0]), Y(w[1])); else c.moveTo(X(w[0]), Y(w[1])); }); c.closePath(); c.stroke(); }
     }
   }
   const P = W.player;
@@ -359,11 +369,11 @@ function syncDraftUi() {
 /* panneau de droite : l'objectif et l'indice de la fiche (qu'on ne voit plus derrière le brouillon), et les points posés */
 function syncSide() {
   if (!DRAFT.open) return;
-  const v = cardView(), hint = $('draftGoalHint'), btn = $('btnDraftHint');
-  $('draftGoalTitle').textContent = v.title; $('draftGoalClue').textContent = v.clue;
+  const v = DEPART.on ? tryCard() : cardView(), hint = $('draftGoalHint'), btn = $('btnDraftHint');
+  $('draftGoalTitle').textContent = v.title; $('draftGoalClue').innerHTML = paint(v.clue);
   $('draftBag').innerHTML = EXPRESS.mode === 'story' && usesBag(W.id) ? `<div class="draft-group">Ma sacoche</div>${bagHtml()}` : '';
   hint.textContent = v.hint; hint.classList.toggle('show', v.shown);
-  btn.style.display = v.can ? '' : 'none'; btn.textContent = v.shown ? 'Masquer l\'indice' : '💡 Indice';
+  btn.style.display = v.can && !(S.calm && v.shown) ? '' : 'none'; btn.textContent = v.shown ? 'Masquer l\'indice' : '💡 Indice';
   const pts = DRAFT.strokes.filter(s => s.pt && !s.mark && !s.beacon), list = $('draftPts'); list.textContent = '';
   if (!pts.length) { const e = document.createElement('p'); e.className = 'draft-empty'; e.textContent = 'Outil Point : touche le plan pour poser A, B, C…'; list.appendChild(e); }
   pts.forEach((s, i) => {
@@ -388,10 +398,12 @@ export function bindDraft() {
   };
   group('Tracer', DRAFT_TOOLS, 'tool'); group('Trousse', TROUSSE_TOOLS, 'kit');
   const mag = document.createElement('button'); mag.className = 'draft-tool magnet'; mag.id = 'btnDraftMagnet'; mag.title = 'Aimant : les points et les instruments s\'accrochent aux points et au quadrillage'; mag.innerHTML = MAGNET_ICON; mag.append('Aimant'); tools.appendChild(mag);
+  const more = document.createElement('button'); more.className = 'draft-tool'; more.id = 'btnDraftMore'; more.innerHTML = svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>'); more.append('Plus'); tools.appendChild(more);   /* interface simple : cinq outils d'abord (styles.css), les autres à la demande */
   DRAFT_COLORS.forEach(col => { const b = document.createElement('button'); b.className = 'draft-col'; b.dataset.col = col; b.style.background = col; b.setAttribute('aria-label', 'Couleur ' + col); cols.appendChild(b); });
   tools.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.tool) DRAFT.tool = DRAFT.tool === b.dataset.tool ? null : b.dataset.tool;   /* un outil se pose en recliquant dessus : il reste la main */
+    if (b === more) tools.classList.add('all');
+    else if (b.dataset.tool) DRAFT.tool = DRAFT.tool === b.dataset.tool ? null : b.dataset.tool;   /* un outil se pose en recliquant dessus : il reste la main */
     else if (b.dataset.kit) trousseToggle(b.dataset.kit, planView()); else TROUSSE.magnet = !TROUSSE.magnet;
     SFX.click(); syncDraftUi(); redraw();
   });
@@ -399,7 +411,7 @@ export function bindDraft() {
   $('draftWidths').addEventListener('click', ev => { const b = ev.target.closest('[data-w]'); if (b) { DRAFT.width = Number(b.dataset.w); syncDraftUi(); } });
   $('miniMap').addEventListener('click', openDraft);
   $('btnDraftClose').addEventListener('click', closeDraft);
-  $('btnDraftHint').addEventListener('click', () => { $('btnCaseHint').click(); syncSide(); });   /* le même indice que sur la fiche, avec les mêmes conséquences */
+  $('btnDraftHint').addEventListener('click', () => { if (DEPART.on) tryHint(); else $('btnCaseHint').click(); syncSide(); });   /* le même indice que sur la fiche, avec les mêmes conséquences */
   $('btnDraftClear').addEventListener('click', () => { if (DRAFT.strokes.length) setStrokes([]); SFX.click(); });   /* « Tout effacer » s'annule aussi */
   $('btnDraftUndo').addEventListener('click', undoDraft); $('btnDraftRedo').addEventListener('click', redoDraft);
   document.addEventListener('keydown', ev => {   /* Ctrl+Z, Ctrl+Y ou Ctrl+Maj+Z quand le brouillon est ouvert */

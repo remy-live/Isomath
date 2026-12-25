@@ -117,7 +117,7 @@ export default {
         found: "« Sans le té, impossible de planter droit ! La fontainière a vu quelqu'un. »" },
       { lvl: '5e', title: 'La fontainière', at: [-3, 1], who: { id: 'fontainiere', name: 'La fontainière', look: 'ouvrier', off: [-0.5, -0.4] },
         clue: "La fontainière. Abscisse : l'opposé de 3. Ordonnée : −1 + 2.",
-        hint: "L'opposé de 3, c'est −3. Puis pars de −1 et monte de 2.",
+        hint: "L'opposé : le même nombre, de l'autre côté de 0. Puis pars de −1 et monte de 2.",
         found: "« Un oiseau énorme, qui faisait la roue ! Il est passé de l'autre côté de l'allée. »",
         proof: [['pt', [-3, 1], '(−3 ; 1)']] },
       { lvl: '5e', title: 'Le sculpteur', at: [3, 1], who: { id: 'sculpteur', name: 'Le sculpteur', look: 'peintre', off: [0.5, -0.4] },

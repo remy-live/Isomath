@@ -230,7 +230,7 @@ export default {
         proof: [['seg', [6, -4], [0, -2]], ['pt', [6, -4], ''], ['pt', [0, -2], ''], ['pt', [3, -3], 'milieu']] },
       { lvl: '5e', title: 'Le voleur', at: [4, 1], who: { id: 'chatfunambule', ...THIEF('Le Chat Funambule', '#57534e', '#292524'), off: [0.5, -0.45] },
         clue: "Le voleur se cache. Abscisse : l'opposé de −4. Ordonnée : 4 − 3.",
-        hint: "L'opposé de −4, c'est 4.",
+        hint: "L'opposé : le même nombre, de l'autre côté de 0.",
         found: "Le Chat Funambule ! « Tiens, ta vis… et celle du Compas d'Or. » Le Grand Chapiteau est ouvert !",
         proof: [['pt', [4, 1], '(4 ; 1)']] }
     ]

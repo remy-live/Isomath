@@ -4,19 +4,20 @@
    Les couleurs des axes, l'énoncé ligne par ligne et le prénom du joueur : ui/paint.js. */
 import { $, escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
+import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
 import { paint, paintClue } from './paint.js';
 
-const GUIDE = { fn: null, alt: null, acts: [], hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
+const GUIDE = { fn: null, alt: null, acts: [], step: null, hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
 
 /* text : la phrase, ou l'énoncé (clue : il se lit ligne par ligne) ; tale : l'histoire, en petit, au-dessus ; btn / fn : le gros bouton ; alt / altFn : le bouton discret, à sa gauche ;
-   aid : un coup de pouce, dessous ; acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »).
+   aid : un coup de pouce, dessous ; step : un nombre à régler avec − et +, puis à valider { axis ('x', 'y' ou 'z', sa couleur), v (ce qu'on affiche), move(±1), ok } ; acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »).
    Un message en cours (guideNote) prend la place de la phrase ; une erreur s'écrit dessous, et la ligne à revoir clignote. */
-export function guideSay({ text, clue = false, tale = '', aid = '', btn = '', fn = null, alt = '', altFn = null, acts = [], sub = '', dots = null, ok = false }) {
+export function guideSay({ text, clue = false, tale = '', aid = '', btn = '', fn = null, alt = '', altFn = null, acts = [], step = null, sub = '', dots = null, ok = false }) {
   const miss = GUIDE.note && GUIDE.axis !== null ? GUIDE.note : '';
   if (GUIDE.note && !miss) { text = GUIDE.note; clue = false; ok = ok || GUIDE.tone === 'ok'; sub = tale = ''; }
   if (miss) tale = sub = '';
-  const key = [text, clue, tale, miss, aid, btn, alt, ok, sub, dots, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts });
+  const key = [text, clue, tale, miss, aid, btn, alt, ok, sub, dots, step && step.axis + step.v, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts, step });
   if (key === GUIDE.key) return;
   const T = $('guideText'), fresh = T.dataset.txt !== text; GUIDE.key = key; T.dataset.txt = text;
   T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > 130); T.classList.toggle('words', !T.querySelector('.g-lx, .g-ly'));   /* words : pas de ligne à faire clignoter, seulement des mots */
@@ -24,6 +25,7 @@ export function guideSay({ text, clue = false, tale = '', aid = '', btn = '', fn
   for (const [id, txt] of [['guideTale', tale], ['guideMiss', miss || aid]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
   $('guideDots').innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => `<i class="${i < dots[0] ? 'done' : i === dots[0] ? 'cur' : ''}"></i>`).join('') : ''; $('guideDots').hidden = !dots;
+  if (step) { $('guideStepVal').textContent = step.v; $('guideStep').dataset.axis = step.axis; } $('guideStep').hidden = !step;
   $('guideActs').innerHTML = acts.map((a, i) => `<button data-i="${i}">${escHtml(a.label)}</button>`).join(''); $('guideActs').hidden = !acts.length;
   for (const [id, label] of [['btnGuide', btn], ['btnGuideAlt', alt]]) { $(id).textContent = label; $(id).hidden = !label; }
   $('guideRow').hidden = !btn && !alt;
@@ -63,7 +65,16 @@ export function tickGuide(cam, dt) {
 }
 export const guidePush = () => ($('guide').classList.contains('show') && !S.dlg ? GUIDE.push : 0);
 
+/* − et + : un appui change le nombre d'un pas, un appui long le fait défiler */
+function bindStep(id, d) {
+  const b = $(id); let timer = 0, held = false; const stop = () => { clearTimeout(timer); timer = 0; }, move = () => { if (GUIDE.step) { GUIDE.step.move(d); SFX.click(); } };
+  b.addEventListener('pointerdown', () => { held = true; stop(); move(); const again = () => { move(); timer = setTimeout(again, 130); }; timer = setTimeout(again, 450); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  b.addEventListener('click', () => { if (!held) move(); held = false; });   /* au clavier */
+}
+
 export function bindGuide() {
+  bindStep('btnStepLess', -1); bindStep('btnStepMore', 1); $('btnStepOk').addEventListener('click', () => { if (GUIDE.step) GUIDE.step.ok(); });
   $('btnGuide').addEventListener('click', guidePress);
   $('btnGuideAlt').addEventListener('click', () => { if (GUIDE.alt) GUIDE.alt(); });
   $('guideActs').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) GUIDE.acts[Number(b.dataset.i)].fn(); });

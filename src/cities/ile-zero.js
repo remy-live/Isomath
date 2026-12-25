@@ -76,7 +76,7 @@ export default {
         deliver: { item: { name: 'le chat du pêcheur', kind: 'cat', col: '#94a3b8', col2: '#475569' }, spots: [[4, 0], [3, -4], [6, -4]],
           wrong: p => `« Ce n'est pas le mien ! Celui-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien était au symétrique du point (−4 ; 0) par rapport à l'origine. »` },
         clue: "Le chat du pêcheur est au symétrique de (−4 ; 0) par rapport à O. Rapporte-le au pêcheur, près de (−3 ; 0).",
-        hint: "Par rapport à O, les deux nombres deviennent leurs opposés. L'opposé de −4, c'est 4.",
+        hint: "Par rapport à O, les deux nombres deviennent leurs opposés.",
         found: "« Sardine ! Merci. Il a vu une barque filer vers l'autre rive. »",
         proof: [['pt', [4, 0], 'le bon'], ['pt', [-3, 0], '']] },
       { lvl: '5e', title: 'Les opposés', at: [6, -3], who: { id: 'raton', ...THIEF('Le Raton Relatif', '#9ca3af', '#e5e7eb'), off: [0.63, -0.63] },

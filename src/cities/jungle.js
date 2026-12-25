@@ -197,7 +197,7 @@ export default {
         proof: [['seg', [-1, 5], [7, 1]], ['pt', [-1, 5], ''], ['pt', [7, 1], ''], ['pt', [3, 3], 'milieu']] },
       { lvl: '5e', title: 'Le voleur', at: [-5, 4], who: { id: 'chatliane', ...THIEF('Le Chat Liane', '#4d7c0f', '#fde047'), off: [-0.4, 0.45] },
         clue: "Le voleur se cache. Abscisse : −2 − 3. Ordonnée : l'opposé de −4.",
-        hint: "Pars de −2 et descends de 3. L'opposé de −4, c'est 4.",
+        hint: "Pars de −2 et descends de 3. L'opposé : le même nombre, de l'autre côté de 0.",
         found: "Le Chat Liane ! « Voilà le miroir. » Et regarde : la porte du temple perdu est ouverte !",
         proof: [['pt', [-5, 4], '(−5 ; 4)']] }
     ]

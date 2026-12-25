@@ -146,7 +146,7 @@ export default {
         found: "« Halte ! Ah, c'est toi, détective. Passe le pont : le palefrenier a vu quelqu'un rôder. »" },
       { lvl: '5e', title: 'Le palefrenier', at: [4, -2], who: { id: 'palefrenier', name: 'Le palefrenier', look: 'palefrenier', off: [0.5, 0.35] },
         clue: "Le palefrenier est dans la cour. Abscisse : l'opposé de −4. Ordonnée : −6 + 4.",
-        hint: "L'opposé de −4, c'est 4. Et −6 + 4 : pars de −6 et monte de 4.",
+        hint: "L'opposé : le même nombre, de l'autre côté de 0. Et −6 + 4 : pars de −6 et monte de 4.",
         found: "« Une ombre a sauté par-dessus le foin, puis a filé chez le forgeron ! »",
         proof: [['pt', [4, -2], '(4 ; −2)']] },
       { lvl: '5e', title: 'Le forgeron', at: [-4, -2], who: { id: 'forgeron', name: 'Le forgeron', look: 'forgeron', off: [-0.3, 0.55] },

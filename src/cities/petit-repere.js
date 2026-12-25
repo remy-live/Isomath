@@ -67,7 +67,7 @@ export default {
         proof: [['pt', [14, 4], 'le bon'], ['pt', [4, 14], 'inversé'], ['pt', [9, 4], '']] },
       { lvl: '6e', title: 'Au milieu de la rue', at: [9, 14], who: { id: 'chatzero', ...THIEF('Le Chat Zigzag', '#374151', '#111827'), off: [0.63, 0.63] },
         clue: "Le voleur se cache près du milieu de la rue, entre (4 ; 14) et (14 ; 14).",
-        hint: "L'ordonnée reste 14. Abscisse du milieu : (4 + 14) ÷ 2.",
+        hint: "Les deux points ont la même ordonnée. Abscisse du milieu : (4 + 14) ÷ 2.",
         found: "Le Chat Zigzag ! « Je rends l'étui. Mais le Compas, lui, est au Musée de Géomé-Ville… et mes amis y sont déjà ! »",
         proof: [['seg', [4, 14], [14, 14]], ['pt', [4, 14], ''], ['pt', [14, 14], ''], ['pt', [9, 14], 'milieu']] }
     ]

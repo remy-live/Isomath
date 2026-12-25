@@ -87,7 +87,7 @@
     </div>
   </aside>
 
-  <div class="guide" id="guide"><div class="guide-dots" id="guideDots" hidden></div><span class="guide-time" id="guideTime" hidden></span><small id="guideTale" hidden></small><p id="guideText" role="status"></p><small id="guideMiss" hidden></small><small id="guideSub" hidden></small><div class="guide-acts" id="guideActs" hidden></div>
+  <div class="guide" id="guide"><div class="guide-dots" id="guideDots" hidden></div><span class="guide-time" id="guideTime" hidden></span><small id="guideTale" hidden></small><p id="guideText" role="status"></p><small id="guideMiss" hidden></small><small id="guideSub" hidden></small><div class="guide-step" id="guideStep" role="group" aria-label="Ta réponse" hidden><button id="btnStepLess" aria-label="Un de moins">−</button><output id="guideStepVal"></output><button id="btnStepMore" aria-label="Un de plus">+</button><button class="guide-btn" id="btnStepOk">Valider</button></div><div class="guide-acts" id="guideActs" hidden></div>
     <div class="guide-row" id="guideRow"><button class="guide-alt" id="btnGuideAlt"></button><button class="guide-btn" id="btnGuide"></button></div></div>
   <div class="lift-panel" id="liftPanel" role="group" aria-label="L'ascenseur" hidden></div><div class="floor-chip" id="floorChip" hidden></div>
   <button class="guide-skip" id="btnGuideSkip">Passer</button>
@@ -97,7 +97,7 @@
   <div class="joy" id="joy"><div class="joy-knob" id="joyKnob"></div></div>
 
   <div class="bottom-left">
-    <button class="minimap" id="miniMap" title="Brouillon : agrandir le plan pour dessiner (C)" aria-label="Ouvrir le brouillon"><canvas id="miniCv" width="320" height="320"></canvas><span>Plan · brouillon</span></button>
+    <button class="minimap" id="miniMap" title="Brouillon : agrandir le plan pour dessiner (C)" aria-label="Ouvrir le brouillon"><canvas id="miniCv" width="320" height="320"></canvas><span>Dessiner</span></button>
     <div class="ruler-banner" id="rulerBanner"><span id="rulerText">Règle : clique un premier point</span><button class="pbtn" id="btnClearRuler" style="padding:2px 7px">Effacer</button><button class="pbtn" id="btnCloseRuler" style="padding:2px 7px" aria-label="Ranger la règle">✕</button></div>
     <div class="coord-pill" id="coordPill"><span id="coordText">📍 —</span><span id="snapBadge" style="color:var(--blue);font-weight:700"></span></div>
   </div>
@@ -171,7 +171,7 @@
         <span class="draft-cols" id="draftColors"></span>
         <span class="seg-group" id="draftWidths"><button class="seg-btn" data-w="3">fin</button><button class="seg-btn" data-w="7">épais</button></span>
         <span class="seg-group"><button class="seg-btn" id="btnDraftUndo" title="Annuler (Ctrl+Z)" aria-label="Annuler le dernier tracé">↶ Annuler</button><button class="seg-btn" id="btnDraftRedo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir le tracé annulé">↷ Rétablir</button></span>
-        <span class="seg-group"><button class="seg-btn" id="btnDraftZoomOut" title="Dézoomer" aria-label="Dézoomer le plan">−</button><button class="seg-btn" id="btnDraftZoomIn" title="Zoomer (molette, ou deux doigts)" aria-label="Zoomer dans le plan">＋</button><button class="seg-btn" id="btnDraftZoomFit" disabled title="Revoir tout le plan" aria-label="Revoir tout le plan">Tout voir</button></span>
+        <span class="seg-group" id="draftZooms"><button class="seg-btn" id="btnDraftZoomOut" title="Dézoomer" aria-label="Dézoomer le plan">−</button><button class="seg-btn" id="btnDraftZoomIn" title="Zoomer (molette, ou deux doigts)" aria-label="Zoomer dans le plan">＋</button><button class="seg-btn" id="btnDraftZoomFit" disabled title="Revoir tout le plan" aria-label="Revoir tout le plan">Tout voir</button></span>
         <button class="pbtn" id="btnDraftClear">Tout effacer</button>
         <button class="pbtn green" id="btnDraftClose">Fermer</button>
       </div>

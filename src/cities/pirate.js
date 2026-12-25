@@ -145,7 +145,7 @@ export default {
         deliver: { item: { name: 'le chat du coq', kind: 'cat', col: '#1f2937', col2: '#f8fafc' }, spots: [[1, 5], [0, 5], [1, 3]],
           wrong: p => `« Ce n'est pas Biscuit ! Ce chat-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse vaut 10⁰, et son ordonnée 2³ − 3. »` },
         clue: "Le chat. Abscisse : 10⁰. Ordonnée : 2³ − 3. Rapporte-le au coq, le cuisinier du bord, en (−2 ; −4).",
-        hint: "10⁰, c'est 1. Et 2³, c'est 2 × 2 × 2.",
+        hint: "10², c'est 100. 10¹, c'est 10. On divise par 10 à chaque fois. Et 2³, c'est 2 × 2 × 2.",
         found: "« Biscuit ! Merci. Il crache vers la pointe du navire… »",
         proof: [['pt', [-2, -4], ''], ['pt', [1, 5], 'le bon']] },
       { lvl: '4e', title: 'Le voleur', at: [0, 6], who: { id: 'crabehypotenuse', ...THIEF('Le Crabe Hypoténuse', '#dc2626', '#fca5a5'), off: [0.4, -0.4] },

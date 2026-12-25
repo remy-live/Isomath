@@ -1,5 +1,5 @@
 /* Exécuté DANS la page, avec l'interface simple. Un joueur qui ne comprend rien doit finir chaque enquête : il touche « Aide-moi » jusqu'à ce qu'on
-   l'accompagne, va là où la bulle le montre, et presse le gros bouton. SIMPLE_VILLES (liste) limite l'essai. */
+   l'accompagne, valide n'importe quoi quand le jeu lui demande de chercher, regarde la réponse, va là où la bulle le montre, et presse le gros bouton. SIMPLE_VILLES (liste) limite l'essai. */
 (async () => {
   const G = window.IsoMacro, W = G.W, S = G.S, el = id => document.getElementById(id), run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); };
   const press = b => { if (!b.hidden) b.click(); }, reports = [];
@@ -11,8 +11,12 @@
     if (G.TABLE.g) { G.solveTable(); run(60); return; }
     const cue = document.querySelector('#liftPanel:not([hidden]) .cue'); if (cue) { cue.click(); run(170); return; }   /* l'ascenseur du Grand Hôtel : le bouton de l'étage clignote */
     const main = el('btnGuide'), alt = el('btnGuideAlt'), txt = el('guideText').textContent;
-    if (/^(Nouvel|Des passants|Un habitant|C'est la fête)/.test(txt) || (!main.hidden && /Oui, montre-moi/.test(main.textContent))) { press(main); return; }
-    if (!alt.hidden && /moi/.test(alt.textContent)) { press(alt); return; }
+    if (/^(Nouvel|Des passants|Un habitant|C'est la fête)/.test(txt) || (!main.hidden && /^Oui$/.test(main.textContent))) { press(main); return; }
+    if (/^On revoit/.test(txt)) { press(alt); return; }   /* une notion à revoir : « Non merci » */
+    if (!el('guideStep').hidden && main.hidden) {   /* on cherche ensemble : il valide n'importe quoi, jusqu'à pouvoir demander la réponse */
+      const voir = [...el('guideActs').children].find(b => /Voir la réponse/.test(b.textContent)); if (voir) voir.click(); else for (let k = 0; k < 3 && !el('guideStep').hidden; k++) { el('btnStepOk').click(); run(2); } return;
+    }
+    if (!alt.hidden && /moi|ensemble/.test(alt.textContent)) { press(alt); return; }
     const r = G.MARKS.ring, d = r ? G.toWorld(r) : null;
     if (d && Math.hypot(W.player.x - d[0], W.player.y - d[1]) > 0.35 && (main.hidden || hurry)) { G.walkTo(d[0], d[1]); for (let k = 0; k < 60 && W.player.path && !S.dlg; k++) run(15); run(3); if (hurry) { W.player.x = d[0]; W.player.y = d[1]; } return; }
     if (!main.hidden) { press(main); for (let k = 0; k < 14 && !S.dlg; k++) run(12); return; }

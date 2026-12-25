@@ -19,7 +19,7 @@ import { POV } from './pov.js';
 import { startReveal } from './reveal.js';
 import { earnPov, povUnlockPage } from './reward.js';
 import { SAVE, saveGame } from './save.js';
-import { SIMPLE } from './simple.js';
+import { ledThere, SIMPLE } from './simple.js';
 import { GRADES, MASTER, recordSkill } from './skills.js';
 import { S } from './state.js';
 import { recordMiss } from './suivi.js';
@@ -295,7 +295,7 @@ export function expressReveal() {
 }
 
 /* Interface simple : pas de chrono. Trois étoiles du premier coup, deux après une erreur ou un indice, une quand on s'est fait accompagner. */
-function starsFor(t, par, pen) { if (SIMPLE.on) return SIMPLE.help === 2 ? 1 : pen ? 2 : 3; return pen === 0 && t <= par ? 3 : pen <= 1 && t <= par * 2 ? 2 : 1; }
+function starsFor(t, par, pen) { if (SIMPLE.on) return ledThere() ? 1 : pen ? 2 : 3; return pen === 0 && t <= par ? 3 : pen <= 1 && t <= par * 2 ? 2 : 1; }
 
 function nextSuspect(e) {
   const free = SUSPECTS.filter(s => !e.suspects.includes(s.id));

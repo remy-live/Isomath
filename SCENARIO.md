@@ -113,7 +113,7 @@ Identifiant : `village` • pièce à retrouver : l'étui • 1 carreau = 100 m 
 
 - **Énoncé** : Le voleur se cache près du milieu de la rue, entre (4 ; 14) et (14 ; 14).
 - **Réponse** : aller en **(9 ; 14)** et inspecter (témoin : Le Chat Zigzag).
-- **Indice** : L'ordonnée reste 14. Abscisse du milieu : (4 + 14) ÷ 2.
+- **Indice** : Les deux points ont la même ordonnée. Abscisse du milieu : (4 + 14) ÷ 2.
 - **Ce qu'on apprend** : Le Chat Zigzag ! « Je rends l'étui. Mais le Compas, lui, est au Musée de Géomé-Ville… et mes amis y sont déjà ! »
 
 ## ▦ Géomé-Ville — « Le Vol du Compas d'Or »
@@ -353,7 +353,7 @@ Identifiant : `zero` • pièce à retrouver : la mine de crayon • Origine O a
 - **Énoncé** : Le chat du pêcheur est au symétrique de (−4 ; 0) par rapport à O. Rapporte-le au pêcheur, près de (−3 ; 0).
 - **Livraison** : le chat du pêcheur. Bon animal en **(4 ; 0)** ; leurres en (3 ; −4), (6 ; −4).
 - **Destinataire** : Le pêcheur, en (−3 ; 0).
-- **Indice** : Par rapport à O, les deux nombres deviennent leurs opposés. L'opposé de −4, c'est 4.
+- **Indice** : Par rapport à O, les deux nombres deviennent leurs opposés.
 - **Ce qu'on apprend** : « Sardine ! Merci. Il a vu une barque filer vers l'autre rive. »
 
 ### Étape 6 — Les opposés (5e)
@@ -626,7 +626,7 @@ Identifiant : `tortue` • pièce à retrouver : la pointe de rechange • 1 car
 - **Énoncé** : Le chien est au milieu de (5 ; 13) et (13 ; 13). Ramène-le à la gardienne, en (13 ; 9).
 - **Livraison** : le chien de la gardienne. Bon animal en **(9 ; 13)** ; leurres en (5 ; 13), (13 ; 5).
 - **Destinataire** : La gardienne du phare, en (13 ; 9).
-- **Indice** : L'ordonnée reste 13. Abscisse du milieu : (5 + 13) ÷ 2.
+- **Indice** : Les deux points ont la même ordonnée. Abscisse du milieu : (5 + 13) ÷ 2.
 - **Ce qu'on apprend** : « Écume ! Te voilà ! Il a flairé le voleur : de l'autre côté de l'île. »
 
 ### Étape 5 — De l'autre côté de l'île (5e)
@@ -640,7 +640,7 @@ Identifiant : `tortue` • pièce à retrouver : la pointe de rechange • 1 car
 
 - **Énoncé** : Le trésor est sur le chemin, à la même distance de (5 ; 5) et de (13 ; 5).
 - **Réponse** : aller en **(9 ; 5)** et inspecter (témoin : Le Chat Corsaire).
-- **Indice** : C'est le milieu : (5 + 13) ÷ 2. L'ordonnée reste 5.
+- **Indice** : Les deux points ont la même ordonnée. Abscisse du milieu : (5 + 13) ÷ 2.
 - **Ce qu'on apprend** : Le Chat Corsaire ! « Mon île déserte ne l'était pas assez… Tiens, la pointe de rechange du Compas. »
 
 ## ⛰ Mont-Gradin — « Les Marches du Trésor »
@@ -1107,7 +1107,7 @@ Identifiant : `chateau` • pièce à retrouver : la charnière • 1 carreau = 
 
 - **Énoncé** : Le palefrenier est dans la cour. Abscisse : l'opposé de −4. Ordonnée : −6 + 4.
 - **Réponse** : aller en **(4 ; −2)** et inspecter (témoin : Le palefrenier).
-- **Indice** : L'opposé de −4, c'est 4. Et −6 + 4 : pars de −6 et monte de 4.
+- **Indice** : L'opposé : le même nombre, de l'autre côté de 0. Et −6 + 4 : pars de −6 et monte de 4.
 - **Ce qu'on apprend** : « Une ombre a sauté par-dessus le foin, puis a filé chez le forgeron ! »
 
 ### Étape 3 — Le forgeron (5e)
@@ -1387,7 +1387,7 @@ Identifiant : `cirque` • pièce à retrouver : la vis de réglage • 1 carrea
 
 - **Énoncé** : Le voleur se cache. Abscisse : l'opposé de −4. Ordonnée : 4 − 3.
 - **Réponse** : aller en **(4 ; 1)** et inspecter (témoin : Le Chat Funambule).
-- **Indice** : L'opposé de −4, c'est 4.
+- **Indice** : L'opposé : le même nombre, de l'autre côté de 0.
 - **Ce qu'on apprend** : Le Chat Funambule ! « Tiens, ta vis… et celle du Compas d'Or. » Le Grand Chapiteau est ouvert !
 
 ### Manipulations
@@ -1609,7 +1609,7 @@ Identifiant : `stade` • pièce à retrouver : la vis de blocage • 1 carreau 
 
 - **Énoncé** : L'arbitre est au milieu du segment qui relie les deux buts, (4,8 ; 7) et (9,2 ; 7).
 - **Réponse** : aller en **(7 ; 7)** et inspecter (témoin : L'arbitre).
-- **Indice** : L'ordonnée reste 7. Abscisse du milieu : (4,8 + 9,2) ÷ 2.
+- **Indice** : Les deux points ont la même ordonnée. Abscisse du milieu : (4,8 + 9,2) ÷ 2.
 - **Ce qu'on apprend** : « Le fuyard a filé vers le virage ! Et la soigneuse cherche son chien. »
 
 ### Étape 4 — Le chien de la soigneuse (6e)
@@ -1770,7 +1770,7 @@ Identifiant : `tresor` • pièce à retrouver : la pointe d'or • 1 carreau = 
 
 - **Énoncé** : Le vieux pirate. Abscisse : l'opposé de 4. Ordonnée : −3 + 5.
 - **Réponse** : aller en **(−4 ; 2)** et inspecter (témoin : Le vieux pirate).
-- **Indice** : L'opposé de 4, c'est −4. Puis pars de −3 et monte de 5.
+- **Indice** : L'opposé : le même nombre, de l'autre côté de 0. Puis pars de −3 et monte de 5.
 - **Ce qu'on apprend** : « Hé hé… La carte, c'est la cartographe qui l'a ! »
 
 ### Étape 3 — La cartographe (5e)
@@ -2003,7 +2003,7 @@ Identifiant : `jardin` • pièce à retrouver : le té de traçage • 1 carrea
 
 - **Énoncé** : La fontainière. Abscisse : l'opposé de 3. Ordonnée : −1 + 2.
 - **Réponse** : aller en **(−3 ; 1)** et inspecter (témoin : La fontainière).
-- **Indice** : L'opposé de 3, c'est −3. Puis pars de −1 et monte de 2.
+- **Indice** : L'opposé : le même nombre, de l'autre côté de 0. Puis pars de −1 et monte de 2.
 - **Ce qu'on apprend** : « Un oiseau énorme, qui faisait la roue ! Il est passé de l'autre côté de l'allée. »
 
 ### Étape 3 — Le sculpteur (5e)
@@ -2885,7 +2885,7 @@ Identifiant : `pirate` • pièce à retrouver : le compas de marine • 1 carre
 - **Énoncé** : Le chat. Abscisse : 10⁰. Ordonnée : 2³ − 3. Rapporte-le au coq, le cuisinier du bord, en (−2 ; −4).
 - **Livraison** : le chat du coq. Bon animal en **(1 ; 5)** ; leurres en (0 ; 5), (1 ; 3).
 - **Destinataire** : Le coq, en (−2 ; −4).
-- **Indice** : 10⁰, c'est 1. Et 2³, c'est 2 × 2 × 2.
+- **Indice** : 10², c'est 100. 10¹, c'est 10. On divise par 10 à chaque fois. Et 2³, c'est 2 × 2 × 2.
 - **Ce qu'on apprend** : « Biscuit ! Merci. Il crache vers la pointe du navire… »
 
 ### Étape 5 — Le voleur (4e)
@@ -3163,7 +3163,7 @@ Identifiant : `musee` • pièce à retrouver : le rapporteur doré • 1 carrea
 
 - **Énoncé** : Le guide de la galerie. Abscisse : l'opposé de 5. Ordonnée : 1 − 3.
 - **Réponse** : aller en **(−5 ; −2)** et inspecter (témoin : Le guide de la galerie).
-- **Indice** : L'opposé de 5, c'est −5. Puis pars de 1 et descends de 3.
+- **Indice** : L'opposé : le même nombre, de l'autre côté de 0. Puis pars de 1 et descends de 3.
 - **Ce qu'on apprend** : « Des pas sur le marbre, puis plus rien. Demande à la conservatrice. »
 
 ### Étape 3 — La conservatrice (5e)
@@ -3260,7 +3260,7 @@ Identifiant : `jungle` • pièce à retrouver : le miroir de visée • 1 carre
 
 - **Énoncé** : Le voleur se cache. Abscisse : −2 − 3. Ordonnée : l'opposé de −4.
 - **Réponse** : aller en **(−5 ; 4)** et inspecter (témoin : Le Chat Liane).
-- **Indice** : Pars de −2 et descends de 3. L'opposé de −4, c'est 4.
+- **Indice** : Pars de −2 et descends de 3. L'opposé : le même nombre, de l'autre côté de 0.
 - **Ce qu'on apprend** : Le Chat Liane ! « Voilà le miroir. » Et regarde : la porte du temple perdu est ouverte !
 
 ### Manipulations
@@ -3951,7 +3951,7 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 
 - **Énoncé** : La botaniste. Abscisse : le nombre de milliers dans 11 400. Ordonnée : le chiffre des centaines de 23 468.
 - **Réponse** : aller en **(11 ; 4)** et inspecter (témoin : La botaniste).
-- **Indice** : 11 400, c'est 11 milliers et 400 unités. Les centaines : le troisième chiffre en partant de la droite.
+- **Indice** : Un millier, c'est 1 000 : combien de fois dans 11 400 ? Les centaines : le troisième chiffre en partant de la droite.
 - **Ce qu'on apprend** : « Le voleur a laissé une grosse empreinte ! »
 - **Question** : Dans 11 400, quel est le nombre de milliers ? → **11** (11 400 = 11 milliers + 400. Le chiffre des milliers est 1, mais le nombre de milliers est 11.)
 
@@ -3975,7 +3975,7 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 - **Énoncé** : Le bébé tricératops. Abscisse : les millions dans 9 000 000. Ordonnée : les centaines dans 500. Ramène-le en (8 ; 11).
 - **Livraison** : le bébé tricératops. Bon animal en **(9 ; 5)** ; leurres en (11 ; 7), (3 ; 9).
 - **Destinataire** : La chamane, en (8 ; 11).
-- **Indice** : 9 000 000, c'est 9 millions. 500, c'est 5 centaines.
+- **Indice** : Un million s'écrit avec six zéros. Une centaine, c'est 100 : combien de fois dans 500 ?
 - **Ce qu'on apprend** : « Tricot ! Merci. L'ombre se cache au bord de la mare. »
 
 ### Étape 6 — Le voleur (5e)

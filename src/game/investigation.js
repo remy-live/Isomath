@@ -26,7 +26,7 @@ import { earnPov, povUnlockPage } from './reward.js';
 import { codeAction, doCodeAction } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame } from './save.js';
 import { doSideAction, SIDE, sideAction, strayDogAction, talkGiver } from './sidequests.js';
-import { SIMPLE, tellTale } from './simple.js';
+import { ledThere, SIMPLE, tellTale } from './simple.js';
 import { S, seeAll } from './state.js';
 import { recordMiss, recordSolved, themeOf } from './suivi.js';
 import { traceHeading, traceSvg } from './traces.js';
@@ -90,10 +90,13 @@ export function tickAutoSteps() {
 /* ce que dit le témoin, précédé de son nom ; ou ce que l'on voit */
 const spoken = st => (st.who && /^«/.test(st.found) ? `${st.who.name} : ${st.found}` : st.found);
 
+/* le dessin de la solution d'une étape, dans la grande enquête ou une affaire ; null si ses nombres ont été changés (game/variantes.js) */
+export const proofOf = st => (st.proof && !(EXPRESS.mode === 'story' && variante(W.id, prog(W.id).step)) ? st.proof : null);
+
 export function solveStep() {
   if (EXPRESS.mode !== 'story') { expressSolve(); return; }
   const q = QUESTS[W.id], p = prog(W.id), st = q.steps[p.step], last = p.step === q.steps.length - 1, t = toWorld(st.at), P = W.player;
-  S.proof = st.proof && !variante(W.id, p.step) ? { prims: st.proof, t: 0 } : null; S.wrong = null; S.quizFails = 0; P.path = null;
+  S.proof = proofOf(st) && { prims: st.proof, t: 0 }; S.wrong = null; S.quizFails = 0; P.path = null;
   const n = st.who && W.npcs.find(k => k.id === st.who.id);
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
   SFX.ok(); burstConfetti(t[0], t[1]);
@@ -102,7 +105,7 @@ export function solveStep() {
   if (n) startReveal(n.x, n.y, { hold, step: p.step }); else startReveal(t[0], t[1], { away: st.trace ? traceHeading(q, p.step) : null, hold, step: p.step });
   const done = () => {
     if (n) { n.talking = false; if (inBubble) n.talkUntil = W.time + 4; }
-    const helped = SIMPLE.on && SIMPLE.help === 2, errs = p.fails + S.quizFails; recordSolved(themeOf(st), errs, helped);
+    const helped = SIMPLE.on && ledThere(), errs = p.fails + S.quizFails; recordSolved(themeOf(st), errs, helped);
     const stars = clamp(3 - (SIMPLE.on ? (helped ? 1 : 0) : p.fails) - S.quizFails, 1, 3), pov = SIMPLE.on ? null : earnPov(stars);   /* interface simple : se tromper ne coûte rien, se faire accompagner jusqu'au bout coûte une étoile */
     p.stars[p.step] = stars; p.step++; p.fails = 0; clearDraft(); saveGame(); updateCard(); renderProgress();
     if (last) chapterDone(pov, SIMPLE.on && !st.quiz ? st : null); else {

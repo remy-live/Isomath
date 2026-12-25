@@ -118,7 +118,7 @@ export default {
         found: "« La vitrine était ouverte ce matin ! Le guide de la galerie a entendu du bruit. »" },
       { lvl: '5e', title: 'Le guide de la galerie', at: [-5, -2], who: { id: 'guidemusee', name: 'Le guide de la galerie', look: 'guide', off: [0.5, 0.4] },
         clue: "Le guide de la galerie. Abscisse : l'opposé de 5. Ordonnée : 1 − 3.",
-        hint: "L'opposé de 5, c'est −5. Puis pars de 1 et descends de 3.",
+        hint: "L'opposé : le même nombre, de l'autre côté de 0. Puis pars de 1 et descends de 3.",
         found: "« Des pas sur le marbre, puis plus rien. Demande à la conservatrice. »",
         proof: [['pt', [-5, -2], '(−5 ; −2)']] },
       { lvl: '5e', title: 'La conservatrice', at: [5, -2], who: { id: 'conservatrice', name: 'La conservatrice', look: 'ingenieure', off: [0.4, 0.5] },

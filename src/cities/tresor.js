@@ -104,7 +104,7 @@ export default {
         found: "« Enfin quelqu'un ! Le vieux pirate sait où est la pointe d'or. »" },
       { lvl: '5e', title: 'Le vieux pirate', at: [-4, 2], who: { id: 'vieuxpirate', name: 'Le vieux pirate', look: 'capitaine', off: [0.5, 0.4] },
         clue: "Le vieux pirate. Abscisse : l'opposé de 4. Ordonnée : −3 + 5.",
-        hint: "L'opposé de 4, c'est −4. Puis pars de −3 et monte de 5.",
+        hint: "L'opposé : le même nombre, de l'autre côté de 0. Puis pars de −3 et monte de 5.",
         found: "« Hé hé… La carte, c'est la cartographe qui l'a ! »",
         proof: [['pt', [-4, 2], '(−4 ; 2)']] },
       { lvl: '5e', title: 'La cartographe', at: [4, 2], who: { id: 'cartographe', name: 'La cartographe', look: 'exploratrice', off: [0.3, -0.55] },
