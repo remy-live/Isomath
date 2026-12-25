@@ -1,8 +1,9 @@
 /* L'écran « Qui joue ? » : choisir son profil, en créer un, le renommer ou le supprimer (game/profiles.js).
-   Il s'ouvre au lancement, et depuis l'accueil pour changer de joueur. Un nouveau joueur commence par la présentation du jeu (game/welcome.js). */
+   Il s'ouvre au lancement, et depuis l'accueil pour changer de joueur. Un nouveau joueur commence par la présentation du jeu (game/depart.js). */
 import { $, escHtml } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
-import { createProfile, curProfile, deleteProfile, PROFILE_ICONS, profiles, profileStars, renameProfile, selectProfile } from '../game/profiles.js';
+import { createProfile, curProfile, deleteProfile, PROFILE_ICONS, profiles, renameProfile, saveOf, selectProfile } from '../game/profiles.js';
+import { starSum } from '../game/save.js';
 import { wantsSimple } from '../game/simple.js';
 import { openHome, playMode } from './hud.js';
 
@@ -23,7 +24,7 @@ function tools(p) {
 function render() {
   const list = profiles(), form = adding || !list.length, box = $('profilBody');
   icon = PROFILE_ICONS.find(i => !list.some(p => p.icon === i)) || icon;
-  box.innerHTML = `${list.length ? `<div class="profil-list">${list.map(p => `<div class="profil-card"><button class="profil-go" data-id="${p.id}"><span class="profil-icon">${p.icon}</span><b>${escHtml(p.name)}</b><small>${profileStars(p)} ★</small></button>
+  box.innerHTML = `${list.length ? `<div class="profil-list">${list.map(p => `<div class="profil-card"><button class="profil-go" data-id="${p.id}"><span class="profil-icon">${p.icon}</span><b>${escHtml(p.name)}</b><small>${Object.values(saveOf(p).cities || {}).reduce((a, c) => a + starSum(c), 0)} ★</small></button>
       ${tools(p)}</div>`).join('')}</div>` : ''}
     ${form ? `<form class="profil-form" id="profilForm"><label for="profilName">${list.length ? 'Nouveau joueur : ton prénom' : 'Écris ton prénom'}</label>
       <input id="profilName" maxlength="14" autocomplete="off" placeholder="Prénom">

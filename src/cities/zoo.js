@@ -165,7 +165,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la fermière', at: [5, 3], who: { id: 'livr', name: 'La fermière', look: 'fermiere', off: [-0.5, -0.35] },
         deliver: { item: { name: 'le chien de la fermière', kind: 'dog', col: '#f5f5f4', col2: '#1f2937' }, spots: [[5, 9], [9, 5], [3, 9]],
           wrong: p => `« Ce n'est pas Domino ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même abscisse que moi, 5, et une ordonnée trois fois plus grande que la mienne. »` },
-        clue: "Le chien a la même abscisse que la fermière (5 ; 3), et une ordonnée trois fois plus grande. Ramène-le-lui.",
+        clue: "Le chien de la fermière (5 ; 3). Abscisse : la même. Ordonnée : trois fois plus grande. Ramène-le-lui.",
         hint: "L'abscisse reste 5. Ordonnée : 3 × 3.",
         found: "« Domino ! Merci. Il grogne vers la nurserie… Le photographe a tout vu ! »",
         proof: [['seg', [5, 3], [5, 9], 1], ['pt', [5, 3], ''], ['pt', [5, 9], 'le bon']] },
@@ -176,7 +176,7 @@ export default {
         quiz: { q: 'Quel est le nombre de dizaines de 205 ?', opts: ['20', '0', '2', '205'], ok: 0, why: '205 = 20 dizaines et 5 unités. Le chiffre des dizaines est 0, mais le nombre de dizaines est 20.' },
         proof: [['pt', [13, 9], '(13 ; 9)']] },
       { lvl: '6e', title: 'Le voleur', at: [14, 3], who: { id: 'chatrayure', ...THIEF('Le Chat Rayure', '#f59e0b', '#1f2937'), off: [-0.5, 0.45] },
-        clue: "Le voleur se cache là où l'abscisse vaut 2 × 7 et l'ordonnée la moitié de 6.",
+        clue: "Le voleur se cache. Abscisse : 2 × 7. Ordonnée : la moitié de 6.",
         hint: "2 × 7, puis 6 ÷ 2.",
         found: "Le Chat Rayure ! « Je voulais juste voir le lionceau. Tiens, ta rondelle. »",
         proof: [['pt', [14, 3], '(14 ; 3)']] }

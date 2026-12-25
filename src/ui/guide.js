@@ -1,25 +1,27 @@
 /* La bulle du guide : une seule phrase, en bas de l'écran, et un seul gros bouton. Elle remplace toute l'interface pendant le départ
    (game/depart.js) et dans l'interface simple (game/simple.js). Une main animée montre le geste à faire.
    Les messages éphémères (ui/toast.js) y passent aussi : il n'y a qu'un endroit à lire.
-   Les nombres prennent la couleur de leur axe : « (3 ; 5) », « le 3 rouge », « le 5 bleu ». */
+   Les couleurs des axes, l'énoncé ligne par ligne et le prénom du joueur : ui/paint.js. */
 import { $, escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
 import { S } from '../game/state.js';
+import { paint, paintClue } from './paint.js';
 
-const GUIDE = { fn: null, alt: null, acts: [], hand: null, key: '', push: 0, side: 0, note: '', tone: '', left: 0 };
+const GUIDE = { fn: null, alt: null, acts: [], hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
 
-const paint = txt => escHtml(typo(txt)).replace(/-(le|la|les|y|moi|nous)(?![\wÀ-ÿ])/g, '\u2011$1')   /* « Rattrape-le » ne se coupe pas en bout de ligne */
-  .replace(/\(([−-]?\d+(?:,\d+)?)(\s*;\s*)([−-]?\d+(?:,\d+)?)\)/g, '<span class="g-pt">(<b class="g-x">$1</b>$2<b class="g-y">$3</b>)</span>')
-  .replace(/([−-]?\d+(?:,\d+)?)(\s)(rouge)/g, '<b class="g-x">$1$2$3</b>').replace(/([−-]?\d+(?:,\d+)?)(\s)(bleu)/g, '<b class="g-y">$1$2$3</b>').replace(/\n+/g, '<br>');
-
-/* text : la phrase ; btn / fn : le gros bouton ; alt / altFn : le bouton discret, à sa gauche ; acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ;
-   sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »). Un message en cours (guideNote) prend la place de la phrase. */
-export function guideSay({ text, btn = '', fn = null, alt = '', altFn = null, acts = [], sub = '', dots = null, ok = false }) {
-  if (GUIDE.note) { text = GUIDE.note; ok = ok || GUIDE.tone === 'ok'; sub = ''; }
-  const key = [text, btn, alt, ok, sub, dots, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts });
+/* text : la phrase, ou l'énoncé (clue : il se lit ligne par ligne) ; tale : l'histoire, en petit, au-dessus ; btn / fn : le gros bouton ; alt / altFn : le bouton discret, à sa gauche ;
+   acts : les petits boutons { label, fn } du moment (un outil, « Annuler »…) ; sub : une ligne plus petite ; dots : [étape, nombre d'étapes] ; ok : la bulle passe au vert (« Bravo ! »).
+   Un message en cours (guideNote) prend la place de la phrase ; une erreur s'écrit dessous, et la ligne à revoir clignote. */
+export function guideSay({ text, clue = false, tale = '', btn = '', fn = null, alt = '', altFn = null, acts = [], sub = '', dots = null, ok = false }) {
+  const miss = GUIDE.note && GUIDE.axis !== null ? GUIDE.note : '';
+  if (GUIDE.note && !miss) { text = GUIDE.note; clue = false; ok = ok || GUIDE.tone === 'ok'; sub = tale = ''; }
+  if (miss) tale = sub = '';
+  const key = [text, clue, tale, miss, btn, alt, ok, sub, dots, ...acts.map(a => a.label)].join('|'); Object.assign(GUIDE, { fn, alt: altFn, acts });
   if (key === GUIDE.key) return;
-  const fresh = $('guideText').dataset.txt !== text; GUIDE.key = key; $('guideText').dataset.txt = text;
-  $('guideText').innerHTML = paint(text); $('guideText').classList.toggle('long', text.length > 130);
+  const T = $('guideText'), fresh = T.dataset.txt !== text; GUIDE.key = key; T.dataset.txt = text;
+  T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > 130);
+  T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y'));
+  for (const [id, txt] of [['guideTale', tale], ['guideMiss', miss]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
   $('guideDots').innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => `<i class="${i < dots[0] ? 'done' : i === dots[0] ? 'cur' : ''}"></i>`).join('') : ''; $('guideDots').hidden = !dots;
   $('guideActs').innerHTML = acts.map((a, i) => `<button data-i="${i}">${escHtml(a.label)}</button>`).join(''); $('guideActs').hidden = !acts.length;
@@ -29,8 +31,9 @@ export function guideSay({ text, btn = '', fn = null, alt = '', altFn = null, ac
   if (fresh) { g.classList.remove('pop'); void g.offsetWidth; g.classList.add('pop'); }   /* relire la largeur fait repartir l'animation */
 }
 
-/* Un message éphémère, à la place de la phrase le temps de le lire ; '' : on l'efface */
-export function guideNote(msg, tone = '') { GUIDE.note = msg; GUIDE.tone = tone; GUIDE.left = msg ? Math.min(9, 2.2 + msg.length * 0.05) : 0; }
+/* Un message éphémère, à la place de la phrase le temps de le lire ; '' : on l'efface.
+   axis : c'est une erreur de coordonnées, sur 'x', 'y' ou 'xy' ; l'énoncé reste alors affiché, et la ligne à revoir clignote. */
+export function guideNote(msg, tone = '', axis = null) { Object.assign(GUIDE, { note: msg, tone, axis, left: msg ? Math.min(9, 2.2 + msg.length * 0.05) : 0 }); }
 export const guideNoting = () => !!GUIDE.note;
 export function tickNote(dt) { if (GUIDE.left > 0 && (GUIDE.left -= dt) <= 0) GUIDE.note = ''; }
 /* ce que la bulle dit en ce moment : le plan n'écrit que les noms de lieux dont elle parle (render/overlay.js) */

@@ -146,7 +146,7 @@ export default {
       { lvl: '4e', title: 'Le chat de la mosaïste', at: [10, 11], who: { id: 'livr', name: 'La mosaïste', look: 'peintre', off: [0.5, 0.3] },
         deliver: { item: { name: 'le chat de la mosaïste', kind: 'cat', col: '#a8a29e', col2: '#f5f5f4' }, spots: [[7, 7], [6, 8], [13, 7]],
           wrong: p => `« Ce n'est pas Tesselle ! Ce chat-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien est parti de ma place, (10 ; 11) : 3 de moins en abscisse, 4 de moins en ordonnée. »`},
-        clue: "La mosaïste est en (10 ; 11). Son chat : 3 de moins en abscisse, 4 de moins en ordonnée. Rapporte-le-lui.",
+        clue: "La mosaïste est en (10 ; 11). Son chat. Abscisse : 3 de moins. Ordonnée : 4 de moins. Rapporte-le-lui.",
         hint: "Abscisse : 10 − 3. Ordonnée : 11 − 4.",
         found: "« Tesselle ! Merci. Il regarde la stèle du temple : quelqu'un a gravé un message ! »",
         proof: [['seg', [10, 11], [7, 11], 0], ['seg', [7, 11], [7, 7], 0], ['seg', [10, 11], [7, 7], 1], ['pt', [10, 11], ''], ['pt', [7, 7], 'le bon']] },

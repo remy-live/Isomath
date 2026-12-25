@@ -317,9 +317,10 @@ export const GLR = (() => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   function frame(cam, o, statics, insts, shadow) {
+    const VW = o.view || canvas.width, VH = o.view || canvas.height;   /* view : un carré de view pixels dans le coin (ui/vitrine.js) */
     const T = o.T, ink = o.mode === 2, shaded = !lite && sm.ok && !ink && T.shadow > 0;
     if (shaded) shadowMap(statics, T.sun);
-    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.viewport(0, 0, VW, VH);
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (cam.persp) {
@@ -367,7 +368,7 @@ export const GLR = (() => {
     for (const s of statics) if (s.mesh.water) drawWater(s.mesh.water);
     /* 4. contours */
     gl.useProgram(pl); attribs(3);
-    setM(UL.uVP, cam.vp); gl.uniform2f(UL.uView, canvas.width, canvas.height); gl.uniform2f(UL.uWind, o.time, o.wind ?? 1);
+    setM(UL.uVP, cam.vp); gl.uniform2f(UL.uView, VW, VH); gl.uniform2f(UL.uWind, o.time, o.wind ?? 1);
     gl.uniform1f(UL.uW, (ink ? 1.25 : 0.8) * dpr);
     gl.uniform4fv(UL.uCol, ink ? [0.11, 0.13, 0.15, 0.95] : T.lineCol);
     if (!o.noLines) {
@@ -390,7 +391,7 @@ export const GLR = (() => {
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
   const setLite = v => { lite = !!v; };
-  return { init, mesh, shadowMesh, free, resize, frame, setLite, get size() { return { W, H, dpr }; } };
+  return { init, mesh, shadowMesh, free, resize, frame, setLite, get size() { return { W, H, dpr }; }, get canvas() { return canvas; } };
 })();
 
 /* Caméra orthographique : mêmes conventions que l'original (+X à droite, +Y vers le haut en vue 2D) */

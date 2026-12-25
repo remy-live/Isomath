@@ -121,7 +121,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la fleuriste', at: [4, 12], who: { id: 'livr', name: 'La fleuriste', look: 'fleuriste', off: [-0.55, 0.3] },
         deliver: { item: { name: 'le chien de la fleuriste', kind: 'dog', col: '#f5f5f4', col2: '#d97706' }, spots: [[10, 12], [8, 10], [10, 9]],
           wrong: p => `« Ce n'est pas Pissenlit ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 12, et son abscisse vaut la mienne multipliée par 2,5. »` },
-        clue: "Le chien a la même ordonnée que la fleuriste (4 ; 12). Son abscisse vaut 4 × 2,5. Ramène-le-lui.",
+        clue: "Le chien de la fleuriste (4 ; 12). Ordonnée : la même. Abscisse : 4 × 2,5. Ramène-le-lui.",
         hint: "4 × 2,5 : quatre fois deux et demi. L'ordonnée reste 12.",
         found: "« Pissenlit ! Merci. Il grogne devant l'ardoise du marchand d'œufs… »",
         proof: [['seg', [4, 12], [10, 12], 1], ['pt', [4, 12], ''], ['pt', [10, 12], 'le bon']] },

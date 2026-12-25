@@ -73,7 +73,7 @@ export default {
         quiz: { q: "Tu viens de monter un escalier de 60 marches de 20 cm chacune. De combien de mètres es-tu monté ?", opts: ['12 m', '120 m', '1,2 m', '80 m'], ok: 0, why: '60 × 20 cm = 1 200 cm, soit 12 m.' },
         proof: [['seg', [3, 3], [15, 15]], ['pt', [3, 3], ''], ['pt', [15, 15], ''], ['pt', [9, 9], 'milieu']] },
       { lvl: '6e', title: "L'horloger", at: [14, 9], who: { id: 'horloger', name: "L'horloger", look: 'maitre', off: [0.6, -0.6] },
-        clue: "L'horloger a la même ordonnée que (9 ; 9), mais une abscisse plus grande de 5.",
+        clue: "L'horloger. Pars du point (9 ; 9). Abscisse : 5 de plus. Ordonnée : la même.",
         hint: "L'ordonnée reste 9. Abscisse : 9 + 5.",
         found: "« Il est passé en courant ! Il a fait peur au chat de la bibliothécaire. »",
         proof: [['vec', [9, 9], [14, 9]], ['pt', [9, 9], ''], ['pt', [14, 9], '(14 ; 9)']] },

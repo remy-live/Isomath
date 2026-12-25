@@ -119,7 +119,7 @@ export default {
         found: "« Une bête à moustaches, qui nageait sur le dos ! Elle est sortie de l'autre côté. »",
         proof: [['pt', [1, 8], '(1 ; 8)']] },
       { lvl: '6e', title: 'Le plongeur', at: [12, 4], who: { id: 'plongeur', name: 'Le plongeur', look: 'nageur', off: [0.5, -0.3] },
-        tool: 'calculatrice', clue: "Le plongeur. Son abscisse correspond à 30 m, son ordonnée à 10 m. Un carreau, c'est 2,5 m.",
+        tool: 'calculatrice', clue: "Le plongeur. Un carreau, c'est 2,5 m. Abscisse : les carreaux dans 30 m. Ordonnée : les carreaux dans 10 m.",
         hint: "30 ÷ 2,5, puis 10 ÷ 2,5. Pense à : 4 × 2,5 = 10.",
         found: "« Elle m'a éclaboussé, puis elle a filé vers le toboggan, un chien derrière elle ! »",
         quiz: { q: 'Combien de longueurs de 25 m faut-il nager pour parcourir 1 km ?', opts: ['40', '25', '4', '400'], ok: 0, why: '1 km = 1 000 m, et 1 000 ÷ 25 = 40 : quatre longueurs font 100 m, donc quarante font 1 000 m.' },

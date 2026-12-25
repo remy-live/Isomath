@@ -131,7 +131,7 @@ export default {
       { lvl: '6e', title: 'Le chat du conteur', at: [11, 3], who: { id: 'livr', name: 'Le conteur', look: 'magicien', off: [0.5, 0.3] },
         deliver: { item: { name: 'le chat du conteur', kind: 'cat', col: '#1f2937', col2: '#f8fafc' }, spots: [[11, 8], [11, 7], [10, 8]],
           wrong: p => `« Ce n'est pas Grimoire ! Ce chat-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : son abscisse vaut 4,6 + 6,4 et son ordonnée 9,5 − 1,5. »` },
-        clue: "Le conteur est en (11 ; 3). Son chat : abscisse 4,6 + 6,4, ordonnée 9,5 − 1,5. Rapporte-le-lui.",
+        clue: "Le conteur est en (11 ; 3). Son chat. Abscisse : 4,6 + 6,4. Ordonnée : 9,5 − 1,5. Rapporte-le-lui.",
         hint: "6 dixièmes et 4 dixièmes font une unité.",
         found: "« Grimoire ! Merci. Il fixe la plaque en braille : on y a collé des points en plus ! »",
         proof: [['pt', [11, 3], ''], ['pt', [11, 8], 'le bon']] },

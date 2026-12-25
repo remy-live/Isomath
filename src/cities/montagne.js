@@ -128,7 +128,7 @@ export default {
       { lvl: '5e', title: 'Le chien de la skieuse', at: [9, 5], who: { id: 'livr', name: 'La skieuse', look: 'skieuse', off: [0.55, -0.3] },
         deliver: { item: { name: 'le chien de la skieuse', kind: 'dog', col: '#92400e', col2: '#f5f5f4' }, spots: [[9, 7], [9, 3], [7, 5]],
           wrong: p => `« Ce n'est pas Tartiflette ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même abscisse que moi, 9, et son ordonnée vaut 5 − (−2). »` },
-        clue: "Le chien a la même abscisse que la skieuse (9 ; 5). Son ordonnée vaut 5 − (−2). Ramène-le à la skieuse.",
+        clue: "Le chien de la skieuse (9 ; 5). Abscisse : la même. Ordonnée : 5 − (−2). Ramène-le à la skieuse.",
         hint: "Soustraire −2, c'est ajouter 2.",
         found: "« Tartiflette ! Merci. Elle aboie vers le canon à neige… »",
         proof: [['seg', [9, 5], [9, 7], 1], ['pt', [9, 5], ''], ['pt', [9, 7], 'le bon']] },
@@ -139,7 +139,7 @@ export default {
         quiz: { q: 'Combien vaut −5 − (−8) ?', opts: ['3', '−13', '−3', '13'], ok: 0, why: 'Soustraire −8, c\'est ajouter 8 : −5 + 8 = 3.' },
         proof: [['pt', [14, 8], '(14 ; 8)']] },
       { lvl: '5e', title: 'Le voleur', at: [15, 15], who: { id: 'bouquetin', ...THIEF('Le Bouquetin Oméga', '#78716c', '#e7e5e4'), off: [-0.45, -0.45] },
-        clue: "Son abscisse et son ordonnée valent toutes les deux l'écart, en degrés, entre 3 °C et −12 °C.",
+        clue: "Abscisse : l'écart, en degrés, entre 3 °C et −12 °C. Ordonnée : le même nombre.",
         hint: "De −12 à 0, puis de 0 à 3 : ajoute les deux.",
         found: "Le Bouquetin Oméga, derrière le Pic ! « Bêêê… Je voulais régler la météo. Tiens, ta molette. »",
         proof: [['pt', [15, 15], '(15 ; 15)']] }

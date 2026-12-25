@@ -37,6 +37,7 @@ import { NAV } from './game/nav.js';
 import { POV, povCamera, povInput, updatePov } from './game/pov.js';
 import { curProfile, profiles, profilesOn, takePicked } from './game/profiles.js';
 import { PUZZLES } from './game/puzzles.js';
+import { runClock, tickRun } from './game/reprise.js';
 import { REV, tickReveal } from './game/reveal.js';
 import { earnPov, povReserve } from './game/reward.js';
 import { bagItems, codeAction, codeFinds, doCodeAction, emptyBag, hasItem, SAC, usesBag } from './game/sacoche.js';
@@ -72,6 +73,7 @@ import { TROUSSE } from './ui/instruments.js';
 import { openLivres } from './ui/livres-panel.js';
 import { doMaison, enterMaison, PLACING, placingKey, startPlacing } from './ui/maison-panel.js';
 import { enterGame, openProfiles } from './ui/profiles-panel.js';
+import { tickVitrine } from './ui/vitrine.js';
 import { colDist } from './world/kit.js';
 
 let lastT = performance.now(), fpsT = lastT, fpsN = 0;
@@ -81,7 +83,7 @@ export function step(dt) {
   const raw = inputRaw();
   updateSim(dt, S.dlg ? { mag: 0 } : (POV.on ? povInput(raw.ix, raw.iy, raw.run, dt, raw.stick) : inputVec()));
   if (POV.on) updatePov(dt);
-  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickReveal(dt); tickHail(); tickMaison(dt);
+  trackSteps(); tickAdv(); tickDoor(); tickMeet(dt); tickChrono(); tickGadgets(dt); tickHazards(dt); tickAmbiance(dt); tickCourse(dt); tickChase(dt); tickAutoSteps(); tickRun(dt); tickReveal(dt); tickHail(); tickMaison(dt);
   tickExpress(dt); tickDepart(dt); tickSimple(dt); tickPas(dt); enforceView();
   syncDelivery(EXPRESS.mode === 'story' ? curStep() : EXPRESS.running ? EXPRESS.cur : null); followDelivery(dt); tickHome(dt);
   if (P.animT > 0) { P.animT -= dt; if (P.animT <= 0) P.anim = ''; }
@@ -91,7 +93,7 @@ export function step(dt) {
 }
 
 export function render(dt) {
-  const vis = GLR.resize();
+  const vis = GLR.resize(); tickVitrine(dt);
   resizeOverlay(vis);
   const cam = curCam(), inst = [];
   collectInstances(inst, cam, vis);
@@ -112,7 +114,8 @@ export function render(dt) {
   const tg = Math.round(S.pitch * 180 / Math.PI), yd = Math.round(((S.yaw * 180 / Math.PI) % 360 + 360) % 360);
   if (TELE.tilt !== tg) { TELE.tilt = tg; $('sldTilt').value = tg; $('valTilt').textContent = tg + '°'; }
   if (TELE.yawd !== yd) { TELE.yawd = yd; $('sldYaw').value = yd; $('valYaw').textContent = yd + '°'; }
-  const tm = EXPRESS.mode !== 'express' && EXPRESS.mode !== 'daily' ? '' : `⏱ ${fmtT(EXPRESS.t)}`; if ($('caseTimer').textContent !== tm) $('caseTimer').textContent = tm;
+  const tm = EXPRESS.mode === 'express' || EXPRESS.mode === 'daily' ? `⏱ ${fmtT(EXPRESS.t)}` : runClock(); if ($('caseTimer').textContent !== tm) $('caseTimer').textContent = tm;
+  const gt = EXPRESS.mode === 'story' ? tm : ''; if ($('guideTime').textContent !== gt) { $('guideTime').textContent = gt; $('guideTime').hidden = !gt; }
   if (S.gps) { const txt = `📍 Détective : ${(() => { const m = toMath(P.x, P.y); return `(${fmtFr(m[0], 1)} ; ${fmtFr(m[1], 1)})`; })()}`; if ($('coordText').textContent !== txt) $('coordText').textContent = txt; }
   else if ($('coordText').textContent !== '📏') $('coordText').textContent = '📏';
 }

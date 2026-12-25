@@ -11,12 +11,12 @@ import { DEPART, departTap, skipDepart } from '../game/depart.js';
 import { EXPRESS, expressAnswer, expressHint, expressReveal, newCase, setTier } from '../game/express.js';
 import { gadgetAt, useGadget } from '../game/gadgets.js';
 import { curStep, doAction, hailWalker, nearNpc, walkTo } from '../game/investigation.js';
-import { loadCity } from '../game/loader.js';
 import { atMaison, maisonTap } from '../game/maison.js';
 import { enterPov, leavePov, POV, POV_PITCH_MAX, POV_PITCH_MIN, povCamera, povLook, povZoom } from '../game/pov.js';
+import { askReplay } from '../game/reprise.js';
 import { REV, revealLift } from '../game/reveal.js';
 import { POV_GAIN, povAvailable, tickPov } from '../game/reward.js';
-import { codeAction, codeAt, doCodeAction, emptyBag } from '../game/sacoche.js';
+import { codeAction, codeAt, doCodeAction } from '../game/sacoche.js';
 import { prog, saveGame } from '../game/save.js';
 import { chooseSimple, SIMPLE } from '../game/simple.js';
 import { baseZoom, fingers, S } from '../game/state.js';
@@ -28,7 +28,6 @@ import { renderCalcPanel } from './calc-panel.js';
 import { bindCalc, toggleCalc } from './calc.js';
 import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
-import { openDlg } from './dialog.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { bindGuide, guidePress } from './guide.js';
 import { foldCardOnSmall, openHome, playMode, renderBook, renderHome, syncToggles, updateCard } from './hud.js';
@@ -201,11 +200,7 @@ export function bindEvents() {
   const hint = () => {
     if (EXPRESS.mode === 'aventure') { $('caseHint').classList.toggle('show'); SFX.click(); return; }
     if (EXPRESS.mode !== 'story') { expressHint(); SFX.click(); return; }
-    if (!curStep()) {   /* « Rejouer » est à la place du bouton Indice : on demande avant d'effacer les étoiles d'une enquête résolue */
-      const replay = () => { const p = prog(W.id); p.step = 0; p.fails = 0; p.stars = []; p.intro = false; emptyBag(W.id); saveGame(); loadCity(W.id); };
-      openDlg([{ who: '↺ Rejouer cette enquête ?', text: 'Tu la recommenceras depuis le début : ses étoiles, son trophée et son morceau du Compas d\'Or seront à regagner.', buttons: [{ label: 'Oui, rejouer', cls: '', fn: replay }, { label: 'Non, je garde mes étoiles', cls: 'green' }] }]);
-      return;
-    }
+    if (!curStep()) { askReplay(); return; }   /* enquête résolue : « Refaire » est à la place du bouton Indice */
     $('caseHint').classList.toggle('show'); $('caseCard').classList.remove('collapsed'); if ($('caseHint').classList.contains('show')) $('caseHint').scrollIntoView({ block: 'nearest' }); SFX.click();
   };
   $('btnCaseHint').addEventListener('click', hint);

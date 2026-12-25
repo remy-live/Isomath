@@ -36,7 +36,7 @@ export default {
         hint: "Abscisse 5 sur l'axe rouge, ordonnée 5 sur l'axe bleu.",
         found: "« Quelqu'un a filé sur ce chemin ! Il a avancé de 8 carreaux, tout droit. »" },
       { lvl: '6e', title: 'Sur le chemin du bas', at: [13, 5],
-        clue: "Depuis (5 ; 5), l'abscisse du voleur a augmenté de 8. Son ordonnée n'a pas changé.",
+        clue: "Pars du croisement (5 ; 5). Abscisse : 8 de plus. Ordonnée : la même.",
         hint: "Abscisse : 5 + 8. L'ordonnée reste 5.",
         trace: 'pas', found: "Des empreintes dans le sable !",
         quiz: { q: "Il a parcouru 8 carreaux. Rappel : 1 carreau = 100 m. Quelle distance, en mètres ?", opts: ['800 m', '80 m', '8 000 m', '108 m'], ok: 0, why: '8 × 100 m = 800 m.' },

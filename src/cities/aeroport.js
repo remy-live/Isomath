@@ -143,7 +143,7 @@ export default {
       { lvl: '5e', title: 'Le chien du douanier', at: [13, 6], who: { id: 'livr', name: 'Le douanier', look: 'gardien', off: [0.5, 0.35] },
         deliver: { item: { name: 'le chien du douanier', kind: 'dog', col: '#1f2937', col2: '#b45309' }, spots: [[5, 10], [10, 5], [5, 6]],
           wrong: p => `« Ce n'est pas Radar ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien : abscisse 13 − 8, ordonnée 6 − (−4). »` },
-        clue: "Le douanier est en (13 ; 6). Son chien : abscisse 13 − 8, ordonnée 6 − (−4). Ramène-le-lui.",
+        clue: "Le douanier est en (13 ; 6). Son chien. Abscisse : 13 − 8. Ordonnée : 6 − (−4). Ramène-le-lui.",
         hint: "Soustraire −4, c'est ajouter 4.",
         found: "« Radar ! Merci. Il aboie vers la manche à air… »",
         proof: [['pt', [13, 6], ''], ['pt', [5, 10], 'le bon']] },

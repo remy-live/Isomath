@@ -67,7 +67,7 @@ export default {
         trace: 'papier', found: "Un papier froissé : « J'ajoute −9 à mon abscisse et 6 à mon ordonnée. »",
         proof: [['axis', [-8.5, 0], [8.5, 0]], ['seg', [3, 3], [3, -3]], ['pt', [3, 3], '(3 ; 3)'], ['pt', [3, -3], '(3 ; −3)']] },
       { lvl: '5e', title: 'Additionner des relatifs', at: [-6, 3], who: { id: 'arbitre', name: "L'arbitre du Stade", look: 'arbitre', off: [-0.63, 0.63] },
-        clue: "Il était en (3 ; −3). Il ajoute −9 à son abscisse et 6 à son ordonnée. Où est-il ?",
+        clue: "Pars du point (3 ; −3). Abscisse : ajoute −9. Ordonnée : ajoute 6.",
         hint: "Abscisse : 3 + (−9). Ordonnée : (−3) + 6.",
         found: "« Il vient de filer vers le point opposé à celui d'ici ! »",
         quiz: { q: 'Sur la rue y = 3, quelle distance sépare les points (−6 ; 3) et (6 ; 3) ?', opts: ['0 m', '600 m', '1 200 m', '3 600 m'], ok: 2, why: '6 − (−6) = 12 carreaux, soit 1 200 m.' },
@@ -80,7 +80,7 @@ export default {
         found: "« Sardine ! Merci. Il a vu une barque filer vers l'autre rive. »",
         proof: [['pt', [4, 0], 'le bon'], ['pt', [-3, 0], '']] },
       { lvl: '5e', title: 'Les opposés', at: [6, -3], who: { id: 'raton', ...THIEF('Le Raton Relatif', '#9ca3af', '#e5e7eb'), off: [0.63, -0.63] },
-        clue: "Trouve le point dont l'abscisse et l'ordonnée sont les opposées de celles de (−6 ; 3).",
+        clue: "Pars du point (−6 ; 3). Abscisse : l'opposé de −6. Ordonnée : l'opposé de 3.",
         hint: "L'opposé de −6 est 6. L'opposé de 3 est −3.",
         found: "Le Raton Relatif ! « Moins par moins… je m'y perds moi-même. Voilà la mine du Compas ! »",
         proof: [['seg', [-6, 3], [6, -3]], ['pt', [-6, 3], '(−6 ; 3)'], ['pt', [0, 0], 'O'], ['pt', [6, -3], '(6 ; −3)']] }

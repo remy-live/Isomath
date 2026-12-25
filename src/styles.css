@@ -526,7 +526,13 @@ body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; 
 body.guided .guide.show { display: flex; } body.guided .guide.off, .guide [hidden] { display: none; }
 .guide p { font-size: 21px; line-height: 1.32; font-weight: 700; text-align: center; text-wrap: balance; } .guide p.long { font-size: 18px; }
 .guide small { font-size: 14px; line-height: 1.35; font-weight: 600; text-align: center; color: var(--muted); }
-.guide .g-x { color: #c81e3a; } .guide .g-y { color: #1558d6; } .guide .g-pt { white-space: nowrap; font-weight: 800; }
+.g-x { color: #c81e3a; } .g-y { color: #1558d6; } .g-pt { white-space: nowrap; font-weight: 800; }   /* les couleurs des axes : ui/paint.js */
+.guide .g-line, .guide .g-tale, .guide .g-lx, .guide .g-ly { display: block; } .guide .g-line + .g-line { margin-top: 3px; } .guide .g-tale { font-size: 0.72em; font-weight: 600; color: var(--muted); }
+.guide .g-lx, .guide .g-ly { margin: 5px auto 0; padding: 5px 12px; border-radius: 12px; } .guide .g-lx { background: #fdecef; border-left: 5px solid #c81e3a; } .guide .g-ly { background: #e8f0fe; border-left: 5px solid #1558d6; } .guide .g-ly + .g-line, .guide .g-lx + .g-line { margin-top: 6px; }
+.guide .miss-x .g-lx, .guide .miss-x .g-x, .guide .miss-y .g-ly, .guide .miss-y .g-y { animation: guide-blink 0.7s ease-in-out 4; } @keyframes guide-blink { 50% { opacity: 0.18; } }
+.guide #guideMiss { font-size: 17px; font-weight: 700; color: #92400e; background: #fef3c7; border-radius: 12px; padding: 7px 10px; }
+.guide-time { align-self: center; font-size: 14px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.v3d { display: block; border-radius: 14px; } .v3d.spin { touch-action: none; cursor: grab; }
 .guide-dots { display: flex; justify-content: center; gap: 7px; } .guide-dots i { width: 9px; height: 9px; border-radius: 50%; background: #dbe1ea; } .guide-dots .done { background: #15803d; } .guide-dots .cur { background: #1f6feb; box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.22); }
 .guide-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .guide-acts button { min-height: 44px; padding: 0 16px; border: 2px solid #bfdbfe; border-radius: 22px; background: #eff6ff; color: #1e3a8a; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
 .guide-row { display: flex; gap: 10px; }

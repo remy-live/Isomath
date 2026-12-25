@@ -48,7 +48,7 @@ export default {
         quiz: { q: 'Dans (9 ; 4), quel nombre est l\'abscisse ?', opts: ['9', '4', '13', '5'], ok: 0, why: "On écrit toujours l'abscisse en premier : dans (9 ; 4), l'abscisse est 9 et l'ordonnée est 4." },
         proof: [['seg', [4, 4], [9, 4]], ['pt', [4, 4], '(4 ; 4)'], ['pt', [9, 4], '(9 ; 4)']] },
       { lvl: '6e', title: 'Les traces de pattes', at: [14, 9], who: { id: 'epiciere', name: "L'épicière", look: 'fromagere', off: [0.63, 0.63] },
-        clue: "Depuis (9 ; 4), l'abscisse augmente de 5, puis l'ordonnée augmente de 5. Où mènent les traces ?",
+        clue: "Pars du point (9 ; 4). Abscisse : 5 de plus. Ordonnée : 5 de plus.",
         hint: "Abscisse : 9 + 5. Ordonnée : 4 + 5.",
         found: "« Un chat masqué ? Il est passé devant mon épicerie, oui ! »",
         proof: [['vec', [9, 4], [14, 4]], ['vec', [14, 4], [14, 9]], ['pt', [9, 4], 'départ'], ['pt', [14, 9], 'arrivée']] },

@@ -116,7 +116,7 @@ export default {
       { lvl: '6e', title: 'Le chien de la soigneuse', at: [12, 9], who: { id: 'livr', name: 'La soigneuse', look: 'veterinaire', off: [0.5, -0.4] },
         deliver: { item: { name: 'le chien de la soigneuse', kind: 'dog', col: '#f5f5f4', col2: '#b45309' }, spots: [[2, 9], [4, 9], [2, 3]],
           wrong: p => `« Ce n'est pas Chrono ! Ce chien-là était en (${fmtCoord(p[0])} ; ${fmtCoord(p[1])}). Le mien a la même ordonnée que moi, 9, et son abscisse est la mienne divisée par 6. »` },
-        clue: "Le chien a la même ordonnée que la soigneuse (12 ; 9). Son abscisse est 6 fois plus petite. Ramène-le-lui.",
+        clue: "Le chien de la soigneuse (12 ; 9). Ordonnée : la même. Abscisse : 6 fois plus petite. Ramène-le-lui.",
         hint: "Abscisse : 12 ÷ 6. L'ordonnée reste 9.",
         found: "« Chrono ! Merci. Il tire vers le podium… Le voleur y est sûrement ! »",
         proof: [['seg', [12, 9], [2, 9], 1], ['pt', [12, 9], ''], ['pt', [2, 9], 'le bon']] },

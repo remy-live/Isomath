@@ -106,8 +106,7 @@ export function pushTraces(I) {
   if (EXPRESS.mode !== 'story') return;
   const q = QUESTS[W.id], p = prog(W.id);
   q.steps.forEach((st, i) => {
-    if (!st.trace || i > p.step) return;
-    const k = i < p.step ? 1 : REV.cur && REV.cur.city === W.id ? revealK() : 0; if (k <= 0) return;   /* l'étape en cours : seulement pendant sa découverte */
+    const k = REV.cur && REV.cur.city === W.id && REV.cur.step === i ? revealK() : i < p.step ? 1 : 0; if (!st.trace || k <= 0) return;   /* celle qu'on vient de trouver apparaît pendant sa découverte */
     const [x, y] = toWorld(st.at); paint(I, st.trace, x, y, traceHeading(q, i), k);
   });
 }
