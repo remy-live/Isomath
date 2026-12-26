@@ -241,7 +241,7 @@ export function bindEvents() {
   jz.addEventListener('pointerup', jend); jz.addEventListener('pointercancel', jend);
 
   window.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || KART.on) return;   /* la course a ses propres touches (ui/kart-panel.js) */
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || KART.on) return;   /* la course a ses propres touches (ui/kart-panel.js) */
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
     if (sleeping()) return;

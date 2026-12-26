@@ -68,6 +68,7 @@ function batir() {
   elt('nav', { className: 'z-onglets', id: 'zOnglets', role: 'tablist' }, ...Object.entries(ONGLETS).map(([k, [t]]) => { const b = bouton(t, () => { ZONE.onglet = k; rendre(); $('zCorps').scrollTop = 0; }, { className: '' }); b.dataset.o = k; b.setAttribute('role', 'tab'); return b; })),
   elt('div', { className: 'z-corps', id: 'zCorps' }),
   elt('footer', { className: 'z-pied' }, elt('span', { id: 'zOu' }), bouton('Fermer la zone', () => toggleDebug(false))));
+  Z.addEventListener('click', e => { if (e.detail) e.target.closest('button')?.blur(); });   /* cliqué à la souris, un bouton rend le clavier au jeu */
   let tire = false; tirette.addEventListener('pointerdown', e => { tire = true; tirette.setPointerCapture(e.pointerId); e.preventDefault(); }); tirette.addEventListener('pointermove', e => { if (tire) { ZONE.large = window.innerWidth - e.clientX; placer(); } }); for (const t of ['pointerup', 'pointercancel']) tirette.addEventListener(t, () => { tire = false; garder(); });
 }
 
@@ -86,7 +87,7 @@ export function updateDebug() {
 export function bindDebug() {
   window.addEventListener('keydown', e => {
     if (e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); toggleDebug(); return; }
-    if (ZONE.on && (e.code === 'PageUp' || e.code === 'PageDown')) { e.preventDefault(); mondeVoisin(e.code === 'PageDown' ? 1 : -1); }
+    if (ZONE.on && (e.code === 'PageUp' || e.code === 'PageDown')) { e.preventDefault(); e.stopImmediatePropagation(); mondeVoisin(e.code === 'PageDown' ? 1 : -1); }   /* dans le jeu seul, ces touches inclinent la vue */
   });
   window.addEventListener('resize', () => { if (ZONE.on) { placer(); rendre(); } }); bindTestTable();
   let n = 0, t = 0; $('numVersion').textContent = `IsoMacro ${VERSION}`; $('numVersion').addEventListener('click', () => { const m = performance.now(); n = m - t < 900 ? n + 1 : 1; t = m; if (n >= 5) { n = 0; $('helpModal').classList.remove('show'); toggleDebug(true); } });
