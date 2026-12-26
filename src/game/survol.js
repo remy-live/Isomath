@@ -1,5 +1,6 @@
 /* L'arrivée dans un très grand monde (survol: true dans sa définition, cities/neopolis.js) : on le voit d'abord en entier, de haut, pendant qu'on lit l'introduction ;
    puis la vue descend en tournant jusqu'au détective. Dès qu'on le fait marcher, elle se dépêche. */
+import { ecranH, ecranL } from '../core/dom.js';
 import { BASE_SCALE } from '../core/util.js';
 import { PLAN } from './plan.js';
 import { POV } from './pov.js';
@@ -15,6 +16,6 @@ export function tickSurvol(dt) {
   if (!SURVOL.k) return;
   if (POV.on || PLAN.on) { SURVOL.k = 0; return; }
   if (!S.dlg) SURVOL.k = Math.max(0, SURVOL.k - dt / DUREE * (W.player.path || W.player.mv > 0.3 ? 3 : 1));
-  const e = SURVOL.k * SURVOL.k * (3 - 2 * SURVOL.k), mix = (a, b) => a + (b - a) * e, large = Math.min(window.innerWidth, window.innerHeight * 1.25) / (W.C.size * BASE_SCALE * 1.08);
+  const e = SURVOL.k * SURVOL.k * (3 - 2 * SURVOL.k), mix = (a, b) => a + (b - a) * e, large = Math.min(ecranL(), ecranH() * 1.25) / (W.C.size * BASE_SCALE * 1.08);
   Object.assign(S, { yaw: S.tYaw - TOUR * e, pitch: S.tPitch, zoom: S.tZoom * (large / S.tZoom) ** e, cx: mix(S.tCx, W.C.size / 2), cy: mix(S.tCy, W.C.size / 2) });
 }

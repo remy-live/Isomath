@@ -2,6 +2,7 @@
    dans la salle (cities/boutique.js, décorée selon le commerce), un commerçant attend derrière le comptoir : on lui achète deux articles
    (prix à payer, puis monnaie rendue) et l'on ressort par la porte, devant le magasin. Le premier achat réussi dans chaque magasin rapporte une pièce.
    Ici le détective est le client ; dans l'aventure (chapitres « shop »), c'est lui qui tient la caisse. */
+import { ecranH, ecranL } from '../core/dom.js';
 import { clamp, euros } from '../core/util.js';
 import { LOOKS } from './characters.js';
 import { PASS, passDoor } from './door.js';
@@ -76,7 +77,7 @@ function enterShop(from) {
   const x = SHOP_ROOM.tillX + 1.6, y = SHOP_ROOM.standY;
   VISIT.vendor = { x, y, z: 0, yaw: -Math.PI / 2, name: '', look: LOOKS[LOOK_OF[from.kind]], sc: 1, seed: 0.37, anim: '', mv: 0, phase: 0 };
   /* toute la salle à l'écran, comme dans l'aventure */
-  S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);
+  S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(ecranL(), ecranH() * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);
 }
 
 /* debug : entrer tout de suite, sans porte. Dans un magasin de la ville (poi), ou dans une salle d'un type donné (on ressortira où l'on était). */

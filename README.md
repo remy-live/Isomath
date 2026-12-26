@@ -13,7 +13,7 @@ Ses énigmes : une case qui vaut 24 (plusieurs bonnes réponses), le facteur qui
 
 **L'écran de jeu** : une seule interface, pour tout le monde et dans tous les modes (voir « L'interface »). En bas, une phrase, « Aide-moi » et un gros bouton ; en haut à gauche, la petite carte où l'on dessine ; à droite, le bouton **Plan**, l'œil **« Dans ses pas »** quand on l'a gagné, le zoom, et le **☰ Menu**. Le menu porte tout le reste : étoiles, grade et heure, l'étape et son niveau, la ville et son échelle, accueil, maison, **Carnet**, ambiance et tenue ; **Outils** (règle, calculatrice, brouillon) ; **La vue** (tourner de 45°, recentrer, axes, quadrillage, noms, coordonnées) ; **Réglages** (manette à l'écran, chronomètre des affaires, remarque, aide et touches) ; **Parents et enseignants** (suivi, mode classe, coordonnées à calculer, résultats). On glisse pour faire tourner la ville, molette ou deux doigts pour zoomer.
 
-**👁 Vue « Dans ses pas »** (la caméra dans le dos du détective) : c'est une récompense. Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express ou du défi) rapporte 2 minutes de cette vue, jusqu'à 10 minutes en réserve. La réserve se vide quand on l'utilise (pas pendant les dialogues) ; le bouton rond en forme d'œil apparaît la première fois qu'on en gagne, et affiche le temps qui reste ; la manette vient avec cette vue, et l'on retrouve ensuite la ville comme on l'avait laissée. Elle est gratuite quand l'enseignant l'impose (`vue=derriere`) et tant que la barre de debug est ouverte (le debug a la priorité). La ville vue de dessus, c'est le bouton Plan (`game/plan.js`) ; `vue=2d` l'impose.
+**👁 Vue « Dans ses pas »** (la caméra dans le dos du détective) : c'est une récompense. Chaque objectif réussi avec 3 étoiles (étape d'enquête, affaire express ou du défi) rapporte 2 minutes de cette vue, jusqu'à 10 minutes en réserve. La réserve se vide quand on l'utilise (pas pendant les dialogues) ; le bouton rond en forme d'œil apparaît la première fois qu'on en gagne, et affiche le temps qui reste ; la manette vient avec cette vue, et l'on retrouve ensuite la ville comme on l'avait laissée. Elle est gratuite quand l'enseignant l'impose (`vue=derriere`) et tant que la zone de debug est ouverte (le debug a la priorité). La ville vue de dessus, c'est le bouton Plan (`game/plan.js`) ; `vue=2d` l'impose.
 
 **⛰ Mont-Gradin** est bâtie sur **trois terrasses** (altitudes 0 m, 12 m et 24 m) reliées par cinq **escaliers** ; pas de voitures. Le quadrillage suit chaque niveau. Quatre bâtiments y ont une **porte 🚪** : on « entre » avec le bouton d'action pour une **épreuve** de trois questions tirées au hasard sur le thème du lieu (Bibliothèque : décimaux et fractions ; Horlogerie : heures et angles ; Atelier du géomètre : périmètre, aire, angles ; Salle du Trésor : priorités, relatifs, facteur manquant). Une étoile par bonne réponse, le meilleur score est gardé, chaque nouvelle étoile rapporte une pièce. C'est un écran d'épreuve : on ne se promène pas à l'intérieur. Pour en ajouter : `C.doors` dans une ville et une entrée dans `game/trials.js`.
 
@@ -127,14 +127,14 @@ ou par un objet défini **avant** le script du jeu : `window.ISOMACRO_CONFIG = {
 | `meteo` | `beau`, `pluie`, `neige`, `brouillard`, `orage`, `vent`, `petales` |
 | `valeurs` | `1` : valeurs des cases de Pythagoria affichées (sinon, seulement le calcul sous le détective) |
 | `calculatrice` | `0` : pas de calculatrice |
-| `debug` | `1` : ouvre la barre de debug |
+| `debug` | `1` : ouvre la zone de debug |
 | `table` | `2`, `3`, `5`, `6`, `9` ou `10` : table imposée pour les cadeaux multiples (mode Aventure) |
 
 Tout est lu dans `src/game/config.js`.
 
 ## Débogage
 
-- **Barre de debug** : `?debug=1` dans l'adresse, ou Ctrl+Maj+D. Son bouton « 📋 Tableau de test » (ou Ctrl+Maj+E) ouvre un tableau où tout se lance d'un clic : chaque étape de chaque ville, chaque chapitre de l'aventure, chaque modèle d'affaire express à chaque niveau, les ambiances, la météo, les fêtes, les vues et les modes. Une case essayée reste cochée (mémoire du navigateur), Maj+clic la décoche (`ui/debug-table.js`). Lignes « Aventure » (aller à n'importe quel chapitre, précédent, suivant, valider) et « Partout » (traverser les murs, clic = téléportation, aller à un lieu de la ville) ; la ligne « Enquête » change d'étape, la ligne « Ville » de ville. Tant qu'elle est ouverte, tout est là d'emblée (`seeAll()`, `game/state.js`) : toutes les villes, tous les noms, toute la vie de la ville, « Dans ses pas » sans compter, et aucune annonce ni leçon ne s'interpose ; « vue de l'élève » (onglet Vue) rend exactement ce que l'élève voit. L'ouvrir, la fermer ou changer de vue ne déplace pas le détective. Vues (iso, plan, derrière, dessus, rasante, rotation, zoom), ambiance et météo, valeurs de Pythagoria, zones bloquées (emprises des objets et grille de déplacement), ville, réponse de l'objectif en cours, aller à la réponse, valider ou sauter une étape, tout effacer, générer une affaire express d'un modèle et d'un niveau choisis, +50 pièces, +2 minutes de vue « Dans ses pas ».
+- **Zone de debug** : `?debug=1` dans l'adresse, Ctrl+Maj+D, ou cinq appuis sur le numéro de version, en bas de « Aide et touches » (pour l'appli, qui n'a pas d'adresse). Un panneau à côté du jeu : passer d'un monde à l'autre, chercher un monde, lire l'enquête et ses réponses, aller voir chaque objet, se poser n'importe où sur le plan, lancer n'importe quel mode, et emporter l'enquête (ou les 69) en PDF. Voir « La zone de debug ».
 - **Scénario** : `SCENARIO.md` donne toutes les étapes de toutes les villes avec leurs réponses, la liste des modèles d'affaires express et les compétences. Il est généré depuis le code par `npm run scenario` (et à chaque `npm test`). Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
 
 ## Organisation du code
@@ -190,7 +190,9 @@ src/
     paths.js transpose.js
   geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
   render/             WebGL (gl.js), ombres, personnages et véhicules, calque 2D
-  ui/                 la bulle (guide.js), le menu, l'accueil et le carnet (hud.js), dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js), barre de debug (debug.js)
+  ui/                 la bulle (guide.js), le menu, l'accueil et le carnet (hud.js), dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js)
+  debug/              la zone de debug : zone.js (le panneau), enquete.js, objets.js, plan.js, jouer.js (ses onglets), recherche.js, tableau.js (le tableau de test), seance.js (les photos des mondes)
+  pdf/                écrire un PDF : pdf.js (le fichier), livret.js (la mise en page), police.js (Inter, fabriquée par tools/police.py)
 tools/                serveur de dev, construction, générateur d'imports
 tests/                tests automatiques (Playwright)
 ```
@@ -306,10 +308,26 @@ les questions s'enchaînent toutes seules. Objectif atteint : trois étoiles. Ch
 
 Types : `car`, `taxi`, `police`, `sport`, `van`, `icecream`, `ambulance`, `bus`, `truck`, `firetruck`, `metro`, `bike`, `scooter`.
 
-## Fenêtre de debug (`ui/debug.js`)
+## La zone de debug (`src/debug/`, v79)
 
-Déplaçable par son bandeau, réductible (▁), redimensionnable par le coin ; position, taille et onglet gardés (`localStorage`, clé `isomacro.debugwin`).
-Une ligne « où suis-je » avec « Aller tout de suite à… » (villes, lieux et magasins de la ville, intérieurs par type, lieux de l'aventure), la réponse en cours, puis cinq onglets.
+Un panneau pour l'enseignant et les essais, **à côté** du jeu et jamais dessus. Tout le jeu tient dans `#jeu` (`index.html`) : quand la zone s'ouvre, ce cadre se serre (`body.zone-cote`, ou `body.zone-barre` sous 900 px de large, où la zone n'est qu'une barre en bas, que l'on déplie).
+Pour connaître la taille du jeu, le code demande `ecranL()` et `ecranH()` (`core/dom.js`), et les styles `var(--jw)` et `var(--jh)` : jamais `innerWidth`, `100vw` ni `100dvh`.
+
+- **En haut, le monde** : précédent, suivant (aussi Page préc. et Page suiv.), et son nom, qui ouvre la recherche (`recherche.js`) : par nom, titre, numéro, niveau, notion, étape ou objet. Les objets s'indexent peu à peu, un monde à la fois.
+- **Enquête** (`enquete.js`) : chaque étape avec son énoncé, sa réponse, son aide, ce qu'on y découvre, sa question ; « Jouer l'étape », « Aller au point », « Valider », et les leçons qu'elle demande. « Montrer les réponses » les cache d'un coup.
+- **Objets** (`objets.js`) : tout ce qui est dans le monde chargé, rangé par sorte (manipulations avec leur réponse, lieux, personnages, animaux, à regarder, à fouiller, affiches, curiosités, magasins, passages, véhicules) ; ◀ ▶ les montre l'un après l'autre.
+- **Plan** (`plan.js`) : un clic pose le détective ; les étapes portent leur numéro. Dessous, les étages, la caméra, « traverser les murs ».
+- **Jouer** et **Réglages** (`jouer.js`) : tous les modes, un modèle d'affaire, un chapitre, un circuit, une leçon, le tableau de test ; l'ambiance, la vue de l'élève, les gains.
+- Un onglet est une fonction qui remplit le panneau ; `ZONE.rendre()` le redessine, et il l'est tout seul quand le monde, l'étage ou l'étape change. Une action qui montre quelque chose dans le jeu finit par `ZONE.montrerJeu()` : sur un petit écran, elle replie la zone.
+- **La fiche d'une enquête** (`game/fiche.js`, `ficheDe(ville)`) : la seule source de l'onglet Enquête, du texte copié et des PDF.
+
+## Les PDF (`src/pdf/`, v79)
+
+Le jeu les fabrique lui-même, sans serveur ni bibliothèque : « PDF de cette enquête » (l'histoire, puis les réponses avec le plan numéroté) ou « Livret PDF : tous les mondes » (couverture, sommaire, les 69 enquêtes, les réponses en annexe). `npm run livret -- fichier.pdf [monde…]` demande la même chose au jeu, sans l'ouvrir à la main.
+
+- `pdf.js` écrit le fichier (texte, aplats, images, liens, sommaire) ; `livret.js` met en page, par blocs qui savent leur hauteur. Un signe nouveau dans les textes s'ajoute à `SIGNES` (`tools/police.py`) ; le test `zone.js` le réclame.
+- `debug/seance.js` passe dans les mondes, prend la photo et le plan (de jour, sans fête), puis revient exactement où l'on était. Pendant ce temps, `S.photo` arrête le jeu.
+- `core/fichiers.js` donne le fichier : par l'appli Android (`IsoApp.save`, qui demande où l'enregistrer), par la plateforme dans un artefact Claude, sinon par un lien.
 
 ## Compléments (v22)
 
@@ -382,7 +400,7 @@ vu sans plafond, dessiné comme le vrai lieu. Cinq lieux sont refaits ainsi :
   le bord d'une ombre est un dégradé, sans escalier ni pointillé sous un fil ou un objet fin.
 - **Plaques des axes** (suite) : liseré, fond et chiffres sont dans un seul plan et dessinés avec les faces translucides, dans l'ordre (sans écriture de profondeur) :
   plus de clignotement en vue rapprochée. La plaque se pose juste après la graduation, à côté de l'axe, jamais dessus (son écart suit le quart de tour qu'elle a pris).
-- **Pastilles orange** : elles n'apparaissent qu'à moins de 2,6 carreaux de l'objet (`MARK_R`, `game/gadgets.js`) ; toutes visibles quand la barre de debug est ouverte.
+- **Pastilles orange** : elles n'apparaissent qu'à moins de 2,6 carreaux de l'objet (`MARK_R`, `game/gadgets.js`) ; toutes visibles quand la zone de debug est ouverte.
 
 ## Balises lumineuses (v27)
 
@@ -468,7 +486,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Mise en page (fin de `styles.css`) : téléphone debout (moins de 700 px de large), téléphone couché (moins de 560 px de haut), tablette (moins de 1 100 px). La fiche et les dialogues défilent sous leur dernière ligne.
 - Étiquettes de la scène (`render/overlay.js`) : on les demande avec `label(clé, texte, x, y, style, priorité)`, elles se placent à la fin sans se recouvrir ; les pastilles réservent leur place avec `mark`.
 - `typo()` (`core/util.js`) pose les espaces insécables des textes affichés (ponctuation, coordonnées, unités).
-- `npm run livret -- fichier.pdf` : toutes les histoires, puis les réponses en annexe, à partir du code des villes.
+- Le livret PDF : voir « Les PDF ».
 - Transvasements : `unit: ['millilitres', 'mL']` quand ce ne sont pas des litres.
 
 ## Laisser repartir un animal (v36)
@@ -532,7 +550,7 @@ Au plus quatre niveaux de sol peint se superposent (`zOf`) ; l'emprise d'un trai
 - Figures à regarder (`game/figures.js`) : une sorte de calcul peut rendre `fig: { kind, … }` (`droite`, `horloge`, `domino`, `score`, `table`, `affiches`, `cadenas`) ; `stepCalc(...).figs` les rassemble, « Le dessin », dans la bulle, les montre : `openFigure` ouvre une page par figure. Ajouter une figure : une entrée de `FIGS` (icône, titre, phrase, dessin de 220 px au plus).
 - Les pièces d'un casse-tête quittent le décor pendant qu'on joue : `prop()` dans la manipulation (pièces fixes), ou `L.atTable(g)` dans la fonction d'une pièce animée.
 - Un tableau dans un dialogue : `<table class="dlg-table">`.
-- Noms des personnages (`knownNpc`, `game/investigation.js`) : l'étiquette d'un personnage ne donne son nom que s'il est connu — témoin déjà trouvé, personne à qui l'on a parlé (`prog(id).met`), ou personne qui propose une épreuve. Un inconnu n'a que la bulle 💬 quand on est à portée. La barre de debug montre tout, sauf si l'on coche « vue de l'élève » (onglet Vue ; `seeAll()` dans `game/state.js`).
+- Noms des personnages (`knownNpc`, `game/investigation.js`) : l'étiquette d'un personnage ne donne son nom que s'il est connu — témoin déjà trouvé, personne à qui l'on a parlé (`prog(id).met`), ou personne qui propose une épreuve. Un inconnu n'a que la bulle 💬 quand on est à portée. La zone de debug montre tout, sauf si l'on coche « vue de l'élève » (onglet Vue ; `seeAll()` dans `game/state.js`).
 
 ## Remarques des testeurs et appli Android (v57)
 

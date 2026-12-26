@@ -3,6 +3,7 @@
    Étoiles d'un chapitre : 3 sans erreur, 2 jusqu'à deux erreurs, 1 au-delà ; chaque étoile gagnée pour la première fois rapporte 10 XP.
    Les objets à ramasser sont solides (emprise dans C.col) et portent leur nombre en étiquette. */
 import { CITY_ORDER } from '../cities/index.js';
+import { ecranH, ecranL } from '../core/dom.js';
 import { M4 } from '../core/math3d.js';
 import { clamp, euros, hm, mulberry32 } from '../core/util.js';
 import { CHAPTERS, TABLES } from './adventure-chapters.js';
@@ -130,7 +131,7 @@ export function onAdvCity() {
     initSoko(); ADV.st = { errors: 0 };
     /* tout l'entrepôt à l'écran : la caméra se pose au centre du niveau, à un zoom qui dépend de sa taille */
     S.tCx = S.cx = SOKO.W / 2; S.tCy = S.cy = SOKO.H / 2;
-    S.tZoom = Math.max(1, Math.min(3, Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SOKO.W + SOKO.H) * (SOKO.W + SOKO.H > 18 ? 42 : 34))));   /* un grand niveau : plus de marge autour */
+    S.tZoom = Math.max(1, Math.min(3, Math.min(ecranL(), ecranH() * 1.6) / ((SOKO.W + SOKO.H) * (SOKO.W + SOKO.H > 18 ? 42 : 34))));   /* un grand niveau : plus de marge autour */
   }
   else if (ch.type === 'table') ADV.st = { errors: 0, round: 0, ...ch.make(rnd) };
   else if (ch.type === 'code') ADV.st = { errors: 0, ...ch.make(rnd) };
@@ -140,7 +141,7 @@ export function onAdvCity() {
     const kept = ADV.keep, base = kept || { errors: 0, k: 0, extra: 0, ...ch.make(rnd) }; ADV.keep = null;
     if (W.id === 'boutique') {
       ADV.st = { ...base, inside: true, tray: [] }; seatClients(); briefed = base.briefed; ADV.st.briefed = true;
-      S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);   /* toute la salle à l'écran, clients compris */
+      S.tCx = S.cx = SHOP_ROOM.W / 2; S.tCy = S.cy = SHOP_ROOM.H / 2; S.tZoom = clamp(Math.min(ecranL(), ecranH() * 1.6) / ((SHOP_ROOM.W + SHOP_ROOM.H) * 33), 1, 3);   /* toute la salle à l'écran, clients compris */
     } else {
       const door = C.pois.find(q => q.name === ch.poi).door;
       ADV.st = { ...base, inside: false, tray: [], people: [], door }; briefed = !!kept;
@@ -154,7 +155,7 @@ export function onAdvCity() {
       /* revenu en cours de chapitre : on se retrouve dans la cabine, à l'étage où l'on s'était arrêté (le hall n'est relié à la cabine qu'au niveau 0) */
       if (LIFT.floor !== 0) Object.assign(W.player, { x: (LIFT.cab[0] + LIFT.cab[2]) / 2, y: (LIFT.cab[1] + LIFT.cab[3]) / 2, z: LIFT.z, path: null });
       ADV.st = { ...base, inside: true }; briefed = base.briefed; ADV.st.briefed = true;
-      S.tCx = S.cx = 2.4; S.tCy = S.cy = 3.4; S.tZoom = clamp(Math.min(window.innerWidth, window.innerHeight * 1.2) / 380, 1, 3.2);   /* la cage au milieu de l'écran, loin de la bulle */
+      S.tCx = S.cx = 2.4; S.tCy = S.cy = 3.4; S.tZoom = clamp(Math.min(ecranL(), ecranH() * 1.2) / 380, 1, 3.2);   /* la cage au milieu de l'écran, loin de la bulle */
     } else {
       const door = toWorld(ch.at);
       ADV.st = { ...base, inside: false, door }; briefed = !!kept;
@@ -556,7 +557,7 @@ export function advLabels() {
 /* l'heure du scénario, quand le chapitre en a une (fiches horaires) : l'horloge de la barre du haut l'affiche */
 export const advClock = () => (EXPRESS.mode === 'aventure' && ADV.st && !ADV.st.done && ADV.st.clock !== undefined ? ADV.st.clock : null);
 
-/* pour la barre de debug et les tests */
+/* pour la zone de debug et les tests */
 export const advChapters = () => CHAPTERS.map((c, i) => [i, `${i + 1}. ${c.icon} ${c.title}`]);
 export const advAnswer = () => {
   const st = ADV.st, ch = chapter(); if (EXPRESS.mode !== 'aventure' || !st || st.done) return '';

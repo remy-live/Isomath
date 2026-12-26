@@ -1,6 +1,6 @@
 /* La maison à l'écran (game/maison.js) : sa fiche, son panneau (meubles, animaux, trophées) et la barre où l'on écrit les coordonnées d'un meuble à poser. */
 import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
-import { $, escHtml } from '../core/dom.js';
+import { $, ecranH, ecranL, escHtml } from '../core/dom.js';
 import { BASE_SCALE, typo } from '../core/util.js';
 import { adoptPet, ANIMALS, leavePet, MAX_PETS, petHow, petMet, petName, petSave, renamePet, walkPet } from '../game/animals.js';
 import { SFX } from '../game/audio.js';
@@ -106,7 +106,7 @@ const point = () => (PLACING.v[0] !== '' && PLACING.v[1] !== '' ? PLACING.v.map(
 export const placingGhost = () => { const p = PLACING.id && point(); return p ? { id: PLACING.id, x: p[0], y: p[1], r: PLACING.r, ok: !whyNot(PLACING.id, p[0], p[1], PLACING.move) } : null; };
 
 /* sur un téléphone, droit ou couché, on pose vu de dessus : les nombres des axes y sont les plus grands */
-const smallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 600;
+const smallScreen = () => Math.min(ecranL(), ecranH()) < 600;
 export function startPlacing(id, move = null) {
   setPov(false); setPlan(false);   /* poser un meuble a sa propre vue */
   PLACING.cam = PLACING.cam || Object.fromEntries(CAM_KEYS.map(k => [k, S[k]]));
@@ -116,7 +116,7 @@ export function startPlacing(id, move = null) {
 }
 /* Toute la maison dans la place que laisse la barre, avec les axes et le quadrillage : c'est là qu'on lit les coordonnées. Sur un téléphone tenu droit, on la voit d'abord de dessus : les nombres y sont plus grands. */
 function fitView() {
-  const def = CITY_DEFS[W.id], w = window.innerWidth, h = window.innerHeight, bar = $('placeBar').getBoundingClientRect(), side = bar.left > w * 0.4, aw = side ? bar.left : w, ah = side ? h : bar.top;
+  const def = CITY_DEFS[W.id], w = ecranL(), h = ecranH(), bar = $('placeBar').getBoundingClientRect(), side = bar.left > w * 0.4, aw = side ? bar.left : w, ah = side ? h : bar.top;
   S.showGrid = S.showAxes = true; S.follow = false; S.tYaw = PLACING.top ? 0 : def.yaw; S.tPitch = PLACING.top ? PITCH_MAX : def.pitch;
   S.tZoom = PLACING.top ? Math.min(aw / 15.6, ah / 15.4) / BASE_SCALE : Math.min(aw / 20.6, ah / 16.4) / BASE_SCALE;
   const mid = (W.C.land[0] + W.C.land[1]) / 2, cam = makeCamera(S.tYaw, S.tPitch, mid, mid, 0, BASE_SCALE * S.tZoom, w / 2, h * 0.52, w, h), c = cam.unproj(w - aw / 2, h * 1.04 - ah / 2, 0);   /* le point à viser pour que le milieu du terrain tombe au milieu de la place libre */

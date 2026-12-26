@@ -34,7 +34,7 @@
     if (!KART.on || $('kart').hidden) bad.push('la course ne s\'ouvre pas');
     const cartes = [...document.querySelectorAll('#kCircuits button')]; if (cartes.length !== 5) bad.push(`${cartes.length} circuits`); if (cartes.filter(c => !c.disabled).length !== 1) bad.push('au départ, un seul circuit devrait être ouvert');
     for (const id of ['kPartir', 'kQuitter']) if (!vis($(id)) || !dedans($(id))) bad.push(`${id} hors de l'écran`);
-    for (const e of document.querySelectorAll('body > *')) if (!['CANVAS', 'SCRIPT'].includes(e.tagName) && e.id !== 'kart' && vis(e)) bad.push(`encore visible : ${e.id || e.className}`);
+    for (const e of document.querySelectorAll('#jeu > *')) if (!['CANVAS', 'SCRIPT'].includes(e.tagName) && e.id !== 'kart' && vis(e)) bad.push(`encore visible : ${e.id || e.className}`);
     const c = $('kMenu').querySelector('.k-corps'); if (c.scrollWidth > c.clientWidth + 1) bad.push('le menu déborde en largeur');
     for (const [cle, val] of [['niveau', '6e'], ['vitesse', 'rapide'], ['style', 'requin'], ['couleur', '2']]) { document.querySelector(`#kReglages [data-cle="${cle}"] [data-v="${val}"]`).click(); if (String(G.kartSave()[cle]) !== val) bad.push(`réglage ${cle} perdu`); }
     rep('menu', bad);

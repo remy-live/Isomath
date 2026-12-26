@@ -1,29 +1,26 @@
 /* Tableau de test (debug) : tout ce qui se joue, dans un seul tableau où l'on clique pour y aller directement.
    Chaque case de la grande enquête lance une étape, chaque ligne de l'aventure un chapitre, chaque case express un modèle d'affaire ;
    en bas, les ambiances, la météo, les fêtes, les vues et les modes. Une case déjà essayée reste cochée (mémoire du navigateur) :
-   on voit d'un coup d'œil ce qu'il reste à tester. Ouverture : bouton « 📋 Tableau de test » de la barre de debug, ou Ctrl+Maj+E. */
+   on voit d'un coup d'œil ce qu'il reste à tester. Ouverture : onglet « Jouer » de la zone de debug, ou Ctrl+Maj+E. */
 import { CITY_DEFS, CITY_ORDER, QUESTS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
+import { jouerEtape, lancerModele, liberer, ZONE } from './outils.js';
 import { CHAPTERS } from '../game/adventure-chapters.js';
 import { advGoto, advSave } from '../game/adventure.js';
-import { placeOf, toWorld } from '../game/coords.js';
-import { spotsAt } from '../game/delivery.js';
+import { placeOf } from '../game/coords.js';
 import { TEMPLATES, TIER_LVL } from '../game/express-cases.js';
-import { caseContext, EXPRESS, newCaseFrom, setMode } from '../game/express.js';
+import { setMode } from '../game/express.js';
 import { FETES } from '../game/fetes.js';
 import { loadCity } from '../game/loader.js';
 import { setPlan } from '../game/plan.js';
-import { jumpTo } from '../game/save.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
 import { CIRCUITS } from '../kart/circuits.js';
 import { WEATHERS } from '../render/weather.js';
-import { applyDesign, applyFete } from './design.js';
-import { renderProgress } from './hud.js';
-import { PITCH_MAX, setPov } from './input.js';
-import { essayerGrandPrix } from './kart-panel.js';
-import { toast } from './toast.js';
+import { applyDesign, applyFete } from '../ui/design.js';
+import { PITCH_MAX, setPov } from '../ui/input.js';
+import { essayerGrandPrix } from '../ui/kart-panel.js';
 
 const KEY = 'isomacro_teste';
 const seen = new Set();   /* cases déjà essayées : relues dans la mémoire du navigateur à l'ouverture du tableau */
@@ -39,31 +36,14 @@ function cell(key, label, title, run) {
   const b = el('button', { className: 'tt-cell' + (seen.has(key) ? ' seen' : ''), textContent: label, title });
   b.onclick = ev => {
     if (ev.shiftKey) { seen.delete(key); remember(); b.classList.remove('seen'); return; }   /* Maj+clic : décocher sans lancer */
-    $('homeModal').classList.remove('show'); document.body.classList.add('started');
+    liberer();
     if (run() === false) return;
-    seen.add(key); remember(); closeTestTable();
+    seen.add(key); remember(); closeTestTable(); ZONE.montrerJeu();
   };
   return b;
 }
 const section = (title, note, ...kids) => el('section', { className: 'tt-sec' }, el('h3', { textContent: title }), el('p', { className: 'tt-note', textContent: note }), ...kids);
 const tr = (...tds) => el('tr', {}, ...tds.map(t => (t && t.tagName === 'TD' ? t : el('td', {}, t))));
-
-function goStep(id, k) {
-  if (EXPRESS.mode !== 'story') setMode('story');
-  jumpTo(id, k);
-  const st = QUESTS[id].steps[k]; loadCity(id, { quiet: true, floor: st && (st.deliver ? spotsAt(st).floor : st.floor) });   /* on recharge la ville : témoins, animaux et objets se remettent en place pour cette étape */
-  if (OPT.onAnswer && st && st.at && !st.deliver) { const t = toWorld(st.at); Object.assign(W.player, { x: t[0], y: t[1], z: W.C.zAt(t[0], t[1]), path: null }); }
-  renderProgress();
-}
-
-function runCase(tpl, tier) {
-  if (EXPRESS.mode === 'aventure') setMode('story');
-  /* les modèles « table » se jouent à Pythagoria, les autres dans une vraie ville (pas une mini-ville, trop petite) */
-  if (!!tpl.table !== !!W.C.table || CITY_DEFS[W.id].mini) loadCity(tpl.table ? 'pytha' : 'grid', { quiet: true });
-  const c = tpl.make(caseContext(), tier);
-  if (!c) { toast('Pas de configuration trouvée pour ce modèle ici : réessaie.', 'warn'); return false; }
-  newCaseFrom({ ...c, id: tpl.id, tier, lvl: TIER_LVL[tier] });
-}
 
 function build() {
   const body = $('testBody'); body.innerHTML = '';
@@ -74,7 +54,7 @@ function build() {
     const q = QUESTS[id], d = CITY_DEFS[id];
     story.append(tr(el('td', { className: 'tt-name', textContent: `${d.icon} ${d.label}` }), ...Array.from({ length: maxSteps }, (_, k) => {
       const st = q.steps[k]; if (!st) return el('td', { className: 'tt-none' });
-      return el('td', {}, cell(`s:${id}:${k}`, `${st.deliver ? '🐾' : st.who ? '💬' : '📍'} ${st.lvl}`, `${st.title} — ${placeOf(st.at, st.floor)}${st.quiz ? ' — avec question' : ''}`, () => goStep(id, k)));
+      return el('td', {}, cell(`s:${id}:${k}`, `${st.deliver ? '🐾' : st.who ? '💬' : '📍'} ${st.lvl}`, `${st.title} — ${placeOf(st.at, st.floor)}${st.quiz ? ' — avec question' : ''}`, () => jouerEtape(id, k, OPT.onAnswer)));
     })));
   }
   const opt = el('label', { className: 'tt-opt' }, el('input', { type: 'checkbox', checked: OPT.onAnswer, onchange: e => { OPT.onAnswer = e.target.checked; } }), ' arriver directement sur le point de réponse');
@@ -92,7 +72,7 @@ function build() {
 
   /* --- affaires express : une ligne par modèle, une case par niveau --- */
   const ex = el('table', { className: 'tt' }, el('tr', {}, el('th', { textContent: 'Modèle' }), ...[1, 2, 3].map(t => el('th', { textContent: TIER_LVL[t] }))));
-  for (const tpl of TEMPLATES) ex.append(tr(el('td', { className: 'tt-name', textContent: tpl.id + (tpl.table ? ' (Pythagoria)' : '') }), ...[1, 2, 3].map(t => (tpl.tier.includes(t) ? el('td', {}, cell(`e:${tpl.id}:${t}`, 'Jouer', `Modèle ${tpl.id}, niveau ${TIER_LVL[t]}`, () => runCase(tpl, t))) : el('td', { className: 'tt-none' })))));
+  for (const tpl of TEMPLATES) ex.append(tr(el('td', { className: 'tt-name', textContent: tpl.id + (tpl.table ? ' (Pythagoria)' : '') }), ...[1, 2, 3].map(t => (tpl.tier.includes(t) ? el('td', {}, cell(`e:${tpl.id}:${t}`, 'Jouer', `Modèle ${tpl.id}, niveau ${TIER_LVL[t]}`, () => lancerModele(tpl, t))) : el('td', { className: 'tt-none' })))));
   body.append(section('Affaires express', 'Chaque modèle fabrique une affaire au hasard, au niveau choisi.', el('div', { className: 'tt-scroll' }, ex)));
 
   /* --- réglages d'affichage et modes --- */

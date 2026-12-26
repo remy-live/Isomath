@@ -1,6 +1,7 @@
 /* Interface : le menu, l'accueil et sa frise des villes, le carnet. Ce qu'il y a à faire se lit dans la bulle (game/bulle.js). */
 import { CITY_DEFS, CITY_ORDER, NB_TXT, QUESTS } from '../cities/index.js';
 import { $, escHtml } from '../core/dom.js';
+import { donnerFichier } from '../core/fichiers.js';
 import { hm, typo } from '../core/util.js';
 import { advChapters, advClock, advSave } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
@@ -48,7 +49,7 @@ export function syncPas() {
   if ($('pasTime').textContent !== txt) $('pasTime').textContent = txt; b.setAttribute('aria-pressed', String(POV.on));
 }
 
-/* Une ville de la grande enquête s'ouvre quand la précédente est finie (ou si on y a déjà commencé). Barre de debug ouverte : tout est ouvert. */
+/* Une ville de la grande enquête s'ouvre quand la précédente est finie (ou si on y a déjà commencé). Zone de debug ouverte : tout est ouvert. */
 export function cityUnlocked(id) {
   const i = CITY_ORDER.indexOf(id);
   return i <= 0 || S.debug || isDone(CITY_ORDER[i - 1]) || isDone(id) || reached(prog(id)) > 0 || (CFG.lock.has('ville') && CFG.ville === id);
@@ -178,25 +179,17 @@ export function renderBook() {
   body.innerHTML = html;
   $('pupilName').addEventListener('input', ev => { e.name = ev.target.value; saveGame(); });
   $('btnCopyRes').addEventListener('click', () => copyText(resultsCsv()));
-  $('btnDlRes').addEventListener('click', () => saveCsv(`isomacro-${(e.name || 'resultats').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ +/g, '-') || 'resultats'}.csv`, '\ufeff' + resultsCsv()));
+  $('btnDlRes').addEventListener('click', () => donnerFichier(`isomacro-${(e.name || 'resultats').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/ +/g, '-') || 'resultats'}.csv`, '\ufeff' + resultsCsv(), 'text/csv;charset=utf-8').then(ok => { if (!ok) toast('Téléchargement annulé. « Copier » fonctionne aussi.', 'warn'); }));
   $('btnResetAll').addEventListener('click', () => { resetSave(); setMode('story'); $('bookModal').classList.remove('show'); loadCity('grid'); });
 }
 
 /* Copie dans le presse-papiers, avec une solution de repli si l'API est refusée */
-export function copyText(txt) {
-  const done = () => toast('Résultats copiés : colle-les dans un tableur ou un courriel.', 'ok');
+export function copyText(txt, dit = 'Résultats copiés : colle-les dans un tableur ou un courriel.') {
+  const done = () => toast(dit, 'ok');
   const fallback = () => {
     const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
     let ok = false; try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
-    ta.remove(); if (ok) done(); else toast('Copie impossible ici : utilise « Fichier CSV ».', 'warn');
+    ta.remove(); if (ok) done(); else toast('Copie impossible ici : enregistre plutôt le fichier.', 'warn');
   };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
-}
-
-/* Téléchargement d'un fichier : par la plateforme quand le jeu est affiché comme artefact Claude, sinon par un lien classique (AtoutMath, fichier ouvert seul) */
-export async function saveCsv(filename, data) {
-  const api = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
-  if (api) { try { await api.save({ filename, data }); } catch (err) { toast('Téléchargement annulé. « Copier » fonctionne aussi.', 'warn'); } return; }
-  const a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], { type: 'text/csv;charset=utf-8' }));
-  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

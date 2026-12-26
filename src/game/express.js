@@ -137,7 +137,7 @@ export function newCase() {
   begin(makeCase(caseContext(), e.tier, EXPRESS.cur && EXPRESS.cur.id));
 }
 
-/* démarre une affaire donnée (barre de debug) */
+/* démarre une affaire donnée (zone de debug) */
 export function newCaseFrom(c) { EXPRESS.mode = 'express'; EXPRESS.daily = null; begin(c); }
 
 export function setMode(m) {

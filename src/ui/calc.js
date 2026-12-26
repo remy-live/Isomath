@@ -1,29 +1,11 @@
-/* Calculatrice du détective : + − × ÷, parenthèses, carré, racine carrée. Pas d'eval : un petit analyseur.
+/* Calculatrice du détective : + − × ÷, parenthèses, carré, racine carrée (core/calcul.js).
    L'enseignant peut la retirer (réglage calculatrice=0, voir game/config.js). */
+import { evaluate } from '../core/calcul.js';
 import { $ } from '../core/dom.js';
 import { SFX } from '../game/audio.js';
 
 const KEYS = ['C', '(', ')', '⌫', '7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', ',', 'x²', '+', '√', '='];
 const CALC = { expr: '', shown: false };
-
-/* analyse descendante : somme → produit → puissance → facteur */
-export function evaluate(src) {
-  const s = src.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/,/g, '.').replace(/²/g, '^2').replace(/\s+/g, '');
-  let i = 0;
-  const eat = ch => { if (s[i] === ch) { i++; return true; } return false; };
-  const sum = () => { let v = prod(); for (;;) { if (eat('+')) v += prod(); else if (eat('-')) v -= prod(); else return v; } };
-  const prod = () => { let v = pow(); for (;;) { if (eat('*')) v *= pow(); else if (eat('/')) { const d = pow(); if (d === 0) throw new Error('division par zéro'); v /= d; } else return v; } };
-  const pow = () => { let v = fac(); while (eat('^')) v = Math.pow(v, fac()); return v; };
-  const fac = () => {
-    if (eat('-')) return -fac();
-    if (eat('√')) { const v = fac(); if (v < 0) throw new Error('racine d\'un nombre négatif'); return Math.sqrt(v); }
-    if (eat('(')) { const v = sum(); if (!eat(')')) throw new Error('parenthèse manquante'); return v; }
-    const m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) throw new Error('expression incomplète');
-    i += m[0].length; return Number(m[0]);
-  };
-  const v = sum(); if (i < s.length) throw new Error('expression incomplète');
-  return v;
-}
 
 const fmt = v => (Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(Number(v.toFixed(6)))).replace('.', ',').replace('-', '−');
 

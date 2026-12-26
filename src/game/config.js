@@ -12,7 +12,7 @@
      intro   0 : pas d'écran d'accueil (« Comment veux-tu jouer ? »), on joue tout de suite
      profils 0 : pas de profils de joueurs (une seule partie sur l'appareil, comme quand le jeu est intégré sans écran d'accueil)
      calculatrice 0 : pas de calculatrice pour l'élève
-     debug   1 : ouvre la barre de debug (aussi : Ctrl+Maj+D)
+     debug   1 : ouvre la zone de debug (aussi : Ctrl+Maj+D)
      fete    'noel' | 'halloween' | 'paques' | 'aucune' : impose la fête (sinon : réglage de l'élève, par défaut selon la date)
      meteo   'beau' | 'pluie' | 'neige' | 'brouillard' | 'orage' | 'vent' | 'petales'
      calcul  'jamais' | 'parfois' | 'souvent' | 'toujours' : coordonnées à calculer (game/calc.js) ; calculs : les sortes permises (P1,P2,D1…)

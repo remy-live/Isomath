@@ -73,7 +73,7 @@ export function openGrandPrix(id = null) {
   entrerGrandPrix(id || CIRCUITS[i < 0 ? 0 : i].id, () => { $('kart').hidden = true; renderProgress(); if (CFG.intro) openHome(); }); $('kart').hidden = false; $('kQuitter').hidden = CFG.mode === 'kart' && !CFG.intro; menu();   /* imposé par la page qui ouvre le jeu : on y reste */
 }
 
-/* pour les essais (ui/debug-table.js) ; quoi : 'depart' ; 'tour', le dernier tour ; 'podium', une course déjà finie, sans une erreur */
+/* pour les essais (debug/tableau.js) ; quoi : 'depart' ; 'tour', le dernier tour ; 'podium', une course déjà finie, sans une erreur */
 export function essayerGrandPrix(id, quoi) {
   openGrandPrix(id); depart(); if (quoi === 'tour') { KART.compte = 0.1; for (const k of KART.karts) k.tour = TOURS - 1; }
   if (quoi === 'podium') { KART.auto = true; for (let n = 0; n < 9000 && KART.phase !== 'podium'; n++) stepGrandPrix(1 / 30); KART.auto = null; }

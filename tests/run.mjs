@@ -37,6 +37,7 @@ const LIMITS = {
   interface: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   etapes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   kart: r => [[r.issues.length === 0, r.issues.slice(0, 5).join(' ; ')]],
+  zone: r => [[r.issues.length === 0, r.issues.slice(0, 5).join(' ; ')]],
   ascenseur: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   novice: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   bulle: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
@@ -105,6 +106,8 @@ for (const [width, height] of [[360, 640], [780, 360]]) await play('etapes', 'et
 for (const [width, height] of [[360, 640], [780, 360]]) await play('ascenseur', 'ascenseur.js', { width, height, title: `ascenseur.js — ${width} × ${height}` });
 /* Le Grand Prix : les calculs, chaque circuit couru en entier, les commandes, les écrans, le retour en ville */
 for (const [width, height] of [[360, 640], [390, 780], [780, 360], [1366, 768]]) await play('kart', 'kart.js', { width, height, title: `kart.js — ${width} × ${height}` });
+/* La zone de debug : sa place, la recherche, chaque onglet dans chaque monde, le PDF */
+for (const [width, height] of [[390, 780], [780, 360], [1366, 768]]) await play('zone', 'zone.js', { width, height, title: `zone.js — ${width} × ${height}` });
 /* Tout le reste du jeu */
 for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['aventure', 'aventure.js']]) await play(name, file);
 await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisit ses fêtes : aucune n'est imposée */
@@ -120,7 +123,7 @@ await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisi
     await page.close();
   } }
 /* Réglages imposés par la page d'accueil : vue 2D verrouillée, ville et mode imposés, pas d'écran d'accueil */
-{ /* démarrage avec ?debug=1 : la barre s'ouvre avant la ville, le jeu doit quand même se lancer, et le tableau de test s'ouvrir */
+{ /* démarrage avec ?debug=1 : la zone s'ouvre avant la ville, le jeu doit quand même se lancer, et le tableau de test s'ouvrir */
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto(GAME + '?debug=1&profils=0');
@@ -128,7 +131,7 @@ await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisi
   const bad = started ? [] : ['le jeu ne démarre pas avec ?debug=1'];
   if (started && !(await page.evaluate(() => window.IsoMacro.W.C.life === 99))) bad.push('la ville n\'est pas ouverte en entier dès le lancement');
   if (started) {
-    const n = await page.evaluate(() => { document.getElementById('btnStart')?.click(); const pb = t => [...document.querySelectorAll('#debugBar .pbtn')].find(b => b.textContent.includes(t)); pb('Divers').click(); pb('Tableau de test').click(); return document.querySelectorAll('#testBody .tt-cell').length; });
+    const n = await page.evaluate(() => { document.getElementById('btnStart')?.click(); document.querySelector('#zOnglets [data-o="jouer"]').click(); [...document.querySelectorAll('#zCorps button')].find(b => b.textContent === 'Tableau de test').click(); return document.querySelectorAll('#testBody .tt-cell').length; });
     if (n < 100) bad.push(`tableau de test : ${n} case(s) seulement`);
   }
   for (const e of errors) bad.push('erreur JavaScript : ' + e);

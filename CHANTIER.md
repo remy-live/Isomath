@@ -133,6 +133,7 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v76 : la règle du plan s'allonge et se raccourcit (poignée ↔ au bout, `stretch`) ; ses poignées restent dans le plan ; les instruments sont dessinés plus grands sur un petit écran (`trousseK`).
 - v77 : l'équerre s'agrandit elle aussi, en tirant le milieu de son grand côté.
 - v78 : **le Grand Prix des nombres** (`src/kart/`, `ui/kart-panel.js`), une course de karts à six en trois tours sur cinq circuits (plage, montagne, ville la nuit, volcan, piste arc-en-ciel de Néopolis) ; à chaque porte, un calcul et trois réponses, du niveau Tables au niveau 3e. Cinq bolides, six couleurs, trois vitesses, aide à la conduite, podium, étoiles et records.
+- v79 : **la zone de debug** (`src/debug/`) remplace la fenêtre flottante : un panneau à côté du jeu, monde précédent et suivant, recherche, onglets Enquête, Objets, Plan, Jouer, Réglages. **Les PDF** se fabriquent dans le jeu (`src/pdf/`) : une enquête, ou le livret complet. Tout le jeu est dans un cadre (`#jeu`). La calculatrice donne −3² = −9 (elle donnait 9).
 
 ## Reste à faire
 

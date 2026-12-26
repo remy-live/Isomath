@@ -63,13 +63,13 @@ function reload(n) {
   const was = W.player, cam = { yaw: S.yaw, tYaw: S.tYaw, pitch: S.pitch, tPitch: S.tPitch, zoom: S.zoom, tZoom: S.tZoom, follow: S.follow }, animal = DELIV.carried;
   ASC.from = W.floor; ASC.to = n; loadCity(W.id, { quiet: true, floor: n, stay: true }); Object.assign(S, cam); keepCarried(animal); return was;
 }
-/* La vie de la ville suit ce qu'on a le droit de voir : la barre de debug s'ouvre ou se ferme, ou l'on passe à la « vue de l'élève » (ui/debug.js) */
+/* La vie de la ville suit ce qu'on a le droit de voir : la zone de debug s'ouvre ou se ferme, ou l'on passe à la « vue de l'élève » (debug/) */
 export function refreshLife() {
   if (!W.C || EXPRESS.mode !== 'story' || atMaison() || visiting() || ASC.ride || W.C.life === lifeOf(W.id)) return;
   const { x, y, z, yaw } = reload(W.floor); Object.assign(W.player, { x, y, z, yaw, path: null });
 }
 
-/* Aller à l'étage n. ride = false : tout de suite, sans le trajet (la barre de debug, les tests). */
+/* Aller à l'étage n. ride = false : tout de suite, sans le trajet (la zone de debug, les tests). */
 export function goFloor(n, ride = true) {
   const F = W.floors; if (!F || ASC.ride || n === W.floor || n < F.min || n > F.max) return false;
   const from = W.floor, was = reload(n);

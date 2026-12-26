@@ -2,6 +2,7 @@
 import { CITY_DEFS } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { angDiff, BASE_SCALE, clamp } from '../core/util.js';
+import { bindDebug } from '../debug/zone.js';
 import { advTap } from '../game/adventure.js';
 import { SFX } from '../game/audio.js';
 import { askHint } from '../game/bulle.js';
@@ -30,7 +31,6 @@ import { GLR, makeCamera } from '../render/gl.js';
 import { toggleBag } from './bag.js';
 import { renderCalcPanel } from './calc-panel.js';
 import { bindCalc, toggleCalc } from './calc.js';
-import { bindDebug } from './debug.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { bindEtapes, closeEtapes, etapesOpen } from './etapes-panel.js';

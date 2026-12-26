@@ -1,4 +1,5 @@
 /* Moteur WebGL : maillages, passes de rendu (opaque, ombres, eau, contours, translucide) et caméra orthographique. */
+import { ecranH, ecranL } from '../core/dom.js';
 import { earclip, M4 } from '../core/math3d.js';
 import { clamp, hexToRgb } from '../core/util.js';
 import { faceCenter, faceNormal } from '../geom/primitives.js';
@@ -277,7 +278,7 @@ export const GLR = (() => {
   function free(m) { if (!m) return; if (m.b) { gl.deleteBuffer(m.b); return; } for (const k of ['fill', 'alpha', 'line', 'water']) if (m[k]) gl.deleteBuffer(m[k].b); }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : 2);
-    W = window.innerWidth; H = window.innerHeight;
+    W = ecranL(); H = ecranH();
     const w = Math.floor(W * dpr), h = Math.floor(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     return { W, H, dpr };

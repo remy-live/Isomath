@@ -12,7 +12,7 @@
     const W = innerWidth, H = innerHeight, tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       if (!n.data.trim()) continue; const el = n.parentElement;
-      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('#debugBar, .toast, script, style, .splash')) continue;
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('#zone, .toast, script, style, .splash')) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
       for (const r of rg.getClientRects()) {
         if (r.width < 2 || r.height < 2) continue;

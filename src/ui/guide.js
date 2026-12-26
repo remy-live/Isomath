@@ -1,7 +1,7 @@
 /* La bulle : une seule phrase, en bas de l'écran, et un seul gros bouton. Ce qu'elle dit vient de game/bulle.js, ou de game/ile.js pendant le départ et les leçons.
    Une main animée montre le geste à faire. Les messages éphémères (ui/toast.js) y passent aussi : il n'y a qu'un endroit à lire.
    Les couleurs des axes, l'énoncé ligne par ligne et le prénom du joueur : ui/paint.js. */
-import { $, escHtml } from '../core/dom.js';
+import { $, ecranH, ecranL, escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
@@ -49,7 +49,7 @@ export function guideHand(kind, at = null) { GUIDE.hand = kind && { kind, at }; 
 
 /* La vue se centre dans la place que laisse la bulle : au-dessus d'elle, ou à sa gauche sur un téléphone couché. Rend { w, h } : cette place. */
 export function guideRoom() {
-  const w = window.innerWidth, h = window.innerHeight, on = $('guide').classList.contains('show') && !S.dlg, b = on ? $('guide').getBoundingClientRect() : null;
+  const w = ecranL(), h = ecranH(), on = $('guide').classList.contains('show') && !S.dlg, b = on ? $('guide').getBoundingClientRect() : null;
   const lift = liftWidth() / 2;   /* le panneau de l'ascenseur, à gauche */
   if (b && h < 560 && w > h) { GUIDE.side = b.left / 2 - w / 2 + lift; GUIDE.push = h * 0.5 - h * 0.52; return { w: b.left, h }; }
   const low = b ? b.top : h; GUIDE.side = lift; GUIDE.push = 24 + (low - 24) / 2 - h * 0.52; return { w, h: low - 24 };
@@ -60,7 +60,7 @@ export function tickGuide(cam, dt) {
   $('guide').classList.toggle('off', !!S.dlg);   /* un dialogue prend la place de la bulle */
   const room = $('guide').classList.contains('show') || S.sidePush ? guideRoom() : null;
   const e = Math.min(1, dt * 6); S.sidePush += ((room ? GUIDE.side : 0) - S.sidePush) * e; S.push += (guidePush() - S.push) * e;   /* la vue se centre dans la place que laisse la bulle (ui/input.js, curCam) */
-  if (room) { const b = $('guide').getBoundingClientRect(), v = b.height && b.left < 140 ? `${Math.round(window.innerHeight - b.top)}px` : '0px'; if (GUIDE.high !== v) { GUIDE.high = v; document.documentElement.style.setProperty('--bulle', v); } }   /* ce que la bulle occupe en bas à gauche : la manette se pose au-dessus */
+  if (room) { const b = $('guide').getBoundingClientRect(), v = b.height && b.left < 140 ? `${Math.round(ecranH() - b.top)}px` : '0px'; if (GUIDE.high !== v) { GUIDE.high = v; document.documentElement.style.setProperty('--bulle', v); } }   /* ce que la bulle occupe en bas à gauche : la manette se pose au-dessus */
   const m = GUIDE.hand; if (!m) return;
   const b = m.at instanceof window.Element && m.at.getBoundingClientRect(), q = b ? { x: b.left + b.width / 2, y: b.top + b.height * 0.82 } : m.at ? cam.proj(m.at[0], m.at[1], 0) : { x: cam.ox, y: cam.oy };
   $('guideHand').style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`;

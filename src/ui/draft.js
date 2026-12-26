@@ -115,9 +115,14 @@ function baseLayer() {
   return cv;
 }
 
+/* le plan seul, avec ses axes gradués, dans une toile neuve (debug/, pour s'y repérer et pour les PDF) ; gros : les nombres, plus ou moins grands */
+export function planImage(N, gros = 1) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d'), b = baseLayer(); c.imageSmoothingQuality = 'high'; c.drawImage(b, 0, 0, N, N); axisLabels(c, N, view(N), gros); return cv;
+}
+
 /* Les nombres des axes et leurs noms, écrits par-dessus le plan : contre l'axe, ou au bord quand il est hors de vue (plan zoomé, origine dans un coin) */
-function axisLabels(c, N, { X, Y, size }) {
-  const { ox, oy } = W.C.math, C = W.C, u = N / 1024 * texte(), px = 24 * u, lx = clamp(X(ox) + 6 * u, 6 * u, N - 60 * u), ly = clamp(Y(oy) + 6 * u, 6 * u, N - 30 * u), every = size * texte() > 28 ? 4 : size * texte() > 14 ? 2 : 1;
+function axisLabels(c, N, { X, Y, size }, gros = texte()) {
+  const { ox, oy } = W.C.math, C = W.C, u = N / 1024 * gros, px = 24 * u, lx = clamp(X(ox) + 6 * u, 6 * u, N - 60 * u), ly = clamp(Y(oy) + 6 * u, 6 * u, N - 30 * u), every = size * gros > 28 ? 4 : size * gros > 14 ? 2 : 1;
   const mot = (t, x, y, al, col, base) => { c.textAlign = al; c.textBaseline = base; c.fillStyle = col; c.strokeText(t, x, y); c.fillText(t, x, y); };
   /* ni sous la flèche de l'axe, ni coupées par le bord du plan */
   c.font = `800 ${px}px sans-serif`; c.lineJoin = 'round'; c.lineWidth = 5 * u; c.strokeStyle = 'rgba(243,241,234,0.95)';

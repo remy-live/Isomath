@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="src/styles.css">
 </head>
 <body class="loading">
+  <!-- Le cadre du jeu : toute la fenêtre, ou ce que lui laisse la zone de debug (src/debug/zone.js), qui se pose à côté de lui et non dessus -->
+  <div id="jeu">
   <!-- L'écran de chargement : seul visible tant que le jeu n'est pas prêt (la fin de boot(), src/main.js, enlève « loading ») -->
   <div class="splash" role="status"><svg viewBox="0 0 120 120" aria-hidden="true"><path class="splash-x" d="M18 100h84"/><path class="splash-x tip" d="M94 92l9 8-9 8"/><path class="splash-y" d="M20 102V18"/><path class="splash-y tip" d="M12 26l8-9 8 9"/><circle cx="72" cy="50" r="9"/></svg><strong>IsoMacro</strong><span>Enquêtes à Géomé-Ville</span></div>
   <canvas id="gl" class="full"></canvas>
@@ -94,15 +96,6 @@
       <div class="slider-row"><span>Rotation</span><input type="range" id="sldYaw" min="0" max="359" value="40"><span class="slider-val" id="valYaw">40°</span></div>
     </div>
   </aside>
-
-  <div class="debug-bar" id="debugBar" aria-label="Barre de debug"></div>
-  <div class="modal-backdrop" id="testModal">
-    <div class="modal-box test-box" role="dialog" aria-label="Tableau de test">
-      <div class="test-head"><b>📋 Tableau de test</b><span id="testCount"></span><span class="test-tip">Clic : y aller • Maj+clic : décocher</span>
-        <button class="pbtn" id="btnTestReset">Tout décocher</button><button class="pbtn" id="btnTestClose">Fermer</button></div>
-      <div class="modal-body" id="testBody"></div>
-    </div>
-  </div>
 
   <div class="calc-panel" id="calcPanel" role="dialog" aria-label="Calculatrice">
     <div class="calc-head"><span>🔢 Calculatrice</span><button class="pbtn" id="btnCalcClose" style="padding:2px 8px" aria-label="Fermer la calculatrice">✕</button></div>
@@ -231,6 +224,7 @@
           <span><span class="kbd">N</span></span><span>Affaire express suivante</span>
         </div>
         <p style="font-size:12px;color:var(--muted)">Lis la phrase, va au bon point avec ton détective, puis touche le gros bouton. Tu es bloqué ? Touche « Aide-moi ». Les passants marqués d'un « ? » posent une question : une bonne réponse rapporte une pièce.</p>
+        <button class="num-version" id="numVersion" type="button"></button>
       </div>
     </div>
   </div>
@@ -264,6 +258,16 @@
   <div class="kart" id="kart" hidden></div>
 
   <div class="toast" id="toast"></div>
+  </div>
+
+  <aside class="zone" id="zone" aria-label="Zone de debug" hidden></aside>
+  <div class="modal-backdrop" id="testModal">
+    <div class="modal-box test-box" role="dialog" aria-label="Tableau de test">
+      <div class="test-head"><b>📋 Tableau de test</b><span id="testCount"></span><span class="test-tip">Clic : y aller • Maj+clic : décocher</span>
+        <button class="pbtn" id="btnTestReset">Tout décocher</button><button class="pbtn" id="btnTestClose">Fermer</button></div>
+      <div class="modal-body" id="testBody"></div>
+    </div>
+  </div>
 
   <script type="module" src="src/main.js"></script>
 </body>

@@ -281,7 +281,7 @@ export function gadgetBook() {
 export function puzzleLine() { const Z = curPuzzle(); return Z ? `Les dalles : ${Z.rule}.` : ''; }
 
 /* Les pastilles des manipulations (render/overlay.js). Elles n'apparaissent que de près : à l'élève d'explorer le lieu pour trouver ce qui s'actionne.
-   Barre de debug ouverte, on les voit toutes. */
+   Zone de debug ouverte, on les voit toutes. */
 const MARK_R = 2.6;
 export const gadgetMarks = () => W.C.gadgets.filter(g => !g.plate && !(g.item && g.taken) && (seeAll() || Math.hypot(g.mark[0] - W.player.x, g.mark[1] - W.player.y) < MARK_R)).map(g => ({ g, done: tried().includes(g.group || g.id) }));
 

@@ -152,6 +152,7 @@ export function drawOverlay(cam, vis, dt) {
     c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
     const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, A1 + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
+  if (S.photo) return;   /* une photo pour le PDF : la scène et ses axes, rien d'autre */
   /* Pythagoria : facteurs peints sur les bords, calcul de la case sous le détective,
      miaulement près des cachettes, nombre aimé par chaque chat à poser */
   if (C.table) {
@@ -165,7 +166,7 @@ export function drawOverlay(cam, vis, dt) {
     c.font = `800 ${f.toFixed(0)}px sans-serif`; c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.85)';
     for (let j = 1; j <= n; j++) for (let i = 1; i <= n; i++) {
       const x = ox + i, y = oy + j; if (!near(x, y)) continue;
-      if (!S.tableShow) continue;   /* valeurs affichées seulement si l'enseignant le demande (réglage valeurs=1 ou barre de debug) */
+      if (!S.tableShow) continue;   /* valeurs affichées seulement si l'enseignant le demande (réglage valeurs=1 ou zone de debug) */
       const q = pr(x, y, 0.02); if (!vis2(q)) continue;
       const v = String(i * j); c.strokeText(v, q.x, q.y); c.fillStyle = '#475569'; c.fillText(v, q.x, q.y);
     }

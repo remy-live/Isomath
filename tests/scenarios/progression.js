@@ -91,7 +91,7 @@
   const fig = G.questionFigure('Quelle distance sépare A(9 ; 2) de B(8 ; 6) ?');
   if (!fig || (fig.match(/<circle/g) || []).length !== 2) issues.push('schéma : points de la question non dessinés');
   /* calculatrice */
-  for (const [e, v] of [['3² + 4²', 25], ['√(9 + 16)', 5], ['7 ÷ 2', 3.5], ['2 × (3 − 5)', -4], ['1,5 × 4', 6]]) { let r; try { r = G.evaluate(e); } catch (err) { r = err.message; } if (r !== v) issues.push(`calculatrice : ${e} = ${r}`); }
+  for (const [e, v] of [['3² + 4²', 25], ['√(9 + 16)', 5], ['7 ÷ 2', 3.5], ['2 × (3 − 5)', -4], ['1,5 × 4', 6], ['−3²', -9], ['(−3)²', 9], ['5 − 2³', -3], ['2 × −4', -8]]) { let r; try { r = G.evaluate(e); } catch (err) { r = err.message; } if (r !== v) issues.push(`calculatrice : ${e} = ${r}`); }
   try { G.evaluate('5 ÷ 0'); issues.push('calculatrice : division par zéro acceptée'); } catch (err) { /* attendu */ }
   /* erreurs expliquées */
   const c = { at: [3, 7] };

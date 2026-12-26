@@ -3,6 +3,7 @@
    remontée pour que le point se lise au-dessus de la fenêtre ; ensuite elle revient d'où elle venait. Sans question, il n'y a pas de fenêtre :
    la réplique se lit dans la bulle, la vue reste sur la découverte le temps de la voir, et rend la main dès que le joueur repart.
    Avant ce moment, rien n'est visible : en vue isométrique tout se voit de loin, et une trace posée d'avance se trouverait sans calculer. */
+import { ecranH } from '../core/dom.js';
 import { angDiff, clamp } from '../core/util.js';
 import { NAV } from './nav.js';
 import { POV } from './pov.js';
@@ -28,7 +29,7 @@ export function startReveal(x, y, { away = null, hold = 0, step = -1 } = {}) {
     if (to) REV.cur.move = { x0: P.x, y0: P.y, x1: to[0], y1: to[1] };
   }
   if (still) return;
-  S.tYaw = view.yaw; S.tPitch = view.pitch; S.follow = false; S.tCx = x; S.tCy = y; REV.cur.zoomed = S.tZoom = Math.max(S.tZoom, clamp((hold ? guideRoom().h : room(window.innerHeight)) / 38, ZOOM_MIN, ZOOM));
+  S.tYaw = view.yaw; S.tPitch = view.pitch; S.follow = false; S.tCx = x; S.tCy = y; REV.cur.zoomed = S.tZoom = Math.max(S.tZoom, clamp((hold ? guideRoom().h : room(ecranH())) / 38, ZOOM_MIN, ZOOM));
 }
 
 function endReveal() {

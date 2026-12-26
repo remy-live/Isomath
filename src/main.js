@@ -1,8 +1,14 @@
 /* Point d'entrée : boucle de jeu et démarrage. */
 import { CITY_DEFS, CITY_ORDER, floorsOf, QUESTS } from './cities/index.js';
+import { evaluate } from './core/calcul.js';
 import { $ } from './core/dom.js';
 import { M4 } from './core/math3d.js';
-import { clamp, fmtCoord } from './core/util.js';
+import { clamp, fmtCoord, typo } from './core/util.js';
+import { fabriquerPdf } from './debug/enquete.js';
+import { allerMonde, mondes, mondeVoisin, ZONE } from './debug/outils.js';
+import { chercher, indexer, indexFini } from './debug/recherche.js';
+import { SEANCE } from './debug/seance.js';
+import { toggleDebug, updateDebug } from './debug/zone.js';
 import { CHAPTERS } from './game/adventure-chapters.js';
 import { ADV, advAction, advGoto, advSave, advSkip, advTap, advUndo, tickAdv } from './game/adventure.js';
 import { tickAmbiance } from './game/ambiance.js';
@@ -28,6 +34,7 @@ import { revisit } from './game/etapes.js';
 import { makeCase, TEMPLATES } from './game/express-cases.js';
 import { caseContext, dailyCases, dailyCity, explainMiss, EXPRESS, exSave, newCaseFrom, resultsCsv, setMode, setTier, spawnCats, startDaily, tickExpress } from './game/express.js';
 import { updateFauna } from './game/fauna.js';
+import { ficheDe, ficheTexte } from './game/fiche.js';
 import { figProps } from './game/figprops.js';
 import { trackSteps } from './game/footprints.js';
 import { boxAction, boxes, canOpen, openBox } from './game/fouille.js';
@@ -73,13 +80,12 @@ import { NIVEAUX, tirerCalcul } from './kart/calculs.js';
 import { CIRCUITS } from './kart/circuits.js';
 import { choisirFile, KART, kartSave, partir, sortirGrandPrix, stepGrandPrix } from './kart/grand-prix.js';
 import { renderGrandPrix } from './kart/scene.js';
+import { lisible, signeConnu } from './pdf/pdf.js';
 import { collectInstances, initMeshes } from './render/actors.js';
 import { GLR } from './render/gl.js';
 import { MARKS } from './render/guide-marks.js';
 import { drawOverlay, resizeOverlay } from './render/overlay.js';
 import { tickBag } from './ui/bag.js';
-import { evaluate } from './ui/calc.js';
-import { toggleDebug, updateDebug } from './ui/debug.js';
 import { applyDesign, applyFete, buildDesignPanel, dressPlayer } from './ui/design.js';
 import { closeDlg, openDlg } from './ui/dialog.js';
 import { beacons, clearDraft, closeDraft, DRAFT, openDraft, placeBeacon, questionFigure, updateMiniMap } from './ui/draft.js';
@@ -141,7 +147,7 @@ export function render(dt) {
 
 export function loop(now) {
   const dt = clamp((now - lastT) * 0.001, 0, 0.05); lastT = now;   /* l'horodatage de la première image peut précéder performance.now() */
-  step(dt); render(dt);
+  if (!S.photo) { step(dt); render(dt); }   /* pendant une séance photo (debug/seance.js), le jeu est arrêté : elle peint elle-même ses images */
   fpsN++; if (now - fpsT > 500) { TELE.fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; }
   requestAnimationFrame(loop);
 }
@@ -170,7 +176,7 @@ export function boot() {
   else if (CFG.intro) openHome(); else playMode(CFG.mode || 'story', CITY_ORDER.includes(CFG.ville) ? CFG.ville : undefined);
   document.body.classList.remove('loading');   /* l'écran de chargement (index.html) s'efface : la bonne interface est en place */
   /* Accès console et tests automatiques (voir tests/) */
-  window.IsoMacro = { KART, kartSave, stepGrandPrix, essayerGrandPrix, NIVEAUX_KART: NIVEAUX, openGrandPrix, CIRCUITS, tirerCalcul, partir, choisirFile, sortirGrandPrix, trousseHit, trousseK, revisit, replaying, baseZoom, openMaison, toggleDebug, knownNpc, resetBulle, BULLE, goal, askHint, courseLine, toMath, FIND, toFind, donnees, lessonToReview, floorsOf, goFloor, ASC, onFloor, spotsAt, inLift, liftSpot, leaveDepart, LECONS, notionsOf, lessonFor, startLesson, boxes, canOpen, bilan, openSuivi, recordMiss, recordSolved, themeOf, isDone, variante, stepHint, boxAction, openBox, setPlan, PLAN, vehicleBox, placeVehicle, replay, finishRun, houseRecord, starSum, turntable, DEPART, MARKS, startDepart, skipDepart, departTap, guidePress, inSight, clearView, parseFen, chessMoves, chessCheck, BOOKS, PUZZLES, bookSave, openLivres, enterMaison, goMaison, putFurniture, whyNot, maisonSave, petSave, petMet, adoptPet, leavePet, walkPet, startPlacing, PLACING, placingKey, maisonTargets, doMaison, solvedCount, roomOpen, TROPHIES, FURNITURE, ANIMALS, trophyParts, saveGame, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, newCaseFrom, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
-  requestAnimationFrame(loop);
+  window.IsoMacro = { typo, GLR, ZONE, mondes, allerMonde, mondeVoisin, chercher, indexer, indexFini, fabriquerPdf, ficheDe, ficheTexte, signeConnu, lisible, KART, kartSave, stepGrandPrix, essayerGrandPrix, NIVEAUX_KART: NIVEAUX, openGrandPrix, CIRCUITS, tirerCalcul, partir, choisirFile, sortirGrandPrix, trousseHit, trousseK, revisit, replaying, baseZoom, openMaison, toggleDebug, knownNpc, resetBulle, BULLE, goal, askHint, courseLine, toMath, FIND, toFind, donnees, lessonToReview, floorsOf, goFloor, ASC, onFloor, spotsAt, inLift, liftSpot, leaveDepart, LECONS, notionsOf, lessonFor, startLesson, boxes, canOpen, bilan, openSuivi, recordMiss, recordSolved, themeOf, isDone, variante, stepHint, boxAction, openBox, setPlan, PLAN, vehicleBox, placeVehicle, replay, finishRun, houseRecord, starSum, turntable, DEPART, MARKS, startDepart, skipDepart, departTap, guidePress, inSight, clearView, parseFen, chessMoves, chessCheck, BOOKS, PUZZLES, bookSave, openLivres, enterMaison, goMaison, putFurniture, whyNot, maisonSave, petSave, petMet, adoptPet, leavePet, walkPet, startPlacing, PLACING, placingKey, maisonTargets, doMaison, solvedCount, roomOpen, TROPHIES, FURNITURE, ANIMALS, trophyParts, saveGame, profiles, figProps, REV, pushTraces, traceKnown, hailWalker, HAZ, onTrack, TABLE, solveTable, closeTable, tableTap, tableTargets, resetTable, CALCS, stepCalc, calcable, calcSetting, setCalc, stepClue, SAC, CODES, codeAction, doCodeAction, codeFinds, codeClear, hasItem, bagItems, usesBag, emptyBag, updateFauna, DELIV, releaseDelivery, SPEED, fireGadget, COURSE, startCourse, courseTalk, CHASE, chaseTalk, chaseMoves, placeBeacon, beacons, GAD, doGadget, gadgetAction, gadgetAt, gadgetBeside, useGadget, passageAction, visitShops, CHRONO, PASS, VISIT, visitAction, LIFT, cityClock, SHOP_ROOM, SHOP_COINS, advTap, curCam, openDlg, TROUSSE, tickAdv, THEMES, ADV, CHAPTERS, advGoto, advAction, advSave, advSkip, advUndo, SOKO, SOKO_LEVELS, solveSoko, sokoDone, findInteract, SAVE, LOOK_FOR_TEST: o => ({ kind: 'look', o }), HUNT, huntAction, doorAction, TRIALS, trialBest, SIDE, sideAction, fmtCoordForTest: fmtCoord, closeDlgForTest: () => closeDlg(true), povReserve, earnPov, togglePas, playMode, openHome, cityUnlocked, storyCity, recenter, evaluate, spawnCatsForTest: spawnCats, dressPlayer, DRAFT, clearDraft, questionFigure, openDraft, closeDraft, explainMiss, recordSkill, useItem, coinsLeft, currentGrade, onTap, CFG, setTier, EXPRESS, caseContext, makeCase, TEMPLATES, setMode, newCaseFrom, startDaily, dailyCases, dailyCity, exSave, resultsCsv, POV, povCamera, setPov, S, W, NAV, QUESTS, CITY_ORDER, CITY_DEFS, TELE, loadCity, doAction, walkTo, prog, toWorld, step, render, curStep, colDist };
+  SEANCE.peindre = render; requestAnimationFrame(loop);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

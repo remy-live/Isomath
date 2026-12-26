@@ -2,7 +2,7 @@
    À chaque image, goal() (game/objectif.js) dit ce qu'il y a à faire, et la bulle le montre (ui/guide.js).
    L'aide vient en deux temps : un indice, puis l'accompagnement. Quand le point est écrit dans l'énoncé, on suit la ligne rouge, puis la bleue ; quand il faut le trouver, le jeu ne le donne pas :
    il fait chercher, une coordonnée à la fois (game/cherche.js). Si l'on cherche longtemps ou qu'on se trompe deux fois, c'est le jeu qui la propose.
-   Rien n'arrive d'un coup : la vie de la ville (C.life, lu au chargement) et les outils s'ajoutent un par un, annoncés par une phrase (NEWS). Barre de debug ouverte, tout est là d'emblée (seeAll). */
+   Rien n'arrive d'un coup : la vie de la ville (C.life, lu au chargement) et les outils s'ajoutent un par un, annoncés par une phrase (NEWS). Zone de debug ouverte, tout est là d'emblée (seeAll). */
 import { CITY_ORDER } from '../cities/index.js';
 import { $ } from '../core/dom.js';
 import { SFX } from './audio.js';
