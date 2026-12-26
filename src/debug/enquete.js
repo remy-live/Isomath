@@ -52,5 +52,5 @@ export function ongletEnquete(corps) {
   if (TRAVAIL.on) corps.append(rangee(elt('span', { className: 'z-travail', id: 'zTravail', textContent: TRAVAIL.texte }), bouton('Arrêter', () => { SEANCE.stop = true; })));
   else corps.append(rangee(bouton('PDF de cette enquête', () => emporter([W.id]), { className: 'z-btn fort' }), bouton('Livret PDF : tous les mondes', () => emporter(CITY_ORDER)), bouton('Copier le texte', () => copyText(ficheTexte(f), 'Enquête copiée, avec les réponses.'))));
   corps.append(rangee(case_('montrer les réponses', ZONE.reponses, v => { ZONE.reponses = v; ZONE.rendre(); }), bouton('Tout ouvrir', () => corps.querySelectorAll('.z-etape').forEach(d => { d.open = true; })), bouton('Tout fermer', () => corps.querySelectorAll('.z-etape').forEach(d => { d.open = false; }))));
-  f.etapes.forEach((e, i) => corps.append(carteEtape(e, q.steps[i], i === k, i < k)));
+  corps.append(elt('div', { className: 'z-etapes' }, ...f.etapes.map((e, i) => carteEtape(e, q.steps[i], i === k, i < k))));
 }

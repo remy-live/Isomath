@@ -23,7 +23,7 @@ let pret = false, dernier = null;
 
 /* le dessin d'un circuit, vu de haut */
 const dessins = new Map();
-function dessin(C) {
+export function dessinCircuit(C) {
   if (!dessins.has(C.id)) { const P = tracer(C.points, C.w), d = P.pts.filter((_, i) => i % 3 === 0).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${(64 - p.y).toFixed(1)}`).join('') + 'Z', p = P.pts[0]; dessins.set(C.id, { P, svg: `<svg viewBox="2 2 60 60" aria-hidden="true"><path d="${d}" class="k-t1"/><path d="${d}" class="k-t2"/><circle cx="${p.x}" cy="${64 - p.y}" r="2.6" class="k-t3"/></svg>` }); }
   return dessins.get(C.id);
 }
@@ -57,7 +57,7 @@ function bati() {
 const chip = (cle, v, t, actif) => { const on = String(v) === String(actif) ? ' class="on"' : ''; if (cle === 'couleur') return `<button data-v="${v}"${on} style="--c:${COULEURS[v][0]};--d:${COULEURS[v][1]}" aria-label="Couleur ${v + 1}"></button>`; return `<button data-v="${v}"${on}>${cle === 'style' ? `<canvas data-model="bolide:${v}/${kartSave().couleur}" data-size="76"></canvas>` : ''}${t}</button>`; };
 const regle = (titre, cle, liste, actif) => `<div class="k-regle" data-cle="${cle}"><b>${titre}</b><span class="k-chips">${liste.map(([v, t]) => chip(cle, v, t, actif)).join('')}</span></div>`;
 function dessinerMenu() {
-  const R = kartSave(); $('kCircuits').innerHTML = CIRCUITS.map((C, i) => { const c = R.circuits[C.id], o = circuitOuvert(C.id), t = c && c.temps[R.vitesse]; return `<button class="k-carte${KART.C.id === C.id ? ' on' : ''}" data-id="${C.id}"${o ? '' : ' disabled'}>${dessin(C).svg}<b>${escHtml(C.nom)}</b><small>${!o ? `Finis d'abord « ${escHtml(CIRCUITS[i - 1].nom)} »` : c ? `<span class="k-et">${'★'.repeat(c.etoiles)}${'☆'.repeat(3 - c.etoiles)}</span> ${rang(c.place)}${t ? ` • ${fmtTemps(t)}` : ''}` : escHtml(C.mot)}</small></button>`; }).join('');
+  const R = kartSave(); $('kCircuits').innerHTML = CIRCUITS.map((C, i) => { const c = R.circuits[C.id], o = circuitOuvert(C.id), t = c && c.temps[R.vitesse]; return `<button class="k-carte${KART.C.id === C.id ? ' on' : ''}" data-id="${C.id}"${o ? '' : ' disabled'}>${dessinCircuit(C).svg}<b>${escHtml(C.nom)}</b><small>${!o ? `Finis d'abord « ${escHtml(CIRCUITS[i - 1].nom)} »` : c ? `<span class="k-et">${'★'.repeat(c.etoiles)}${'☆'.repeat(3 - c.etoiles)}</span> ${rang(c.place)}${t ? ` • ${fmtTemps(t)}` : ''}` : escHtml(C.mot)}</small></button>`; }).join('');
   $('kReglages').innerHTML = regle('Calculs', 'niveau', NIVEAUX, R.niveau) + regle('Vitesse', 'vitesse', VITESSES, R.vitesse) + regle('Aide à la conduite', 'aide', [[true, 'Oui'], [false, 'Non']], R.aide) + regle('Couleur', 'couleur', COULEURS.map((_, i) => [i, '']), R.couleur) + regle('Bolide', 'style', Object.entries(STYLES).map(([k, s]) => [k, s.nom.replace(/^L[ea] /, '').replace(/^./, m => m.toUpperCase())]), R.style);
   $('kCircuits').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SFX.click(); chargerCircuit(b.dataset.id); dessinerMenu(); }));
   $('kReglages').querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { const q = b.closest('[data-cle]').dataset.cle, v = b.dataset.v; R[q] = q === 'aide' ? v === 'true' : q === 'couleur' ? Number(v) : v; SFX.click(); saveGame(); dessinerMenu(); }));
@@ -92,7 +92,7 @@ export function tickGrandPrix() {
   mini();
 }
 function mini() {
-  const cv = $('kMini'); if (!cv.checkVisibility()) return; const c = cv.getContext('2d'), { P } = dessin(KART.C), k = 240 / 66, X = p => (p.x - (-1)) * k, Y = p => (65 - p.y) * k; c.clearRect(0, 0, 240, 240); c.lineJoin = 'round';
+  const cv = $('kMini'); if (!cv.checkVisibility()) return; const c = cv.getContext('2d'), { P } = dessinCircuit(KART.C), k = 240 / 66, X = p => (p.x - (-1)) * k, Y = p => (65 - p.y) * k; c.clearRect(0, 0, 240, 240); c.lineJoin = 'round';
   for (const [w, col] of [[15, 'rgba(15,23,42,0.75)'], [8, '#ffffff']]) { c.beginPath(); P.pts.forEach((p, i) => { if (i % 3 === 0) { if (i) c.lineTo(X(p), Y(p)); else c.moveTo(X(p), Y(p)); } }); c.closePath(); c.strokeStyle = col; c.lineWidth = w; c.stroke(); }
   for (const o of [...KART.karts].reverse()) { c.beginPath(); c.arc(X(o), Y(o), o.moi ? 13 : 8.5, 0, Math.PI * 2); c.fillStyle = o.col; c.fill(); c.strokeStyle = o.moi ? '#0f172a' : '#fff'; c.lineWidth = o.moi ? 5 : 2.5; c.stroke(); }
 }

@@ -90,6 +90,15 @@ export function tickFloors(dt) {
   if (ASC.t >= ASC.dur) { Object.assign(ASC, { ride: false, z: 0 }); W.player.z = S.cz = 0; SFX.tone(1046, 0.3, 'sine', 0.06); SFX.tone(1318, 0.4, 'sine', 0.05, 0.12); walkTo(W.C.spawn.x, W.C.spawn.y); }   /* ding ! il sort de la cabine */
 }
 
+/* la cabine (world/cabine.js) et ses deux portes, plus ou moins ouvertes (porte : de 0 à 1) ; rend la place de Gaston, le liftier */
+function pousserCabine(I, x, y, z, porte) {
+  const [x0, y0, x1, y1] = W.floors.cab, w = x1 - x0, d = y1 - y0; I.push({ mesh: face('cabine', () => cabineParts(w, d)), M: M4.T(x, y, z), air: true });
+  for (const s of [-1, 1]) I.push({ mesh: face('porte', () => porteParts(w)), M: M4.T(x + s * (w / 4 + porte * (w / 2 - 0.12)), y - d / 2 - 0.045, z), air: true });
+  return [x + w / 2 - 0.3, y + d / 2 - 0.3];
+}
+/* l'ascenseur tout seul, pour la vitrine (ui/vitrine.js) : ses portes s'ouvrent et se ferment */
+export const cabineSeule = () => ({ box: [(W.floors.cab[2] - W.floors.cab[0]) * 0.8, 0.95], insts: t => { const I = []; if (!W.floors) return I; const [x, y] = pousserCabine(I, 0, 0, 0, clamp(0.5 + Math.sin(t * 0.9), 0, 1)); pushPerson(I, { ...GASTON, x, y, z: 0, yaw: -Math.PI / 2 }, t); return I; } });
+
 /* À chaque image : les façades des étages du dessous, la rue, l'étage que l'on traverse, la gaine et ses numéros, la cabine */
 export function drawFloors(I) {
   const F = W.floors; if (!F) return;
@@ -106,9 +115,6 @@ export function drawFloors(I) {
   const plate = (n, x, y, h, s) => pushPlate(I, String(n).replace('-', '−'), GREEN, M4.mul(M4.T(x, y, h), M4.RZ(-S.yaw), M4.RX(Math.PI / 2), M4.S(s, s, 1)));
   for (let n = top; n <= F.max; n++) plate(n, cx + w / 2 + 0.34, cy - d / 2, z(n) + 0.42, n === top ? 1.9 : 1.25);
   for (let n = F.min; n < top; n++) plate(n, ox - 0.28, oy - 0.28, z(n) + H * 0.5, 1.25);
-  /* la cabine (world/cabine.js), ses deux portes qui coulissent, et Gaston, le liftier */
-  I.push({ mesh: face('cabine', () => cabineParts(w, d)), M: M4.T(cx, cy, ASC.z), air: true });
-  for (const s of [-1, 1]) I.push({ mesh: face('porte', () => porteParts(w)), M: M4.T(cx + s * (w / 4 + ASC.door * (w / 2 - 0.12)), cy - d / 2 - 0.045, ASC.z), air: true });
-  const P = W.player, gx = cx + w / 2 - 0.3, gy = cy + d / 2 - 0.3, near = nearLift(2.4);
+  const P = W.player, [gx, gy] = pousserCabine(I, cx, cy, ASC.z, ASC.door), near = nearLift(2.4);
   pushPerson(I, { ...GASTON, x: gx, y: gy, z: ASC.z, yaw: near ? Math.atan2(P.y - gy, P.x - gx) : -Math.PI / 2, anim: inLift() ? (ASC.ride ? '' : 'talk') : near ? 'wave' : '' }, W.time);
 }

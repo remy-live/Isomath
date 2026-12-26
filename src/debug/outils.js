@@ -11,10 +11,12 @@ import { setPlan } from '../game/plan.js';
 import { jumpTo } from '../game/save.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
+import { CIRCUITS } from '../kart/circuits.js';
 import { KART, sortirGrandPrix } from '../kart/grand-prix.js';
 import { closeDlg } from '../ui/dialog.js';
 import { renderProgress } from '../ui/hud.js';
 import { setPov } from '../ui/input.js';
+import { openGrandPrix } from '../ui/kart-panel.js';
 import { toast } from '../ui/toast.js';
 
 export const elt = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, attrs); kids.forEach(k => { if (k !== null && k !== undefined && k !== '') e.append(k); }); return e; };
@@ -27,14 +29,19 @@ export const case_ = (texte, etat, faire) => elt('label', { className: 'z-case' 
 /* l'ordre des mondes : ceux de la grande enquête, puis les lieux à part (la maison, les clairières, l'Entrepôt…) */
 export const mondes = () => [...CITY_ORDER, ...PLACES.map(c => c.id)];
 
+/* où l'on peut aller avec ◀ et ▶ : tous les mondes, puis les cinq circuits du Grand Prix ('circuit:plage') ; et où l'on est */
+export const escales = () => [...mondes(), ...CIRCUITS.map(c => `circuit:${c.id}`)];
+export const circuitDit = id => (id.startsWith('circuit:') ? CIRCUITS.find(c => c.id === id.slice(8)) : null);
+export const escaleIci = () => (KART.on ? `circuit:${KART.C.id}` : W.id);
+
 /* on quitte tout ce qui couvre le monde : la course, l'accueil, une fenêtre, un dialogue */
 export function liberer() {
   if (KART.on) sortirGrandPrix();
   document.body.classList.add('started'); document.querySelectorAll('#jeu .modal-backdrop.show').forEach(m => m.classList.remove('show')); closeDlg(true);
 }
-export function allerMonde(id, floor) { liberer(); setMode('story'); loadCity(id, { quiet: true, snap: true, floor }); }
-/* n = 1 : le monde suivant ; −1 : le précédent ; la liste boucle */
-export const mondeVoisin = n => { const l = mondes(); allerMonde(l[(l.indexOf(W.id) + n + l.length) % l.length]); };
+export function allerMonde(id, floor) { liberer(); const c = circuitDit(id); if (c) { openGrandPrix(c.id); return; } setMode('story'); loadCity(id, { quiet: true, snap: true, floor }); }
+/* n = 1 : le monde (ou le circuit) suivant ; −1 : le précédent ; la liste boucle */
+export const mondeVoisin = n => { const l = escales(); allerMonde(l[(l.indexOf(escaleIci()) + n + l.length) % l.length]); };
 
 /* poser le détective au plus près d'un point du monde, là où l'on peut se tenir ; la vue le suit. nom : ce qu'on va voir, marqué d'un point vert en vise (où il est, si l'on ne se tient pas dessus) ; pres : la vue s'approche */
 export function allerVoir(x, y, { nom = '', pres = true, pile = false, vise = [x, y] } = {}) {
@@ -59,7 +66,7 @@ export function lancerModele(m, niveau) {
   const n = m.tier.includes(niveau) ? niveau : m.tier[0], c = m.make(caseContext(), n); if (!c) { toast('Pas de configuration trouvée pour ce modèle ici : réessaie.', 'warn'); return false; }
   newCaseFrom({ ...c, id: m.id, tier: n, lvl: TIER_LVL[n] }); return true;
 }
-export const numeroDe = id => { const i = CITY_ORDER.indexOf(id); return i < 0 ? 'hors enquête' : `${i + 1} / ${CITY_ORDER.length}`; };
+export const numeroDe = id => { const c = circuitDit(id); if (c) return `Grand Prix ${CIRCUITS.indexOf(c) + 1} / ${CIRCUITS.length}`; const i = CITY_ORDER.indexOf(id); return i < 0 ? 'hors enquête' : `${i + 1} / ${CITY_ORDER.length}`; };
 
-/* La zone elle-même (debug/zone.js) : ce que les onglets lui demandent */
-export const ZONE = { on: false, onglet: 'enquete', reponses: true, repliee: false, large: 440, rendre: () => {}, montrerJeu: () => {} };
+/* La zone elle-même (debug/zone.js) : ce que les onglets lui demandent ; large : sa largeur à côté du jeu ; pleine : elle prend toute la fenêtre */
+export const ZONE = { on: false, onglet: 'enquete', reponses: true, repliee: false, large: 440, pleine: false, rendre: () => {}, montrerJeu: () => {} };

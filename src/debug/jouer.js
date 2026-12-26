@@ -16,23 +16,21 @@ import { resetSave, saveGame } from '../game/save.js';
 import { S } from '../game/state.js';
 import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
-import { CIRCUITS } from '../kart/circuits.js';
 import { WEATHERS } from '../render/weather.js';
 import { applyDesign, applyFete } from '../ui/design.js';
 import { renderProgress } from '../ui/hud.js';
-import { essayerGrandPrix, openGrandPrix } from '../ui/kart-panel.js';
+import { openGrandPrix } from '../ui/kart-panel.js';
 
-const jouer = f => () => { liberer(); f(); ZONE.montrerJeu(); }, CHOIX = { modele: '', niveau: 1, circuit: '' };
+const jouer = f => () => { liberer(); f(); ZONE.montrerJeu(); }, CHOIX = { modele: '', niveau: 1 };
 
 export function ongletJouer(corps) {
-  CHOIX.modele ||= TEMPLATES[0].id; CHOIX.circuit ||= CIRCUITS[0].id;
+  CHOIX.modele ||= TEMPLATES[0].id;
   const m = EXPRESS.mode, on = k => ({ className: `z-btn${m === k ? ' on' : ''}` });
-  corps.append(groupe('Mode', rangee(bouton('Grande enquête', jouer(() => setMode('story')), on('story')), bouton('Affaire express', jouer(() => { if (CITY_DEFS[W.id].place) { setMode('story'); loadCity('grid', { quiet: true }); } setMode('express'); }), on('express')), bouton('Aventure', jouer(() => setMode('aventure')), on('aventure')), bouton('Défi du jour', jouer(() => setMode('daily')), on('daily')), bouton('Le départ guidé', jouer(() => setMode('depart')), on('depart')), bouton('Grand Prix', () => { liberer(); openGrandPrix(); }))));
+  corps.append(groupe('Mode', rangee(bouton('Grande enquête', jouer(() => setMode('story')), on('story')), bouton('Affaire express', jouer(() => { if (CITY_DEFS[W.id].place) { setMode('story'); loadCity('grid', { quiet: true }); } setMode('express'); }), on('express')), bouton('Aventure', jouer(() => setMode('aventure')), on('aventure')), bouton('Défi du jour', jouer(() => setMode('daily')), on('daily')), bouton('Le départ guidé', jouer(() => setMode('depart')), on('depart')), bouton('Grand Prix', jouer(() => openGrandPrix())))));
   corps.append(groupe('Tout le jeu en un tableau', rangee(bouton('Tableau de test', openTestTable, { className: 'z-btn fort' }), elt('small', { textContent: 'chaque étape, chapitre, modèle, circuit (Ctrl+Maj+E)' }))));
   corps.append(groupe('Une affaire express', rangee(liste(TEMPLATES.map(t => [t.id, `${t.id}${t.table ? ' (Pythagoria)' : ''}`]), CHOIX.modele, v => { CHOIX.modele = v; }), liste([1, 2, 3].map(k => [k, TIER_LVL[k]]), CHOIX.niveau, v => { CHOIX.niveau = Number(v); }), bouton('Générer', () => { if (lancerModele(TEMPLATES.find(t => t.id === CHOIX.modele), CHOIX.niveau)) ZONE.montrerJeu(); }, { className: 'z-btn fort' }))));
   corps.append(groupe('L\'aventure des nombres', rangee(liste(advChapters(), m === 'aventure' ? ADV.i : advSave().cur, v => jouer(() => advGoto(Number(v)))())), rangee(bouton('Chapitre précédent', jouer(() => advGoto(Math.max(0, ADV.i - 1)))), bouton('Valider', jouer(() => { if (EXPRESS.mode === 'aventure') advSkip(); })), bouton('Chapitre suivant', jouer(() => advGoto(Math.min(advChapters().length - 1, ADV.i + 1))))),
     rangee(bouton('L\'Entrepôt', jouer(() => advGoto(CHAPTERS.findIndex(c => c.type === 'soko')))), bouton('La Tour', jouer(() => advGoto(CHAPTERS.findIndex(c => c.type === 'lift')))))));
-  corps.append(groupe('Le Grand Prix', rangee(liste(CIRCUITS.map(c => [c.id, c.nom]), CHOIX.circuit, v => { CHOIX.circuit = v; }), ...[['depart', 'Partir'], ['tour', 'Dernier tour'], ['podium', 'Arrivée']].map(([k, t]) => bouton(t, () => { liberer(); essayerGrandPrix(CHOIX.circuit, k); ZONE.montrerJeu(); })))));
   corps.append(groupe('Les leçons', rangee(...Object.entries(LECONS).map(([id, L]) => bouton(L.name, jouer(() => startLesson(id)))))));
 }
 

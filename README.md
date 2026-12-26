@@ -134,7 +134,7 @@ Tout est lu dans `src/game/config.js`.
 
 ## Débogage
 
-- **Zone de debug** : `?debug=1` dans l'adresse, Ctrl+Maj+D, ou cinq appuis sur le numéro de version, en bas de « Aide et touches » (pour l'appli, qui n'a pas d'adresse). Un panneau à côté du jeu : passer d'un monde à l'autre, chercher un monde, lire l'enquête et ses réponses, aller voir chaque objet, se poser n'importe où sur le plan, lancer n'importe quel mode, et emporter l'enquête (ou les 69) en PDF. Voir « La zone de debug ».
+- **Zone de debug** : `?debug=1` dans l'adresse, Ctrl+Maj+D, ou cinq appuis sur le numéro de version, en bas de « Aide et touches » (pour l'appli, qui n'a pas d'adresse). Un panneau à côté du jeu : passer d'un monde à l'autre, chercher un monde ou un circuit, lire l'enquête et ses réponses, regarder chaque objet et chaque personnage en 3D, essayer le Grand Prix, se poser n'importe où sur le plan, lancer n'importe quel mode, et emporter l'enquête (ou les 69) en PDF. Voir « La zone de debug ».
 - **Scénario** : `SCENARIO.md` donne toutes les étapes de toutes les villes avec leurs réponses, la liste des modèles d'affaires express et les compétences. Il est généré depuis le code par `npm run scenario` (et à chaque `npm test`). Avec `verrou=ville`, le défi du jour se joue dans la ville imposée.
 
 ## Organisation du code
@@ -191,7 +191,7 @@ src/
   geom/               formes 3D : primitives, bâtiments, mobilier, carrosseries
   render/             WebGL (gl.js), ombres, personnages et véhicules, calque 2D
   ui/                 la bulle (guide.js), le menu, l'accueil et le carnet (hud.js), dialogues, panneau Design, commandes, mini-carte et brouillon (draft.js), calculatrice (calc.js)
-  debug/              la zone de debug : zone.js (le panneau), enquete.js, objets.js, plan.js, jouer.js (ses onglets), recherche.js, tableau.js (le tableau de test), seance.js (les photos des mondes)
+  debug/              la zone de debug : zone.js (le panneau), enquete.js, galerie.js, plan.js, prix.js, jouer.js (ses onglets), objets.js, catalogue.js et vues3d.js (ce que montre la galerie), recherche.js, tableau.js (le tableau de test), seance.js (les photos des mondes)
   pdf/                écrire un PDF : pdf.js (le fichier), livret.js (la mise en page), police.js (Inter, fabriquée par tools/police.py)
 tools/                serveur de dev, construction, générateur d'imports
 tests/                tests automatiques (Playwright)
@@ -308,16 +308,19 @@ les questions s'enchaînent toutes seules. Objectif atteint : trois étoiles. Ch
 
 Types : `car`, `taxi`, `police`, `sport`, `van`, `icecream`, `ambulance`, `bus`, `truck`, `firetruck`, `metro`, `bike`, `scooter`.
 
-## La zone de debug (`src/debug/`, v79)
+## La zone de debug (`src/debug/`, v80)
 
 Un panneau pour l'enseignant et les essais, **à côté** du jeu et jamais dessus. Tout le jeu tient dans `#jeu` (`index.html`) : quand la zone s'ouvre, ce cadre se serre (`body.zone-cote`, ou `body.zone-barre` sous 900 px de large, où la zone n'est qu'une barre en bas, que l'on déplie).
 Pour connaître la taille du jeu, le code demande `ecranL()` et `ecranH()` (`core/dom.js`), et les styles `var(--jw)` et `var(--jh)` : jamais `innerWidth`, `100vw` ni `100dvh`.
 
-- **En haut, le monde** : précédent, suivant (aussi Page préc. et Page suiv.), et son nom, qui ouvre la recherche (`recherche.js`) : par nom, titre, numéro, niveau, notion, étape ou objet. Les objets s'indexent peu à peu, un monde à la fois.
+- **Sa taille** : « Normale », « Grande » (62 % de la fenêtre) ou « Tout l'écran » ; on peut aussi tirer son bord gauche. Elle laisse toujours 360 px au jeu. Ses styles suivent sa largeur, et non celle de la fenêtre (`@container`).
+- **En haut, le monde** : précédent, suivant (aussi Page préc. et Page suiv.), et son nom, qui ouvre la recherche (`recherche.js`) : par nom, titre, numéro, niveau, notion, étape ou objet. Les objets s'indexent peu à peu, un monde à la fois. Après les mondes viennent les cinq circuits du Grand Prix : `escales()` (`outils.js`) donne la liste complète, `'circuit:plage'` désigne un circuit.
 - **Enquête** (`enquete.js`) : chaque étape avec son énoncé, sa réponse, son aide, ce qu'on y découvre, sa question ; « Jouer l'étape », « Aller au point », « Valider », et les leçons qu'elle demande. « Montrer les réponses » les cache d'un coup.
-- **Objets** (`objets.js`) : tout ce qui est dans le monde chargé, rangé par sorte (manipulations avec leur réponse, lieux, personnages, animaux, à regarder, à fouiller, affiches, curiosités, magasins, passages, véhicules) ; ◀ ▶ les montre l'un après l'autre.
+- **Objets 3D** (`galerie.js`) : une vignette par chose, et celle que l'on choisit en grand, qui tourne au doigt, avec ses textes, ses questions et leurs réponses. « Ce monde » (`objets.js`) : ce qui est dans le monde chargé, rangé par sorte (manipulations, personnages, animaux, passants, lieux, à regarder, traces au sol, à fouiller, affiches, magasins, véhicules…) ; choisir une vignette y mène aussi le détective. « Tout le jeu » (`catalogue.js`) : les personnages, tenues, animaux, chats voleurs, bolides, véhicules, objets de rue, mobilier, meubles et trophées ; un nouveau personnage ou un nouvel objet y apparaît de lui-même.
+- **Isoler un objet du décor** (`vues3d.js`, `modeleObjet`) : le décor est une suite de morceaux qui ne disent pas à quel objet ils sont. On part du morceau posé au point de l'objet, on ajoute ceux qui le touchent, sauf ceux qui portent le point d'un autre objet. Un objet qui apparaît mal dans la galerie est donc souvent mal repéré (`mark` d'une manipulation, point d'un lieu).
+- **Grand Prix** (`prix.js`) : chaque circuit avec « Partir », « Dernier tour » et « Arrivée », et des calculs tirés comme aux portes de la course. Pendant une course, cet onglet prend la place de ceux qui parlent du monde.
 - **Plan** (`plan.js`) : un clic pose le détective ; les étapes portent leur numéro. Dessous, les étages, la caméra, « traverser les murs ».
-- **Jouer** et **Réglages** (`jouer.js`) : tous les modes, un modèle d'affaire, un chapitre, un circuit, une leçon, le tableau de test ; l'ambiance, la vue de l'élève, les gains.
+- **Jouer** et **Réglages** (`jouer.js`) : tous les modes, un modèle d'affaire, un chapitre, une leçon, le tableau de test ; l'ambiance, la vue de l'élève, les gains.
 - Un onglet est une fonction qui remplit le panneau ; `ZONE.rendre()` le redessine, et il l'est tout seul quand le monde, l'étage ou l'étape change. Une action qui montre quelque chose dans le jeu finit par `ZONE.montrerJeu()` : sur un petit écran, elle replie la zone.
 - **La fiche d'une enquête** (`game/fiche.js`, `ficheDe(ville)`) : la seule source de l'onglet Enquête, du texte copié et des PDF.
 
@@ -627,7 +630,7 @@ C'est l'idée de tout le jeu, dans tous les modes : **une phrase, « Aide-moi »
 - **Les calculs changent** (`game/variantes.js`) : les lieux restent les mêmes, l'énoncé est refait dans la même famille de calculs quand on sait le faire à coup sûr (un peu moins de la moitié des étapes) ; les autres gardent le leur. Une réplique (`found`) qui reprend le calcul d'origine empêche la variante. `tests/scenarios/variantes.js` refait chaque calcul à partir du texte.
 - **Fouiller le décor** (`game/fouille.js`) : `BOXES` liste les sortes d'objets qui s'ouvrent et leurs surprises ; trois pièces par ville, toujours aux mêmes endroits. `plantBoxes` pose des caisses là où il manque de quoi fouiller. Un cadeau ou une caisse se pose avec `addGift` (couvercle animé).
 - **Suivi** (`game/suivi.js`, page `ui/suivi-panel.js`, Menu puis « Parents et enseignants », ou l'écran « Qui joue ? ») : par notion (`NOTIONS`, reconnue dans l'énoncé), les énigmes réussies du premier coup, les erreurs, l'aide ; les sortes d'erreurs ; le temps de jeu ; les records de la maison. Tout reste dans la sauvegarde de l'appareil.
-- **Objets en 3D dans l'interface** (`ui/vitrine.js`) : `<canvas data-model="trophee:hameau">` puis `fillModels(panneau)` pour une vignette ; `turntable(quoi, taille)` pour un objet qui tourne.
+- **Objets en 3D dans l'interface** (`ui/vitrine.js`) : `<canvas data-model="trophee:hameau">` puis `fillModels(panneau)` pour une vignette ; `turntable(quoi, taille)` pour un objet qui tourne ; `vignette(taille, modele)` pour une toile isolée, dessinée à son tour. Un modèle est `{ parts }` ou `{ box: [rayon, hauteur], insts(t) }`.
 - **Un véhicule arrêté sur le point visé** (`giveWay`, `game/world.js`) : le détective se met à l'abri, le laisse partir, puis va à son point (`tests/scenarios/vehicules.js`).
 
 ## Un immeuble à étages (v70)
