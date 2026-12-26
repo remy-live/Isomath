@@ -66,13 +66,13 @@ export function buildMeshData(parts) {
 export const GLR = (() => {
   let lite = false;   /* affichage léger : résolution normale (pas de rétina) et sans ombres portées */
   let gl = null, pf = null, pl = null, pw = null, ps = null, pk = null, pd = null, skyBuf = null, canvas = null, W = 1, H = 1, dpr = 1;
-  const U = {}, UL = {}, UW = {}, US = {}, UK = {}, UD = {}, sm = { tex: null, fbo: null, ok: false, key: null };
+  const U = {}, UL = {}, UW = {}, US = {}, UK = {}, UD = {}, sm = { tex: null, fbo: null, ok: false, key: null }, sp = { tex: null, fbo: null, ok: false };   /* sm : la carte d'ombre du décor ; sp : celle de ce qui bouge, tout près (o.proche) */
   /* vent : un sommet de feuillage oscille, d'autant plus qu'il est haut ; la même fonction sert aux faces et à leurs contours */
   const SWAY = `uniform vec2 uWind;
     vec3 sway(vec3 p, float k){ float h = clamp(p.z - 0.3, 0.0, 1.0) * k * uWind.y; p.x += h * 0.03 * sin(uWind.x * 1.7 + p.x * 0.9 + p.y * 1.3); p.y += h * 0.018 * cos(uWind.x * 1.3 + p.y * 1.1); return p; }`;
   /* Ombres portées : SM_Z = plus grande hauteur ; la carte d'ombre est une « carte des hauteurs vue du soleil ».
      Un point (x, y, z) s'y lit en (x + sun.x·z, y + sun.y·z) : s'il y a là quelque chose de plus haut que lui, il est à l'ombre. */
-  const SM_Z = '10.0', SM_SIZE = 2048;
+  const SM_Z = '10.0', SM_SIZE = 2048, SP_SIZE = 1024;
   /* la brume (kart/scene.js) : vD, la distance à la caméra ; uBrume = 0, il n'y en a pas (toutes les vues des villes) */
   const BRUME = `uniform float uBrume; uniform vec3 uFond; float clair(float d){ float q = d * uBrume; return exp(-q * q); }`;
   const VS_F = `attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol; attribute float aKind;
@@ -81,8 +81,8 @@ export const GLR = (() => {
     ${SWAY}
     void main(){ vec4 w = uM * vec4(aPos, 1.0); w.xyz = sway(w.xyz, step(0.1, fract(aKind))); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind;
       vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); vSunDir = normalize(vec3(-uSun.x, -uSun.y, 1.0)); gl_Position = uVP * w; vD = gl_Position.w; }`;
-  const VS_D = `attribute vec3 aPos; uniform vec2 uSun, uBox; varying float vZ;
-    void main(){ vZ = aPos.z; gl_Position = vec4((aPos.x + uSun.x * aPos.z - uBox.x) / uBox.y, (aPos.y + uSun.y * aPos.z - uBox.x) / uBox.y, 1.0 - clamp(aPos.z / ${SM_Z}, 0.0, 1.0) * 2.0, 1.0); }`;
+  const VS_D = `attribute vec3 aPos; uniform mat4 uM; uniform vec2 uSun; uniform vec3 uBox; varying float vZ;   /* uBox : le milieu de la carte, son demi-côté */
+    void main(){ vec3 w = (uM * vec4(aPos, 1.0)).xyz; vZ = w.z; gl_Position = vec4((w.xy + uSun * w.z - uBox.xy) / uBox.z, 1.0 - clamp(w.z / ${SM_Z}, 0.0, 1.0) * 2.0, 1.0); }`;
   const FS_D = `precision highp float; varying float vZ;
     void main(){ float h = clamp(vZ / ${SM_Z}, 0.0, 1.0) * 255.0; gl_FragColor = vec4(floor(h) / 255.0, fract(h), 0.0, 1.0); }`;
   const FS_F = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -92,10 +92,18 @@ export const GLR = (() => {
     #endif
     uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
-    uniform sampler2D uSM; uniform vec4 uSh; uniform vec2 uBox;
+    uniform sampler2D uSM, uSP; uniform vec4 uSh; uniform vec2 uBox; uniform vec3 uProche;
     ${BRUME}
     varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK, vD; varying vec3 vS; varying vec3 vSunDir;
-    float lit(vec2 uv, float bias){ vec4 t = texture2D(uSM, uv); return step((t.r + t.g / 255.0) * ${SM_Z}, max(vS.z, 0.0) + bias); }   /* la carte part du sol (0) : plus bas (plage, quais), une case vide n'est pas une ombre */
+    /* la part de lumière en uv, dans une carte de n cases de côté ; la carte part du sol (0) : plus bas (plage, quais), une case vide n'est pas une ombre */
+    float eclaire(sampler2D carte, vec2 uv, float n, float bias){
+      vec2 p = uv * n - 0.5, f = fract(p), b0 = (floor(p) + 0.5) / n; float e = 1.0 / n, l = 0.0, z = max(vS.z, 0.0) + bias;
+      for (int j = -1; j <= 2; j++) for (int i = -1; i <= 2; i++) {
+        float wx = i == -1 ? 1.0 - f.x : (i == 2 ? f.x : 1.0), wy = j == -1 ? 1.0 - f.y : (j == 2 ? f.y : 1.0); vec4 t = texture2D(carte, b0 + vec2(float(i), float(j)) * e);
+        l += wx * wy * step((t.r + t.g / 255.0) * ${SM_Z}, z);
+      }
+      return l / 9.0;
+    }
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
       vec3 n = normalize(vN);
@@ -133,28 +141,24 @@ export const GLR = (() => {
         float l2 = dot(c, vec3(0.3, 0.59, 0.11));
         c = mix(vec3(l2), c, uSat);
         c = mix(c, vec3(l2 * 1.12, l2 * 0.96, l2 * 0.74), uSepia);
-        if (uSh.a > 0.0) {
+        float noir = 0.0;
+        if (uSh.a > 0.0 && !(uProche.z > 0.0 && uFlat > 0.5)) {   /* pendant la course, ce qui s'éclaire tout seul (les réponses des portes) reste clair à l'ombre */
           /* ombre portée : les seize cases voisines de la carte, pondérées selon la position : c'est la moyenne d'un carré de trois cases
              qui glisse sans à-coup. Le bord de l'ombre est un dégradé large de trois cases (ni escalier, ni pointillé sous un objet fin).
              La marge (bias) évite qu'une surface se fasse de l'ombre à elle-même ; elle est plus grande sur les murs,
              où une case de la carte couvre plusieurs centimètres de hauteur. */
-          vec2 p = ((vS.xy - uBox.x) / (2.0 * uBox.y) + 0.5) * ${SM_SIZE}.0 - 0.5, f = fract(p), b0 = (floor(p) + 0.5) / ${SM_SIZE}.0; float e = 1.0 / ${SM_SIZE}.0;
           /* face presque parallèle aux rayons : la marge grandit (sinon elle se zèbre de sa propre ombre, comme un feuillage rond au soleil couchant) ;
              face tournée à l'opposé du soleil : elle est à l'ombre, d'un seul ton */
           float facing = dot(n, vSunDir);
           float bias = 0.03 + 0.09 * (1.0 - abs(n.z)) + 0.35 * pow(1.0 - clamp(facing, 0.0, 1.0), 3.0);
-          float l = 0.0;
-          for (int j = -1; j <= 2; j++) for (int i = -1; i <= 2; i++) {
-            float wx = i == -1 ? 1.0 - f.x : (i == 2 ? f.x : 1.0), wy = j == -1 ? 1.0 - f.y : (j == 2 ? f.y : 1.0);
-            l += wx * wy * lit(b0 + vec2(float(i), float(j)) * e, bias);
-          }
-          l /= 9.0;
+          float l = eclaire(uSM, (vS.xy - uBox.x) / (2.0 * uBox.y) + 0.5, ${SM_SIZE}.0, bias);
+          if (uProche.z > 0.0 && max(abs(vS.x - uProche.x), abs(vS.y - uProche.y)) < uProche.z * 0.98) l = min(l, eclaire(uSP, (vS.xy - uProche.xy) / (2.0 * uProche.z) + 0.5, ${SP_SIZE}.0, bias + 0.02));   /* l'ombre de ce qui bouge */
           l *= smoothstep(-0.02, 0.14, facing);
-          c = mix(c, uSh.rgb, uSh.a * (1.0 - l));
+          noir = uSh.a * (1.0 - l); c = mix(c, uSh.rgb, noir);
         }
-        if (uNight > 0.0 && vK > 2.5) c = mix(c, vK > 3.5 ? vC.rgb : vec3(1.0, 0.86, 0.48), uNight);
+        if (uNight > 0.0 && vK > 2.5) c = mix(c, vK > 3.5 ? mix(vC.rgb, uSh.rgb, uProche.z > 0.0 ? noir * 0.75 : 0.0) : vec3(1.0, 0.86, 0.48), uNight);   /* une piste de néon : les karts y portent ombre */
       }
-      if (vK < 4.5) c = mix(uFond, c, clair(vD));   /* sorte 5 : une lumière lointaine (étoile, lune, lampe), que la brume ne cache pas */
+      c = vK < 4.5 ? mix(uFond, c, clair(vD)) : vC.rgb;   /* sorte 5 : une lumière (étoile, lune, lampe) : ni l'ombre ni la brume ne la cachent */
       gl_FragColor = vec4(c, vC.a * (abs(vK - 1.05) < 0.01 ? 1.0 + 1.3 * uSnow : 1.0));   /* sur la neige, le quadrillage (sorte 1,05) est tracé plus fort */
     }`;
   /* Contours épaissis à l'écran ; fonctionne en projection orthographique et en perspective */
@@ -231,6 +235,13 @@ export const GLR = (() => {
     return p;
   }
   const uni = (p, store, names) => { for (const k of names) store[k] = gl.getUniformLocation(p, k); };
+  function creerCarte(c, taille) {
+    c.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, c.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, taille, taille, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    const depth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, taille, taille);
+    c.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, c.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, c.tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
+    c.ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
   function init(cv) {
     canvas = cv;
     gl = cv.getContext('webgl', { antialias: true, alpha: false }) || cv.getContext('experimental-webgl');
@@ -239,18 +250,11 @@ export const GLR = (() => {
     pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
     pw = prog(VS_W, FS_W, ['aPos', 'aA']);
     ps = prog(VS_S, FS_S, ['aPos']);
-    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uBox', 'uBrume', 'uFond']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uBox', 'uBrume', 'uFond', 'uSP', 'uProche']);
     uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind', 'uBrume', 'uFond']);
     /* carte d'ombre : une texture où l'on dessine les hauteurs vues du soleil (refaite quand la ville ou le soleil change) */
-    pd = prog(VS_D, FS_D, ['aPos']); uni(pd, UD, ['uSun', 'uBox']);
-    sm.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, sm.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, SM_SIZE, SM_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    const depth = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, depth); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, SM_SIZE, SM_SIZE);
-    sm.fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, sm.fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sm.tex, 0); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth);
-    sm.ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    pd = prog(VS_D, FS_D, ['aPos']); uni(pd, UD, ['uSun', 'uBox', 'uM']);
+    creerCarte(sm, SM_SIZE); creerCarte(sp, SP_SIZE);
     uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip', 'uBrume', 'uFond']);
     uni(ps, US, ['uVP', 'uCol', 'uClip']);
     pk = prog(VS_K, FS_K, ['aP']);
@@ -311,7 +315,7 @@ export const GLR = (() => {
     gl.drawArrays(gl.TRIANGLES, 0, b.n);
   }
   const IDENT = M4.I(), ONE = [1, 1, 1, 1], NOCLIP = [-1e4, -1e4, 1e4, 1e4];
-  /* statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?, air?}] (air : vole, donc pas découpé au bord de la ville comme une voiture qui en sort) ; o.T = ambiance */
+  /* o.proche : [x, y, demi-côté], ce qui bouge dans ce carré porte ombre (kart/scene.js). statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?, air?}] (air : vole, donc pas découpé au bord de la ville comme une voiture qui en sort) ; o.T = ambiance */
   /* dessine les hauteurs des bâtiments et du décor vues du soleil ; seulement si la ville ou le soleil a changé */
   const box = size => [size / 2, size / 2 + 5];   /* le carré que couvre la carte d'ombre : son milieu, son demi-côté (le monde, et cinq carreaux autour pour les ombres longues) */
   function shadowMap(statics, sun, size) {
@@ -320,14 +324,21 @@ export const GLR = (() => {
     sm.key = key; sm.sx = sun[0]; sm.sy = sun[1];
     gl.bindFramebuffer(gl.FRAMEBUFFER, sm.fbo); gl.viewport(0, 0, SM_SIZE, SM_SIZE);
     gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.useProgram(pd); attribs(1); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2f(UD.uSun, sun[0], sun[1]); gl.uniform2f(UD.uBox, ...box(size));
+    gl.useProgram(pd); attribs(1); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2f(UD.uSun, sun[0], sun[1]); { const [c, d] = box(size); gl.uniform3f(UD.uBox, c, c, d); } setM(UD.uM, IDENT);
     for (const s of statics) { const b = s.mesh.fill; if (!b.n) continue; gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.drawArrays(gl.TRIANGLES, 0, b.n); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  /* pareil, à chaque image, pour ce qui bouge autour de proche ([x, y, demi-côté]) */
+  function nearMap(insts, sun, [x, y, r]) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, sp.fbo); gl.viewport(0, 0, SP_SIZE, SP_SIZE); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(pd); attribs(1); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2f(UD.uSun, sun[0], sun[1]); gl.uniform3f(UD.uBox, x, y, r);
+    for (const it of insts) { const b = it.mesh.fill; if (it.alpha || it.flat || !b.n || Math.abs(it.M[12] - x) > r + 2 || Math.abs(it.M[13] - y) > r + 2) continue; setM(UD.uM, it.M); gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.drawArrays(gl.TRIANGLES, 0, b.n); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
   function frame(cam, o, statics, insts, shadow) {
     const VW = o.view || canvas.width, VH = o.view || canvas.height;   /* view : un carré de view pixels dans le coin (ui/vitrine.js) */
     const T = o.T, ink = o.mode === 2, shaded = !lite && sm.ok && !ink && T.shadow > 0;
-    if (shaded) shadowMap(statics, T.sun, o.size);
+    if (shaded) shadowMap(statics, T.sun, o.size); const proche = shaded && sp.ok && o.proche; if (proche) nearMap(insts, T.sun, proche);
     gl.viewport(0, 0, VW, VH);
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -346,6 +357,7 @@ export const GLR = (() => {
     gl.uniform1f(U.uAutumn, T.autumn || 0); gl.uniform1f(U.uNight, T.night || T.glow || 0); gl.uniform1f(U.uSepia, T.sepia || 0); gl.uniform1f(U.uSpring, T.spring || 0);
     gl.uniform2f(U.uSun, T.sun[0], T.sun[1]); gl.uniform2f(U.uBox, ...box(o.size || 18)); gl.uniform2f(U.uWind, o.time, o.wind ?? 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm.tex); gl.uniform1i(U.uSM, 0);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sp.tex); gl.uniform1i(U.uSP, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform3fv(U.uProche, proche || [0, 0, 0]);
     gl.uniform4f(U.uSh, T.shadowCol[0], T.shadowCol[1], T.shadowCol[2], shaded ? Math.min(0.5, T.shadow * 2.2) : 0);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     gl.disable(gl.BLEND); gl.depthMask(true);

@@ -34,7 +34,7 @@ function pushPortes(I, oeil) {
     for (let f = 0; f < 3; f++) {
       const d = centreFile(P, f), x = c.x + c.nx * d, y = c.y + c.ny * d, r = tintOf(FILES[f]), vient = q.vu > -5 && neuf < 1 && f === q.file, a = (vient ? 0.75 * (1 - neuf) : 0.2 + (cible ? 0.12 + 0.06 * Math.sin(KART.t * 5) : 0)) * (KART.moi && Math.abs(e) < 6 ? voile : 1), col = vient ? (q.bon ? [0.3, 1, 0.5] : [1, 0.25, 0.2]) : r.map(v => 0.35 + 0.65 * v);
       I.push({ mesh: MESH.cube, M: M4.mul(M4.T(x, y, c.z + 0.75 + (vient ? neuf * 0.3 : 0)), M4.RZ(yaw), M4.S(0.03, l - 0.12, 1.48 * (vient ? 1 + neuf * 0.6 : 1))), tint: [col[0], col[1], col[2], a], alpha: true, flat: true, noLine: true, air: true });
-      if (KART.phase !== 'menu' && e > -0.2 && neuf >= 1) { const txt = q.q.choix[f], k = Math.min(1.95, l * 0.97 / plateWidth(txt)); pushPlate(I, txt, FILES[f], [c.ty * k, -c.tx * k, 0, 0, 0, 0, k, 0, -c.tx, -c.ty, 0, 0, x - c.tx * 0.06, y - c.ty * 0.06, c.z + 0.86, 1]); }
+      if (KART.phase !== 'menu' && e > -0.2 && neuf >= 1) { const txt = q.q.choix[f], k = Math.min(1.95, l * 0.97 / plateWidth(txt)); pushPlate(I, txt, FILES[f], [c.ty * k, -c.tx * k, 0, 0, 0, 0, k, 0, -c.tx, -c.ty, 0, 0, x - c.tx * 0.06, y - c.ty * 0.06, c.z + 0.86, 1], { flat: true }); }
     }
   }
 }
@@ -42,7 +42,7 @@ function pushPortes(I, oeil) {
 /* ---------- les pièces d'or ---------- */
 let or = null;
 function pushPieces(I, t) {
-  or ||= GLR.mesh([makeRingPart(0, 0, 0.1, 0.135, -0.018, 0.036, ['#f59e0b'], '#fde047', 18), makeCylPart(0, 0, -0.012, 0.1, 0.024, 18, '#fbbf24', '#fde047', { closeBottom: true, smooth: true })]);
+  or ||= GLR.mesh([makeRingPart(0, 0, 0.1, 0.135, -0.018, 0.036, ['#f59e0b'], '#fde047', 18), makeCylPart(0, 0, -0.012, 0.1, 0.024, 18, '#fbbf24', '#fde047', { closeBottom: true, smooth: true })].map(p => ({ ...p, faces: p.faces.map(f => ({ ...f, kind: 4 })) })));   /* sorte 4 : elles brillent la nuit */
   const { P, pieces } = KART.piste; for (const p of pieces) { if (p.t > KART.t) continue; const c = cadre(P, p.s); I.push({ mesh: or, M: M4.mul(M4.T(c.x + c.nx * p.d, c.y + c.ny * p.d, c.z + 0.24 + 0.03 * Math.sin(t * 3 + p.s)), M4.RZ(t * 2.6 + p.s), M4.RX(Math.PI / 2)), air: true }); }
 }
 
@@ -69,6 +69,7 @@ export function renderGrandPrix(dt) {
   GLR.resize(); const { W, H, dpr } = GLR.size, I = [], t = KART.pause ? KART.tFige : (KART.tFige = (KART.tFige || 0) + dt), { C, piste } = KART, cam = camera(W, H), menu = KART.phase === 'menu';
   if (KART.phase === 'podium') pushPodium(I, t); else for (const k of KART.karts) pushBolide(I, k, t, C.ciel.night > 0);
   pushPortes(I, cam.eye); pushPieces(I, t); for (const f of piste.anims) f(I, t, cam.eye); pushPoussieres(I, KART.pause ? 0 : dt, cam.eye);
-  GLR.frame(cam, { T: C.ciel, mode: 0, size: piste.taille, time: t, wind: 1, brume: menu ? C.brume * 0.42 : C.brume }, [{ mesh: piste.mesh }], I, null);
+  const q = KART.phase === 'podium' ? KART.scenePodium : KART.moi, a = KART.cam.yaw, proche = menu || !q ? null : [q.x + Math.cos(a) * 3.5, q.y + Math.sin(a) * 3.5, 6.5];   /* les ombres de ce qui roule : autour du joueur, plutôt devant lui */
+  GLR.frame(cam, { T: C.ciel, proche, mode: 0, size: piste.taille, time: t, wind: 1, brume: menu ? C.brume * 0.42 : C.brume }, [{ mesh: piste.mesh }], I, null);
   dessus(cam, W, H, dpr);
 }

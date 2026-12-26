@@ -14,8 +14,9 @@ import { toMath, toWorld } from './coords.js';
 import { explainMiss, EXPRESS } from './express.js';
 import { burstConfetti, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
+import { deuxTemps } from './mouvement.js';
 import { S } from './state.js';
-import { W } from './world.js';
+import { emote, W } from './world.js';
 import { clearMarks, MARKS } from '../render/guide-marks.js';
 import { clearDraft } from '../ui/draft.js';
 import { guideHand, guideHide, guideNote, guideRoom, guideSay, tickNote } from '../ui/guide.js';
@@ -24,7 +25,7 @@ import { setPov } from '../ui/input.js';
 /* list : les scènes ; sc : celle qu'on joue ; end : la fin.
    Dans un essai — helped : 0 rien, 1 l'indice, 2 l'exemple ; moved : le détective a marché depuis sa dernière réponse ; errs : ses erreurs ; show : ce qu'on regarde (« exemple » ou « solution »), ex : l'essai qu'on y voit résolu ;
    redo : combien de fois on l'a refait avec d'autres nombres ; missed : un essai n'a pas été réussi seul, la leçon est à revoir */
-export const DEPART = { on: false, list: [], sc: null, i: 0, end: null, won: false, t: 0, ok: 0, helped: 0, moved: false, errs: 0, show: null, ex: null, redo: 0, missed: false, cat: null, run: null, view: null, move: null };
+export const DEPART = { on: false, list: [], sc: null, i: 0, end: null, won: false, t: 0, ok: 0, helped: 0, moved: false, parti: false, errs: 0, show: null, ex: null, redo: 0, missed: false, cat: null, run: null, view: null, move: null };
 const FLAT = Math.PI / 2 - 0.001, STUCK = 14;   /* STUCK : secondes avant de proposer de montrer */
 const TROP = 3, REDO = 2;   /* TROP : à partir de tant d'erreurs, trouver ne prouve rien ; REDO : combien de fois on refait un essai, avec d'autres nombres */
 const scene = () => DEPART.sc, say = v => (typeof v === 'function' ? v() : v);
@@ -89,7 +90,7 @@ export function playScenes(list, { place = 'clairiere', axes = 1, grid = true, e
 
 function enterScene() {
   const def = DEPART.list[DEPART.i], sc = DEPART.sc = def.faire ? { ...def, ...tirer(def.faire, DEPART.sc) } : def;
-  Object.assign(DEPART, { won: false, ok: 0, t: 0, helped: 0, errs: 0, moved: false, show: null }); clearMarks(); W.player.path = null;
+  Object.assign(DEPART, { won: false, ok: 0, t: 0, helped: 0, errs: 0, moved: false, show: null, parti: false }); clearMarks(); W.player.path = null;
   Object.assign(MARKS, { red: sc.red ?? null, blue: sc.blue ?? null, ring: sc.ring || (sc.help || sc.faire ? null : sc.goal) || null, me: !!sc.me });
   if (sc.grid) S.showGrid = true; if (sc.faire) { clearDraft(); sketch(); } else draw(sc.prims); if (sc.enter) sc.enter();
   $('miniMap').hidden = !sc.faire;   /* la petite carte où l'on dessine (ui/draft.js) : seulement quand il y a un point à trouver */
@@ -113,8 +114,15 @@ function tirer(faire, old) {
 }
 /* les tracés d'un essai : ce que dit l'énoncé, puis de quoi s'aider, puis la solution */
 const dessin = (e, all) => { const goal = [e.goal[0], e.only === 0 ? 0 : e.goal[1]]; return [...(e.data || []), ...(e.aide || []), ...(all ? [...(e.sol || []), ['pt', goal, e.only === undefined ? `(${goal.map(fmtCoord).join(' ; ')})` : fmtCoord(goal[e.only])]] : [])]; };
-function sketch() { const sc = scene(); draw(DEPART.helped ? dessin(sc) : sc.dessin ? sc.data : null); }
+function sketch() { const sc = scene(); draw(aller(sc) ? null : DEPART.helped ? dessin(sc) : sc.dessin || deuxTemps(sc.text) ? sc.data : null); }
 const rate = () => DEPART.errs >= TROP || DEPART.show === 'solution' || DEPART.helped > 2;   /* il n'a pas trouvé seul */
+/* « Pars du point… » : tant qu'il n'est pas au départ, on ne demande que d'y aller (game/mouvement.js) */
+const aller = sc => (DEPART.parti ? null : deuxTemps(sc.text));
+function versLeDepart(sc, T) {
+  if (!stopped()) { DEPART.moved = true; return; }
+  if (misses({ goal: T.depart }, herePt()) < 0.3) { Object.assign(DEPART, { parti: true, moved: false }); guideNote(''); clearMarks(); MARKS.me = true; SFX.ok(); emote(W.player, 'yes'); sketch(); return; }
+  if (!DEPART.moved) return; DEPART.moved = false; const m = explainMiss({ at: T.depart }, herePt()); SFX.warn(); guideNote(m && m.kind !== 'loin' ? m.text : 'Ce n\'est pas encore le départ.', 'warn', m ? m.axis : '');
+}
 /* « Aide-moi », « Un exemple », « Voir la réponse » */
 function aid() {
   const sc = scene(); SFX.click(); guideNote('');
@@ -132,6 +140,7 @@ function looked() {
 }
 /* arrivé quelque part : c'est juste, ou l'on dit quelle coordonnée revoir ; puis l'indice ; puis un exemple */
 function tickTry(sc) {
+  const T = aller(sc); if (T) { versLeDepart(sc, T); return; }
   if (!stopped()) { DEPART.moved = true; return; }
   if (!DEPART.moved) return; DEPART.moved = false;
   if (misses(sc, herePt()) < 0.3) { win(); return; }
@@ -141,14 +150,15 @@ function tickTry(sc) {
   guideNote(n >= 2 && sc.rappel ? sc.rappel : miss && miss.kind !== 'loin' ? miss.text : 'Pas encore. Essaie autre part !', 'warn', n < 2 && miss ? miss.axis : '');
 }
 /* l'essai, vu du brouillon : l'énoncé, et l'indice ; « Indice » y fait la même chose que « Aide-moi » */
-export const tryCard = () => { const sc = scene(); return { title: 'À toi de jouer', clue: sc.text, hint: `💡 ${sc.hint}`, shown: DEPART.helped > 0, can: !DEPART.helped }; };
-export const tryHint = () => { if (!DEPART.helped) aid(); };
+export const tryCard = () => { const sc = scene(); const T = deuxTemps(sc.text), va = aller(sc); return { title: 'À toi de jouer', clue: va ? va.aller : T ? T.suite : sc.text, hint: va ? '' : `💡 ${sc.hint}`, shown: DEPART.helped > 0, can: !va && !DEPART.helped }; };
+export const tryHint = () => { if (!DEPART.helped && !aller(scene())) aid(); };
 
 /* la bulle, pendant un essai */
 function speakTry(sc) {
   const D = DEPART, tries = D.list.filter(q => q.faire), dots = [tries.indexOf(D.list[D.i]), tries.length];
   if (D.show) { guideSay({ tale: D.show === 'exemple' ? 'Un exemple, avec d\'autres nombres :' : 'Voici comment on trouve :', text: D.ex.text, clue: true, aid: D.ex.why, btn: D.show === 'exemple' ? 'À moi !' : 'J\'ai compris', fn: looked, dots }); return; }
-  guideSay({ tale: D.redo ? 'Encore une fois, avec d\'autres nombres :' : dots[0] ? '' : 'Tu peux dessiner sur la petite carte.', text: sc.text, clue: true, aid: D.helped ? sc.hint : '', alt: ['Aide-moi', 'Un exemple', 'Voir la réponse'][D.helped] || '', altFn: aid, dots });
+  const T = deuxTemps(sc.text); if (T && !D.parti) { guideSay({ tale: D.redo ? 'Encore une fois, avec d\'autres nombres :' : '', text: T.aller, clue: true, alt: MARKS.red === null ? 'Aide-moi' : '', altFn: () => { SFX.click(); point({ goal: T.depart }); }, dots }); return; }
+  guideSay({ tale: T && !D.helped ? 'Te voilà au départ. Maintenant, bouge !' : D.redo ? 'Encore une fois, avec d\'autres nombres :' : dots[0] ? '' : 'Tu peux dessiner sur la petite carte.', text: T ? T.suite : sc.text, clue: true, aid: D.helped ? sc.hint : '', alt: ['Aide-moi', 'Un exemple', 'Voir la réponse'][D.helped] || '', altFn: aid, dots });
 }
 
 /* ce que dit la bulle, à chaque image */

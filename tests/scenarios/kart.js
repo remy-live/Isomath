@@ -8,24 +8,20 @@
 
   /* ---------- les calculs, refaits d'une autre façon que dans le jeu ---------- */
   const SUP = { '¹': 1, '²': 2, '³': 3, '⁴': 4 }, nb = s => Number(s.replace('−', '-').replace(',', '.'));
-  const calc = e => { const t = e.replace(/−/g, '-').replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/√(\d+)/g, 'Math.sqrt($1)').replace(/⁻([¹²])/g, (_, k) => `**(-${SUP[k]})`).replace(/([\d)])([²³⁴])/g, (_, d, k) => `${d}**${SUP[k]}`).replace(/([\d)])\(/g, '$1*('); if (!/^[-\d.+*/() Mathsqr]+$/.test(t)) throw new Error(e); return Function(`"use strict";return (${t})`)(); };
-  const avecX = (e, x) => calc(e.replace(/(\d)x/g, `$1 × (${x})`).replace(/x/g, `(${x})`));
+  const calc = e => { const t = e.replace(/−/g, '-').replace(/,/g, '.').replace(/×/g, '*').replace(/÷/g, '/').replace(/√(\d+)/g, 'Math.sqrt($1)').replace(/√\(/g, 'Math.sqrt(').replace(/(\d+)⁻([¹²])/g, (_, b, k) => `(${b}**(-${SUP[k]}))`).replace(/(\d+|\([^()]*\))([²³⁴])/g, (_, b, k) => `(${b}**${SUP[k]})`).replace(/([\d)])\(/g, '$1*('); if (!/^[-\d.+*/() Mathsqr]+$/.test(t)) throw new Error(e); return Function(`"use strict";return (${t})`)(); };
   const verifie = (t, v) => {
-    let m; const pgcd = (a, b) => (b ? pgcd(b, a % b) : a), egal = (a, b) => Math.abs(a - b) < 1e-9;
-    if ((m = t.match(/^(\d+) h (\d+) min = \? min$/))) return m[1] * 60 + +m[2] === v;
-    if ((m = t.match(/^(.*) = \?$/)) && !/x/.test(t)) return egal(calc(m[1]), v);
-    if (/^\d+ × \? = \d+$/.test(t)) { const [a, b] = t.match(/\d+/g); return a * v === +b; }
+    let m; const egal = (a, b) => Math.abs(a - b) < 1e-9;
+    if ((m = t.match(/^(\d+) h (\d+) = \? min$/))) return m[1] * 60 + +m[2] === v;
+    if ((m = t.match(/^(.*) = \?$/))) return egal(calc(m[1]), v);
     if ((m = t.match(/^Le double de (\d+) \?$/))) return m[1] * 2 === v; if ((m = t.match(/^La moitié de (\d+) \?$/))) return m[1] / 2 === v; if ((m = t.match(/^Le quart de (\d+) \?$/))) return m[1] / 4 === v;
     if ((m = t.match(/^(\d+) % de (\d+) \?$/))) return egal(m[1] * m[2] / 100, v); if ((m = t.match(/^(\d+)\/(\d+) de (\d+) \?$/))) return egal(m[1] * m[3] / m[2], v);
-    if ((m = t.match(/^(.*), avec x = (−?\d+) \?$/))) return egal(avecX(m[1], m[2]), v); if ((m = t.match(/^f\(x\) = (.*)\. f\((\d+)\) \?$/))) return egal(avecX(m[1], m[2]), v);
-    if ((m = t.match(/^(.*) = 0, x positif\. x = \?$/))) return v > 0 && egal(avecX(m[1], String(v)), 0);
-    if ((m = t.match(/^(.*) = (−?\d+)\. x = \?$/))) return egal(avecX(m[1], String(v).replace('-', '−')), nb(m[2]));
-    if ((m = t.match(/^PGCD de (\d+) et (\d+) \?$/))) return pgcd(+m[1], +m[2]) === v; if ((m = t.match(/^(\d+) €, moins (\d+) %\. Prix en euros \?$/))) return egal(m[1] * (1 - m[2] / 100), v);
     return null;
   };
   if (!petit) for (const [niv] of G.NIVEAUX_KART) {
     const bad = new Set(); let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    for (let i = 0; i < 4000; i++) { const q = G.tirerCalcul(niv, rnd), r = verifie(q.t, q.v); if (r === null) bad.add(`énoncé non vérifié : ${q.t}`); else if (!r) bad.add(`${q.t} → ${q.v} est faux`); if (q.choix.length !== 3 || new Set(q.choix).size !== 3) bad.add(`${q.t} : réponses ${q.choix}`); if (nb(q.choix[q.ok]) !== Math.round(q.v * 1000) / 1000) bad.add(`${q.t} : la bonne réponse n'est pas à sa place`); q.choix.forEach((c, k) => { if (k !== q.ok && verifie(q.t, nb(c))) bad.add(`${q.t} : ${c} est juste aussi`); }); if (!q.dit.includes(q.choix[q.ok])) bad.add(`${q.dit} ne dit pas la réponse`); }
+    for (let i = 0; i < 4000; i++) { const q = G.tirerCalcul(niv, rnd), r = verifie(q.t, q.v); if (r === null) bad.add(`énoncé non vérifié : ${q.t}`); else if (!r) bad.add(`${q.t} → ${q.v} est faux`); if (q.choix.length !== 3 || new Set(q.choix).size !== 3) bad.add(`${q.t} : réponses ${q.choix}`); if (nb(q.choix[q.ok]) !== Math.round(q.v * 1000) / 1000) bad.add(`${q.t} : la bonne réponse n'est pas à sa place`); q.choix.forEach((c, k) => { if (k !== q.ok && verifie(q.t, nb(c))) bad.add(`${q.t} : ${c} est juste aussi`); }); if (!q.dit.includes(q.choix[q.ok])) bad.add(`${q.dit} ne dit pas la réponse`);
+      if (q.t.length > 18 || /x/.test(q.t)) bad.add(`trop long pour une course : ${q.t}`); if (!q.aide || /undefined|NaN/.test(q.aide)) bad.add(`${q.t} : pas d'explication`);
+      for (const e of q.aide.match(/[−(\d][^=:;,.a-zà-ÿ?]*[×÷+−][^=:;,.a-zà-ÿ?]*(?:,\d+)? = −?\d+(,\d+)?/g) || []) { const [g, d] = e.split(' = '); let val; try { val = calc(g); } catch (x) { continue; } if (Math.abs(val - nb(d)) > 1e-9) bad.add(`${q.t} : l'explication dit « ${e} »`); } }
     rep(`calculs ${niv}`, [...bad]);
   }
 
@@ -39,18 +35,33 @@
     for (const [cle, val] of [['niveau', '6e'], ['vitesse', 'rapide'], ['style', 'requin'], ['couleur', '2']]) { document.querySelector(`#kReglages [data-cle="${cle}"] [data-v="${val}"]`).click(); if (String(G.kartSave()[cle]) !== val) bad.push(`réglage ${cle} perdu`); }
     rep('menu', bad);
 
-    /* ---------- une course au doigt : appuyer, toucher une réponse, la pause ---------- */
-    const jeu = []; $('kPartir').click(); steps(20); peindre(); for (const e of ['kPlace', 'kPause', 'kTexte', 'kChoix', 'kGauche', 'kDroite']) if (!vis($(e))) jeu.push(`${e} invisible`);
-    const doigt = (el, type) => el.dispatchEvent(new PointerEvent(type, { pointerId: 5, bubbles: true, pointerType: 'touch' })); Element.prototype.setPointerCapture = () => {};
-    steps(110); if (KART.phase !== 'course') jeu.push(`phase ${KART.phase} après le décompte`); KART.moi.vise = 0; steps(20); const d0 = KART.moi.d; doigt($('kGauche'), 'pointerdown'); steps(12); if (KART.dir !== -1) jeu.push('appuyer à gauche ne fait rien'); doigt($('kGauche'), 'pointerup'); steps(12); if (!(KART.moi.d > d0 + 0.2)) jeu.push('à gauche, le kart ne va pas à gauche'); if (KART.dir) jeu.push('la commande reste appuyée');
-    doigt(document.querySelector('#kChoix [data-f="2"]'), 'pointerdown'); steps(25); if (!(KART.moi.vise < -0.5)) jeu.push('toucher la troisième réponse ne mène pas dans la file de droite');
-    for (let i = 0; i < 4; i++) { peindre(); const C = $('kTexte'), pos = $('kPos'); for (const [a, b, n] of [[C, pos, 'le calcul et la place'], [C, $('kPause'), 'le calcul et la pause'], [C, $('kOr'), 'le calcul et les pièces'], [$('kChoix'), $('kMini'), 'les réponses et le plan'], [pos, $('kMini'), 'la place et le plan'], [$('kMini'), $('kGauche').firstElementChild, 'le plan et la flèche']]) if (croise(a, b)) jeu.push(`se recouvrent : ${n}`); for (const e of [C, $('kChoix'), $('kMini'), $('kPause'), $('kGauche').firstElementChild, $('kDroite').firstElementChild]) if (!dedans(e)) jeu.push(`${e.id || 'une flèche'} hors de l'écran`); steps(60); }
+    /* ---------- une course au doigt : glisser, appuyer d'un côté, toucher une réponse, la pause ---------- */
+    const jeu = []; $('kPartir').click(); steps(20); peindre(); for (const e of ['kPlace', 'kPause', 'kTexte', 'kChoix', 'kDoigt']) if (!vis($(e))) jeu.push(`${e} invisible`);
+    const L = boite($('kart')), doigt = (el, type, x = 0) => el.dispatchEvent(new PointerEvent(type, { pointerId: 5, bubbles: true, pointerType: 'touch', clientX: x, clientY: L.top + L.height * 0.7 })); Element.prototype.setPointerCapture = () => {};
+    const Z = $('kDoigt'), mi = L.left + L.width / 2, moi = KART.moi, file = 2 * KART.piste.P.w / 3; steps(110); if (KART.phase !== 'course') jeu.push(`phase ${KART.phase} après le décompte`); moi.vise = 0; steps(20);
+    { const d0 = moi.d; doigt(Z, 'pointerdown', mi); doigt(Z, 'pointermove', mi - L.width * 0.1); doigt(Z, 'pointermove', mi - L.width * 0.22); if (!(moi.vise > 0.6)) jeu.push('glisser à gauche ne mène pas à gauche'); steps(14); if (!(moi.d > d0 + 0.2)) jeu.push('le kart ne suit pas le doigt');
+      doigt(Z, 'pointermove', L.left - 400); const bord = moi.vise; doigt(Z, 'pointermove', L.left - 400 + L.width * 0.1); if (!(moi.vise < bord - 0.2)) jeu.push('arrivé au bord, le doigt ne ramène pas le kart aussitôt'); if (Math.abs(bord) > KART.piste.P.w) jeu.push('le doigt sort le kart de la piste'); doigt(Z, 'pointerup', L.left); }
+    moi.vise = 0; doigt(Z, 'pointerdown', mi + 60); doigt(Z, 'pointerup', mi + 60); if (Math.abs(moi.vise + file) > 0.01) jeu.push('un appui à droite ne mène pas dans la file de droite'); moi.vise = 0; doigt(Z, 'pointerdown', mi - 60); doigt(Z, 'pointerup', mi - 60); if (Math.abs(moi.vise - file) > 0.01) jeu.push('un appui à gauche ne mène pas dans la file de gauche');
+    peindre(); if (!$('kChoix').children[0].classList.contains('on')) jeu.push('la réponse vers laquelle on roule n\'est pas marquée');
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'ArrowRight', bubbles: true })); steps(8); if (KART.dir !== 1 || !(moi.vise < file - 0.2)) jeu.push('la flèche → ne tourne pas à droite'); window.dispatchEvent(new KeyboardEvent('keyup', { code: 'ArrowRight', bubbles: true })); if (KART.dir) jeu.push('la commande reste appuyée');
+    doigt(document.querySelector('#kChoix [data-f="2"]'), 'pointerdown'); steps(25); if (!(moi.vise < -0.5)) jeu.push('toucher la troisième réponse ne mène pas dans la file de droite');
+    for (let i = 0; i < 4; i++) { peindre(); const C = $('kCalcul'); for (const [a, b, n] of [[C, $('kPos'), 'le calcul et la place'], [C, $('kPause'), 'le calcul et la pause'], [C, $('kOr'), 'le calcul et les pièces'], [C, $('kMini'), 'le calcul et le plan'], [C, $('kFlash'), 'le calcul et le message'], [$('kPos'), $('kMini'), 'la place et le plan']]) if (croise(a, b)) jeu.push(`se recouvrent : ${n}`); for (const e of [C, $('kChoix'), $('kMini'), $('kPause')]) if (!dedans(e)) jeu.push(`${e.id} hors de l'écran`); if ($('kTexte').scrollWidth > $('kTexte').clientWidth + 1) jeu.push(`le calcul déborde de sa carte : ${$('kTexte').textContent}`); const h = parseFloat(getComputedStyle($('kTexte')).fontSize); if (h < 24) jeu.push(`calcul écrit trop petit (${h.toFixed(0)} px)`); steps(60); }
+    for (const t of ['La moitié de 98 ?', '3 h 50 = ? min', '(−9) × (−9) = ?', '√(36 + 64) = ?']) { KART.porte.q.t = t; KART.poses += 100; peindre(); KART.poses -= 100; if ($('kTexte').scrollWidth > $('kTexte').clientWidth + 1) jeu.push(`le calcul déborde de sa carte : ${t}`); }
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', bubbles: true })); const s0 = KART.moi.s; steps(20); if (!KART.pause || KART.moi.s !== s0) jeu.push('Échap ne met pas en pause'); if (!vis($('kReprendre')) || !dedans($('kAutre'))) jeu.push('écran de pause incomplet'); $('kReprendre').click(); steps(10); if (KART.pause || KART.moi.s === s0) jeu.push('« Reprendre » ne reprend pas');
     /* on finit cette course en répondant juste : le bilan, les étoiles, et le circuit suivant s'ouvre */
-    KART.auto = true; let n = 0; while (KART.phase !== 'podium' && n++ < 9000) steps(1); KART.auto = null; peindre(); peindre(); if (!vis($('kFin')) || !dedans($('kFin').firstElementChild)) jeu.push('le bilan ne tient pas à l\'écran'); for (const id of ['kFinAutre', 'kFinEncore', 'kFinSuivant']) if (!$(id) || !dedans($(id))) jeu.push(`${id} absent ou hors de l'écran`);
+    KART.rates.length = 0; KART.auto = true; let n = 0; while (KART.phase !== 'podium' && n++ < 9000) steps(1); KART.auto = null; peindre(); peindre(); if (!vis($('kFin')) || !dedans($('kFin').firstElementChild)) jeu.push('le bilan ne tient pas à l\'écran'); for (const id of ['kFinAutre', 'kFinEncore', 'kFinSuivant']) if (!$(id) || !dedans($(id))) jeu.push(`${id} absent ou hors de l'écran`);
     const R = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => (localStorage.getItem(k) || '').includes('"kart"'))) || '{}'); if (!R.kart || !R.kart.circuits.plage || R.kart.courses !== 1) jeu.push('la course n\'est pas enregistrée');
+    if ($('kFinRevoir')) jeu.push('sans erreur, on demande de réviser');
     $('kFinAutre').click(); if ([...document.querySelectorAll('#kCircuits button')].filter(c => !c.disabled).length !== 2) jeu.push('le deuxième circuit ne s\'ouvre pas');
     rep('commandes', jeu);
+
+    /* ---------- la révision : on se trompe, on révise, et l'on ne repart qu'après ---------- */
+    { const rv = []; G.essayerGrandPrix('plage', 'erreurs'); peindre(); peindre(); const n = KART.bilan.rates.length; if (!n) rv.push('aucune erreur gardée'); if ($('kFinEncore') || $('kFinSuivant')) rv.push('on peut repartir sans réviser'); if (!$('kFinRevoir') || !dedans($('kFinRevoir'))) rv.push('pas de bouton « Réviser »'); else $('kFinRevoir').click();
+      if (G.kartSave().arevoir.length !== n) rv.push(`${G.kartSave().arevoir.length} calculs gardés pour la prochaine course, au lieu de ${n}`);
+      let tours = 0, faux = 0; while ($('kSuite') && tours++ < 40) { const t = document.querySelector('.k-question').textContent, B = [...document.querySelectorAll('.k-reponses button')], q = KART.bilan.rates.find(o => G.typo(o.t) === t); if (!q) { rv.push(`« ${t} » n'est pas un calcul raté`); break; } const bon = B.find(b => b.textContent === q.choix[q.ok]), clic = tours <= 2 ? B.find(b => b !== bon) : bon; if (clic !== bon) faux++; clic.click();
+        if ($('kSuite').hidden || !dedans($('kSuite'))) rv.push('le bouton pour continuer ne se voit pas'); if (!$('kAide').textContent.includes(clic === bon ? 'Oui' : q.choix[q.ok])) rv.push('après une erreur, la bonne réponse n\'est pas dite'); const c = $('kBilan').querySelector('.k-corps'); if (c.scrollWidth > c.clientWidth + 1) rv.push('la révision déborde'); $('kSuite').click(); }
+      if (tours !== n + faux) rv.push(`${tours} questions pour ${n} calculs et ${faux} erreurs`); if (!KART.bilan.revu || !$('kFinEncore') || !dedans($('kFinEncore'))) rv.push('après la révision, on ne peut pas repartir');
+      if ($('kFinEncore')) { $('kFinEncore').click(); KART.auto = true; for (let k = 0; k < 9000 && KART.phase !== 'podium'; k++) steps(1); KART.auto = null; if (G.kartSave().arevoir.length >= n) rv.push('les calculs ratés ne reviennent pas à la course suivante'); } rep('révision', rv); }
 
     /* ---------- chaque circuit, en entier ---------- */
     if (!petit) for (const C of G.CIRCUITS) for (const [mode, vitesse] of [[true, 'tranquille'], [false, 'fusee'], ['aide', 'rapide'], ['libre', 'rapide']]) {

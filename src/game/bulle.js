@@ -11,13 +11,14 @@ import { toMath, toWorld } from './coords.js';
 import { courseLine } from './course.js';
 import { DELIV, releaseDelivery, spotsAt } from './delivery.js';
 import { ASC, enterLift, floorName, inLift, liftLevel, liftSpot, liftWorks } from './etages.js';
-import { EXPRESS, expressHint } from './express.js';
+import { explainMiss, EXPRESS, expressHint } from './express.js';
 import { GAD, puzzleLine, unread } from './gadgets.js';
 import { HUNT, huntLine } from './hunt.js';
 import { DEPART } from './ile.js';
 import { curStep, doAction, findInteract, posterNote, tableCell } from './investigation.js';
 import { LECONS, lessonDone, lessonFor, lessonForget, lessonToReview, notionsOf, startLesson } from './lecons.js';
 import { atMaison } from './maison.js';
+import { auDepart, PARTI } from './mouvement.js';
 import { NAV } from './nav.js';
 import { goal, stepKey } from './objectif.js';
 import { clearRuler, rulerText, toggleRuler } from './regle.js';
@@ -28,7 +29,7 @@ import { SIDE, sideLineText } from './sidequests.js';
 import { S, seeAll } from './state.js';
 import { TABLE } from './tabletop.js';
 import { visiting } from './visit.js';
-import { W } from './world.js';
+import { emote, W } from './world.js';
 import { clearMarks, MARKS } from '../render/guide-marks.js';
 import { guideHide, guideNote, guideNoting, guideSay, tickNote } from '../ui/guide.js';
 import { cueFloor } from '../ui/lift-panel.js';
@@ -37,7 +38,7 @@ import { PLACING } from '../ui/maison-panel.js';
 /* help : 0 rien, 1 l'indice, 2 l'accompagnement ; offer : le jeu propose son aide ; from : d'où l'on est parti (« Fouiller » n'apparaît qu'après avoir marché) ;
    step, led : l'étape, et si l'on s'est déjà fait accompagner dans son premier temps (une livraison en a deux : game/objectif.js) ;
    tale : { key, text }, la réplique qu'on vient d'entendre, en petit au-dessus de l'indice suivant */
-export const BULLE = { key: '', t: 0, help: 0, offer: false, from: [0, 0], way: null, told: '', tale: null, step: '', led: false };
+export const BULLE = { key: '', t: 0, help: 0, offer: false, from: [0, 0], way: null, told: '', tale: null, step: '', led: false, aller: false };
 /* s'est-il fait accompagner jusqu'au point, sans le trouver lui-même ? (une étoile de moins) */
 export const ledThere = () => BULLE.led || (BULLE.help === 2 && (!FIND.todo.length || FIND.seen));
 const SLOW = 45;   /* secondes de recherche avant de proposer de l'aide */
@@ -72,7 +73,7 @@ function news(tool) {
 /* Ce qu'on vient d'apprendre à l'étape en cours se lit dans la bulle, avec l'indice de l'étape suivante (next), jusqu'à ce que le détective s'en aille (game/investigation.js) */
 export function tellTale(text, next) { BULLE.tale = { key: stepKey(W.id, next), text }; }
 function tale(g) {
-  const t = BULLE.tale; if (!t || t.key !== g.key) return '';
+  const t = BULLE.tale; if (!t || t.key !== (g.depart ? g.step : g.key)) return g.depart && Math.hypot(W.player.x - BULLE.from[0], W.player.y - BULLE.from[1]) < 0.4 ? 'Te voilà au départ. Maintenant, bouge !' : '';
   if (BULLE.help || Math.hypot(W.player.x - BULLE.from[0], W.player.y - BULLE.from[1]) > 1.2) { BULLE.tale = null; return ''; }
   return t.text;
 }
@@ -80,8 +81,8 @@ function tale(g) {
 /* une étape qui demande une notion jamais vue : on propose d'abord de s'y entraîner ; une notion mal comprise à une autre étape : on propose de la revoir (game/lecons.js) */
 function lesson(g) {
   if (EXPRESS.mode !== 'story' || !g.st || seeAll()) return false;
-  const neuf = lessonFor(g.st), id = neuf || lessonToReview(g.key); if (!id) return false;
-  guideSay({ text: neuf ? `À savoir d'abord : ${LECONS[id].name}.\nOn s'entraîne ?` : `On revoit ça ensemble : ${LECONS[id].name} ?`, tale: tale(g), btn: 'D\'accord', fn: () => { SFX.click(); startLesson(id, { key: g.key }); },
+  const neuf = lessonFor(g.st), id = neuf || lessonToReview(g.step); if (!id) return false;
+  guideSay({ text: neuf ? `À savoir d'abord : ${LECONS[id].name}.\nOn s'entraîne ?` : `On revoit ça ensemble : ${LECONS[id].name} ?`, tale: tale(g), btn: 'D\'accord', fn: () => { SFX.click(); startLesson(id, { key: g.step }); },
     alt: neuf ? 'Je sais déjà' : 'Non merci', altFn: () => { SFX.click(); lessonForget(id); lessonDone(id); }, dots: g.dots });
   return true;
 }
@@ -146,6 +147,7 @@ function chip(it) {
 }
 function actions(g) {
   const it = findInteract(), st = g.st, P = W.player, step = prog(W.id).step, fn = () => doAction();
+  if (g.aller) return { btn: !P.path && !GAD.ride && Math.hypot(P.x - BULLE.from[0], P.y - BULLE.from[1]) > 0.4 && BULLE.help < 2 ? 'C\'est ici !' : '', fn: () => ailleurs(g.aller), side: it.kind === 'solve' ? [] : chip(it) };   /* arrivé au départ, le jeu s'en aperçoit tout seul (tickBulle) : ce bouton ne sert qu'à qui se croit au bon endroit */
   if (it.kind === 'solve') return { btn: st.who ? 'Parler' : 'Fouiller', fn, side: [] };
   if (it.label && (st ? forward(it, st, step) : useful(it))) return { btn: it.kind === 'npc' ? 'Parler' : bare(it.label), fn, side: [] };
   const moved = Math.hypot(P.x - BULLE.from[0], P.y - BULLE.from[1]) > 0.4;
@@ -154,6 +156,11 @@ function actions(g) {
 /* Se tromper ne coûte rien : le jeu dit où l'on est (sa réponse passe par la bulle), et l'on continue. */
 function miss() { doAction(true); BULLE.from = [W.player.x, W.player.y]; }
 
+/* pas encore au point de départ : on dit quelle coordonnée revoir. C'est un point donné, pas une réponse : cela ne compte pas comme une erreur. */
+function ailleurs(p) { const m = explainMiss({ at: p }, toMath(W.player.x, W.player.y)); SFX.warn(); guideNote(m ? m.text : 'Ce n\'est pas encore le départ.', 'warn', m ? m.axis : null); BULLE.from = [W.player.x, W.player.y]; }
+/* au départ, et il s'y tient : on donne le mouvement */
+function tickDepartDe(g, dt) { PARTI.pose = auDepart(g.aller) ? PARTI.pose + dt : 0; if (PARTI.pose < 0.3) return false; Object.assign(PARTI, { key: g.key, pose: 0 }); SFX.ok(); emote(W.player, 'yes'); return true; }
+
 const busy = () => !!S.dlg || !!TABLE.g || !!PLACING.id;
 
 export function tickBulle(dt) {
@@ -161,8 +168,8 @@ export function tickBulle(dt) {
   if (DEPART.on) return;
   if (busy()) { if (!S.dlg) { guideHide(); $('miniMap').hidden = true; } return; }
   if (ASC.ride) { guideNote(''); guideSay({ text: ASC.to > ASC.from ? 'On monte !' : 'On descend !', sub: floorName(Math.round(liftLevel())) }); return; }
-  cueFloor(null); tickNote(dt); const g = goal(), st = g.st;
-  if (g.key !== BULLE.key) { Object.assign(BULLE, { led: BULLE.step === g.step && ledThere(), step: g.step, key: g.key, t: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); forgetFind(); document.body.classList.remove('seeking'); clearMarks(); if (EXPRESS.mode === 'story') S.proof = null; }
+  cueFloor(null); tickNote(dt); let g = goal(); if (PARTI.key && g.step !== PARTI.key) PARTI.key = ''; if (g.aller && tickDepartDe(g, dt)) g = goal(); const st = g.st;
+  if (g.key !== BULLE.key) { Object.assign(BULLE, { led: BULLE.step === g.step && !BULLE.aller && ledThere(), aller: !!g.aller, step: g.step, key: g.key, t: 0, help: 0, offer: false, from: [W.player.x, W.player.y], way: null }); forgetFind(); document.body.classList.remove('seeking'); clearMarks(); if (EXPRESS.mode === 'story') S.proof = g.depart ? { prims: [['pt', g.depart, 'départ']], t: 0 } : null; }
   const target = !!st && !!st.at && W.C.coords !== false; MARKS.me = target && S.gps; MARKS.unit = st && st.at && st.at.some(c => c % 1) ? 0.5 : 1; $('miniMap').hidden = !target || (inLift() && liftWorks());   /* la petite carte où l'on dessine : quand il y a un point à trouver ; dans l'ascenseur, elle laisse la place aux boutons */
   if (S.ruler) { const r = rulerText(); guideSay({ text: g.text, clue: true, aid: r, acts: [...(S.rulerA ? [{ label: 'Effacer', fn: clearRuler }] : []), { label: 'Ranger la règle', fn: toggleRuler }], dots: g.dots }); return; }
   if (!g.carry && (lesson(g) || news(g.tool))) return;

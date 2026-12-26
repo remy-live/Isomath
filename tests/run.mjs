@@ -36,6 +36,7 @@ const LIMITS = {
   chercher: r => [[r.issues.length === 0, r.issues.slice(0, 4).join(' ; ')]],
   interface: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   etapes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  departs: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   kart: r => [[r.issues.length === 0, r.issues.slice(0, 5).join(' ; ')]],
   zone: r => [[r.issues.length === 0, r.issues.slice(0, 5).join(' ; ')]],
   ascenseur: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -102,6 +103,8 @@ for (const [width, height] of [[360, 640], [780, 360], [820, 1180]]) await play(
 for (const [width, height] of [[390, 780], [780, 360], [1366, 768]]) await play('interface', 'interface.js', { width, height, title: `interface.js — ${width} × ${height}` });
 /* Les étapes d'une enquête : voir celles qui sont validées, en refaire une */
 for (const [width, height] of [[360, 640], [780, 360]]) await play('etapes', 'etapes.js', { width, height, title: `etapes.js — ${width} × ${height}` });
+/* « Pars du point… » : d'abord aller au départ, puis recevoir le mouvement */
+await play('departs', 'departs.js', { width: 390, height: 780, url: '?profils=0&fete=aucune' });
 /* L'ascenseur d'un immeuble : on le touche, on entre, on choisit l'étage */
 for (const [width, height] of [[360, 640], [780, 360]]) await play('ascenseur', 'ascenseur.js', { width, height, title: `ascenseur.js — ${width} × ${height}` });
 /* Le Grand Prix : les calculs, chaque circuit couru en entier, les commandes, les écrans, le retour en ville */

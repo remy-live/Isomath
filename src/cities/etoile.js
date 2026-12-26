@@ -117,7 +117,7 @@ export default {
         found: "« Médor ! Merci. Il aboyait après un drôle de passant qui tournait autour de la place. »",
         proof: [['pt', [7, 6], 'le bon'], ['pt', [3, 12], '']] },
       { lvl: '6e', title: 'Un quart de tour', at: [9, 12], who: { id: 'renard', ...THIEF('Le Renard Radian', '#ea580c', '#f8fafc', false), off: [0, 0.66] },
-        tool: 'brouillon', clue: "Sur le PETIT anneau, pars de (12 ; 9) et fais un quart de tour, dans le sens inverse des aiguilles d'une montre.",
+        tool: 'brouillon', clue: "Pars de (12 ; 9). Sur le PETIT anneau, fais un quart de tour, dans le sens inverse des aiguilles d'une montre.",
         hint: "Un quart de tour : tu arrives juste au-dessus du centre. Même abscisse que O, ordonnée 9 + 3.",
         found: "Le Renard Radian ! « Je tournais en rond, de toute façon. Voici mon morceau. »",
         quiz: { q: 'Quelle longueur de petit anneau a-t-il parcourue ? (périmètre d\'un cercle = 2 × π × rayon)', opts: ['≈ 236 m', '≈ 471 m', '≈ 942 m', '≈ 1 884 m'], ok: 1, why: 'Périmètre ≈ 2 × 3,14 × 300 = 1 884 m. Un quart de tour : 1 884 ÷ 4 = 471 m.' },

@@ -46,11 +46,13 @@
     } });
 
     /* l'élève qui sait */
-    const click = b => { el(b).click(); run(3); }, vas = p => { G.departTap(...G.toWorld(p)); for (let n = 0; n < 60; n++) { run(6); if (!G.W.player.path) break; } run(3); };   /* il marche jusqu'à ce point */
+    /* « Pars du point… » : on y va d'abord, et le mouvement n'est donné qu'à l'arrivée (game/mouvement.js) */
+    const partir = () => { const m = D.on && D.sc.faire && !D.won && !D.show && !D.parti && D.sc.text.match(/^Pars d[^(]*\(([−\d]+) ; ([−\d]+)\)\. (.*)/); if (!m) return; const suite = m[3].slice(0, 12); run(1); if (!D.parti) { if (!/^Va d'abord/.test(txt('guideText')) || txt('guideText').includes(suite)) bad(`au départ : « ${txt('guideText')} »`); vas([num(m[1]), num(m[2])]); } if (!D.parti) bad(`« ${D.sc.text} » : le départ n'est pas reconnu`); else if (!txt('guideText').includes(suite)) bad(`arrivé au départ, le mouvement n'est pas donné : « ${txt('guideText')} »`); };
+    const click = b => { el(b).click(); run(3); partir(); }, vas = p => { G.departTap(...G.toWorld(p)); for (let n = 0; n < 60; n++) { run(6); if (!G.W.player.path) break; } run(3); };   /* il marche jusqu'à ce point */
     const but = () => { const sc = D.sc; return sc.only === undefined ? sc.goal : sc.only === 0 ? [sc.goal[0], G.toMath(G.W.player.x, G.W.player.y)[1]] : [G.toMath(G.W.player.x, G.W.player.y)[0], sc.goal[1]]; };
     const place = () => {   /* debout, elle laisse un tiers de l'écran à l'île ; couché, elle est à côté : il suffit qu'on la lise sans la faire défiler */
       run(45); const b = el('guide').getBoundingClientRect(); if (b.top < 0 || b.bottom > innerHeight + 1 || (innerHeight > innerWidth ? b.height > innerHeight * 0.64 : el('guide').scrollHeight > el('guide').clientHeight + 1)) bad(`« ${txt('guideText').slice(0, 30)} » : la bulle prend trop de place`); };
-    const w0 = G.toWorld([4, 4]); Object.assign(G.W.player, { x: w0[0], y: w0[1] }); G.startLesson(id); run(5); let essais = 0;
+    const w0 = G.toWorld([4, 4]); Object.assign(G.W.player, { x: w0[0], y: w0[1] }); G.startLesson(id); run(5); partir(); let essais = 0;
     for (let k = 0; k < 40 && D.on; k++) {
       place(); if (!D.sc.faire || D.won) { if (el('btnGuide').hidden) { bad(`scène ${D.i + 1} : pas de bouton`); break; } click('btnGuide'); continue; }
       essais++; if (el('miniMap').hidden) bad('la petite carte n\'est pas là'); if (G.MARKS.ring) bad(`« ${D.sc.text} » : le point est montré`); vas(but()); if (!D.won) { bad(`« ${D.sc.text} » : le bon point n'est pas reconnu`); break; }
@@ -62,11 +64,11 @@
 
     /* celui qui ne sait pas : il demande tout, puis se trompe, puis demande encore la réponse */
     const faux = () => { const g = D.sc.goal, m = G.toMath(G.W.player.x, G.W.player.y), l = grille(min, max).filter(q => q[0] !== g[0] && q[1] !== g[1] && Math.hypot(q[0] - m[0], q[1] - m[1]) > 1); return l[Math.floor(l.length / 2) - 1]; };
-    G.startLesson(id, { key: 'village1' }); run(5); while (D.on && !D.sc.faire) click('btnGuide'); const t1 = D.sc.text;
+    G.startLesson(id, { key: 'village1' }); run(5); partir(); while (D.on && !D.sc.faire) click('btnGuide'); const t1 = D.sc.text;
     click('btnGuideAlt'); if (txt('guideMiss').length < 10 || G.MARKS.ring || D.sc.text !== t1) bad('« Aide-moi » : un indice, sans montrer le point'); place();
     click('btnGuideAlt'); if (D.show !== 'exemple' || txt('guideText').includes(t1.slice(0, 60)) || !G.MARKS.ring) bad('« Un exemple » : résolu, avec d\'autres nombres'); place(); vas(faux()); if (D.errs) bad('pendant l\'exemple, on ne joue pas');
     click('btnGuide'); if (D.show || D.sc.text !== t1 || G.MARKS.ring) bad('« À moi ! » : retour au même essai, sans le point');
-    click('btnGuideAlt'); if (D.show !== 'solution' || !G.MARKS.ring) bad('« Voir la réponse »'); place(); click('btnGuide'); if (D.sc.text === t1 || D.i !== L.montre.length || !/Encore/.test(txt('guideTale'))) bad('après la réponse, l\'essai se refait avec d\'autres nombres');
+    click('btnGuideAlt'); if (D.show !== 'solution' || !G.MARKS.ring) bad('« Voir la réponse »'); place(); click('btnGuide'); if (D.sc.text === t1 || D.i !== L.montre.length || !D.redo || !/Encore|au départ/.test(txt('guideTale'))) bad('après la réponse, l\'essai se refait avec d\'autres nombres');
     const t2 = D.sc.text; for (let k = 0; k < 3; k++) { if (D.show) break; vas(faux()); if (k === 0 && !txt('guideMiss')) bad('l\'erreur n\'est pas expliquée'); run(3); } if (D.errs && D.show !== 'exemple') bad(`trois erreurs : un exemple (${D.errs} erreurs, « ${D.show} »)`);
     if (D.show) click('btnGuide'); vas(but()); if (!D.won) bad('après l\'exemple, le bon point n\'est pas reconnu'); click('btnGuide'); if (D.sc.text === t2 || D.i !== L.montre.length) bad('trouvé en tâtonnant : l\'essai devrait se refaire');
     for (let k = 0; k < 3; k++) click('btnGuideAlt'); if (D.show === 'exemple') { click('btnGuide'); click('btnGuideAlt'); } click('btnGuide'); if (!D.missed || !/Pas encore|pas encore/.test(txt('guideText'))) bad(`trois fois sans y arriver : la leçon s'arrête (« ${txt('guideText')} »)`);
@@ -77,7 +79,7 @@
   /* la proposition : au bon moment, une seule fois ; « Je sais déjà » la passe ; une leçon ratée revient */
   const issues = [], p = G.prog('chemins'); G.SAVE.lecons = []; Object.assign(p, { intro: true, step: 2 }); G.loadCity('chemins', { quiet: true, snap: true }); run(5);
   if (!/se déplacer/.test(el('guideText').textContent) || el('btnGuide').textContent !== 'D\'accord') issues.push(`la leçon devrait être proposée : « ${el('guideText').textContent} »`);
-  el('btnGuideAlt').click(); run(5); if (/Nouvel outil/.test(el('guideText').textContent)) { el('btnGuide').click(); run(5); } if (!/Pars du croisement/.test(el('guideText').textContent)) issues.push('« Je sais déjà » devrait mener à l\'énoncé');
+  el('btnGuideAlt').click(); run(5); if (/Nouvel outil/.test(el('guideText').textContent)) { el('btnGuide').click(); run(5); } if (!/^Va d'abord au croisement/.test(el('guideText').textContent)) issues.push(`« Je sais déjà » devrait mener à l'énoncé : « ${el('guideText').textContent} »`);
   G.SAVE.revoir = { milieu: 'village3' }; run(5); if (!/On revoit.*milieu/.test(el('guideText').textContent)) issues.push(`une leçon ratée devrait être proposée de nouveau : « ${el('guideText').textContent} »`); el('btnGuideAlt').click(); run(5); if (G.lessonToReview('x') || /On revoit/.test(el('guideText').textContent)) issues.push('« Non merci » devrait suffire');
   /* choisie depuis l'accueil : on y revient, la liste ouverte, la leçon cochée */
   G.openHome(); el('leconRow').querySelector('[data-lecon="racine"]').click(); run(5);

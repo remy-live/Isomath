@@ -132,7 +132,7 @@ export function batir(C) {
   for (const t of sauts) parts.push(plaquer(P, tremplin(P, C.piste.neon), t.s));
   const pieces = C.pieces.flatMap(([u, k, n]) => Array.from({ length: n }, (_, i) => ({ s: (u * P.len + i * 1.1) % P.len, d: centreFile(P, k), t: 0 }))).filter(p => p.s > 1 && p.s < P.len - 5);   /* pas de pièce sur la grille de départ */
   /* le décor : des pièces fixes, et de quoi animer (anim : à chaque image) */
-  const A = { P, C, sol: T.sol, loin, rnd, parts, anims: [], poser: (p, s, d, dz, a) => parts.push(...poser(P, p, s, d, dz, a)) };
+  const A = { P, C, BORD, portes, sol: T.sol, loin, rnd, parts, anims: [], chevrons: [], plaquer: (faces, s, d) => parts.push(plaquer(P, faces, s, d)), poser: (p, s, d, dz, a) => parts.push(...poser(P, p, s, d, dz, a)) };
   /* un point au hasard, à l'écart de la piste ; ok(x, y) : ce que le décor accepte */
   A.semer = (n, ecart, f, ok = () => true, espace = 1.2) => { const faits = []; for (let t = 0; t < n * 60 && faits.length < n; t++) { const x = rnd() * (TAILLE + 8) - 4, y = rnd() * (TAILLE + 8) - 4; if (loin(x, y) < P.w + BORD + ecart || !ok(x, y) || faits.some(q => Math.hypot(q[0] - x, q[1] - y) < espace)) continue; faits.push([x, y]); f(x, y, T.sol(x, y), faits.length - 1); } };
   D.monter(A);

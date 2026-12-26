@@ -1,6 +1,6 @@
 /* Ce qu'il y a à faire en ce moment, en données : c'est la seule source de l'énoncé et de l'indice, pour la bulle (game/bulle.js) comme pour le brouillon (ui/draft.js).
    goal() rend { key (change quand l'objectif change), title, text (l'énoncé), hint (l'indice, '' s'il n'y en a pas), st (l'étape ou l'affaire, quand il y a un point à trouver), tool (l'outil conseillé),
-   btn / fn (le gros bouton, quand le jeu n'attend pas un point), free (on se promène : le gros bouton n'empêche pas de regarder autour), acts (les petits boutons { label, fn }), way (la case d'un chat), recall (l'énoncé, rappelé en petit au-dessus), step (la même pour les deux temps d'une livraison), carry (un animal suit le détective), sub (une ligne plus petite), dots ([étape, nombre d'étapes, combien sont validées : dans une enquête, on peut alors les revoir (ui/etapes-panel.js)]) } */
+   btn / fn (le gros bouton, quand le jeu n'attend pas un point), free (on se promène : le gros bouton n'empêche pas de regarder autour), acts (les petits boutons { label, fn }), way (la case d'un chat), recall (l'énoncé, rappelé en petit au-dessus), step (la même pour les deux temps d'une livraison), carry (un animal suit le détective), aller, depart (le premier et le second temps d'un déplacement), sub (une ligne plus petite), dots ([étape, nombre d'étapes, combien sont validées : dans une enquête, on peut alors les revoir (ui/etapes-panel.js)]) } */
 import { CITY_ORDER, QUESTS } from '../cities/index.js';
 import { advCard, advDirty, advReset, advUndo } from './adventure.js';
 import { SFX } from './audio.js';
@@ -11,6 +11,7 @@ import { catWay, chronoOn, EXPRESS, expressAnswer, expressReveal, fmtT, newCase 
 import { curStep } from './investigation.js';
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
+import { deuxTemps, PARTI } from './mouvement.js';
 import { askReplay, maxStars } from './reprise.js';
 import { bagItems } from './sacoche.js';
 import { isDone, prog, reached, starSum } from './save.js';
@@ -26,6 +27,12 @@ function carrying(g) {
   if (!DELIV.carried) return g;
   const { to, at } = deliverTo(g.st, g.text), base = { ...g, key: g.key + '>', carry: true };
   return at ? { ...base, recall: g.text, text: `Un animal te suit : est-ce le bon ?\nApporte-le ${to}, ${at}.`, hint: '', tool: '' } : { ...base, recall: `Un animal te suit. Apporte-le ${to}.` };   /* le point où l'apporter est à calculer : l'énoncé reste en grand */
+}
+
+/* Un déplacement a deux temps, lui aussi (game/mouvement.js). aller : on va au point de départ, et le mouvement n'est pas encore donné ; depart : on y est, il est donné. */
+function moving(g) {
+  const d = deuxTemps(g.text); if (!d) return g;
+  return PARTI.key === g.key ? { ...g, key: g.key + '>', text: d.suite, depart: d.depart } : { ...g, text: d.aller, hint: '', tool: '', aller: d.depart, st: { ...g.st, at: d.depart, who: null } };
 }
 
 /* la grande enquête : l'étape en cours, ou l'enquête résolue */
@@ -69,5 +76,5 @@ function plainGoal() {
   return visiting() ? visitGoal() : atMaison() ? maisonGoal() : storyGoal();
 }
 export function goal() {
-  const g = plainGoal(); return { ...(g.st && g.st.deliver ? carrying(g) : g), step: g.key };
+  const g = plainGoal(); return { ...(g.st && g.st.deliver ? carrying(g) : g.st && g.st.at ? moving(g) : g), step: g.key };
 }

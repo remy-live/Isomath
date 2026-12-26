@@ -16,14 +16,18 @@ import { ecartS } from './piste.js';
 import { arroser, viderPoussieres } from './poussieres.js';
 import { arreterMusique, BRUITS, couperMoteur, lancerMusique, moteur, tickMusique } from './sons.js';
 
+const MEMOIRE = 12;   /* combien de calculs ratés on garde pour les courses suivantes */
 export const TOURS = 3, VITESSES = [['tranquille', 'Tranquille', 4.3], ['rapide', 'Rapide', 5.5], ['fusee', 'Fusée', 6.7]];
 export const KART = { on: false, phase: 'menu', pause: false, C: null, piste: null, karts: [], moi: null, t: 0, compte: 0, porte: null, serie: 0, justes: 0, poses: 0, rates: [], flash: null, dir: 0, auto: null, cam: { yaw: 0, z: 0, secousse: 0, tour: 0 }, bilan: null, deja: null, rnd: null, quitter: null };
 
 /* ---------- les réglages et les records du joueur ---------- */
 export function kartSave() {
-  const k = SAVE.kart || (SAVE.kart = {}); const d = { niveau: { 1: '6e', 2: '5e', 3: '4e' }[CFG.niveau] || 'tables', vitesse: 'tranquille', aide: true, style: 'kart', couleur: 0, circuits: {}, courses: 0, justes: 0, poses: 0 };
+  const k = SAVE.kart || (SAVE.kart = {}); const d = { niveau: { 1: '6e', 2: '5e', 3: '4e' }[CFG.niveau] || 'tables', vitesse: 'tranquille', aide: true, style: 'kart', couleur: 0, circuits: {}, courses: 0, justes: 0, poses: 0, arevoir: [] };   /* arevoir : les calculs ratés, reposés aux courses suivantes jusqu'à ce qu'ils soient justes */
   for (const q of Object.keys(d)) if (k[q] === undefined) k[q] = d[q]; if (!NIVEAUX.some(n => n[0] === k.niveau)) k.niveau = 'tables'; return k;
 }
+/* un calcul pour une porte ; et ce qu'on retient de la réponse */
+const tirer = () => { const R = kartSave(); return tirerCalcul(R.niveau, KART.rnd, KART.deja, R.arevoir.filter(q => q.niveau === R.niveau)); };
+function retenir(q, bon) { const R = kartSave(); R.arevoir = R.arevoir.filter(o => o.t !== q.t); if (!bon) { R.arevoir = [...R.arevoir, q].slice(-MEMOIRE); if (!KART.rates.some(o => o.t === q.t)) KART.rates.push(q); } }
 const vmaxDe = () => VITESSES.find(v => v[0] === kartSave().vitesse)[2];
 /* un circuit s'ouvre quand on a fini une course sur celui d'avant, quelle que soit la place */
 export const circuitOuvert = id => { const i = CIRCUITS.findIndex(c => c.id === id); return i <= 0 || S.debug || !!kartSave().circuits[id] || !!kartSave().circuits[CIRCUITS[i - 1].id]; };
@@ -46,24 +50,26 @@ export function partir() {
   /* la grille : deux par deux derrière la ligne, le joueur au milieu du peloton */
   const rang = [3, 0, 1, 2, 4, 5]; KART.karts.forEach((k, i) => { const p = rang[i]; placerKart(k, piste, L - 1.1 - Math.floor(p / 2) * 1.25 - (p % 2) * 0.45, (p % 2 ? -1 : 1) * piste.P.w * 0.46); k.tour = 0; });
   Object.assign(KART, { phase: 'compte', pause: false, compte: 3.7, t: 0, serie: 0, meilleure: 0, justes: 0, poses: 0, rates: [], flash: null, bilan: null, deja: new Set(), dir: 0 });
-  Object.assign(KART.cam, { yaw: moi.yaw, z: moi.z, secousse: 0 }); piste.portes.forEach(q => { q.q = tirerCalcul(R.niveau, rnd, KART.deja); q.vu = -9; }); piste.pieces.forEach(p => { p.t = 0; }); viser(); lancerMusique(KART.C.musique); SFX.ensure();
+  Object.assign(KART.cam, { yaw: moi.yaw, z: moi.z, secousse: 0 }); piste.portes.forEach(q => { q.q = tirer(); q.vu = -9; }); piste.pieces.forEach(p => { p.t = 0; }); viser(); lancerMusique(KART.C.musique); SFX.ensure();
 }
 /* la prochaine porte du joueur : c'est elle que l'écran demande */
 function viser() { const { P } = KART.piste; KART.porte = KART.piste.portes.reduce((a, b) => (((b.s - KART.moi.s - 0.3) % P.len + P.len) % P.len < ((a.s - KART.moi.s - 0.3) % P.len + P.len) % P.len ? b : a)); KART.choisi = null; }
+/* mener le kart à l'écart d de l'axe (d > 0 : à gauche) : il suit le doigt */
+export function mener(d) { const m = KART.piste.P.w - 0.25; KART.choisi = null; KART.moi.vise = clamp(d, -m, m); return KART.moi.vise; }
 /* toucher une réponse : avec l'aide à la conduite, le kart prend sa file */
 export function choisirFile(f) { if ((KART.phase !== 'course' && KART.phase !== 'compte') || !kartSave().aide) return; KART.choisi = f; KART.moi.vise = centreFile(KART.piste.P, f); SFX.click(); }
 
 /* ---------- les portes, les turbos, les pièces ---------- */
 const passe = (P, ev, s) => { const e = ((s - ev.de) % P.len + P.len) % P.len; return ev.ds > 0 && e <= ev.ds; };
-const fileDe = (P, d) => (d > P.w / 3 ? 0 : d < -P.w / 3 ? 2 : 1);
+export const fileDe = (P, d) => (d > P.w / 3 ? 0 : d < -P.w / 3 ? 2 : 1);
 const dire = (txt, ok) => { KART.flash = { txt, ok, t: ok ? 1.9 : 3 }; };
 
 function porteJoueur(q) {
-  const k = KART.moi, R = kartSave(), f = fileDe(KART.piste.P, k.d), c = q.q, bon = f === c.ok; KART.poses++; q.vu = KART.t; q.file = f; q.bon = bon;
+  const k = KART.moi, f = fileDe(KART.piste.P, k.d), c = q.q, bon = f === c.ok; KART.poses++; q.vu = KART.t; q.file = f; q.bon = bon;
   arroser('confettis', k, bon ? 26 : 10);
-  if (bon) { KART.justes++; KART.serie++; KART.meilleure = Math.max(KART.meilleure, KART.serie); const fort = KART.serie % 3 === 0; pousser(k, fort ? 2.5 : 1.6, fort); dire(fort ? `${KART.serie} de suite : super turbo !` : `Oui ! ${c.dit}`, true); BRUITS.juste(KART.serie); BRUITS.turbo(); }
-  else { KART.serie = 0; toupie(k); KART.rates.push(c.dit); dire(c.dit, false); BRUITS.faux(); KART.cam.secousse = 0.5; }
-  q.q = tirerCalcul(R.niveau, KART.rnd, KART.deja); viser();
+  if (bon) { KART.justes++; KART.serie++; KART.meilleure = Math.max(KART.meilleure, KART.serie); const fort = KART.serie % 3 === 0; pousser(k, fort ? 2.5 : 1.6, fort); dire(fort ? `${KART.serie} de suite : super turbo !` : `Oui ! ${c.dit}`, true); BRUITS.juste(KART.serie); BRUITS.turbo(); }   /* la bonne réponse, en passant ; l'explication attend l'arrivée */
+  else { KART.serie = 0; toupie(k); dire(c.dit, false); BRUITS.faux(); KART.cam.secousse = 0.5; }
+  retenir(c, bon); q.q = tirer(); viser();
 }
 
 function vivre(k, ev) {
@@ -114,7 +120,7 @@ export const ETOILES = ['Finir la course', 'Monter sur le podium', 'Au moins 4 c
 function arrivee() {
   KART.phase = 'arrivee'; KART.flash = null; const k = KART.moi, R = kartSave(), L = classer(), id = KART.C.id, c = R.circuits[id] || (R.circuits[id] = { n: 0, place: 9, temps: {}, etoiles: 0 }), vieux = c.temps[R.vitesse], t = Math.round(k.fini * 10) / 10;
   const et = [true, k.place <= 3, KART.poses > 0 && KART.justes / KART.poses >= 0.8], n = et.filter(Boolean).length, record = !vieux || t < vieux, neuf = c.n === 0 && CIRCUITS[CIRCUITS.findIndex(q => q.id === id) + 1];
-  KART.bilan = { place: k.place, temps: t, record, vieux, justes: KART.justes, poses: KART.poses, rates: [...new Set(KART.rates)], etoiles: et, ordre: L, ouvre: neuf && !R.circuits[neuf.id] ? neuf : null, pieces: k.pieces, xp: KART.justes };
+  KART.bilan = { place: k.place, temps: t, record, vieux, justes: KART.justes, poses: KART.poses, rates: KART.rates, revu: false, etoiles: et, ordre: L, ouvre: neuf && !R.circuits[neuf.id] ? neuf : null, pieces: k.pieces, xp: KART.justes };
   c.n++; c.place = Math.min(c.place, k.place); if (record) c.temps[R.vitesse] = t; c.etoiles = Math.max(c.etoiles, n); R.courses++; R.justes += KART.justes; R.poses += KART.poses; SAVE.xp = (SAVE.xp || 0) + KART.justes; saveGame();
   k.pose = k.place <= 3 ? 'cheer' : 'drive'; if (k.place === 1) SFX.ok(); BRUITS.partez();
 }

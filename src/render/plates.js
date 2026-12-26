@@ -27,10 +27,14 @@ const GLYPH = {
   7: [[[0.03, 1], [0.54, 1], [0.2, 0]]],
   8: [[[0.28, 0.54], [0.44, 0.62], [0.5, 0.78], [0.43, 0.94], [0.28, 1], [0.13, 0.94], [0.06, 0.78], [0.12, 0.62], [0.28, 0.54]], [[0.28, 0.54], [0.47, 0.44], [0.54, 0.26], [0.46, 0.07], [0.28, 0], [0.1, 0.07], [0.02, 0.26], [0.09, 0.44], [0.28, 0.54]]],
   9: [SIX.map(p => [0.56 - p[0], 1 - p[1]])],
-  '−': [[[0.06, 0.5], [0.5, 0.5]]], ',': [[[0.3, 0.1], [0.22, -0.12]]]
+  '−': [[[0.06, 0.5], [0.5, 0.5]]], ',': [[[0.3, 0.1], [0.22, -0.12]]], ' ': [],
+  '×': [[[0.09, 0.3], [0.47, 0.7]], [[0.09, 0.7], [0.47, 0.3]]], '÷': [[[0.05, 0.5], [0.51, 0.5]], [[0.28, 0.79], [0.28, 0.8]], [[0.28, 0.2], [0.28, 0.21]]], '+': [[[0.05, 0.5], [0.51, 0.5]], [[0.28, 0.73], [0.28, 0.27]]], '=': [[[0.05, 0.64], [0.51, 0.64]], [[0.05, 0.36], [0.51, 0.36]]],
+  '(': [[[0.4, 1.05], [0.22, 0.8], [0.17, 0.5], [0.22, 0.2], [0.4, -0.05]]], ')': [[[0.16, 1.05], [0.34, 0.8], [0.39, 0.5], [0.34, 0.2], [0.16, -0.05]]], '²': [[[0.1, 0.98], [0.2, 1.1], [0.34, 1.04], [0.34, 0.9], [0.1, 0.66], [0.38, 0.66]]]
 };
 const H = 0.19, ADV = 0.135, PEN = 0.02;   /* hauteur d'un chiffre, pas d'un chiffre au suivant, demi-épaisseur du trait (en carreaux) */
 const MESH = new Map(), TALL = 0.41, MARGE = 0.07, TICK = 0.11;   /* hauteur d'une plaque et largeur de son liseré ; demi-longueur d'une graduation */
+/* tous les signes de ce texte savent-ils s'écrire sur une plaque ? */
+export const plateKnows = txt => [...txt].every(c => GLYPH[c]);
 export const plateWidth = txt => 0.24 + 0.13 * txt.length + MARGE;   /* largeur d'une plaque, liseré compris : elle s'élargit pour « 12 » ou « −3 » */
 
 const roundRect = (w, h, r, z, col) => {
@@ -59,7 +63,7 @@ function plateMesh(txt, col) {
 }
 
 /* une plaque posée ailleurs que sur un axe (les numéros des étages : game/etages.js), à la place que donne M */
-export const pushPlate = (I, txt, col, M) => I.push({ mesh: plateMesh(txt, col), M, alpha: true, noLine: true, air: true });
+export const pushPlate = (I, txt, col, M, o) => I.push({ mesh: plateMesh(txt, col), M, alpha: true, noLine: true, air: true, ...o });
 
 /* À chaque image : les plaques des deux axes (une graduation sur trois quand la ville est vue de loin, sauf si on y lit des coordonnées à écrire), l'origine, les nombres des dalles */
 export function pushPlates(I, cam) {
