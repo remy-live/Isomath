@@ -218,7 +218,7 @@ Identifiant : `radial` • pièce à retrouver : la branche droite • Anneaux :
 
 ### Étape 6 — Un quart de tour (6e)
 
-- **Énoncé** : Sur le PETIT anneau, pars de (12 ; 9) et fais un quart de tour, dans le sens inverse des aiguilles d'une montre.
+- **Énoncé** : Pars de (12 ; 9). Sur le PETIT anneau, fais un quart de tour, dans le sens inverse des aiguilles d'une montre.
 - **Réponse** : aller en **(9 ; 12)** et inspecter (témoin : Le Renard Radian).
 - **Indice** : Un quart de tour : tu arrives juste au-dessus du centre. Même abscisse que O, ordonnée 9 + 3.
 - **Ce qu'on apprend** : Le Renard Radian ! « Je tournais en rond, de toute façon. Voici mon morceau. »
