@@ -152,7 +152,7 @@ export const GLR = (() => {
           float facing = dot(n, vSunDir);
           float bias = 0.03 + 0.09 * (1.0 - abs(n.z)) + 0.35 * pow(1.0 - clamp(facing, 0.0, 1.0), 3.0);
           float l = eclaire(uSM, (vS.xy - uBox.x) / (2.0 * uBox.y) + 0.5, ${SM_SIZE}.0, bias);
-          if (uProche.z > 0.0 && max(abs(vS.x - uProche.x), abs(vS.y - uProche.y)) < uProche.z * 0.98) l = min(l, eclaire(uSP, (vS.xy - uProche.xy) / (2.0 * uProche.z) + 0.5, ${SP_SIZE}.0, bias + 0.02));   /* l'ombre de ce qui bouge */
+          if (uProche.z > 0.0 && max(abs(vS.x - uProche.x), abs(vS.y - uProche.y)) < uProche.z * 0.98) l = min(l, eclaire(uSP, (vS.xy - uProche.xy) / (2.0 * uProche.z) + 0.5, ${SP_SIZE}.0, bias - 0.018));   /* l'ombre de ce qui bouge : la marge est petite, pour qu'elle parte bien du pied des roues */
           l *= smoothstep(-0.02, 0.14, facing);
           noir = uSh.a * (1.0 - l); c = mix(c, uSh.rgb, noir);
         }

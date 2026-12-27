@@ -1,5 +1,5 @@
-/* Les calculs des portes : un par porte, trois réponses, une seule juste. On les lit en roulant : ils sont courts, et se font de tête en une ou deux étapes (ni équation, ni calcul littéral).
-   Les deux mauvaises réponses sont de vraies erreurs d'élèves (l'ordre des opérations, un signe, la case d'à côté dans la table…).
+/* Les calculs des portes : un par porte, trois à cinq réponses, une seule juste. On les lit en roulant : ils sont courts, et se font de tête en une ou deux étapes (ni équation, ni calcul littéral).
+   Les mauvaises réponses sont d'abord de vraies erreurs d'élèves (l'ordre des opérations, un signe, la case d'à côté dans la table…).
    Une sorte de calcul rend { t : l'énoncé, v : la réponse, faux : [des erreurs probables], dit : l'égalité à retenir, aide : comment on trouve } ; l'aide sert à la révision, à l'arrivée (ui/kart-panel.js). */
 const M = '−', fr = n => String(Math.round(n * 1000) / 1000).replace('.', ',').replace('-', M), par = n => (n < 0 ? `(${fr(n)})` : fr(n)), PUISS = { 2: '²', 3: '³', 4: '⁴' };
 const egal = (t, v, aide, ...faux) => ({ t: `${t} = ?`, v, faux, dit: `${t} = ${fr(v)}`, aide });   /* « 7 × 8 = ? » */
@@ -74,17 +74,18 @@ const SORTES = {
 export const NIVEAUX = [['tables', 'Tables'], ['6e', '6e'], ['5e', '5e'], ['4e', '4e'], ['3e', '3e']];
 const court = v => fr(v).length <= 5;
 
-/* les trois réponses d'un calcul, dans un ordre tiré au hasard : celui des files (gauche, milieu, droite) ; ok : la place de la bonne */
-export function melanger(q, rnd) {
-  const L = q.choix.map((c, i) => [rnd(), c, i === q.ok]).sort((a, b) => a[0] - b[0]); return { ...q, choix: L.map(c => c[1]), ok: L.findIndex(c => c[2]) };
+/* Les mauvaises réponses d'un calcul, n au plus : les erreurs probables d'abord, puis des nombres voisins. Aucune ne s'écrit comme la bonne, ni comme une autre. */
+function erreurs(q, faux, n) {
+  const enfant = q.niveau === 'tables' || q.niveau === '6e', vu = new Set([fr(q.v)]), L = [], u = Number.isInteger(q.v) ? 1 : 0.1;
+  for (const v of [...faux, q.v + u, q.v + 10 * u, q.v - u, q.v + 2 * u, q.v - 10 * u, q.v + 20 * u, q.v - 2 * u, q.v + 3 * u]) if (L.length < n && Number.isFinite(v) && court(v) && (!enfant || v > 0) && !vu.has(fr(v))) { vu.add(fr(v)); L.push(v); }
+  return L;
 }
-/* Un calcul du niveau demandé ; deja : les énoncés déjà posés dans la course ; revoir : des calculs ratés, à reposer (une fois sur deux, tant qu'il en reste) */
-export function tirerCalcul(niveau, rnd, deja = new Set(), revoir = []) {
-  const r = (a, b) => a + Math.floor(rnd() * (b - a + 1)), L = SORTES[niveau] || SORTES.tables, encore = revoir.filter(q => !deja.has(q.t)); if (encore.length && rnd() < 0.5) { const q = encore[r(0, encore.length - 1)]; deja.add(q.t); return melanger(q, rnd); }
-  for (let k = 0; ; k++) {
-    const q = L[r(0, L.length - 1)](r); if (!court(q.v) || (deja.has(q.t) && k < 60)) continue;
-    const enfant = niveau === 'tables' || niveau === '6e', bon = v => Number.isFinite(v) && court(v) && fr(v) !== fr(q.v) && (!enfant || v > 0);
-    const faux = []; for (const v of [...q.faux, q.v + 1, q.v + 10, q.v + 2, q.v - 1]) if (faux.length < 2 && bon(v) && !faux.some(f => fr(f) === fr(v))) faux.push(v);
-    deja.add(q.t); return melanger({ t: q.t, dit: q.dit, aide: q.aide, v: q.v, niveau, choix: [q.v, ...faux].map(fr), ok: 0 }, rnd);
-  }
+/* un calcul et ses n réponses, dans un ordre tiré au hasard : celui des files, de gauche à droite ; ok : la place de la bonne */
+export function melanger(q, rnd, n = q.choix.length) {
+  const L = [q.v, ...erreurs(q, q.faux || [], n - 1)].map((v, i) => [rnd(), fr(v), i === 0]).sort((a, b) => a[0] - b[0]); return { ...q, choix: L.map(c => c[1]), ok: L.findIndex(c => c[2]) };
+}
+/* Un calcul du niveau demandé ; deja : les énoncés déjà posés dans la course ; revoir : des calculs ratés, à reposer (une fois sur deux, tant qu'il en reste) ; n : combien de réponses */
+export function tirerCalcul(niveau, rnd, deja = new Set(), revoir = [], n = 4) {
+  const r = (a, b) => a + Math.floor(rnd() * (b - a + 1)), L = SORTES[niveau] || SORTES.tables, encore = revoir.filter(q => !deja.has(q.t)); if (encore.length && rnd() < 0.5) { const q = encore[r(0, encore.length - 1)]; deja.add(q.t); return melanger(q, rnd, n); }
+  for (let k = 0; ; k++) { const q = L[r(0, L.length - 1)](r); if (!court(q.v) || (deja.has(q.t) && k < 60)) continue; deja.add(q.t); return melanger({ ...q, niveau }, rnd, n); }
 }

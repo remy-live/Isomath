@@ -6,7 +6,7 @@ import { DETECTIVE_LOOK, LOOKS, OUTFITS } from '../game/characters.js';
 import { S } from '../game/state.js';
 import { makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
 import { makeVehPrismY } from '../geom/vehicles.js';
-import { MESH, pushPerson, pushPet, pushShadow, wheelMesh } from '../render/actors.js';
+import { MESH, pushPerson, pushPet, wheelMesh } from '../render/actors.js';
 import { flattenParts, GLR } from '../render/gl.js';
 
 const B = (x, y, z, l, p, h, c, t) => makeBoxPart(x, y - p / 2, z, l, p, h, c, t ?? c, { includeBottom: true });   /* une boîte centrée sur y */
@@ -58,13 +58,21 @@ export function bolideMesh(style, c, d) {
 let phares = null;
 const pousserPhares = (I, M) => { phares ||= [[2.5, 0.62], [1.9, 0.44], [1.3, 0.3]].map(([l, w], i) => GLR.mesh([{ faces: [{ verts: [[0.36, -0.14, 0.03 + i * 0.004], [l, -w, 0.03 + i * 0.004], [l + w * 0.4, 0, 0.03 + i * 0.004], [l, w, 0.03 + i * 0.004], [0.36, 0.14, 0.03 + i * 0.004]], color: '#fde68a', noEdge: true, kind: 4 }] }])); for (const mesh of phares) I.push({ mesh, M, tint: [1, 1, 1, 0.1], alpha: true, flat: true, noLine: true }); };
 
+/* L'ombre sous la caisse : des nappes arrondies, l'une dans l'autre, posées sur la route. C'est elle qui « colle » le kart au sol : l'ombre du soleil, elle, part de côté. */
+let dessous = null;
+const pousserDessous = (I, k, a) => {
+  dessous ||= GLR.mesh([{ faces: Array.from({ length: 16 }, (_, i) => ({ verts: Array.from({ length: 24 }, (_, j) => { const u = j / 24 * TAU, f = q => Math.sign(q) * Math.abs(q) ** 0.55; return [f(Math.cos(u)) * (0.46 - i * 0.012), f(Math.sin(u)) * (0.335 - i * 0.012), 0.016]; }), color: '#0b1020', noEdge: true, kind: 2, n: [0, 0, 1] })) }]);
+  const haut = k.air ? Math.max(0, k.z - k.sol) : 0, g = 1.12 + haut * 0.25, M = M4.mul(M4.T(k.x, k.y, k.air ? k.sol : k.z), M4.RZ(a), M4.RY(-Math.atan(k.penteSol)), M4.RX(k.air ? 0 : Math.atan(k.roulis)), M4.S(g, g, 1)); I.push({ mesh: dessous, M, tint: [1, 1, 1, 0.065 / (1 + haut * 1.6)], alpha: true, flat: true, noLine: true, air: true });
+};
+
 /* k : un kart de la course (kart/conduite.js) ; t : le temps, pour ce qui bouge ; nuit : les phares sont allumés */
 export function pushBolide(I, k, t, nuit = false) {
-  const Y = STYLES[k.style], choc = k.tete > 0 ? (1 - k.tete / k.tete0) * TAU * 2 : 0, rebond = k.air ? 0 : 0.006 * Math.sin(t * 31 + k.id) * Math.min(1, k.v / 3) + (k.bosse || 0);
-  const M = M4.mul(M4.T(k.x, k.y, k.z + rebond), M4.RZ(k.yaw + k.glisse * 0.55 + choc), M4.RY(-Math.atan(k.pente || 0) - (k.turbo > 0 ? 0.07 : 0)), M4.RX(k.volant * -0.09), M4.S(1.12));
-  pushShadow(I, k.x, k.y, k.sol + 0.012, 0.4, 0.24, k.yaw + k.glisse * 0.55 + choc);
-  if (nuit && !k.air) pousserPhares(I, M); I.push({ mesh: bolideMesh(k.style, k.col, k.col2), M, air: true });
-  Y.roues.forEach(([x, y, r, l], i) => { for (const g of [1, -1]) I.push({ mesh: wheelMesh(r, l, k.col2), M: M4.mul(M, M4.T(x, g * y, r), i ? M4.I() : M4.RZ(-k.volant * 0.42), M4.RY(k.roule / r)), air: true }); });
+  const Y = STYLES[k.style], choc = k.tete > 0 ? (1 - k.tete / k.tete0) * TAU * 2 : 0, a = k.yaw + k.glisse * 0.55 + choc, rebond = k.air ? 0 : 0.006 * Math.sin(t * 31 + k.id) * Math.min(1, k.v / 3) + k.bosse;
+  /* R : le plan des quatre roues, qui touchent la route ; M : la caisse, qui bouge au-dessus (le moteur la secoue, elle penche dans les virages et se cabre avec un turbo) */
+  const R = M4.mul(M4.T(k.x, k.y, k.z), M4.RZ(a), M4.RY(-Math.atan(k.pente)), M4.RX(Math.atan(k.roulis)), M4.S(1.12)), M = M4.mul(R, M4.T(-0.2, 0, 0.08 + rebond), M4.RY(k.turbo > 0 ? -0.06 : 0), M4.RX(k.volant * -0.07), M4.T(0.2, 0, -0.08));
+  pousserDessous(I, k, a);
+  if (nuit && !k.air) pousserPhares(I, R); I.push({ mesh: bolideMesh(k.style, k.col, k.col2), M, air: true });
+  Y.roues.forEach(([x, y, r, l], i) => { for (const g of [1, -1]) I.push({ mesh: wheelMesh(r, l, k.col2), M: M4.mul(R, M4.T(x, g * y, r), i ? M4.I() : M4.RZ(-k.volant * 0.42), M4.RY(k.roule / r)), air: true }); });
   const [sx, sz] = Y.siege;
   if (k.animal) { pushPet(I, { ...k.animal, M: M4.mul(M, M4.T(sx + 0.02, 0, sz + 0.02), M4.S(1.5)), sit: true, mv: 0, seed: 3 }, t); }
   else pushPerson(I, { look: k.look, M: M4.mul(M, M4.T(sx, 0, sz - 0.135), M4.S(1.12)), anim: k.pose || 'drive', mv: 0, seed: k.id * 3 + 1, vire: k.volant }, t);

@@ -8,6 +8,7 @@ import { THEMES } from '../game/themes.js';
 import { trophyParts } from '../game/trophies.js';
 import { makeCylPart } from '../geom/primitives.js';
 import { COULEURS, lookJoueur, pushBolide } from '../kart/bolides.js';
+import { neufKart } from '../kart/conduite.js';
 import { pushPet } from '../render/actors.js';
 import { flattenParts, GLR, makeCamera } from '../render/gl.js';
 
@@ -20,7 +21,7 @@ const SORTS = {
   bolide: id => { const [style, c] = id.split('/'), [col, col2] = COULEURS[c]; return bolideSeul({ style, col, col2, look: lookJoueur() }); }   /* 'bolide:requin/2' : une carrosserie et sa couleur */
 };
 /* un bolide et son pilote (kart/bolides.js) ; marche : il roule sur place */
-export const bolideSeul = k => { const m = { marche: false, box: [0.42, 0.62], insts: t => { const I = []; pushBolide(I, { id: 0, ...k, x: 0, y: 0, z: 0, sol: 0, yaw: -0.5, v: m.marche ? 3 : 0, roule: m.marche ? t * 3 : 0, volant: m.marche ? 0.6 * Math.sin(t * 1.4) : 0, glisse: 0 }, t); return I; } }; return m; };
+export const bolideSeul = k => { const m = { marche: false, box: [0.42, 0.62], insts: t => { const I = []; pushBolide(I, { ...neufKart(0, k), yaw: -0.5, v: m.marche ? 3 : 0, roule: m.marche ? t * 3 : 0, volant: m.marche ? 0.6 * Math.sin(t * 1.4) : 0, glisse: 0 }, t); return I; } }; return m; };
 export const modeleNomme = key => { const [k, id] = key.split(':'); return SORTS[k](id); };
 
 function boxOf(parts) {

@@ -29,7 +29,7 @@ export const case_ = (texte, etat, faire) => elt('label', { className: 'z-case' 
 /* l'ordre des mondes : ceux de la grande enquête, puis les lieux à part (la maison, les clairières, l'Entrepôt…) */
 export const mondes = () => [...CITY_ORDER, ...PLACES.map(c => c.id)];
 
-/* où l'on peut aller avec ◀ et ▶ : tous les mondes, puis les cinq circuits du Grand Prix ('circuit:plage') ; et où l'on est */
+/* où l'on peut aller avec ◀ et ▶ : tous les mondes, puis les circuits du Grand Prix ('circuit:plage') ; et où l'on est */
 export const escales = () => [...mondes(), ...CIRCUITS.map(c => `circuit:${c.id}`)];
 export const circuitDit = id => (id.startsWith('circuit:') ? CIRCUITS.find(c => c.id === id.slice(8)) : null);
 export const escaleIci = () => (KART.on ? `circuit:${KART.C.id}` : W.id);

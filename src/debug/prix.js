@@ -1,4 +1,4 @@
-/* L'onglet « Grand Prix » : les cinq circuits, chacun avec son tracé et ses trois raccourcis (partir, dernier tour, arrivée), et des calculs tirés comme aux portes de la course. */
+/* L'onglet « Grand Prix » : les dix circuits, chacun avec son tracé et ses trois raccourcis (partir, dernier tour, arrivée), et des calculs tirés comme aux portes de la course. */
 import { typo } from '../core/util.js';
 import { bouton, elt, groupe, liberer, liste, rangee, ZONE } from './outils.js';
 import { saveGame } from '../game/save.js';
@@ -14,7 +14,7 @@ const tirer = () => { const deja = new Set(); PRIX.niveau = kartSave().niveau; P
 export function ongletPrix(corps) {
   const ici = KART.on ? KART.C.id : null;
   const essai = (id, quoi) => () => { liberer(); essayerGrandPrix(id, quoi); ZONE.montrerJeu(); };
-  corps.append(groupe('Le Grand Prix des nombres', elt('p', { className: 'z-note', textContent: 'Une course de karts : à chaque porte, un calcul et trois réponses. Ici, tous les circuits sont ouverts.' }),
+  corps.append(groupe('Le Grand Prix des nombres', elt('p', { className: 'z-note', textContent: 'Une course de karts : à chaque porte, un calcul et trois à cinq réponses. Ici, tous les circuits sont ouverts.' }),
     rangee(bouton(ici ? 'Retour au choix du circuit' : 'Ouvrir le Grand Prix', () => { liberer(); openGrandPrix(ici); ZONE.montrerJeu(); }, { className: 'z-btn fort' }), ici ? bouton('Quitter le Grand Prix', () => { liberer(); ZONE.rendre(); }) : null, bouton('Voir la révision', essai(ici || CIRCUITS[0].id, 'erreurs'), { title: 'Une course finie avec trois calculs ratés' }))));
   corps.append(elt('div', { className: 'z-circuits' }, ...CIRCUITS.map((C, i) => elt('div', { className: `z-circuit${ici === C.id ? ' ici' : ''}` }, elt('span', { className: 'z-trace', innerHTML: dessinCircuit(C).svg }),
     elt('div', {}, elt('b', { textContent: `${i + 1}. ${typo(C.nom)}` }), elt('small', { textContent: typo(C.mot) }), rangee(bouton('Partir', essai(C.id, 'depart'), { className: 'z-btn fort' }), bouton('Dernier tour', essai(C.id, 'tour')), bouton('Arrivée', essai(C.id, 'podium'))))))));

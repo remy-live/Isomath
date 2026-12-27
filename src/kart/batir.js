@@ -1,15 +1,18 @@
-/* Construire un circuit en 3D : le terrain, la chaussée et ses bords, les ponts, les portes de calcul, la ligne de départ, les turbos et les tremplins. Le décor de chacun : kart/decors.js.
+/* Construire un circuit en 3D : le terrain, la chaussée et ses bords, les ponts, les portes de calcul, la ligne de départ, les turbos et les tremplins. Le décor de chacun : kart/decors.js et kart/decors-legendes.js.
    Tout est fait de bandes qui se touchent sans se recouvrir : rien ne clignote. */
 import { clamp, lerp, mulberry32 } from '../core/util.js';
 import { makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
+import { dureeVol, elan, PESANTEUR, TURBO } from './conduite.js';
+import { LEGENDES } from './decors-legendes.js';
 import { DECORS } from './decors.js';
-import { auPoint, cadre, tracer } from './piste.js';
+import { auPoint, cadre, ecartS, tracer } from './piste.js';
+import { avantPorte, FILES, largeurFile, placerPortes, portique } from './portes.js';
 import { GLR, placeParts } from '../render/gl.js';
 
 export const BORD = 0.95;   /* largeur du bas-côté, entre la chaussée et la barrière */
-export const FILES = ['#0f766e', '#b45309', '#7c3aed'];   /* les trois files d'une porte : gauche, milieu, droite */
+const VIBREUR = [0.24, 0.045], CREUX = 0.02, vibre = p => Math.abs(p.courbe) > 0.09;   /* dans les virages, le bord se soulève : largeur et hauteur ; le bas-côté descend un peu */
 const TAILLE = 64, MAILLE = 1.15, REMP = 0.45;   /* le monde ; la maille du terrain ; de combien il passe sous la piste */
-export const centreFile = (P, k) => (1 - k) * P.w * 2 / 3;   /* l'écart du milieu de la file k (0 : à gauche) */
+const cote = (P, k) => (1 - k) * P.w * 0.62;   /* où posent les turbos et les pièces : 0 à gauche, 1 au milieu, 2 à droite */
 
 /* ---------- bandes le long de la piste ---------- */
 /* d'une tranche à la suivante, entre les écarts d0 et d1 (d0 < d1), aux hauteurs z0 et z1 ; les murs : d0 = d1 */
@@ -21,23 +24,22 @@ function bande(F, P, i, d0, d1, z0, z1, color, o) {
 const mur = (F, P, i, d, z0, z1, color, cote, o) => (cote > 0 ? bande(F, P, i, d, d, z0, z1, color, o) : bande(F, P, i, d, d, z1, z0, color, o));
 
 function chaussee(P, C, sol, portes) {
-  const F = [], w = P.w, c = C.piste, sep = w / 3, near = s => portes.find(q => { const e = ((q.s - s) % P.len + P.len) % P.len; return e < 9; });
+  const F = [], w = P.w, c = C.piste, n = P.files, l = largeurFile(P);
   for (let i = 0; i < P.n; i++) {
-    const p = P.pts[i], s = i * P.pas, tour = Math.abs(p.courbe) > 0.09, pair = Math.floor(i / 3) % 2 === 0, q = near(s), e = q ? ((q.s - s) % P.len + P.len) % P.len : 99;
+    const p = P.pts[i], s = i * P.pas, tour = vibre(p), pair = Math.floor(i / 3) % 2 === 0, e = avantPorte(P, portes, s);
     const fond = c.arc ? c.arc[Math.floor(i / 4) % c.arc.length] : pair ? c.sol : c.sol2, k = c.arc ? 4 : 1, o = { kind: k };
-    /* la chaussée : un liseré, trois files, et entre elles un tireté ; à l'approche d'une porte, chaque file prend sa couleur */
-    const file = f => (e < 3.2 ? FILES[f] : fond), trait = e < 9 ? c.trait : !c.arc && Math.floor(i / 5) % 2 && c.milieu ? c.trait : fond;
+    /* la chaussée : un liseré, les files, et entre elles un tireté ; à l'approche d'une porte, chaque file prend sa couleur */
+    const trait = e < 9 ? c.trait : !c.arc && Math.floor(i / 5) % 2 && c.milieu ? c.trait : fond;
     bande(F, P, i, -w, -w + 0.1, 0, 0, c.trait, o); bande(F, P, i, w - 0.1, w, 0, 0, c.trait, o);
-    bande(F, P, i, -w + 0.1, -sep - 0.025, 0, 0, file(2), o); bande(F, P, i, -sep + 0.025, sep - 0.025, 0, 0, file(1), o); bande(F, P, i, sep + 0.025, w - 0.1, 0, 0, file(0), o);
-    for (const m of [-sep, sep]) bande(F, P, i, m - 0.025, m + 0.025, 0, 0, trait, o);
+    for (let f = 0; f < n; f++) { const g = w - f * l, d = g - l; bande(F, P, i, d + (f === n - 1 ? 0.1 : 0.025), g - (f ? 0.025 : 0.1), 0, 0, e < 3.2 ? FILES[f] : fond, o); if (f) bande(F, P, i, g - 0.025, g + 0.025, 0, 0, trait, o); }
     /* le bas-côté et la barrière ; dans les virages, un vibreur */
     const h = C.barriere.h, r = w + BORD, haut = p.z - sol(p.x, p.y), pont = haut > 0.95;
     for (const g of [1, -1]) {
       const D = (a, b, za, zb, col, oo) => (g > 0 ? bande(F, P, i, a, b, za, zb, col, oo) : bande(F, P, i, -b, -a, zb, za, col, oo));
-      const v = w + 0.24, col = tour ? (Math.floor(i / 2) % 2 ? c.vib[0] : c.vib[1]) : c.bord, kv = { kind: c.neon ? 4 : 2 };
-      D(w, v, 0, tour ? 0.045 : 0, col, tour ? kv : { kind: 2 }); D(v, r, tour ? 0.045 : 0, -0.02, pont ? c.pont : c.cote, { kind: pont ? 2 : 0 });
+      const v = w + VIBREUR[0], col = tour ? (Math.floor(i / 2) % 2 ? c.vib[0] : c.vib[1]) : c.bord, kv = { kind: c.neon ? 4 : 2 };
+      D(w, v, 0, tour ? VIBREUR[1] : 0, col, tour ? kv : { kind: 2 }); D(v, r, tour ? VIBREUR[1] : 0, -CREUX, pont ? c.pont : c.cote, { kind: pont ? 2 : 0 });
       const bc = C.barriere.cols[Math.floor(i / 4) % C.barriere.cols.length], kb = { kind: C.barriere.neon ? 4 : 0, alpha: C.barriere.alpha };
-      mur(F, P, i, g * r, -0.02, h, bc, g, kb); D(r, r + 0.09, h, h, C.barriere.haut || bc, kb); mur(F, P, i, g * (r + 0.09), -0.3, h, bc, -g, kb);
+      mur(F, P, i, g * r, -CREUX, h, bc, g, kb); D(r, r + 0.09, h, h, C.barriere.haut || bc, kb); mur(F, P, i, g * (r + 0.09), -0.3, h, bc, -g, kb);
       if (pont) mur(F, P, i, g * (r + 0.09), -0.42, -0.3, c.pont, -g, { kind: 0 }); else D(r + 0.09, r + 1.1, -0.06, -REMP - 0.25, c.talus || c.cote, { kind: 0 });
     }
     if (pont) bande(F, P, i, r + 0.09, -r - 0.09, -0.42, -0.42, C.dessous || c.pont, { kind: 0 });
@@ -80,16 +82,6 @@ export function poser(P, parts, s, d = 0, dz = 0, tourne = 0) { const c = cadre(
 /* pareil, mais collées à la chaussée : elles en suivent la courbe et la pente (ce qui est peint au sol, un tremplin) */
 const plaquer = (P, faces, s, d = 0) => ({ faces: faces.map(f => ({ ...f, verts: f.verts.map(v => auPoint(P, s + v[0], d + v[1], v[2])) })) });
 
-/* une porte de calcul : quatre montants, trois passages, une poutre et les quatre opérations */
-function porte(P, col, neon) {
-  const w = P.w, out = [], kind = neon ? 4 : 0, K = p => { for (const f of p.faces) f.kind = kind; return p; };
-  for (const y of [-w - 0.1, -w / 3, w / 3, w + 0.1]) out.push(makeCylPart(0, y, 0, 0.055, 1.5, 10, '#f8fafc', '#f8fafc', { smooth: true }), K(makeCylPart(0, y, 0, 0.085, 0.16, 10, col, col, { smooth: true })));
-  out.push(K(makeBoxPart(-0.08, -w - 0.22, 1.5, 0.16, 2 * w + 0.44, 0.24, col, col, { includeBottom: true })));
-  [0, 1, 2].forEach(f => out.push(K(makeBoxPart(-0.095, centreFile(P, f) - w / 3 + 0.1, 1.55, 0.19, 2 * w / 3 - 0.2, 0.13, FILES[f], FILES[f]))));
-  const T = (y, segs) => { for (const [a, b] of segs) out.push(K(makeRodPart([0, y + a[0], 1.95 + a[1]], [0, y + b[0], 1.95 + b[1]], 0.035, '#fde047', { sides: 6 }))); }, r = 0.11;
-  T(w * 0.75, [[[-r, 0], [r, 0]], [[0, -r], [0, r]]]); T(w * 0.25, [[[-r, 0], [r, 0]]]); T(-w * 0.25, [[[-r, -r], [r, r]], [[-r, r], [r, -r]]]); T(-w * 0.75, [[[-r, 0], [r, 0]], [[0, 0.09], [0, 0.13]], [[0, -0.13], [0, -0.09]]]);
-  return out;
-}
 /* la ligne de départ : un damier au sol, une arche à damier */
 function damier(P) {
   const w = P.w, F = [], k = 12, l = 2 * w / k;
@@ -110,34 +102,45 @@ function turbo(neon) {
   for (let k = 0; k < 3; k++) { const x = k * 0.34; for (const g of [1, -1]) { const v = [[x, 0, 0.014], [x + 0.2, 0, 0.014], [x, g * 0.36, 0.014], [x - 0.2, g * 0.36, 0.014]]; F.push({ verts: g > 0 ? v : v.reverse(), color: cols[k], noEdge: true, kind: neon ? 4 : 2 }); } }
   return F;
 }
-export const TREMPLIN = [1.15, 0.46];   /* longueur et hauteur d'un tremplin */
+/* Un tremplin : il part à plat et se relève, d'une barrière à l'autre, comme un quart de cylindre ; au bout, on décolle dans son prolongement. */
+export const TREMPLIN = { long: 2.3, haut: 0.5, pente: 2 * 0.5 / 2.3 };   /* pente : celle du bout */
+const levee = e => TREMPLIN.haut * (e / TREMPLIN.long) ** 2;
 function tremplin(P, neon) {
-  const [L, h] = TREMPLIN, w = P.w * 0.96, F = [], n = 5;
-  for (let k = 0; k < n; k++) { const a = k / n, b = (k + 1) / n; F.push({ verts: [[a * L, -w, a * h], [b * L, -w, b * h], [b * L, w, b * h], [a * L, w, a * h]], color: k % 2 ? '#fde047' : '#f97316', noEdge: true, kind: neon ? 4 : 2 }); }
-  F.push({ verts: [[L, -w, 0], [L, w, 0], [L, w, h], [L, -w, h]], color: '#c2410c' });
-  for (const g of [1, -1]) { const v = [[0, g * w, 0], [L, g * w, 0], [L, g * w, h]]; F.push({ verts: g < 0 ? v : v.reverse(), color: '#ea580c' }); }
+  const { long: L, haut: h } = TREMPLIN, w = P.w + BORD - 0.01, F = [], n = 9, kind = neon ? 4 : 2, sol = (a, b, y0, y1, color) => F.push({ verts: [[a, y0, levee(a) + 0.004], [b, y0, levee(b) + 0.004], [b, y1, levee(b) + 0.004], [a, y1, levee(a) + 0.004]], color, noEdge: true, kind });
+  for (let k = 0; k < n; k++) { const a = k / n * L, b = (k + 1) / n * L; sol(a, b, -P.w, P.w, k % 2 ? '#fbbf24' : '#f97316'); sol(a, b, -w, -P.w, '#9a3412'); sol(a, b, P.w, w, '#9a3412'); }
+  F.push({ verts: [[L, -w, -CREUX], [L, w, -CREUX], [L, w, h], [L, -w, h]], color: '#7c2d12' });
+  for (let k = 0; k < 8; k++) { const y = -P.w + (k + 0.5) * P.w / 4, d = P.w / 8 - 0.04; F.push({ verts: [[L + 0.006, y - d, 0.08], [L + 0.006, y + d, 0.08], [L + 0.006, y + d, h - 0.08], [L + 0.006, y - d, h - 0.08]], color: k % 2 ? '#fde047' : '#ea580c', noEdge: true, kind }); }
   return F;
 }
+/* des pièces en l'air, sur le chemin du kart qui saute à la vitesse v */
+const enLAir = (s, v) => { const vz = elan(v); return [0.12, 0.26, 0.4, 0.54].map(t => ({ s: s + TREMPLIN.long + v * t, d: 0, z: TREMPLIN.haut + vz * t - PESANTEUR * t * t / 2 + 0.24, t: 0 })); };
 
 /* ---------- tout le circuit ---------- */
-export function batir(C) {
-  const P = tracer(C.points, C.w), D = DECORS[C.id], rnd = mulberry32(C.id.length * 1009 + 3), parts = [], portes = C.portes.map((u, i) => ({ i, s: u * P.len, q: null, vu: 0 }));
+/* choix : { files : le nombre de réponses, ecart : la distance entre deux portes, v : la vitesse de pointe } */
+export function batir(C, { files, ecart, v }) {
+  const P = tracer(C.points, C.w, files), D = DECORS[C.id] || LEGENDES[C.id], rnd = mulberry32(C.id.length * 1009 + 3), parts = [], sauts = (C.sauts || []).map(u => ({ s: u * P.len, vol: TREMPLIN.long + v * TURBO * dureeVol(v * TURBO) }));
+  const portes = placerPortes(P, ecart, sauts).map((s, i) => ({ i, s, q: null, vu: 0 })), loinDesPortes = (s, av, ap) => portes.every(q => { const e = ecartS(P, q.s, s); return e > av || e < -ap; });
   const T = D.relief ? terrain(P, C, D.relief, D.teinte) : { part: null, sol: () => -1e3, loin: null };
   if (T.part) parts.push(T.part);
   const loin = T.loin || ((x, y) => { let d = Infinity; for (const p of P.pts) d = Math.min(d, (p.x - x) ** 2 + (p.y - y) ** 2); return Math.sqrt(d); });
   parts.push(chaussee(P, C, T.sol, portes), ...piles(P, C, T.sol), ...poser(P, arche(P), 0), plaquer(P, damier(P), 0));
-  for (const q of portes) parts.push(...poser(P, porte(P, C.porte, C.piste.neon), q.s));
-  const turbos = C.turbos.map(([u, k]) => ({ s: u * P.len, d: centreFile(P, k) })), sauts = (C.sauts || []).map(u => ({ s: u * P.len }));
+  for (const q of portes) parts.push(...poser(P, portique(P, C.porte, C.piste.neon), q.s));
+  /* un turbo ne pousse pas vers une réponse : trop près d'une porte, il passe derrière elle */
+  const turbos = C.turbos.map(([u, k]) => { let s = u * P.len; while (!loinDesPortes(s, 7, 1.5)) s = (s + 0.5) % P.len; return { s, d: cote(P, k) }; }).filter((t, i, L) => L.findIndex(o => Math.abs(ecartS(P, o.s, t.s)) < 3) === i && !sauts.some(o => Math.abs(ecartS(P, o.s, t.s)) < 2.5));
   for (const t of turbos) parts.push(plaquer(P, turbo(C.piste.neon), t.s - 0.3, t.d));
   for (const t of sauts) parts.push(plaquer(P, tremplin(P, C.piste.neon), t.s));
-  const pieces = C.pieces.flatMap(([u, k, n]) => Array.from({ length: n }, (_, i) => ({ s: (u * P.len + i * 1.1) % P.len, d: centreFile(P, k), t: 0 }))).filter(p => p.s > 1 && p.s < P.len - 5);   /* pas de pièce sur la grille de départ */
+  const pieces = [...C.pieces.flatMap(([u, k, n]) => Array.from({ length: n }, (_, i) => ({ s: (u * P.len + i * 1.1) % P.len, d: cote(P, k), z: 0.24, t: 0 }))).filter(p => p.s > 1 && p.s < P.len - 5 && loinDesPortes(p.s, 4.5, 0.8) && sauts.every(t => { const e = ecartS(P, p.s, t.s); return e < -0.5 || e > t.vol; })), ...sauts.flatMap(t => enLAir(t.s, v))];   /* pas de pièce sur la grille de départ, ni devant une réponse */
   /* le décor : des pièces fixes, et de quoi animer (anim : à chaque image) */
-  const A = { P, C, BORD, portes, sol: T.sol, loin, rnd, parts, anims: [], chevrons: [], plaquer: (faces, s, d) => parts.push(plaquer(P, faces, s, d)), poser: (p, s, d, dz, a) => parts.push(...poser(P, p, s, d, dz, a)) };
+  const A = { P, C, BORD, portes, sauts, sol: T.sol, loin, rnd, parts, anims: [], chevrons: [], plaquer: (faces, s, d) => parts.push(plaquer(P, faces, s, d)), poser: (p, s, d, dz, a) => parts.push(...poser(P, p, s, d, dz, a)) };
   /* un point au hasard, à l'écart de la piste ; ok(x, y) : ce que le décor accepte */
   A.semer = (n, ecart, f, ok = () => true, espace = 1.2) => { const faits = []; for (let t = 0; t < n * 60 && faits.length < n; t++) { const x = rnd() * (TAILLE + 8) - 4, y = rnd() * (TAILLE + 8) - 4; if (loin(x, y) < P.w + BORD + ecart || !ok(x, y) || faits.some(q => Math.hypot(q[0] - x, q[1] - y) < espace)) continue; faits.push([x, y]); f(x, y, T.sol(x, y), faits.length - 1); } };
   D.monter(A);
   const mesh = GLR.mesh(parts);
-  /* la hauteur de la chaussée, tremplins compris */
-  const surface = s => { let z = cadre(P, s).z; for (const t of sauts) { const e = ((s - t.s) % P.len + P.len) % P.len; if (e < TREMPLIN[0]) z += e / TREMPLIN[0] * TREMPLIN[1]; } return z; };
+  /* la hauteur de ce qu'on touche à l'avancée s et à l'écart d : la chaussée, le vibreur, le bas-côté, les tremplins ; exactement celle du dessin */
+  const surface = (s, d = 0) => {
+    const { z } = cadre(P, s); for (const t of sauts) { const e = ((s - t.s) % P.len + P.len) % P.len; if (e < TREMPLIN.long) return z + levee(e); }
+    const e = Math.abs(d) - P.w; if (e <= 0) return z; const h = vibre(P.pts[Math.floor(((s / P.pas) % P.n + P.n) % P.n) % P.n]) ? VIBREUR[1] : 0;
+    return z + (e < VIBREUR[0] ? h * e / VIBREUR[0] : lerp(h, -CREUX, clamp((e - VIBREUR[0]) / (BORD - VIBREUR[0]), 0, 1)));
+  };
   return { C, P, mesh, portes, turbos, sauts, pieces, surface, sol: T.sol, anims: A.anims, taille: TAILLE, libre: () => GLR.free(mesh) };
 }
