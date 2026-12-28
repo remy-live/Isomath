@@ -52,7 +52,7 @@ export function pushPortes(I, oeil) {
   for (const q of portes) {
     if (!q.q) continue; const c = cadre(P, q.s), yaw = Math.atan2(c.ty, c.tx), e = KART.moi ? ecartS(P, q.s, KART.moi.s) : 0, neuf = clamp((KART.t - q.vu) / 0.8, 0, 1), cible = q === KART.porte, voile = clamp((c.tx * (c.x - oeil[0]) + c.ty * (c.y - oeil[1]) - 0.2) / 1.3, 0, 1);   /* voile : le rideau s'efface quand la caméra le traverse */
     for (let f = 0; f < P.files; f++) {
-      const d = centreFile(P, f), x = c.x + c.nx * d, y = c.y + c.ny * d, r = tintOf(FILES[f]), vient = q.vu > -5 && neuf < 1 && f === q.file, a = (vient ? 0.75 * (1 - neuf) : 0.2 + (cible ? 0.12 + 0.06 * Math.sin(KART.t * 5) : 0)) * (KART.moi && Math.abs(e) < 6 ? voile : 1), col = vient ? (q.bon ? [0.3, 1, 0.5] : [1, 0.25, 0.2]) : r.map(v => 0.35 + 0.65 * v);
+      const d = centreFile(P, f), x = c.x + c.nx * d, y = c.y + c.ny * d, r = tintOf(FILES[f]), vient = q.vu > -5 && neuf < 1 && f === q.file, a = (vient ? 0.6 * (1 - neuf) ** 2 : 0.2 + (cible ? 0.12 + 0.06 * Math.sin(KART.t * 5) : 0)) * (KART.moi && Math.abs(e) < 6 ? voile : 1), col = vient ? (q.bon ? [0.3, 1, 0.5] : [1, 0.25, 0.2]) : r.map(v => 0.35 + 0.65 * v);
       I.push({ mesh: MESH.cube, M: M4.mul(M4.T(x, y, c.z + 0.75 + (vient ? neuf * 0.3 : 0)), M4.RZ(yaw), M4.S(0.03, l - 0.12, 1.48 * (vient ? 1 + neuf * 0.6 : 1))), tint: [col[0], col[1], col[2], a], alpha: true, flat: true, noLine: true, air: true });
       if (KART.phase !== 'menu' && e > -0.2 && neuf >= 1) { const txt = q.q.choix[f], k = Math.min(1.95, l * 0.97 / plateWidth(txt)); pushPlate(I, txt, FILES[f], [c.ty * k, -c.tx * k, 0, 0, 0, 0, k, 0, -c.tx, -c.ty, 0, 0, x - c.tx * 0.06, y - c.ty * 0.06, c.z + 0.86, 1], { flat: true }); }
     }

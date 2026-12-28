@@ -13,7 +13,7 @@ export const elan = v => Math.min(2.7, v * TREMPLIN.pente);
 export const dureeVol = v => (elan(v) + Math.sqrt(elan(v) ** 2 + 2 * PESANTEUR * TREMPLIN.haut)) / PESANTEUR;
 
 export function neufKart(id, o) {
-  return { id, ...o, x: 0, y: 0, z: 0, sol: 0, yaw: 0, v: 0, vz: 0, air: false, vol: 0, volant: 0, glisse: 0, charge: 0, derape: false, turbo: 0, superT: false, tete: 0, tete0: 1, roule: 0, pente: 0, penteSol: 0, roulis: 0, bosse: 0,
+  return { id, ...o, x: 0, y: 0, z: 0, sol: 0, yaw: 0, v: 0, vz: 0, air: false, vol: 0, volant: 0, glisse: 0, charge: 0, derape: false, turbo: 0, superT: false, tete: 0, tete0: 1, roule: 0, pente: 0, penteSol: 0, roulis: 0, bosse: 0, usure: 0,
     i: null, s: 0, d: 0, tour: 0, vise: 0, file: 1, fini: 0, place: id + 1, pieces: 0, hors: false, choc: 0, but: 0 };
 }
 export function placerKart(k, piste, s, d) {

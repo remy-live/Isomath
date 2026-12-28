@@ -1,14 +1,15 @@
 /* Dessiner la course : la caméra derrière le kart, les karts, les portes (kart/portes.js), les pièces, la poussière, le podium, puis ce qui s'écrit par-dessus (les noms, les traits de vitesse).
-   C'est le moteur des villes (render/gl.js), avec une brume qui fond le lointain dans la couleur du ciel. */
+   Le rendu est celui de la course (render/gl-course.js) : matières, lumière, ciel, eau, lueurs. */
 import { M4 } from '../core/math3d.js';
 import { clamp, lerp, TAU } from '../core/util.js';
 import { makeCylPart, makeRingPart } from '../geom/primitives.js';
-import { pushBolide } from './bolides.js';
+import { lueursBolide, pushBolide } from './bolides.js';
 import { KART } from './grand-prix.js';
 import { cadre, ecartS } from './piste.js';
 import { pushPortes } from './portes.js';
 import { pushPoussieres } from './poussieres.js';
 import { pushBox, pushPerson, pushPet } from '../render/actors.js';
+import { frameCourse } from '../render/gl-course.js';
 import { GLR, makePerspCamera } from '../render/gl.js';
 import { pushPlate } from '../render/plates.js';
 
@@ -17,7 +18,7 @@ function camera(W, H) {
   const k = KART.moi, C = KART.cam, droit = W < H, fov = f => 2 * Math.atan(Math.tan(f / 2) / Math.min(1, W / H * 1.25));   /* sur un téléphone droit, on élargit le champ : il faut voir toutes les files */
   const V = (o, l, f) => makePerspCamera(o, l, clamp(f, 0.4, 1.95), W, H);
   if (KART.phase === 'menu' || !k) { const a = C.tour * 0.07 - 1.2, r = 45; return V([32 + Math.cos(a) * r, 32 + Math.sin(a) * r, 25], [32, 32, droit ? 6 : -1], fov(0.95)); }
-  if (KART.phase === 'podium') { const p = KART.scenePodium, a = p.yaw + 0.5 * Math.sin(C.tour * 0.3), d = droit ? 8.5 : 6, bas = !droit && H < 480, l = bas ? 2 : 0; return V([p.x + Math.cos(a) * d - Math.sin(a) * l, p.y + Math.sin(a) * d + Math.cos(a) * l, p.z + 1.9], [p.x - Math.sin(a) * l, p.y + Math.cos(a) * l, p.z + (droit ? -1.9 : bas ? 0.8 : -0.75)], fov(0.85)); }   /* le bilan couvre le bas de l'écran, ou sa droite sur un téléphone couché : le podium se met où l'on voit encore */
+  if (KART.phase === 'podium') { const p = KART.scenePodium, a = p.yaw + 0.5 * Math.sin(C.tour * 0.3), d = KART.garage ? (droit ? 3.6 : 2.6) : droit ? 8.5 : 6, bas = !droit && H < 480, l = bas ? 2 : 0; const e = KART.garage ? 0.5 : 1; return V([p.x + Math.cos(a) * d - Math.sin(a) * l * e, p.y + Math.sin(a) * d + Math.cos(a) * l * e, p.z + 1.9 * e], [p.x - Math.sin(a) * l * e, p.y + Math.cos(a) * l * e, p.z + (droit ? -1.9 : bas ? 0.8 : -0.75) * e], fov(0.85)); }   /* le bilan couvre le bas de l'écran, ou sa droite sur un téléphone couché : le podium se met où l'on voit encore */
   /* compte : la caméra fait le tour du kart et se pose derrière lui ; arrivée : elle tourne autour */
   const u = KART.phase === 'compte' ? clamp((KART.compte - 0.7) / 3, 0, 1) : 0, fin = KART.phase === 'arrivee' ? clamp((KART.t - k.fini) / 2.5, 0, 1) : 0, s = u * u * (3 - 2 * u);
   const h = C.yaw + s * 3.6 + fin * 2.4, vite = clamp(k.v / 7, 0, 1.4), d = lerp((droit ? 1.75 : 1.6) + 0.22 * vite, 2.4, Math.max(s, fin)), haut = (droit ? 1.02 : 0.8) + 0.3 * s, x = Math.cos(h), y = Math.sin(h), q = C.secousse * 0.09;
@@ -54,11 +55,20 @@ function dessus(cam, W, H, dpr) {
 /* ce qui est translucide se peint du plus loin au plus près : une réponse au loin ne doit pas se voir à travers celle qu'on va prendre */
 const duFond = (I, cam) => [...I.filter(i => !i.alpha), ...I.filter(i => i.alpha).map(i => [cam.depth([i.M[12], i.M[13], i.M[14]]), i]).sort((a, b) => b[0] - a[0]).map(q => q[1])];
 
+/* Si l'appareil peine (moins de 40 images par seconde, en moyenne sur une seconde et demie), on dessine un peu moins fin, par paliers : la course reste fluide. Chaque circuit repart de la finesse trouvée au précédent. */
+const allant = { avant: 0, somme: 0, n: 0, finesse: 1 };
+function mesurer() {
+  const t = performance.now(), d = t - allant.avant; allant.avant = t; if (KART.pause || KART.phase === 'menu' || d > 200) { allant.somme = allant.n = 0; return; }
+  allant.somme += d; if (++allant.n < 60) return; const m = allant.somme / allant.n; allant.somme = allant.n = 0; if (m > 25 && allant.finesse > 0.5) { allant.finesse = Math.max(0.5, allant.finesse - 0.12); GLR.setFinesse(allant.finesse); }
+}
+
 export function renderGrandPrix(dt) {
-  GLR.resize(); const { W, H, dpr } = GLR.size, I = [], t = KART.pause ? KART.tFige : (KART.tFige = (KART.tFige || 0) + dt), { C, piste } = KART, cam = camera(W, H), menu = KART.phase === 'menu';
-  if (KART.phase === 'podium') pushPodium(I, t); else for (const k of KART.karts) pushBolide(I, k, t, C.ciel.night > 0);
-  pushPortes(I, cam.eye); pushPieces(I, t); for (const f of piste.anims) f(I, t, cam.eye); pushPoussieres(I, KART.pause ? 0 : dt, cam.eye);
+  mesurer();
+  GLR.resize(); const { W, H, dpr } = GLR.size, I = [], t = KART.pause ? KART.tFige : (KART.tFige += dt), { C, piste } = KART, cam = camera(W, H), menu = KART.phase === 'menu';
+  if (KART.phase === 'podium' && !KART.garage) pushPodium(I, t); else for (const k of KART.karts) pushBolide(I, k, t, C.ciel.night > 0);
+  pushPortes(I, cam.eye); pushPieces(I, t); for (const f of piste.anims) f(I, t, cam.eye);
   const q = KART.phase === 'podium' ? KART.scenePodium : KART.moi, a = KART.cam.yaw, proche = menu || !q ? null : [q.x + Math.cos(a) * 3.5, q.y + Math.sin(a) * 3.5, 6.5];   /* les ombres de ce qui roule : autour du joueur, plutôt devant lui */
-  GLR.frame(cam, { T: C.ciel, proche, mode: 0, size: piste.taille, time: t, wind: 1, brume: menu ? C.brume * 0.42 : C.brume }, [{ mesh: piste.mesh }], duFond(I, cam), null);
+  const F = [], L = piste.lueurs.filter(q => cam.depth(q) > 0.3 && cam.depth(q) < 60); pushPoussieres(I, F, L, KART.pause ? 0 : dt, cam.eye); if (KART.phase !== 'podium') for (const k of KART.karts) lueursBolide(L, k, t, C.ciel.night > 0);
+  frameCourse(cam, { T: C.ciel, piste: C.piste, w: piste.P.w, files: piste.P.files, sol: C.sol, proche, size: piste.taille, time: t, brume: menu ? C.brume * 0.42 : C.brume }, piste.mesh, piste.route, duFond(I, cam), F.sort((a, b) => cam.depth(b) - cam.depth(a)), L);
   dessus(cam, W, H, dpr);
 }

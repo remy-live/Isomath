@@ -6,6 +6,7 @@ import { DETECTIVE_LOOK, LOOKS, OUTFITS } from '../game/characters.js';
 import { S } from '../game/state.js';
 import { makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylHorizY, makeCylPart, makeDomePart, makeRodPart } from '../geom/primitives.js';
 import { makeVehPrismY } from '../geom/vehicles.js';
+import { nappe } from './decor-commun.js';
 import { MESH, pushPerson, pushPet, wheelMesh } from '../render/actors.js';
 import { flattenParts, GLR } from '../render/gl.js';
 
@@ -52,30 +53,36 @@ export const lookJoueur = () => (OUTFITS[S.outfit] || {}).look || DETECTIVE_LOOK
 /* ---------- dessiner ---------- */
 const memo = new Map();
 export function bolideMesh(style, c, d) {
-  const k = [style, c, d].join(); if (!memo.has(k)) memo.set(k, GLR.mesh(flattenParts(STYLES[style].parts(c, d)))); return memo.get(k);
+  const k = [style, c, d].join(); if (!memo.has(k)) memo.set(k, GLR.mesh(flattenParts(STYLES[style].parts(c, d)), { lisse: true })); return memo.get(k);
 }
-/* la nuit, les phares éclairent la route : trois nappes l'une dans l'autre, de plus en plus courtes */
-let phares = null;
-const pousserPhares = (I, M) => { phares ||= [[2.5, 0.62], [1.9, 0.44], [1.3, 0.3]].map(([l, w], i) => GLR.mesh([{ faces: [{ verts: [[0.36, -0.14, 0.03 + i * 0.004], [l, -w, 0.03 + i * 0.004], [l + w * 0.4, 0, 0.03 + i * 0.004], [l, w, 0.03 + i * 0.004], [0.36, 0.14, 0.03 + i * 0.004]], color: '#fde68a', noEdge: true, kind: 4 }] }])); for (const mesh of phares) I.push({ mesh, M, tint: [1, 1, 1, 0.1], alpha: true, flat: true, noLine: true }); };
+/* la nuit, les phares éclairent la route : un éventail de lumière qui s'efface au loin et sur les côtés */
+let phares = null, dessous = null;
+const eventail = () => { const F = [], n = 8, m = 5, pt = (i, k) => { const a = (i / n - 0.5) * 0.62, r = 0.1 + 3.1 * k / m; return [0.36 + r * Math.cos(a), (i / n - 0.5) * 0.28 + r * Math.sin(a), 0.03]; }, force = (i, k) => 0.5 * (1 - k / m) ** 1.3 * (1 - (2 * i / n - 1) ** 2); for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) F.push({ verts: [pt(i, k), pt(i, k + 1), pt(i + 1, k + 1), pt(i + 1, k)], alphas: [force(i, k), force(i, k + 1), force(i + 1, k + 1), force(i + 1, k)], color: '#ffe9a8', kind: 4, noEdge: true, n: [0, 0, 1] }); return F; };
+const pousserPhares = (I, M) => { phares ||= GLR.mesh([{ faces: eventail() }]); I.push({ mesh: phares, M, alpha: true, flat: true, noLine: true, air: true }); };
 
-/* L'ombre sous la caisse : des nappes arrondies, l'une dans l'autre, posées sur la route. C'est elle qui « colle » le kart au sol : l'ombre du soleil, elle, part de côté. */
-let dessous = null;
+/* L'ombre sous la caisse, posée sur la route, douce sur les bords. C'est elle qui « colle » le kart au sol : l'ombre du soleil, elle, part de côté. */
 const pousserDessous = (I, k, a) => {
-  dessous ||= GLR.mesh([{ faces: Array.from({ length: 16 }, (_, i) => ({ verts: Array.from({ length: 24 }, (_, j) => { const u = j / 24 * TAU, f = q => Math.sign(q) * Math.abs(q) ** 0.55; return [f(Math.cos(u)) * (0.46 - i * 0.012), f(Math.sin(u)) * (0.335 - i * 0.012), 0.016]; }), color: '#0b1020', noEdge: true, kind: 2, n: [0, 0, 1] })) }]);
-  const haut = k.air ? Math.max(0, k.z - k.sol) : 0, g = 1.12 + haut * 0.25, M = M4.mul(M4.T(k.x, k.y, k.air ? k.sol : k.z), M4.RZ(a), M4.RY(-Math.atan(k.penteSol)), M4.RX(k.air ? 0 : Math.atan(k.roulis)), M4.S(g, g, 1)); I.push({ mesh: dessous, M, tint: [1, 1, 1, 0.065 / (1 + haut * 1.6)], alpha: true, flat: true, noLine: true, air: true });
+  dessous ||= GLR.mesh([{ faces: nappe(u => { const f = q => Math.sign(q) * Math.abs(q) ** 0.6; return [f(Math.cos(u * TAU)) * 0.5, f(Math.sin(u * TAU)) * 0.37]; }, '#0b1020', 0.66, { plein: 0.55, kind: 0 }) }]);
+  const haut = k.air ? Math.max(0, k.z - k.sol) : 0, g = 1.12 + haut * 0.25, M = M4.mul(M4.T(k.x, k.y, k.air ? k.sol : k.z), M4.RZ(a), M4.RY(-Math.atan(k.penteSol)), M4.RX(k.air ? 0 : Math.atan(k.roulis)), M4.S(g, g, 1)); I.push({ mesh: dessous, M, tint: [1, 1, 1, 1 / (1 + haut * 1.6)], alpha: true, flat: true, noLine: true, air: true });
 };
 
 /* k : un kart de la course (kart/conduite.js) ; t : le temps, pour ce qui bouge ; nuit : les phares sont allumés */
 export function pushBolide(I, k, t, nuit = false) {
-  const Y = STYLES[k.style], choc = k.tete > 0 ? (1 - k.tete / k.tete0) * TAU * 2 : 0, a = k.yaw + k.glisse * 0.55 + choc, rebond = k.air ? 0 : 0.006 * Math.sin(t * 31 + k.id) * Math.min(1, k.v / 3) + k.bosse;
+  const Y = STYLES[k.style], choc = k.tete > 0 ? (1 - k.tete / k.tete0) * TAU * 2 : 0, a = k.yaw + k.glisse * 0.55 + choc, rebond = k.air ? 0 : 0.006 * Math.sin(t * 31 + k.id) * Math.min(1, k.v / 3) + k.bosse + k.usure * 0.018 * Math.sin(t * 13);   /* usure : au garage, un kart en panne boite, et sa peinture est ternie */
   /* R : le plan des quatre roues, qui touchent la route ; M : la caisse, qui bouge au-dessus (le moteur la secoue, elle penche dans les virages et se cabre avec un turbo) */
-  const R = M4.mul(M4.T(k.x, k.y, k.z), M4.RZ(a), M4.RY(-Math.atan(k.pente)), M4.RX(Math.atan(k.roulis)), M4.S(1.12)), M = M4.mul(R, M4.T(-0.2, 0, 0.08 + rebond), M4.RY(k.turbo > 0 ? -0.06 : 0), M4.RX(k.volant * -0.07), M4.T(0.2, 0, -0.08));
+  const R = M4.mul(M4.T(k.x, k.y, k.z), M4.RZ(a), M4.RY(-Math.atan(k.pente)), M4.RX(Math.atan(k.roulis)), M4.S(1.12)), M = M4.mul(R, M4.T(-0.2, 0, 0.08 + rebond), M4.RY(k.turbo > 0 ? -0.06 : 0), M4.RX(k.volant * -0.07 + k.usure * (0.05 + 0.035 * Math.sin(t * 9))), M4.T(0.2, 0, -0.08));
   pousserDessous(I, k, a);
-  if (nuit && !k.air) pousserPhares(I, R); I.push({ mesh: bolideMesh(k.style, k.col, k.col2), M, air: true });
-  Y.roues.forEach(([x, y, r, l], i) => { for (const g of [1, -1]) I.push({ mesh: wheelMesh(r, l, k.col2), M: M4.mul(R, M4.T(x, g * y, r), i ? M4.I() : M4.RZ(-k.volant * 0.42), M4.RY(k.roule / r)), air: true }); });
+  if (nuit && !k.air) pousserPhares(I, R); I.push({ mesh: bolideMesh(k.style, k.col, k.col2), M, vernis: 1 - k.usure, tint: k.usure ? [1 - 0.36 * k.usure, 1 - 0.44 * k.usure, 1 - 0.5 * k.usure, 1] : undefined, air: true });
+  Y.roues.forEach(([x, y, r, l], i) => { for (const g of [1, -1]) I.push({ mesh: wheelMesh(r, l, k.col2), M: M4.mul(R, M4.T(x, g * y, r), i ? M4.I() : M4.RZ(-k.volant * 0.42), M4.RY(k.roule / r)), vernis: 0.35, air: true }); });
   const [sx, sz] = Y.siege;
   if (k.animal) { pushPet(I, { ...k.animal, M: M4.mul(M, M4.T(sx + 0.02, 0, sz + 0.02), M4.S(1.5)), sit: true, mv: 0, seed: 3 }, t); }
   else pushPerson(I, { look: k.look, M: M4.mul(M, M4.T(sx, 0, sz - 0.135), M4.S(1.12)), anim: k.pose || 'drive', mv: 0, seed: k.id * 3 + 1, vire: k.volant }, t);
   /* les flammes du turbo, et la fumée d'un tête-à-queue : kart/scene.js */
   if (k.turbo > 0) { const [px, pz, py] = Y.pot, f = 0.7 + 0.3 * Math.sin(t * 47 + k.id), L = k.superT ? 1.7 : 1; for (const g of py ? [1, -1] : [1]) for (const [r, l, col, a] of [[0.062, 0.42, k.superT ? '#a855f7' : '#f97316', 0.75], [0.038, 0.26, k.superT ? '#67e8f9' : '#fde047', 0.95]]) { const c = tintOf(col, a); I.push({ mesh: MESH.cone, M: M4.mul(M, M4.T(px, g * py, pz), M4.RY(-Math.PI / 2), M4.S(r * (py ? 1 : 1.6), r * (py ? 1 : 1.6), l * f * L)), tint: c, alpha: true, flat: true, noLine: true, air: true }); } }
+}
+/* la lumière qui rayonne d'un kart : les flammes du turbo, les phares la nuit ; L : la liste des lueurs (render/gl-course.js) */
+export function lueursBolide(L, k, t, nuit) {
+  const c = Math.cos(k.yaw + k.glisse * 0.55), s = Math.sin(k.yaw + k.glisse * 0.55), [px, pz, py] = STYLES[k.style].pot, au = (x, y, z) => [k.x + (x * c - y * s) * 1.12, k.y + (x * s + y * c) * 1.12, k.z + z * 1.12];
+  if (k.turbo > 0) for (const g of py ? [1, -1] : [1]) L.push([...au(px - 0.12, g * py, pz), 0.42 + 0.08 * Math.sin(t * 41 + k.id), ...(k.superT ? [0.62, 0.4, 1] : [1, 0.55, 0.16]), 0.75]);
+  if (nuit) for (const g of [1, -1]) L.push([...au(0.4, g * 0.12, 0.12), 0.24, 1, 0.92, 0.66, 0.55], [...au(-0.38, g * 0.15, 0.16), 0.2, 1, 0.16, 0.12, 0.6]);
 }

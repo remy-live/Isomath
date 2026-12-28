@@ -5,7 +5,7 @@ import { TAU } from '../core/util.js';
 import { makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makePyramid, makeRingPart, makeRodPart, makeRotZBox, makeThickGableRoof } from '../geom/primitives.js';
 import { makeBeachSetup, makePalmTree, makeParkedCar, makeTreeStd } from '../geom/props.js';
 import { fleurs, foule, gommes, herbe, mobile, montgolfieres, pancartes, touffes, virages } from './bords.js';
-import { accueil, arbreMort, boite, bosses, eau, etoiles, fanions, feux, NEONS, nuages, nuance, plat, rocher, sapin, sorte, tribune, tunnel, vague } from './decor-commun.js';
+import { accueil, arbreMort, boite, bosses, eau, fanions, feux, nappe, NEONS, nuance, plat, rocher, rond, sapin, sorte, tribune, tunnel, vague } from './decor-commun.js';
 import { cadre } from './piste.js';
 import { MESH } from '../render/actors.js';
 import { placeParts } from '../render/gl.js';
@@ -46,7 +46,7 @@ const plage = {
     for (let k = 0; k < 7; k++) { const a = 0.5 + k * 0.93, r = 72 + (k % 3) * 9, x = 32 + Math.cos(a) * r, y = 32 + Math.sin(a) * r, h = 5 + (k * 3) % 5; parts.push(makeBlobPart(x, y, -0.6, 11 + k % 3 * 3, 8, 1.4, 14, 4, '#ecd8a4'), makeBlobPart(x, y, -0.2, 8.5 + k % 3 * 2, 6, h, 12, 6, ['#7cb665', '#6ba85c', '#8cc070'][k % 3]), makeBlobPart(x + 5, y - 3, -0.2, 5, 4, h * 0.62, 10, 5, '#5f9c55')); }
     { const D = mobile(dauphin); anims.push((I, t) => { for (let i = 0; i < 5; i++) { const T = 3.6, u = ((t + i * 0.55 + (i > 2 ? 1.7 : 0)) % T) / T, a = (i > 2 ? 5.5 : 1.35) + 0.1 * (i % 3) + Math.floor((t + i * 0.55 + (i > 2 ? 1.7 : 0)) / T) * 0.03 % 0.3, r = 34.5 + (i % 3) * 1.1, s = u * 2.6 - 0.4; if (s < 0 || s > 1) continue; const b = a + s * 0.12; D.push(I, M4.mul(M4.T(32 + Math.cos(b) * r, 32 + Math.sin(b) * r, -0.4 + 1.9 * Math.sin(Math.PI * s)), M4.RZ(b + Math.PI / 2), M4.RY(-0.95 * Math.cos(Math.PI * s)), M4.S(1.35))); } }); }
     montgolfieres(A, [[14, 16, 13, ['#ef4444', '#fbbf24']], [50, 46, 16, ['#0ea5e9', '#a3e635']], [34, 60, 14, ['#a855f7', '#f472b6']]]);
-    parts.push(...phare(60.5, 34, -0.1), ...rocher(61, 33, -0.4, 2, '#97908a')); nuages(A, 9, 15, 62);
+    parts.push(...phare(60.5, 34, -0.1), ...rocher(61, 33, -0.4, 2, '#97908a'));
     const V = ['#ef4444', '#f59e0b', '#38bdf8', '#a855f7'].map(c => mobile(voilier(c)));
     anims.push((I, t) => V.forEach((v, i) => { const a = i * 1.7 + t * 0.018, r = 40 + i * 3; v.push(I, M4.mul(M4.T(32 + Math.cos(a) * r, 32 + Math.sin(a) * r, -0.1 + 0.05 * Math.sin(t * 1.4 + i)), M4.RZ(a + Math.PI / 2), M4.RX(0.07 * Math.sin(t + i)), M4.S(2.1))); }));
     const mouette = (I, x, y, z, a, b) => { boite(I, x, y, z, a, 0.34, 0.1, 0.08, [1, 1, 1, 1]); for (const g of [1, -1]) I.push({ mesh: MESH.cube, M: M4.mul(M4.T(x, y, z), M4.RZ(a), M4.RX(g * b), M4.T(0, g * 0.28, 0), M4.S(0.14, 0.5, 0.025)), tint: [0.92, 0.95, 1, 1], noLine: true, air: true }); };
@@ -82,7 +82,6 @@ const montagne = {
     A.semer(13, 1.4, (x, y, z) => parts.push(...chalet(x, y, z, rnd() * TAU)), (x, y) => libre(x, y) && Math.abs(sol(x + 1, y) - sol(x - 1, y)) < 0.8 && Math.abs(sol(x, y + 1) - sol(x, y - 1)) < 0.8, 4.5);
     A.semer(14, 0.35, (x, y, z) => parts.push(...bonhomme(x, y, z - 0.05, rnd() * TAU)), libre, 3);
     A.semer(34, 0.3, (x, y, z) => parts.push(...rocher(x, y, z, 0.3 + rnd() * 0.6, ['#8a93a3', '#a3abb8'][Math.floor(rnd() * 2)], rnd() * 6)), libre);
-    nuages(A, 9, 17, 64);
     /* le téléphérique : deux pylônes, un câble, trois cabines qui vont et viennent */
     const a = [8, 30], b = [57, 55], za = sol(...a) + 7, zb = sol(...b) + 7, C = ['#ef4444', '#facc15', '#38bdf8'].map(c => mobile([makeBoxPart(-0.55, -0.35, -1.25, 1.1, 0.7, 0.75, c, c, { includeBottom: true }), makeBoxPart(-0.57, -0.3, -1, 1.14, 0.6, 0.35, '#dbeafe', '#dbeafe'), makeBoxPart(-0.45, -0.37, -1, 0.9, 0.74, 0.35, '#dbeafe', '#dbeafe'), makeRodPart([0, 0, -0.5], [0, 0, 0], 0.03, '#475569')]));
     for (const [q, z] of [[a, za], [b, zb]]) parts.push(makeCylPart(q[0], q[1], z - 7.6, 0.22, 7.6, 10, '#94a3b8', '#94a3b8', { smooth: true }), makeBoxPart(q[0] - 0.7, q[1] - 0.12, z - 0.1, 1.4, 0.24, 0.16, '#475569', '#475569')); parts.push(makeRodPart([...a, za], [...b, zb], 0.025, '#334155'));
@@ -127,9 +126,8 @@ const ville = {
     A.semer(34, 0.75, (x, y, z) => { parts.push(...placeParts([makeTreeStd(0, 0, 0, 'round', ['#3f8f6a', '#4a7f8f', '#5a8f5a'][Math.floor(rnd() * 3)])], x, y, 0, 1.5, z - 0.05), ...sorte(4, ...Array.from({ length: 7 }, (_, k) => { const a = k / 7 * TAU; return makeBallPart(x + Math.cos(a) * 0.42, y + Math.sin(a) * 0.42, z + 0.72 + 0.2 * Math.sin(k * 2.3), 0.05, 6, 4, NEONS[k % 5]); }))); }, (x, y) => loin(x, y) < P.w + 3.4, 2);
     /* des réverbères le long de la piste */
     for (let s = 6; s < P.len - 4; s += 7.4) { const g = Math.round(s / 7.4) % 2 ? 1 : -1, d = P.w + 1.25; A.poser([makeCylPart(0, 0, -0.5, 0.045, 2.7, 8, '#475569', '#475569', { smooth: true }), makeRodPart([0, 0, 2.2], [0, -g * 0.75, 2.4], 0.035, '#475569'), ...sorte(5, makeBoxPart(-0.12, -g * 0.75 - 0.1, 2.33, 0.24, 0.2, 0.07, '#fff3c4', '#fff3c4'))], s, g * d);
-      for (const [r, a] of [[1.25, 0.13], [0.8, 0.15]]) A.plaquer([{ verts: Array.from({ length: 18 }, (_, k) => [Math.cos(k / 18 * TAU) * r * 1.2, Math.sin(k / 18 * TAU) * r, 0.018]), color: '#fff3c4', alpha: a, kind: 4, noEdge: true }], s, g * (P.w - 0.5)); }   /* la flaque de lumière, sur la route */
+      A.plaquer(nappe(rond(2.3, 1.75), '#fff3c4', 0.5), s, g * (P.w - 0.6)); }   /* la flaque de lumière, sur la route */
     parts.push(...sorte(5, makeBallPart(-12, 74, 34, 4, 18, 12, '#fef9c3')));
-    etoiles(A, 170, 58);
     const c = [44, 20], r = 4.4, R = mobile(roue(r, NEONS)), N = NEONS.map(col => mobile([makeBoxPart(-0.32, -0.32, -0.75, 0.64, 0.64, 0.45, col, col, { includeBottom: true }), makeBoxPart(-0.34, -0.34, -0.1, 0.68, 0.68, 0.08, '#f8fafc', '#f8fafc'), makeRodPart([0, 0, -0.3], [0, 0, 0], 0.03, '#e2e8f0')]));
     for (const g of [1, -1]) for (const k of [1, -1]) parts.push(makeRodPart([c[0] + g * 2, c[1] + k * 0.75, -0.3], [c[0], c[1] + k * 0.45, r + 0.6], 0.1, '#94a3b8'));
     anims.push((I, t) => { const a = t * 0.22; R.push(I, M4.mul(M4.T(c[0], c[1], r + 0.6), M4.RY(a))); for (let i = 0; i < 12; i++) { const b = i / 12 * TAU - a; N[i % 5].push(I, M4.T(c[0] + Math.cos(b) * r, c[1], r + 0.6 + Math.sin(b) * r)); } });
@@ -191,7 +189,6 @@ const neopolis = {
     for (let i = 0; i < 95; i++) { const a = rnd() * TAU, r = 6 + rnd() * 62, x = 32 + Math.cos(a) * r, y = 32 + Math.sin(a) * r, k = 2.2 + rnd() * 3.4; const p = makeBlobPart(x, y, -3.4 - rnd() * 1.6, k, k * 0.85, k * 0.36, 9, 4, ['#c9a9ef', '#b993e6', '#d8bdf5', '#a884dc'][i % 4]); p.faces.forEach(f => { f.noEdge = true; }); parts.push(p); }
     /* les planètes et les étoiles */
     parts.push(...sorte(5, makeBallPart(84, 70, 27, 8, 24, 16, '#ff9d7a', { band: '#ffc9a3' })), ...sorte(5, ...placeParts([makeRingPart(0, 0, 10.5, 13.5, 0, 0.2, ['#ffe3b8'], '#ffe3b8', 40)], 84, 70, 0, 1, 27)), ...sorte(5, makeBallPart(-22, 62, 30, 4.4, 20, 14, '#8be9fd')), ...sorte(5, makeBallPart(20, -34, 25, 3, 18, 12, '#f0abfc')));
-    etoiles(A, 260, 60);
     const V = NEONS.map(c => mobile([makeBlobPart(0, 0, 0, 0.75, 0.32, 0.2, 10, 5, '#f8fafc'), makeBlobPart(0.12, 0, 0.14, 0.32, 0.2, 0.17, 8, 4, '#1e1b4b'), ...sorte(4, makeCylHorizX(-0.72, 0.2, 0, 0.09, 0.2, 8, c, c), makeCylHorizX(-0.72, -0.2, 0, 0.09, 0.2, 8, c, c), makeBoxPart(-0.5, -0.5, -0.04, 0.4, 1, 0.05, c, c))]));
     anims.push((I, t) => { for (let i = 0; i < 12; i++) { const a = (i % 2 ? 1 : -1) * t * (0.09 + (i % 3) * 0.02) + i * 0.9, r = 12 + (i % 5) * 5; V[i % 5].push(I, M4.mul(M4.T(32 + Math.cos(a) * r, 32 + Math.sin(a) * r, 8.5 + (i % 4) * 1.6 + 0.3 * Math.sin(t + i)), M4.RZ(a + (i % 2 ? 1 : -1) * Math.PI / 2), M4.S(1.2))); } });
     /* des cristaux qui flottent en tournant */

@@ -1,5 +1,5 @@
 /* Exécuté DANS la page. Le Grand Prix : chaque calcul est refait à part et ses réponses comparées ; les portes sont bien placées ; chaque circuit est couru en entier, en répondant juste, faux, puis avec les seules commandes d'un joueur ;
-   les roues touchent la route, et l'on ne décolle qu'au bout d'un tremplin ; les écrans tiennent dans la page et rien ne s'y recouvre ; dans chaque coupe, les circuits s'ouvrent un par un ; en sortant, on retrouve la ville. */
+   les roues touchent la route, et l'on ne décolle qu'au bout d'un tremplin ; les écrans tiennent dans la page et rien ne s'y recouvre ; dans chaque coupe, les circuits s'ouvrent un par un ; au garage, seuls passent les calculs ratés, et l'on n'en sort que le kart réparé ; en sortant, on retrouve la ville. */
 (async () => {
   const G = window.IsoMacro, { KART } = G, $ = id => document.getElementById(id), out = [], rep = (city, issues) => out.push({ city, issues });
   const steps = (n, dt = 1 / 30) => { for (let i = 0; i < n; i++) G.step(dt); }, peindre = () => G.render(1 / 60), boite = e => e.getBoundingClientRect(), petit = innerWidth < 400;
@@ -28,7 +28,7 @@
   /* ---------- on ouvre depuis l'accueil : un seul circuit au départ ---------- */
   { const bad = [], v0 = G.W.id; G.openHome && G.openHome(); const b = $('btnKart'); if (!b) bad.push('pas de bouton « Courir » à l\'accueil'); else b.click(); peindre(); peindre();
     if (!KART.on || $('kart').hidden) bad.push('la course ne s\'ouvre pas');
-    const cartes = [...document.querySelectorAll('#kCircuits button')]; if (cartes.length !== 10) bad.push(`${cartes.length} circuits`); if (cartes.filter(c => !c.disabled).map(c => c.dataset.id).join() !== 'plage,jungle') bad.push('au départ, seul le premier circuit de chaque coupe devrait être ouvert');
+    const cartes = [...document.querySelectorAll('#kCircuits button')]; if (cartes.length !== 13) bad.push(`${cartes.length} circuits`); if (!/rien à réparer/.test(document.querySelector('.k-pannes').textContent)) bad.push('le garage devrait annoncer qu\'il n\'y a rien à réparer'); if (cartes.filter(c => !c.disabled).map(c => c.dataset.id).join() !== 'plage,jungle') bad.push('au départ, seul le premier circuit de chaque coupe devrait être ouvert');
     for (const id of ['kPartir', 'kQuitter']) if (!vis($(id)) || !dedans($(id))) bad.push(`${id} hors de l'écran`);
     for (const e of document.querySelectorAll('#jeu > *')) if (!['CANVAS', 'SCRIPT'].includes(e.tagName) && e.id !== 'kart' && vis(e)) bad.push(`encore visible : ${e.id || e.className}`);
     const c = $('kMenu').querySelector('.k-corps'); if (c.scrollWidth > c.clientWidth + 1) bad.push('le menu déborde en largeur');
@@ -53,7 +53,7 @@
     KART.auto = null; peindre(); peindre(); if (!vis($('kFin')) || !dedans($('kFin').firstElementChild)) jeu.push('le bilan ne tient pas à l\'écran'); for (const id of ['kFinAutre', 'kFinEncore', 'kFinSuivant']) if (!$(id) || !dedans($(id))) jeu.push(`${id} absent ou hors de l'écran`);
     const R = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => (localStorage.getItem(k) || '').includes('"kart"'))) || '{}'); if (!R.kart || !R.kart.circuits.plage || R.kart.courses !== 1) jeu.push('la course n\'est pas enregistrée');
     if ($('kFinRevoir')) jeu.push('sans erreur, on demande de réviser');
-    $('kFinAutre').click(); if ([...document.querySelectorAll('#kCircuits button')].filter(c => !c.disabled).map(c => c.dataset.id).join() !== 'plage,montagne,jungle') jeu.push('le deuxième circuit ne s\'ouvre pas');
+    G.kartSave().arevoir.length = 0; $('kFinAutre').click(); if ([...document.querySelectorAll('#kCircuits button')].filter(c => !c.disabled).map(c => c.dataset.id).join() !== 'plage,montagne,jungle') jeu.push('le deuxième circuit ne s\'ouvre pas');
     rep('commandes', jeu);
 
     /* ---------- la révision : on se trompe, on révise, et l'on ne repart qu'après ---------- */
@@ -67,21 +67,27 @@
     /* ---------- chaque circuit, en entier ---------- */
     /* les quatre roues d'un kart posé : à quelle distance de la route ? (le vibreur et le bas-côté ont des arêtes, qu'une roue peut enjamber d'un cheveu) */
     const roues = (k, piste) => { const c = Math.cos(k.yaw + k.glisse * 0.55), s = Math.sin(k.yaw + k.glisse * 0.55); let m = 0; for (const x of [0.25, -0.25]) for (const y of [0.23, -0.23]) { const X = k.x + x * c - y * s, Y = k.y + x * s + y * c; let b = null; for (let i = k.i - 6; i <= k.i + 6; i++) { const j = (i + piste.P.n) % piste.P.n, p = piste.P.pts[j], e = Math.hypot(p.x - X, p.y - Y); if (!b || e < b.e) b = { e, j, p }; } const p = b.p, u = (X - p.x) * p.tx + (Y - p.y) * p.ty, d = (X - p.x) * p.nx + (Y - p.y) * p.ny; m = Math.max(m, Math.abs(k.z + k.pente * x + k.roulis * y - piste.surface(b.j * piste.P.pas + u / Math.max(0.3, 1 - d * p.courbe) + piste.P.len, d))); } return m; };
-    if (!petit) for (const C of G.CIRCUITS) for (const [mode, vitesse, reponses] of innerWidth < 1000 ? [['aide', 'tranquille', 4]] : [[true, 'tranquille', 4], [false, 'fusee', 3], ['aide', 'rapide', 5], ['libre', 'rapide', 4]]) {
-      const pb = []; G.openGrandPrix(C.id); Object.assign(G.kartSave(), { vitesse, reponses, aide: mode !== 'libre' }); $('kPartir').click();
-      { const { P, portes, sauts, pieces } = KART.piste, S = portes.map(q => q.s), v = { tranquille: 4.3, rapide: 5.5, fusee: 6.7 }[vitesse], T = S.map((s, i) => ((S[(i + 1) % S.length] - s + P.len) % P.len) / v), devant = (a, b) => ((b - a) % P.len + P.len) % P.len;   /* T : les secondes d'une porte à la suivante */
+    /* les portes : assez loin les unes des autres pour calculer, hors du départ et des sauts, sans pièces devant */
+    const placees = (pb, vitesse, reponses) => { const { P, portes, sauts, pieces } = KART.piste, S = portes.map(q => q.s), v = { tranquille: 4.3, rapide: 5.5, fusee: 6.7 }[vitesse], T = S.map((s, i) => ((S[(i + 1) % S.length] - s + P.len) % P.len) / v), devant = (a, b) => ((b - a) % P.len + P.len) % P.len;   /* T : les secondes d'une porte à la suivante */
         if (P.files !== reponses) pb.push(`${P.files} files au lieu de ${reponses}`); if (Math.min(...T) < 2.9 || Math.max(...T) > 9) pb.push(`d'une porte à l'autre : de ${Math.min(...T).toFixed(1)} à ${Math.max(...T).toFixed(1)} s`); if (portes.length < 5) pb.push(`${portes.length} portes par tour`);
-        if (S.some(s => s < 10 || s > P.len - 4)) pb.push('une porte sur la grille de départ'); if (S.some(s => sauts.some(t => devant(t.s, s) < t.vol))) pb.push('une porte sous un saut'); if (pieces.some(p => S.some(s => devant(p.s, s) < 3))) pb.push('des pièces devant une réponse'); } KART.auto = typeof mode === 'boolean' ? mode : null; const { piste } = KART, max = piste.P.w + 0.78; let k = 0, bloque = 0, avant = null; const vole = new Map();
-      for (; KART.phase !== 'podium' && k < 9000; k++) {
-        if (typeof mode === 'string' && KART.phase === 'course') {   /* un joueur : il ne sait qu'appuyer à gauche ou à droite, trois fois par seconde */
-          const m = KART.moi, e = ((KART.porte.s - m.s) % piste.P.len + piste.P.len) % piste.P.len, but = e < 11 ? ((piste.P.files - 1) / 2 - KART.porte.q.ok) * 2 * piste.P.w / piste.P.files : 0;
-          if (mode === 'aide') { if (k % 10 === 0) KART.dir = Math.abs(m.vise - but) < 0.3 ? 0 : m.vise < but ? -1 : 1; if (KART.dir && Math.sign(but - m.vise) !== -KART.dir) KART.dir = 0; }
-          else if (k % 3 === 0) { const p = piste.P.pts[Math.round((m.s + 1.9) / piste.P.pas) % piste.P.pts.length], a = Math.atan2(p.y + p.tx * but - m.y, p.x - p.ty * but - m.x) - m.yaw, t = Math.atan2(Math.sin(a), Math.cos(a)); KART.dir = Math.abs(t) < 0.07 ? 0 : t > 0 ? -1 : 1; }
-        }
-        steps(1); for (const o of KART.karts) { if (!Number.isFinite(o.x + o.y + o.z + o.v)) { pb.push(`${o.nom} : position invalide`); k = 9000; break; } if (Math.abs(o.d) > max) pb.push(`${o.nom} traverse la barrière (${o.d.toFixed(2)})`); if (!o.air) { const e = piste.sauts.some(t => Math.abs(((o.s - t.s) % piste.P.len + piste.P.len) % piste.P.len - 2.3) < 0.4) ? 0 : roues(o, piste); if (e > 0.05)   /* au bout de la rampe, les roues avant sont déjà dans le vide */
+        if (S.some(s => s < 10 || s > P.len - 4)) pb.push('une porte sur la grille de départ'); if (S.some(s => sauts.some(t => devant(t.s, s) < t.vol))) pb.push('une porte sous un saut'); if (pieces.some(p => S.some(s => devant(p.s, s) < 3))) pb.push('des pièces devant une réponse'); };
+    /* à chaque pas : personne ne traverse la barrière, les roues touchent la route, et l'on ne décolle qu'au bout d'un tremplin */
+    const surveiller = (pb, vole) => { const { piste } = KART, max = piste.P.w + 0.78; for (const o of KART.karts) { if (!Number.isFinite(o.x + o.y + o.z + o.v)) { pb.push(`${o.nom} : position invalide`); return false; } if (Math.abs(o.d) > max) pb.push(`${o.nom} traverse la barrière (${o.d.toFixed(2)})`); if (!o.air) { const e = piste.sauts.some(t => Math.abs(((o.s - t.s) % piste.P.len + piste.P.len) % piste.P.len - 2.3) < 0.4) ? 0 : roues(o, piste); if (e > 0.05)   /* au bout de la rampe, les roues avant sont déjà dans le vide */
             pb.push(`les roues de ${o.nom} sont à ${e.toFixed(2)} de la route`); vole.delete(o); }
           else { const t = piste.sauts.find(t => ((o.s - t.s) % piste.P.len + piste.P.len) % piste.P.len < t.vol + 4); if (!t) pb.push(`${o.nom} vole sans tremplin`); vole.set(o, (vole.get(o) || 0) + 1); if (vole.get(o) > 36) pb.push(`${o.nom} reste en l'air`); if (o.pente < -0.25) pb.push(`${o.nom} pique du nez en sautant`); }
-          for (const t of piste.sauts) { const e = ((o.s - t.s) % piste.P.len + piste.P.len) % piste.P.len; if (!o.air && e > 0.6 && e < 2.2 && Math.cos(o.yaw - Math.atan2(piste.P.pts[o.i].ty, piste.P.pts[o.i].tx)) > 0.9 && o.pente - piste.P.pts[o.i].pente < 0.05) pb.push(`${o.nom} ne se cabre pas sur le tremplin (${o.pente.toFixed(2)})`); } }
+          for (const t of piste.sauts) { const e = ((o.s - t.s) % piste.P.len + piste.P.len) % piste.P.len; if (!o.air && e > 0.6 && e < 2.2 && Math.cos(o.yaw - Math.atan2(piste.P.pts[o.i].ty, piste.P.pts[o.i].tx)) > 0.9 && o.pente - piste.P.pts[o.i].pente < 0.05) pb.push(`${o.nom} ne se cabre pas sur le tremplin (${o.pente.toFixed(2)})`); } } return true; };
+    /* un joueur : il ne sait qu'appuyer à gauche ou à droite, trois fois par seconde */
+    const conduire = (mode, k) => {
+      const { piste } = KART, m = KART.moi, e = ((KART.porte.s - m.s) % piste.P.len + piste.P.len) % piste.P.len, but = e < 11 ? ((piste.P.files - 1) / 2 - KART.porte.q.ok) * 2 * piste.P.w / piste.P.files : 0;
+      if (mode === 'aide') { if (k % 10 === 0) KART.dir = Math.abs(m.vise - but) < 0.3 ? 0 : m.vise < but ? -1 : 1; if (KART.dir && Math.sign(but - m.vise) !== -KART.dir) KART.dir = 0; }
+      else if (k % 3 === 0) { const p = piste.P.pts[Math.round((m.s + 1.9) / piste.P.pas) % piste.P.pts.length], a = Math.atan2(p.y + p.tx * but - m.y, p.x - p.ty * but - m.x) - m.yaw, t = Math.atan2(Math.sin(a), Math.cos(a)); KART.dir = Math.abs(t) < 0.07 ? 0 : t > 0 ? -1 : 1; }
+    };
+    if (!petit) for (const C of G.CIRCUITS.filter(c => !c.garage)) for (const [mode, vitesse, reponses] of innerWidth < 1000 ? [['aide', 'tranquille', 4]] : [[true, 'tranquille', 4], [false, 'fusee', 3], ['aide', 'rapide', 5], ['libre', 'rapide', 4]]) {
+      const pb = []; G.openGrandPrix(C.id); Object.assign(G.kartSave(), { vitesse, reponses, aide: mode !== 'libre' }); $('kPartir').click();
+      placees(pb, vitesse, reponses); KART.auto = typeof mode === 'boolean' ? mode : null; const { piste } = KART; let k = 0, bloque = 0, avant = null; const vole = new Map();
+      for (; KART.phase !== 'podium' && k < 9000; k++) {
+        if (typeof mode === 'string' && KART.phase === 'course') conduire(mode, k);
+        steps(1); if (!surveiller(pb, vole)) break;
         if (KART.phase === 'course' && k % 90 === 0) { const a = KART.karts.map(o => (o.tour * piste.P.len) + o.s); if (avant) a.forEach((v, i) => { if (v - avant[i] < 0.8) bloque++; }); avant = a; }
       }
       KART.dir = 0; KART.auto = null; const B = KART.bilan; if (!B) { rep(`${C.id} ${mode}`, [...pb, 'course jamais finie']); continue; }
@@ -90,6 +96,28 @@
       if (typeof mode === 'string' && B.justes < B.poses * 0.7) pb.push(`les commandes ne suffisent pas pour choisir sa file (${B.justes}/${B.poses})`); const h = KART.karts.filter(o => (o.tour - 1) * piste.P.len + o.s < 1.6 * piste.P.len).length; if (h) pb.push(`${h} kart(s) à la traîne`);
       peindre(); rep(`${C.id} ${mode === true ? 'juste' : mode === false ? 'faux' : mode}`, [...new Set(pb)].slice(0, 4));
     }
+
+    /* ---------- le garage : rien que les calculs ratés, et l'on n'en sort que le kart réparé ---------- */
+    { const R = G.kartSave(), rnd = () => Math.random(), rates = n => { const L = [], deja = new Set(), N = G.NIVEAUX_KART; for (let i = 0; i < n; i++) L.push(G.tirerCalcul(N[i % N.length][0], rnd, deja)); return L; };
+      for (const [id, n, reponses] of [['atelier', 5, 4], ['casse', 10, 3], ['essai', 1, 5]]) {
+        const gb = [], L = rates(n), dus = new Set(L.map(q => q.t)), vus = [], vole = new Map(), attendus = Math.min(8, n); R.arevoir = [...L]; Object.assign(R, { reponses, vitesse: 'fusee', aide: true }); G.openGrandPrix(id); peindre();
+        const carte = document.querySelector(`#kCircuits [data-id="${id}"]`); if (carte.disabled) gb.push('le garage est fermé alors qu\'il y a des calculs à réparer'); if (!document.querySelector('.k-pannes').textContent.includes(n > 1 ? String(n) : 'un calcul')) gb.push('le nombre de calculs à réparer n\'est pas annoncé');
+        $('kPartir').click(); placees(gb, 'tranquille', reponses); if (KART.karts.length !== 1) gb.push('des concurrents au garage'); if (KART.garage.total !== attendus) gb.push(`${KART.garage.total} calculs dans la séance`);
+        let k = 0, erreurs = 0, porte = null, attente = null;
+        for (; KART.phase !== 'podium' && k < 12000; k++) {
+          if (KART.phase === 'course' && KART.porte && KART.porte !== porte) { porte = KART.porte; vus.push(porte.q.t); if (!dus.has(porte.q.t)) gb.push(`« ${porte.q.t} » n'est pas un calcul raté`); if (porte.q.choix.length !== reponses) gb.push(`${porte.q.choix.length} réponses`); if (KART.piste.portes.filter(q => q !== porte && q.q && KART.t - q.vu > 2).length) gb.push('une porte lointaine montre déjà des réponses'); }
+          KART.auto = null; const faux = erreurs < 2 && vus.length === erreurs + 1; if (faux) KART.auto = false; else if (id === 'casse') KART.auto = true; else if (KART.phase === 'course') conduire('aide', k);
+          const u = KART.moi.usure, f = KART.garage.faits; steps(1); if (KART.pause) { erreurs++; peindre(); peindre(); const q = KART.lecon.q; if (!vis($('kLecon')) || !dedans($('kLecon').firstElementChild) || !dedans($('kLeconOk'))) gb.push('l\'explication ne tient pas à l\'écran'); if (!$('kLecon').textContent.includes(q.choix[q.ok])) gb.push('l\'explication ne dit pas la réponse'); if (vis($('kCalcul')) && !$('kCalcul').classList.contains('vide')) gb.push('le calcul suivant se voit pendant l\'explication'); if (KART.garage.faits !== f) gb.push('une erreur compte comme une réparation'); attente = [q.t, vus.length]; const s0 = KART.moi.s; steps(10); if (KART.moi.s !== s0) gb.push('le kart roule pendant l\'explication'); $('kLeconOk').click(); steps(2); if (KART.pause || vis($('kLecon'))) gb.push('« J\'ai compris » ne ferme pas l\'explication'); KART.dir = 0; }
+          if (KART.garage.faits > f && !(KART.moi.usure < u)) gb.push('une bonne réponse ne répare pas le kart'); if (attente && vus.length > attente[1] + 3) { if (!vus.slice(attente[1]).includes(attente[0]) && KART.garage.file.length > 2) gb.push(`« ${attente[0]} » ne revient pas après l'erreur`); attente = null; }
+          if (!surveiller(gb, vole)) break; }
+        KART.auto = null; KART.dir = 0; peindre(); peindre(); if (KART.phase !== 'podium') { rep(`garage ${id}`, [...new Set(gb), 'séance jamais finie']); continue; }
+        if (erreurs !== 2) gb.push(`${erreurs} explications au lieu de 2`); if (KART.moi.usure !== 0) gb.push('le kart n\'est pas réparé'); if (R.arevoir.length !== n - attendus) gb.push(`${R.arevoir.length} calculs encore à réparer`); if (KART.bilan.repares.length !== attendus) gb.push(`${KART.bilan.repares.length} calculs réparés`);
+        if (!vis($('kFin')) || !dedans($('kFin').firstElementChild)) gb.push('le bilan ne tient pas à l\'écran'); if (!!$('kFinGarage') !== n > attendus) gb.push('« Continuer » n\'apparaît que s\'il reste des calculs');
+        $(n > attendus ? 'kFinGarage' : 'kFinAutre').click(); if (n > attendus) { if (KART.phase !== 'compte' || !KART.C.garage || KART.garage.total !== n - attendus) gb.push('« Continuer » ne lance pas la suite'); } else if (KART.C.garage || !document.querySelector(`#kCircuits [data-id="${id}"]`).disabled) gb.push('le garage reste ouvert sans rien à réparer');
+        rep(`garage ${id}`, [...new Set(gb)].slice(0, 5)); }
+      /* après une course, s'il reste des calculs à réparer, le bilan y mène */
+      { const gb = []; Object.assign(R, { reponses: 4, vitesse: 'tranquille', niveau: 'tables', arevoir: rates(2).slice(1) });   /* un calcul d'un autre niveau : la course ne le repose pas */
+        G.essayerGrandPrix('plage', 'podium'); peindre(); peindre(); if (R.arevoir.length && !$('kFinRevoir')) { if (!$('kFinGarage')) gb.push('pas de bouton « Au garage »'); else { $('kFinGarage').scrollIntoView(); if (!dedans($('kFinGarage'))) gb.push('le bouton « Au garage » sort de l\'écran'); $('kFinGarage').click(); if (!KART.garage || KART.phase !== 'compte') gb.push('« Au garage » n\'y mène pas'); } } R.arevoir.length = 0; rep('vers le garage', gb); } }
 
     /* ---------- la sortie ---------- */
     const fin = []; G.openGrandPrix('plage'); $('kQuitter').click(); if (KART.on || !$('kart').hidden || document.body.classList.contains('kart-on')) fin.push('la course reste ouverte'); if (G.W.id !== v0) fin.push('la ville a changé'); if (!$('homeModal').classList.contains('show')) fin.push('on ne revient pas à l\'accueil'); steps(5); peindre(); rep('sortie', fin); }

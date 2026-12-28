@@ -60,7 +60,7 @@ export function foule(A, n, ecart = 0.62) {
 }
 
 /* ---------- les panneaux de calcul ---------- */
-/* Au bord de la route, de grandes pancartes rappellent une égalité : d'abord les calculs ratés aux courses d'avant, puis d'autres du même niveau. */
+/* Au bord de la route, de grandes pancartes rappellent une égalité : d'abord les calculs ratés aux courses d'avant, puis d'autres du même niveau. Au garage, jamais celles que l'on répare : la réponse serait écrite au bord de la route. */
 export function pancartes(A, n, col, mat = '#475569') {
   const { P, BORD, rnd } = A, L = [];
   for (let k = 0; L.length < n && k < n * 25; k++) { const s = (k / (n * 1.13) + rnd() * 0.03) * P.len % P.len, g = k % 2 ? 1 : -1, c = cadre(P, s), d = g * (P.w + BORD + 1.15); if (Math.abs(c.courbe) > 0.13 || A.portes.some(q => { const e = ((q.s - s) % P.len + P.len) % P.len; return e < 5 || e > P.len - 2; }) || A.chevrons.some(q => Math.abs(q - s) < 3.5) || L.some(l => Math.abs(l.s - s) < 7) || A.loin(c.x + c.nx * d, c.y + c.ny * d) < P.w + BORD + 0.8) continue; L.push({ s, d, c, x: c.x + c.nx * d, y: c.y + c.ny * d, z: c.z + 1.05, txt: '' }); }
@@ -68,7 +68,7 @@ export function pancartes(A, n, col, mat = '#475569') {
   let course = null;
   A.anims.push(I => {
     if (course !== KART.deja) {   /* une nouvelle course : d'autres égalités */
-      course = KART.deja; const R = kartSave(), rate = R.arevoir.filter(q => q.niveau === R.niveau).map(q => q.dit), vus = new Set();
+      course = KART.deja; const R = kartSave(), G = KART.garage, rate = G ? [] : R.arevoir.filter(q => q.niveau === R.niveau).map(q => q.dit), vus = new Set(G ? G.file.map(q => q.dit) : []);
       for (const l of L) { let t = rate.shift(); for (let k = 0; k < 40 && !(t && plateKnows(t) && !vus.has(t)); k++) t = tirerCalcul(R.niveau, Math.random).dit; l.txt = plateKnows(t) ? t : '1 + 1 = 2'; vus.add(l.txt); }
     }
     for (const l of L) { const k = Math.min(1.5, 2.12 / plateWidth(l.txt)), { tx, ty } = l.c; pushPlate(I, l.txt, col, [ty * k, -tx * k, 0, 0, 0, 0, k, 0, -tx, -ty, 0, 0, l.x - tx * 0.005, l.y - ty * 0.005, l.z, 1], { flat: true }); }

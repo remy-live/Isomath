@@ -1,5 +1,6 @@
 /* Le Grand Prix des nombres : une course de karts, à part des villes. Trois tours, cinq concurrents ; à chaque porte, un calcul et plusieurs réponses : passer par la bonne donne un turbo, une mauvaise fait tourner sur soi-même.
    Tant que KART.on est vrai, la course remplace la ville (main.js) : stepGrandPrix() la fait vivre, kart/scene.js la dessine, ui/kart-panel.js tient les écrans.
+   Sur un circuit du garage, KART.garage est la séance de réparation : le joueur est seul, et ne passent aux portes que ses calculs ratés.
    phase : 'menu' (on choisit), 'compte' (3, 2, 1), 'course', 'arrivee' (on a passé la ligne), 'podium'. */
 import { angDiff, clamp, mulberry32 } from '../core/util.js';
 import { SFX } from '../game/audio.js';
@@ -12,33 +13,35 @@ import { COULEURS, lookJoueur, RIVAUX } from './bolides.js';
 import { NIVEAUX, tirerCalcul } from './calculs.js';
 import { circuitDe, CIRCUITS, COUPES } from './circuits.js';
 import { avancerKart, chocsKarts, neufKart, piloter, placerKart, pousser, toupie } from './conduite.js';
+import { aReparer, enPanne, ouvrirSeance, reparer, usure } from './garage.js';
 import { ecartS } from './piste.js';
 import { centreFile, fileDe, REPONSES } from './portes.js';
 import { arroser, viderPoussieres } from './poussieres.js';
 import { arreterMusique, BRUITS, couperMoteur, lancerMusique, moteur, tickMusique } from './sons.js';
 
-const MEMOIRE = 12;   /* combien de calculs ratés on garde pour les courses suivantes */
+const MEMOIRE = 24;   /* combien de calculs ratés on garde, pour les courses suivantes et pour le garage (kart/garage.js) */
 export const TOURS = 3, VITESSES = [['tranquille', 'Tranquille', 4.3, 5.4], ['rapide', 'Rapide', 5.5, 4.8], ['fusee', 'Fusée', 6.7, 4.3]];   /* la vitesse de pointe ; combien de secondes entre deux portes */
-export const KART = { on: false, phase: 'menu', pause: false, C: null, cle: '', piste: null, karts: [], moi: null, t: 0, compte: 0, porte: null, serie: 0, justes: 0, poses: 0, rates: [], flash: null, dir: 0, auto: null, cam: { yaw: 0, z: 0, secousse: 0, tour: 0 }, bilan: null, deja: null, rnd: null, quitter: null };
+export const KART = { on: false, phase: 'menu', pause: false, C: null, cle: '', piste: null, karts: [], moi: null, t: 0, tFige: 0, compte: 0, porte: null, serie: 0, justes: 0, poses: 0, rates: [], garage: null, lecon: null, flash: null, dir: 0, auto: null, cam: { yaw: 0, z: 0, secousse: 0, tour: 0 }, bilan: null, deja: null, rnd: null, quitter: null };
 
 /* ---------- les réglages et les records du joueur ---------- */
 export function kartSave() {
-  const k = SAVE.kart || (SAVE.kart = {}); const d = { niveau: { 1: '6e', 2: '5e', 3: '4e' }[CFG.niveau] || 'tables', vitesse: 'tranquille', reponses: 4, aide: true, style: 'kart', couleur: 0, circuits: {}, courses: 0, justes: 0, poses: 0, arevoir: [] };   /* arevoir : les calculs ratés, reposés aux courses suivantes jusqu'à ce qu'ils soient justes */
+  const k = SAVE.kart || (SAVE.kart = {}); const d = { niveau: { 1: '6e', 2: '5e', 3: '4e' }[CFG.niveau] || 'tables', vitesse: 'tranquille', reponses: 4, aide: true, style: 'kart', couleur: 0, circuits: {}, courses: 0, justes: 0, poses: 0, arevoir: [], garage: { n: 0, repares: 0 } };   /* arevoir : les calculs ratés, reposés aux courses suivantes et au garage, jusqu'à ce qu'ils soient justes ; garage : les visites, et les calculs réparés */
   for (const q of Object.keys(d)) if (k[q] === undefined) k[q] = d[q]; if (!NIVEAUX.some(n => n[0] === k.niveau)) k.niveau = 'tables'; if (!REPONSES.includes(k.reponses)) k.reponses = 4; return k;
 }
 /* un calcul pour une porte ; et ce qu'on retient de la réponse */
 const tirer = () => { const R = kartSave(); return tirerCalcul(R.niveau, KART.rnd, KART.deja, R.arevoir.filter(q => q.niveau === R.niveau), KART.piste.P.files); };
 function retenir(q, bon) { const R = kartSave(); R.arevoir = R.arevoir.filter(o => o.t !== q.t); if (!bon) { R.arevoir = [...R.arevoir, q].slice(-MEMOIRE); if (!KART.rates.some(o => o.t === q.t)) KART.rates.push(q); } }
-const allure = () => VITESSES.find(v => v[0] === kartSave().vitesse), vmaxDe = () => allure()[2];
+const allure = C => VITESSES.find(v => v[0] === (C.garage ? 'tranquille' : kartSave().vitesse)), vmaxDe = () => allure(KART.C)[2];   /* au garage, on a le temps */
 /* dans une coupe, le premier circuit est ouvert ; un autre s'ouvre quand on a fini une course sur celui d'avant, quelle que soit la place */
-export const circuitAvant = id => { const L = COUPES.find(c => c.circuits.includes(id)).circuits; return L[L.indexOf(id) - 1] || null; };
-export const circuitApres = id => { const L = COUPES.find(c => c.circuits.includes(id)).circuits; return L[L.indexOf(id) + 1] || null; };
-export const circuitOuvert = id => { const a = circuitAvant(id), { circuits } = kartSave(); return !a || S.debug || !!circuits[id] || !!circuits[a]; };
+const voisin = (id, e) => { const U = COUPES.find(c => c.circuits.includes(id)); return U.garage ? null : U.circuits[U.circuits.indexOf(id) + e] || null; };
+export const circuitAvant = id => voisin(id, -1);
+export const circuitApres = id => voisin(id, 1);
+export const circuitOuvert = id => { if (circuitDe(id).garage) return S.debug || enPanne().length > 0; const a = circuitAvant(id), { circuits } = kartSave(); return !a || S.debug || !!circuits[id] || !!circuits[a]; };
 
 /* ---------- entrer, choisir, sortir ---------- */
 /* les portes dépendent du nombre de réponses et de la vitesse : quand on les change, on rebâtit le circuit, au moment de partir */
 export function chargerCircuit(id) {
-  const R = kartSave(), [, , v, secondes] = allure(), cle = [id, R.reponses, R.vitesse].join(); if (KART.cle === cle) return;
+  const R = kartSave(), [, , v, secondes] = allure(circuitDe(id)), cle = [id, R.reponses, v].join(); if (KART.cle === cle) return;
   if (KART.piste) KART.piste.libre(); KART.cle = cle; KART.C = circuitDe(id); KART.piste = batir(KART.C, { files: R.reponses, ecart: v * secondes, v }); KART.karts = []; KART.moi = null; viderPoussieres();
 }
 export function entrerGrandPrix(id, quitter) { KART.on = true; KART.quitter = quitter; KART.phase = 'menu'; KART.pause = false; KART.t = 0; document.body.classList.add('kart-on'); chargerCircuit(id || CIRCUITS[0].id); }
@@ -51,14 +54,16 @@ export function retourMenu() { couperMoteur(); arreterMusique(); KART.phase = 'm
 export function partir() {
   chargerCircuit(KART.C.id); const { piste } = KART, R = kartSave(), rnd = KART.rnd = mulberry32((Date.now() ^ R.courses * 7919) >>> 0), L = piste.P.len, c = COULEURS[R.couleur] || COULEURS[0];
   viderPoussieres(); const moi = neufKart(0, { nom: playerName() || 'Toi', moi: true, look: lookJoueur(), style: R.style, col: c[0], col2: c[1], force: 1 });
-  KART.moi = moi; KART.karts = [moi, ...RIVAUX.map((r, i) => neufKart(i + 1, { ...r, humeur: rnd() * 6 }))];
+  const G = KART.garage = KART.C.garage ? ouvrirSeance(rnd, R.niveau) : null; moi.usure = usure(G);
+  KART.moi = moi; KART.karts = [moi, ...(G ? [] : RIVAUX.map((r, i) => neufKart(i + 1, { ...r, humeur: rnd() * 6 })))];
   /* la grille : deux par deux derrière la ligne, le joueur au milieu du peloton */
   const rang = [3, 0, 1, 2, 4, 5]; KART.karts.forEach((k, i) => { const p = rang[i]; placerKart(k, piste, L - 1.1 - Math.floor(p / 2) * 1.25 - (p % 2) * 0.45, (p % 2 ? -1 : 1) * piste.P.w * 0.46); k.tour = 0; });
-  Object.assign(KART, { phase: 'compte', pause: false, compte: 3.7, t: 0, serie: 0, meilleure: 0, justes: 0, poses: 0, rates: [], flash: null, bilan: null, deja: new Set(), dir: 0 });
-  Object.assign(KART.cam, { yaw: moi.yaw, z: moi.z, secousse: 0 }); piste.portes.forEach(q => { q.q = tirer(); q.vu = -9; }); piste.pieces.forEach(p => { p.t = 0; }); viser(); lancerMusique(KART.C.musique); SFX.ensure();
+  Object.assign(KART, { phase: 'compte', pause: false, compte: 3.7, t: 0, serie: 0, meilleure: 0, justes: 0, poses: 0, rates: [], lecon: null, flash: null, bilan: null, deja: new Set(), dir: 0 });
+  Object.assign(KART.cam, { yaw: moi.yaw, z: moi.z, secousse: 0 }); piste.portes.forEach(q => { q.q = G ? null : tirer(); q.vu = -9; }); piste.pieces.forEach(p => { p.t = 0; }); viser(); lancerMusique(KART.C.musique); SFX.ensure();
 }
 /* la prochaine porte du joueur : c'est elle que l'écran demande */
-function viser() { const { P } = KART.piste; KART.porte = KART.piste.portes.reduce((a, b) => (((b.s - KART.moi.s - 0.3) % P.len + P.len) % P.len < ((a.s - KART.moi.s - 0.3) % P.len + P.len) % P.len ? b : a)); KART.choisi = null; }
+function viser() { const { P } = KART.piste; KART.porte = KART.piste.portes.reduce((a, b) => (((b.s - KART.moi.s - 0.3) % P.len + P.len) % P.len < ((a.s - KART.moi.s - 0.3) % P.len + P.len) % P.len ? b : a)); KART.choisi = null;
+  const G = KART.garage; if (!G) return; for (const q of KART.piste.portes) if (KART.t - q.vu > 1.5) q.q = null; KART.porte.q = aReparer(G, KART.rnd, P.files); if (!KART.porte.q) KART.porte = null; }   /* au garage, une seule porte pose une question : la prochaine */
 /* mener le kart à l'écart d de l'axe (d > 0 : à gauche) : il suit le doigt */
 export function mener(d) { const m = KART.piste.P.w - 0.25; KART.choisi = null; KART.moi.vise = clamp(d, -m, m); return KART.moi.vise; }
 /* toucher une réponse : avec l'aide à la conduite, le kart prend sa file */
@@ -69,12 +74,20 @@ const passe = (P, ev, s) => { const e = ((s - ev.de) % P.len + P.len) % P.len; r
 const dire = (txt, ok) => { KART.flash = { txt, ok, t: ok ? 1.9 : 3 }; };
 
 function porteJoueur(q) {
-  const k = KART.moi, f = fileDe(KART.piste.P, k.d), c = q.q, bon = f === c.ok; KART.poses++; q.vu = KART.t; q.file = f; q.bon = bon;
-  arroser('confettis', k, bon ? 26 : 10);
+  if (!q.q) return; const k = KART.moi, f = fileDe(KART.piste.P, k.d), c = q.q, bon = f === c.ok; KART.poses++; q.vu = KART.t; q.file = f; q.bon = bon;
+  arroser('confettis', k, bon ? 26 : 10); if (KART.garage) { porteGarage(c, bon); return; }
   if (bon) { KART.justes++; KART.serie++; KART.meilleure = Math.max(KART.meilleure, KART.serie); const fort = KART.serie % 3 === 0; pousser(k, fort ? 2.5 : 1.6, fort); dire(fort ? `${KART.serie} de suite : super turbo !` : `Oui ! ${c.dit}`, true); BRUITS.juste(KART.serie); BRUITS.turbo(); }   /* la bonne réponse, en passant ; l'explication attend l'arrivée */
   else { KART.serie = 0; toupie(k); dire(c.dit, false); BRUITS.faux(); KART.cam.secousse = 0.5; }
   retenir(c, bon); q.q = tirer(); viser();
 }
+
+/* au garage : une bonne réponse répare ; une mauvaise ouvre l'explication, le temps de finir le tête-à-queue */
+function porteGarage(c, bon) {
+  const G = KART.garage, k = KART.moi; reparer(G, bon); retenir(c, bon); k.usure = usure(G); saveGame();
+  if (bon) { KART.justes++; pousser(k, 1.4); arroser('etincelles', k, 16); dire(`Réparé ! ${c.dit}`, true); BRUITS.juste(G.faits); BRUITS.turbo(); } else { toupie(k); KART.flash = null; KART.lecon = { q: c, t: 0.8 }; BRUITS.faux(); KART.cam.secousse = 0.5; }
+  if (G.faits === G.total) finGarage(); else viser();
+}
+export function finLecon() { KART.lecon = null; KART.pause = false; }
 
 function vivre(k, ev) {
   const { P, portes, turbos, pieces } = KART.piste;
@@ -83,7 +96,8 @@ function vivre(k, ev) {
   if (k.moi) for (const p of pieces) if (!(p.t > KART.t) && Math.abs(ecartS(P, p.s, k.s)) < 0.4 && Math.abs(k.d - p.d) < 0.36 && Math.abs(k.z - k.sol + 0.24 - p.z) < 0.45) { p.t = KART.t + 9; k.pieces++; arroser('or', k, 5); BRUITS.piece(); }
   if (k.moi) { if (ev.choc) { BRUITS.choc(); KART.cam.secousse = 0.35 * ev.choc; arroser('etincelles', k, 7); } if (ev.saut) BRUITS.saut(); if (ev.mini) { BRUITS.turbo(); arroser('etincelles', k, 9); } if (ev.pose) { BRUITS.choc(); arroser('poussiere', k, 9); } }
   if (k.derape && k.v > 2) arroser('derapage', k, 1); if (k.hors && k.v > 1.5) arroser('poussiere', k, 1); if (k.tete > 0) arroser('fumee', k, 1);
-  if (k.tour > TOURS && !k.fini) { k.fini = KART.t; if (k.moi) arrivee(); }
+  if (k.usure > 0 && Math.random() < k.usure * 0.3) arroser('panne', k, 1);
+  if (k.tour > TOURS && !k.fini && !KART.garage) { k.fini = KART.t; if (k.moi) arrivee(); }
 }
 
 /* ---------- les concurrents ---------- */
@@ -99,7 +113,7 @@ function conduireRival(k, vmax) {
 export const avance = k => (k.tour - 1) * KART.piste.P.len + k.s;
 /* ce que vaut la commande du joueur : dir (−1 à 1), et l'aide, qui tient la route pour lui */
 function conduireJoueur(k, vmax, dt) {
-  const { P } = KART.piste, R = kartSave(), D = KART.dir; if (KART.auto !== null) { const e = ((KART.porte.s - k.s) % P.len + P.len) % P.len; k.vise = e < 12 ? centreFile(P, KART.auto ? KART.porte.q.ok : (KART.porte.q.ok + 1) % P.files) : 0; return { dir: piloter(k, KART.piste, k.vise), vmax }; }   /* auto : les tests conduisent, en répondant juste (true) ou faux (false) */
+  const { P } = KART.piste, R = kartSave(), D = KART.dir; if (KART.auto !== null && KART.porte) { const e = ((KART.porte.s - k.s) % P.len + P.len) % P.len; k.vise = e < 12 ? centreFile(P, KART.auto ? KART.porte.q.ok : (KART.porte.q.ok + 1) % P.files) : 0; return { dir: piloter(k, KART.piste, k.vise), vmax }; }   /* auto : les tests conduisent, en répondant juste (true) ou faux (false) */
   if (!R.aide || k.fini) return { dir: k.fini ? piloter(k, KART.piste, 0) : D, vmax };
   if (D) { k.vise = clamp(k.vise - D * dt * 3.1, -P.w - 0.3, P.w + 0.3); KART.choisi = null; } else k.vise = clamp(k.vise, -P.w + 0.25, P.w - 0.25);
   return { dir: clamp(piloter(k, KART.piste, k.vise) + D * 0.3, -1, 1), vmax };
@@ -112,9 +126,9 @@ function rouler(dt) {
   if (chocsKarts(KART.karts)) BRUITS.choc(); classer();
 }
 export function stepGrandPrix(dt) {
-  if (KART.pause) return; KART.t += dt; const cam = KART.cam, k = KART.moi; cam.secousse = Math.max(0, cam.secousse - dt * 1.6); cam.tour += dt; if (KART.flash && (KART.flash.t -= dt) <= 0) KART.flash = null;
+  if (KART.pause) return; if (KART.lecon && (KART.lecon.t -= dt) <= 0) { KART.pause = true; return; } KART.t += dt; const cam = KART.cam, k = KART.moi; cam.secousse = Math.max(0, cam.secousse - dt * 1.6); cam.tour += dt; if (KART.flash && (KART.flash.t -= dt) <= 0) KART.flash = null;
   if (KART.phase === 'compte') { const n = Math.ceil(KART.compte); KART.compte -= dt; if (Math.ceil(KART.compte) < n && KART.compte > 0) BRUITS.bip(); if (KART.compte <= 0) { KART.phase = 'course'; KART.t = 0; BRUITS.partez(); for (const o of KART.karts) o.v = 1; } moteur(0.12 + 0.1 * Math.abs(Math.sin(KART.t * 5)), false); tickMusique(false); }
-  else if (KART.phase === 'course' || KART.phase === 'arrivee') { for (let r = dt; r > 1e-5; r -= 1 / 60) rouler(Math.min(r, 1 / 60)); if (KART.phase === 'course') { moteur(k.v / vmaxDe(), k.derape); tickMusique(k.tour === TOURS); } else { moteur(0.35 * k.v / vmaxDe(), false); tickMusique(false); if (KART.t - k.fini > 3.4) podium(); } }
+  else if (KART.phase === 'course' || KART.phase === 'arrivee') { for (let r = dt; r > 1e-5; r -= 1 / 60) rouler(Math.min(r, 1 / 60)); if (KART.phase === 'course') { moteur(k.v / vmaxDe(), k.derape); tickMusique(!KART.garage && k.tour === TOURS); } else { moteur(0.35 * k.v / vmaxDe(), false); tickMusique(false); if (KART.t - k.fini > 3.4) podium(); } }
   else if (KART.phase === 'podium') { tickMusique(false); if (Math.random() < dt * 14) arroser('fete', KART.scenePodium, 2); }
   if (k) { cam.yaw += angDiff(k.yaw, cam.yaw) * Math.min(1, dt * 5.5); cam.z += ((k.air ? (k.z + k.sol) / 2 : k.z) - cam.z) * Math.min(1, dt * 9); }   /* pendant un saut, la caméra ne monte qu'à moitié : on voit le kart quitter la route */
 }
@@ -128,4 +142,6 @@ function arrivee() {
   c.n++; c.place = Math.min(c.place, k.place); if (record) c.temps[R.vitesse] = t; c.etoiles = Math.max(c.etoiles, n); R.courses++; R.justes += KART.justes; R.poses += KART.poses; SAVE.xp = (SAVE.xp || 0) + KART.justes; saveGame();
   k.pose = k.place <= 3 ? 'cheer' : 'drive'; if (k.place === 1) SFX.ok(); BRUITS.partez();
 }
-function podium() { couperMoteur(); KART.phase = 'podium'; KART.cam.tour = 0; const { P } = KART.piste, a = P.pts[Math.round(9.5 / P.pas)]; KART.scenePodium = { x: a.x, y: a.y, z: a.z, sol: a.z, yaw: Math.atan2(a.ty, a.tx) + Math.PI, v: 0 }; KART.podiumL = classer().slice(0, 3); }
+/* au garage, pas de podium : le kart réparé, vu de face */
+function finGarage() { const G = KART.garage, k = KART.moi, R = kartSave(); KART.phase = 'arrivee'; KART.porte = null; k.fini = KART.t; k.pose = 'cheer'; R.garage.n++; R.garage.repares += G.total; SAVE.xp = (SAVE.xp || 0) + G.total; KART.bilan = { garage: true, repares: G.repares, essais: G.essais, xp: G.total }; saveGame(); SFX.ok(); BRUITS.partez(); }
+function podium() { couperMoteur(); KART.phase = 'podium'; KART.cam.tour = 0; if (KART.garage) { const k = KART.moi; KART.scenePodium = { x: k.x, y: k.y, z: k.z, sol: k.sol, yaw: k.yaw, v: 0 }; return; } const { P } = KART.piste, a = P.pts[Math.round(9.5 / P.pas)]; KART.scenePodium = { x: a.x, y: a.y, z: a.z, sol: a.z, yaw: Math.atan2(a.ty, a.tx) + Math.PI, v: 0 }; KART.podiumL = classer().slice(0, 3); }

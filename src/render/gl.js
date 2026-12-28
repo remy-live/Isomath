@@ -32,10 +32,22 @@ export const KIND_BY_COLOR = {
   '#93c5fd': 3, '#bae6fd': 3, '#fef08a': 3, '#e0f2fe': 3, '#fde68a': 3
 };
 
-export function buildMeshData(parts) {
-  const fill = [], alpha = [], line = [], water = [];
+/* Lisser une pièce : à chaque sommet, la moyenne des orientations des faces qui s'y rejoignent, tant qu'elles se suivent en douceur (moins de 60° entre elles) ; un cube garde ses arêtes, une boule n'a plus de facettes.
+   Rend, pour chaque face, une orientation par sommet. */
+const DOUX = 0.5;
+function lisser(faces) {
+  const N = faces.map(f => f.n || faceNormal(f.verts)); if (faces.length < 7) return faces.map((f, i) => f.verts.map(() => N[i]));
+  const cle = v => Math.round(v[0] * 400) * 73856093 ^ Math.round(v[1] * 400) * 19349663 ^ Math.round(v[2] * 400) * 83492791, au = new Map(); faces.forEach((f, i) => { for (const v of f.verts) { const k = cle(v), L = au.get(k); if (!L) au.set(k, [i]); else if (L[L.length - 1] !== i) L.push(i); } });
+  return faces.map((f, i) => { const n = N[i]; return f.verts.map(v => { let x = 0, y = 0, z = 0; for (const j of au.get(cle(v))) { const m = N[j]; if (m[0] * n[0] + m[1] * n[1] + m[2] * n[2] > DOUX) { x += m[0]; y += m[1]; z += m[2]; } } const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; }); });
+}
+
+/* o (la course, kart/batir.js) : lisse, lisser les surfaces courbes ; ombre(x, y, z), ce qui assombrit un sommet près du sol ; uv, garder la place de chaque sommet sur la route (f.uv). Une face peut avoir une couleur par sommet (f.cols), ou une transparence par sommet (f.alphas : une nappe de lumière, une ombre douce). */
+export function buildMeshData(parts, o = {}) {
+  const fill = [], alpha = [], line = [], water = [], uv = [];
   for (const p of flattenParts(parts)) {
-    for (const f of p.faces) {
+    const lisse = o.lisse && !p.facettes ? lisser(p.faces) : null;
+    for (let k = 0; k < p.faces.length; k++) {
+      const f = p.faces[k];
       const v = f.verts; if (!v || v.length < 3) continue;
       const a = (f.alpha ?? 1) * (p.alpha ?? 1);
       if (f.water) {
@@ -47,11 +59,12 @@ export function buildMeshData(parts) {
       const col = hexToRgb(f.color), n = f.n || faceNormal(v);
       /* sway (feuillages) : le sommet bouge avec le vent. Marqué par 0,25 ajouté au genre de la face, et par un côté ±2 sur ses contours. */
       const sway = f.sway || p.sway, kind = (f.kind ?? (KIND_BY_COLOR[(f.color || '').toLowerCase()] || 0)) + (sway ? 0.25 : 0), e = sway ? 2 : 1;
-      const dst = a < 0.99 ? alpha : fill;
+      const dst = a < 0.99 || f.alphas ? alpha : fill;
       const r = col[0] / 255, g = col[1] / 255, b = col[2] / 255;
-      const put = q => dst.push(q[0], q[1], q[2], n[0], n[1], n[2], r, g, b, a, kind);
-      if (f.concave && v.length > 4) { const id = earclip(v); for (const i of id) put(v[i]); }
-      else for (let i = 1; i < v.length - 1; i++) { put(v[0]); put(v[i]); put(v[i + 1]); }
+      const cols = f.cols && f.cols.map(c => hexToRgb(c).map(q => q / 255)), put = i => { const q = v[i], m = lisse ? lisse[k][i] : n, c = cols ? cols[i] : [r, g, b], s = o.ombre && kind !== 6 && kind < 2.5 ? o.ombre(q[0], q[1], q[2]) : 1; dst.push(q[0], q[1], q[2], m[0], m[1], m[2], c[0] * s, c[1] * s, c[2] * s, f.alphas ? f.alphas[i] : a, kind); if (o.uv) uv.push(f.uv ? f.uv[i][0] : 0, f.uv ? f.uv[i][1] : 0); };
+      if (f.concave && v.length > 4) { const id = earclip(v); for (const i of id) put(i); }
+      else for (let i = 1; i < v.length - 1; i++) { put(0); put(i); put(i + 1); }
+      if (o.sansTrait) continue;
       if ((f.smooth && !f.rib) || f.noEdge || p.noEdge) continue;
       for (let i = 0; i < v.length; i++) {
         const A = v[i], B = v[(i + 1) % v.length];
@@ -60,11 +73,11 @@ export function buildMeshData(parts) {
       }
     }
   }
-  return { fill, alpha, line, water };
+  return { fill, alpha, line, water, uv };
 }
 
 export const GLR = (() => {
-  let lite = false;   /* affichage léger : résolution normale (pas de rétina) et sans ombres portées */
+  let lite = false, finesse = 1;   /* affichage léger : résolution normale (pas de rétina) et sans ombres portées ; finesse : la course la baisse quand l'appareil peine (kart/scene.js) */
   let gl = null, pf = null, pl = null, pw = null, ps = null, pk = null, pd = null, skyBuf = null, canvas = null, W = 1, H = 1, dpr = 1;
   const U = {}, UL = {}, UW = {}, US = {}, UK = {}, UD = {}, sm = { tex: null, fbo: null, ok: false, key: null }, sp = { tex: null, fbo: null, ok: false };   /* sm : la carte d'ombre du décor ; sp : celle de ce qui bouge, tout près (o.proche) */
   /* vent : un sommet de feuillage oscille, d'autant plus qu'il est haut ; la même fonction sert aux faces et à leurs contours */
@@ -73,14 +86,12 @@ export const GLR = (() => {
   /* Ombres portées : SM_Z = plus grande hauteur ; la carte d'ombre est une « carte des hauteurs vue du soleil ».
      Un point (x, y, z) s'y lit en (x + sun.x·z, y + sun.y·z) : s'il y a là quelque chose de plus haut que lui, il est à l'ombre. */
   const SM_Z = '10.0', SM_SIZE = 2048, SP_SIZE = 1024;
-  /* la brume (kart/scene.js) : vD, la distance à la caméra ; uBrume = 0, il n'y en a pas (toutes les vues des villes) */
-  const BRUME = `uniform float uBrume; uniform vec3 uFond; float clair(float d){ float q = d * uBrume; return exp(-q * q); }`;
   const VS_F = `attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aCol; attribute float aKind;
     uniform mat4 uVP, uM; uniform vec4 uInst; uniform vec2 uSun;
-    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK, vD; varying vec3 vS; varying vec3 vSunDir;
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
     ${SWAY}
     void main(){ vec4 w = uM * vec4(aPos, 1.0); w.xyz = sway(w.xyz, step(0.1, fract(aKind))); vW = w.xy; vN = mat3(uM) * aNor; vC = aCol * uInst; vK = aKind;
-      vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); vSunDir = normalize(vec3(-uSun.x, -uSun.y, 1.0)); gl_Position = uVP * w; vD = gl_Position.w; }`;
+      vS = vec3(w.x + uSun.x * w.z, w.y + uSun.y * w.z, w.z); vSunDir = normalize(vec3(-uSun.x, -uSun.y, 1.0)); gl_Position = uVP * w; }`;
   const VS_D = `attribute vec3 aPos; uniform mat4 uM; uniform vec2 uSun; uniform vec3 uBox; varying float vZ;   /* uBox : le milieu de la carte, son demi-côté */
     void main(){ vec3 w = (uM * vec4(aPos, 1.0)).xyz; vZ = w.z; gl_Position = vec4((w.xy + uSun * w.z - uBox.xy) / uBox.z, 1.0 - clamp(w.z / ${SM_Z}, 0.0, 1.0) * 2.0, 1.0); }`;
   const FS_D = `precision highp float; varying float vZ;
@@ -92,9 +103,8 @@ export const GLR = (() => {
     #endif
     uniform vec3 uL; uniform int uMode; uniform vec4 uClip; uniform float uFlat, uHatch;
     uniform vec3 uTint; uniform float uSat, uSnow, uAutumn, uNight, uSepia, uSpring;
-    uniform sampler2D uSM, uSP; uniform vec4 uSh; uniform vec2 uBox; uniform vec3 uProche;
-    ${BRUME}
-    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK, vD; varying vec3 vS; varying vec3 vSunDir;
+    uniform sampler2D uSM; uniform vec4 uSh; uniform vec2 uBox;
+    varying vec3 vN; varying vec4 vC; varying vec2 vW; varying float vK; varying vec3 vS; varying vec3 vSunDir;
     /* la part de lumière en uv, dans une carte de n cases de côté ; la carte part du sol (0) : plus bas (plage, quais), une case vide n'est pas une ombre */
     float eclaire(sampler2D carte, vec2 uv, float n, float bias){
       vec2 p = uv * n - 0.5, f = fract(p), b0 = (floor(p) + 0.5) / n; float e = 1.0 / n, l = 0.0, z = max(vS.z, 0.0) + bias;
@@ -141,8 +151,7 @@ export const GLR = (() => {
         float l2 = dot(c, vec3(0.3, 0.59, 0.11));
         c = mix(vec3(l2), c, uSat);
         c = mix(c, vec3(l2 * 1.12, l2 * 0.96, l2 * 0.74), uSepia);
-        float noir = 0.0;
-        if (uSh.a > 0.0 && !(uProche.z > 0.0 && uFlat > 0.5)) {   /* pendant la course, ce qui s'éclaire tout seul (les réponses des portes) reste clair à l'ombre */
+        if (uSh.a > 0.0) {
           /* ombre portée : les seize cases voisines de la carte, pondérées selon la position : c'est la moyenne d'un carré de trois cases
              qui glisse sans à-coup. Le bord de l'ombre est un dégradé large de trois cases (ni escalier, ni pointillé sous un objet fin).
              La marge (bias) évite qu'une surface se fasse de l'ombre à elle-même ; elle est plus grande sur les murs,
@@ -152,19 +161,17 @@ export const GLR = (() => {
           float facing = dot(n, vSunDir);
           float bias = 0.03 + 0.09 * (1.0 - abs(n.z)) + 0.35 * pow(1.0 - clamp(facing, 0.0, 1.0), 3.0);
           float l = eclaire(uSM, (vS.xy - uBox.x) / (2.0 * uBox.y) + 0.5, ${SM_SIZE}.0, bias);
-          if (uProche.z > 0.0 && max(abs(vS.x - uProche.x), abs(vS.y - uProche.y)) < uProche.z * 0.98) l = min(l, eclaire(uSP, (vS.xy - uProche.xy) / (2.0 * uProche.z) + 0.5, ${SP_SIZE}.0, bias - 0.018));   /* l'ombre de ce qui bouge : la marge est petite, pour qu'elle parte bien du pied des roues */
           l *= smoothstep(-0.02, 0.14, facing);
-          noir = uSh.a * (1.0 - l); c = mix(c, uSh.rgb, noir);
+          c = mix(c, uSh.rgb, uSh.a * (1.0 - l));
         }
-        if (uNight > 0.0 && vK > 2.5) c = mix(c, vK > 3.5 ? mix(vC.rgb, uSh.rgb, uProche.z > 0.0 ? noir * 0.75 : 0.0) : vec3(1.0, 0.86, 0.48), uNight);   /* une piste de néon : les karts y portent ombre */
+        if (uNight > 0.0 && vK > 2.5) c = mix(c, vK > 3.5 ? vC.rgb : vec3(1.0, 0.86, 0.48), uNight);
       }
-      c = vK < 4.5 ? mix(uFond, c, clair(vD)) : vC.rgb;   /* sorte 5 : une lumière (étoile, lune, lampe) : ni l'ombre ni la brume ne la cachent */
       gl_FragColor = vec4(c, vC.a * (abs(vK - 1.05) < 0.01 ? 1.0 + 1.3 * uSnow : 1.0));   /* sur la neige, le quadrillage (sorte 1,05) est tracé plus fort */
     }`;
   /* Contours épaissis à l'écran ; fonctionne en projection orthographique et en perspective */
   const VS_L = `attribute vec3 aPos; attribute vec3 aOther; attribute float aSide;
     uniform mat4 uVP, uM; uniform vec2 uView; uniform float uW;
-    varying vec2 vW; varying float vD;
+    varying vec2 vW;
     ${SWAY}
     void main(){
       float sw = step(1.5, abs(aSide)), side = sign(aSide);
@@ -176,19 +183,18 @@ export const GLR = (() => {
       vec2 d = (pb - pa) * uView; float l = length(d);
       d = l > 1e-5 ? d / l : vec2(1.0, 0.0);
       vec2 nrm = vec2(-d.y, d.x) * side * uW;
-      gl_Position = vec4((pa + nrm / uView) * a.w, a.z - 0.0005 * a.w, a.w); vD = a.w;
+      gl_Position = vec4((pa + nrm / uView) * a.w, a.z - 0.0005 * a.w, a.w);
     }`;
   const FS_L = `#ifdef GL_FRAGMENT_PRECISION_HIGH
     precision highp float;
     #else
     precision mediump float;
     #endif
-    ${BRUME}
-    uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW; varying float vD;
+    uniform vec4 uCol; uniform vec4 uClip; varying vec2 vW;
     void main(){ if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
-      gl_FragColor = vec4(uCol.rgb, uCol.a * clair(vD * 2.6)); }`;   /* au loin, les contours s'effacent avant les couleurs */
-  const VS_W = `attribute vec3 aPos; attribute float aA; uniform mat4 uVP; varying vec2 vW; varying float vA, vD;
-    void main(){ vW = aPos.xy; vA = aA; gl_Position = uVP * vec4(aPos, 1.0); vD = gl_Position.w; }`;
+      gl_FragColor = uCol; }`;
+  const VS_W = `attribute vec3 aPos; attribute float aA; uniform mat4 uVP; varying vec2 vW; varying float vA;
+    void main(){ vW = aPos.xy; vA = aA; gl_Position = uVP * vec4(aPos, 1.0); }`;
   /* L'eau se calcule en haute précision : ses vagues sont des sinus de (position × fréquence + temps). En précision moyenne (16 bits sur beaucoup
      de tablettes et de téléphones), ces grands nombres n'ont plus assez de chiffres : les vagues deviennent des pavés, surtout loin de l'origine, vers les bords. */
   const FS_W = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -197,8 +203,7 @@ export const GLR = (() => {
     precision mediump float;
     #endif
     uniform float uT, uGlint; uniform vec3 uWA, uWB, uGl; uniform int uMode; uniform vec4 uClip;
-    ${BRUME}
-    varying vec2 vW; varying float vA, vD;
+    varying vec2 vW; varying float vA;
     void main(){
       if (vW.x < uClip.x || vW.y < uClip.y || vW.x > uClip.z || vW.y > uClip.w) discard;
       float w = sin(vW.x * 2.6 + uT * 1.2) * 0.5 + sin(vW.y * 3.4 - uT * 0.9 + vW.x * 0.8) * 0.5 + sin((vW.x - vW.y) * 6.1 + uT * 1.9) * 0.25;
@@ -214,7 +219,7 @@ export const GLR = (() => {
         float h = mod(gl_FragCoord.y + floor((w + 1.5) * 2.0) * 3.0, 7.0);
         if (h < 1.1) c *= 0.78;
       }
-      gl_FragColor = vec4(mix(uFond, c, clair(vD)), vA);
+      gl_FragColor = vec4(c, vA);
     }`;
   /* Ciel en dégradé, dessiné derrière tout en vue perspective */
   const VS_K = `attribute vec2 aP; varying float vY; void main(){ vY = aP.y; gl_Position = vec4(aP, 0.999, 1.0); }`;
@@ -250,12 +255,12 @@ export const GLR = (() => {
     pl = prog(VS_L, FS_L, ['aPos', 'aOther', 'aSide']);
     pw = prog(VS_W, FS_W, ['aPos', 'aA']);
     ps = prog(VS_S, FS_S, ['aPos']);
-    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uBox', 'uBrume', 'uFond', 'uSP', 'uProche']);
-    uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind', 'uBrume', 'uFond']);
+    uni(pf, U, ['uVP', 'uM', 'uInst', 'uL', 'uMode', 'uClip', 'uFlat', 'uHatch', 'uTint', 'uSat', 'uSnow', 'uAutumn', 'uNight', 'uSepia', 'uSpring', 'uSun', 'uSM', 'uSh', 'uWind', 'uBox']);
+    uni(pl, UL, ['uVP', 'uM', 'uView', 'uW', 'uCol', 'uClip', 'uWind']);
     /* carte d'ombre : une texture où l'on dessine les hauteurs vues du soleil (refaite quand la ville ou le soleil change) */
     pd = prog(VS_D, FS_D, ['aPos']); uni(pd, UD, ['uSun', 'uBox', 'uM']);
     creerCarte(sm, SM_SIZE); creerCarte(sp, SP_SIZE);
-    uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip', 'uBrume', 'uFond']);
+    uni(pw, UW, ['uVP', 'uT', 'uGlint', 'uWA', 'uWB', 'uGl', 'uMode', 'uClip']);
     uni(ps, US, ['uVP', 'uCol', 'uClip']);
     pk = prog(VS_K, FS_K, ['aP']);
     uni(pk, UK, ['uTop', 'uHor', 'uLow', 'uHz']);
@@ -269,9 +274,9 @@ export const GLR = (() => {
     gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
     return { b, n: arr.length / stride };
   }
-  function mesh(parts) {
-    const d = buildMeshData(parts);
-    return { fill: buf(d.fill, 11), alpha: buf(d.alpha, 11), line: buf(d.line, 7), water: buf(d.water, 4), tris: (d.fill.length + d.alpha.length) / 33 };
+  function mesh(parts, o) {
+    const d = buildMeshData(parts, o);
+    return { fill: buf(d.fill, 11), alpha: buf(d.alpha, 11), line: buf(d.line, 7), water: buf(d.water, 4), uv: d.uv.length ? buf(d.uv, 2) : null, tris: (d.fill.length + d.alpha.length) / 33 };
   }
   /* polygones d'ombre : liste de tableaux de sommets [x,y,z] (convexes) */
   function shadowMesh(polys) {
@@ -279,9 +284,9 @@ export const GLR = (() => {
     for (const v of polys) for (let i = 1; i < v.length - 1; i++) arr.push(...v[0], ...v[i], ...v[i + 1]);
     return buf(arr, 3);
   }
-  function free(m) { if (!m) return; if (m.b) { gl.deleteBuffer(m.b); return; } for (const k of ['fill', 'alpha', 'line', 'water']) if (m[k]) gl.deleteBuffer(m[k].b); }
+  function free(m) { if (!m) return; if (m.b) { gl.deleteBuffer(m.b); return; } for (const k of ['fill', 'alpha', 'line', 'water', 'uv']) if (m[k]) gl.deleteBuffer(m[k].b); }
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : 2);
+    dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : 2) * finesse;
     W = ecranL(); H = ecranH();
     const w = Math.floor(W * dpr), h = Math.floor(H * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
@@ -315,7 +320,7 @@ export const GLR = (() => {
     gl.drawArrays(gl.TRIANGLES, 0, b.n);
   }
   const IDENT = M4.I(), ONE = [1, 1, 1, 1], NOCLIP = [-1e4, -1e4, 1e4, 1e4];
-  /* o.proche : [x, y, demi-côté], ce qui bouge dans ce carré porte ombre (kart/scene.js). statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?, air?}] (air : vole, donc pas découpé au bord de la ville comme une voiture qui en sort) ; o.T = ambiance */
+  /* statics : [{mesh}] ; insts : [{mesh, M, tint, flat?, noLine?, alpha?, air?}] (air : vole, donc pas découpé au bord de la ville comme une voiture qui en sort) ; o.T = ambiance */
   /* dessine les hauteurs des bâtiments et du décor vues du soleil ; seulement si la ville ou le soleil a changé */
   const box = size => [size / 2, size / 2 + 5];   /* le carré que couvre la carte d'ombre : son milieu, son demi-côté (le monde, et cinq carreaux autour pour les ombres longues) */
   function shadowMap(statics, sun, size) {
@@ -328,7 +333,7 @@ export const GLR = (() => {
     for (const s of statics) { const b = s.mesh.fill; if (!b.n) continue; gl.bindBuffer(gl.ARRAY_BUFFER, b.b); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 44, 0); gl.drawArrays(gl.TRIANGLES, 0, b.n); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
-  /* pareil, à chaque image, pour ce qui bouge autour de proche ([x, y, demi-côté]) */
+  /* pareil, à chaque image, pour ce qui bouge dans le carré [x, y, demi-côté] : la course (render/gl-course.js) */
   function nearMap(insts, sun, [x, y, r]) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, sp.fbo); gl.viewport(0, 0, SP_SIZE, SP_SIZE); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(pd); attribs(1); gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform2f(UD.uSun, sun[0], sun[1]); gl.uniform3f(UD.uBox, x, y, r);
@@ -338,7 +343,7 @@ export const GLR = (() => {
   function frame(cam, o, statics, insts, shadow) {
     const VW = o.view || canvas.width, VH = o.view || canvas.height;   /* view : un carré de view pixels dans le coin (ui/vitrine.js) */
     const T = o.T, ink = o.mode === 2, shaded = !lite && sm.ok && !ink && T.shadow > 0;
-    if (shaded) shadowMap(statics, T.sun, o.size); const proche = shaded && sp.ok && o.proche; if (proche) nearMap(insts, T.sun, proche);
+    if (shaded) shadowMap(statics, T.sun, o.size);
     gl.viewport(0, 0, VW, VH);
     gl.clearColor(T.bg[0], T.bg[1], T.bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -350,14 +355,12 @@ export const GLR = (() => {
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
     }
     /* 1. faces opaques */
-    const brume = V => { gl.uniform1f(V.uBrume, o.brume || 0); gl.uniform3fv(V.uFond, sky ? sky.hor : T.bg); };
-    gl.useProgram(pf); attribs(4); brume(U);
+    gl.useProgram(pf); attribs(4);
     setM(U.uVP, cam.vp); gl.uniform3fv(U.uL, T.light); gl.uniform1i(U.uMode, o.mode);
     gl.uniform3fv(U.uTint, T.tint); gl.uniform1f(U.uSat, T.sat ?? 1); gl.uniform1f(U.uSnow, T.snow || 0);
     gl.uniform1f(U.uAutumn, T.autumn || 0); gl.uniform1f(U.uNight, T.night || T.glow || 0); gl.uniform1f(U.uSepia, T.sepia || 0); gl.uniform1f(U.uSpring, T.spring || 0);
     gl.uniform2f(U.uSun, T.sun[0], T.sun[1]); gl.uniform2f(U.uBox, ...box(o.size || 18)); gl.uniform2f(U.uWind, o.time, o.wind ?? 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm.tex); gl.uniform1i(U.uSM, 0);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, sp.tex); gl.uniform1i(U.uSP, 1); gl.activeTexture(gl.TEXTURE0); gl.uniform3fv(U.uProche, proche || [0, 0, 0]);
     gl.uniform4f(U.uSh, T.shadowCol[0], T.shadowCol[1], T.shadowCol[2], shaded ? Math.min(0.5, T.shadow * 2.2) : 0);
     gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1);
     gl.disable(gl.BLEND); gl.depthMask(true);
@@ -383,26 +386,24 @@ export const GLR = (() => {
     }
     /* 3. eau animée */
     gl.depthMask(false);
-    gl.useProgram(pw); attribs(2); brume(UW);
+    gl.useProgram(pw); attribs(2);
     setM(UW.uVP, cam.vp); gl.uniform1f(UW.uT, o.time); gl.uniform1f(UW.uGlint, T.glint ?? 1); gl.uniform1i(UW.uMode, o.mode);
     gl.uniform3fv(UW.uWA, T.waterA); gl.uniform3fv(UW.uWB, T.waterB); gl.uniform3fv(UW.uGl, T.glintCol); gl.uniform4fv(UW.uClip, o.clip || NOCLIP);
     for (const s of statics) if (s.mesh.water) drawWater(s.mesh.water);
     /* 4. contours */
-    gl.useProgram(pl); attribs(3); brume(UL);
+    gl.useProgram(pl); attribs(3);
     setM(UL.uVP, cam.vp); gl.uniform2f(UL.uView, VW, VH); gl.uniform2f(UL.uWind, o.time, o.wind ?? 1);
     gl.uniform1f(UL.uW, (ink ? 1.25 : 0.8) * dpr);
     gl.uniform4fv(UL.uCol, ink ? [0.11, 0.13, 0.15, 0.95] : T.lineCol);
     if (!o.noLines) {
       setM(UL.uM, IDENT); gl.uniform4fv(UL.uClip, NOCLIP);
       for (const s of statics) drawLine(s.mesh.line);
-     
       for (const it of insts) { if (it.noLine || it.alpha) continue; gl.uniform4fv(UL.uClip, it.air ? NOCLIP : o.clip || NOCLIP); setM(UL.uM, it.M); drawLine(it.mesh.line); }
     }
     /* 5. faces translucides */
     gl.useProgram(pf); attribs(4);
     setM(U.uM, IDENT); gl.uniform4fv(U.uInst, ONE); gl.uniform4fv(U.uClip, NOCLIP); gl.uniform1f(U.uFlat, 0);
     for (const s of statics) drawFill(s.mesh.alpha);
-   
     for (const it of insts) {
       gl.uniform4fv(U.uClip, it.air ? NOCLIP : o.clip || NOCLIP);
       if (!it.alpha) { if (it.mesh.alpha.n) { setM(U.uM, it.M); gl.uniform4fv(U.uInst, it.tint || ONE); gl.uniform1f(U.uFlat, 0); drawFill(it.mesh.alpha); } continue; }
@@ -411,13 +412,15 @@ export const GLR = (() => {
     }
     gl.depthMask(true); gl.disable(gl.BLEND);
   }
-  const setLite = v => { lite = !!v; };
-  return { init, mesh, shadowMesh, free, resize, frame, setLite, get size() { return { W, H, dpr }; }, get canvas() { return canvas; } };
+  const setLite = v => { lite = !!v; }, setFinesse = v => { finesse = v; };
+  /* ce que le rendu de la course (render/gl-course.js) partage avec celui-ci */
+  const coulisses = () => ({ gl, canvas, lite, sm, sp, prog, uni, setM, attribs, drawFill, drawWater, shadowMap, nearMap, sway: SWAY, SM_Z, SM_SIZE, SP_SIZE });
+  return { init, mesh, shadowMesh, free, resize, frame, setLite, setFinesse, coulisses, get size() { return { W, H, dpr }; }, get canvas() { return canvas; } };
 })();
 
 /* Caméra orthographique : mêmes conventions que l'original (+X à droite, +Y vers le haut en vue 2D) */
 /* Couleurs du ciel d'une ambiance : T.sky = [haut, horizon] si fourni, sinon déduites du fond */
-function skyColors(T) {
+export function skyColors(T) {
   const bg = T.bg, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
   const top = T.sky ? T.sky[0] : (T.night ? mix(bg, [0.02, 0.03, 0.1], 0.5) : mix(bg, [0.36, 0.58, 0.9], 0.55));
   const hor = T.sky ? T.sky[1] : (T.night ? mix(bg, [0.2, 0.25, 0.42], 0.6) : mix(bg, [1, 1, 1], 0.4));
@@ -470,7 +473,8 @@ export function makePerspCamera(eye, look, fovy, W, H) {
   };
   const h = norm([f[0], f[1], 0]), hz = toScreen([eye[0] + h[0] * 1000, eye[1] + h[1] * 1000, eye[2]]);
   return {
-    persp: true, vp, eye, depth, pitch: Math.asin(clamp(-f[2], -1, 1)),
+    persp: true, vp, eye, depth, rayon: { avant: f, droite: r.map(v => v * asp / t), haut: u.map(v => v / t), axeX: r, axeY: u },   /* ce que regarde un point de l'écran : avant + x · droite + y · haut */
+    pitch: Math.asin(clamp(-f[2], -1, 1)),
     scale: H / (2 * Math.tan(fovy / 2) * Math.hypot(...sub(look, eye))),
     horizonNdc: clamp(1 - 2 * hz.y / H, -1.5, 1.5),
     /* un point derrière la caméra est renvoyé très loin hors de l'écran (behind = true) */
