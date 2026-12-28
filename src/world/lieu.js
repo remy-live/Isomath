@@ -173,10 +173,12 @@ export function makeLieu(id, o) {
       const dedans = (px, py) => ((px - X(x)) / rx) ** 2 + ((py - Y(y)) / ry) ** 2 < 1;
       waters.push(dedans); if (o2.fige) figes.push({ f: dedans, col });   /* le plan le montre de sa couleur */
     },
-    /* un bassin rectangulaire (piscine, darse) : de l'eau entre deux coins opposés, que l'on ne traverse pas à pied */
-    pool(x0, y0, x1, y1, col = PAL.water) {
-      G.poly(C, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(pt), zOf([[x0, y0, x1, y1]], col), col, { water: true });
-      waters.push((px, py) => px > X(x0) && px < X(x1) && py > Y(y0) && py < Y(y1));
+    /* un bassin rectangulaire (piscine, darse, port) : de l'eau entre deux coins opposés, que l'on ne traverse pas à pied. iles : des rectangles [x0, y0, x1, y1] où la terre reste à sec (l'eau se dessine par-dessus les sols peints : on la découpe autour) */
+    pool(x0, y0, x1, y1, col = PAL.water, iles = []) {
+      const z = zOf([[x0, y0, x1, y1]], col), coupes = (a0, a1, i) => [...new Set([a0, a1, ...iles.flatMap(t => [t[i], t[i + 2]])])].filter(v => v >= a0 && v <= a1).sort((p, q) => p - q), U = coupes(x0, x1, 0), V = coupes(y0, y1, 1);
+      const sec = (px, py) => iles.some(t => px > t[0] && px < t[2] && py > t[1] && py < t[3]);
+      for (let i = 1; i < U.length; i++) for (let j = 1; j < V.length; j++) if (!sec((U[i - 1] + U[i]) / 2, (V[j - 1] + V[j]) / 2)) G.poly(C, [[U[i - 1], V[j - 1]], [U[i], V[j - 1]], [U[i], V[j]], [U[i - 1], V[j]]].map(pt), z, col, { water: true });
+      waters.push((px, py) => px > X(x0) && px < X(x1) && py > Y(y0) && py < Y(y1) && !sec(px - ox, py - oy));
     },
     river(pts, w, col = PAL.water) { L.path(pts, w, col, { water: true }); const P = pts.map(pt); waters.push((px, py) => distToLine(P, px, py) < w / 2); },
     /* une coulée de lave : comme une rivière, on ne la franchit que sur un pont, mais elle garde ses couleurs (bord sombre, cœur clair) */

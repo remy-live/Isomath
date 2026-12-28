@@ -3,7 +3,7 @@
    Étoiles d'un chapitre : 3 sans erreur, 2 jusqu'à deux erreurs, 1 au-delà ; chaque étoile gagnée pour la première fois rapporte 10 XP.
    Les objets à ramasser sont solides (emprise dans C.col) et portent leur nombre en étiquette. */
 import { CITY_ORDER } from '../cities/index.js';
-import { ecranH, ecranL } from '../core/dom.js';
+import { ecranH, ecranL, reducedMotion } from '../core/dom.js';
 import { M4 } from '../core/math3d.js';
 import { clamp, euros, hm, mulberry32 } from '../core/util.js';
 import { CHAPTERS, TABLES } from './adventure-chapters.js';
@@ -440,7 +440,7 @@ const TASK_API = {
       Object.assign(P, { x: w[0], y: w[1], z: C.zAt(w[0], w[1]), path: null, riding: false }); ADV.st.clock = clock; ADV.st.note = note; SFX.ok(); toast(`🚌 Terminus de ta course : il est ${hm(clock)}.`, 'ok');
       const r = ADV.ride; ADV.ride = null; W.frozen = !!S.dlg; if (r && r.after) r.after();
     };
-    if (PASS.instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { arrive(); return; }
+    if (PASS.instant || reducedMotion()) { arrive(); return; }
     const a = [Math.round(P.x), Math.round(P.y)], pts = [a, [w[0], a[1]], w].filter((p, i, arr) => !i || Math.hypot(p[0] - arr[i - 1][0], p[1] - arr[i - 1][1]) > 0.01);
     let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
     ADV.ride = { t0: W.time, pts, len, dur: clamp(len / 3.2, 1.2, 5), arrive, after: null, bus: { type: 'bus', spec: vehicleSpec('bus', '#f59e0b'), x: a[0], y: a[1], z: 0, yaw: 0, wAng: 0, cur: 1, acc: 0 } };

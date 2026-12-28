@@ -19,6 +19,7 @@ import { collectHunt, huntAction } from './hunt.js';
 import { loadCity } from './loader.js';
 import { atMaison, maisonAction, maisonAllowed } from './maison.js';
 import { NAV } from './nav.js';
+import { estMonument, tamponner } from './passeport.js';
 import { ASK_INTROS, CHATS, QEASY, QGEN } from './questions.js';
 import { finishRun } from './reprise.js';
 import { startReveal } from './reveal.js';
@@ -39,6 +40,7 @@ import { clearDraft } from '../ui/draft.js';
 import { renderProgress } from '../ui/hud.js';
 import { inputVec } from '../ui/input.js';
 import { doMaison, enterMaison } from '../ui/maison-panel.js';
+import { openPasseport } from '../ui/passeport-panel.js';
 import { toast } from '../ui/toast.js';
 
 export const curStep = () => {
@@ -118,13 +120,14 @@ export function solveStep() {
 
 /* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) ; st : la dernière étape, si sa réplique n'a pas encore été dite */
 export function chapterDone(pov, st = null) {
-  const q = QUESTS[W.id], run = finishRun(W.id), next = CITY_ORDER.find(id => !isDone(id)), all = !next;
+  const q = QUESTS[W.id], id = W.id, tampon = tamponner(id), run = finishRun(id), next = CITY_ORDER.find(id => !isDone(id)), all = !next;
   burstConfetti(W.player.x, W.player.y);
   const text = (run.again ? 'Enquête refaite, détective !' : all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est complet ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective !` : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or.`) + `\n${run.text}`;
   const buttons = [...(maisonAllowed() ? [{ label: '🏡 Voir chez moi', cls: '', fn: () => enterMaison() }] : []), { label: 'Rester ici', cls: '' }];   /* « Rester ici » ou la ville suivante en dernier : c'est le bouton mis en avant */
-  if (next) buttons.push({ label: 'Ville suivante', cls: 'green', fn: () => loadCity(next) });
+  if (estMonument(id)) buttons.push({ label: 'Mon passeport', cls: 'green', fn: () => openPasseport(tampon ? id : null) });
+  else if (next) buttons.push({ label: 'Ville suivante', cls: 'green', fn: () => loadCity(next) });
   const pet = petFrom(W.id), gain = maisonAllowed() && !run.again ? `\n🏆 Pour ta maison : ${TROPHIES[W.id][0]}.${pet && !petSave().home.includes(pet.id) ? ` ${pet.icon} ${petName(pet.id)} peut être adopté !` : ''}` : '';
-  const res = { who: all && !run.again ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, tale: st ? spoken(st) : '', model: gain ? trophyParts(W.id) : null, text: (pov ? `${text}\n${pov.text}` : text) + gain, buttons };
+  const res = { who: all && !run.again ? "🏆 Le Compas d'Or est complet !" : '🏆 ' + q.title, tale: st ? spoken(st) : '', model: gain ? trophyParts(W.id) : null, text: (pov ? `${text}\n${pov.text}` : text) + (tampon ? '\n✈️ Un nouveau tampon !' : '') + gain, buttons };
   /* la ville fête la fin de l'enquête : feu d'artifice, le détective et les passants proches lèvent les bras */
   fireworks(); emote(W.player, 'cheer', 4); for (const w of W.walkers) if (Math.hypot(w.x - W.player.x, w.y - W.player.y) < 5) emote(w, 'cheer', 4);
   openDlg([res]);

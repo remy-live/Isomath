@@ -1,5 +1,5 @@
 /* Passer une porte (boutiques, Tour) : la transition entre la rue et l'intérieur. Sert à l'aventure (game/adventure.js) et à la visite libre (game/visit.js). */
-import { $ } from '../core/dom.js';
+import { $, reducedMotion } from '../core/dom.js';
 import { M4 } from '../core/math3d.js';
 import { clamp } from '../core/util.js';
 import { SFX } from './audio.js';
@@ -14,7 +14,7 @@ export const PASS = { cur: null, instant: false };
 const DOOR = { open: 0.35, close: 0.8, reopen: 1.45 };   /* secondes : battant ouvert, rond refermé (on change de lieu), rond rouvert */
 export function passDoor(load, o) {
   if (PASS.cur) return;
-  if (PASS.instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { load(); return; }
+  if (PASS.instant || reducedMotion()) { load(); return; }
   const P = W.player; let leaf = null;
   if (o) {   /* la porte est sur la devanture, à 0,62 derrière l'endroit où l'on se tient */
     const fx = -Math.sin(o.face), fy = Math.cos(o.face), hx = o.door[0] - fx * 0.6, hy = o.door[1] - fy * 0.6;

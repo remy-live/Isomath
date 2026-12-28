@@ -445,3 +445,14 @@ export function makePyramid(cx, cy, z0, hw, hd, h, col, opts = {}) {
   return finalizePart([{ verts: [a, b, t], color: col }, { verts: [b, c, t], color: adjustHex(col, 0.9) }, { verts: [c, d, t], color: col },
     { verts: [d, a, t], color: adjustHex(col, 0.9) }, { verts: [d, c, b, a], color: adjustHex(col, 0.7) }], { center: [cx, cy, z0 + h * 0.3], ...opts });
 }
+
+/* Une forme tournée autour d'un axe vertical (robe, dôme en bulbe, coupe, colonne) : profil = [[rayon, hauteur], …], du bas vers le haut. o.plis : de combien une face sur deux rentre (un drapé) ; o.ang : un quart de tour de plus ou de moins. */
+export function makeLathePart(cx, cy, z0, profil, n, col, o = {}) {
+  const R = (r, i) => r * (o.plis && i % 2 ? 1 - o.plis : 1), P = (k, i) => { const a = (i % n) / n * Math.PI * 2 + (o.ang || 0), [r, z] = profil[k]; return [cx + Math.cos(a) * R(r, i % n), cy + Math.sin(a) * R(r, i % n), z0 + z]; }, faces = [];
+  for (let k = 0; k < profil.length - 1; k++) for (let i = 0; i < n; i++) {
+    const q = [P(k, i), P(k, i + 1), P(k + 1, i + 1), P(k + 1, i)], verts = profil[k + 1][0] < 1e-6 ? q.slice(0, 3) : profil[k][0] < 1e-6 ? [q[0], q[2], q[3]] : q; faces.push({ verts, color: col, smooth: o.smooth !== false });
+  }
+  const bout = (k, sens) => { if (profil[k][0] > 1e-6) { const v = Array.from({ length: n }, (_, i) => P(k, i)); faces.push({ verts: sens > 0 ? v : v.reverse(), color: o.top && sens > 0 ? o.top : col }); } };
+  bout(profil.length - 1, 1); bout(0, -1);
+  return finalizePart(faces, o);
+}

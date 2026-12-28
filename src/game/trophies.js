@@ -2,7 +2,7 @@
    TROPHIES : identifiant de ville → [nom, forme, couleur, seconde couleur]. Les formes sont de petits modèles d'environ 0,2 carreau, posés sur z = 0.
    Pour une nouvelle ville : une ligne ici (tests/scenarios/maison.js le vérifie), et une forme de plus dans SHAPES si besoin. */
 import { TAU } from '../core/util.js';
-import { makeArcBlockPart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makePyramid, makeRodPart } from '../geom/primitives.js';
+import { makeArcBlockPart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makeLathePart, makePyramid, makeRodPart } from '../geom/primitives.js';
 
 const box = (x, y, z, w, d, h, c, top = c) => makeBoxPart(x - w / 2, y - d / 2, z, w, d, h, c, top, { includeBottom: z > 0 });
 const cyl = (x, y, z, r, h, c, top = c, n = 10) => makeCylPart(x, y, z, r, h, n, c, top, { smooth: true, closeBottom: z > 0 });
@@ -79,6 +79,8 @@ const SHAPES = {
   robot: (c, d) => [...[-0.025, 0.025].map(x => box(x, 0, 0, 0.03, 0.035, 0.04, '#475569')), box(0, 0, 0.04, 0.1, 0.07, 0.08, c), box(0, 0, 0.125, 0.07, 0.06, 0.055, c), ...[-0.017, 0.017].map(x => ball(x, -0.031, 0.155, 0.01, d)), rod([0, 0, 0.18], [0, 0, 0.21], 0.004, '#475569'), ball(0, 0, 0.215, 0.011, d), ...[-1, 1].map(s => rod([s * 0.055, 0, 0.11], [s * 0.075, 0, 0.055], 0.01, '#475569'))],
   cle: (c, d) => [socle('#7f1d1d'), ...hoop(0.035, 0.19, 0.011, [c], 10), rod([0, 0, 0.155], [0, 0, 0.03], 0.011, c), box(0.022, 0, 0.035, 0.04, 0.014, 0.016, c), box(0.018, 0, 0.065, 0.03, 0.014, 0.016, c), box(-0.055, 0, 0.09, 0.05, 0.012, 0.075, d), rod([-0.03, 0, 0.18], [-0.055, 0, 0.165], 0.005, c)],
   eiffel: (c, d) => [...[[1, 1], [1, -1], [-1, 1], [-1, -1]].flatMap(([a, b]) => [rod([a * 0.075, b * 0.075, 0], [a * 0.036, b * 0.036, 0.075], 0.013, c), rod([a * 0.036, b * 0.036, 0.075], [a * 0.014, b * 0.014, 0.14], 0.009, c)]), box(0, 0, 0.066, 0.1, 0.1, 0.012, d), box(0, 0, 0.13, 0.05, 0.05, 0.01, d), cone(0, 0, 0.14, 0.02, 0.15, c, 4), box(0, 0, 0.262, 0.024, 0.024, 0.01, d), rod([0, 0, 0.27], [0, 0, 0.32], 0.003, d)],
+  assises: (c, d) => [...Array.from({ length: 7 }, (_, k) => box(0, 0, k * 0.022, 0.17 - k * 0.024, 0.17 - k * 0.024, 0.022, k % 2 ? c : '#e3c994')), cone(0, 0, 0.154, 0.018, 0.03, d, 4)],
+  liberte: (c, d) => [box(0, 0, 0, 0.13, 0.13, 0.02, '#a89f8b'), box(0, 0, 0.02, 0.085, 0.085, 0.06, '#cfc7b5'), makeLathePart(0, 0, 0.08, [[0.034, 0], [0.028, 0.07], [0.03, 0.11], [0.012, 0.135]], 14, c, { plis: 0.12 }), ball(0, 0, 0.228, 0.016, c), ...[-2, -1, 0, 1, 2].map(k => rod([0, 0, 0.236], [Math.sin(k * 0.5) * 0.036, 0, 0.236 + Math.cos(k * 0.5) * 0.034], 0.003, c)), rod([-0.026, 0, 0.19], [-0.045, 0, 0.26], 0.009, c), ball(-0.045, 0, 0.274, 0.014, d), box(0.034, -0.02, 0.13, 0.03, 0.01, 0.045, c)],
   miroir: (c, d) => [socle('#7c3aed'), rod([0, 0, 0.02], [0, 0, 0.09], 0.009, c), blob(0, 0, 0.18, 0.075, 0.014, 0.1, c), blob(0, -0.008, 0.18, 0.06, 0.012, 0.085, d), ball(0, 0, 0.285, 0.014, c)],
   fleche: (c, d) => [cyl(0, 0, 0, 0.09, 0.02, '#f3f6fb'), cone(0, 0, 0.02, 0.05, 0.24, '#f3f6fb', 12), ...hoop(0.075, 0.09, 0.012, [c], 14), ...hoop(0.055, 0.15, 0.01, [d], 14), ball(0, 0, 0.27, 0.018, c)],
   oeuf: (c, d) => [makeArcBlockPart(0, 0, 0.03, 0.065, 0, TAU, 0, 0.03, '#a16207', '#ca8a04'), blob(0, 0, 0.1, 0.06, 0.06, 0.08, c), ...[[0.03, -0.045, 0.12], [-0.035, -0.04, 0.09], [0, -0.045, 0.15]].map(([x, y, z]) => ball(x, y, z, 0.013, d))]
@@ -108,7 +110,7 @@ export const TROPHIES = {
   foret: ['Le champignon enchanté', 'champignon', '#dc2626', '#f8fafc'], nuages: ['Le nuage en coton', 'nuage', '#f8fafc', '#e0f2fe'], bonbons: ['La sucette royale', 'sucette', '#ec4899', '#fef9c3'],
   abysses: ['Le coquillage nacré', 'coquillage', '#f9a8d4', '#fdf2f8'], glaces: ['Le flocon de cristal', 'cristal', '#7dd3fc', '#e0f2fe'], robots: ['Le robot miniature', 'robot', '#94a3b8', '#22d3ee'],
   dinos: ['L\'œuf de dinosaure', 'oeuf', '#fde68a', '#84cc16'], neopolis: ['La Flèche de Néopolis', 'fleche', '#22d3ee', '#e879f9'],
-  miroir: ['Le petit miroir doré', 'miroir', '#e0b040', '#cfeafe'], eiffel: ['La petite Tour Eiffel', 'eiffel', '#a47b53', '#c49a6c']
+  miroir: ['Le petit miroir doré', 'miroir', '#e0b040', '#cfeafe'], eiffel: ['La petite Tour Eiffel', 'eiffel', '#a47b53', '#c49a6c'], newyork: ['La petite statue de la Liberté', 'liberte', '#86c0ab', '#facc15'], kheops: ['La pyramide à pointe d\'or', 'assises', '#d6b87f', '#facc15']
 };
 
 /* les morceaux d'un trophée, posés autour de (0 ; 0) */

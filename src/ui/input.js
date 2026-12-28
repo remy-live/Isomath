@@ -39,6 +39,7 @@ import { openHome, playMode, renderBook, renderHome, renderIci, syncToggles } fr
 import { bindLiftPanel } from './lift-panel.js';
 import { livresKey, livresOpen } from './livres-panel.js';
 import { bindMaison, doMaison, maisonKey, maisonOpen, PLACING, placingKey, placingTap, sleeping } from './maison-panel.js';
+import { bindPasseport, openPasseport, passeportKey, passeportOpen } from './passeport-panel.js';
 import { openProfiles, profilesOpen } from './profiles-panel.js';
 import { bindRemarks, closeRemarks, remarksOpen } from './remarks-panel.js';
 import { bindSuivi } from './suivi-panel.js';
@@ -86,7 +87,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || livresOpen() || maisonOpen() || etapesOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || passeportOpen() || livresOpen() || maisonOpen() || etapesOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -171,9 +172,9 @@ export function bindEvents() {
   $('btnRecenter').addEventListener('click', () => { SFX.click(); recenter(); });
   /* tourner de 45° (dans la vue « Dans ses pas », la caméra suit le détective) */
   for (const [id, dir] of [['btnRotL', 1], ['btnRotR', -1]]) $(id).addEventListener('click', () => { SFX.click(); if (POV.on || PLAN.on) return; S.tYaw += dir * Math.PI / 4; });
-  const book = () => { closePopups(); renderBook(); $('bookModal').classList.add('show'); SFX.click(); }; $('btnBook').addEventListener('click', book); $('btnGrade').addEventListener('click', book);
+  const book = () => { closePopups(); renderBook(); $('bookModal').classList.add('show'); SFX.click(); }; $('btnBook').addEventListener('click', book); $('btnPasseport').addEventListener('click', () => { closePopups(); SFX.click(); openPasseport(); }); $('btnGrade').addEventListener('click', book);
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
-  bindMaison(); bindSuivi(closePopups);
+  bindMaison(); bindPasseport(); bindSuivi(closePopups);
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
   $('btnProfil').addEventListener('click', () => { SFX.click(); openProfiles(); });
   $('btnExport').addEventListener('click', () => { book(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });
@@ -245,6 +246,7 @@ export function bindEvents() {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
     if (sleeping()) return;
+    if (passeportOpen()) { passeportKey(e); return; }
     if (livresOpen()) { livresKey(e); return; }
     if (maisonOpen()) { maisonKey(e); return; }
     if (PLACING.id) { placingKey(e); return; }

@@ -72,6 +72,8 @@ export const ITEMS = [
   { id: 's_glaces', slot: 'hat', label: '❄️ Bonnet des neiges', lieu: 'glaces', set: { hat: 'beret', hatCol: '#e0f2fe' } },
   { id: 's_robots', slot: 'hat', label: '🤖 Casque de robot', lieu: 'robots', set: { hat: 'helmet', hatCol: '#22d3ee' } },
   { id: 's_eiffel', slot: 'hat', label: '🗼 Béret de Paris', lieu: 'eiffel', set: { hat: 'beret', hatCol: '#1e3a8a' } },
+  { id: 's_kheops', slot: 'hat', label: '🐪 Casque d\'égyptologue', lieu: 'kheops', set: { hat: 'helmet', hatCol: '#e2c08d' } },
+  { id: 's_newyork', slot: 'coat', label: '🗽 Veste jaune de New York', lieu: 'newyork', set: { coat: '#facc15', collar: '#1f2937', pant: '#1f2937' } },
   { id: 's_miroir', slot: 'coat', label: '🦋 Manteau du miroir', lieu: 'miroir', set: { coat: '#a78bfa', collar: '#fde68a', pant: '#4c1d95' } },
   { id: 's_neopolis', slot: 'coat', label: '🚀 Combinaison de l\'an 2326', lieu: 'neopolis', set: { coat: '#f1f5f9', collar: '#22d3ee', pant: '#475569' } },
   { id: 's_dinos', slot: 'hat', label: '🦕 Chapeau de paléontologue', lieu: 'dinos', set: { hat: 'fedora', hatCol: '#4d7c0f' } },

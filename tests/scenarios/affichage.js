@@ -71,6 +71,7 @@
       await dialogs(`étape ${i + 1}`);
       if (G.prog(id).step !== i + 1) { add(`étape ${i + 1}`, `l'enquête n'avance pas (${G.prog(id).step})`); break; }
     }
+    if ($('passeportModal').classList.contains('show')) { await frame(); check('passeport, nouveau tampon', $('passeportModal')); $('btnClosePasseport').click(); }   /* un monument : la fin de son enquête ouvre le passeport */
     G.step(1 / 30); hud('enquête finie');
     for (const f of G.floorsOf(G.CITY_DEFS[id])) { G.goFloor(f, false); P = W.player; for (const g of W.C.gadgets.filter(k => !k.plate && (!k.item || k.first))) { P.x = g.x; P.y = g.y; G.S.dlg && G.closeDlgForTest(); G.doGadget(g); await dialogs(`manipulation ${g.id}`); if (W.frozen) W.frozen = false; G.GAD.ride = null; } }
     out.push({ city: id, issues });
@@ -85,6 +86,7 @@
   issues = []; seen.clear(); G.S.debug = true; G.maisonSave().intro = true; G.enterMaison(); if (G.S.dlg) G.closeDlgForTest(); G.step(1 / 30); await frame(); hud('maison');
   for (const t of ['meubles', 'animaux', 'trophees']) { G.openMaison(t); await frame(); check(`maison, ${t}`, $('maisonModal')); $('btnCloseMaison').click(); }
   G.startPlacing('fauteuil'); for (const k of '4;8') G.placingKey({ key: k, preventDefault() {} }); await frame(); check('maison, pose d\'un meuble', $('placeBar')); $('btnPlaceView').click(); await frame(); check('maison, pose vue de dessus', $('placeBar')); $('btnPlaceNo').click();
+  G.openPasseport(); await frame(); check('passeport', $('passeportModal')); $('btnClosePasseport').click();
   G.openLivres(); await frame(); check('bibliothèque', $('livresModal'));
   for (const b of G.BOOKS) { document.querySelector(`[data-book="${b.id}"]`).click(); document.querySelector('[data-act="hint"]').click(); await frame(); check(`livre ${b.id}`, $('livresModal')); document.querySelector(`[data-go="${b.puzzles.length - 1}"]`).click(); await frame(); check(`livre ${b.id}, dernière énigme`, $('livresModal')); $('btnLivresBack').click(); }
   $('btnCloseLivres').click(); G.S.debug = false; G.setMode('story'); G.loadCity('grid', { quiet: true, snap: true }); if (G.S.dlg) G.closeDlgForTest();
