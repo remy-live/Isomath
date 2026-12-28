@@ -11,7 +11,7 @@ import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { GLR } from './gl.js';
 import { PLACING } from '../ui/maison-panel.js';
-import { colDist } from '../world/kit.js';
+import { axeY, colDist } from '../world/kit.js';
 
 /* Chiffres tracés au trait, dans une case large de 0,56 et haute de 1 (y vers le haut) : une ou deux lignes brisées par signe */
 const ROND = [[0.28, 1], [0.47, 0.93], [0.54, 0.75], [0.54, 0.25], [0.47, 0.07], [0.28, 0], [0.09, 0.07], [0.02, 0.25], [0.02, 0.75], [0.09, 0.93], [0.28, 1]];
@@ -78,11 +78,11 @@ export function pushPlates(I, cam) {
   /* Une plaque se pose contre son axe, juste après la graduation, sans jamais le recouvrir : son écart dépend du côté qu'elle lui présente
      (tournée d'un quart de tour, c'est sa longueur qui est en travers). spanX, spanY : ses demi-dimensions le long des abscisses et des ordonnées. */
   const spanX = txt => (lying ? TALL : plateWidth(txt)) * big / 2, spanY = txt => (lying ? plateWidth(txt) : TALL) * big / 2, gap = TICK + 0.04, out = C.gridOut || C.mini ? -1 : 1;   /* out : sur la plage d'une mini-ville, ou dans le vide autour d'une île ronde, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */
-  const axes = axesShown() && !PLAN.on, seen = (i, o, a, b) => (i >= o ? i - o <= W.axes[a].k * (A1 - o) : o - i <= W.axes[b].k * (o - A0));   /* plan : les nombres sont écrits à l'écran, plus gros (render/guide-marks.js) */
+  const axes = axesShown() && !PLAN.on, [B0, B1] = axeY(C), seen = (i, o, a, b, u, v) => i >= u && i <= v && (i >= o ? i - o <= W.axes[a].k * (v - o) : o - i <= W.axes[b].k * (o - u));   /* plan : les nombres sont écrits à l'écran, plus gros (render/guide-marks.js) */
   for (let i = A0; axes && i <= A1; i++) {   /* sans les axes, il ne reste que les nombres peints du lieu (dalles, cadran) */
     if ((i - ox) % step !== 0) continue;
-    if (i !== ox && seen(i, ox, 0, 2)) { const t = fmtCoord(i - ox); put(i, oy + out * (gap + spanY(t)), t, '#c81e3a'); }
-    if (i !== oy && seen(i, oy, 1, 3)) { const t = fmtCoord(i - oy); put(ox + out * (gap + spanX(t)), i, t, '#1558d6'); }
+    if (i !== ox && seen(i, ox, 0, 2, A0, A1)) { const t = fmtCoord(i - ox); put(i, oy + out * (gap + spanY(t)), t, '#c81e3a'); }
+    if (i !== oy && seen(i, oy, 1, 3, B0, B1)) { const t = fmtCoord(i - oy); put(ox + out * (gap + spanX(t)), i, t, '#1558d6'); }
   }
   if (axes && W.axes[0].k > 0) put(ox + out * (gap + spanX('O')), oy + out * (gap + spanY('O')), 'O', '#0f172a');
   for (const ft of C.floorText || []) if (!(ft.off && ft.off())) put(ft.x, ft.y, ft.txt, ft.col);   /* off() : le nombre disparaît (dalle brisée) */

@@ -16,9 +16,11 @@ export const PAL = {
 export function newCity(id, size = GRID) {
   return { id, size, ground: [], parts: [], col: [], looks: [], lamps: [], pois: [], npcs: [], spots: [], anim: [], traffic: [], boats: [], crosswalks: [], chimneys: [],
     wander: [], shops: [], labels: [], gadgets: [], passages: [], gates: [], hazards: [], checkpoints: [], glows: [], fords: [], dust: null, leaves: 0, math: { ox: 0, oy: 0 }, clip: [-0.02, -0.02, size + 0.02, size + 0.02], lane: 1, inside: () => true,
-    /* land : les axes et leurs graduations vont de land[0] à land[1] ; view : [x0, y0, côté] du carré montré par la mini-carte (mini-villes, maison) */
-    land: [0, size], view: [0, 0, size] };
+    /* land : les axes et leurs graduations vont de land[0] à land[1] ; landY : ceux des ordonnées, quand ils sont plus courts (un lieu tout en longueur, cities/traindenuit.js) ; view : [x0, y0, côté] du carré montré par la mini-carte (mini-villes, maison) */
+    land: [0, size], landY: null, view: [0, 0, size] };
 }
+
+export const axeY = C => C.landY || C.land;
 
 /* --- sols --- */
 export const G = {

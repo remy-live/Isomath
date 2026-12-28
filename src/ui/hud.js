@@ -26,7 +26,7 @@ import { GRADES, MASTER, masteredCount, SKILLS } from '../game/skills.js';
 import { fingers, S } from '../game/state.js';
 import { SUSPECTS } from '../game/suspects.js';
 import { W } from '../game/world.js';
-import { CIRCUITS } from '../kart/circuits.js';
+import { COURSES } from '../kart/circuits.js';
 import { kartSave } from '../kart/grand-prix.js';
 import { closeDlg, openDlg } from './dialog.js';
 import { openGrandPrix } from './kart-panel.js';
@@ -92,7 +92,7 @@ export function renderHome() {
   renderProfileChip(); $('btnMaison').style.display = maisonAllowed() ? '' : 'none';
   $('storyMeta').textContent = isDone(sc) && !replaying(sc) ? 'Toutes les villes sont résolues : refais celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
   $('btnStart').textContent = started() ? 'Continuer' : 'Commencer';
-  { const k = kartSave(), n = CIRCUITS.filter(c => k.circuits[c.id]).length; $('kartMeta').textContent = n ? `${n}/${CIRCUITS.length} circuits • ${CIRCUITS.reduce((s, c) => s + ((k.circuits[c.id] || {}).etoiles || 0), 0)} ★` : `${CIRCUITS.length} circuits`; }
+  { const k = kartSave(), n = COURSES.filter(c => k.circuits[c.id]).length; $('kartMeta').textContent = n ? `${n}/${COURSES.length} circuits • ${COURSES.reduce((s, c) => s + ((k.circuits[c.id] || {}).etoiles || 0), 0)} ★` : `${COURSES.length} circuits`; }
   $('mondeMeta').textContent = `${tampons().length}/${MONUMENTS.length} tampons`;
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));

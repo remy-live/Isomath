@@ -1,6 +1,6 @@
-/* Les circuits : dix pour le Grand Prix, en deux coupes, et trois pour le garage. points : le tracé [x, y, z] dans un monde de 64 carreaux de côté (kart/piste.js en fait une boucle lisse ; la ligne de départ est au premier point) ; w : la demi-largeur de la chaussée.
+/* Les circuits : dix pour le Grand Prix, en deux coupes, trois pour le garage, et celui de la poursuite (kart/poursuite.js). points : le tracé [x, y, z] dans un monde de 64 carreaux de côté (kart/piste.js en fait une boucle lisse ; la ligne de départ est au premier point) ; w : la demi-largeur de la chaussée.
    turbos [où, côté], sauts et pieces [où, côté, combien] : « où » est une fraction du tour ; côté : 0 à gauche, 1 au milieu, 2 à droite. Les portes se placent toutes seules (kart/portes.js), et ce qui gênerait une réponse s'écarte. ciel : l'ambiance du circuit (les mêmes champs que game/themes.js), brume : ce qu'on ne voit plus au loin ; sol : le grain du terrain. La lumière, l'astre, les nuages et la matière de la route : render/gl-course.js.
-   Le terrain et le décor : kart/decors.js, kart/decors-legendes.js, kart/decors-garage.js. */
+   Le terrain et le décor : kart/decors.js, kart/decors-legendes.js, kart/decors-garage.js, kart/decors-rail.js. */
 import { rgbf } from '../game/themes.js';
 
 const JOUR = { mode: 0, light: [0.46, 0.46, 0.72], tint: [1, 1, 1], sun: [0.62, -0.44], shadow: 0.225, shadowCol: [0.08, 0.1, 0.2], glint: 1, glintCol: [1, 1, 1], lineCol: [0.06, 0.09, 0.16, 0.2] };
@@ -73,12 +73,21 @@ export const CIRCUITS = [
     points: [[31, 12, 0.5], [44, 12, 0.5], [52, 20, 0.8], [50, 32, 1.4], [40, 37, 2.0], [37, 47, 1.6], [27, 52, 0.9], [15, 48, 0.6], [12, 37, 0.5], [21, 30, 0.6], [14, 21, 0.5], [20, 12.5, 0.5]],
     turbos: [[0.06, 1], [0.42, 0], [0.7, 1]], pieces: [[0.1, 0, 5], [0.25, 1, 4], [0.5, 2, 5], [0.8, 0, 4]],
     ciel: ciel('#3f97e8', '#e4f3ff', { nuages: [0.4, 0.2, 0.004], shadow: 0.2 }), brume: 0.017, sol: [0.12, 0.3, 0.3, 0], porte: '#0ea5e9',
-    piste: { matiere: 'bitume', deborde: 0, sol: '#737c8a', sol2: '#737c8a', trait: '#ffffff', milieu: true, bord: '#e2e8f0', vib: ['#0ea5e9', '#ffffff'], cote: '#cbd5e1', talus: '#b8c3cf', pont: '#94a3b8' }, barriere: { h: 0.2, cols: ['#ffffff', '#0ea5e9'], haut: '#f8fafc' }, dessous: '#64748b' }
+    piste: { matiere: 'bitume', deborde: 0, sol: '#737c8a', sol2: '#737c8a', trait: '#ffffff', milieu: true, bord: '#e2e8f0', vib: ['#0ea5e9', '#ffffff'], cote: '#cbd5e1', talus: '#b8c3cf', pont: '#94a3b8' }, barriere: { h: 0.2, cols: ['#ffffff', '#0ea5e9'], haut: '#f8fafc' }, dessous: '#64748b' },
+  /* la poursuite : le voleur du train de nuit s'enfuit en kart */
+  { id: 'rail', poursuite: 'traindenuit', nom: 'La Voie de la Lune', mot: 'Rattrape le voleur du train de nuit', w: 2, noie: -9, musique: [52, 'nuit'],
+    points: [[31, 9, 0.7], [45, 9, 0.8], [54, 16, 1.2], [53, 27, 1.7], [44, 32, 2.0], [46, 42, 1.5], [53, 49, 1.0], [46, 56, 0.8], [33, 53, 1.1], [23, 47, 1.5], [15, 52, 1.0], [9, 43, 0.7], [15, 33, 1.0], [24, 30, 1.6], [20, 21, 1.2], [10, 18, 0.7], [18, 9, 0.7]],
+    turbos: [[0.08, 1], [0.27, 2], [0.5, 0], [0.7, 1], [0.9, 2]], sauts: [0.425], pieces: [[0.11, 0, 4], [0.21, 2, 5], [0.38, 1, 4], [0.55, 2, 4], [0.66, 0, 5], [0.8, 1, 4], [0.95, 0, 4]],
+    ciel: ciel('#060b22', '#2c3f73', { astre: [0.2, 0.36], nuages: [0.34, 0.18, 0.003], nuaC: [0.36, 0.42, 0.62], nuaO: [0.11, 0.14, 0.3], tint: [0.84, 0.93, 1.18], night: 1, sun: [0.55, 0.42], shadow: 0.2, shadowCol: [0.02, 0.03, 0.1], light: [0.35, 0.4, 0.82], lineCol: [0, 0, 0, 0.3], waterA: '#10264d', waterB: '#2c5590', glint: 1.4 }), brume: 0.018, sol: [0.35, 0.9, 0.3, 0], porte: '#facc15',
+    piste: { matiere: 'bitume', deborde: 0.9, sol: '#4f5870', sol2: '#4a536a', trait: '#fef3c7', milieu: true, bord: '#6b7690', vib: ['#facc15', '#1e293b'], cote: '#3f5f50', talus: '#365546', pont: '#6f7892', neon: true }, barriere: { h: 0.22, cols: ['#facc15', '#334155', '#94a3b8', '#334155'], haut: '#1e293b' }, dessous: '#33405c' }
 ];
-/* deux coupes : dans chacune, les circuits s'ouvrent l'un après l'autre ; et le garage, ouvert dès qu'un calcul est à réparer */
+/* deux coupes : dans chacune, les circuits s'ouvrent l'un après l'autre ; la poursuite, ouverte quand son enquête est finie ; et le garage, ouvert dès qu'un calcul est à réparer */
 export const COUPES = [
   { nom: 'Coupe du Détective', circuits: ['plage', 'montagne', 'ville', 'volcan', 'neopolis'] },
   { nom: 'Coupe des Légendes', circuits: ['jungle', 'pyramides', 'bonbons', 'ocean', 'manoir'] },
+  { nom: 'La poursuite', poursuite: true, circuits: ['rail'] },
   { nom: 'Le Garage', garage: true, circuits: ['atelier', 'casse', 'essai'] }
 ];
+/* ceux où l'on court contre les autres */
+export const COURSES = CIRCUITS.filter(c => !c.garage && !c.poursuite);
 export const circuitDe = id => CIRCUITS.find(c => c.id === id) || CIRCUITS[0];

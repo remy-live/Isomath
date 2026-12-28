@@ -66,8 +66,8 @@ function build() {
   body.append(section("L'aventure des nombres", 'Un clic lance le chapitre, même s\'il n\'est pas encore débloqué.', el('div', { className: 'tt-scroll' }, adv)));
 
   /* --- le Grand Prix : une ligne par circuit --- */
-  const gp = el('table', { className: 'tt' }, el('tr', {}, ...['Circuit', 'Course', 'Dernier tour, ou erreur au garage', 'Arrivée'].map(t => el('th', { textContent: t }))));
-  for (const C of CIRCUITS) gp.append(tr(el('td', { className: 'tt-name', textContent: C.nom }), ...[['depart', 'Partir'], C.garage ? ['lecon', 'Erreur'] : ['tour', 'Dernier tour'], ['podium', 'Arrivée']].map(([k, t]) => el('td', {}, cell(`k:${C.id}:${k}`, t, `${C.nom} : ${t.toLowerCase()}`, () => essayerGrandPrix(C.id, k))))));
+  const gp = el('table', { className: 'tt' }, el('tr', {}, ...['Circuit', 'Course', 'Dernier tour, voleur presque pris, ou erreur au garage', 'Arrivée'].map(t => el('th', { textContent: t }))));
+  for (const C of CIRCUITS) gp.append(tr(el('td', { className: 'tt-name', textContent: C.nom }), ...[['depart', 'Partir'], C.garage ? ['lecon', 'Erreur'] : ['tour', C.poursuite ? 'Presque pris' : 'Dernier tour'], ['podium', 'Arrivée']].map(([k, t]) => el('td', {}, cell(`k:${C.id}:${k}`, t, `${C.nom} : ${t.toLowerCase()}`, () => essayerGrandPrix(C.id, k))))));
   body.append(section('Le Grand Prix', 'Tous les circuits sont ouverts pendant le debug. « Arrivée » joue la course d\'un coup, sans une erreur.', el('div', { className: 'tt-scroll' }, gp)));
 
   /* --- affaires express : une ligne par modèle, une case par niveau --- */

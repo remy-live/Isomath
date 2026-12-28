@@ -11,6 +11,7 @@ import { lessonAgain, notionsOf, startLesson } from './lecons.js';
 import { S } from './state.js';
 import { W } from './world.js';
 import { MARKS } from '../render/guide-marks.js';
+import { axeY } from '../world/kit.js';
 
 const TROP = 3, PRES = 0.3;   /* PRES : à combien du but on accepte la réponse (sur la Place de l'Étoile, des points tombent entre deux carreaux) */
 /* demande : la question ; suite : la même, quand on vient de trouver le nombre d'avant ; lui : la même, quand l'énoncé parle de deux points, l'animal à trouver et l'endroit où l'apporter */
@@ -42,7 +43,7 @@ export function donnees(text) {
 }
 
 /* ---------- chercher ---------- */
-const pas = () => MARKS.unit, bornes = a => (a === 'z' ? [W.floors.min, W.floors.max] : W.C.land.map(v => v - W.C.math[a === 'x' ? 'ox' : 'oy']));
+const pas = () => MARKS.unit, bornes = a => (a === 'z' ? [W.floors.min, W.floors.max] : (a === 'x' ? W.C.land : axeY(W.C)).map(v => v - W.C.math[a === 'x' ? 'ox' : 'oy']));
 /* la question suivante part de là où est le détective */
 function ouvrir() { const a = FIND.todo[FIND.i], m = toMath(W.player.x, W.player.y); Object.assign(FIND, { v: a === 'z' ? W.floor : Math.round(m[a === 'x' ? 0 : 1] / pas()) * pas(), bad: null, errs: 0 }); }
 /* commencer, ou continuer : rend vrai tant qu'il reste quelque chose à trouver */

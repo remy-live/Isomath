@@ -1,5 +1,6 @@
 /* Les écrans du Grand Prix : le choix du circuit, la course (le calcul et ses réponses, la place, le tour, les commandes au doigt), la pause et l'arrivée. La course elle-même : kart/grand-prix.js.
    Au doigt : on glisse, et le kart suit ; toucher l'écran d'un côté, ou une réponse, change de file. Sans l'aide à la conduite, glisser tourne le volant. Au clavier : les flèches, ou Q et D ; Échap : pause ; 1, 2, 3… : une réponse. */
+import { CITY_DEFS } from '../cities/index.js';
 import { $, ecranL, escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
 import { SFX } from '../game/audio.js';
@@ -10,9 +11,10 @@ import { COULEURS, STYLES } from '../kart/bolides.js';
 import { NIVEAUX } from '../kart/calculs.js';
 import { circuitDe, CIRCUITS, COUPES } from '../kart/circuits.js';
 import { enPanne } from '../kart/garage.js';
-import { chargerCircuit, choisirFile, circuitApres, circuitAvant, circuitOuvert, entrerGrandPrix, ETOILES, finLecon, KART, kartSave, mener, partir, retourMenu, sortirGrandPrix, stepGrandPrix, TOURS, VITESSES } from '../kart/grand-prix.js';
+import { chargerCircuit, choisirFile, circuitApres, circuitAvant, circuitOuvert, entrerGrandPrix, ETOILES, finLecon, KART, kartSave, mener, partir, presquePris, retourMenu, sortirGrandPrix, stepGrandPrix, TOURS, VITESSES } from '../kart/grand-prix.js';
 import { tracer } from '../kart/piste.js';
 import { fileDe, FILES, largeurFile, REPONSES } from '../kart/portes.js';
+import { METRES } from '../kart/poursuite.js';
 import { BRUITS, couperMoteur, pauseMusique } from '../kart/sons.js';
 import { openHome, renderProgress } from './hud.js';
 import { aReviser, reviser } from './kart-revision.js';
@@ -20,7 +22,7 @@ import { hail, paint } from './paint.js';
 import { fillModels } from './vitrine.js';
 
 const fmtTemps = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`, rang = n => (n === 1 ? '1er' : `${n}e`);
-let pret = false, dernier = null;
+let pret = false, dernier = null, suite = null;   /* suite : ce qui vient après une poursuite lancée par une enquête */
 
 /* le dessin d'un circuit, vu de haut */
 const dessins = new Map();
@@ -44,7 +46,7 @@ function bati() {
   <div class="k-ecran" id="kLecon"><div class="k-boite petite"><h2 id="kLeconT"></h2><p class="k-aide non" id="kLeconA"></p><button class="pbtn green k-go" id="kLeconOk">J'ai compris</button></div></div>
   <div class="k-ecran bas" id="kFin"><div class="k-boite" id="kBilan"></div></div>`;
   const clic = (id, f) => $(id).addEventListener('click', () => { SFX.ensure(); SFX.click(); f(); });
-  clic('kQuitter', sortirGrandPrix); clic('kPartir', depart); clic('kReprendre', () => pause(false)); clic('kRecommencer', depart); clic('kAutre', menu); clic('kPause', () => pause(true)); clic('kLeconOk', () => { SFX.click(); $('kLecon').classList.remove('show'); finLecon(); pauseMusique(); });
+  clic('kQuitter', sortirGrandPrix); clic('kPartir', depart); clic('kReprendre', () => pause(false)); clic('kRecommencer', depart); clic('kAutre', () => (suite ? sortirGrandPrix() : menu())); clic('kPause', () => pause(true)); clic('kLeconOk', () => { SFX.click(); $('kLecon').classList.remove('show'); finLecon(); pauseMusique(); });
   $('kChoix').addEventListener('pointerdown', e => { const b = e.target.closest('[data-f]'); if (b) { e.stopPropagation(); choisirFile(Number(b.dataset.f)); } });
   /* au clavier : on garde la touche appuyée ; deux touches opposées s'annulent */
   const tenus = new Map(), maj = () => { KART.dir = Math.max(-1, Math.min(1, [...tenus.values()].reduce((a, b) => a + b, 0))); };
@@ -67,17 +69,23 @@ function bati() {
 /* ---------- le choix ---------- */
 const chip = (cle, v, t, actif) => { const on = String(v) === String(actif) ? ' class="on"' : ''; if (cle === 'couleur') return `<button data-v="${v}"${on} style="--c:${COULEURS[v][0]};--d:${COULEURS[v][1]}" aria-label="Couleur ${v + 1}"></button>`; return `<button data-v="${v}"${on}>${cle === 'style' ? `<canvas data-model="bolide:${v}/${kartSave().couleur}" data-size="76"></canvas>` : ''}${t}</button>`; };
 const regle = (titre, cle, liste, actif) => `<div class="k-regle" data-cle="${cle}"><b>${titre}</b><span class="k-chips">${liste.map(([v, t]) => chip(cle, v, t, actif)).join('')}</span></div>`;
+/* sous le nom d'un circuit : ce qu'il faut finir pour l'ouvrir, ou ce qu'on y a déjà fait. c : ses records ; o : il est ouvert */
+function legende(C, c, o) {
+  if (!o && !C.garage) return typo(`Finis d'abord ${C.poursuite ? `l'enquête « ${escHtml(CITY_DEFS[C.poursuite].label)} »` : `« ${escHtml(circuitDe(circuitAvant(C.id)).nom)} »`}`);
+  if (!c || C.garage) return typo(escHtml(C.mot));
+  const t = c.temps[kartSave().vitesse]; return `<span class="k-et">${'★'.repeat(c.etoiles)}${'☆'.repeat(3 - c.etoiles)}</span> ${[C.poursuite ? '' : rang(c.place), t && fmtTemps(t)].filter(Boolean).join(' • ')}`;
+}
 function dessinerMenu() {
-  const R = kartSave(), pannes = enPanne().length; $('kCircuits').innerHTML = COUPES.map(U => `<section${U.garage ? ' class="garage"' : ''}><h3>${escHtml(U.nom)}${U.garage ? ` <span class="k-pannes${pannes ? '' : ' rien'}">${pannes ? combien(pannes) : 'rien à réparer'}</span>` : ''}</h3>${U.garage ? '<p>Répare ton kart : ici, seuls reviennent les calculs que tu as ratés.</p>' : ''}<div class="k-rangee">${U.circuits.map(circuitDe).map(C => { const c = R.circuits[C.id], o = circuitOuvert(C.id), t = c && c.temps[R.vitesse]; return `<button class="k-carte${KART.C.id === C.id ? ' on' : ''}" data-id="${C.id}"${o ? '' : ' disabled'}>${dessinCircuit(C).svg}<b>${escHtml(C.nom)}</b><small>${C.garage ? escHtml(C.mot) : !o ? typo(`Finis d'abord « ${escHtml(circuitDe(circuitAvant(C.id)).nom)} »`) : c ? `<span class="k-et">${'★'.repeat(c.etoiles)}${'☆'.repeat(3 - c.etoiles)}</span> ${rang(c.place)}${t ? ` • ${fmtTemps(t)}` : ''}` : escHtml(C.mot)}</small></button>`; }).join('')}</div></section>`).join('');
+  const R = kartSave(), pannes = enPanne().length; $('kCircuits').innerHTML = COUPES.map(U => `<section${U.garage ? ' class="garage"' : ''}><h3>${escHtml(U.nom)}${U.garage ? ` <span class="k-pannes${pannes ? '' : ' rien'}">${pannes ? combien(pannes) : 'rien à réparer'}</span>` : ''}</h3>${U.garage ? '<p>Répare ton kart : ici, seuls reviennent les calculs que tu as ratés.</p>' : ''}<div class="k-rangee">${U.circuits.map(circuitDe).map(C => { const c = R.circuits[C.id], o = circuitOuvert(C.id); return `<button class="k-carte${KART.C.id === C.id ? ' on' : ''}" data-id="${C.id}"${o ? '' : ' disabled'}>${dessinCircuit(C).svg}<b>${escHtml(C.nom)}</b><small>${legende(C, c, o)}</small></button>`; }).join('')}</div></section>`).join('');
   $('kReglages').innerHTML = regle('Calculs', 'niveau', NIVEAUX, R.niveau) + regle('Réponses à chaque porte', 'reponses', REPONSES.map(n => [n, n]), R.reponses) + regle('Vitesse', 'vitesse', VITESSES, R.vitesse) + regle('Aide à la conduite', 'aide', [[true, 'Oui'], [false, 'Non']], R.aide) + regle('Couleur', 'couleur', COULEURS.map((_, i) => [i, '']), R.couleur) + regle('Bolide', 'style', Object.entries(STYLES).map(([k, s]) => [k, s.nom.replace(/^L[ea] /, '').replace(/^./, m => m.toUpperCase())]), R.style);
   $('kCircuits').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { SFX.click(); chargerCircuit(b.dataset.id); dessinerMenu(); }));
   $('kReglages').querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { const q = b.closest('[data-cle]').dataset.cle, v = b.dataset.v; R[q] = q === 'aide' ? v === 'true' : q === 'couleur' || q === 'reponses' ? Number(v) : v; SFX.click(); saveGame(); dessinerMenu(); }));
   fillModels($('kReglages')); { const o = $('kCircuits').querySelector('.on'), L = o.parentElement; L.scrollLeft = o.offsetLeft - (L.clientWidth - o.clientWidth) / 2; }
 }
 /* d'office, le prochain circuit à découvrir */
-const prochain = () => { const { circuits } = kartSave(); return (CIRCUITS.find(c => !c.garage && !circuits[c.id] && circuitOuvert(c.id)) || CIRCUITS[0]).id; };
+const prochain = () => { const { circuits } = kartSave(); return (CIRCUITS.find(c => !c.garage && !c.poursuite && !circuits[c.id] && circuitOuvert(c.id)) || CIRCUITS[0]).id; };
 function menu() { retourMenu(); $('kArret').classList.remove('show'); $('kFin').classList.remove('show'); $('kCourse').classList.remove('show'); $('kMenu').classList.add('show'); dessinerMenu(); $('kCircuits').querySelector('.on').scrollIntoView({ block: 'nearest' }); }
-function depart() { for (const id of ['kMenu', 'kArret', 'kFin', 'kLecon']) $(id).classList.remove('show'); dernier = null; $('kCourse').classList.add('show'); partir(); }
+function depart() { $('kAutre').textContent = suite ? 'Arrêter la poursuite' : 'Changer de circuit'; for (const id of ['kMenu', 'kArret', 'kFin', 'kLecon']) $(id).classList.remove('show'); dernier = null; $('kCourse').classList.add('show'); partir(); }
 function pause(on) { if (KART.phase !== 'course' && KART.phase !== 'compte') return; KART.pause = on; if (on) { couperMoteur(); KART.dir = 0; } else pauseMusique(); $('kArret').classList.toggle('show', on); }
 
 /* on l'ouvre de l'accueil, du menu, du tableau de test ou de l'adresse (?mode=kart) ; id : un circuit, d'office */
@@ -86,9 +94,15 @@ export function openGrandPrix(id = null) {
   entrerGrandPrix(id || prochain(), () => { $('kart').hidden = true; renderProgress(); if (CFG.intro) openHome(); }); $('kart').hidden = false; $('kQuitter').hidden = CFG.mode === 'kart' && !CFG.intro; menu();   /* imposé par la page qui ouvre le jeu : on y reste */
 }
 
-/* pour les essais (debug/tableau.js) ; quoi : 'depart' ; 'tour', le dernier tour ; 'podium', une course déjà finie, sans une erreur ; 'erreurs', pareil, avec des calculs à réviser ; 'lecon', au garage, l'explication après une erreur */
+/* Le voleur d'une enquête s'enfuit en kart (game/investigation.js). voleur : { nom, animal, col, col2 } ; fin : ce qui suit, quand il est pris ou qu'on abandonne */
+export function openPoursuite(id, voleur, fin) {
+  bati(); SFX.ensure(); document.body.classList.add('started'); suite = fin; KART.voleur = voleur;
+  entrerGrandPrix(id, () => { const f = suite; suite = KART.voleur = null; $('kart').hidden = true; renderProgress(); f(); }); $('kart').hidden = false; depart();
+}
+
+/* pour les essais (debug/tableau.js) ; quoi : 'depart' ; 'tour', le dernier tour, ou le voleur tout près ; 'podium', une course déjà finie, sans une erreur ; 'erreurs', pareil, avec des calculs à réviser ; 'lecon', au garage, l'explication après une erreur */
 export function essayerGrandPrix(id, quoi) {
-  openGrandPrix(id); depart(); if (quoi === 'tour') { KART.compte = 0.1; for (const k of KART.karts) k.tour = TOURS - 1; }
+  openGrandPrix(id); depart(); if (quoi === 'tour') { KART.compte = 0.1; if (KART.fuite) presquePris(); else for (const k of KART.karts) k.tour = TOURS - 1; }
   if (quoi === 'podium' || quoi === 'erreurs') { for (let n = 0; n < 9000 && KART.phase !== 'podium'; n++) { KART.auto = quoi === 'podium' || KART.rates.length > 2; stepGrandPrix(1 / 30); } KART.auto = null; }
   if (quoi === 'lecon') { KART.auto = false; for (let n = 0; n < 3000 && !KART.pause; n++) stepGrandPrix(1 / 30); KART.auto = null; }
 }
@@ -97,14 +111,14 @@ export function essayerGrandPrix(id, quoi) {
 const mettre = (id, txt) => { const e = $(id); if (e.textContent !== txt) e.textContent = txt; };
 export function tickGrandPrix() {
   if (KART.phase === 'podium' && KART.bilan) { if (!$('kFin').classList.contains('show')) fin(); return; }
-  const k = KART.moi, C = $('kCompte'); if (!k || KART.phase === 'menu') return; const n = Math.ceil(KART.compte), txt = KART.phase === 'compte' ? (n > 3 ? '' : String(n)) : KART.phase === 'course' && KART.t < 1 ? 'Partez !' : KART.phase === 'arrivee' ? (KART.garage ? 'Réparé !' : `${rang(k.place)} !`) : ''; if (C.textContent !== txt) { C.textContent = txt; C.classList.remove('pop'); void C.offsetWidth; if (txt) C.classList.add('pop'); }
-  const G = KART.garage; if (KART.lecon && KART.pause) montrerLecon(KART.lecon.q);
-  mettre('kPlace', G ? `${G.faits}/${G.total}` : rang(k.place)); mettre('kTour', G ? (G.faits > 1 ? 'réparés' : 'réparé') : k.tour >= TOURS ? 'Dernier tour !' : `Tour ${Math.max(1, k.tour)}/${TOURS}`); mettre('kOr', `${k.pieces}`);
+  const k = KART.moi, C = $('kCompte'); if (!k || KART.phase === 'menu') return; const n = Math.ceil(KART.compte), txt = KART.phase === 'compte' ? (n > 3 ? '' : String(n)) : KART.phase === 'course' && KART.t < 1 ? 'Partez !' : KART.phase === 'arrivee' ? (KART.garage ? 'Réparé !' : KART.fuite ? 'Attrapé !' : `${rang(k.place)} !`) : ''; if (C.textContent !== txt) { C.textContent = txt; C.classList.remove('pop'); void C.offsetWidth; if (txt) C.classList.add('pop'); }
+  const G = KART.garage, F = KART.fuite; if (KART.lecon && KART.pause) montrerLecon(KART.lecon.q);
+  mettre('kPlace', F ? `${Math.max(0, Math.round(F.ecart * METRES))} m` : G ? `${G.faits}/${G.total}` : rang(k.place)); mettre('kTour', F ? (F.ecart < 5 ? 'Tu y es presque !' : 'à rattraper') : G ? (G.faits > 1 ? 'réparés' : 'réparé') : k.tour >= TOURS ? 'Dernier tour !' : `Tour ${Math.max(1, k.tour)}/${TOURS}`); mettre('kOr', `${k.pieces}`);
   const q = KART.porte && KART.phase !== 'arrivee' && !KART.lecon ? KART.porte.q : null, cle = q && q.t + KART.poses; $('kCalcul').classList.toggle('vide', !q);
   if (q && cle !== dernier) { dernier = cle; $('kTexte').innerHTML = paint(typo(q.t)); $('kCalcul').style.setProperty('--n', Math.max(9, q.t.length)); $('kChoix').style.setProperty('--m', q.choix.length); $('kChoix').innerHTML = q.choix.map((c, i) => `<button data-f="${i}" style="--c:${FILES[i]}">${c}</button>`).join(''); $('kCalcul').classList.remove('pop'); void $('kCalcul').offsetWidth; $('kCalcul').classList.add('pop'); }
   const ici = kartSave().aide ? fileDe(KART.piste.P, k.vise) : fileDe(KART.piste.P, k.d); [...$('kChoix').children].forEach((b, i) => b.classList.toggle('on', ici === i));   /* la réponse vers laquelle on roule */
   $('kGeste').hidden = !fingers() || KART.phase !== 'course' || KART.t > 7 || !!KART.lecon;
-  const f = KART.flash, F = $('kFlash'), t = f ? typo(f.txt) : KART.phase === 'course' && !KART.lecon && kartSave().courses === 0 && KART.t < 9 ? (fingers() ? 'Glisse ton doigt : le kart te suit !' : 'Les flèches ← et → changent de file.') : ''; if (F.textContent !== t) F.textContent = t; F.className = `k-flash${f ? (f.ok ? ' ok' : ' non') : t ? ' mot' : ''}`;
+  const f = KART.flash, e = $('kFlash'), t = f ? typo(f.txt) : KART.phase === 'course' && !KART.lecon && F && KART.t < 4 ? `Rattrape ${F.voleur.nom} !` : !Object.keys(kartSave().circuits).length && KART.t < 9 ? (fingers() ? 'Glisse ton doigt : le kart te suit !' : 'Les flèches ← et → changent de file.') : ''; if (e.textContent !== t) e.textContent = t; e.className = `k-flash${f ? (f.ok ? ' ok' : ' non') : t ? ' mot' : ''}`;
   mini();
 }
 function mini() {
@@ -126,10 +140,22 @@ function finGarage() {
   for (const [id, f] of [['kFinAutre', sortir], ['kFinGarage', auGarage]]) { const b = $(id); if (b) b.addEventListener('click', () => { SFX.click(); f(); }); } $('kCourse').classList.remove('show'); $('kFin').classList.add('show');
 }
 
+/* ---------- la fin d'une poursuite ---------- */
+function finPoursuite() {
+  const B = KART.bilan, F = KART.fuite, n = aReviser(B.rates).length, reste = n && !B.revu;
+  $('kBilan').innerHTML = `<header><h2>${typo(hail(`${escHtml(F.voleur.nom)} est attrapé ! Bravo, détective !`))}</h2></header><div class="k-corps"><div class="k-et grand" aria-label="${B.etoiles} étoiles sur 3">${'★'.repeat(B.etoiles)}${'☆'.repeat(3 - B.etoiles)}</div>
+    <p class="k-temps">${fmtTemps(B.temps)}${B.record ? (B.vieux ? ' : ton record est battu !' : '') : ` • ton record : ${fmtTemps(B.vieux)}`} • ${B.justes} ${B.justes > 1 ? 'calculs justes' : 'calcul juste'} sur ${B.poses} • +${B.xp} XP</p>
+    ${!n ? '<div class="k-revoir bien"><b>Aucune erreur !</b></div>' : reste ? `<div class="k-revoir"><b>${n > 1 ? `${n} calculs à revoir` : 'Un calcul à revoir'}, puis tu repars !</b></div>` : `<div class="k-revoir bien"><b>Tu sais maintenant</b>${aReviser(B.rates).map(q => `<span>${paint(typo(q.dit))}</span>`).join('')}</div>`}</div>
+    <footer>${reste ? '<button class="pbtn green k-go" id="kFinRevoir">Réviser</button>' : suite ? '<button class="pbtn green k-go" id="kFinSuite">Continuer l\'enquête</button>' : '<button class="pbtn" id="kFinAutre">Les circuits</button><button class="pbtn green" id="kFinEncore">Rejouer</button>'}</footer>`;
+  const clic = (id, f) => { const b = $(id); if (b) b.addEventListener('click', () => { SFX.click(); f(); }); };
+  clic('kFinRevoir', () => reviser($('kBilan'), B.rates, k => { Object.assign(B, { revu: true, xp: B.xp + k }); SAVE.xp = (SAVE.xp || 0) + k; saveGame(); BRUITS.partez(); fin(); }));
+  clic('kFinSuite', sortirGrandPrix); clic('kFinAutre', menu); clic('kFinEncore', depart); $('kCourse').classList.remove('show'); $('kFin').classList.add('show');
+}
+
 /* ---------- l'arrivée ---------- */
 /* le bilan ; s'il y a eu des erreurs, on les révise (ui/kart-revision.js) avant de repartir */
 function fin() {
-  if (KART.garage) { finGarage(); return; } const B = KART.bilan, pannes = enPanne().length, apres = circuitApres(KART.C.id), suivant = apres && circuitOuvert(apres) ? circuitDe(apres) : null, n = aReviser(B.rates).length, reste = n && !B.revu;
+  if (KART.garage) { finGarage(); return; } if (KART.fuite) { finPoursuite(); return; } const B = KART.bilan, pannes = enPanne().length, apres = circuitApres(KART.C.id), suivant = apres && circuitOuvert(apres) ? circuitDe(apres) : null, n = aReviser(B.rates).length, reste = n && !B.revu;
   $('kBilan').innerHTML = `<header><h2>${hail(B.revu ? 'Révision réussie ! Bravo, détective !' : B.place === 1 ? 'Premier ! Bravo, détective !' : B.place <= 3 ? `${rang(B.place)}, sur le podium ! Bravo, détective !` : `${rang(B.place)} sur ${KART.karts.length}. Belle course !`)}</h2></header><div class="k-corps">
     <div class="k-et grand" aria-label="${B.etoiles.filter(Boolean).length} étoiles sur 3">${B.etoiles.map(e => (e ? '★' : '☆')).join('')}</div>
     ${B.revu ? '' : `<ul class="k-buts">${ETOILES.map((t, k) => `<li class="${B.etoiles[k] ? 'ok' : ''}">${t}${k === 2 ? ` : ${B.justes} sur ${B.poses}` : ''}</li>`).join('')}</ul>`}

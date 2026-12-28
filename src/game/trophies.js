@@ -110,7 +110,7 @@ export const TROPHIES = {
   foret: ['Le champignon enchanté', 'champignon', '#dc2626', '#f8fafc'], nuages: ['Le nuage en coton', 'nuage', '#f8fafc', '#e0f2fe'], bonbons: ['La sucette royale', 'sucette', '#ec4899', '#fef9c3'],
   abysses: ['Le coquillage nacré', 'coquillage', '#f9a8d4', '#fdf2f8'], glaces: ['Le flocon de cristal', 'cristal', '#7dd3fc', '#e0f2fe'], robots: ['Le robot miniature', 'robot', '#94a3b8', '#22d3ee'],
   dinos: ['L\'œuf de dinosaure', 'oeuf', '#fde68a', '#84cc16'], neopolis: ['La Flèche de Néopolis', 'fleche', '#22d3ee', '#e879f9'],
-  miroir: ['Le petit miroir doré', 'miroir', '#e0b040', '#cfeafe'], eiffel: ['La petite Tour Eiffel', 'eiffel', '#a47b53', '#c49a6c'], newyork: ['La petite statue de la Liberté', 'liberte', '#86c0ab', '#facc15'], kheops: ['La pyramide à pointe d\'or', 'assises', '#d6b87f', '#facc15']
+  miroir: ['Le petit miroir doré', 'miroir', '#e0b040', '#cfeafe'], eiffel: ['La petite Tour Eiffel', 'eiffel', '#a47b53', '#c49a6c'], newyork: ['La petite statue de la Liberté', 'liberte', '#86c0ab', '#facc15'], kheops: ['La pyramide à pointe d\'or', 'assises', '#d6b87f', '#facc15'], traindenuit: ['La locomotive de minuit', 'loco', '#1f2937', '#e0b040']
 };
 
 /* les morceaux d'un trophée, posés autour de (0 ; 0) */

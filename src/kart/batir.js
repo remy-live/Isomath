@@ -5,6 +5,7 @@ import { makeBoxPart, makeCylPart, makeRodPart } from '../geom/primitives.js';
 import { dureeVol, elan, PESANTEUR, TURBO } from './conduite.js';
 import { GARAGE } from './decors-garage.js';
 import { LEGENDES } from './decors-legendes.js';
+import { POURSUITES } from './decors-rail.js';
 import { DECORS } from './decors.js';
 import { auPoint, cadre, ecartS, tracer } from './piste.js';
 import { avantPorte, FILES, largeurFile, placerPortes, portique } from './portes.js';
@@ -128,7 +129,7 @@ function lampes(parts) {
 /* ---------- tout le circuit ---------- */
 /* choix : { files : le nombre de réponses, ecart : la distance entre deux portes, v : la vitesse de pointe } */
 export function batir(C, { files, ecart, v }) {
-  const P = tracer(C.points, C.w, files), D = DECORS[C.id] || LEGENDES[C.id] || GARAGE[C.id], rnd = mulberry32(C.id.length * 1009 + 3), parts = [], sauts = (C.sauts || []).map(u => ({ s: u * P.len, vol: TREMPLIN.long + v * TURBO * dureeVol(v * TURBO) }));
+  const P = tracer(C.points, C.w, files), D = DECORS[C.id] || LEGENDES[C.id] || GARAGE[C.id] || POURSUITES[C.id], rnd = mulberry32(C.id.length * 1009 + 3), parts = [], sauts = (C.sauts || []).map(u => ({ s: u * P.len, vol: TREMPLIN.long + v * TURBO * dureeVol(v * TURBO) }));
   const portes = placerPortes(P, ecart, sauts).map((s, i) => ({ i, s, q: null, vu: 0 })), loinDesPortes = (s, av, ap) => portes.every(q => { const e = ecartS(P, q.s, s); return e > av || e < -ap; });
   const T = D.relief ? terrain(P, C, D.relief, D.teinte) : { part: null, sol: () => -1e3, loin: null };
   if (T.part) parts.push(T.part);

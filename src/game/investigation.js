@@ -33,12 +33,13 @@ import { traceHeading } from './traces.js';
 import { doorAction, enterDoor } from './trials.js';
 import { TROPHIES, trophyParts } from './trophies.js';
 import { variante } from './variantes.js';
-import { doVisitAction, visitAction } from './visit.js';
+import { doVisitAction, visitAction, visiting } from './visit.js';
 import { emote, W } from './world.js';
 import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
 import { renderProgress } from '../ui/hud.js';
 import { inputVec } from '../ui/input.js';
+import { openPoursuite } from '../ui/kart-panel.js';
 import { doMaison, enterMaison } from '../ui/maison-panel.js';
 import { openPasseport } from '../ui/passeport-panel.js';
 import { toast } from '../ui/toast.js';
@@ -110,12 +111,17 @@ export function solveStep() {
     const stars = clamp(3 - (helped ? 1 : 0) - S.quizFails, 1, 3), pov = again ? null : earnPov(stars);   /* se tromper ne coûte rien, se faire donner le point coûte une étoile */
     p.stars[p.step] = again ? Math.max(stars, p.stars[p.step] || 0) : stars; p.step = next; delete p.back; p.fails = 0;   /* une étape refaite (game/etapes.js) : on reprend l'enquête où elle en était */
     clearDraft(); saveGame(); renderProgress();
-    if (last) chapterDone(pov, st.quiz ? null : st);
+    if (last && st.poursuite && !visiting()) laPoursuite(st, () => chapterDone(pov)); else if (last) chapterDone(pov, st.quiz ? null : st);
   };
   const who = st.who ? st.who.name : '';
   if (inBubble) { tellTale(spoken(st), next); done(); return; }
   if (!st.quiz) { done(); return; }   /* la fin de l'enquête : la dernière réplique et le résultat, dans une seule fenêtre */
   openDlg([{ who: who ? '❓ ' + who : '❓ Question du détective', tale: st.found, text: st.quiz.q, quiz: st.quiz }], done);
+}
+
+/* Le voleur s'enfuit en kart (poursuite, sur la dernière étape : le circuit) : on le rattrape, ou non ; dans les deux cas, l'enquête se termine (suite) */
+function laPoursuite(st, suite) {
+  const w = st.who; openDlg([{ who: w.name, tale: spoken(st), text: 'Prends ton kart ! Roule vers la bonne réponse : elle te donne un turbo.', buttons: [{ label: 'Le laisser filer', cls: '', fn: suite }, { label: 'Le rattraper !', cls: 'green', fn: () => openPoursuite(st.poursuite, { nom: w.name, animal: { kind: w.kind, col: w.col, col2: w.col2, mask: w.mask }, col: w.col, col2: w.col2 }, suite) }] }]);
 }
 
 /* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) ; st : la dernière étape, si sa réplique n'a pas encore été dite */
