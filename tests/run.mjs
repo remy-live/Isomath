@@ -53,6 +53,7 @@ const LIMITS = {
   variantes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   decor: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   lieux: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  miroir: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   maison: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   fetes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   affichage: r => [[r.issues.length === 0, r.issues.join(' ; ')]],

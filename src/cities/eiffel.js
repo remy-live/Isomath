@@ -13,7 +13,7 @@ import { plaque } from '../world/monument.js';
 
 const FER = '#a47b53', FER2 = '#86623f', FER3 = '#c49a6c', CAB = [5.4, 5.45, 6.6, 6.55], H = 3, CX = 6, CY = 6, CIEL = '#cfe6f7', NOIR = '#1f2937';
 const NOMBRES = [['Hauteur', '330 m'], ['Étage 1', '57 m, 345 marches'], ['Étage 2', '115 m, 704 marches'], ['Étage 3', '276 m, 1 665 marches'], ['Sa base', 'un carré de 125 m'], ['Piliers', '4'], ['Ascenseur', '2 m par seconde'], ['Ampoules', '20 000'], ['Elle scintille', '5 min par heure'], ['Peinture', '60 t, tous les 7 ans'], ['Chantier', '2 ans, 2 mois, 5 jours'], ['Inaugurée', 'le 31 mars 1889']];
-const nombres = (C, L, x, y) => plaque(C, L, { x, y, name: 'La plaque de la Tour', text: 'Les vrais nombres de la Tour Eiffel. Garde-les en tête : toute l\'enquête se calcule avec eux.', rows: NOMBRES, source: 'D\'après le site officiel de la Tour Eiffel', again: 'La plaque est à chaque étage : tu peux la relire quand tu veux.' });
+const nombres = (C, L, x, y) => plaque(C, L, { x, y, name: 'La plaque', text: 'Les vrais nombres de la Tour Eiffel. Garde-les en tête : toute l\'enquête se calcule avec eux.', rows: NOMBRES, source: 'D\'après le site officiel de la Tour Eiffel', again: 'La plaque est à chaque étage : tu peux la relire quand tu veux.' });
 
 /* ---------- la charpente : des poutres croisées ---------- */
 const mi = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);

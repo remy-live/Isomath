@@ -44,8 +44,8 @@ export function spawnSideQuests(C, X) {
     SIDE.givers.push({ kind: 'side', quest: kind, id: kind, name: NAMES[Math.floor(rnd() * NAMES.length)], x: at[0], y: at[1], z: C.zAt(at[0], at[1]), yaw: rnd() * 6.28, yaw0: 0,
       look: k.look, sc: k.sc * 1.15, role: k.role === 'kid' ? 'plain' : k.role, seed: rnd() * 10, phase: 0, mv: 0, done: done.includes(kind), ...extra });
   };
-  /* le chien perdu : à un point entier libre, ni sur une chaussée, ni là où l'enquête se joue (étape, animal à ramener, témoin, manipulation) */
-  const busy = [...QUESTS[C.id].steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : []), ...(st.code ? [st.code.sign.at, ...(st.code.paper ? [st.code.paper.at] : [])] : [])]).map(toWorld), ...[...C.npcs, ...W.npcs].map(n => [n.x, n.y]), ...C.gadgets.flatMap(q => [[q.x, q.y], q.mark])];
+  /* le chien perdu : à un point entier libre, ni sur une chaussée, ni là où l'on arrive, ni là où l'enquête se joue (étape, animal à ramener, témoin, manipulation) */
+  const busy = [[C.spawn.x, C.spawn.y], ...QUESTS[C.id].steps.flatMap(st => [st.at, ...(st.deliver ? st.deliver.spots : []), ...(st.code ? [st.code.sign.at, ...(st.code.paper ? [st.code.paper.at] : [])] : [])]).map(toWorld), ...[...C.npcs, ...W.npcs].map(n => [n.x, n.y]), ...C.gadgets.flatMap(q => [[q.x, q.y], q.mark])];
   const quiet = r => X.K.filter(k => { const t = toWorld(k); return NAV.free(t[0], t[1]) && !C.roadAt(t[0], t[1]) && !onTrack(t[0], t[1]) && busy.every(b => Math.hypot(b[0] - t[0], b[1] - t[1]) > r); });
   const calm = [1, 0.75].map(quiet).find(l => l.length) || [];   /* dans un petit lieu très rempli, on se contente d'un peu moins de place */
   if (X.K.length) add('chien', at => {   /* et à bonne distance de son maître : il faut aller le chercher */

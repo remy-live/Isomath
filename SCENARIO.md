@@ -4202,7 +4202,7 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 - 📏 **Le bâton et son ombre** (mesurer) : L'ombre du bâton mesure 3 m. Combien de mètres mesure l'ombre de la Tour, haute de 330 m ? → **495** (L'ombre vaut une fois et demie la hauteur. 330, plus la moitié de 330.)
 - 🥞 **Les crêpes** (acheter) : Tu achètes 3 crêpes avec un billet de 20 €. Combien te rend-il ? → **8** (3 crêpes coûtent 12 €. Puis 20 − 12.)
 
-### Manipulations — étage 1 (57 m)
+### Manipulations — étage 1 (le plancher de verre)
 
 - 📜 **La plaque de la Tour** (lire)
 - 👟 **Le plancher de verre** (sauter sur) : Combien de mètres séparent l'étage 1 de l'étage 2 ? → **58** (115 − 57. De 57 à 60, puis de 60 à 115.)
@@ -4210,14 +4210,14 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 - 🎨 **Les pots de peinture** (ouvrir) : Combien de tonnes de peinture en 35 ans ? → **300** (En 35 ans, on la repeint 5 fois. 5 × 60.)
 - 🔩 **Les rivets dorés** (ramasser) : 5 objets à ramasser. Cinq rivets ! La Tour en a 2 500 000 : il en reste 2 499 995.
 
-### Manipulations — étage 2 (115 m)
+### Manipulations — étage 2 (la grande terrasse)
 
 - 📜 **La plaque de la Tour** (lire)
 - 🔭 **La longue-vue** (regarder dans) : Un bateau est à 800 m. À combien de mètres semble-t-il ? → **80** (10 fois plus près : 800 ÷ 10.)
 - 💡 **Les ampoules** (allumer) : Combien d'ampoules sur chaque face ? → **5000** (20 000 partagé en 4.) : Combien de minutes de scintillement en 3 heures ? → **15** (3 fois 5 minutes.)
 - ⏱️ **La roue de l'ascenseur** (chronométrer) : De l'étage 1 à l'étage 2, il y a 58 m. En combien de secondes les monte-t-il ? → **29** (Combien de fois 2 m dans 58 m ?)
 
-### Manipulations — étage 3 (le sommet, 276 m)
+### Manipulations — étage 3 (le sommet)
 
 - 📜 **La plaque de la Tour** (lire)
 - 📡 **L'antenne** (allumer) : À combien de mètres au-dessus de toi est la pointe ? → **54** (330 − 276. De 276 à 300, puis de 300 à 330.)

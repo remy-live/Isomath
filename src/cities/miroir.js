@@ -93,7 +93,7 @@ export default {
     L.cast(4.3, 6.6, 'Une jumelle', 'jumelle', '« Je suis droitière. Dans le miroir, la fille qui me ressemble écrit de la main gauche ! »');
     L.cast(3.8, 11.6, 'Un photographe', 'vacancier', '« Sur la photo de mon reflet, tout est à l\'envers, même le nom de ma boutique. »');
     L.spot(3, 1.4, 0.9, '🦋', 'Le monde miroir', 'Tout ce qui est à gauche a son reflet à droite. Ton reflet marche avec toi : place-toi bien, et il atteindra ce que toi, tu ne peux pas toucher.');
-    L.spawn(3, 0.7);
+    L.spawn(3, 0.7); C.wander = C.wander.filter(q => q.x < X(GLACE - 0.6));   /* les habitants vivent du côté réel */
     L.dress({ mix: [['buisson', 3, '#4f9a4a', '#f472b6'], ['massif', 2], ['rocher', 1]], n: 5, keep: x => x < 6.2 });
     L.details({ step: 0.55, on: [HERBE2], keep: x => x < 6.6, mix: [['fleur', 3, ['#f472b6', '#facc15', '#ffffff']], ['touffe', 4, ['#6aa85a', '#7bb865']], ['caillou', 1, ['#cbd5c0']], [null, 4, ['']]] });
     /* ---------- le miroir ---------- */
@@ -104,6 +104,8 @@ export default {
     }
     for (const y of [6.4, 7.6]) L.box(GLACE, y, 0.2, 0.2, 1.75, OR, { ghost: true }); L.box(GLACE, 7, 0.22, 1.4, 0.16, OR, { z: 1.75, ghost: true }); P(makeDomePart(X(GLACE), Y(7), 1.91, 0.16, 0.62, 0.34, 14, 5, '#f3d27a', { closeBottom: true }), makeBallPart(X(GLACE), Y(7), 2.3, 0.1, 10, 7, '#7c3aed'));
     for (let k = 0; k < 9; k++) L.anim([makeBallPart(0, 0, 0, 0.028, 6, 4, k % 2 ? '#ffffff' : '#fde68a')], t => { const u = (t * 0.07 + k * 0.618) % 1; return M4.mul(M4.T(X(GLACE), Y(14 * u), 0.7 + 0.5 * Math.sin(t * 1.1 + k * 2)), M4.S(0.4 + 0.6 * Math.abs(Math.sin(t * 2.3 + k)))); });   /* des éclats de lumière courent le long de la glace */
+    L.poi('La maison de la Dame de verre', mx, my, 1.9, 'La maison de la Dame de verre. Dans le miroir, sa cheminée passe de l\'autre côté du toit.');
+    L.poi('Le bassin', 0.75, 5.6, 0.5, 'Le bassin du jardin. L\'eau aussi est un miroir : penche-toi, et tu verras le ciel en bas.');
     L.poi('Le grand miroir', GLACE, 4, H + 0.3, 'Le grand miroir est dressé sur la droite d\'abscisse 7. Un point et son reflet sont à la même distance du miroir, chacun de son côté.');
     /* ---------- ce qui n'a pas de reflet : la porte, les étoiles, le portier ---------- */
     const passage = L.gate(GLACE, 7, 0.3, 1.1);
