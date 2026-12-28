@@ -58,6 +58,11 @@ export function rgbToHex(r, g, b) {
   return '#' + f(r) + f(g) + f(b);
 }
 
+/* la même couleur, tournée de deg degrés sur le cercle des teintes et éclaircie de clair (0 à 1) : le vert de l'herbe devient un violet, sans changer d'ombre */
+export function tourneTeinte(hex, deg, clair = 0) {
+  const a = deg * Math.PI / 180, c = Math.cos(a), k = (1 - c) / 3, q = Math.sqrt(1 / 3) * Math.sin(a), [r, g, b] = hexToRgb(hex), f = (x, y, z) => { const v = x * (c + k) + y * (k - q) + z * (k + q); return v + (255 - v) * clair; };
+  return rgbToHex(f(r, g, b), f(g, b, r), f(b, r, g));
+}
 export function adjustHex(hex, mul) { const [r, g, b] = hexToRgb(hex); return rgbToHex(r * mul, g * mul, b * mul); }
 
 export const tintOf = (hex, a = 1) => { const c = hexToRgb(hex); return [c[0] / 255, c[1] / 255, c[2] / 255, a]; };

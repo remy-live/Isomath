@@ -1,7 +1,7 @@
 /* Les étages : un lieu à plusieurs niveaux et son ascenseur (le Grand Hôtel, cities/hotel.js). L'abscisse, l'ordonnée, et un troisième nombre : l'étage.
    Voir aussi le panneau des boutons (ui/lift-panel.js) et l'aide (game/bulle.js).
    La définition du lieu porte floors : { min, max, H (hauteur d'un étage), cab: [x0, y0, x1, y1] (la cabine, repère de l'énigme), names (étage → son nom), tries (combien de manipulations, tous étages réunis),
-   facade(n) et ground() (les murs extérieurs d'un étage, la rue : world/immeuble.js) }, et build(n) construit l'étage n. Une étape dit le sien : floor (0 par défaut).
+   facade(n) et ground() (les murs extérieurs d'un étage, la rue : world/immeuble.js), plein (de l'étage 0, on voit tout l'immeuble, dessiné en petit par build(0) : la hauteur de chacun de ses étages) }, et build(n) construit l'étage n. Une étape dit le sien : floor (0 par défaut).
    Un seul étage vit à la fois, W.floor : ses gens, ses objets, sa grille de déplacement. Il est toujours à la hauteur 0 du monde ; ceux du dessous ne montrent que leur façade.
    Pendant un trajet, l'étage d'arrivée est déjà chargé : la cabine et la caméra partent de la hauteur de l'étage quitté, et l'on voit passer chaque étage. */
 import { CITY_DEFS } from '../cities/index.js';
@@ -105,15 +105,15 @@ export function drawFloors(I) {
   const H = F.H, L = liftLevel(), top = ASC.ride ? Math.round(L) : W.floor, z = n => (n - W.floor) * H, still = (mesh, h) => I.push({ mesh, M: M4.T(0, 0, h), air: true });
   if (top !== W.floor) still(lot(top), z(top));
   for (let n = F.min; n < top; n++) still(face(n, () => F.facade(n)), z(n));
-  if (top >= 0) still(face('rue', F.ground), z(0));
+  if (top > 0 || (top === 0 && !F.plein)) still(face('rue', F.ground), z(0));
   still(face('socle', F.base), z(F.min));
   const { ox, oy } = W.C.math, [x0, y0, x1, y1] = F.cab, cx = ox + (x0 + x1) / 2, cy = oy + (y0 + y1) / 2, w = x1 - x0, d = y1 - y0;
   /* la gaine : deux rails au fond, de l'étage où l'on est jusqu'au toit ; l'axe des étages, et le numéro de chacun à sa hauteur */
-  const tall = z(F.max) + H * 0.9 - z(top); for (const s of [-1, 1]) pushBox(I, M4.T(cx, cy, z(top)), 0.045, 0.045, tall, '#b08d3c', s * w / 2, d / 2, 0);
-  for (let n = top + 1; n <= F.max; n++) pushBox(I, M4.T(cx, cy, z(n)), w, 0.045, 0.045, '#d4af37', 0, d / 2, 0, true);
-  pushBox(I, M4.T(cx + w / 2 + 0.06, cy - d / 2, z(top)), 0.035, 0.035, z(F.max) - z(top) + 0.75, GREEN, 0, 0, 0, true);
+  const petit = F.plein && top === 0, haut = n => (petit ? F.plein[n] : z(n)), tall = z(F.max) + H * 0.9 - z(top); if (!petit) for (const s of [-1, 1]) pushBox(I, M4.T(cx, cy, z(top)), 0.045, 0.045, tall, '#b08d3c', s * w / 2, d / 2, 0);
+  if (!petit) for (let n = top + 1; n <= F.max; n++) pushBox(I, M4.T(cx, cy, z(n)), w, 0.045, 0.045, '#d4af37', 0, d / 2, 0, true);
+  pushBox(I, M4.T(cx + w / 2 + 0.06, cy - d / 2, z(top)), 0.035, 0.035, haut(F.max) - haut(top) + 0.75, GREEN, 0, 0, 0, true);
   const plate = (n, x, y, h, s) => pushPlate(I, String(n).replace('-', '−'), GREEN, M4.mul(M4.T(x, y, h), M4.RZ(-S.yaw), M4.RX(Math.PI / 2), M4.S(s, s, 1)));
-  for (let n = top; n <= F.max; n++) plate(n, cx + w / 2 + 0.34, cy - d / 2, z(n) + 0.42, n === top ? 1.9 : 1.25);
+  for (let n = top; n <= F.max; n++) plate(n, cx + w / 2 + 0.34, cy - d / 2, haut(n) + 0.42, n === top ? 1.9 : 1.25);
   for (let n = F.min; n < top; n++) plate(n, ox - 0.28, oy - 0.28, z(n) + H * 0.5, 1.25);
   const P = W.player, [gx, gy] = pousserCabine(I, cx, cy, ASC.z, ASC.door), near = nearLift(2.4);
   pushPerson(I, { ...GASTON, x: gx, y: gy, z: ASC.z, yaw: near ? Math.atan2(P.y - gy, P.x - gx) : -Math.PI / 2, anim: inLift() ? (ASC.ride ? '' : 'talk') : near ? 'wave' : '' }, W.time);

@@ -2,7 +2,7 @@
    Rien de quadrillé : on pose chaque chose à la main, comme elle est dans le vrai lieu. Tout se donne dans le repère de l'énigme
    (les coordonnées que lit l'élève) : origine au centre du lieu (nombres relatifs) ou dans son coin (origin: 'coin').
    makeLieu rend la ville C et sa trousse L : sols, eau, murs, clôtures, objets, figurants, manipulations (game/gadgets.js), passages. */
-import { M4 } from '../core/math3d.js';
+import { M4, refleter } from '../core/math3d.js';
 import { mulberry32, TAU, tintOf } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { LOOKS, THIEF } from '../game/characters.js';
@@ -11,7 +11,7 @@ import { courseTalk } from '../game/course.js';
 import { TABLE } from '../game/tabletop.js';
 import { W } from '../game/world.js';
 import { makeArcBlockPart, makeBallPart, makeBlobPart, makeBoxPart, makeConePart, makeCylHorizX, makeCylPart, makeDomePart, makeGroupPart, makeRingPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
-import { placeParts } from '../render/gl.js';
+import { flattenParts, placeParts, transformParts } from '../render/gl.js';
 import { addLook, colCirc, colRect, G, newCity, PAL, PROP } from './kit.js';
 import { placeLM } from './landmarks.js';
 import { animAnimals } from './rides.js';
@@ -299,7 +299,7 @@ export function makeLieu(id, o) {
     /* Une manipulation (game/gadgets.js) : un objet du lieu que l'on actionne avec le bouton d'action.
        g : id, x, y (le point où l'on se tient pour l'actionner, libre), at ([x, y, z] de l'objet : sa pastille), r (portée), name, verb, icon, text (lu la première fois), ask ({ q, answer, hint } : il faut répondre pour l'actionner),
        dur (durée de l'animation) ou toggle (marche / arrêt), ride ({ pts: [[x, y, z]…] ou at(u) → [x, y, z, cap] en coordonnées du monde, dur } : emmène le détective), item (objet à ramasser, group),
-       gate (grille qu'elle ouvre), fire (fonction appelée quand elle se déclenche), prop() (dessine les pièces d'un casse-tête : elles quittent le décor tant que la table est ouverte), bonus (pièces offertes la première fois),
+       gate (grille qu'elle ouvre), livre (livre d'énigmes qu'elle ouvre), fire (fonction appelée quand elle se déclenche), prop() (dessine les pièces d'un casse-tête : elles quittent le décor tant que la table est ouverte), bonus (pièces offertes la première fois), loin (ce qu'on dit à qui touche l'objet de loin, au lieu d'y mener le détective : c'est à lui de trouver la place),
        choose (un réglage à choisir à chaque fois : setup(), text(), opts() → [{ label, value, good }], pick(value)) ; ride.pose (posture pendant le trajet), ride.after() (à l'arrivée) ; landed peut être une fonction. Le gadget rendu porte son horloge : g.t (−1 au repos), g.on. */
     gadget(g) {
       const q = { r: 0.75, icon: '🖐', verb: 'Utiliser', dur: 2.5, ...g, x: X(g.x), y: Y(g.y), t: -1, on: false };
@@ -459,6 +459,18 @@ export function makeLieu(id, o) {
     /* ---------- le petit mobilier semé : rochers, buissons, souches, fûts… (MEUBLES) ----------
        À appeler à la fin, avant L.details. Chaque objet est solide et se pose au milieu d'un carreau nu, loin de tout : jamais sur un point entier
        (témoin, indice, animal), ni près d'une manipulation, d'un trajet ou d'un autre objet. mix : [[sorte, poids, ...couleurs], …] ; n : combien ; on : 'tout' dans une salle, dont tout le sol est peint. */
+    /* Un miroir dressé sur la droite d'abscisse x : tout ce qui est déjà posé (morceaux, obstacles, pièces animées) a son reflet de l'autre côté, dans une autre teinte (teinte(couleur)).
+       À appeler quand la moitié réelle est finie ; ce que l'on pose ensuite n'a pas de reflet. Les gens et les animaux se reflètent d'eux-mêmes, à chaque image (C.miroir, render/actors.js). */
+    miroir(x, teinte = c => c) {
+      const m = C.miroir = X(x), peindre = L => L.map(p => ({ ...p, faces: p.faces.map(f => ({ ...f, color: teinte(f.color) })) }));
+      const envers = p => ({ ...p, faces: p.faces.map(f => ({ ...f, verts: [...f.verts].reverse(), n: f.n.map(q => -q) })) });   /* une face vue dans un miroir regarderait vers l'intérieur : on retourne ses sommets */
+      /* le reflet de ce qui a été posé depuis le morceau p, la pièce animée a, l'obstacle k (les caisses que le chargement ajoute : game/fouille.js) */
+      C.refleter = (p = 0, a = 0, k = 0) => {
+        C.parts.push(makeGroupPart(peindre(transformParts(C.parts.slice(p), v => [2 * m - v[0], v[1], v[2]]).map(envers)))); C.anim.push(...C.anim.slice(a).map(q => ({ parts: peindre(flattenParts(q.parts)), fn: t => refleter(q.fn(t), m) })));
+        C.col.push(...C.col.slice(k).map(q => (q.r !== undefined ? { ...q, x: 2 * m - q.x } : { ...q, cx: 2 * m - q.cx, s: -q.s })));
+      };
+      C.refleter();
+    },
     dress({ mix, n = 10, on = [], keep, gap = 2.2 }) {
       const r = mulberry32((o.seed || 7) * 17 + 4421), total = mix.reduce((k, m) => k + m[1], 0), done = [], cells = [];
       const rides = C.gadgets.flatMap(g => { if (!g.ride) return []; if (g.ride.pts) return g.ride.pts.map(q => [X(q[0]), Y(q[1])]); const out = []; for (let k = 0; k <= 40; k++) { const q = g.ride.at(k / 40); if (q[2] < 0.8) out.push([q[0], q[1]]); } return out; });

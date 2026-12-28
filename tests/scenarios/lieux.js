@@ -16,7 +16,7 @@
   };
   for (const [id, floor, last] of G.CITY_ORDER.flatMap(c => G.floorsOf(G.CITY_DEFS[c]).map((f, i, all) => [c, f, i === all.length - 1]))) {   /* un immeuble : étage par étage */
     localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true, floor });
-    const tried0 = (G.prog(id).gad || []).length, W = G.W, C = W.C, P = W.player, issues = [];
+    const avant = [...(G.prog(id).gad || [])], tried0 = avant.length, W = G.W, C = W.C, P = W.player, issues = [];
     let sides = 0;
     if (!C.gadgets.length && !C.passages.length) continue;
     const go = (x, y) => { P.x = x; P.y = y; P.path = null; G.step(1 / 30); };
@@ -90,7 +90,7 @@
         }
       }
     }
-    const n = C.gadgets.filter(g => !(g.item || g.plate) || g.first).length;
+    const n = C.gadgets.filter(g => (!(g.item || g.plate) || g.first) && !avant.includes(g.group || g.id)).length;   /* une même manipulation à deux étages (la plaque d'un monument) ne compte qu'une fois */
     const tried = (G.prog(id).gad || []).length - tried0; if (C.gadgets.length && tried !== n) issues.push(`${tried} manipulations notées sur ${n}`);
     if (last && G.W.floors && tried0 + n !== G.W.floors.tries) issues.push(`floors.tries annonce ${G.W.floors.tries} manipulations, il y en a ${tried0 + n}`);
     const due = (last ? 3 : 0) + C.gadgets.reduce((s, g) => s + (g.bonus || 0), 0);

@@ -4082,6 +4082,148 @@ Identifiant : `neopolis` • pièce à retrouver : le Cœur d'énergie • 1 car
 - 🏃 **Course d'orientation** (Le moniteur à réaction) : trois balises données par des calculs, tirées au hasard à chaque course
 - 🐾 **Poursuite** (Turbo le chapardeur) : 3 déplacements annoncés, une balise à poser au point d'arrivée
 
+## 🦋 Le monde miroir — « Le reflet volé »
+
+Identifiant : `miroir` • pièce à retrouver : le reflet du Compas • une glace sur la droite d'abscisse 7 • ton reflet te suit
+
+> Le Compas d'Or n'a plus de reflet ! Ici, tout ce qui est devant le miroir a son double derrière.
+
+### Étape 1 — La Dame de verre (6e)
+
+- **Énoncé** : La Dame de verre t'attend dans l'allée, au point (3 ; 2).
+- **Réponse** : aller en **(3 ; 2)** et inspecter (témoin : La Dame de verre).
+- **Indice** : Abscisse 3, ordonnée 2 : tout droit depuis l'entrée.
+- **Ce qu'on apprend** : « Regarde de l'autre côté : ton reflet fait tout comme toi. Il va t'aider. »
+
+### Étape 2 — Ton reflet (6e)
+
+- **Énoncé** : Place-toi pour que ton reflet soit au point (12 ; 4).
+- **Réponse** : aller en **(2 ; 4)** et inspecter.
+- **Indice** : De 7 à 12, il y a 5 carreaux. Mets-toi à 5 carreaux du miroir, de ton côté : 7 − 5.
+- **Ce qu'on apprend** : Ton reflet ramasse un papier : « Un champignon s'est trompé de place. »
+
+### Étape 3 — Le champignon de trop (6e)
+
+- **Énoncé** : Dans le miroir, un gros champignon n'a pas de vrai champignon en face. Va au point où il manque.
+- **Réponse** : aller en **(3 ; 10)** et inspecter.
+- **Indice** : Dans le miroir, les champignons sont en (8 ; 5), (13 ; 8) et (11 ; 10). Lequel n'a rien en face, de ton côté ?
+- **Ce qu'on apprend** : Des poils roux ! Le voleur a posé un faux reflet pour te tromper.
+
+### Étape 4 — L'horloger (6e)
+
+- **Énoncé** : L'horloger est à 5 carreaux du miroir, du même côté que toi. Ordonnée : 11.
+- **Réponse** : aller en **(2 ; 11)** et inspecter (témoin : L'horloger).
+- **Indice** : Le miroir est sur la droite d'abscisse 7. Recule de 5 carreaux : 7 − 5.
+- **Ce qu'on apprend** : « Un renard est passé. Dans le miroir, mon horloge semblait marquer 9 h. »
+- **Question** : Dans le miroir, l'horloge semble marquer 9 h. Quelle heure est-il vraiment ? → **3 h** (Le miroir échange la droite et la gauche : l'aiguille qui semble pointer vers le 9 pointe en réalité vers le 3.)
+
+### Étape 5 — Le chat de la jumelle (6e)
+
+- **Énoncé** : Le reflet du bon chat est en (9 ; 6). Trouve le vrai chat, puis ramène-le en (5 ; 11).
+- **Livraison** : le chat de la jumelle. Bon animal en **(5 ; 6)** ; leurres en (2 ; 6), (4 ; 4).
+- **Destinataire** : L'autre jumelle, en (5 ; 11).
+- **Indice** : Le reflet est à 2 carreaux du miroir. Le vrai chat aussi, de ton côté : 7 − 2.
+- **Ce qu'on apprend** : « Merci ! Le renard a passé la porte du miroir. On ne voit plus que son reflet. »
+
+### Étape 6 — De l'autre côté (6e)
+
+- **Énoncé** : Le reflet d'Otto est en (2 ; 9). Lui se cache derrière le miroir : passe par la porte, et trouve-le.
+- **Réponse** : aller en **(12 ; 9)** et inspecter (témoin : Otto le Renard).
+- **Indice** : La porte est au point (7 ; 7). Le reflet est à 5 carreaux du miroir : Otto aussi, de l'autre côté. 7 + 5.
+- **Ce qu'on apprend** : Otto le Renard ! « Mon nom se lit pareil dans les deux sens, même dans un miroir. Tiens, ton reflet ! »
+
+### Manipulations
+
+- ⏰ **L'horloge du jardin** (regarder) : Il est 4 h. Dans le miroir, quelle heure l'horloge semble-t-elle marquer ? → **8** (Le 4 est à droite du 12, à 4 heures. Son reflet est à gauche du 12, à 4 heures aussi : 12 − 4.) : Dans le miroir, une horloge semble marquer 10 h. Quelle heure est-il vraiment ? → **2** (10 h est à gauche du 12, à 2 heures. Dans la réalité, c'est à droite, à 2 heures du 12.)
+- 📄 **Les feuilles pliées** (plier) : Combien d'axes de symétrie a un carré ? → **4** (Deux plis passent par les milieux des côtés, deux autres par les coins.) : Et un rectangle qui n'est pas un carré ? → **2** (Les plis qui passent par les coins ne marchent pas : essaie avec une feuille de cahier.) : Et un triangle équilatéral ? → **3** (Un pli par sommet.)
+- 🔭 **Le kaléidoscope** (regarder dans) : Les deux miroirs font un angle de 60°. Un tour complet fait 360°. Combien de perles voit-on en tout ? → **6** (Une perle par morceau de 60° : combien de fois 60 dans 360 ?)
+- 🎠 **La balançoire** (se balancer sur) : Tu es à 3 m du miroir. À combien de mètres de ton reflet es-tu ? → **6** (3 m jusqu'au miroir, et encore 3 m de l'autre côté.)
+- 🎱 **Le billard** (jouer au)
+- 🎨 **Le tableau à finir** (compléter)
+- 🚪 **La porte du miroir** (ouvrir) : Un point a pour abscisse 4. Quelle est l'abscisse de son reflet ? → **10** (De 4 à 7, il y a 3 carreaux. Le reflet est 3 carreaux plus loin, de l'autre côté : 7 + 3.)
+- ⭐ **Les étoiles du miroir** (faire prendre par ton reflet) : 5 objets à ramasser. Ton reflet a pris les cinq étoiles. Pour chacune, tu étais aussi loin du miroir que lui.
+
+## 🗼 La Tour Eiffel — « Le Monte-en-l'air de la Tour Eiffel »
+
+Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris • 330 m, trois étages • en bas, 1 carreau = 50 m
+
+> La pointe du Compas d'Or a disparu, tout là-haut ! Pour la retrouver, sers-toi des vrais nombres de la Tour.
+
+### Étape 1 — La guide de la Tour (6e)
+
+- **Énoncé** : La guide de la Tour t'attend dans l'allée, au point (5 ; 3).
+- **Réponse** : aller en **étage 0, (5 ; 3)** et inspecter (témoin : La guide de la Tour).
+- **Indice** : Tu es au pied de la Tour. Abscisse 5, ordonnée 3.
+- **Ce qu'on apprend** : « Lis bien la plaque de bronze : tous les nombres de la Tour y sont. Tu en auras besoin ! »
+
+### Étape 2 — À l'échelle (6e)
+
+- **Énoncé** : 1 carreau = 50 m. Abscisse : 6, plus 250 m. Ordonnée : le nombre de piliers de la Tour.
+- **Réponse** : aller en **étage 0, (11 ; 4)** et inspecter.
+- **Indice** : 250 m, c'est combien de fois 50 m ? Le nombre de piliers est sur la plaque.
+- **Ce qu'on apprend** : Des traces de pas, tout noirs. Elles vont vers l'ascenseur.
+- **Question** : La base de la Tour est un carré de 125 m de côté. Quel est son périmètre ? → **500 m** (Un carré a quatre côtés égaux : 4 × 125 = 500. 500 m, c'est dix carreaux.)
+
+### Étape 3 — Le peintre (6e)
+
+- **Énoncé** : Étage : celui à 57 m. Abscisse : les années entre deux peintures. Ordonnée : son scintillement en 2 h, en minutes.
+- **Réponse** : aller en **étage 1, (7 ; 10)** et inspecter (témoin : Le peintre de la Tour).
+- **Indice** : Tout est sur la plaque. Elle scintille 5 minutes par heure : en 2 heures, deux fois plus.
+- **Ce qu'on apprend** : « Une ombre a grimpé par l'escalier ! Elle comptait les marches à voix haute. »
+
+### Étape 4 — L'électricienne (6e)
+
+- **Énoncé** : Étage : après 704 marches. Abscisse : les milliers d'ampoules sur une des 4 faces. Ordonnée : les peintures en 63 ans.
+- **Réponse** : aller en **étage 2, (5 ; 9)** et inspecter (témoin : L'électricienne).
+- **Indice** : 20 000 ampoules sur 4 faces : 20 milliers partagés en 4. Une peinture tous les 7 ans : combien de fois 7 dans 63 ?
+- **Ce qu'on apprend** : « Il a débranché mes ampoules pour passer dans le noir. Et le chien de la touriste l'a suivi ! »
+- **Question** : De l'étage 1 (345 marches) à l'étage 2 (704 marches), combien de marches a-t-il montées ? → **359** (704 − 345 = 359. On vérifie : 345 + 359 = 704.)
+
+### Étape 5 — Le chien de la touriste (6e)
+
+- **Énoncé** : Le chien. Étage : 1. Abscisse : 16 m d'ascenseur, en secondes. Ordonnée : 60 t ÷ 20 t. Ramène-le en (8 ; 4), étage 2.
+- **Livraison** : le chien de la touriste. Bon animal en **étage 1, (8 ; 3)** ; leurres en (3 ; 8), (8 ; 9).
+- **Destinataire** : La touriste, en étage 2, (8 ; 4).
+- **Indice** : L'ascenseur monte de 2 m par seconde : combien de fois 2 dans 16 ? 60 tonnes de peinture, en camions de 20 tonnes : combien de fois 20 dans 60 ?
+- **Ce qu'on apprend** : « Ficelle ! Merci. Le voleur est monté tout en haut. On ne peut pas aller plus loin. »
+
+### Étape 6 — Au sommet (6e)
+
+- **Énoncé** : Étage : celui à 276 m. Abscisse : son scintillement en 1 h, en minutes. Ordonnée : le double des piliers.
+- **Réponse** : aller en **étage 3, (5 ; 8)** et inspecter (témoin : Félix le Monte-en-l'air).
+- **Indice** : Relis la plaque : l'étage le plus haut, 5 minutes par heure, et 4 piliers. Le double de 4, c'est 4 + 4.
+- **Ce qu'on apprend** : Félix le Monte-en-l'air ! « D'ici, je voulais juste piquer une étoile… Tiens, reprends ta pointe. »
+
+### Manipulations — étage 0 (le Champ-de-Mars)
+
+- 📜 **La plaque de la Tour** (lire)
+- 🎠 **Le carrousel** (monter sur) : Combien de tours fait-il en 2 minutes ? → **6** (2 minutes, c'est 120 secondes. Combien de fois 20 ?)
+- ⛵ **Le bateau de la Seine** (embarquer sur) : Quelle distance parcourt-il en 30 minutes, en kilomètres ? → **6** (30 minutes, c'est une demi-heure : la moitié de 12.)
+- 📏 **Le bâton et son ombre** (mesurer) : L'ombre du bâton mesure 3 m. Combien de mètres mesure l'ombre de la Tour, haute de 330 m ? → **495** (L'ombre vaut une fois et demie la hauteur. 330, plus la moitié de 330.)
+- 🥞 **Les crêpes** (acheter) : Tu achètes 3 crêpes avec un billet de 20 €. Combien te rend-il ? → **8** (3 crêpes coûtent 12 €. Puis 20 − 12.)
+
+### Manipulations — étage 1 (57 m)
+
+- 📜 **La plaque de la Tour** (lire)
+- 👟 **Le plancher de verre** (sauter sur) : Combien de mètres séparent l'étage 1 de l'étage 2 ? → **58** (115 − 57. De 57 à 60, puis de 60 à 115.)
+- 👣 **L'escalier** (compter) : Combien de marches de l'étage 1 à l'étage 2 ? → **359** (704 − 345. De 345 à 400, puis de 400 à 704.)
+- 🎨 **Les pots de peinture** (ouvrir) : Combien de tonnes de peinture en 35 ans ? → **300** (En 35 ans, on la repeint 5 fois. 5 × 60.)
+- 🔩 **Les rivets dorés** (ramasser) : 5 objets à ramasser. Cinq rivets ! La Tour en a 2 500 000 : il en reste 2 499 995.
+
+### Manipulations — étage 2 (115 m)
+
+- 📜 **La plaque de la Tour** (lire)
+- 🔭 **La longue-vue** (regarder dans) : Un bateau est à 800 m. À combien de mètres semble-t-il ? → **80** (10 fois plus près : 800 ÷ 10.)
+- 💡 **Les ampoules** (allumer) : Combien d'ampoules sur chaque face ? → **5000** (20 000 partagé en 4.) : Combien de minutes de scintillement en 3 heures ? → **15** (3 fois 5 minutes.)
+- ⏱️ **La roue de l'ascenseur** (chronométrer) : De l'étage 1 à l'étage 2, il y a 58 m. En combien de secondes les monte-t-il ? → **29** (Combien de fois 2 m dans 58 m ?)
+
+### Manipulations — étage 3 (le sommet, 276 m)
+
+- 📜 **La plaque de la Tour** (lire)
+- 📡 **L'antenne** (allumer) : À combien de mètres au-dessus de toi est la pointe ? → **54** (330 − 276. De 276 à 300, puis de 300 à 330.)
+- ✒️ **Le bureau de Gustave Eiffel** (visiter) : En quelle année fêtera-t-elle ses 150 ans ? → **2039** (1889 + 150. Ajoute 100, puis 50.)
+- 📅 **Le calendrier du chantier** (lire) : 2 ans et 2 mois, combien de mois cela fait-il ? → **26** (Un an, c'est 12 mois. 12 × 2, plus 2.)
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

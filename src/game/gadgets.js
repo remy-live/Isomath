@@ -19,6 +19,7 @@ import { openTable, tickTable } from './tabletop.js';
 import { emote, W } from './world.js';
 import { openDlg } from '../ui/dialog.js';
 import { cityUnlocked, renderProgress } from '../ui/hud.js';
+import { openLivres } from '../ui/livres-panel.js';
 import { toast } from '../ui/toast.js';
 import { colDist } from '../world/kit.js';
 
@@ -104,7 +105,7 @@ export function gadgetBeside() {
 export function useGadget(g) {
   if (GAD.ride) return;
   const near = () => Math.hypot(g.x - W.player.x, g.y - W.player.y) < g.r;
-  if (near()) doGadget(g); else walkTo(g.x, g.y, () => { if (near()) doGadget(g); });
+  if (near()) doGadget(g); else if (g.loin) { SFX.click(); toast(`${g.icon} ${g.loin}`); } else walkTo(g.x, g.y, () => { if (near()) doGadget(g); });
 }
 
 function note(g) {
@@ -124,7 +125,7 @@ function trigger(g) {
   g.t = 0; if (g.toggle) g.on = !g.on;
   if (g.gate) { g.gate.open = g.toggle ? g.on : true; g.gate.t0 = W.time; NAV.build(W.C); }
   if (g.ride) { GAD.ride = g; P.path = null; P.aloft = true; W.frozen = true; }
-  if (g.fire) g.fire(g);
+  if (g.fire) g.fire(g); if (g.livre) openLivres(null, g.livre);   /* livre : l'objet ouvre un livre d'énigmes (game/books.js) à la page où l'on en est */
   if (g.sfx) g.sfx.forEach(n => SFX.tone(...n)); else SFX.ok();   /* sfx : ses propres notes [fréquence, durée, onde, volume, retard] */
   if (!g.ride) emote(P, 'cheer', 1.2);
   note(g);
@@ -175,7 +176,7 @@ export function doGadget(g) {
     const asks = [].concat(g.ask); let ok = 0;
     openDlg([{ who, text: g.text }, ...asks.map(a => ({ who: '❓ ' + g.name, text: a.q, html: a.html, num: {   /* html : une figure à lire (un graphique, un tableau) */ answer: a.answer, hint: a.hint, signed: a.signed,
       onGood: tries => { const xp = tries === 0 ? 5 : tries === 1 ? 3 : 1; SAVE.xp = (SAVE.xp || 0) + xp; ok++; return xp; } } }))], () => { if (ok === asks.length) trigger(g); });
-  } else openDlg([{ who, text: g.text }], () => trigger(g));
+  } else openDlg([{ who, text: g.text, html: g.figure }], () => trigger(g));
 }
 
 /* Déclenche une manipulation à réglage avec la valeur choisie */

@@ -12,7 +12,9 @@ import { furnitureDlg } from './maison-panel.js';
 /* p : le meuble où on lit ; b, i : le livre ouvert et son énigme ; st : l'état d'un dessin qu'on touche ; val : le nombre écrit ; ok : résolue */
 const V = { p: null, b: null, i: 0, st: null, val: '', msg: '', cls: '', hint: false, ok: false };
 export const livresOpen = () => $('livresModal').classList.contains('show');
-export function openLivres(p) { V.p = p || null; V.b = null; render(); $('livresModal').classList.add('show'); }
+/* p : le meuble où on lit ; id : un livre à ouvrir tout de suite, à sa première énigme pas encore résolue */
+export function openLivres(p, id) { V.p = p || null; V.b = null; if (id) openBook(id); else render(); $('livresModal').classList.add('show'); }
+function openBook(id) { const b = BOOKS.find(q => q.id === id); openPuzzle(b, Math.max(0, b.puzzles.findIndex((_, k) => !bookDone(b).includes(k)))); }
 const closeLivres = () => { $('livresModal').classList.remove('show'); };
 
 function openPuzzle(b, i) { const K = PUZZLES[kindOf(b, i)]; Object.assign(V, { b, i, st: K.start ? K.start(b.puzzles[i]) : null, val: '', msg: '', cls: '', hint: false, ok: false }); render(); $('livresBody').scrollTop = 0; }
@@ -75,7 +77,7 @@ export function bindLivres() {
     const t = e.target.closest('[data-k],[data-go],[data-act],[data-book],[data-key]'); if (!t) return;
     const d = t.dataset;
     if (d.k !== undefined) tap(d.k); else if (d.key) { SFX.click(); typeKey(d.key); } else if (d.go) { SFX.click(); openPuzzle(V.b, +d.go); } else if (d.act) act(d.act);
-    else if (d.book) { SFX.click(); const b = BOOKS.find(q => q.id === d.book), todo = b.puzzles.findIndex((_, k) => !bookDone(b).includes(k)); openPuzzle(b, Math.max(0, todo)); }
+    else if (d.book) { SFX.click(); openBook(d.book); }
   });
   $('btnLivresBack').addEventListener('click', () => { SFX.click(); V.b = null; render(); });
   $('btnCloseLivres').addEventListener('click', closeLivres);

@@ -672,3 +672,21 @@ Une course de karts en trois tours, à six. À chaque porte, un calcul et quatre
 - **La brume** (`o.brume` donné à `frameCourse`) fond le lointain dans le ciel. Nature de face 5 (`face.kind`) : une lumière que la brume ne cache pas.
 - **Ce qui est gardé** (`SAVE.kart`) : les réglages, et par circuit la meilleure place, le meilleur temps à chaque vitesse, les étoiles ; `arevoir`, les calculs à revoir (vingt-quatre au plus) ; `garage`, le nombre de séances et de calculs réparés. Dans une coupe, un circuit s'ouvre quand on a fini une course sur le précédent. La page Suivi donne le nombre de calculs justes.
 - **Essayer** : tableau de test, « Le Grand Prix » (départ, dernier tour, arrivée de chaque circuit) ; dans la zone de debug, « Voir la révision » et, pour le garage, « Erreur » (l'explication). `KART.auto` (vrai ou faux) fait conduire les tests, en répondant juste ou faux.
+
+## Le monde miroir (v84)
+
+`cities/miroir.js` : un jardin coupé par une glace dressée sur la droite d'abscisse 7. À gauche, le vrai jardin ; à droite, son reflet. On y travaille la symétrie axiale (6e) sans jamais la nommer d'abord : ce qui n'existe que dans le miroir, c'est le reflet du détective qui l'atteint, donc on se place au point symétrique.
+
+- **Fabriquer le reflet** : `L.miroir(x, teinte)` (`world/lieu.js`), appelé quand la moitié réelle est finie, double tout ce qui est posé (morceaux, obstacles, pièces animées), à l'envers et dans une autre teinte (`tourneTeinte`, `core/util.js`). Ce que l'on pose ensuite n'a pas de reflet : la porte, les étoiles, le champignon de trop. Les sols peints et l'eau se font à la main, des deux côtés. Les caisses que le chargement ajoute ont aussi le leur (`C.refleter`).
+- **Ce qui vit** (le détective, les gens, les animaux, l'animal qu'on ramène) se reflète à chaque image (`reflets`, `render/actors.js`), dès que `C.miroir` donne la place de la glace. Une instance marquée `reflet: 'seul'` ne se voit que dans le miroir : c'est ainsi qu'Otto se trahit, avant d'être trouvé (`reflet: true` sur l'étape).
+- **La caméra** vise la glace, entre le détective et son reflet : on voit toujours les deux (`main.js`).
+- **Les étoiles** : des objets à ramasser dont la pastille (`at`) est dans le miroir et la place (`x`, `y`) devant. `loin` dit alors ce qu'il faut faire, au lieu d'y mener le détective.
+- **`diagnose(p)`** sur une étape de la grande enquête explique une erreur attendue (ici : se rendre soi-même là où doit être le reflet).
+- **Deux livres de la bibliothèque** s'ouvrent aussi d'un objet du jardin (`livre` sur une manipulation) : **le billard**, où la bissectrice de l'angle se dessine à chaque rebond et où l'indice montre le reflet de la bille à viser, et **la moitié qui manque**, une figure à compléter par symétrie (`game/puzzles-miroir.js`). Chaque table de billard n'a qu'une bonne réponse (`sound`).
+- **Test** : `tests/scenarios/miroir.js` (chaque obstacle a son reflet, les étoiles se prennent d'en face, Otto ne se voit que dans la glace).
+
+## Les lieux emblématiques (v84)
+
+De vrais monuments, dont on se sert des vrais nombres pour calculer le reste. Une **plaque** (`world/monument.js`, `plaque(C, L, { rows, source… })`) les donne dans un tableau ; une étape qui en a besoin porte `see: 'plaque'` : la bulle propose de la lire, et la montre à côté de l'énoncé. Les nombres viennent d'une source officielle, écrite sous le tableau.
+
+- **La Tour Eiffel** (`cities/eiffel.js`) : un lieu à étages. En bas, le Champ-de-Mars et la Tour entière, à l'échelle (1 carreau = 50 m) ; puis ses trois étages, avec Paris dessous. `floors.plein` donne la hauteur des étages de la Tour vue d'en bas, pour l'axe vert. La plaque est à chaque étage et ne compte que pour une manipulation.

@@ -21,6 +21,9 @@ export const M4 = {
   RX(a) { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; }
 };
 
+/* la matrice du reflet dans un miroir dressé sur la droite d'abscisse m (repère du monde) */
+export const refleter = (M, m) => { const R = M.slice(); for (const i of [0, 4, 8]) R[i] = -R[i]; R[12] = 2 * m - R[12]; return R; };
+
 /* Triangulation « oreilles » d'un polygone simple (sols concaves) */
 export function earclip(pts) {
   const n = pts.length, idx = [];

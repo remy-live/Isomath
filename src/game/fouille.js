@@ -41,7 +41,7 @@ export function addGift(C, x, y, s, col, rib, k = 'gift') {
 }
 /* Des caisses, là où il manque de quoi fouiller : sur un sol plat, accessible, loin des points de l'enquête, des gens et des passages étroits. La grille de passage est déjà faite : on la refait avec elles. */
 export function plantBoxes(C, keep) {
-  let n = (C.mini ? 3 : W.floors ? 2 : WANT) - C.looks.filter(l => BOXES[l.k]).length; if (n <= 0 || C.fixedView || C.autoSteps || C.home || C.table || C.house) return;   /* ni chez soi, ni sur la table de Pythagoria, ni sur l'île du départ */
+  const p0 = C.parts.length, a0 = C.anim.length, k0 = C.col.length; let n = (C.mini ? 3 : W.floors ? 2 : WANT) - C.looks.filter(l => BOXES[l.k]).length; if (n <= 0 || C.fixedView || C.autoSteps || C.home || C.table || C.house) return;   /* ni chez soi, ni sur la table de Pythagoria, ni sur l'île du départ */
   const rnd = mulberry32(hashStr('caisses-' + C.id + (W.floor || ''))), [x0, y0, size] = C.view, seen = NAV.reachable(C.spawn.x, C.spawn.y), put = [];
   const far = (list, x, y, d) => list.every(o => Math.hypot((o.x ?? o[0]) - x, (o.y ?? o[1]) - y) > d), ring = (x, y, r) => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [x + Math.cos(k * Math.PI / 4) * r, y + Math.sin(k * Math.PI / 4) * r]);
   for (let t = 0; t < 6000 && n > 0; t++) {
@@ -50,7 +50,7 @@ export function plantBoxes(C, keep) {
     if (Math.abs(x - C.math.ox) < 0.6 || Math.abs(y - C.math.oy) < 0.6 || !far(keep, x, y, 1) || !far(C.npcs, x, y, 0.8) || !far(C.looks, x, y, 0.8) || !far(C.gadgets, x, y, 0.9) || !far(C.wander, x, y, 0.35) || !far([C.spawn], x, y, 1) || !far(put, x, y, 2.5)) continue;
     addGift(C, x, y, 0.21, '#c08d58', '#8a5a33', 'caisse'); put.push([x, y]); n--;
   }
-  if (put.length) NAV.build(C);
+  if (put.length) { if (C.refleter) C.refleter(p0, a0, k0); NAV.build(C); }   /* devant un miroir, une caisse a son reflet (world/lieu.js) */
 }
 /* au chargement : ce qui a déjà été ouvert le reste */
 export function restoreBoxes() { for (const l of boxes()) if (l.gift && opened(l)) Object.assign(l.gift, { u: 1, open: true }); }

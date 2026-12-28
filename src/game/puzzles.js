@@ -3,12 +3,8 @@
    Deux familles : la réponse est un nombre (answer), ou l'on touche le dessin (start, tap, solve ; ce qui se touche porte data-k). Rien ici ne touche à la page.
    Dans l'état d'un dessin : done (résolue), bad (le dernier geste ne va pas), hint (l'indice est demandé : une pièce du dessin clignote). */
 import { chessCheck, chessMoveName, chessMoves, chessPlay, isWhite, matesIn, parseFen, squareName } from './chess.js';
-
-const svg = (w, h, body, x = 0, y = 0) => `<svg viewBox="${x} ${y} ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img">${body}</svg>`;
-const pts = P => P.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
-/* le décor commun : les dégradés des pièces, des lampes, de l'eau, et le tapis de jeu vert */
-const DEFS = `<defs><radialGradient id="gOr" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6c2"/><stop offset="0.55" stop-color="#f5b82e"/><stop offset="1" stop-color="#b7791f"/></radialGradient><radialGradient id="gArgent" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="0.55" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></radialGradient><radialGradient id="gCuivre" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffdcbd"/><stop offset="0.55" stop-color="#d9783a"/><stop offset="1" stop-color="#8a3b12"/></radialGradient><radialGradient id="gTapis" cx="50%" cy="38%" r="85%"><stop offset="0" stop-color="#2f9e63"/><stop offset="1" stop-color="#125c36"/></radialGradient><radialGradient id="gLampe" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fffbe6"/><stop offset="0.5" stop-color="#fde047"/><stop offset="1" stop-color="#f59e0b"/></radialGradient><linearGradient id="gEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdcfb"/><stop offset="1" stop-color="#2b8fd0"/></linearGradient></defs>`;
-const tapis = (w, h) => `<rect width="${w}" height="${h}" rx="16" fill="url(#gTapis)"/><rect x="5" y="5" width="${w - 10}" height="${h - 10}" rx="12" fill="none" stroke="#fff" stroke-opacity="0.2" stroke-width="1.5"/>`;
+import { DEFS, plural, pts, svg, tapis } from './puzzles-dessin.js';
+import { MIROIRS } from './puzzles-miroir.js';
 
 /* ---------- combien de cubes ? h[y][x] : la hauteur de chaque pile ; fill : le côté du grand cube à compléter ---------- */
 const cubeSum = h => h.flat().reduce((a, v) => a + v, 0);
@@ -246,7 +242,6 @@ function countSquares(p, on) {
 /* f(choix) pour chaque façon de choisir n éléments de L, jusqu'à ce que f rende autre chose que null */
 const combos = (L, n, f, from = 0, cur = []) => { if (cur.length === n) return f(cur); for (let i = from; i < L.length; i++) { cur.push(L[i]); const r = combos(L, n, f, i + 1, cur); cur.pop(); if (r) return r; } return null; };
 const edgeLine = k => { const [x, y] = k.slice(1).split('_').map(Number), c = 58, m = 24; return k[0] === 'h' ? [x * c + m + 8, y * c + m, (x + 1) * c + m - 8, y * c + m] : [x * c + m, y * c + m + 8, x * c + m, (y + 1) * c + m - 8]; };
-const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
 /* la solution trouvée garde-t-elle un grand carré ? */
 function carresBig(p) { const on = carresStart(p); solutionOf(carres, p).forEach((k, i) => (p.move && i % 2 ? on.add(k) : on.delete(k))); for (let s = 2; s <= Math.min(p.w, p.h); s++) for (let y = 0; y + s <= p.h; y++) for (let x = 0; x + s <= p.w; x++) if (sqEdges(x, y, s).every(e => on.has(e))) return true; return false; }
 const carres = {
@@ -501,4 +496,4 @@ const triangles = {
 const SOLVED = new Map();
 export function solutionOf(K, q) { if (!SOLVED.has(q)) SOLVED.set(q, K.solve(q)); return SOLVED.get(q); }
 
-export const PUZZLES = { cubes, balance, pyramide, allumettes, sudoku, mat, carres, pieces, monnaie, pileface, trait, grenouilles, traversee, lampes, triangles };
+export const PUZZLES = { cubes, balance, pyramide, allumettes, sudoku, mat, carres, pieces, monnaie, pileface, trait, grenouilles, traversee, lampes, triangles, ...MIROIRS };

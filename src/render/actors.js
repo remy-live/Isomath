@@ -1,5 +1,5 @@
 /* Rendu des acteurs animés : personnages articulés, animaux, véhicules, bateaux. */
-import { M4 } from '../core/math3d.js';
+import { M4, refleter } from '../core/math3d.js';
 import { adjustHex, angDiff, clamp, lerp, TAU, tintOf, WATER_Z } from '../core/util.js';
 import { pushAdv } from '../game/adventure.js';
 import { PERSON_K } from '../game/characters.js';
@@ -562,6 +562,11 @@ function pushPop(I, n, t) {
   for (let k = 0; k < 6; k++) { const g = k * 1.047 + (n.seed || 0), r = 0.06 + 0.2 * a; pushDisc(I, n.x + Math.cos(g) * r, n.y + Math.sin(g) * r, n.z + 0.04 + k * 0.0005, 0.05 + 0.04 * a, 0.035 + 0.03 * a, g, [0.93, 0.89, 0.8, 0.7 * (1 - a)]); }
 }
 
+/* Dans un lieu coupé par un miroir (C.miroir, l'abscisse de la glace : world/lieu.js), tout ce qui vit a son reflet, un peu bleuté : le détective, les gens, les animaux, ce qu'on leur donne. reflet: false : cela n'en a pas ; reflet: 'seul' : on ne voit que lui. */
+function reflets(I, n0, m) {
+  for (let i = n0, n = I.length; i < n; i++) { const q = I[i]; if (q.reflet === false) continue; const [r, g, b, a] = q.tint || [1, 1, 1, 1], R = { ...q, M: refleter(q.M, m), tint: [r * 0.82 + 0.1, g * 0.84 + 0.1, b * 0.88 + 0.14, a] }; if (q.reflet === 'seul') I[i] = R; else I.push(R); }
+}
+
 export function collectInstances(I, cam, vis) {
   const C = W.C, t = W.time;
   /* à dessiner ? En vue de dessus, on teste le pied de l'objet à l'écran. En perspective, les pieds d'un personnage proche sont
@@ -589,6 +594,7 @@ export function collectInstances(I, cam, vis) {
       }
     }
   }
+  const vivants = I.length;
   for (const w of W.walkers) if (on(w.x, w.y)) pushPerson(I, w, t);
   for (const n of W.npcs) if (!n.hidden && on(n.x, n.y)) { if (n.shown !== undefined && t - n.shown < POP_END) pushPop(I, n, t); else if (n.cat) pushPet(I, n, t); else pushPerson(I, n, t); }
   for (const d of W.pets) if (on(d.x, d.y)) pushPet(I, d, t);
@@ -608,6 +614,7 @@ export function collectInstances(I, cam, vis) {
   pushAdv(I, t);   /* mode Aventure : objets numérotés, caisses de l'Entrepôt */
   pushVisit(I, t); pushDoor(I);   /* visite d'un magasin : le commerçant ; le battant d'une porte qu'on passe */
   if (!W.player.riding) pushPerson(I, W.player, t);   /* à bord du bus (aventure), on ne voit que le bus */
+  if (C.miroir !== undefined) reflets(I, vivants, C.miroir);
   for (const a of W.anim) I.push({ mesh: a.mesh, M: a.fn(t) });
   pushCourseFlags(I, t);
   pushBeacons(I, t);   /* en dernier : la lumière passe par-dessus les ombres et les plaques */

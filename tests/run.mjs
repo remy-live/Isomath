@@ -112,10 +112,10 @@ for (const [width, height] of [[360, 640], [390, 780], [780, 360], [1366, 768]])
 /* La zone de debug : sa place, la recherche, chaque onglet dans chaque monde, le PDF */
 for (const [width, height] of [[390, 780], [780, 360], [1366, 768]]) await play('zone', 'zone.js', { width, height, title: `zone.js — ${width} × ${height}` });
 /* Tout le reste du jeu */
-for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['aventure', 'aventure.js']]) await play(name, file);
+for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['miroir', 'miroir.js'], ['aventure', 'aventure.js']]) await play(name, file);
 await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisit ses fêtes : aucune n'est imposée */
 /* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
-{ const some = 'grid,marche,totem,sousmarin,pytha,theatre,hotel';
+{ const some = 'grid,marche,totem,sousmarin,pytha,theatre,hotel,miroir,eiffel';
   for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(GAME + '?profils=0'); await page.waitForFunction(() => window.IsoMacro); await page.evaluate(start, false);

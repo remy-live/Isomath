@@ -48,6 +48,7 @@
       if (k % 4 === 3) await frame();
     }
     if (G.S.dlg) G.closeDlgForTest();
+    if ($('livresModal').classList.contains('show')) { await frame(); check(`${where}, livre ouvert`, $('livresModal')); $('livresModal').classList.remove('show'); }   /* un objet qui ouvre un livre d'énigmes */
     if (G.TABLE.g) { await frame(); check(`${where}, casse-tête sur la table`, $('tableBar')); G.solveTable(); check(`${where}, casse-tête résolu`, $('tableBar')); G.closeTable(); await dialogs(where); }   /* la barre du casse-tête, puis la suite */
   };
   for (const id of only) {

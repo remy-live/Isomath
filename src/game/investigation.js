@@ -286,7 +286,7 @@ export function doAction(forceInspect) {
     const wrong = cell ? `Cette case vaut ${cell[0]} × ${cell[1]} = ${cell[0] * cell[1]} : ce n'est pas la bonne.` : '';
     if (!story) { expressWrong(wrong || rien); return; }
     const p = prog(W.id), calc = stepCalc(W.id, p.step), trap = calc && calc.wrong && Math.hypot(P.x - toWorld(calc.wrong)[0], P.y - toWorld(calc.wrong)[1]) < 0.6;   /* la fausse piste : là où mène le calcul fait de gauche à droite */
-    const miss = !trap && !cell && st.at ? explainMiss({ at: st.at, floor: st.deliver && !DELIV.carried ? spotsAt(st).floor : st.floor }, toMath(P.x, P.y)) : null; if (miss) recordMiss(miss.kind);
+    const miss = !trap && !cell && st.at ? explainMiss({ at: st.at, diagnose: st.diagnose, floor: st.deliver && !DELIV.carried ? spotsAt(st).floor : st.floor }, toMath(P.x, P.y)) : null; if (miss) recordMiss(miss.kind);
     toast(trap ? `Fausse piste ! Tu as calculé de gauche à droite. ${calc.why}` : wrong || (miss ? miss.text : rien), 'warn', miss && miss.axis);
     p.fails++; saveGame(); offerHelp(p.fails);
   } else toast('Rien de spécial ici.');
