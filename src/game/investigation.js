@@ -40,6 +40,7 @@ import { clearDraft } from '../ui/draft.js';
 import { renderProgress } from '../ui/hud.js';
 import { inputVec } from '../ui/input.js';
 import { openPoursuite } from '../ui/kart-panel.js';
+import { openEnigme } from '../ui/livres-panel.js';
 import { doMaison, enterMaison } from '../ui/maison-panel.js';
 import { openPasseport } from '../ui/passeport-panel.js';
 import { toast } from '../ui/toast.js';
@@ -103,7 +104,7 @@ export function solveStep() {
   if (n) { if (n.hidden) { n.hidden = false; n.shown = W.time; } n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); }   /* le voleur caché sort de sa cachette (render/actors.js) */
   SFX.ok(); burstConfetti(t[0], t[1]);
   /* la caméra plonge sur ce qu'on vient de trouver : le témoin, le voleur, ou la trace qu'il a laissée. Sans question : pas de fenêtre, la réplique se lit dans la bulle au-dessus de l'indice suivant. */
-  const inBubble = !st.quiz && !last, hold = inBubble ? 2.8 : 0;
+  const inBubble = !st.quiz && !st.enigme && !last, hold = inBubble ? 2.8 : 0;
   if (n) startReveal(n.x, n.y, { hold, step: p.step }); else startReveal(t[0], t[1], { away: st.trace ? traceHeading(q, p.step) : null, hold, step: p.step });
   const done = () => {
     if (n) { n.talking = false; if (inBubble) n.talkUntil = W.time + 4; }
@@ -115,6 +116,7 @@ export function solveStep() {
   };
   const who = st.who ? st.who.name : '';
   if (inBubble) { tellTale(spoken(st), next); done(); return; }
+  if (st.enigme) { openEnigme({ titre: st.title, dit: spoken(st), ...st.enigme }, () => { tellTale(st.enigme.apres, next); done(); }, () => { if (n) n.talking = false; }); return; }   /* une énigme à manipuler (game/puzzles.js) : l'étape est résolue quand elle l'est ; refermée avant, on la rouvre au même endroit */
   if (!st.quiz) { done(); return; }   /* la fin de l'enquête : la dernière réplique et le résultat, dans une seule fenêtre */
   openDlg([{ who: who ? '❓ ' + who : '❓ Question du détective', tale: st.found, text: st.quiz.q, quiz: st.quiz }], done);
 }

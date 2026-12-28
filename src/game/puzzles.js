@@ -4,7 +4,9 @@
    Dans l'état d'un dessin : done (résolue), bad (le dernier geste ne va pas), hint (l'indice est demandé : une pièce du dessin clignote). */
 import { chessCheck, chessMoveName, chessMoves, chessPlay, isWhite, matesIn, parseFen, squareName } from './chess.js';
 import { DEFS, plural, pts, svg, tapis } from './puzzles-dessin.js';
+import { LOGIQUES } from './puzzles-logique.js';
 import { MIROIRS } from './puzzles-miroir.js';
+import { TANGRAMS } from './puzzles-tangram.js';
 
 /* ---------- combien de cubes ? h[y][x] : la hauteur de chaque pile ; fill : le côté du grand cube à compléter ---------- */
 const cubeSum = h => h.flat().reduce((a, v) => a + v, 0);
@@ -464,6 +466,7 @@ const lampes = {
   ask: () => 'Allume toutes les lampes. Quand tu touches une lampe, elle change : allumée, elle s\'éteint ; éteinte, elle s\'allume. Ses voisines du haut, du bas, de gauche et de droite changent aussi.',
   hint: p => `C'est possible en ${plural(solutionOf(lampes, p).length, 'coup')}. L'ordre des coups ne change rien, et toucher deux fois la même lampe ne sert à rien.`,
   sound: p => p.g.includes('0') && !!solutionOf(lampes, p),
+  reponse: p => `toucher ${solutionOf(lampes, p).length > 1 ? 'les lampes' : 'la lampe'} ${solutionOf(lampes, p).map(k => +k.slice(1) + 1).join(', ').replace(/, (\d+)$/, ' et $1')}, en les comptant ligne par ligne`,
   start: p => ({ v: [...p.g].map(Number), n: 0 }),
   solve(p) { const n = p.g.length; let best = null; for (let m = 1; m < 1 << n; m++) { const v = [...p.g].map(Number), keys = []; for (let i = 0; i < n; i++) if (m >> i & 1) { lampTap(v, i); keys.push('l' + i); } if (!v.includes(0) && (!best || keys.length < best.length)) best = keys; } return best; },
   tap(p, st, k) { lampTap(st.v, +k.slice(1)); st.n++; if (!st.v.includes(0)) { st.done = true; return `Tout est allumé, en ${plural(st.n, 'coup')} !`; } return `${plural(st.n, 'coup')}.`; },
@@ -496,4 +499,8 @@ const triangles = {
 const SOLVED = new Map();
 export function solutionOf(K, q) { if (!SOLVED.has(q)) SOLVED.set(q, K.solve(q)); return SOLVED.get(q); }
 
-export const PUZZLES = { cubes, balance, pyramide, allumettes, sudoku, mat, carres, pieces, monnaie, pileface, trait, grenouilles, traversee, lampes, triangles, ...MIROIRS };
+export const PUZZLES = { ...TANGRAMS, ...LOGIQUES, cubes, balance, pyramide, allumettes, sudoku, mat, carres, pieces, monnaie, pileface, trait, grenouilles, traversee, lampes, triangles, ...MIROIRS };
+
+/* pour une fiche, un livret : l'énoncé d'une énigme en texte simple, et sa réponse en toutes lettres (reponse, ou le nombre cherché) */
+export const enonceDe = (kind, q) => PUZZLES[kind].ask(q).replace(/<li[^>]*>/g, ' • ').replace(/<[^>]+>/g, '').trim();
+export const reponseDe = (kind, q) => { const K = PUZZLES[kind]; return K.reponse ? K.reponse(q) : String(K.answer(q)); };

@@ -15,7 +15,9 @@
     if (!G.TABLE.g) break; if (!G.solveTable()) { issues.push('casse-tête : pas de solution'); G.closeTable(); return; } G.closeTable(); }
   };
   for (const [id, floor, last] of G.CITY_ORDER.flatMap(c => G.floorsOf(G.CITY_DEFS[c]).map((f, i, all) => [c, f, i === all.length - 1]))) {   /* un immeuble : étage par étage */
-    localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true, floor });
+    /* les portes qu'une étape ouvre (game/serrures.js) sont vérifiées dans quests-traffic.js : ici, elles sont ouvertes */
+    const charger = () => { G.loadCity(id, { quiet: true, snap: true, floor }); for (const g of G.W.C.gates) if (g.etape !== undefined) { g.open = true; delete g.etape; } G.NAV.build(G.W.C); };
+    localStorage.clear(); G.setMode('story'); charger();
     const avant = [...(G.prog(id).gad || [])], tried0 = avant.length, W = G.W, C = W.C, P = W.player, issues = [];
     let sides = 0;
     if (!C.gadgets.length && !C.passages.length) continue;
@@ -96,7 +98,7 @@
     const due = (last ? 3 : 0) + C.gadgets.reduce((s, g) => s + (g.bonus || 0), 0);
     if (C.gadgets.length && G.prog(id).coins !== coins0 + due) issues.push(`tout essayé : ${G.prog(id).coins - coins0} pièce(s) au lieu de ${due}`);
     /* 2 bis. les pièges. Tout est essayé : plus aucun passage gardé ne mord. */
-    const traps = () => G.prog(id).traps || 0, fresh = () => { G.loadCity(id, { quiet: true, snap: true, floor }); return G.W.player; };
+    const traps = () => G.prog(id).traps || 0, fresh = () => { charger(); return G.W.player; };
     const stay = (Q, x, y, sec) => { for (let k = 0; k < sec * 30; k++) { if (!G.HAZ.fall) { Q.x = x; Q.y = y; } G.step(1 / 30); } };
     const guards = C.hazards.filter(h => h.kind === 'guard'), mid = z => [(z[0] + z[2]) / 2, (z[1] + z[3]) / 2];
     for (const h of guards) { const n0 = traps(); stay(P, ...mid(h.zone), 0.3); if (traps() !== n0) issues.push('passage gardé : il mord encore, tout essayé'); }

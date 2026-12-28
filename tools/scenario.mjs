@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { CITIES, floorsOf } from '../src/cities/index.js';
 import { CODES, codeClear, codePlain } from '../src/game/codes.js';
 import { TEMPLATES } from '../src/game/express-cases.js';
+import { enonceDe, reponseDe } from '../src/game/puzzles.js';
 import { SKILLS, skillOfModel } from '../src/game/skills.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,6 +29,7 @@ for (const c of CITIES) {
     L.push(`- **Indice** : ${st.hint}`);
     L.push(`- **Ce qu'on apprend** : ${st.found}`);
     if (st.quiz) L.push(`- **Question** : ${st.quiz.q} → **${st.quiz.opts[st.quiz.ok]}** (${st.quiz.why})`);
+    if (st.enigme) L.push(`- **Énigme** : ${enonceDe(st.enigme.kind, st.enigme.q)} → **${reponseDe(st.enigme.kind, st.enigme.q)}**`);
     L.push('');
   });
   /* les manipulations d'un lieu (game/gadgets.js) : ce qu'on actionne, la question posée et sa réponse ; les dalles à énigmes */

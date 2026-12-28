@@ -4446,6 +4446,90 @@ Identifiant : `traindenuit` • pièce à retrouver : la vis du Compas • une d
 - 💨 **Le sifflet à vapeur** (tirer) : Un berger l'entend 3 secondes plus tard. À combien de mètres est-il ? → **1020** (3 × 340 : 3 × 300, puis 3 × 40.)
 - 🎫 **Les billets perdus** (ramasser) : 5 objets à ramasser. Cinq billets ! Le contrôleur te remercie : tout le monde est en règle.
 
+## 🔐 La salle d'évasion — « Enfermés ! »
+
+Identifiant : `evasion` • pièce à retrouver : la serrure du boîtier • 1 carreau = 1 m • origine au milieu du manoir
+
+> Clac ! La porte s'est refermée. Loquet le Malin t'a enfermé dans son manoir, avec un morceau du Compas. Quatre pièces, quatre portes : chaque énigme en ouvre une.
+
+### Étape 1 — Le maître du jeu (5e)
+
+- **Énoncé** : Le maître du jeu. Abscisse : −5. Ordonnée : 3.
+- **Réponse** : aller en **(−5 ; 3)** et inspecter (témoin : Le maître du jeu).
+- **Indice** : L'abscisse est négative : va à gauche de zéro.
+- **Ce qu'on apprend** : « Tu veux sortir ? Alors réfléchis ! La première énigme est sur le bureau. »
+
+### Étape 2 — Les sept pièces de bois (5e)
+
+- **Énoncé** : Abscisse : l'opposé de 2. Ordonnée : −1 + 6.
+- **Réponse** : aller en **(−2 ; 5)** et inspecter.
+- **Indice** : L'opposé d'un nombre : la même distance à zéro, mais de l'autre côté.
+- **Ce qu'on apprend** : Sur le bureau, sept pièces de bois, et la forme d'une clé creusée dans la table.
+- **Énigme** : Recouvre la silhouette : c'est une clé. Fais glisser les pièces ; touche une pièce pour la tourner. Elles servent toutes. → **les 7 pièces recouvrent toute la silhouette (une clé)**
+
+### Étape 3 — Les trois portraits (5e)
+
+- **Énoncé** : Abscisse : −3 + 7. Ordonnée : 9 − 4.
+- **Réponse** : aller en **(4 ; 5)** et inspecter.
+- **Indice** : Pars de −3 et avance de 7 : tu passes par zéro.
+- **Ce qu'on apprend** : Trois portraits : Anselme, Berthe et Colin. Sous le cadre, une phrase : « Tire le livre de Berthe. »
+- **Énigme** : Chaque portrait a son livre, et chaque livre son étagère. Dans la grille, touche une case : une fois pour une croix (non), deux fois pour une coche (oui). • Le livre de Berthe est l'atlas. • Le roman est en bas. • Le livre de Colin est en haut. → **Anselme : le roman, en bas ; Berthe : l'atlas, au milieu ; Colin : le conte, en haut.**
+
+### Étape 4 — Le tableau électrique (5e)
+
+- **Énoncé** : Abscisse : l'opposé de −5. Ordonnée : 1 − 4.
+- **Réponse** : aller en **(5 ; −3)** et inspecter.
+- **Indice** : Pour l'ordonnée, pars de 1 et descends de 4.
+- **Ce qu'on apprend** : Le labo est presque dans le noir. Voici le tableau électrique.
+- **Énigme** : Allume toutes les lampes. Quand tu touches une lampe, elle change : allumée, elle s'éteint ; éteinte, elle s'allume. Ses voisines du haut, du bas, de gauche et de droite changent aussi. → **toucher les lampes 1 et 9, en les comptant ligne par ligne**
+
+### Étape 5 — La tortue du labo (5e)
+
+- **Énoncé** : La tortue. Abscisse : 3. Ordonnée : l'opposé de 4. Ramène-la en (2 ; −2).
+- **Livraison** : la tortue de la laborantine. Bon animal en **(3 ; −4)** ; leurres en (3 ; 4), (−3 ; 4).
+- **Destinataire** : La laborantine, en (2 ; −2).
+- **Indice** : L'ordonnée est négative : cherche-la en bas, dans le labo.
+- **Ce qu'on apprend** : « Turbine, te voilà ! Le voleur ? Il a noté son code sur l'armoire, tout au fond. »
+
+### Étape 6 — L'armoire au cadenas (5e)
+
+- **Énoncé** : L'armoire. Abscisse : −4 + 6. Ordonnée : −2 − 4.
+- **Réponse** : aller en **(2 ; −6)** et inspecter.
+- **Indice** : Pour l'ordonnée, pars de −2 et descends encore de 4 : tu t'éloignes de zéro.
+- **Ce qu'on apprend** : Une armoire d'acier. Trois phrases sont gravées sur la porte.
+- **Énigme** : Trouve le code à 3 chiffres. Tourne les molettes, puis touche « Ouvrir ». • Le premier chiffre est le double du dernier. • Le chiffre du milieu est la somme des deux autres. • La somme des trois chiffres est 12. → **4 6 2**
+
+### Étape 7 — La balance du coffre (5e)
+
+- **Énoncé** : La balance. Abscisse : 2 − 5. Ordonnée : −8 + 3.
+- **Réponse** : aller en **(−3 ; −5)** et inspecter.
+- **Indice** : Pour l'ordonnée, pars de −8 et remonte de 3.
+- **Ce qu'on apprend** : Une grande balance dorée. Trouve la masse du triangle bleu, et le coffre s'ouvrira.
+- **Énigme** : Les balances sont en équilibre. Combien pèse le triangle bleu ? → **7**
+
+### Étape 8 — Dans le coffre (5e)
+
+- **Énoncé** : Abscisse : −10 + 4. Ordonnée : −1 − 3.
+- **Réponse** : aller en **(−6 ; −4)** et inspecter (témoin : Loquet le Malin).
+- **Indice** : Pars de −10 et avance de 4 : tu te rapproches de zéro, sans l'atteindre.
+- **Ce qu'on apprend** : Loquet le Malin ! « Personne n'était jamais arrivé jusqu'ici ! Tiens, voilà ta serrure… et la clé de la sortie. »
+- **Question** : La porte s'est fermée à 14 h 35. Il est 15 h 20. Combien de minutes es-tu resté enfermé ? → **45 minutes** (De 14 h 35 à 15 h : 25 minutes. Puis 20 minutes de plus : 25 + 20 = 45.)
+
+### Manipulations
+
+- 🕰️ **L'horloge du manoir** (remonter) : Combien de coups sonne-t-elle en tout, de 1 h à 5 h ? → **15** (1 + 2 + 3 + 4 + 5.)
+- 🖼️ **Le tableau de travers** (redresser) : De combien de degrés faut-il le tourner pour qu'il soit bien droit ? → **12** (Un angle droit mesure 90°. 90 − 78.)
+- 🔶 **La boîte de tangrams** (ouvrir)
+- 🎹 **L'orgue mécanique** (jouer de) : Combien de tuyaux a-t-il ? → **42** (La table de 7 : 7, 14, 21, 28, 35, 42.)
+- 📒 **Le carnet du professeur** (feuilleter)
+- 🛡️ **L'armure** (saluer) : Combien pèse l'épée, en kilogrammes ? → **5** (Deux nombres qui font 8 en tout, avec 2 d'écart.)
+- ⚡ **La bobine à éclairs** (brancher) : Combien de tours de fil en tout ? → **700** (7 fois 100.)
+- ⚗️ **Les fioles** (mélanger) : Avec 12 gouttes de bleu, combien de gouttes de rouge ? → **8** (12, c'est 4 fois 3. Donc 4 fois 2.)
+- 💀 **Le squelette** (serrer la main du) : Combien d'os dans les deux mains ? → **54** (27 × 2.)
+- 🏆 **Le tas de lingots** (compter) : Quelle est la masse du tas, en kilogrammes ? → **120** (4 + 3 + 2 + 1 = 10 lingots de 12 kg.)
+- 🔒 **La collection de cadenas** (essayer)
+- 🗝️ **Les clés rouillées** (ramasser) : 4 objets à ramasser. Quatre clés, et aucune n'ouvre rien : ici, seules les énigmes ouvrent les portes.
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

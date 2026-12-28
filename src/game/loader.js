@@ -23,6 +23,7 @@ import { PLAN } from './plan.js';
 import { enterPov, POV } from './pov.js';
 import { plantCodes, spawnCodes } from './sacoche.js';
 import { isDone, prog, SAVE, saveGame, stepDone } from './save.js';
+import { reglerPortes } from './serrures.js';
 import { spawnSideQuests } from './sidequests.js';
 import { baseZoom, S } from './state.js';
 import { startSurvol } from './survol.js';
@@ -103,7 +104,7 @@ export function loadCity(id, opts = {}) {
   decorate(C, keep);
   festive(C, currentFete(), keep);
   contactShadows(C);
-  plantCodes(C, q);   /* les supports des messages codés sont des obstacles */
+  reglerPortes(C, id); plantCodes(C, q);   /* les supports des messages codés sont des obstacles */
   NAV.build(C);
   /* Un témoin se tient pile au point de l'énigme : là où l'élève le voit, il lit les bonnes coordonnées. Si ce point est pris (la chaussée d'un carrefour,
      un monument, un autre témoin), il attend juste à côté, au coin du carrefour. Vu sous l'angle de départ de la ville, le coin tourné vers la caméra est caché par l'immeuble

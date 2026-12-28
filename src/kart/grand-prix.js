@@ -128,7 +128,7 @@ function conduireJoueur(k, vmax, dt) {
 /* ---------- à chaque image ---------- */
 export function classer() { const L = [...KART.karts].sort((a, b) => (a.fini && b.fini ? a.fini - b.fini : a.fini ? -1 : b.fini ? 1 : avance(b) - avance(a))); L.forEach((k, i) => { k.place = i + 1; }); return L; }
 function rouler(dt) {
-  const vmax = vmaxDe(); for (const k of KART.karts) { const o = k.moi ? conduireJoueur(k, vmax, dt) : KART.fuite ? conduireVoleur(KART.fuite, KART.piste, KART.moi, vmax, KART.t, KART.rnd) : conduireRival(k, vmax); vivre(k, avancerKart(k, o.dir, o.vmax * (!k.fini ? 1 : KART.fuite ? Math.max(0, 0.7 - 0.5 * (KART.t - k.fini)) : 0.7), dt, KART.piste)); }
+  const vmax = vmaxDe(); for (const k of KART.karts) { const o = k.moi ? conduireJoueur(k, vmax, dt) : KART.fuite ? conduireVoleur(KART.fuite, KART.piste, KART.justes, vmax, KART.t, KART.rnd) : conduireRival(k, vmax); vivre(k, avancerKart(k, o.dir, o.vmax * (!k.fini ? 1 : KART.fuite ? Math.max(0, 0.7 - 0.5 * (KART.t - k.fini)) : 0.7), dt, KART.piste)); }
   if (KART.fuite) suivreVoleur(); else { if (chocsKarts(KART.karts)) BRUITS.choc(); classer(); }
 }
 export function stepGrandPrix(dt) {

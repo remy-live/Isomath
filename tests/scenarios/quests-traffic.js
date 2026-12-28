@@ -12,7 +12,7 @@
     const W = G.W, C = W.C, q = G.QUESTS[id], rep = { city: id, tris: Math.round(W.mesh.tris), cols: C.col.length, walkers: W.walkers.length, wander: C.wander.length, issues: [] };
     // 1. quest targets reachable & standable (étage par étage dans un immeuble)
     for (const f of G.floorsOf(G.CITY_DEFS[id])) { G.goFloor(f, false); q.steps.forEach((st, i) => {
-      if (!G.onFloor(st)) return; const C = W.C;
+      if (!G.onFloor(st)) return; const C = W.C; if (C.gates.some(g => g.etape !== undefined)) { G.prog(id).step = i; G.step(1 / 30); }   /* l'étape i n'a que les portes ouvertes par les précédentes */
       const t = [st.at[0] + C.math.ox, st.at[1] + C.math.oy], r = st.r || 0.55;
       let best = 1e9; for (let a = 0; a < 24; a++) for (const rr of [0, r * 0.4, r * 0.8]) { const x = t[0] + Math.cos(a / 24 * 6.283) * rr, y = t[1] + Math.sin(a / 24 * 6.283) * rr; if (G.NAV.free(x, y)) best = Math.min(best, rr); }
       if (best > r) rep.issues.push(`step ${i}: aucune case libre à moins de r de la cible`);
@@ -21,7 +21,7 @@
       else { const e = p[p.length - 1], d = Math.hypot(e[0] - t[0], e[1] - t[1]); if (d > r) rep.issues.push(`step ${i}: chemin finit à ${d.toFixed(2)} de la cible (r=${r})`); }
       if (st.who) { const n = W.npcs.find(k => k.id === st.who.id); const d = Math.hypot(n.x - t[0], n.y - t[1]); if (d > Math.max(1.6, r + 0.2)) rep.issues.push(`step ${i}: témoin à ${d.toFixed(2)}`); if (!G.NAV.free(n.x, n.y)) rep.issues.push(`step ${i}: témoin dans un obstacle`); }
     }); }
-    G.goFloor(0, false);
+    G.prog(id).step = 0; G.goFloor(0, false); G.step(1 / 30);
     // 2. simulation 150 s
     const s0 = W.vehicles.map(v => v.s), prog = W.vehicles.map(() => 0), maxStop = W.vehicles.map(() => 0), stopT = W.vehicles.map(() => 0);
     let hits = 0, inCol = 0, inWater = 0, walkMoved = W.walkers.map(() => 0), vv = 0;

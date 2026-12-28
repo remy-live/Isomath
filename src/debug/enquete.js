@@ -12,6 +12,7 @@ import { prog } from '../game/save.js';
 import { W } from '../game/world.js';
 import { livretPdf } from '../pdf/livret.js';
 import { copyText } from '../ui/hud.js';
+import { livresOpen, resoudreEnigme } from '../ui/livres-panel.js';
 import { paint } from '../ui/paint.js';
 import { toast } from '../ui/toast.js';
 
@@ -39,9 +40,9 @@ function carteEtape(e, st, courante, faite) {
   if (e.code) D.append(ligne('Message', `${p(e.code.texte)} <i>(${p(e.code.nom)}, en ${e.code.ou}${e.code.papier ? ` ; clé : ${p(e.code.papier.nom)}, en ${e.code.papier.ou}` : ''})</i>`), ligne('Décodé', p(e.code.clair), 'rep'));
   D.append(ligne('Réponse', `<strong>${e.point}</strong>${e.livre ? ` : ${p(e.livre.nom)}, à rapporter <strong>${e.livre.ou}</strong>. Leurres : ${e.livre.leurres.join(', ')}.` : e.qui ? ` : ${p(e.qui)}` : ''}`, 'rep'));
   D.append(ligne('Aide', `${p(e.aide)}${e.calculs.length ? ` <strong>${p(e.calculs.join(' ; '))}</strong>` : ''}`, 'rep'), ligne('Découverte', p(e.trouve), 'rep'));
-  if (e.question) D.append(ligne('Question', p(e.question.texte)), elt('ul', { className: 'z-choix' }, ...e.question.choix.map((c, i) => elt('li', { className: i === e.question.bonne ? 'bon' : '', innerHTML: p(c) }))), ligne('Pourquoi', p(e.question.pourquoi), 'rep'));
+  if (e.question) D.append(ligne('Question', p(e.question.texte)), elt('ul', { className: 'z-choix' }, ...e.question.choix.map((c, i) => elt('li', { className: i === e.question.bonne ? 'bon' : '', innerHTML: p(c) }))), ligne('Pourquoi', p(e.question.pourquoi), 'rep')); if (e.enigme) D.append(ligne('Énigme', p(e.enigme.texte)), ligne('Solution', p(e.enigme.reponse), 'rep'));
   const nots = notionsOf(st); if (nots.length) D.append(rangee(elt('b', { className: 'z-petit', textContent: 'Leçons' }), ...nots.map(n => bouton(LECONS[n].name, jouer(() => { liberer(); startLesson(n); })))));
-  D.append(rangee(bouton('Jouer l\'étape', jouer(() => jouerEtape(W.id, e.n - 1)), { className: 'z-btn fort' }), bouton('Aller au point', jouer(() => allerReponse(st))), courante && bouton('Valider', jouer(() => { if (EXPRESS.mode === 'story') solveStep(); }))));
+  D.append(rangee(bouton('Jouer l\'étape', jouer(() => jouerEtape(W.id, e.n - 1)), { className: 'z-btn fort' }), bouton('Aller au point', jouer(() => allerReponse(st))), courante && bouton('Valider', jouer(() => { if (EXPRESS.mode === 'story') solveStep(); if (livresOpen()) resoudreEnigme(); }))));
   return D;
 }
 

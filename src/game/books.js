@@ -6,6 +6,7 @@
    Pour ajouter un livre : { id, cat, icon, col, title, kind, puzzles } ; after : une phrase dite après la solution.
    La sauvegarde retient les énigmes résolues par leur rang : on n'ajoute une énigme qu'à la FIN d'un livre, et on n'en retire pas. */
 import { TAU } from '../core/util.js';
+import { essai } from './puzzles-logique.js';
 import { SAVE, saveGame } from './save.js';
 
 const grid = (w, h) => Array.from({ length: w * h }, (_, i) => [i % w, Math.floor(i / w)]);
@@ -17,7 +18,50 @@ const TRI = (...more) => ({ segs: [[0, 4, 4, 4], [0, 4, 2, 0], [4, 4, 2, 0], ...
 const PETITES = [50, 20, 10, 5, 2, 1], CARRE = [[0, 0, 4, 0], [4, 0, 4, 4], [4, 4, 0, 4], [0, 4, 0, 0]];
 const fens = (n, list) => list.map(q => (typeof q === 'string' ? { fen: q + ' w', n } : { fen: q[0] + ' w', n, after: q[1] }));
 
+/* les logigrammes (game/puzzles-logique.js) */
+const ICONES = { 'le chat': '🐱', 'le chien': '🐶', 'le lapin': '🐰', 'la pomme': '🍎', 'la crêpe': '🥞', 'le gâteau': '🍰', 'le lait': '🥛', 'le jus': '🍊', 'l\'eau': '💧', 'le judo': '🥋', 'le tennis': '🎾', 'la danse': '💃', 'la corde': '🎀', 'la lampe': '💡', 'la clé': '🔑', 'le sac': '🎒', 'le bus': '🚌', 'le vélo': '🚲', 'à pied': '👟', 'le métro': '🚇' };
+const HEURES = ['14 h 00', '14 h 20', '14 h 40', '15 h 00'], rangH = (q, qui) => HEURES.indexOf(q(qui, 'heure'));   /* rangH : 0 pour 14 h 00, puis 1 de plus toutes les 20 minutes */
+
 export const BOOKS = [
+  { id: 'tangram', cat: '🧠 Détective', icon: '🔶', col: '#c2561b', title: 'Le tangram', kind: 'tangram', puzzles: [
+    { nom: 'un triangle', traits: true, sol: 'G 0 0 4 0 2 2 | G 4 0 4 4 2 2', after: 'Avec deux grands triangles, on fait aussi un carré : même aire, autre forme.' },
+    { nom: 'un carré', traits: true, sol: 'M 0 0 2 0 0 2 | P 2 0 2 2 1 1 | P 0 2 2 2 1 1', after: 'Deux petits triangles recouvrent exactement le moyen : chacun vaut la moitié de son aire.' },
+    { nom: 'une maisonnette', sol: 'G -1 0 3 0 1 -2 | M 0 0 2 0 0 2 | P 2 0 2 2 1 1 | P 0 2 2 2 1 1' },
+    { nom: 'un chat', traits: true, sol: 'C 0 2 1 1 2 2 1 3 | P 0 0 0 2 1 1 | P 2 0 2 2 1 1 | G 1 3 3 5 1 7 | G 1 7 5 7 3 5 | M 3 5 5 5 5 7 | L 5 7 5 5 6 4 6 6', after: 'Les sept pièces du tangram, en entier. L\'aire du chat est donc celle de toutes les autres figures à sept pièces.' },
+    { nom: 'un triangle rectangle', sol: 'P 0 0 0 2 1 1 | C 0 2 1 3 2 2 1 1 | M 0 4 2 4 0 2 | P 1 3 3 3 2 2 | L 4 4 2 4 1 3 3 3', after: 'Le carré, le parallélogramme et le triangle moyen ont la même aire : deux petits triangles.' },
+    { nom: 'un poisson', sol: 'G 0 2 4 2 2 0 | G 0 2 4 2 2 4 | L 2 0 4 0 5 1 3 1 | C 2 4 3 3 4 4 3 5 | M 4 2 6 2 6 4 | P 4 2 6 2 5 1 | P 6 2 6 0 5 1' },
+    { nom: 'un voilier', sol: 'G 4 4 0 4 2 6 | G 2 0 2 4 4 2 | P 2 4 4 4 3 3 | M 4 6 4 4 2 6 | C 3 3 4 4 5 3 4 2 | L 4 6 4 4 5 3 5 5 | P 5 3 5 5 6 4' },
+    { nom: 'une fusée', sol: 'P 0 4 0 2 -1 3 | G 0 2 4 2 2 0 | G 4 2 0 2 2 4 | M 0 4 2 4 0 2 | C 1 5 2 6 3 5 2 4 | L 2 4 4 4 5 3 3 3 | P 3 3 5 3 4 2' },
+    { nom: 'une maison', a: 1, sol: 'G 0 2 2 0 2 4 | G 4 2 2 0 2 4 | M -1 -1 -1 1 1 -1 | C -1 1 0 2 1 1 0 0 | P -1 1 -1 3 0 2 | L 0 0 2 0 3 -1 1 -1 | P 2 0 0 0 1 1' },
+    { nom: 'une pierre précieuse', sol: 'G 2 4 2 0 0 2 | P 0 2 0 4 1 3 | C 0 4 1 5 2 4 1 3 | L 1 5 3 5 4 4 2 4 | P 3 5 1 5 2 6 | G 2 0 2 4 4 2 | M 4 4 4 2 2 4' },
+    { nom: 'une flèche', sol: 'G 4 0 0 0 2 2 | G 0 4 4 4 2 2 | M 4 2 4 0 2 2 | L 5 3 3 3 2 2 4 2 | P 5 3 3 3 4 4 | P 4 0 4 2 5 1 | C 4 2 5 3 6 2 5 1' },
+    { nom: 'le grand carré', sol: 'G 4 0 0 0 2 2 | G 0 0 0 4 2 2 | P 0 4 2 4 1 3 | C 1 3 2 4 3 3 2 2 | P 3 3 3 1 2 2 | M 4 4 4 2 2 4 | L 3 3 3 1 4 0 4 2', after: 'C\'est ainsi que l\'on range un tangram. Un grand triangle vaut un quart du carré, un petit un seizième.' }] },
+  { id: 'logigramme', cat: '🧠 Détective', icon: '🔍', col: '#0f766e', title: 'Les logigrammes', kind: 'logigramme', puzzles: [
+    { histoire: 'Chacun a un animal.', gens: ['Léa', 'Tom', 'Inès'], cats: { animal: ['le chat', 'le chien', 'le lapin'] }, indices: [['Tom promène son chien.', q => q('Tom', 'animal') === 'le chien'], ['Léa n\'a pas de chat.', q => q('Léa', 'animal') !== 'le chat']] },
+    { histoire: 'Chacun a pris un goûter et une boisson.', gens: ['Léa', 'Tom', 'Inès'], cats: { 'goûter': ['la pomme', 'la crêpe', 'le gâteau'], boisson: ['le lait', 'le jus', 'l\'eau'] }, indices: [
+      ['Inès a mangé la crêpe.', q => q('Inès', 'goûter') === 'la crêpe'], ['Celui ou celle qui a mangé la pomme a bu du lait.', q => q(q.qui('la pomme'), 'boisson') === 'le lait'], ['Léa et Inès n\'ont pas bu de jus.', q => q('Léa', 'boisson') !== 'le jus' && q('Inès', 'boisson') !== 'le jus']] },
+    { histoire: 'Trois enfants ont fait la course.', gens: ['Hugo', 'Jade', 'Nino'], cats: { place: [1, 2, 3], maillot: ['rouge', 'bleu', 'vert'] }, indices: [
+      ['Jade est arrivée juste après Nino.', q => q('Jade', 'place') === q('Nino', 'place') + 1], ['Hugo n\'est pas arrivé dernier.', q => q('Hugo', 'place') !== 3], ['Le maillot vert a gagné.', q => q(q.qui('vert'), 'place') === 1], ['Nino ne porte pas de rouge.', q => q('Nino', 'maillot') !== 'rouge']] },
+    { histoire: 'Trois amis n\'ont pas le même âge ni le même sport.', gens: ['Zoé', 'Marc', 'Lina'], cats: { 'âge': [8, 10, 16], sport: ['le judo', 'le tennis', 'la danse'] }, unite: { 'âge': 'ans' }, indices: [
+      ['Marc a deux fois l\'âge de quelqu\'un.', q => [q('Zoé', 'âge'), q('Lina', 'âge')].includes(q('Marc', 'âge') / 2)], ['Zoé a 2 ans de plus que celui ou celle qui fait de la danse.', q => q('Zoé', 'âge') === q(q.qui('la danse'), 'âge') + 2], ['Le plus âgé ne fait pas de judo.', q => q(q.qui('le judo'), 'âge') !== 16]] },
+    { histoire: 'Quatre voisins habitent la même rue.', gens: ['Ali', 'Rose', 'Paul', 'Mia'], cats: { maison: [12, 15, 21, 28] }, indices: [
+      ['Le numéro de Rose est un multiple de 7.', q => q('Rose', 'maison') % 7 === 0], ['Le numéro de Paul est pair.', q => q('Paul', 'maison') % 2 === 0], ['La somme des numéros de Rose et de Mia est 33.', q => q('Rose', 'maison') + q('Mia', 'maison') === 33]] },
+    { histoire: 'Quatre suspects : chacun était dans une pièce, avec un objet.', gens: ['Ada', 'Bob', 'Cléo', 'Dan'], cats: { 'pièce': ['la cave', 'le salon', 'la cuisine', 'le grenier'], objet: ['la corde', 'la lampe', 'la clé', 'le sac'] }, indices: [
+      ['Bob était dans le salon.', q => q('Bob', 'pièce') === 'le salon'], ['La lampe était à la cave.', q => q(q.qui('la lampe'), 'pièce') === 'la cave'], ['Ada n\'est pas descendue à la cave, et n\'avait pas la clé.', q => q('Ada', 'pièce') !== 'la cave' && q('Ada', 'objet') !== 'la clé'], ['Dan avait la corde.', q => q('Dan', 'objet') === 'la corde'], ['Dan n\'est pas monté au grenier.', q => q('Dan', 'pièce') !== 'le grenier']] },
+    { histoire: 'Quatre témoins sont arrivés l\'un après l\'autre, chacun à sa façon.', gens: ['Eva', 'Karim', 'Lou', 'Max'], cats: { heure: HEURES, trajet: ['le bus', 'le vélo', 'à pied', 'le métro'] }, indices: [['Lou est arrivée 40 minutes après Max.', q => rangH(q, 'Lou') - rangH(q, 'Max') === 2], ['Eva est arrivée 20 minutes avant le métro.', q => rangH(q, q.qui('le métro')) - rangH(q, 'Eva') === 1], ['Karim est venu à pied.', q => q('Karim', 'trajet') === 'à pied'], ['Le bus est arrivé après Eva.', q => rangH(q, q.qui('le bus')) > rangH(q, 'Eva')]] },
+    { histoire: 'Trois joueurs ont tiré un nombre, une couleur et une figure.', gens: ['Sam', 'Yara', 'Théo'], cats: { nombre: [12, 15, 20], couleur: ['bleu', 'jaune', 'rouge'], figure: ['le carré', 'le cercle', 'le losange'] }, indices: [
+      ['Le nombre de Sam est un multiple de 5.', q => q('Sam', 'nombre') % 5 === 0], ['Le nombre du carré est un multiple de 3, mais pas de 5.', q => q(q.qui('le carré'), 'nombre') === 12], ['Yara a le jaune.', q => q('Yara', 'couleur') === 'jaune'], ['Le bleu a 5 de moins que le losange.', q => q(q.qui('bleu'), 'nombre') === q(q.qui('le losange'), 'nombre') - 5], ['Théo n\'a pas le carré.', q => q('Théo', 'figure') !== 'le carré'], ['Sam n\'a pas le losange.', q => q('Sam', 'figure') !== 'le losange']] }].map(p => ({ icones: ICONES, ...p })) },
+  { id: 'cadenas', cat: '🧠 Détective', icon: '🔒', col: '#b7791f', title: 'Les cadenas', kind: 'cadenas', puzzles: [
+    [['Les trois chiffres sont les mêmes.', (a, b, c) => a === b && b === c], ['Leur somme est 21.', (a, b, c) => a + b + c === 21]],
+    [['Le premier chiffre est le double du dernier.', (a, b, c) => a === 2 * c], ['Le chiffre du milieu est 0.', (a, b) => b === 0], ['La somme des trois chiffres est 12.', (a, b, c) => a + b + c === 12]],
+    [['Les chiffres se suivent, du plus petit au plus grand.', (a, b, c) => b === a + 1 && c === b + 1], ['Leur produit est 60.', (a, b, c) => a * b * c === 60]],
+    [essai('096', 0, 0), essai('865', 0, 1), essai('826', 0, 1), essai('401', 1, 1)],
+    [['Le nombre est compris entre 200 et 250.', (a, b, c, v) => v >= 200 && v <= 250], ['C\'est un multiple de 5, mais pas de 10.', (a, b, c) => c === 5], ['La somme de ses chiffres est 11.', (a, b, c) => a + b + c === 11]],
+    [essai('248', 1, 0), essai('760', 0, 0), essai('680', 0, 1), essai('731', 0, 2)],
+    [['Le nombre est un multiple de 9.', (a, b, c, v) => v % 9 === 0], ['Le chiffre du milieu est le double du premier.', (a, b) => b === 2 * a], ['Le nombre est impair.', (a, b, c) => c % 2 === 1], ['Il est compris entre 100 et 300.', (a, b, c, v) => v >= 100 && v <= 300]],
+    [essai('139', 0, 2), essai('915', 0, 1), essai('564', 0, 1), essai('097', 0, 0)],
+    [['C\'est le carré d\'un nombre entier.', (a, b, c, v) => Math.sqrt(v) % 1 === 0], ['La somme de ses chiffres est 9.', (a, b, c) => a + b + c === 9], ['Le nombre est impair.', (a, b, c) => c % 2 === 1], ['Le premier chiffre est plus grand que le dernier.', (a, b, c) => a > c]],
+    [essai('043', 0, 1), essai('103', 0, 0), essai('572', 1, 0), essai('560', 1, 0), essai('845', 0, 1)]].map(indices => ({ n: 3, indices })) },
   { id: 'carres', cat: '🔥 Allumettes', icon: '🔥', col: '#c2410c', title: 'Les carrés d\'allumettes', kind: 'carres', puzzles: [
     { w: 3, h: 1, cells: grid(3, 1), remove: 2, goal: 2 }, { w: 2, h: 2, cells: grid(2, 2), remove: 2, goal: 3 }, { w: 2, h: 2, cells: grid(2, 2), remove: 2, goal: 2 }, { w: 2, h: 2, cells: grid(2, 2), remove: 4, goal: 2 },
     { w: 2, h: 2, cells: [[0, 0], [1, 0], [0, 1]], move: 2, goal: 2 }, { w: 3, h: 2, cells: grid(3, 2), remove: 3, goal: 4 }, { w: 3, h: 3, cells: grid(3, 3), remove: 4, goal: 5 },

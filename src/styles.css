@@ -398,6 +398,11 @@ body:not(.started) #btnCloseHome { display: none; }
 body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; font-size: 64px; background: #0b1026; animation: dodo 2.4s ease both; }
 @keyframes dodo { 0% { opacity: 0; } 25%, 75% { opacity: 0.96; } 100% { opacity: 0; } }
 
+/* le tangram, le logigramme, le cadenas (game/puzzles-tangram.js, game/puzzles-logique.js) */
+.livre-dit { margin: 0 0 7px; font-size: 13.5px; line-height: 1.4; color: var(--muted); } .k-tangram { padding: 4px; } .k-tangram svg { max-width: 520px; max-height: 62vh; } .k-tangram .glisse { cursor: grab; touch-action: none; } .k-tangram .tenue { cursor: grabbing; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.35)); } .k-tangram .sel { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.k-logigramme svg { max-width: 400px; max-height: none; } .k-cadenas svg { max-width: 260px; max-height: 44vh; }
+.indices { margin: 7px 0 0; padding: 0; list-style: none; counter-reset: n; } .indices li { position: relative; margin: 4px 0; padding: 5px 9px 5px 33px; border-radius: 9px; background: #f1f5f9; font-weight: 600; font-size: 14px; line-height: 1.35; counter-increment: n; } .indices li::before { content: counter(n); position: absolute; left: 7px; top: 5px; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; background: #0f766e; color: #fff; font-size: 12px; font-weight: 800; } .indices .rate { background: #fee2e2; } .indices .rate::before { background: #b91c1c; } .indices .code { letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+
 /* une énigme à réponse chiffrée garde son pavé à l'écran : la figure se contente de la place qui reste */
 .k-cubes svg, .k-triangles svg, .k-balance svg, .k-pyramide svg { max-height: 30vh; }
 @media (max-height: 700px) and (max-width: 599px) { .k-cubes svg, .k-triangles svg, .k-balance svg, .k-pyramide svg { max-height: 25vh; } .livre-msg { min-height: 0; margin: 4px 0 2px; } }
@@ -405,7 +410,14 @@ body.sleeping::after { content: '💤'; position: fixed; inset: 0; z-index: 90; 
 @media (max-height: 500px) and (min-width: 600px) {
   .livres-box { width: min(820px, 100%); } #livresBody.page { display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); column-gap: 12px; align-content: start; }
   #livresBody.page > * { grid-column: 2; } #livresBody.page > .livre-fig { grid-column: 1; grid-row: 1 / span 8; align-self: start; } #livresBody.page .livre-fig svg { max-height: calc(var(--jh) - 120px); }
-  .livre-ask { font-size: 13.5px; margin-bottom: 4px; } .livre-nums { margin-bottom: 5px; } .livre-msg { margin: 3px 0; }
+  [data-sorte='tangram'] #livresBody.page { grid-template-columns: minmax(0, 64%) minmax(0, 1fr); } .indices li { font-size: 13px; margin: 3px 0; padding-block: 3px; } .indices li::before { top: 3px; }
+  .livre-ask { font-size: 13.5px; margin-bottom: 4px; } .livre-nums { margin-bottom: 5px; } [data-sorte='tangram'] .livre-nums button { width: 24px; height: 24px; } .livre-msg { margin: 3px 0; }
+}
+/* grand écran : pour les énigmes à manipuler en raisonnant, la figure est à gauche, les indices à droite */
+@media (min-width: 900px) and (min-height: 501px) {
+  :is([data-sorte='tangram'], [data-sorte='logigramme'], [data-sorte='cadenas']) .livres-box { width: min(900px, 100%); }
+  :is([data-sorte='tangram'], [data-sorte='logigramme'], [data-sorte='cadenas']) #livresBody { display: grid; grid-template-columns: minmax(0, 48%) minmax(0, 1fr); column-gap: 16px; align-content: start; } [data-sorte='tangram'] #livresBody { grid-template-columns: minmax(0, 66%) minmax(0, 1fr); }
+  :is([data-sorte='tangram'], [data-sorte='logigramme'], [data-sorte='cadenas']) #livresBody > * { grid-column: 2; } :is([data-sorte='tangram'], [data-sorte='logigramme'], [data-sorte='cadenas']) #livresBody > .livre-fig { grid-column: 1; grid-row: 1 / span 8; align-self: start; } .k-tangram svg { max-width: none; } .k-logigramme svg { max-width: 420px; }
 }
 /* --- retours des essais (v63) --- */
 .maison-item.cher { opacity: 0.6; }

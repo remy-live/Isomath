@@ -43,6 +43,7 @@ const etapeBloc = (e, w) => {
     const grille = { h: rang.reduce((a, r) => a + Math.max(...r.map(o => o.h)) + 1, 0), poser(d, X, Y) { let y = Y; for (const r of rang) { r.forEach((o, i) => o.poser(d, X + i * (cw + 10), y)); y += Math.max(...r.map(o => o.h)) + 1; } } };
     B.push([encadre(pile([[q, 3], [grille, 0]]), l), 2, g]);
   }
+  if (e.enigme) B.push([encadre(texteBloc([['Énigme, à faire dans le jeu. ', { b: true }], e.enigme.texte], l - 16, { taille: 9.6 }), l), 2, g]);
   const P = pile(B); return { h: P.h, poser(d, X, Y) { P.poser(d, X, Y); numero(d, X + 8, Y + 8, e.n, 8); const t = e.niveau, tw = largeur(t, 'b', 8) + 10.4; pastille(d, X + w - tw, Y + 1, t); } };
 };
 const manipBloc = (m, i, w) => texteBloc([[`${i + 1}. ${m.nom}. `, { b: true }], m.texte, ...m.questions.map(q => [` ${q.texte}`, { col: TEAL }]), m.combien ? ` ${m.combien} à retrouver dans le lieu.` : '', ...m.choix.map(c => `\n• ${c.texte}`)], w, { taille: 8.8, inter: 1.38 });
@@ -86,7 +87,7 @@ const reponseBloc = (e, w) => {
   if (e.livre) M.push(`C'est là que se trouve ${e.livre.nom} (leurres en ${e.livre.leurres.join(' et ')}) ; à rapporter ${e.livre.ou}. `);
   if (e.code) M.push('Message décodé : ', [e.code.clair, { b: true }], '. ');
   M.push(e.aide); if (e.calculs.length) M.push([` ${e.calculs.join(' ; ')}.`, { b: true }]);
-  const B = [[texteBloc(M, lw, { taille: 9.3 }), 2]]; if (e.question) B.push([texteBloc(['Question : ', [`${LETTRES[e.question.bonne]}. ${e.question.choix[e.question.bonne]}`, { b: true }], [`. ${e.question.pourquoi}`, { col: GRIS }]], lw, { taille: 9.3 }), 2]);
+  const B = [[texteBloc(M, lw, { taille: 9.3 }), 2]]; if (e.enigme) B.push([texteBloc(['Énigme : ', [e.enigme.reponse, { b: true }]], lw, { taille: 9.3 }), 2]); if (e.question) B.push([texteBloc(['Question : ', [`${LETTRES[e.question.bonne]}. ${e.question.choix[e.question.bonne]}`, { b: true }], [`. ${e.question.pourquoi}`, { col: GRIS }]], lw, { taille: 9.3 }), 2]);
   const P = pile(B), pt = texteBloc([[e.point, { b: true }]], pw, { taille: 9.8 }), h = Math.max(P.h, pt.h, 18) + 9;
   return { h, poser(d, X, Y) { d.trait(X, Y, X + w, Y, { col: FILET }); numero(d, X + 8, Y + 13, e.n, 7, '#c2410c'); pt.poser(d, X + g, Y + 5); P.poser(d, X + g + pw + 8, Y + 5); } };
 };

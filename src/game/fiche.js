@@ -5,6 +5,7 @@ import { evaluate } from '../core/calcul.js';
 import { fmtCoord, typo } from '../core/util.js';
 import { codeClear, codePlain, CODES } from './codes.js';
 import { placeOf } from './coords.js';
+import { enonceDe, reponseDe } from './puzzles.js';
 
 const point = p => placeOf(p);
 
@@ -29,7 +30,8 @@ function etape(st, i) {
     code: st.code ? { nom: CODES[st.code.kind].label, texte: codePlain(st.code.kind, st.code.msg), clair: codeClear(st.code.msg), ou: st.code.sign ? point(st.code.sign.at) : '', papier: st.code.paper ? { nom: st.code.paper.name || CODES[st.code.kind].paper, ou: point(st.code.paper.at) } : null } : null,
     livre: st.deliver ? { nom: st.deliver.item.name, leurres: st.deliver.spots.slice(1).map(point), ou: st.floor === undefined ? `en ${point(st.at)}` : `à l'étage ${fmtCoord(st.floor)}, en ${point(st.at)}` } : null,
     aide: st.hint, calculs: calculs(st), trouve: st.found, histoire: cache(st.found, st),
-    question: st.quiz ? { texte: st.quiz.q, choix: st.quiz.opts, bonne: st.quiz.ok, pourquoi: st.quiz.why } : null
+    question: st.quiz ? { texte: st.quiz.q, choix: st.quiz.opts, bonne: st.quiz.ok, pourquoi: st.quiz.why } : null,
+    enigme: st.enigme ? { texte: enonceDe(st.enigme.kind, st.enigme.q), reponse: reponseDe(st.enigme.kind, st.enigme.q) } : null
   };
 }
 
@@ -62,7 +64,7 @@ export function ficheTexte(f) {
   const L = [`${f.titre} (${f.nom}, ${f.niveaux.join(', ')})`, '', f.intro, '', `À retrouver : ${f.piece}.`, ''];
   for (const e of f.etapes) {
     L.push(`${e.n}. ${e.titre} (${e.niveau})`, `Énoncé : ${e.enonce}`); if (e.code) L.push(`Message (${e.code.nom.toLowerCase()}) : ${e.code.texte} → ${e.code.clair}`);
-    L.push(`Réponse : ${e.point}${e.livre ? `, où se trouve ${e.livre.nom}, à rapporter ${e.livre.ou}` : ''}`, `Aide : ${e.aide}`); if (e.question) L.push(`Question : ${e.question.texte} → ${e.question.choix[e.question.bonne]} (${e.question.pourquoi})`); L.push('');
+    L.push(`Réponse : ${e.point}${e.livre ? `, où se trouve ${e.livre.nom}, à rapporter ${e.livre.ou}` : ''}`, `Aide : ${e.aide}`); if (e.question) L.push(`Question : ${e.question.texte} → ${e.question.choix[e.question.bonne]} (${e.question.pourquoi})`); if (e.enigme) L.push(`Énigme : ${e.enigme.texte} → ${e.enigme.reponse}`); L.push('');
   }
   return typo(L.join('\n'));
 }
