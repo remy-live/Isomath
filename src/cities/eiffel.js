@@ -198,7 +198,7 @@ export default {
         hint: 'Tu es au pied de la Tour. Abscisse 5, ordonnée 3.',
         found: '« Lis bien la plaque de bronze : tous les nombres de la Tour y sont. Tu en auras besoin ! »' },
       { lvl: '6e', title: 'À l\'échelle', floor: 0, at: [11, 4], see: 'plaque',
-        clue: '1 carreau = 50 m. Abscisse : pars de 6, avance de 250 m. Ordonnée : combien de piliers a la Tour ?',
+        clue: '1 carreau = 50 m. Abscisse : 250 m plus loin que 6. Ordonnée : combien de piliers a la Tour ?',
         hint: '250 m, c\'est combien de fois 50 m ? Le nombre de piliers est sur la plaque.',
         trace: 'pas:#1f2937', found: 'Des traces de pas, tout noirs. Elles vont vers l\'ascenseur.',
         proof: [['vec', [6, 4], [11, 4]], ['pt', [11, 4], '(11 ; 4)']],

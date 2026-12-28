@@ -207,7 +207,7 @@ export default {
         found: '« Mon beau Râ ! Merci. Ton voleur se prend pour un pharaon : il s\'est installé dans la chambre du Roi. »',
         proof: [['pt', [-1, -1], '']] },
       { lvl: '5e', title: 'La chambre du Roi', floor: 2, at: [-4, 1], who: { id: 'chatankhamon', ...THIEF('Chatânkhamon', '#eab308', '#1d4ed8', false), off: [-0.3, 0.35] },
-        clue: 'Étage : celui du Roi. 1 carreau = 2 coudées. Pars de (0 ; 0) : va 8 coudées à gauche, puis 2 coudées vers le haut.',
+        clue: 'Étage : celui du Roi. 1 carreau = 2 coudées. Abscisse : 8 coudées à gauche de zéro. Ordonnée : 2 coudées au-dessus de zéro.',
         hint: '8 coudées, c\'est 4 carreaux. À gauche de zéro, l\'abscisse est négative.',
         found: 'Chatânkhamon ! « Je voulais juste un sarcophage à ma taille… Tiens, ta charnière. Miaou. »',
         proof: [['vec', [0, 0], [-4, 0]], ['vec', [-4, 0], [-4, 1]], ['pt', [-4, 1], '(−4 ; 1)']] }
