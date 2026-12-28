@@ -4379,6 +4379,73 @@ Identifiant : `kheops` • pièce à retrouver : la charnière du Compas • Ég
 - 💰 **Le coffre du pharaon** (ouvrir) : Combien de pièces pour chacun ? → **15** (La moitié de 60, puis encore la moitié.)
 - 🎲 **Le jeu de senet** (jouer au) : Ton pion est sur la case 17. Combien de cases lui reste-t-il pour arriver à la dernière ? → **13** (3 × 10 = 30 cases. Puis 30 − 17.)
 
+## 🚂 Le train de nuit — « Le voleur du train de nuit »
+
+Identifiant : `traindenuit` • pièce à retrouver : la vis du Compas • une droite graduée qui roule • origine au milieu du wagon-restaurant
+
+> La vis du Compas d'Or voyageait dans le coffre du train de nuit. Elle a disparu, et le train ne s'arrête pas : le voleur est à bord !
+
+### Étape 1 — Le contrôleur (5e)
+
+- **Énoncé** : Le contrôleur t'attend au point (−4 ; 0).
+- **Réponse** : aller en **(−4 ; 0)** et inspecter (témoin : Le contrôleur).
+- **Indice** : L'origine est au milieu du restaurant. −4, c'est 4 carreaux vers l'arrière du train.
+- **Ce qu'on apprend** : « Le coffre est vide ! Un passager n'a pas dormi dans sa couchette. Va voir. »
+
+### Étape 2 — Le lit vide (5e)
+
+- **Énoncé** : Tu es à l'abscisse −4. Recule encore de 2. Ordonnée : 1.
+- **Réponse** : aller en **(−6 ; 1)** et inspecter.
+- **Indice** : Reculer, c'est aller vers l'arrière du train : tu t'éloignes encore de zéro.
+- **Ce qu'on apprend** : Le lit est froid. Sous l'oreiller, un mot : « Rendez-vous au piano, à minuit. »
+- **Question** : Range ces abscisses de la plus petite à la plus grande : −6 ; 2 ; −4. → **−6 ; −4 ; 2** (De l'arrière vers l'avant du train : −6, puis −4, puis 2.)
+
+### Étape 3 — La pianiste (5e)
+
+- **Énoncé** : La pianiste est exactement au milieu, entre les abscisses 3 et 6. Ordonnée : 0.
+- **Réponse** : aller en **(4.5 ; 0)** et inspecter (témoin : La pianiste).
+- **Indice** : De 3 à 6, il y a 3 carreaux. Avance de la moitié de 3.
+- **Ce qu'on apprend** : « Il m'a demandé une musique qui va vite. Il regardait tout le temps l'heure du prochain arrêt. »
+
+### Étape 4 — Les horaires (6e)
+
+- **Énoncé** : Lis le tableau des horaires. Abscisse : combien de minutes le train s'arrête-t-il à Mont-Gradin ? Ordonnée : 0.
+- **Réponse** : aller en **(10 ; 0)** et inspecter.
+- **Indice** : Il arrive à 23 h 55 et repart à 0 h 05. Compte jusqu'à minuit, puis après minuit.
+- **Ce qu'on apprend** : Des traces d'huile de moteur. Drôle d'idée, dans un train à vapeur… Il prépare sa fuite !
+- **Question** : Le train part de Géomé-Ville à 21 h 10 et arrive à Pont-Courbe à 22 h 40. Combien de temps roule-t-il ? → **1 h 30** (De 21 h 10 à 22 h 10, une heure. Puis 30 minutes jusqu'à 22 h 40.)
+
+### Étape 5 — Le lapin du magicien (5e)
+
+- **Énoncé** : Le lapin. Abscisse : l'opposé de 12. Ordonnée : 0. Ramène-le en (2 ; 0).
+- **Livraison** : le lapin du magicien. Bon animal en **(−12 ; 0)** ; leurres en (−8 ; 0), (8 ; 0).
+- **Destinataire** : Le magicien, en (2 ; 0).
+- **Indice** : L'opposé de 12 est aussi loin de zéro que 12, mais vers l'arrière du train.
+- **Ce qu'on apprend** : « Abracadabra, merci ! Ton voleur s'est caché derrière les malles, au bout du train. »
+
+### Étape 6 — Au bout du train (5e)
+
+- **Énoncé** : Abscisse : −5 − 9. Ordonnée : 0.
+- **Réponse** : aller en **(−14 ; 0)** et inspecter (témoin : Zip l'Éclair).
+- **Indice** : Pars de −5 et recule de 9 : tu t'éloignes encore de zéro.
+- **Ce qu'on apprend** : Zip l'Éclair ! « Tu ne m'auras pas ! » Il saute du train… droit dans son kart !
+
+### Manipulations
+
+- ✉️ **Le tri du courrier** (trier) : Il y a 5 lettres dans chacune des 24 cases. Combien de lettres en tout ? → **120** (24 × 5 : la moitié de 24 × 10.)
+- 🔒 **Le coffre-fort** (ouvrir) : Quel est le code ? → **26** (De −15 à 0, il y a 15 carreaux. De 0 à 11, il y en a 11.)
+- 🛏️ **La couchette du haut** (grimper sur) : Tu te réveilles à 6 h 30. Combien d'heures as-tu dormi ? → **8** (De 22 h 30 à minuit : une heure et demie. Puis encore 6 heures et demie.)
+- 💡 **La veilleuse** (allumer) : Combien de voyageurs peuvent dormir dans ce wagon ? → **6** (3 compartiments, 2 lits dans chacun.)
+- 🔔 **La cloche du dîner** (faire tinter) : Combien paient 4 voyageurs pour 4 menus, en euros ? → **48** (4 × 12 : quatre dizaines, et quatre fois 2.)
+- 🍵 **La théière** (servir) : Combien de tasses peut-elle remplir ? → **6** (1,5 litre, c'est 150 centilitres. Quatre tasses font déjà 100 centilitres.)
+- 🎹 **Le piano du salon** (jouer du) : Combien de temps dans 16 mesures de valse ? → **48** (16 × 3 : 10 × 3, puis 6 × 3.)
+- 🕐 **Le tableau des horaires** (lire)
+- 🌙 **La fenêtre du salon** (compter les poteaux par) : Tu en comptes 20. Combien de mètres le train a-t-il parcourus ? → **1000** (20 × 50 : 2 × 50 = 100, puis fois 10.)
+- 🔥 **Le foyer** (charger) : Combien de pelletées en un quart d'heure ? → **45** (Un quart d'heure, c'est 15 minutes : 15 × 3.)
+- 🎚️ **La manette de vitesse** (pousser) : Combien de kilomètres parcourt-il en 20 minutes ? → **30** (20 minutes, c'est le tiers d'une heure. Le tiers de 90 ?)
+- 💨 **Le sifflet à vapeur** (tirer) : Un berger l'entend 3 secondes plus tard. À combien de mètres est-il ? → **1020** (3 × 340 : 3 × 300, puis 3 × 40.)
+- 🎫 **Les billets perdus** (ramasser) : 5 objets à ramasser. Cinq billets ! Le contrôleur te remercie : tout le monde est en règle.
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

@@ -5,7 +5,7 @@
   const G = window.IsoMacro, out = [], el = id => document.getElementById(id), norm = t => t.replace(/\s/g, '').replace(/\u2011/g, '-'), lu = id => (el(id).hidden ? '' : norm(el(id).textContent));
   for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
-    for (const g of G.W.C.gates) g.open = true;   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) */
+    for (const g of G.W.C.gates) { g.open = true; delete g.etape; }   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) */
     G.NAV.build(G.W.C);
     const W = G.W, q = G.QUESTS[id], k = q.steps.findIndex(st => st.deliver), issues = [];
     if (k < 0) { if (!G.CITY_DEFS[id].mini) out.push({ city: id, issues: ['aucune étape de livraison'] }); continue; }   /* les mini-villes n'en ont pas */

@@ -171,7 +171,7 @@
       }
     }
     G.loadCity(id, { quiet: true, snap: true, floor });   /* une ville neuve (les essais de pièges ont changé la précédente), toutes grilles ouvertes : leurs énigmes sont vérifiées plus haut */
-    for (const g of G.W.C.gates) g.open = true;
+    for (const g of G.W.C.gates) { g.open = true; delete g.etape; }
     G.NAV.build(G.W.C);
     for (const d of C.passages) if (G.CITY_ORDER.includes(d.to)) reach({ ...d, r: 0.7 }, `passage « ${d.name} »`); else issues.push(`passage « ${d.name} » : lieu inconnu ${d.to}`);
     for (const d of C.passages.filter(q => G.CITY_ORDER.includes(q.to))) {

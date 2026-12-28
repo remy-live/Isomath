@@ -156,7 +156,7 @@ function attraper() {
   c.n++; if (record) c.temps[R.vitesse] = t; c.etoiles = Math.max(c.etoiles, n); R.justes += KART.justes; R.poses += KART.poses; SAVE.xp = (SAVE.xp || 0) + KART.justes; saveGame(); SFX.ok(); BRUITS.partez();
 }
 /* à la fin, le voleur est arrêté à côté du détective, du côté du milieu de la route */
-function garer(v, k) { const e = k.d > 0 ? -1 : 1; return Object.assign(v, { x: k.x - Math.sin(k.yaw) * e, y: k.y + Math.cos(k.yaw) * e, z: k.z, sol: k.sol, yaw: k.yaw, pente: k.pente, roulis: k.roulis, glisse: 0, v: 0, air: false }); }
+function garer(v, k) { const e = k.d > 0 ? -1 : 1; return Object.assign(v, { x: k.x - Math.sin(k.yaw) * e, y: k.y + Math.cos(k.yaw) * e, z: k.z, sol: k.sol, yaw: k.yaw, pente: k.pente, roulis: k.roulis, glisse: 0, v: 0, air: false, i: k.i, s: k.s, d: k.d + e }); }
 /* pour les essais : le voleur est tout près */
 export function presquePris() { const F = KART.fuite; placerKart(F.voleur, KART.piste, 0.6 + 4, 0); F.voleur.tour = 1; }
 /* une course sans podium : au garage, ou à la fin d'une poursuite */

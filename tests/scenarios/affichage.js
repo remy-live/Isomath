@@ -36,6 +36,7 @@
   }
   const HUD = ['btnMenu', 'guide', 'miniMap', 'guideZoom', 'floorChip'].map($);
   const hud = where => { for (const e of HUD) check(where, e); };
+  const enigme = () => $('livresModal').classList.contains('show');
   const frame = () => new Promise(r => requestAnimationFrame(() => r()));
   /* parcourt un dialogue page après page : chaque page est contrôlée avant et après la réponse */
   const dialogs = async where => {
@@ -49,12 +50,13 @@
     }
     if (G.S.dlg) G.closeDlgForTest();
     if ($('livresModal').classList.contains('show')) { await frame(); check(`${where}, livre ouvert`, $('livresModal')); $('livresModal').classList.remove('show'); }   /* un objet qui ouvre un livre d'énigmes */
+    if (G.KART.on) { G.sortirGrandPrix(); await dialogs(where); }   /* le voleur s'enfuit en kart : la poursuite et ses écrans sont dans kart.js */
     if (G.TABLE.g) { await frame(); check(`${where}, casse-tête sur la table`, $('tableBar')); G.solveTable(); check(`${where}, casse-tête résolu`, $('tableBar')); G.closeTable(); await dialogs(where); }   /* la barre du casse-tête, puis la suite */
   };
   for (const id of only) {
     issues = []; seen.clear(); localStorage.clear(); G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
     const W = G.W, C = W.C, q = G.QUESTS[id]; let P = W.player;
-    for (const g of C.gates) g.open = true; G.NAV.build(C); G.step(1 / 30);
+    for (const g of C.gates) if (g.etape === undefined) g.open = true; G.NAV.build(C); G.step(1 / 30);
     G.openDlg([{ who: '📁 ' + q.title, text: q.intro }]); await dialogs('introduction');
     let clue0 = '', hint0 = '';
     for (let i = 0; i < q.steps.length; i++) {
@@ -66,7 +68,8 @@
       hud(`étape ${i + 1}, énoncé`); $('btnGuideAlt').click(); G.step(1 / 30); await frame();
       if (!G.BULLE.help) add(`étape ${i + 1}`, '« Aide-moi » ne montre rien'); hud(`étape ${i + 1}, indice`);
       if (st.deliver) { const a = G.toWorld(st.deliver.spots[0]); P.x = a[0]; P.y = a[1]; P.path = null; G.doAction(); if (G.goFloor(st.floor ?? 0, false)) { P = W.player; G.step(1 / 30); } const n = W.npcs.find(k => k.id === st.who.id); P.x = n.x + 0.3; P.y = n.y; G.doAction(); }
-      else { const t = G.toWorld(st.at), p = G.NAV.path(P.x, P.y, t[0], t[1]), e = p ? p[p.length - 1] : t; P.x = e[0]; P.y = e[1]; P.path = null; G.doAction(); for (let k = 0; k < 240 && !G.S.dlg && G.prog(id).step === i; k++) G.step(1 / 30); }
+      else { const t = G.toWorld(st.at), p = G.NAV.path(P.x, P.y, t[0], t[1]), e = p ? p[p.length - 1] : t; P.x = e[0]; P.y = e[1]; P.path = null; G.doAction(); for (let k = 0; k < 240 && !G.S.dlg && !enigme() && G.prog(id).step === i; k++) G.step(1 / 30); }
+      if (enigme()) { await frame(); check(`étape ${i + 1}, énigme`, $('livresModal')); document.querySelector('[data-act="hint"]').click(); await frame(); check(`étape ${i + 1}, énigme et indice`, $('livresModal')); G.resoudreEnigme(); }   /* une énigme à manipuler (enigme, game/investigation.js) */
       if (!G.S.dlg && G.prog(id).step === i) { add(`étape ${i + 1}`, 'rien ne se passe à la bonne place'); break; }
       await dialogs(`étape ${i + 1}`);
       if (G.prog(id).step !== i + 1) { add(`étape ${i + 1}`, `l'enquête n'avance pas (${G.prog(id).step})`); break; }

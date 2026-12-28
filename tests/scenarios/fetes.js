@@ -6,7 +6,7 @@
   G.S.debug = true;   /* la chasse est là d'emblée, même dans les premières villes (C.life) */
   for (const f of ['noel', 'halloween', 'paques']) for (const id of G.CITY_ORDER) {
     localStorage.clear(); G.S.fete = f; G.setMode('story'); G.loadCity(id, { quiet: true, snap: true });
-    for (const g of G.W.C.gates) g.open = true;   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) */
+    for (const g of G.W.C.gates) { g.open = true; delete g.etape; }   /* les grilles d'un lieu s'ouvrent par ses manipulations (vérifiées dans lieux.js) */
     G.NAV.build(G.W.C);
     const W = G.W, C = W.C, issues = [];
     if (!C.noDecor && (!C.fete || C.fete.id !== f)) issues.push('pas de décor de fête');

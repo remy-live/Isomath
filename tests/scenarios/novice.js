@@ -4,10 +4,11 @@
   const G = window.IsoMacro, W = G.W, S = G.S, el = id => document.getElementById(id), run = n => { for (let i = 0; i < n; i++) G.step(1 / 30); };
   const press = b => { if (!b.hidden) b.click(); }, reports = [];
   const talk = () => { for (let k = 0; k < 30 && S.dlg; k++) {   /* les dialogues : la bonne réponse, puis « Continuer » */
-    const pg = S.dlg.pages[S.dlg.i]; if (pg.quiz && !S.dlg.solved) el('dlgOpts').children[pg.quiz.ok].click(); [...el('dlgFoot').children].filter(b => !/Ville suivante|chez moi|sacoche/.test(b.textContent)).pop()?.click(); } };
+    const pg = S.dlg.pages[S.dlg.i]; if (pg.quiz && !S.dlg.solved) el('dlgOpts').children[pg.quiz.ok].click(); [...el('dlgFoot').children].filter(b => !/Ville suivante|chez moi|sacoche|Le rattraper/.test(b.textContent)).pop()?.click(); } };
   /* une action de ce joueur, d'après ce que montre la bulle ; hurry : bloqué depuis longtemps, on le pose sur le point */
   const act = hurry => {
     run(3); if (S.dlg) { talk(); run(2); return; }
+    if (el('livresModal').classList.contains('show')) { G.resoudreEnigme(); run(5); return; }   /* une étape à énigme (enigme, game/investigation.js) */
     if (G.TABLE.g) { G.solveTable(); run(60); return; }
     const cue = document.querySelector('#liftPanel:not([hidden]) .cue'); if (cue) { cue.click(); run(170); return; }   /* l'ascenseur du Grand Hôtel : le bouton de l'étage clignote */
     const main = el('btnGuide'), alt = el('btnGuideAlt'), txt = el('guideText').textContent;

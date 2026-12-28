@@ -16,7 +16,7 @@ export function conduireVoleur(F, piste, moi, vmax, t, rnd) {
   if (q && k.vu !== q) { k.vu = q; k.file = Math.floor(rnd() * P.files); }
   const peur = F.ecart < 5 ? 0.62 : 0.4, vise = q ? centreFile(P, k.file) : P.w * peur * Math.sin(t * (F.ecart < 5 ? 1.5 : 0.6)); k.vise += clamp(vise - k.vise, -0.06, 0.06);
   if (t > F.jette && F.ecart < 26 && F.ecart > 2.5 && portes.every(p => Math.abs(ecartS(P, p.s, k.s)) > 4.5)) { F.peaux.push({ s: (k.s - 0.6 + P.len) % P.len, d: clamp(k.d + (rnd() - 0.5), -P.w + 0.4, P.w - 0.4), t }); if (F.peaux.length > 8) F.peaux.shift(); F.jette = t + 4.5 + rnd() * 3; }
-  const las = 1 - 0.0035 * Math.max(0, t - FATIGUE), attend = clamp(1 - 0.07 * (F.ecart - LOIN), 0.6, 1);
+  const las = 1 - 0.0035 * Math.max(0, t - FATIGUE), attend = clamp(1 - 0.1 * (F.ecart - LOIN), 0.45, 1);
   return { dir: piloter(k, piste, clamp(k.vise, -P.w + 0.28, P.w - 0.28)), vmax: vmax * Math.max(0.72, las) * attend };
 }
 /* le joueur a-t-il roulé sur une peau ? elle disparaît */
