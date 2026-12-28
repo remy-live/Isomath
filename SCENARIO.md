@@ -4196,7 +4196,7 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 
 ### Manipulations — étage 0 (le Champ-de-Mars)
 
-- 📜 **La plaque de la Tour** (lire)
+- 📜 **La plaque** (lire)
 - 🎠 **Le carrousel** (monter sur) : Combien de tours fait-il en 2 minutes ? → **6** (2 minutes, c'est 120 secondes. Combien de fois 20 ?)
 - ⛵ **Le bateau de la Seine** (embarquer sur) : Quelle distance parcourt-il en 30 minutes, en kilomètres ? → **6** (30 minutes, c'est une demi-heure : la moitié de 12.)
 - 📏 **Le bâton et son ombre** (mesurer) : L'ombre du bâton mesure 3 m. Combien de mètres mesure l'ombre de la Tour, haute de 330 m ? → **495** (L'ombre vaut une fois et demie la hauteur. 330, plus la moitié de 330.)
@@ -4204,7 +4204,7 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 
 ### Manipulations — étage 1 (le plancher de verre)
 
-- 📜 **La plaque de la Tour** (lire)
+- 📜 **La plaque** (lire)
 - 👟 **Le plancher de verre** (sauter sur) : Combien de mètres séparent l'étage 1 de l'étage 2 ? → **58** (115 − 57. De 57 à 60, puis de 60 à 115.)
 - 👣 **L'escalier** (compter) : Combien de marches de l'étage 1 à l'étage 2 ? → **359** (704 − 345. De 345 à 400, puis de 400 à 704.)
 - 🎨 **Les pots de peinture** (ouvrir) : Combien de tonnes de peinture en 35 ans ? → **300** (En 35 ans, on la repeint 5 fois. 5 × 60.)
@@ -4212,14 +4212,14 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 
 ### Manipulations — étage 2 (la grande terrasse)
 
-- 📜 **La plaque de la Tour** (lire)
+- 📜 **La plaque** (lire)
 - 🔭 **La longue-vue** (regarder dans) : Un bateau est à 800 m. À combien de mètres semble-t-il ? → **80** (10 fois plus près : 800 ÷ 10.)
 - 💡 **Les ampoules** (allumer) : Combien d'ampoules sur chaque face ? → **5000** (20 000 partagé en 4.) : Combien de minutes de scintillement en 3 heures ? → **15** (3 fois 5 minutes.)
 - ⏱️ **La roue de l'ascenseur** (chronométrer) : De l'étage 1 à l'étage 2, il y a 58 m. En combien de secondes les monte-t-il ? → **29** (Combien de fois 2 m dans 58 m ?)
 
 ### Manipulations — étage 3 (le sommet)
 
-- 📜 **La plaque de la Tour** (lire)
+- 📜 **La plaque** (lire)
 - 📡 **L'antenne** (allumer) : À combien de mètres au-dessus de toi est la pointe ? → **54** (330 − 276. De 276 à 300, puis de 300 à 330.)
 - ✒️ **Le bureau de Gustave Eiffel** (visiter) : En quelle année fêtera-t-elle ses 150 ans ? → **2039** (1889 + 150. Ajoute 100, puis 50.)
 - 📅 **Le calendrier du chantier** (lire) : 2 ans et 2 mois, combien de mois cela fait-il ? → **26** (Un an, c'est 12 mois. 12 × 2, plus 2.)

@@ -143,6 +143,7 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 ## Reste à faire
 
 - Décidé avec Rémy (28 décembre), dans cet ordre : New York et la pyramide de Khéops ; le train de nuit et le voleur qui s'enfuit en kart ; la salle d'évasion, les logigrammes et les tangrams ; « Invente ton enquête ». Et aussi : un vrai parcours de golf (score par rapport au par), un **passeport** qui réunit les lieux emblématiques (Paris, New York, Khéops, Taj Mahal, Londres, Grande Muraille, Venise, Machu Picchu) avec un tampon par lieu. L'étagère des trophées n'a que 72 places : l'agrandir au prochain lot.
+  - Nombres vérifiés pour ces deux lieux. **Statue de la Liberté** (nps.gov) : socle 47 m, statue 46 m, total 93 m ; 377 marches jusqu'à la couronne ; 25 fenêtres et 7 rayons ; main 5 m ; tablette 4,14 m de large. **Empire State Building** (esbnyc.com) : toit à 381 m, 443 m avec l'antenne ; 102 étages ; 1 860 marches jusqu'au 102e ; 73 ascenseurs ; frappé par la foudre 25 fois par an en moyenne ; 1930-1931. **Khéops** : base carrée de 440 coudées, hauteur d'origine 280 coudées, coudée royale d'environ 52,4 cm (donc 230,56 m et 146,72 m) ; 138,5 m aujourd'hui ; environ 2,3 millions de blocs.
 
 - Décors : bâtiments et personnages restent en cubes (choix de Rémy).
 
