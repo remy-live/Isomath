@@ -12,7 +12,7 @@ import { makeLieu, MEUBLES } from '../world/lieu.js';
 import { plaque } from '../world/monument.js';
 
 const FER = '#a47b53', FER2 = '#86623f', FER3 = '#c49a6c', CAB = [5.4, 5.45, 6.6, 6.55], H = 3, CX = 6, CY = 6, CIEL = '#cfe6f7', NOIR = '#1f2937';
-const NOMBRES = [['Hauteur', '330 m'], ['Étage 1', '57 m, 345 marches'], ['Étage 2', '115 m, 704 marches'], ['Étage 3', '276 m, 1 665 marches'], ['Sa base', 'un carré de 125 m'], ['Piliers', '4'], ['Ascenseur', '2 m par seconde'], ['Ampoules', '20 000'], ['Elle scintille', '5 min par heure'], ['Peinture', '60 t, tous les 7 ans'], ['Chantier', '2 ans, 2 mois, 5 jours'], ['Inaugurée', 'le 31 mars 1889']];
+const NOMBRES = [['Hauteur', '330 m'], ['Étage 1', '57 m, 345 marches'], ['Étage 2', '115 m, 704 marches'], ['Étage 3', '276 m, 1 665 marches'], ['Sa base', 'un carré de 125 m'], ['Piliers', '4'], ['Ascenseur', '2 m par seconde'], ['Ampoules', '20 000'], ['Elle scintille', '5 minutes chaque heure'], ['Peinture', '60 t, tous les 7 ans'], ['Chantier', '2 ans, 2 mois, 5 jours'], ['Inaugurée', 'le 31 mars 1889']];
 const nombres = (C, L, x, y) => plaque(C, L, { x, y, name: 'La plaque', text: 'Les vrais nombres de la Tour Eiffel. Garde-les en tête : toute l\'enquête se calcule avec eux.', rows: NOMBRES, source: 'D\'après le site officiel de la Tour Eiffel', again: 'La plaque est à chaque étage : tu peux la relire quand tu veux.' });
 
 /* ---------- la charpente : des poutres croisées ---------- */
@@ -198,32 +198,32 @@ export default {
         hint: 'Tu es au pied de la Tour. Abscisse 5, ordonnée 3.',
         found: '« Lis bien la plaque de bronze : tous les nombres de la Tour y sont. Tu en auras besoin ! »' },
       { lvl: '6e', title: 'À l\'échelle', floor: 0, at: [11, 4], see: 'plaque',
-        clue: '1 carreau = 50 m. Abscisse : 6, plus 250 m. Ordonnée : le nombre de piliers de la Tour.',
+        clue: '1 carreau = 50 m. Abscisse : pars de 6, avance de 250 m. Ordonnée : combien de piliers a la Tour ?',
         hint: '250 m, c\'est combien de fois 50 m ? Le nombre de piliers est sur la plaque.',
         trace: 'pas:#1f2937', found: 'Des traces de pas, tout noirs. Elles vont vers l\'ascenseur.',
         proof: [['vec', [6, 4], [11, 4]], ['pt', [11, 4], '(11 ; 4)']],
         quiz: { q: 'La base de la Tour est un carré de 125 m de côté. Quel est son périmètre ?', opts: ['250 m', '375 m', '500 m', '15 625 m'], ok: 2, why: 'Un carré a quatre côtés égaux : 4 × 125 = 500. 500 m, c\'est dix carreaux.' } },
       { lvl: '6e', title: 'Le peintre', floor: 1, at: [7, 10], see: 'plaque', who: { id: 'peintretour', name: 'Le peintre de la Tour', look: 'peintre', off: [0.4, 0.4] },
-        clue: 'Étage : celui à 57 m. Abscisse : les années entre deux peintures. Ordonnée : son scintillement en 2 h, en minutes.',
-        hint: 'Tout est sur la plaque. Elle scintille 5 minutes par heure : en 2 heures, deux fois plus.',
+        clue: 'Étage : celui à 57 m. Abscisse : combien d\'années entre deux peintures ? Ordonnée : combien de minutes la Tour scintille-t-elle en 2 h ?',
+        hint: 'Tout est sur la plaque. La Tour scintille 5 minutes la première heure, et encore 5 minutes la deuxième.',
         found: '« Une ombre a grimpé par l\'escalier ! Elle comptait les marches à voix haute. »',
         proof: [['pt', [7, 10], '(7 ; 10)']] },
       { lvl: '6e', title: 'L\'électricienne', floor: 2, at: [5, 9], see: 'plaque', who: { id: 'electricienne', name: 'L\'électricienne', look: 'ingenieure', off: [0.4, 0.35] },
-        clue: 'Étage : après 704 marches. Abscisse : les milliers d\'ampoules sur une des 4 faces. Ordonnée : les peintures en 63 ans.',
-        hint: '20 000 ampoules sur 4 faces : 20 milliers partagés en 4. Une peinture tous les 7 ans : combien de fois 7 dans 63 ?',
+        clue: 'Étage : en haut des 704 marches. Abscisse : combien de milliers d\'ampoules par face ? Ordonnée : combien de peintures en 63 ans ?',
+        hint: 'La Tour a 4 faces, et 20 000 ampoules : 20 milliers partagés en 4. On la repeint tous les 7 ans : combien de fois 7 dans 63 ?',
         found: '« Il a débranché mes ampoules pour passer dans le noir. Et le chien de la touriste l\'a suivi ! »',
         quiz: { q: 'De l\'étage 1 (345 marches) à l\'étage 2 (704 marches), combien de marches a-t-il montées ?', opts: ['359', '459', '1 049', '441'], ok: 0, why: '704 − 345 = 359. On vérifie : 345 + 359 = 704.' },
         proof: [['pt', [5, 9], '(5 ; 9)']] },
       { lvl: '6e', title: 'Le chien de la touriste', floor: 2, at: [8, 4], see: 'plaque', who: { id: 'livr', name: 'La touriste', look: 'vacancier', off: [0.4, 0.4] },
         deliver: { floor: 1, item: { name: 'le chien de la touriste', kind: 'dog', col: '#fef3c7', col2: '#92400e' }, spots: [[8, 3], [3, 8], [8, 9]],
-          wrong: p => `« Ce n'est pas Ficelle ! Ce chien-là était en (${p[0]} ; ${p[1]}). L'ascenseur monte de 2 m par seconde, et 60 tonnes, ce sont trois camions de 20 tonnes. »` },
-        clue: 'Le chien. Étage : 1. Abscisse : 16 m d\'ascenseur, en secondes. Ordonnée : 60 t ÷ 20 t. Ramène-le en (8 ; 4), étage 2.',
-        hint: 'L\'ascenseur monte de 2 m par seconde : combien de fois 2 dans 16 ? 60 tonnes de peinture, en camions de 20 tonnes : combien de fois 20 dans 60 ?',
+          wrong: p => `« Ce n'est pas Ficelle ! Ce chien-là était en (${p[0]} ; ${p[1]}). L'ascenseur monte de 2 m chaque seconde : pour 16 m, il lui faut 8 secondes. »` },
+        clue: 'Le chien. Étage : 1. Abscisse : combien de secondes d\'ascenseur pour monter 16 m ? Ordonnée : 60 ÷ 20. Ramène-le en (8 ; 4), étage 2.',
+        hint: 'L\'ascenseur monte de 2 m chaque seconde : combien de fois 2 dans 16 ? Et combien de fois 20 dans 60 ?',
         found: '« Ficelle ! Merci. Le voleur est monté tout en haut. On ne peut pas aller plus loin. »',
         proof: [['pt', [8, 4], '']] },
       { lvl: '6e', title: 'Au sommet', floor: 3, at: [5, 8], see: 'plaque', who: { id: 'monteenlair', ...THIEF('Félix le Monte-en-l\'air', '#334155', '#0f172a'), off: [0.35, -0.35] },
-        clue: 'Étage : celui à 276 m. Abscisse : son scintillement en 1 h, en minutes. Ordonnée : le double des piliers.',
-        hint: 'Relis la plaque : l\'étage le plus haut, 5 minutes par heure, et 4 piliers. Le double de 4, c\'est 4 + 4.',
+        clue: 'Étage : celui à 276 m. Abscisse : combien de minutes la Tour scintille-t-elle en 1 h ? Ordonnée : le double du nombre de piliers.',
+        hint: 'Relis la plaque : l\'étage le plus haut, 5 minutes chaque heure, et 4 piliers. Le double de 4, c\'est 4 + 4.',
         found: 'Félix le Monte-en-l\'air ! « D\'ici, je voulais juste piquer une étoile… Tiens, reprends ta pointe. »',
         proof: [['pt', [5, 8], '(5 ; 8)']] }
     ]

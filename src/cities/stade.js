@@ -121,7 +121,7 @@ export default {
         found: "« Chrono ! Merci. Il tire vers le podium… Le voleur y est sûrement ! »",
         proof: [['seg', [12, 9], [2, 9], 1], ['pt', [12, 9], ''], ['pt', [2, 9], 'le bon']] },
       { lvl: '6e', title: 'Le voleur', at: [12, 3], who: { id: 'lievrechrono', ...THIEF('Le Lièvre Chrono', '#a16207', '#fef3c7'), off: [0.5, 0.3] },
-        clue: "Abscisse : la longueur de 3 tours de 400 m, en centaines de mètres. Ordonnée : les marches d'un podium.",
+        clue: "Abscisse : la longueur de 3 tours de 400 m, en centaines de mètres. Ordonnée : combien de marches sur un podium ?",
         hint: "3 × 400 m, puis compte les centaines. Un podium a 3 marches.",
         found: "Le Lièvre Chrono ! « Je voulais visser ma médaille au mur. Tiens, ta vis. »",
         proof: [['pt', [12, 3], '(12 ; 3)']] }

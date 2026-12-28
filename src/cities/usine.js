@@ -132,7 +132,7 @@ export default {
         hint: "Abscisse 3 sur l'axe rouge, ordonnée 3 sur l'axe bleu.",
         found: "« Un chat sur ma chaîne ! Il est resté dessus 5 minutes. »" },
       { lvl: '6e', title: 'Trois pièces par minute', at: [15, 3], who: { id: 'ouvrier', name: "L'ouvrier du convoyeur", look: 'ouvrier', off: [-0.63, 0.63] },
-        clue: "La chaîne fait 3 pièces par minute. Abscisse : les pièces faites en 5 minutes. Ordonnée : 3.",
+        clue: "La chaîne fait 3 pièces par minute. Abscisse : combien de pièces en 5 minutes ? Ordonnée : 3.",
         hint: "3 pièces chaque minute, pendant 5 minutes : 3 × 5.",
         found: "« Il a sauté dans une caisse ! Ici, on range les pièces par 12. »",
         proof: [['pt', [15, 3], '3 × 5 = 15']] },

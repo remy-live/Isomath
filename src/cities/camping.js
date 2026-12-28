@@ -139,7 +139,7 @@ export default {
         found: "« Guimauve ! Il a du sucre plein les moustaches : le voleur est passé par ici ! »",
         proof: [['seg', [11, 4], [5, 4], 1], ['pt', [11, 4], ''], ['pt', [5, 4], 'le bon']] },
       { lvl: '6e', title: 'Le voleur', at: [12, 13], who: { id: 'ratonpi', ...THIEF('Le Raton Pi', '#6b7280', '#1f2937'), off: [0.45, 0.3] },
-        clue: "Abscisse : les minutes dans un cinquième d'heure. Ordonnée : les heures entre 21 h et 10 h le lendemain.",
+        clue: "Abscisse : combien de minutes dans un cinquième d'heure ? Ordonnée : combien d\'heures entre 21 h et 10 h le lendemain ?",
         hint: "Une heure, c'est 60 minutes : 60 ÷ 5. De 21 h à minuit, puis de minuit à 10 h : ajoute.",
         found: "Le Raton Pi, la tête dans les chamallows ! « Mmmf… Tiens, ta bague : elle ne se mange même pas. »",
         proof: [['pt', [12, 13], '(12 ; 13)']] }

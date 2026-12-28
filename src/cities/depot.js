@@ -132,7 +132,7 @@ export default {
         hint: "Abscisse 7, ordonnée 2 : juste après la barrière.",
         found: "« Sans l'aiguille, tous les bus sont en retard ! La conductrice a vu quelqu'un. »" },
       { lvl: '6e', title: 'La conductrice', at: [3, 8], who: { id: 'conductricedepot', name: 'La conductrice', look: 'conductrice', off: [-0.5, 0.3] },
-        clue: "La conductrice. Abscisse : les quarts d'heure dans 45 minutes. Ordonnée : les heures de 9 h à 17 h.",
+        clue: "La conductrice. Abscisse : combien de quarts d'heure dans 45 minutes ? Ordonnée : combien d\'heures de 9 h à 17 h ?",
         hint: "Un quart d'heure, c'est 15 minutes : 45 ÷ 15. Puis 17 − 9.",
         found: "« Un oiseau qui criait coucou, sans arrêt ! Il a volé vers l'atelier. »",
         proof: [['pt', [3, 8], '(3 ; 8)']] },
@@ -150,7 +150,7 @@ export default {
         found: "« Terminus ! Merci. Il regarde derrière le portique de lavage… »",
         proof: [['pt', [6, 6], ''], ['pt', [12, 9], 'le bon']] },
       { lvl: '6e', title: 'Le voleur', at: [13, 12], who: { id: 'coucouretard', ...THIEF('Le Coucou Retard', '#a16207', '#fef3c7'), off: [-0.2, 0.6] },
-        clue: "Le voleur. Abscisse : les minutes de 7 h 52 à 8 h 05. Ordonnée : 720 secondes, en minutes.",
+        clue: "Le voleur. Abscisse : combien de minutes de 7 h 52 à 8 h 05 ? Ordonnée : 720 secondes, en minutes.",
         hint: "De 7 h 52 à 8 h, puis de 8 h à 8 h 05. Et 720 ÷ 60.",
         found: "Le Coucou Retard, l'aiguille dans le bec ! « Je voulais être à l'heure, pour une fois. Tiens. »",
         proof: [['pt', [13, 12], '(13 ; 12)']] }

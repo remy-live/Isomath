@@ -69,7 +69,7 @@ export default {
         found: "« Boulon ! Au pied ! Merci. Ton voleur, lui, roulait à 90 km/h. »",
         proof: [['pt', [15, 12], '(15 ; 12)']] },
       { lvl: '5e', title: 'Dix minutes à 90 km/h', at: [15, 15], who: { id: 'chatcambouis', ...THIEF('Le Chat Cambouis', '#1f2937', '#9ca3af'), off: [-0.63, -0.63] },
-        clue: "Il roule à 90 km/h. Abscisse : les kilomètres parcourus en 10 minutes. Ordonnée : le même nombre.",
+        clue: "Il roule à 90 km/h. Abscisse : combien de kilomètres en 10 minutes ? Ordonnée : le même nombre.",
         hint: "En 60 minutes, il fait 90 km. 10 minutes, c'est 6 fois moins.",
         found: "Le Chat Cambouis, au Contrôle Technique ! « Contrôle raté… Tenez, votre écrou papillon. »",
         proof: [['pt', [15, 15], '90 ÷ 6 = 15 km']] }
