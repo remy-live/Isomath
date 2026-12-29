@@ -144,10 +144,12 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v87 : **la salle d'évasion** (75e enquête), quatre pièces fermées que l'on ouvre énigme après énigme ; trois livres de plus : **le tangram** (12 silhouettes, pièces à faire glisser et tourner), **les logigrammes** (8) et **les cadenas à code** (10) ; pendant la poursuite, chaque bonne réponse essouffle un peu le voleur.
 - v88 : **Invente ton enquête** : l'enfant choisit un monde, cache des indices en se promenant, invente les calculs qui donnent leurs coordonnées, choisit le voleur, puis fait jouer quelqu'un (sur le même appareil, par un lien ou par un code QR).
 - v89 : **le golf des Collines** (76e enquête) : une vraie partie de cinq trous, avec un angle lu sur le rapporteur, une distance, du vent, de l'eau, du sable, et un score par trou qui est un nombre relatif ; carte « Le golf » sur l'accueil. L'emprise d'un chemin de biais est découpée en petits pavés, et le contrôle des faces coplanaires compare les vraies formes.
+- v90 : **les cinq derniers lieux du passeport** : le Taj Mahal, Londres, la Grande Muraille, Venise et le Machu Picchu (77e à 81e enquêtes), chacun avec ses vrais nombres, une douzaine de manipulations, un trophée et une tenue ; un petit lama à adopter. **La présentation des énoncés** (remarque de Rémy) : l'abscisse et l'ordonnée chacune sur sa carte, des groupes de mots courts, des tableaux soignés. Ce qui est posé sur une terrasse monte avec elle, et les nombres des axes aussi.
 
 ## Reste à faire
 
-- Décidé avec Rémy (28 décembre), dans cet ordre : ~~New York et la pyramide de Khéops~~ (fait, v85) ; ~~le train de nuit et le voleur qui s'enfuit en kart~~ (fait, v86) ; ~~la salle d'évasion, les logigrammes et les tangrams~~ (fait, v87) ; ~~« Invente ton enquête »~~ (fait, v88). ~~Un vrai parcours de golf~~ (fait, v89). Et aussi : un **passeport** qui réunit les lieux emblématiques (Paris, New York, Khéops, Taj Mahal, Londres, Grande Muraille, Venise, Machu Picchu) avec un tampon par lieu.
+- Décidé avec Rémy (28 décembre), dans cet ordre : ~~New York et la pyramide de Khéops~~ (fait, v85) ; ~~le train de nuit et le voleur qui s'enfuit en kart~~ (fait, v86) ; ~~la salle d'évasion, les logigrammes et les tangrams~~ (fait, v87) ; ~~« Invente ton enquête »~~ (fait, v88). ~~Un vrai parcours de golf~~ (fait, v89). ~~Un passeport qui réunit les huit lieux emblématiques, avec un tampon par lieu~~ (fait, v85 à v90).
+- Proposé à Rémy, sans réponse : un monde « magasin de jouets », la nuit, où le détective est tout petit et où les jouets vivent.
 
 - Décors : bâtiments et personnages restent en cubes (choix de Rémy).
 

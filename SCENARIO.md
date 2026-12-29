@@ -4592,6 +4592,362 @@ Identifiant : `golf` • pièce à retrouver : la pointe de visée • 1 carreau
 - 🏖️ **Le râteau du bunker** (ratisser avec) : Quelle est son aire, en mètres carrés ? → **140** (Longueur × largeur : 14 × 10.)
 - ⚪ **Les balles perdues** (ramasser) : 5 objets à ramasser. Cinq balles perdues, retrouvées ! Le club t'offre une tournée de limonade.
 
+## 🕌 Le Taj Mahal — « La rose de marbre »
+
+Identifiant : `taj` • pièce à retrouver : la rose des vents • 1 carreau = 25 m • origine dans le jardin
+
+> Au Taj Mahal, tout est symétrique : la gauche est le reflet de la droite. Mais une rose de marbre a disparu, avec un morceau du Compas. Retrouve qui a cassé la symétrie !
+
+### Étape 1 — Le guide (5e)
+
+- **Énoncé** : Le guide. Abscisse : l'opposé de 2. Ordonnée : l'opposé de 7.
+- **Réponse** : aller en **(−2 ; −7)** et inspecter (témoin : Le guide du Taj Mahal).
+- **Indice** : L'opposé de 5, c'est −5 : il est aussi loin de zéro, de l'autre côté.
+- **Ce qu'on apprend** : « L'axe bleu coupe tout le Taj Mahal en deux moitiés pareilles. Hier, j'avais deux roses de marbre. Il n'en reste qu'une ! »
+
+### Étape 2 — De l'autre côté (5e)
+
+- **Énoncé** : La première rose était en (−5 ; −4). Trouve son symétrique par rapport à l'axe bleu, celui des ordonnées.
+- **Réponse** : aller en **(5 ; −4)** et inspecter.
+- **Indice** : De l'autre côté de l'axe bleu, à la même distance et à la même hauteur.
+- **Ce qu'on apprend** : La deuxième rose était ici. Il ne reste qu'un éclat de marbre, et de la poussière blanche.
+- **Question** : Combien d'axes de symétrie a un carré, comme le jardin du Taj Mahal ? → **4** (Deux passent par les milieux des côtés, et deux par les coins.)
+
+### Étape 3 — La plaque du jardin (5e)
+
+- **Énoncé** : Lis la plaque. Abscisse : nombre de parterres dans un quart du jardin. Ordonnée : nombre à ajouter à 100 pour trouver le côté du socle.
+- **Réponse** : aller en **(4 ; −5)** et inspecter.
+- **Indice** : Le jardin a 16 parterres. Le socle mesure moins de 100 m : il faut ajouter un nombre négatif.
+- **Ce qu'on apprend** : 16 ÷ 4 = 4, et 100 + (−5) = 95. Des pas couverts de poussière de marbre partent vers la ville.
+
+### Étape 4 — Le singe de la marchande (5e)
+
+- **Énoncé** : Le singe est au symétrique de (3 ; −1) par rapport à O. Ramène-le à la marchande, en (8 ; −3).
+- **Livraison** : le singe de la marchande. Bon animal en **(−3 ; 1)** ; leurres en (3 ; 1), (−3 ; −1).
+- **Destinataire** : La marchande de guirlandes, en (8 ; −3).
+- **Indice** : Par rapport à O, les deux nombres changent de signe.
+- **Ce qu'on apprend** : « Chapati ! Il a suivi un drôle de sculpteur, qui copiait tout ce qu'il voyait. Il est monté sur la terrasse. »
+
+### Étape 5 — Au milieu (5e)
+
+- **Énoncé** : Le sculpteur s'est arrêté au milieu du segment qui relie (−7 ; 2) et (−1 ; 6).
+- **Réponse** : aller en **(−4 ; 4)** et inspecter.
+- **Indice** : Cherche le milieu de −7 et −1, puis le milieu de 2 et 6.
+- **Ce qu'on apprend** : Un dessin à la craie : la rose, et à côté la même rose… à l'envers. C'est un faussaire !
+
+### Étape 6 — Les années du chantier (5e)
+
+- **Énoncé** : Relis la plaque. Abscisse : la durée du chantier, en années, moins 25. Ordonnée : la hauteur du Taj Mahal, en mètres, moins 80.
+- **Réponse** : aller en **(−4 ; −7)** et inspecter.
+- **Indice** : De 1632 à 1653, il y a 21 ans. Les deux résultats sont négatifs.
+- **Ce qu'on apprend** : 21 − 25 = −4, et 73 − 80 = −7. Un billet : « Rendez-vous à la place du guide… mais de l'autre côté. »
+
+### Étape 7 — Le reflet du guide (5e)
+
+- **Énoncé** : Le voleur ! Le guide est en (−2 ; −7). Trouve son symétrique par rapport à l'axe bleu, celui des ordonnées.
+- **Réponse** : aller en **(2 ; −7)** et inspecter (témoin : Doublon le Faussaire).
+- **Indice** : L'axe bleu est un miroir : l'abscisse change de signe, l'ordonnée reste la même.
+- **Ce qu'on apprend** : Doublon le Faussaire ! « Je voulais juste une copie de la copie… Tiens, voilà la vraie rose. »
+
+### Manipulations
+
+- 📜 **La plaque** (lire)
+- 🛶 **La barque** (monter dans) : Combien de minutes dure la promenade ? → **6** (Combien de fois 50 dans 300 ?)
+- ⛲ **Les fontaines** (ouvrir) : Combien de jets marchent encore ? → **16** (Un tiers de 24, c'est 8. Il en reste deux tiers.)
+- ✨ **Le reflet dans le bassin** (observer) : Combien de mètres séparent le sommet et son reflet ? → **146** (73 m au-dessus, puis encore 73 m en dessous.)
+- 🌸 **La fleur de pierres** (compléter) : Quel angle y a-t-il entre deux pétales voisins, en degrés ? → **45** (Un tour complet, c'est 360°. Partage-le en 8.)
+- 🗼 **Le minaret** (monter dans) : Combien de marches en 1 minute ? → **120** (1 minute, c'est 60 secondes : 60 × 2.)
+- ✍️ **Les lettres de marbre** (lire) : Combien de centimètres mesure celle du haut ? → **60** (40, plus la moitié de 40.)
+- 🐘 **L'éléphant** (monter sur) : Combien de voyages pour 2 000 kg ? → **5** (400, 800, 1 200… continue jusqu'à 2 000.)
+- 🌶️ **Les épices** (goûter) : Combien de roupies pour 250 g ? → **100** (200 g : 80 roupies. Et 50 g : la moitié de 40.)
+- 🎏 **Le cerf-volant** (lancer) : Quelle est la longueur du fil entier, en mètres ? → **70** (35 m, c'est la moitié.)
+- 🌷 **Les fleurs de lotus** (ramasser) : 5 objets à ramasser. Cinq fleurs de lotus ! On en voit une, sculptée, tout en haut de la coupole.
+
+## 💂 Londres — « L'aiguille de Big Ben »
+
+Identifiant : `londres` • pièce à retrouver : l'aiguille aimantée • Big Ben et la Tamise • monuments à l'échelle : 1 carreau = 40 m
+
+> Quelle heure est-il ? Personne ne sait ! Un voleur a emporté l'aiguille de rechange de Big Ben, avec un morceau du Compas. À Londres, tout tourne : les aiguilles, la grande roue… et l'enquête.
+
+### Étape 1 — L'horlogère (6e)
+
+- **Énoncé** : L'horlogère. Abscisse : nombre de quarts d'heure dans 1 heure. Ordonnée : nombre de quarts d'heure dans 45 minutes.
+- **Réponse** : aller en **(4 ; 3)** et inspecter (témoin : L'horlogère de Big Ben).
+- **Indice** : Un quart d'heure, c'est 15 minutes. Compte de 15 en 15.
+- **Ce qu'on apprend** : « Mon aiguille de rechange a disparu ! Elle mesure 4,2 m : on ne la cache pas dans une poche. »
+
+### Étape 2 — La grande roue (5e)
+
+- **Énoncé** : Lis la plaque. Abscisse : nombre de minutes pour un tiers de tour de la grande roue. Ordonnée : un huitième du nombre de cabines.
+- **Réponse** : aller en **(10 ; 4)** et inspecter.
+- **Indice** : Un tour dure 30 minutes. Pour un huitième de 32, partage 32 en 8.
+- **Ce qu'on apprend** : 30 ÷ 3 = 10, et 32 ÷ 8 = 4. De l'huile d'horloge a goutté sur le trottoir.
+
+### Étape 3 — Les angles du cadran (5e)
+
+- **Énoncé** : Regarde un cadran. Abscisse : l'angle entre deux heures voisines, divisé par 10. Ordonnée : l'angle des aiguilles à 4 h, divisé par 10.
+- **Réponse** : aller en **(3 ; 12)** et inspecter.
+- **Indice** : Un tour, 360°, partagé en 12 heures : 30° chacune. À 4 h, il y en a quatre.
+- **Ce qu'on apprend** : 30 ÷ 10 = 3, et 120 ÷ 10 = 12. Un billet de la grande roue : pour deux, le voleur… et l'aiguille !
+- **Question** : À 3 h pile, quel angle font les deux aiguilles ? → **90°** (3 × 30° = 90° : un angle droit.)
+
+### Étape 4 — Le petit chien du palais (5e)
+
+- **Énoncé** : Le chien. Abscisse : nombre de minutes de 16 h 48 à 17 h 03. Ordonnée : les trois quarts de 16. Ramène-le en (8 ; 4).
+- **Livraison** : le chien du palais. Bon animal en **(15 ; 12)** ; leurres en (15 ; 5), (12 ; 11).
+- **Destinataire** : Le garde du palais, en (8 ; 4).
+- **Indice** : Va d'abord jusqu'à 17 h. Un quart de 16, c'est 4 : il en faut trois.
+- **Ce qu'on apprend** : « Muffin ! Il a couru après un homme qui portait un bâton pointu, long comme un bus. »
+
+### Étape 5 — Les coups de la cloche (5e)
+
+- **Énoncé** : Big Ben sonne les heures, de 1 à 12 coups. Abscisse : nombre de coups à 13 h. Ordonnée : nombre de coups à 14 h.
+- **Réponse** : aller en **(1 ; 2)** et inspecter.
+- **Indice** : Après 12 coups, à midi, la cloche recommence à 1.
+- **Ce qu'on apprend** : Un coup à 13 h, deux à 14 h. Des pas longent les maisons, et repartent vers la rue du bus.
+
+### Étape 6 — Le bus du voleur (4e)
+
+- **Énoncé** : Le voleur a pris le bus. Abscisse : nombre de kilomètres en 30 minutes, à 28 km/h. Ordonnée : nombre de kilomètres en 10 minutes, à 24 km/h.
+- **Réponse** : aller en **(14 ; 4)** et inspecter.
+- **Indice** : 30 minutes, c'est la moitié d'une heure. 10 minutes, c'est un sixième.
+- **Ce qu'on apprend** : 28 ÷ 2 = 14, et 24 ÷ 6 = 4. Un mot du voleur : « Rendez-vous quand les aiguilles feront le bon angle. »
+
+### Étape 7 — À l'heure pile (5e)
+
+- **Énoncé** : Le voleur ! Abscisse : l'angle des aiguilles à 2 h, divisé par 5. Ordonnée : l'angle des aiguilles à 5 h, divisé par 10.
+- **Réponse** : aller en **(12 ; 15)** et inspecter (témoin : Lord Tictac).
+- **Indice** : Entre deux heures voisines, il y a 30°. À 2 h, il y en a deux ; à 5 h, cinq.
+- **Ce qu'on apprend** : Lord Tictac ! « J'étais toujours en retard… Je voulais juste arrêter le temps cinq minutes. Voilà l'aiguille. »
+
+### Manipulations
+
+- 🕓 **L'horloge de Big Ben** (remonter) : Quel angle y a-t-il entre deux heures voisines, en degrés ? → **30** (Un tour complet, c'est 360°, et il y a 12 heures.) : Et quel angle font les aiguilles à 4 h ? → **120** (4 fois 30°.)
+- 🎡 **La grande roue** (monter dans) : Combien de personnes en même temps, quand elle est pleine ? → **800** (4 cabines : 100 personnes. Et 32, c'est 8 fois 4.)
+- 🌉 **Le Tower Bridge** (lever) : Combien de mètres mesure chaque moitié ? → **30.5** (La moitié de 60, puis la moitié de 1.)
+- 💂 **La relève de la garde** (regarder) : Combien de soldats défilent ? → **48** (4 × 10, puis 4 × 2.)
+- 🚌 **Le bus à deux étages** (prendre) : Combien de places en tout ? → **72** (27 + 45 : ajoute 40, puis 5.)
+- ☎️ **La cabine téléphonique** (appeler depuis) : Combien de livres pour 5 appels ? → **3** (5 × 60 = 300 pence.)
+- ☕ **L'heure du thé** (servir) : Combien de parts manges-tu ? → **2** (Un quart de 8 : partage 8 en 4.)
+- 📜 **La plaque** (lire)
+- 🐦 **Les corbeaux de la Tour** (nourrir) : Combien de grammes de viande par jour ? → **1400** (7 × 2 = 14, donc 7 × 200…)
+- 🤫 **La galerie des murmures** (chuchoter dans) : Combien de mètres fait-il en 3 secondes ? → **1020** (3 × 300, puis 3 × 40.)
+- ☂️ **Les parapluies oubliés** (ramasser) : 5 objets à ramasser. Cinq parapluies retrouvés ! À Londres, il pleut un peu, mais souvent.
+
+## 🐉 La Grande Muraille — « La perle du dragon »
+
+Identifiant : `muraille` • pièce à retrouver : la charnière de bronze • Chine • en relief, sur le mur et autour
+
+> Le dragon de la fête a perdu sa perle, et un morceau du Compas avec elle. Le voleur s'est caché quelque part sur la muraille… et elle est longue ! Suis les nombres.
+
+### Étape 1 — Le capitaine du fort (6e)
+
+- **Énoncé** : 1 li, c'est 500 m. Abscisse : nombre de kilomètres dans 8 li. Ordonnée : nombre de kilomètres dans 6 li.
+- **Réponse** : aller en **(4 ; 3)** et inspecter (témoin : Le capitaine du fort).
+- **Indice** : Deux li font 1 000 m, c'est-à-dire 1 km.
+- **Ce qu'on apprend** : « Cette nuit, un voleur a pris la perle du dragon. Mes soldats ont vu une ombre près du boulier. »
+
+### Étape 2 — Le boulier (6e)
+
+- **Énoncé** : Lis le boulier. Abscisse : le nombre rouge. Ordonnée : le nombre bleu.
+- **Réponse** : aller en **(13 ; 6)** et inspecter.
+- **Indice** : À gauche, les dizaines. Une boule du haut vaut 5, une boule du bas vaut 1.
+- **Ce qu'on apprend** : 13 et 6. Des pas dans la poussière, au pied du mur. Et une plume rouge du dragon !
+
+### Étape 3 — Le code des fumées (6e)
+
+- **Énoncé** : Monte sur la muraille et lis le code. Abscisse : nombre de fumées pour 5 000 ennemis, multiplié par 2. Ordonnée : fumées pour 100, 500 et 5 000 ennemis, en tout.
+- **Réponse** : aller en **(8 ; 7)** et inspecter.
+- **Indice** : 5 000 ennemis : 4 fumées. Ensuite, ajoute 1, 2 et 4.
+- **Ce qu'on apprend** : 4 × 2 = 8, et 1 + 2 + 4 = 7. Un message à la craie : « La perle vaut 10 000 soldats. »
+- **Question** : De 1 à 5 fumées, combien d'ennemis de plus, entre 3 et 4 fumées ? → **4 000** (5 000 − 1 000 = 4 000.)
+
+### Étape 4 — Le chat du fort (5e)
+
+- **Énoncé** : Le chat est de l'autre côté du mur. Abscisse : 25 % de 12. Ordonnée : 50 % de 20. Ramène-le en (6 ; 5).
+- **Livraison** : le chat du fort. Bon animal en **(3 ; 10)** ; leurres en (10 ; 10), (4 ; 11).
+- **Destinataire** : La cuisinière du fort, en (6 ; 5).
+- **Indice** : 25 %, c'est un quart. 50 %, c'est la moitié. Un escalier descend vers la steppe.
+- **Ce qu'on apprend** : « Mandarine ! Il a griffé un homme déguisé en dragon. Il est reparti par le village. »
+
+### Étape 5 — Les plis de la pâte (5e)
+
+- **Énoncé** : Un fil de pâte est plié en deux, encore et encore. Abscisse : nombre de fils après 3 plis. Ordonnée : nombre de fils après 2 plis.
+- **Réponse** : aller en **(8 ; 4)** et inspecter.
+- **Indice** : Un pli : 2 fils. À chaque nouveau pli, le nombre double.
+- **Ce qu'on apprend** : 2, 4, 8 : le nombre double à chaque pli. Des miettes de nouilles : le voleur a dîné ici.
+
+### Étape 6 — Le signal (5e)
+
+- **Énoncé** : Un signal passe d'une tour à la suivante en 2 minutes. Abscisse : nombre de minutes pour passer 7 fois. Ordonnée : nombre de passages en 12 minutes.
+- **Réponse** : aller en **(14 ; 6)** et inspecter.
+- **Indice** : 7 × 2, puis 12 ÷ 2.
+- **Ce qu'on apprend** : 7 × 2 = 14, et 12 ÷ 2 = 6. Un ruban du costume de dragon ! Et de la fumée, là-haut, sur la plus haute tour.
+
+### Étape 7 — La plus haute tour (5e)
+
+- **Énoncé** : Sur la carte, 1 cm montre 200 m. Le voleur ! Abscisse : longueur sur la carte, en cm, de 2 200 m. Ordonnée : longueur sur la carte, en cm, de 2 600 m.
+- **Réponse** : aller en **(11 ; 13)** et inspecter (témoin : Long le Faux Dragon).
+- **Indice** : 1 000 m, c'est 5 cm. 200 m, c'est 1 cm.
+- **Ce qu'on apprend** : Long le Faux Dragon ! « D'ici, je voyais tout le monde me chercher… Voilà la perle. Le vrai dragon la porte mieux que moi. »
+
+### Manipulations
+
+- 🔥 **Le code des fumées** (lire)
+- 📜 **La plaque** (lire)
+- 🛷 **Le toboggan** (glisser sur) : Combien de mètres par minute ? → **300** (15 partagé en 5, puis les zéros.)
+- 🐲 **La danse du dragon** (lancer) : Combien de danseurs pour 4 dragons ? → **36** (4 × 10, moins 4.)
+- 🔢 **Le boulier** (lire)
+- 🍜 **Les nouilles étirées** (étirer) : Combien de fils après 5 plis ? → **32** (On double à chaque pli : 2, 4, 8, 16…)
+- 🔨 **Les briques** (poser) : Combien de briques pour 5 m² ? → **300** (6 × 5, puis un zéro.)
+- 🔔 **Le gong** (frapper) : À combien de mètres est la montagne ? → **340** (1 seconde pour aller, 1 seconde pour revenir.)
+- 🏮 **La lanterne volante** (lâcher) : En combien de secondes monte-t-elle à 90 m ? → **45** (Combien de fois 2 dans 90 ?)
+- 🐼 **Le panda** (nourrir) : Combien de kilogrammes en deux semaines ? → **280** (Deux semaines, c'est 14 jours.)
+- 🐎 **Le cheval du messager** (monter sur) : Combien de kilomètres par jour ? → **30** (2 li font 1 km.)
+- 💰 **Les pièces trouées** (ramasser) : 5 objets à ramasser. Cinq pièces de bronze ! Leur trou carré servait à les enfiler sur une corde, par cent.
+
+## 🛶 Venise — « Le lion d'or »
+
+Identifiant : `venise` • pièce à retrouver : la branche d'or • Italie • des îles, des canaux et des ponts
+
+> Le petit lion d'or de Saint-Marc s'est envolé… et il n'a pas battu des ailes tout seul ! Un morceau du Compas était caché dessous. La mer monte, la mer descend : à toi de compter au-dessus et en dessous de zéro.
+
+### Étape 1 — Le gondolier (5e)
+
+- **Énoncé** : Le gondolier. Abscisse : −4 + 3. Ordonnée : 2 − 7.
+- **Réponse** : aller en **(−1 ; −5)** et inspecter (témoin : Le gondolier).
+- **Indice** : Pars de −4 et avance de 3. Puis pars de 2 et recule de 7.
+- **Ce qu'on apprend** : « Cette nuit, un masque est monté dans ma gondole, un sac doré sous le bras. Regarde l'échelle des marées : il est parti à l'eau la plus haute. »
+
+### Étape 2 — La marée du matin (5e)
+
+- **Énoncé** : Lis le graphique des marées. Abscisse : hauteur de l'eau à 12 h, divisée par 10. Ordonnée : hauteur de l'eau à 3 h, divisée par 10.
+- **Réponse** : aller en **(6 ; −4)** et inspecter.
+- **Indice** : Cherche l'heure en bas, monte jusqu'à la courbe, puis lis la hauteur à gauche. En dessous de zéro, elle est négative.
+- **Ce qu'on apprend** : À midi, 60 cm. À 3 h, −40 cm. Des pas mouillés sortent du canal et repartent.
+- **Question** : De 3 h à 9 h, l'eau passe de −40 cm à 80 cm. De combien monte-t-elle ? → **120 cm** (De −40 à 0 : 40 cm. De 0 à 80 : 80 cm. En tout, 120 cm.)
+
+### Étape 3 — Les digues (5e)
+
+- **Énoncé** : Relis le graphique. Abscisse : ce qui manque à 9 h pour atteindre 110 cm, divisé par 10. Ordonnée : l'opposé de la hauteur la plus basse, divisé par 10.
+- **Réponse** : aller en **(3 ; 5)** et inspecter.
+- **Indice** : À 9 h, l'eau est à 80 cm. Au plus bas, à 18 h, elle est à −50 cm.
+- **Ce qu'on apprend** : 110 − 80 = 30, et l'opposé de −50 est 50. Une plume de carnaval : le voleur porte un masque !
+
+### Étape 4 — Le chat du gondolier (5e)
+
+- **Énoncé** : Le chat. Abscisse : l'opposé de 6. Ordonnée : −3 + 4. Ramène-le en (2 ; −5).
+- **Livraison** : le chat de la marchande. Bon animal en **(−6 ; 1)** ; leurres en (6 ; 1), (−4 ; 2).
+- **Destinataire** : La marchande de verre, en (2 ; −5).
+- **Indice** : L'opposé de 6 est de l'autre côté de zéro. Pour le deuxième, pars de −3 et avance de 4.
+- **Ce qu'on apprend** : « Murano ! Il a sauté d'une île à l'autre derrière un homme en cape. Celui-ci cherchait un pont pour quitter la ville. »
+
+### Étape 5 — Moins par moins (4e)
+
+- **Énoncé** : Abscisse : (−2) × 3. Ordonnée : (−1) × (−7).
+- **Réponse** : aller en **(−6 ; 7)** et inspecter.
+- **Indice** : Un négatif fois un positif donne un négatif. Deux négatifs donnent un positif.
+- **Ce qu'on apprend** : (−2) × 3 = −6, et (−1) × (−7) = 7. Un ruban doré accroché au quai : la cape s'est déchirée ici.
+
+### Étape 6 — Le verre brisé (4e)
+
+- **Énoncé** : Abscisse : −48 ÷ 8. Ordonnée : −12 ÷ 3.
+- **Réponse** : aller en **(−6 ; −4)** et inspecter.
+- **Indice** : La règle des signes est la même que pour la multiplication.
+- **Ce qu'on apprend** : −6 et −4. Des éclats de verre bleu, et un carton : « Grand bal masqué, sur la grande île du haut. »
+
+### Étape 7 — Le bal masqué (5e)
+
+- **Énoncé** : Le voleur ! Abscisse : −3, augmenté de 9. Ordonnée : −2, augmenté de 7.
+- **Réponse** : aller en **(6 ; 5)** et inspecter (témoin : Mascarade le Filou).
+- **Indice** : Dans les deux cas, tu passes par zéro.
+- **Ce qu'on apprend** : Mascarade le Filou ! « Sans mon masque, personne ne m'invite… Voilà le lion. Il pèse, pour un chat à ailes ! »
+
+### Manipulations
+
+- 📜 **La plaque** (lire)
+- 🌊 **L'échelle des marées** (lire)
+- 🔔 **L'ascenseur du campanile** (prendre) : De combien de mètres monte-t-il chaque seconde ? → **2** (60 partagé en 30.)
+- 🛶 **La gondole** (monter dans) : Combien d'euros paie chacun ? → **18** (50 partagé en 5, puis 40 partagé en 5.)
+- ⛴️ **Le vaporetto** (prendre) : Combien de bateaux en une heure ? → **5** (Combien de fois 12 dans 60 ?)
+- 🔥 **Le souffleur de verre** (aider) : Quel est l'écart entre les deux, en degrés ? → **35** (De −3 à 0, puis de 0 à 32.)
+- 🎭 **Les masques du carnaval** (essayer) : Combien d'euros coûte-t-il avec la remise ? → **30** (25 % de 40, c'est un quart de 40. Enlève-le.)
+- 🍦 **Le glacier** (choisir chez) : Combien de mélanges différents peux-tu faire ? → **6** (Avec la fraise : 3 mélanges. Avec le citron, sans refaire les mêmes : 2. Et encore 1.)
+- 🕊️ **Les pigeons de la place** (faire envoler) : Combien de pigeons restent au sol ? → **12** (Il en reste un quart : 48 partagé en 4.)
+- ✒️ **Les plumes de carnaval** (ramasser) : 5 objets à ramasser. Cinq plumes de carnaval ! De quoi finir le plus beau des masques.
+
+## ⛰️ Machu Picchu — « Le disque du Soleil »
+
+Identifiant : `machu` • pièce à retrouver : le disque d'or • Pérou • la cité des Incas, en terrasses
+
+> Le disque d'or du temple du Soleil a disparu cette nuit, avec un morceau du Compas. Les Incas n'écrivaient pas : ils faisaient des nœuds. Grimpe, lis les cordes, et compte bien les virgules.
+
+### Étape 1 — La gardienne de la cité (6e)
+
+- **Énoncé** : La gardienne. Abscisse : 4,5 × 2. Ordonnée : 2,5 + 1,5.
+- **Réponse** : aller en **(9 ; 4)** et inspecter (témoin : La gardienne de la cité).
+- **Indice** : Le double de 4,5 : 8 et encore 1. Pour l'autre, 0,5 + 0,5 font 1.
+- **Ce qu'on apprend** : « Le disque d'or a disparu ! J'ai entendu des pas dans les escaliers. Lis la plaque : tu connaîtras la cité aussi bien que le voleur. »
+
+### Étape 2 — Les vrais nombres (6e)
+
+- **Énoncé** : Lis la plaque. Abscisse : nombre de milliers de marches. Ordonnée : nombre de centaines de terrasses, plus 1.
+- **Réponse** : aller en **(3 ; 7)** et inspecter.
+- **Indice** : 3 000, c'est 3 milliers. 600, c'est 6 centaines.
+- **Ce qu'on apprend** : 3 milliers, et 6 centaines plus 1. Des poils roux sur les marches : un renard est passé par ici.
+- **Question** : La cité est à 2 430 m, et Cuzco à 3 400 m. Combien de mètres de différence ? → **970 m** (2 430 + 70 = 2 500, puis 900 de plus : 970 m. Cuzco est encore plus haut !)
+
+### Étape 3 — Le quipu (6e)
+
+- **Énoncé** : Lis le quipu. Abscisse : le nombre de la corde rouge. Ordonnée : le nombre de la corde bleue.
+- **Réponse** : aller en **(14 ; 6)** et inspecter.
+- **Indice** : Un nœud du haut vaut 10. Un nœud du bas vaut 1. Pas de nœud en haut : pas de dizaine.
+- **Ce qu'on apprend** : 1 dizaine et 4 unités : 14. Sur l'autre corde, 6. Un bout de corde rouge : le voleur sait lire les nœuds, lui aussi.
+
+### Étape 4 — Le petit lama (6e)
+
+- **Énoncé** : Le petit lama. Abscisse : 0,1 × 10. Ordonnée : 0,9 × 10. Ramène-le en (8 ; 5).
+- **Livraison** : le petit lama. Bon animal en **(1 ; 9)** ; leurres en (10 ; 9), (1 ; 12).
+- **Destinataire** : La bergère, en (8 ; 5).
+- **Indice** : 10 dixièmes font 1. 9 dixièmes, pris 10 fois, font 9.
+- **Ce qu'on apprend** : « Coton ! Il a suivi un renard qui portait un poncho… et un grand disque brillant dessous. »
+
+### Étape 5 — Les cruches d'eau (6e)
+
+- **Énoncé** : Une cruche contient 1,5 L. Abscisse : litres dans 2 cruches. Ordonnée : litres dans 8 cruches.
+- **Réponse** : aller en **(3 ; 12)** et inspecter.
+- **Indice** : 2 cruches font 3 L. 8 cruches, c'est 4 fois 2 cruches.
+- **Ce qu'on apprend** : 2 × 1,5 = 3, et 8 × 1,5 = 12. Des pas mouillés, tout en haut, près des trois fenêtres. Ils redescendent vers la place.
+
+### Étape 6 — Le pont de cordes (6e)
+
+- **Énoncé** : On noue des cordes bout à bout. Abscisse : longueur de 6 cordes de 1,5 m. Ordonnée : longueur de 4 cordes de 2,5 m.
+- **Réponse** : aller en **(9 ; 10)** et inspecter.
+- **Indice** : 2 cordes de 1,5 m font 3 m. 2 cordes de 2,5 m font 5 m.
+- **Ce qu'on apprend** : 6 × 1,5 = 9, et 4 × 2,5 = 10. De la poussière d'or au milieu de la place ! Le disque a roulé ici, vers les maisons.
+
+### Étape 7 — La maison du haut (6e)
+
+- **Énoncé** : 4 lamas portent 100 kg. Le voleur ! Abscisse : lamas pour porter 350 kg. Ordonnée : lamas pour porter 250 kg.
+- **Réponse** : aller en **(14 ; 10)** et inspecter (témoin : Rufo le Renard des Andes).
+- **Indice** : Un lama porte 25 kg. Pour 50 kg, il en faut 2.
+- **Ce qu'on apprend** : Rufo le Renard des Andes ! « Là-haut, il fait froid la nuit… Je voulais juste un petit soleil pour ma maison. Tiens, reprends-le. »
+
+### Manipulations
+
+- 🚂 **Le petit train** (prendre) : Combien de minutes dure le voyage ? → **85** (De 9 h 35 à 10 h, puis de 10 h à 11 h.)
+- 🌽 **Le champ de maïs** (récolter) : Combien de pieds de maïs en tout ? → **90** (10 × 6, puis 5 × 6.)
+- 💧 **La fontaine** (remplir la cruche à) : Combien de litres coulent en une minute ? → **18** (Dans une minute, il y a 3 fois 20 secondes.)
+- ☀️ **L'Intihuatana** (observer) : De combien de degrés en 6 heures ? → **90** (15 × 6 : 60 et 30.)
+- 🦅 **Le condor** (s'envoler avec) : Combien de mètres parcourt-il en une minute ? → **600** (36 000 m à partager en 60 minutes.)
+- 📜 **La plaque** (lire)
+- 🎗️ **Le quipu** (lire)
+- 🎶 **La flûte de Pan** (jouer de) : Combien de centimètres mesure le 5e tuyau ? → **12** (Du 1er au 5e tuyau, on retire 4 fois 3 cm.)
+- 🌾 **Le lama** (charger) : Combien de lamas pour porter 200 kg de maïs ? → **8** (4 lamas portent 100 kg.)
+- 🧶 **Le métier à tisser** (tisser sur) : Combien de fois le motif apparaît-il ? → **15** (80 fils font 10 motifs. Il reste 40 fils.)
+- 🔨 **Le mur à finir** (poser une pierre sur) : Combien de tonnes pèsent 10 pierres ? → **25** (2,5 × 10 : le chiffre des unités devient celui des dizaines.)
+- ☀️ **Les petits soleils d'or** (ramasser) : 5 objets à ramasser. Cinq petits soleils d'or ! Pour les Incas, l'or, c'était « la sueur du soleil ».
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

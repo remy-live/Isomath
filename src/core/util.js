@@ -8,12 +8,12 @@ export const hm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0'
 export const TAU = Math.PI * 2;
 
 /* Typographie à l'écran : ce qui ne doit pas être coupé en fin de ligne est tenu par des espaces insécables
-   (avant ! ? : ; », après «, dans un couple de coordonnées, entre un nombre et son unité, autour du = d'une échelle) */
+   (avant ! ? : ; », après «, dans un couple de coordonnées, entre un nombre et son unité, entre les milliers et les centaines, autour du = d'une échelle) */
 const NB = '\u00a0', UNITES = 'km\\/h|km|cm|mm|dm|m[²³]?|kg|g|t|L|mL|dL|cL|h|min|s|€|%|°C|carreaux?|litres?|minutes?|secondes?';
 export const typo = t => String(t)
   .replace(/\(([^()]{1,16}) ; ([^()]{1,16})\)/g, `($1${NB};${NB}$2)`)
   .replace(/ ([!?:;»])/g, `${NB}$1`).replace(/« /g, `«${NB}`)
-  .replace(new RegExp(`(\\d) (?=(?:${UNITES})(?![\\wÀ-ÿ]))`, 'g'), `$1${NB}`)
+  .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NB}`).replace(new RegExp(`(\\d) (?=(?:${UNITES})(?![\\wÀ-ÿ]))`, 'g'), `$1${NB}`)
   .replace(/(^|[\s(])([a-zA-Z]|[a-z]\([a-z]\)) = /g, `$1$2${NB}=${NB}`)   /* « x = 2 », « f(x) = 2x + 1 » */
   .replace(/(\d) ([×÷]) (?=[\d(])/g, `$1${NB}$2${NB}`).replace(/ = (?=\d)/g, ` =${NB}`);
 

@@ -10,7 +10,7 @@ import { fxItem, fxRise, fxSpray } from '../world/lieu-fx.js';
 import { makeLieu } from '../world/lieu.js';
 import { baie, bulbe, kiosque, octogone, plaque, prisme } from '../world/monument.js';
 
-const MARBRE = '#f4f1ea', MARBRE2 = '#e4dfd3', OMBRE = '#b9c2cf', NUIT = '#7f8fa5', GRES = '#b4533c', GRES2 = '#c96a4c', DALLE = '#dcb592', HERBE = '#7db75e', PARTERRE = '#8fca6c', PARTERRE2 = '#76b257', EAU = '#4fa9d3', OR = '#e0b040';
+const MARBRE = '#f4f1ea', MARBRE2 = '#e4dfd3', OMBRE = '#b9c2cf', NUIT = '#7f8fa5', GRES = '#b4533c', GRES2 = '#c96a4c', DALLE = '#dcb592', PARTERRE = '#8fca6c', PARTERRE2 = '#76b257', EAU = '#4fa9d3', OR = '#e0b040';
 const NOMBRES = [['Hauteur', '73 m'], ['Côté du socle', '95 m'], ['Hauteur du socle', '6 m'], ['Minarets', '4'], ['Côté du jardin', '300 m'], ['Parterres du jardin', '16'], ['Ouvriers', '20 000'], ['Éléphants', '1 000'], ['Chantier', 'de 1632 à 1653']];
 const TY = 6.3, COINS = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
 
