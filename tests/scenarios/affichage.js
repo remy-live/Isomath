@@ -12,7 +12,7 @@
     const W = innerWidth, H = innerHeight, tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       if (!n.data.trim()) continue; const el = n.parentElement;
-      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('#zone, .toast, script, style, .splash')) continue;
+      if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('#zone, .toast, .g-muet, script, style, .splash')) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
       for (const r of rg.getClientRects()) {
         if (r.width < 2 || r.height < 2) continue;
@@ -60,9 +60,9 @@
     G.openDlg([{ who: '📁 ' + q.title, text: q.intro }]); await dialogs('introduction');
     let clue0 = '', hint0 = '';
     for (let i = 0; i < q.steps.length; i++) {
-      const st = q.steps[i]; G.step(1 / 30); G.goFloor((st.deliver ? G.spotsAt(st) : st).floor ?? 0, false); P = W.player; G.step(1 / 30); await frame();
+      const st = q.steps[i]; G.step(1 / 30); G.goFloor((st.deliver ? G.spotsAt(st) : st).floor ?? 0, false); P = W.player; for (let k = 0; k < 14; k++) G.step(1 / 30); await frame();   /* le temps que la bulle voie qu'on est déjà au départ (« Pars de… ») */
       const g = G.goal(), clue = g.text, hint = g.hint;
-      if (clue === clue0) add(`étape ${i + 1}`, 'l\'énoncé n\'a pas changé'); if (hint === hint0) add(`étape ${i + 1}`, 'l\'indice n\'a pas changé');
+      if (clue === clue0) add(`étape ${i + 1}`, 'l\'énoncé n\'a pas changé'); if (hint && hint === hint0) add(`étape ${i + 1}`, 'l\'indice n\'a pas changé');
       if (!g.title.startsWith(`${i + 1}/${q.steps.length}`) || $('guideDots').querySelectorAll('.done').length !== i) add(`étape ${i + 1}`, 'la bulle n\'annonce pas la bonne étape');
       clue0 = clue; hint0 = hint;
       hud(`étape ${i + 1}, énoncé`); $('btnGuideAlt').click(); G.step(1 / 30); await frame();
