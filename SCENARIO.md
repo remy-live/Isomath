@@ -1208,7 +1208,7 @@ Identifiant : `garage` • pièce à retrouver : l'écrou papillon • 1 carreau
 
 ### Étape 7 — Dix minutes à 90 km/h (5e)
 
-- **Énoncé** : Il roule à 90 km/h. Abscisse : combien de kilomètres en 10 minutes ? Ordonnée : le même nombre.
+- **Énoncé** : Il roule à 90 km/h. Abscisse : nombre de kilomètres en 10 minutes. Ordonnée : le même nombre.
 - **Réponse** : aller en **(15 ; 15)** et inspecter (témoin : Le Chat Cambouis).
 - **Indice** : En 60 minutes, il fait 90 km. 10 minutes, c'est 6 fois moins.
 - **Ce qu'on apprend** : Le Chat Cambouis, au Contrôle Technique ! « Contrôle raté… Tenez, votre écrou papillon. »
@@ -1565,7 +1565,7 @@ Identifiant : `camping` • pièce à retrouver : la bague de serrage • 1 carr
 
 ### Étape 5 — Le voleur (6e)
 
-- **Énoncé** : Abscisse : combien de minutes dans un cinquième d'heure ? Ordonnée : combien d'heures entre 21 h et 10 h le lendemain ?
+- **Énoncé** : Abscisse : nombre de minutes dans un cinquième d'heure. Ordonnée : nombre d'heures de 21 h à 10 h le lendemain.
 - **Réponse** : aller en **(12 ; 13)** et inspecter (témoin : Le Raton Pi).
 - **Indice** : Une heure, c'est 60 minutes : 60 ÷ 5. De 21 h à minuit, puis de minuit à 10 h : ajoute.
 - **Ce qu'on apprend** : Le Raton Pi, la tête dans les chamallows ! « Mmmf… Tiens, ta bague : elle ne se mange même pas. »
@@ -1622,7 +1622,7 @@ Identifiant : `stade` • pièce à retrouver : la vis de blocage • 1 carreau 
 
 ### Étape 5 — Le voleur (6e)
 
-- **Énoncé** : Abscisse : la longueur de 3 tours de 400 m, en centaines de mètres. Ordonnée : combien de marches sur un podium ?
+- **Énoncé** : Abscisse : la longueur de 3 tours de 400 m, en centaines de mètres. Ordonnée : nombre de marches sur un podium.
 - **Réponse** : aller en **(12 ; 3)** et inspecter (témoin : Le Lièvre Chrono).
 - **Indice** : 3 × 400 m, puis compte les centaines. Un podium a 3 marches.
 - **Ce qu'on apprend** : Le Lièvre Chrono ! « Je voulais visser ma médaille au mur. Tiens, ta vis. »
@@ -1655,7 +1655,7 @@ Identifiant : `gare` • pièce à retrouver : la vis moletée • 1 carreau = 1
 
 ### Étape 2 — La contrôleuse (6e)
 
-- **Énoncé** : La contrôleuse. Abscisse : combien d'heures entre 9 h 30 et 13 h 30 ? Ordonnée : combien de minutes entre 10 h 55 et 11 h 03 ?
+- **Énoncé** : La contrôleuse. Abscisse : nombre d'heures entre 9 h 30 et 13 h 30. Ordonnée : nombre de minutes entre 10 h 55 et 11 h 03.
 - **Réponse** : aller en **(4 ; 8)** et inspecter (témoin : La contrôleuse).
 - **Indice** : De 10 h 55 à 11 h, il y a 5 minutes. Puis encore 3. On traverse les voies sur les planches.
 - **Ce qu'on apprend** : « Il a sauté par-dessus la voie, vers le dépôt ! Va voir le mécanicien. »
@@ -1663,7 +1663,7 @@ Identifiant : `gare` • pièce à retrouver : la vis moletée • 1 carreau = 1
 
 ### Étape 3 — Le mécanicien (6e)
 
-- **Énoncé** : Le mécanicien. Abscisse : combien de quarts d'heure dans 3 heures ? Ordonnée : combien de minutes dans 660 secondes ?
+- **Énoncé** : Le mécanicien. Abscisse : nombre de quarts d'heure dans 3 heures. Ordonnée : nombre de minutes dans 660 secondes.
 - **Réponse** : aller en **(12 ; 11)** et inspecter (témoin : Le mécanicien).
 - **Indice** : Une heure, c'est 4 quarts d'heure. Une minute, c'est 60 secondes : 660 ÷ 60.
 - **Ce qu'on apprend** : « Il a fait peur au chien d'un voyageur, qui s'est sauvé ! »
@@ -1678,7 +1678,7 @@ Identifiant : `gare` • pièce à retrouver : la vis moletée • 1 carreau = 1
 
 ### Étape 5 — Le voleur (6e)
 
-- **Énoncé** : Le voleur. Abscisse : combien d'heures dans 120 minutes ? Ordonnée : l'heure qu'il est 45 minutes après 12 h 15.
+- **Énoncé** : Le voleur. Abscisse : nombre d'heures dans 120 minutes. Ordonnée : l'heure qu'il est 45 minutes après 12 h 15.
 - **Réponse** : aller en **(2 ; 13)** et inspecter (témoin : Le Chat Tender).
 - **Indice** : Une heure, c'est 60 minutes : 120 ÷ 60. Et 15 + 45 minutes, cela fait une heure de plus.
 - **Ce qu'on apprend** : Le Chat Tender, derrière les wagons ! « J'allais rater mon train. Tiens, ta vis. »
@@ -2409,7 +2409,7 @@ Identifiant : `depot` • pièce à retrouver : l'aiguille des minutes • 1 car
 
 ### Étape 2 — La conductrice (6e)
 
-- **Énoncé** : La conductrice. Abscisse : combien de quarts d'heure dans 45 minutes ? Ordonnée : combien d'heures de 9 h à 17 h ?
+- **Énoncé** : La conductrice. Abscisse : nombre de quarts d'heure dans 45 minutes. Ordonnée : nombre d'heures de 9 h à 17 h.
 - **Réponse** : aller en **(3 ; 8)** et inspecter (témoin : La conductrice).
 - **Indice** : Un quart d'heure, c'est 15 minutes : 45 ÷ 15. Puis 17 − 9.
 - **Ce qu'on apprend** : « Un oiseau qui criait coucou, sans arrêt ! Il a volé vers l'atelier. »
@@ -2432,7 +2432,7 @@ Identifiant : `depot` • pièce à retrouver : l'aiguille des minutes • 1 car
 
 ### Étape 5 — Le voleur (6e)
 
-- **Énoncé** : Le voleur. Abscisse : combien de minutes de 7 h 52 à 8 h 05 ? Ordonnée : 720 secondes, en minutes.
+- **Énoncé** : Le voleur. Abscisse : nombre de minutes de 7 h 52 à 8 h 05. Ordonnée : 720 secondes, en minutes.
 - **Réponse** : aller en **(13 ; 12)** et inspecter (témoin : Le Coucou Retard).
 - **Indice** : De 7 h 52 à 8 h, puis de 8 h à 8 h 05. Et 720 ÷ 60.
 - **Ce qu'on apprend** : Le Coucou Retard, l'aiguille dans le bec ! « Je voulais être à l'heure, pour une fois. Tiens. »
@@ -2651,7 +2651,7 @@ Identifiant : `piscine` • pièce à retrouver : le décamètre à ruban • 1 
 
 ### Étape 3 — Le plongeur (6e)
 
-- **Énoncé** : Le plongeur. Un carreau, c'est 2,5 m. Abscisse : combien de carreaux dans 30 m ? Ordonnée : combien de carreaux dans 10 m ?
+- **Énoncé** : Le plongeur. Un carreau, c'est 2,5 m. Abscisse : nombre de carreaux dans 30 m. Ordonnée : nombre de carreaux dans 10 m.
 - **Réponse** : aller en **(12 ; 4)** et inspecter (témoin : Le plongeur).
 - **Indice** : 30 ÷ 2,5, puis 10 ÷ 2,5. Pense à : 4 × 2,5 = 10.
 - **Ce qu'on apprend** : « Elle m'a éclaboussé, puis elle a filé vers le toboggan, un chien derrière elle ! »
@@ -3107,14 +3107,14 @@ Identifiant : `metro` • pièce à retrouver : la goupille • 1 carreau = 5 m 
 
 ### Étape 2 — La guichetière (6e)
 
-- **Énoncé** : La guichetière. Abscisse : combien de quarts d'heure dans 45 minutes ? Ordonnée : combien de demi-heures dans 1 h 30 ?
+- **Énoncé** : La guichetière. Abscisse : nombre de quarts d'heure dans 45 minutes. Ordonnée : nombre de demi-heures dans 1 h 30.
 - **Réponse** : aller en **(3 ; 3)** et inspecter (témoin : La guichetière).
 - **Indice** : 45 ÷ 15. Puis 1 h 30, c'est 90 minutes : 90 ÷ 30.
 - **Ce qu'on apprend** : « Des pas feutrés, puis un miaulement ! Valide ton ticket, et va sur le quai 1. »
 
 ### Étape 3 — Le musicien (6e)
 
-- **Énoncé** : L'accordéoniste, quai 1. Abscisse : combien de minutes de 8 h 52 à 9 h 03 ? Ordonnée : combien de secondes dans un dixième de minute ?
+- **Énoncé** : L'accordéoniste, quai 1. Abscisse : nombre de minutes de 8 h 52 à 9 h 03. Ordonnée : nombre de secondes dans un dixième de minute.
 - **Réponse** : aller en **(11 ; 6)** et inspecter (témoin : L'accordéoniste).
 - **Indice** : De 8 h 52 à 9 h, puis de 9 h à 9 h 03. Et 60 ÷ 10. On passe par les portillons.
 - **Ce qu'on apprend** : « Le fantôme a pris la passerelle ! Une voyageuse a perdu son chien. »
@@ -3130,7 +3130,7 @@ Identifiant : `metro` • pièce à retrouver : la goupille • 1 carreau = 5 m 
 
 ### Étape 5 — Le fantôme (6e)
 
-- **Énoncé** : Une rame passe toutes les 5 minutes. Abscisse : combien de rames en 15 minutes ? Ordonnée : combien de minutes dans 780 secondes ?
+- **Énoncé** : Une rame passe toutes les 5 minutes. Abscisse : nombre de rames en 15 minutes. Ordonnée : nombre de minutes dans 780 secondes.
 - **Réponse** : aller en **(3 ; 13)** et inspecter (témoin : Le Chat Tunnel).
 - **Indice** : 15 ÷ 5, puis 780 ÷ 60.
 - **Ce qu'on apprend** : Le Chat Tunnel, sous un vieux drap ! « Hou hou ? Non ? Bon. Tiens, ta goupille. »
@@ -3422,7 +3422,7 @@ Identifiant : `usine` • pièce à retrouver : le boulon • 1 carreau = 10 m �
 
 ### Étape 2 — Trois pièces par minute (6e)
 
-- **Énoncé** : La chaîne fait 3 pièces par minute. Abscisse : combien de pièces en 5 minutes ? Ordonnée : 3.
+- **Énoncé** : La chaîne fait 3 pièces par minute. Abscisse : nombre de pièces en 5 minutes. Ordonnée : 3.
 - **Réponse** : aller en **(15 ; 3)** et inspecter (témoin : L'ouvrier du convoyeur).
 - **Indice** : 3 pièces chaque minute, pendant 5 minutes : 3 × 5.
 - **Ce qu'on apprend** : « Il a sauté dans une caisse ! Ici, on range les pièces par 12. »
@@ -3501,7 +3501,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 2 — Neuf heures en orbite (5e)
 
-- **Énoncé** : La station fait un tour de la Terre en 90 minutes. Abscisse : combien de tours en 9 heures ? Ordonnée : le même nombre.
+- **Énoncé** : La station fait un tour de la Terre en 90 minutes. Abscisse : nombre de tours en 9 heures. Ordonnée : le même nombre.
 - **Réponse** : aller en **(6 ; 6)** et inspecter (témoin : Le cosmonaute).
 - **Indice** : 9 heures, c'est 9 × 60 = 540 minutes. Combien de fois 90 dans 540 ?
 - **Ce qu'on apprend** : « Il a mangé ma purée en tube ! Et il a pris un scaphandre de 90 kg. »
@@ -3515,7 +3515,7 @@ Identifiant : `station` • pièce à retrouver : la lentille • 1 carreau = 10
 
 ### Étape 4 — Compte à rebours (6e)
 
-- **Énoncé** : Il est 14 h 45. La fusée décolle à 14 h 57. Abscisse : combien de minutes restent ? Ordonnée : le même nombre.
+- **Énoncé** : Il est 14 h 45. La fusée décolle à 14 h 57. Abscisse : nombre de minutes restantes. Ordonnée : le même nombre.
 - **Réponse** : aller en **(12 ; 12)** et inspecter (témoin : L'astronome).
 - **Indice** : 57 − 45.
 - **Ce qu'on apprend** : « Il a mis des poils sur mon télescope ! Il parlait de salades… »
@@ -3844,7 +3844,7 @@ Identifiant : `glaces` • pièce à retrouver : le sceptre • 1 carreau = 2 m 
 
 ### Étape 5 — Le chien de traîneau (6e)
 
-- **Énoncé** : Le chien. Abscisse : combien d'heures dans 240 minutes ? Ordonnée : 0,7 × 10. Ramène-le en (11 ; 6).
+- **Énoncé** : Le chien. Abscisse : nombre d'heures dans 240 minutes. Ordonnée : 0,7 × 10. Ramène-le en (11 ; 6).
 - **Livraison** : le chien de traîneau. Bon animal en **(4 ; 7)** ; leurres en (2 ; 7), (4 ; 9).
 - **Destinataire** : La patineuse, en (11 ; 6).
 - **Indice** : Une heure, c'est 60 minutes : 240 ÷ 60. Et dix fois 0,7.
@@ -3852,7 +3852,7 @@ Identifiant : `glaces` • pièce à retrouver : le sceptre • 1 carreau = 2 m 
 
 ### Étape 6 — Le voleur (6e)
 
-- **Énoncé** : Sur la terrasse. Abscisse : 6,4 + 6,6. Ordonnée : combien de minutes entre 8 h 55 et 9 h 05 ?
+- **Énoncé** : Sur la terrasse. Abscisse : 6,4 + 6,6. Ordonnée : nombre de minutes entre 8 h 55 et 9 h 05.
 - **Réponse** : aller en **(13 ; 10)** et inspecter (témoin : Le Yéti Frileux).
 - **Indice** : 4 dixièmes et 6 dixièmes font une unité. De 8 h 55 à 9 h, puis de 9 h à 9 h 05.
 - **Ce qu'on apprend** : Le Yéti Frileux ! « Je croyais qu'il réchauffait… Je voulais juste une écharpe. Reprends-le ! »
@@ -3957,7 +3957,7 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 
 ### Étape 3 — Une empreinte à trois doigts (6e)
 
-- **Énoncé** : Sur la carte, 1 cm montre 3 m. Abscisse : combien de centimètres pour un dinosaure de 15 m ? Ordonnée : 8 000 ÷ 1 000.
+- **Énoncé** : Sur la carte, 1 cm montre 3 m. Abscisse : longueur sur la carte, en cm, d'un dinosaure de 15 m. Ordonnée : 8 000 ÷ 1 000.
 - **Réponse** : aller en **(5 ; 8)** et inspecter.
 - **Indice** : Combien de fois 3 dans 15 ? Combien de fois 1 000 dans 8 000 ?
 - **Ce qu'on apprend** : Une empreinte à trois doigts, et une écorce gravée : « Lis le graphique de croissance. »
@@ -3972,7 +3972,7 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 
 ### Étape 5 — Le bébé tricératops (6e)
 
-- **Énoncé** : Le bébé tricératops. Abscisse : combien de millions dans 9 000 000 ? Ordonnée : combien de centaines dans 500 ? Ramène-le en (8 ; 11).
+- **Énoncé** : Le bébé tricératops. Abscisse : nombre de millions dans 9 000 000. Ordonnée : nombre de centaines dans 500. Ramène-le en (8 ; 11).
 - **Livraison** : le bébé tricératops. Bon animal en **(9 ; 5)** ; leurres en (11 ; 7), (3 ; 9).
 - **Destinataire** : La chamane, en (8 ; 11).
 - **Indice** : Un million s'écrit avec six zéros. Une centaine, c'est 100 : combien de fois dans 500 ?
@@ -3980,7 +3980,7 @@ Identifiant : `dinos` • pièce à retrouver : l'œuf doré • 1 carreau = 2 m
 
 ### Étape 6 — Le voleur (5e)
 
-- **Énoncé** : Sur la carte, 1 cm montre 2 m. Abscisse : combien de centimètres pour un diplodocus de 26 m ? Ordonnée : combien de dizaines dans 110 ?
+- **Énoncé** : Sur la carte, 1 cm montre 2 m. Abscisse : longueur sur la carte, en cm, d'un diplodocus de 26 m. Ordonnée : nombre de dizaines dans 110.
 - **Réponse** : aller en **(13 ; 11)** et inspecter (témoin : L'Oviraptor Masqué).
 - **Indice** : Combien de fois 2 dans 26 ? Combien de fois 10 dans 110 ?
 - **Ce qu'on apprend** : L'Oviraptor Masqué ! « Mon nom veut dire voleur d'œufs… Il est en or, impossible de le couver. Tiens. »
@@ -4158,7 +4158,7 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 
 ### Étape 2 — À l'échelle (6e)
 
-- **Énoncé** : 1 carreau = 50 m. Abscisse : 250 m plus loin que 6. Ordonnée : combien de piliers a la Tour ?
+- **Énoncé** : 1 carreau = 50 m. Abscisse : 250 m plus loin que 6. Ordonnée : nombre de piliers de la Tour.
 - **Réponse** : aller en **étage 0, (11 ; 4)** et inspecter.
 - **Indice** : 250 m, c'est combien de fois 50 m ? Le nombre de piliers est sur la plaque.
 - **Ce qu'on apprend** : Des traces de pas, tout noirs. Elles vont vers l'ascenseur.
@@ -4166,14 +4166,14 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 
 ### Étape 3 — Le peintre (6e)
 
-- **Énoncé** : Étage : celui à 57 m. Abscisse : combien d'années entre deux peintures ? Ordonnée : combien de minutes la Tour scintille-t-elle en 2 h ?
+- **Énoncé** : Étage : celui à 57 m. Abscisse : nombre d'années entre deux peintures. Ordonnée : minutes de scintillement en 2 h.
 - **Réponse** : aller en **étage 1, (7 ; 10)** et inspecter (témoin : Le peintre de la Tour).
 - **Indice** : Tout est sur la plaque. La Tour scintille 5 minutes la première heure, et encore 5 minutes la deuxième.
 - **Ce qu'on apprend** : « Une ombre a grimpé par l'escalier ! Elle comptait les marches à voix haute. »
 
 ### Étape 4 — L'électricienne (6e)
 
-- **Énoncé** : Étage : en haut des 704 marches. Abscisse : combien de milliers d'ampoules par face ? Ordonnée : combien de peintures en 63 ans ?
+- **Énoncé** : Étage : en haut des 704 marches. Abscisse : nombre de milliers d'ampoules par face. Ordonnée : nombre de peintures en 63 ans.
 - **Réponse** : aller en **étage 2, (5 ; 9)** et inspecter (témoin : L'électricienne).
 - **Indice** : La Tour a 4 faces, et 20 000 ampoules : 20 milliers partagés en 4. On la repeint tous les 7 ans : combien de fois 7 dans 63 ?
 - **Ce qu'on apprend** : « Il a débranché mes ampoules pour passer dans le noir. Et le chien de la touriste l'a suivi ! »
@@ -4181,7 +4181,7 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 
 ### Étape 5 — Le chien de la touriste (6e)
 
-- **Énoncé** : Le chien. Étage : 1. Abscisse : combien de secondes d'ascenseur pour monter 16 m ? Ordonnée : 60 ÷ 20. Ramène-le en (8 ; 4), étage 2.
+- **Énoncé** : Le chien. Étage : 1. Abscisse : nombre de secondes pour monter 16 m en ascenseur. Ordonnée : 60 ÷ 20. Ramène-le en (8 ; 4), étage 2.
 - **Livraison** : le chien de la touriste. Bon animal en **étage 1, (8 ; 3)** ; leurres en (3 ; 8), (8 ; 9).
 - **Destinataire** : La touriste, en étage 2, (8 ; 4).
 - **Indice** : L'ascenseur monte de 2 m chaque seconde : combien de fois 2 dans 16 ? Et combien de fois 20 dans 60 ?
@@ -4189,7 +4189,7 @@ Identifiant : `eiffel` • pièce à retrouver : la pointe du Compas • Paris �
 
 ### Étape 6 — Au sommet (6e)
 
-- **Énoncé** : Étage : celui à 276 m. Abscisse : combien de minutes la Tour scintille-t-elle en 1 h ? Ordonnée : le double du nombre de piliers.
+- **Énoncé** : Étage : celui à 276 m. Abscisse : minutes de scintillement en 1 h. Ordonnée : le double du nombre de piliers.
 - **Réponse** : aller en **étage 3, (5 ; 8)** et inspecter (témoin : Félix le Monte-en-l'air).
 - **Indice** : Relis la plaque : l'étage le plus haut, 5 minutes chaque heure, et 4 piliers. Le double de 4, c'est 4 + 4.
 - **Ce qu'on apprend** : Félix le Monte-en-l'air ! « D'ici, je voulais juste piquer une étoile… Tiens, reprends ta pointe. »
@@ -4239,7 +4239,7 @@ Identifiant : `newyork` • pièce à retrouver : le ressort du Compas • Manha
 
 ### Étape 2 — L'île de la Liberté (6e)
 
-- **Énoncé** : Prends le ferry. Abscisse : combien de mètres le socle a-t-il de plus que la statue seule ? Ordonnée : la largeur de la tablette, arrondie au mètre.
+- **Énoncé** : Prends le ferry. Abscisse : hauteur du socle moins hauteur de la statue seule. Ordonnée : la largeur de la tablette, arrondie au mètre.
 - **Réponse** : aller en **(1 ; 4)** et inspecter.
 - **Indice** : Lis les deux hauteurs sur la plaque, et soustrais. Pour arrondir 4,14 m : est-ce plus près de 4 m ou de 5 m ?
 - **Ce qu'on apprend** : Des miettes de bretzel, encore tièdes. Le voleur a goûté ici, puis il est retourné en ville.
@@ -4262,7 +4262,7 @@ Identifiant : `newyork` • pièce à retrouver : le ressort du Compas • Manha
 
 ### Étape 5 — Le chien du taxi (6e)
 
-- **Énoncé** : Le chien. Abscisse : combien de rayons a la couronne ? Ordonnée : 73 ascenseurs, 62 occupés, combien de libres ? Ramène-le en (13 ; 9).
+- **Énoncé** : Le chien. Abscisse : nombre de rayons de la couronne. Ordonnée : 73 ascenseurs, dont 62 occupés : nombre de libres. Ramène-le en (13 ; 9).
 - **Livraison** : le chien du taxi. Bon animal en **(7 ; 11)** ; leurres en (11 ; 7), (7 ; 7).
 - **Destinataire** : Le chauffeur de taxi, en (13 ; 9).
 - **Indice** : Les rayons de la couronne sont sur la plaque. Pour les ascenseurs libres : 73 − 62.
@@ -4309,7 +4309,7 @@ Identifiant : `kheops` • pièce à retrouver : la charnière du Compas • Ég
 
 ### Étape 2 — Au pied de la pyramide (5e)
 
-- **Énoncé** : Abscisse : l'opposé de 5. Ordonnée : combien de doigts dans une paume ?
+- **Énoncé** : Abscisse : l'opposé de 5. Ordonnée : nombre de doigts dans une paume.
 - **Réponse** : aller en **étage 0, (−5 ; 4)** et inspecter.
 - **Indice** : L'opposé de 5 est aussi loin de 0, mais de l'autre côté. Les doigts sont sur la plaque.
 - **Ce qu'on apprend** : Une empreinte de chat, énorme ! Et un fil de lin, comme sur les momies.
@@ -4324,7 +4324,7 @@ Identifiant : `kheops` • pièce à retrouver : la charnière du Compas • Ég
 
 ### Étape 4 — Sous la terre (5e)
 
-- **Énoncé** : Étage : celui qui est sous la terre. Abscisse : 3 − 7. Ordonnée : 28 doigts, combien de coudées ?
+- **Énoncé** : Étage : celui qui est sous la terre. Abscisse : 3 − 7. Ordonnée : nombre de coudées dans 28 doigts.
 - **Réponse** : aller en **étage −1, (−4 ; 1)** et inspecter (témoin : Le porteur de torche).
 - **Indice** : De 3, descends de 7 : tu passes sous zéro. Une coudée, c'est 7 paumes de 4 doigts.
 - **Ce qu'on apprend** : « Il a eu peur du noir, il est vite remonté ! Et son chat s'est sauvé dehors, au soleil. »
@@ -4409,7 +4409,7 @@ Identifiant : `traindenuit` • pièce à retrouver : la vis du Compas • une d
 
 ### Étape 4 — Les horaires (6e)
 
-- **Énoncé** : Lis le tableau des horaires. Abscisse : combien de minutes le train s'arrête-t-il à Mont-Gradin ? Ordonnée : 0.
+- **Énoncé** : Lis le tableau des horaires. Abscisse : nombre de minutes d'arrêt à Mont-Gradin. Ordonnée : 0.
 - **Réponse** : aller en **(10 ; 0)** et inspecter.
 - **Indice** : Il arrive à 23 h 55 et repart à 0 h 05. Compte jusqu'à minuit, puis après minuit.
 - **Ce qu'on apprend** : Des traces d'huile de moteur. Drôle d'idée, dans un train à vapeur… Il prépare sa fuite !
@@ -4545,7 +4545,7 @@ Identifiant : `golf` • pièce à retrouver : la pointe de visée • 1 carreau
 
 ### Étape 2 — Deux totaux (5e)
 
-- **Énoncé** : Lis le tableau des scores. Abscisse : quel est le total de Léa ? Ordonnée : quel est le total de Tom ?
+- **Énoncé** : Lis le tableau des scores. Abscisse : total de Léa. Ordonnée : total de Tom.
 - **Réponse** : aller en **(−2 ; 3)** et inspecter.
 - **Indice** : Un total, c'est la somme des cinq scores. Regroupe d'abord ceux qui s'effacent, comme +1 et −1.
 - **Ce qu'on apprend** : Léa : −2. Tom : 3. Au bord du lac, une balle marquée d'un F.
@@ -4553,7 +4553,7 @@ Identifiant : `golf` • pièce à retrouver : la pointe de visée • 1 carreau
 
 ### Étape 3 — La balle marquée d'un F (5e)
 
-- **Énoncé** : Abscisse : quel est le score de 4 coups sur un par 5 ? Ordonnée : quel est le score de 8 coups sur un par 3 ?
+- **Énoncé** : Abscisse : score pour 4 coups sur un par 5. Ordonnée : score pour 8 coups sur un par 3.
 - **Réponse** : aller en **(−1 ; 5)** et inspecter.
 - **Indice** : Le score, c'est le nombre de coups moins le par : 4 − 5, puis 8 − 3.
 - **Ce qu'on apprend** : Une deuxième balle marquée d'un F, et des traces de pas qui repartent.
