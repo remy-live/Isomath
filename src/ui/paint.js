@@ -27,9 +27,9 @@ const story = s => !/\d|abscisse|ordonnée|symétrique|milieu|distance|centre|ca
 /* Les phrases d'un énoncé. « Abscisse : … » et « Ordonnée : … » sont des lignes à part. */
 export const sentences = txt => String(txt).replace(/([.!?…](?: »)?) +(?=[A-ZÀ-ÖØ-Þ«])/g, '$1\n').split(/\n+/).map(s => s.trim()).filter(Boolean);
 
-/* « Abscisse : total de Léa. » : une carte, avec le nom de l'axe sur sa couleur, et ce qu'il faut trouver à côté. La ponctuation reste dans le texte, pour qui l'écoute, mais ne se voit pas (.g-muet). */
+/* « Abscisse : total de Léa. » : une carte, avec le nom de l'axe sur sa couleur, et ce qu'il faut trouver à côté. La ponctuation reste dans le texte, pour qui l'écoute, mais ne se voit pas (.g-muet) ; seule sur sa carte, l'expression se lit avec une majuscule (.g-maj : des mots, jamais une lettre de calcul). */
 const CARTE = /^(Abscisse|Ordonnée|Étage) : (.+)$/s, AXE = { Abscisse: 'g-lx', Ordonnée: 'g-ly', Étage: 'g-lz' };
-const carte = ([, axe, dit]) => `<span class="${AXE[axe]}"><b class="g-nom">${axe}<i class="g-muet"> : </i></b><span class="g-dit">${paint(dit.replace(/([^.])\.$/, '$1'))}${/[^.]\.$/.test(dit) ? '<i class="g-muet">.</i>' : ''}</span></span>`;
+const carte = ([, axe, dit]) => `<span class="${AXE[axe]}"><b class="g-nom">${axe}<i class="g-muet"> : </i></b><span class="g-dit${/^\p{Ll}[\p{Ll}'’]/u.test(dit) ? ' g-maj' : ''}">${paint(dit.replace(/([^.])\.$/, '$1'))}${/[^.]\.$/.test(dit) ? '<i class="g-muet">.</i>' : ''}</span></span>`;
 
 /* Un énoncé, ligne par ligne, en HTML */
 export function paintClue(txt) {

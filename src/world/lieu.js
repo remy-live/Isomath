@@ -117,6 +117,14 @@ export const MEUBLES = {
   massif: (r, col = '#f472b6', col2 = '#facc15') => ({ r: 0.26, parts: [makeCylPart(0, 0, 0, 0.24, 0.05, 12, '#a8a29e', '#6b4a34', { smooth: true }), ...Array.from({ length: 9 }, (_, k) => { const a = k / 9 * TAU, d = k % 3 ? 0.15 : 0.05; return [makeConePart(Math.cos(a) * d, Math.sin(a) * d, 0.05, 0.03, 0.08, 4, '#4d8a45', { smooth: true }), makeBallPart(Math.cos(a) * d, Math.sin(a) * d, 0.14, 0.035, 5, 3, k % 2 ? col : col2)]; }).flat()] })   /* un massif de fleurs dans sa bordure de pierre */
 };
 
+/* par où passent, au ras du sol, les manèges et les véhicules d'un lieu (le trajet des manipulations) : on n'y sème rien. Des points du monde, tous les 30 cm environ */
+export const trajetsAuSol = C => C.gadgets.flatMap(g => {
+  if (!g.ride) return []; const Q = [];
+  if (g.ride.pts) g.ride.pts.forEach((p, i, l) => { const q = l[i + 1] || p, n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.3)); for (let k = 0; k < n; k++) Q.push(p.map((v, a) => v + (q[a] - v) * k / n)); });
+  else for (let k = 0; k <= 40; k++) Q.push(g.ride.at(k / 40));
+  return Q.filter(q => q[2] - C.zAt(q[0], q[1]) < 0.8);
+});
+
 export function makeLieu(id, o) {
   const C = newCity(id, o.size), mid = C.size / 2, h = o.half, a = mid - h, b = mid + h, ox = o.origin === 'coin' ? a : mid, oy = ox, rnd = mulberry32(o.seed || 7);
   const waters = [], figes = [], lavas = [], dry = [], gates = C.gates, trails = [];   /* eau (fonctions du point), gués et ponts (rectangles qui rendent le passage), grilles fermées */
@@ -479,7 +487,7 @@ export function makeLieu(id, o) {
     },
     dress({ mix, n = 10, on = [], keep, gap = 2.2 }) {
       const r = mulberry32((o.seed || 7) * 17 + 4421), total = mix.reduce((k, m) => k + m[1], 0), done = [], cells = [];
-      const rides = C.gadgets.flatMap(g => { if (!g.ride) return []; if (g.ride.pts) return g.ride.pts.map(q => [X(q[0]), Y(q[1])]); const out = []; for (let k = 0; k <= 40; k++) { const q = g.ride.at(k / 40); if (q[2] < 0.8) out.push([q[0], q[1]]); } return out; });
+      const rides = trajetsAuSol(C);
       const clear = (wx, wy, m) => {
         if (wx < a + 0.5 || wy < a + 0.5 || wx > b - 0.5 || wy > b - 0.5) return false;
         for (let k = 0; k < 8; k++) if (C.blocked(wx + Math.cos(k * 0.785) * m, wy + Math.sin(k * 0.785) * m)) return false;

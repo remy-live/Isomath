@@ -14,6 +14,7 @@ import { makeGiftParts } from '../geom/fetes.js';
 import { renderProgress } from '../ui/hud.js';
 import { toast } from '../ui/toast.js';
 import { addLook, colCirc } from '../world/kit.js';
+import { trajetsAuSol } from '../world/lieu.js';
 
 const COINS = 3, WANT = 5;   /* WANT : ce qu'il y a au moins à ouvrir dans une ville (moins dans une mini-ville) */
 export const BOXES = {
@@ -39,15 +40,15 @@ export function addGift(C, x, y, s, col, rib, k = 'gift') {
   C.parts.push(box(x, y)); colCirc(C, x, y, s * 0.65); addLook(C, k, x, y, 0.41); C.looks[C.looks.length - 1].gift = g;
   C.anim.push({ parts: [lid], fn: () => { if (g.open && g.u < 1) g.u = Math.min(1, g.u + 0.035); const k = g.u; return M4.mul(M4.T(x + k * s * 1.12, y - k * s * 0.2, s * 0.66 * (1 - k) + Math.sin(k * Math.PI) * s * 1.3), M4.RZ(k * 1.1), M4.RY(Math.sin(k * Math.PI) * 0.7)); } });
 }
-/* Des caisses, là où il manque de quoi fouiller : sur un sol plat, accessible, loin des points de l'enquête, des gens et des passages étroits. La grille de passage est déjà faite : on la refait avec elles. */
+/* Des caisses, là où il manque de quoi fouiller : sur un sol plat, accessible, loin des points de l'enquête, des gens, des trajets (un train, une voiturette) et des passages étroits. La grille de passage est déjà faite : on la refait avec elles. */
 export function plantBoxes(C, keep) {
   const p0 = C.parts.length, a0 = C.anim.length, k0 = C.col.length; let n = (C.mini ? 3 : W.floors ? 2 : WANT) - C.looks.filter(l => BOXES[l.k]).length; if (n <= 0 || C.fixedView || C.autoSteps || C.home || C.table || C.house) return;   /* ni chez soi, ni sur la table de Pythagoria, ni sur l'île du départ */
-  const rnd = mulberry32(hashStr('caisses-' + C.id + (W.floor || ''))), [x0, y0, size] = C.view, seen = NAV.reachable(C.spawn.x, C.spawn.y), put = [];
+  const rnd = mulberry32(hashStr('caisses-' + C.id + (W.floor || ''))), [x0, y0, size] = C.view, seen = NAV.reachable(C.spawn.x, C.spawn.y), trajets = trajetsAuSol(C), put = [];
   const far = (list, x, y, d) => list.every(o => Math.hypot((o.x ?? o[0]) - x, (o.y ?? o[1]) - y) > d), ring = (x, y, r) => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [x + Math.cos(k * Math.PI / 4) * r, y + Math.sin(k * Math.PI / 4) * r]);
   for (let t = 0; t < 6000 && n > 0; t++) {
     const x = x0 + rnd() * size, y = y0 + rnd() * size, free = (u, v) => NAV.free(u, v) && !!seen[NAV.cell(u, v)];
     if (!C.inside(x, y) || !free(x, y) || Math.abs(C.zAt(x, y)) > 0.01 || ring(x, y, 0.3).some(([u, v]) => C.roadAt(u, v) || Math.abs(C.zAt(u, v)) > 0.01) || ring(x, y, 0.5).some(([u, v]) => !free(u, v))) continue;   /* de la place tout autour : elle ne ferme aucun passage */
-    if (Math.abs(x - C.math.ox) < 0.6 || Math.abs(y - C.math.oy) < 0.6 || !far(keep, x, y, 1) || !far(C.npcs, x, y, 0.8) || !far(C.looks, x, y, 0.8) || !far(C.gadgets, x, y, 0.9) || !far(C.wander, x, y, 0.35) || !far([C.spawn], x, y, 1) || !far(put, x, y, 2.5)) continue;
+    if (Math.abs(x - C.math.ox) < 0.6 || Math.abs(y - C.math.oy) < 0.6 || !far(keep, x, y, 1) || !far(C.npcs, x, y, 0.8) || !far(C.looks, x, y, 0.8) || !far(C.gadgets, x, y, 0.9) || !far(C.wander, x, y, 0.35) || !far([C.spawn], x, y, 1) || !far(put, x, y, 2.5) || !far(trajets, x, y, 0.6)) continue;
     addGift(C, x, y, 0.21, '#c08d58', '#8a5a33', 'caisse'); put.push([x, y]); n--;
   }
   if (put.length) { if (C.refleter) C.refleter(p0, a0, k0); NAV.build(C); }   /* devant un miroir, une caisse a son reflet (world/lieu.js) */

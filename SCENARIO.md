@@ -4873,7 +4873,7 @@ Identifiant : `venise` • pièce à retrouver : la branche d'or • Italie • 
 - 🔥 **Le souffleur de verre** (aider) : Quel est l'écart entre les deux, en degrés ? → **35** (De −3 à 0, puis de 0 à 32.)
 - 🎭 **Les masques du carnaval** (essayer) : Combien d'euros coûte-t-il avec la remise ? → **30** (25 % de 40, c'est un quart de 40. Enlève-le.)
 - 🍦 **Le glacier** (choisir chez) : Combien de mélanges différents peux-tu faire ? → **6** (Avec la fraise : 3 mélanges. Avec le citron, sans refaire les mêmes : 2. Et encore 1.)
-- 🕊️ **Les pigeons de la place** (faire envoler) : Combien de pigeons restent au sol ? → **12** (Il en reste un quart : 48 partagé en 4.)
+- 🕊️ **Les pigeons** (faire envoler) : Combien de pigeons restent au sol ? → **12** (Il en reste un quart : 48 partagé en 4.)
 - ✒️ **Les plumes de carnaval** (ramasser) : 5 objets à ramasser. Cinq plumes de carnaval ! De quoi finir le plus beau des masques.
 
 ## ⛰️ Machu Picchu — « Le disque du Soleil »
