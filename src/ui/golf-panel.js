@@ -17,12 +17,12 @@ import { openDlg } from './dialog.js';
 import { renderProgress } from './hud.js';
 import { PITCH_MAX, setPov } from './input.js';
 
-const V = { cam: null, vise: null, dernier: '' };
+const V = { cam: null, vise: null, dernier: '', monde: null };   /* monde : le terrain où la partie a commencé ; rechargé (on refait l'enquête) ou quitté, la partie s'arrête */
 /* de l'accueil : on va au golf, et on joue tout de suite */
 export function openGolf() { setMode('story'); if (W.id !== 'golf') loadCity('golf', { quiet: true, snap: true }); jouerGolf(); }
 export function jouerGolf() {
   setPov(false); setPlan(false); V.cam ||= Object.fromEntries(CAM_KEYS.map(k => [k, S[k]])); W.frozen = true; W.player.path = null; GOLF.apres = apresTrou;
-  document.body.classList.add('placing', 'au-golf'); $('golfBar').hidden = false; commencerGolf(); V.vise = null; tickGolfVue();
+  document.body.classList.add('placing', 'au-golf'); $('golfBar').hidden = false; commencerGolf(); V.vise = null; V.monde = W.C; tickGolfVue();
 }
 export function arreterGolf() {
   if (!GOLF.on) return; quitterGolf(); $('golfBar').hidden = true; document.body.classList.remove('placing', 'au-golf'); W.frozen = !!S.dlg;
@@ -38,7 +38,7 @@ function cadrer() {
   const ux = aw / 2 - (X[0] + X[1]) / 2, uy = ah / 2 - (Y[0] + Y[1]) / 2, c = makeCamera(0, PITCH_MAX, bx, by, 0, s, w / 2, h * 0.52, w, h).unproj(w - ux, h * 1.04 - uy, 0); S.tCx = c.x; S.tCy = c.y;   /* (ux ; uy) : où la balle doit tomber à l'écran */
 }
 export function tickGolfVue() {
-  if (!GOLF.on) return; if (W.id !== 'golf') { arreterGolf(); return; }
+  if (!GOLF.on) return; if (W.C !== V.monde) { arreterGolf(); return; }
   W.frozen = true; if (S.dlg) return;   /* pendant les questions, la vue ne bouge plus */
   if (GOLF.scores.length > GOLF.i) { arreterGolf(); return; }   /* « Plus tard », devant le total : la partie s'arrête là */
   const cle = GOLF.vol ? 'vol' : `${GOLF.i}/${GOLF.coups}/${ecranL()}x${ecranH()}`;

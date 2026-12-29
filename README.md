@@ -93,6 +93,7 @@ npm install          # une seule fois
 npm run dev          # http://localhost:5173 — on modifie src/, on recharge la page
 npm run build        # dist/isomacro.html : le jeu en UN SEUL fichier, à déposer dans AtoutMath
 npm test             # vérifie les imports, construit, puis joue les tests automatiques
+node tests/run.mjs kart zone   # seulement ces scénarios, une fois le jeu construit (le nom donné dans tests/run.mjs)
 ```
 
 `index.html` ne s'ouvre pas en double-cliquant (les modules JavaScript ont besoin d'un serveur) : passer par `npm run dev`.
