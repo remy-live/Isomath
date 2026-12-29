@@ -1,6 +1,6 @@
 /* Les phrases du jeu, dans la bulle (ui/guide.js) et dans les dialogues (ui/dialog.js) :
    - les nombres et les mots prennent la couleur de leur axe : « (3 ; 5) », « le 3 rouge », « l'abscisse », « l'axe des ordonnées » ;
-   - un énoncé se lit ligne par ligne, partout où il s'écrit (la bulle, un dialogue, la petite carte, la liste des étapes) : une information par ligne, l'abscisse sur fond rouge, l'ordonnée sur fond bleu, l'étage sur fond vert, le reste de l'histoire en petit ;
+   - un énoncé se lit ligne par ligne, partout où il s'écrit (la bulle, un dialogue, la petite carte, la liste des étapes) : une information par ligne ; l'abscisse, l'ordonnée et l'étage ont chacun leur carte, à la couleur de leur axe ; le reste de l'histoire est en petit ;
    - le jeu appelle le joueur par son prénom. */
 import { escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
@@ -27,16 +27,19 @@ const story = s => !/\d|abscisse|ordonnée|symétrique|milieu|distance|centre|ca
 /* Les phrases d'un énoncé. « Abscisse : … » et « Ordonnée : … » sont des lignes à part. */
 export const sentences = txt => String(txt).replace(/([.!?…](?: »)?) +(?=[A-ZÀ-ÖØ-Þ«])/g, '$1\n').split(/\n+/).map(s => s.trim()).filter(Boolean);
 
+/* « Abscisse : total de Léa. » : une carte, avec le nom de l'axe sur sa couleur, et ce qu'il faut trouver à côté. La ponctuation reste dans le texte, pour qui l'écoute, mais ne se voit pas (.g-muet). */
+const CARTE = /^(Abscisse|Ordonnée|Étage) : (.+)$/s, AXE = { Abscisse: 'g-lx', Ordonnée: 'g-ly', Étage: 'g-lz' };
+const carte = ([, axe, dit]) => `<span class="${AXE[axe]}"><b class="g-nom">${axe}<i class="g-muet"> : </i></b><span class="g-dit">${paint(dit.replace(/([^.])\.$/, '$1'))}${/[^.]\.$/.test(dit) ? '<i class="g-muet">.</i>' : ''}</span></span>`;
+
 /* Un énoncé, ligne par ligne, en HTML */
 export function paintClue(txt) {
-  const list = sentences(txt); if (list.length < 2) return paint(txt);
-  const all = list.every(story);
-  return list.map(s => `<span class="${/^Abscisse :/.test(s) ? 'g-lx' : /^Ordonnée :/.test(s) ? 'g-ly' : /^Étage :/.test(s) ? 'g-lz' : !all && story(s) ? 'g-tale' : 'g-line'}">${paint(s)}</span>`).join('');
+  const list = sentences(txt), all = list.every(story); if (list.length < 2 && !CARTE.test(list[0] || '')) return paint(txt);
+  return list.map(s => { const m = CARTE.exec(s); return m ? carte(m) : `<span class="${!all && story(s) ? 'g-tale' : 'g-line'}">${paint(s)}</span>`; }).join('');
 }
 
 /* Ce que dit un dialogue. Un énoncé (« Abscisse : … ») s'y lit ligne par ligne, comme dans la bulle ; sinon, la question qui termine le texte a sa ligne à elle, sous ce qu'il faut savoir pour y répondre. */
 export function paintTalk(txt) {
-  const list = sentences(txt); if (list.some(s => /^(?:Abscisse|Ordonnée|Étage) :/.test(s))) return paintClue(txt);
+  const list = sentences(txt); if (list.some(s => CARTE.test(s))) return paintClue(txt);
   let k = list.length; while (k && /\?(?: »)?$/.test(list[k - 1])) k--;
   if (!k || k === list.length) return paint(txt);
   const q = list.slice(k).join(' '), i = String(txt).replace(/\n/g, ' ').lastIndexOf(list[k]);

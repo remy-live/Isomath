@@ -55,7 +55,7 @@ function ecrire() {
 
 /* ---------- les scores ---------- */
 const cls = v => (v < 0 ? 'moins' : v > 0 ? 'plus' : '');
-export const carteGolf = () => { const T = W.C.golf.trous; return `<table class="carte-golf"><tr><th>Trou</th>${T.map((_, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>Par</th>${T.map(t => `<td>${t.par}</td>`).join('')}</tr><tr><th>Coups</th>${T.map((t, i) => `<td>${GOLF.scores[i] === undefined ? '' : t.par + GOLF.scores[i]}</td>`).join('')}</tr><tr><th>Score</th>${T.map((_, i) => `<td class="${cls(GOLF.scores[i])}">${GOLF.scores[i] === undefined ? '' : enRelatif(GOLF.scores[i])}</td>`).join('')}</tr></table>`; };
+export const carteGolf = () => { const T = W.C.golf.trous; return `<table class="dlg-table carte-golf"><tr><th>Trou</th>${T.map((_, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>Par</th>${T.map(t => `<td>${t.par}</td>`).join('')}</tr><tr><th>Coups</th>${T.map((t, i) => `<td>${GOLF.scores[i] === undefined ? '' : t.par + GOLF.scores[i]}</td>`).join('')}</tr><tr><th>Score</th>${T.map((_, i) => `<td class="${cls(GOLF.scores[i])}">${GOLF.scores[i] === undefined ? '' : enRelatif(GOLF.scores[i])}</td>`).join('')}</tr></table>`; };
 /* un trou est fini : combien de coups de plus ou de moins que le par ? */
 function apresTrou(mot, v) {
   const t = trouDe(), n = t.par + v, faux = [...new Set([-v, v + 1, n, v - 1])].filter(x => x !== v).slice(0, 2), L = [v, ...faux].sort((a, b) => a - b), dernier = GOLF.i === W.C.golf.trous.length - 1;

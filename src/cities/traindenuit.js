@@ -154,7 +154,7 @@ export default {
         found: '« Il m\'a demandé une musique qui va vite. Il regardait tout le temps l\'heure du prochain arrêt. »',
         proof: [['seg', [3, 0], [6, 0]], ['pt', [3, 0], '3'], ['pt', [6, 0], '6'], ['pt', [4.5, 0], '4,5']] },
       { lvl: '6e', title: 'Les horaires', at: [10, 0], see: 'horaires',
-        clue: 'Lis le tableau des horaires. Abscisse : combien de minutes le train s\'arrête-t-il à Mont-Gradin ? Ordonnée : 0.',
+        clue: 'Lis le tableau des horaires. Abscisse : nombre de minutes d\'arrêt à Mont-Gradin. Ordonnée : 0.',
         hint: 'Il arrive à 23 h 55 et repart à 0 h 05. Compte jusqu\'à minuit, puis après minuit.',
         trace: 'huile', found: 'Des traces d\'huile de moteur. Drôle d\'idée, dans un train à vapeur… Il prépare sa fuite !',
         proof: [['pt', [10, 0], '10 minutes']],

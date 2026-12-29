@@ -6,7 +6,7 @@ import { typo } from '../core/util.js';
 import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
 import { liftWidth } from './lift-panel.js';
-import { paint, paintClue } from './paint.js';
+import { paint, paintClue, paintTalk } from './paint.js';
 
 const GUIDE = { fn: null, alt: null, acts: [], step: null, hand: null, key: '', push: 0, side: 0, note: '', tone: '', axis: null, left: 0 };
 
@@ -21,7 +21,7 @@ export function guideSay({ text, clue = false, tale = '', recall = '', aid = '',
   const T = $('guideText'), fresh = T.dataset.txt !== text; GUIDE.key = key; T.dataset.txt = text;
   T.innerHTML = clue ? paintClue(text) : paint(text); T.classList.toggle('long', text.length > (under || aid ? 90 : 130)); T.classList.toggle('words', !T.querySelector('.g-lx, .g-ly'));   /* words : pas de ligne à faire clignoter, seulement des mots */
   T.classList.toggle('miss-x', !!miss && GUIDE.axis.includes('x')); T.classList.toggle('miss-y', !!miss && GUIDE.axis.includes('y')); T.classList.toggle('miss-z', !!miss && GUIDE.axis.includes('z'));
-  for (const [id, txt] of [['guideTale', recall || tale], ['guideMiss', under || aid]]) { $(id).innerHTML = paint(txt); $(id).hidden = !txt; }
+  for (const [id, txt] of [['guideTale', recall || tale], ['guideMiss', under || aid]]) { $(id).innerHTML = paintTalk(txt); $(id).hidden = !txt; }
   $('guideSub').textContent = typo(sub); $('guideSub').hidden = !sub;
   const D = $('guideDots'), list = !!dots && dots[2] !== undefined; D.classList.toggle('list', list); D.disabled = !list; D.hidden = !dots;
   D.innerHTML = dots ? Array.from({ length: dots[1] }, (_, i) => { const c = i === dots[0] ? 'cur' : i < (dots[2] ?? dots[0]) ? 'done' : ''; return `<i class="${c}">${!list ? '' : c === 'done' ? '✓' : i + 1}</i>`; }).join('') : '';
