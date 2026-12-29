@@ -143,10 +143,11 @@ Faits (v24 à v27) : `cirque` (campement), `chapiteau`, `jungle`, `temple`, `gal
 - v86 : **le train de nuit** (74e enquête), une droite graduée qui roule dans la campagne ; **la poursuite** : à la fin, le voleur s'enfuit en kart et on le rattrape en répondant juste (circuit « La Voie de la Lune », peaux de banane, bilan et révision), puis on y rejoue depuis le menu du Grand Prix.
 - v87 : **la salle d'évasion** (75e enquête), quatre pièces fermées que l'on ouvre énigme après énigme ; trois livres de plus : **le tangram** (12 silhouettes, pièces à faire glisser et tourner), **les logigrammes** (8) et **les cadenas à code** (10) ; pendant la poursuite, chaque bonne réponse essouffle un peu le voleur.
 - v88 : **Invente ton enquête** : l'enfant choisit un monde, cache des indices en se promenant, invente les calculs qui donnent leurs coordonnées, choisit le voleur, puis fait jouer quelqu'un (sur le même appareil, par un lien ou par un code QR).
+- v89 : **le golf des Collines** (76e enquête) : une vraie partie de cinq trous, avec un angle lu sur le rapporteur, une distance, du vent, de l'eau, du sable, et un score par trou qui est un nombre relatif ; carte « Le golf » sur l'accueil. L'emprise d'un chemin de biais est découpée en petits pavés, et le contrôle des faces coplanaires compare les vraies formes.
 
 ## Reste à faire
 
-- Décidé avec Rémy (28 décembre), dans cet ordre : ~~New York et la pyramide de Khéops~~ (fait, v85) ; ~~le train de nuit et le voleur qui s'enfuit en kart~~ (fait, v86) ; ~~la salle d'évasion, les logigrammes et les tangrams~~ (fait, v87) ; ~~« Invente ton enquête »~~ (fait, v88). Et aussi : un vrai parcours de golf (score par rapport au par), un **passeport** qui réunit les lieux emblématiques (Paris, New York, Khéops, Taj Mahal, Londres, Grande Muraille, Venise, Machu Picchu) avec un tampon par lieu.
+- Décidé avec Rémy (28 décembre), dans cet ordre : ~~New York et la pyramide de Khéops~~ (fait, v85) ; ~~le train de nuit et le voleur qui s'enfuit en kart~~ (fait, v86) ; ~~la salle d'évasion, les logigrammes et les tangrams~~ (fait, v87) ; ~~« Invente ton enquête »~~ (fait, v88). ~~Un vrai parcours de golf~~ (fait, v89). Et aussi : un **passeport** qui réunit les lieux emblématiques (Paris, New York, Khéops, Taj Mahal, Londres, Grande Muraille, Venise, Machu Picchu) avec un tampon par lieu.
 
 - Décors : bâtiments et personnages restent en cubes (choix de Rémy).
 

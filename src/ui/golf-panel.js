@@ -32,12 +32,15 @@ export function arreterGolf() {
 /* la vue : de dessus, avec la balle et le drapeau dans la place que laisse la barre ; en vol, en relief, derrière la balle */
 function cadrer() {
   const t = trouDe(), [bx, by] = toWorld(GOLF.b), [fx, fy] = toWorld(t.a), w = ecranL(), h = ecranH(), B = $('golfBar').getBoundingClientRect(), J = $('jeu').getBoundingClientRect(), cote = B.left - J.left > w * 0.35, aw = cote ? B.left - J.left : w, ah = cote ? h : B.top - J.top;
-  const marge = 2 * rayonRapporteur(w, h) + 34, z = Math.min((aw - marge) / Math.max(4, Math.abs(fx - bx)), (ah - marge) / Math.max(4, Math.abs(fy - by))) / BASE_SCALE; Object.assign(S, { follow: false, showGrid: true, showAxes: false, tYaw: 0, tPitch: PITCH_MAX, tZoom: Math.min(1.7, Math.max(0.42, z)) });
-  const mx = (bx + fx) / 2, my = (by + fy) / 2, c = makeCamera(0, PITCH_MAX, mx, my, 0, BASE_SCALE * S.tZoom, w / 2, h * 0.52, w, h).unproj(w - aw / 2, h * 1.04 - ah / 2, 0); S.tCx = c.x; S.tCy = c.y;
+  /* autour de la balle il faut la place du rapporteur, autour du drapeau celle de son étiquette : à l'échelle s, la boîte qui les contient, comptée depuis la balle */
+  const R = rayonRapporteur(w, h) + 8, dx = fx - bx, dy = by - fy, s = Math.min(1.7 * BASE_SCALE, Math.max(0.25 * BASE_SCALE, Math.min((aw - R - 34) / Math.max(1, Math.abs(dx)), (ah - R - 54) / Math.max(1, Math.abs(dy))))), X = [Math.min(-R, dx * s - 34), Math.max(R, dx * s + 34)], Y = [Math.min(-R, dy * s - 54), Math.max(R, dy * s + 24)];
+  Object.assign(S, { follow: false, showGrid: true, showAxes: false, tYaw: 0, tPitch: PITCH_MAX, tZoom: s / BASE_SCALE });
+  const ux = aw / 2 - (X[0] + X[1]) / 2, uy = ah / 2 - (Y[0] + Y[1]) / 2, c = makeCamera(0, PITCH_MAX, bx, by, 0, s, w / 2, h * 0.52, w, h).unproj(w - ux, h * 1.04 - uy, 0); S.tCx = c.x; S.tCy = c.y;   /* (ux ; uy) : où la balle doit tomber à l'écran */
 }
 export function tickGolfVue() {
   if (!GOLF.on) return; if (W.id !== 'golf') { arreterGolf(); return; }
   W.frozen = true; if (S.dlg) return;   /* pendant les questions, la vue ne bouge plus */
+  if (GOLF.scores.length > GOLF.i) { arreterGolf(); return; }   /* « Plus tard », devant le total : la partie s'arrête là */
   const cle = GOLF.vol ? 'vol' : `${GOLF.i}/${GOLF.coups}/${ecranL()}x${ecranH()}`;
   if (GOLF.vol) { const [x, y] = balle(), q = toWorld([x, y]); if (V.vise !== cle) { const g = GOLF.angle * Math.PI / 180; Object.assign(S, { tPitch: 0.8, tYaw: S.yaw + Math.atan2(Math.sin(0.5 - S.yaw), Math.cos(0.5 - S.yaw)) + 0.2 * Math.cos(g), tZoom: Math.max(1.1, S.tZoom) }); } S.tCx = q[0]; S.tCy = q[1]; }
   else if (V.vise !== cle) cadrer();

@@ -706,6 +706,14 @@ Le joueur devient l'auteur (`game/invente.js`, `ui/invente-panel.js` ; une carte
 - **Les mondes** (`MONDES_PERSO`) : sans étages ni grilles, avec leurs axes. Le test joue une enquête au hasard dans chacun.
 - **L'envoyer** : toute l'enquête tient dans un code (`enCode`, `deCode`), donc dans une adresse (`?enquete=…`) et dans un code QR (`core/qr.js`). Un code reçu est vérifié morceau par morceau : pas de balise, pas de calcul faux, pas de monde inconnu. Les autres joueurs de l'appareil la trouvent sous « Dans la famille ».
 
+## Le golf (v89)
+
+`cities/golf.js` est un lieu comme les autres (enquête, manipulations) où l'on joue en plus une vraie partie. Le monde donne `C.golf = { trous: [{ de, a, par, vent }], eau, sable, foret }` dans le repère de l'énigme (1 carreau = 10 m) : les mêmes nombres peignent le sol et disent où tombe la balle.
+
+- **Un coup** (`game/golf.js`) : un angle et une distance. L'angle se lit sur le rapporteur posé autour de la balle (`render/golf-marks.js`), vu de dessus pour qu'il soit juste ; le vent ajoute ou retire des mètres. Eau ou hors du parcours : +1 et on rejoue du même endroit ; sable : 60 m au plus ; arbres : 80 m au plus. Au bout de par + 4 coups, on passe au trou suivant.
+- **Le score** (`ui/golf-panel.js`) : après chaque trou, « 2 coups, pour un par 3. Quel est ton score ? » ; à la fin, la carte et le total des cinq nombres relatifs. Le record est le plus petit total (`SAVE.golf`).
+- **La vue** (`cadrer`) garde la place du rapporteur autour de la balle et celle de l'étiquette autour du drapeau, à côté de la barre. `tests/scenarios/golf.js` le vérifie pour chaque trou, joue une partie entière, et prouve que chaque trou peut se finir sous le par.
+
 ## Les lieux emblématiques (v84)
 
 De vrais monuments, dont on se sert des vrais nombres pour calculer le reste. Une **plaque** (`world/monument.js`, `plaque(C, L, { rows, source… })`) les donne dans un tableau ; une étape qui en a besoin porte `see: 'plaque'` : la bulle propose de la lire, et la montre à côté de l'énoncé. Les nombres viennent d'une source officielle, écrite sous le tableau.

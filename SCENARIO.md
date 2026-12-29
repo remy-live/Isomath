@@ -4530,6 +4530,68 @@ Identifiant : `evasion` • pièce à retrouver : la serrure du boîtier • 1 c
 - 🔒 **La collection de cadenas** (essayer)
 - 🗝️ **Les clés rouillées** (ramasser) : 4 objets à ramasser. Quatre clés, et aucune n'ouvre rien : ici, seules les énigmes ouvrent les portes.
 
+## 🏌️ Le golf des Collines — « Le drapeau d'or »
+
+Identifiant : `golf` • pièce à retrouver : la pointe de visée • 1 carreau = 10 m • origine au milieu du parcours
+
+> Le drapeau d'or du club a disparu, avec un morceau du Compas à l'intérieur. Ici, tout se compte en plus et en moins : à toi de jouer !
+
+### Étape 1 — La patronne du club (5e)
+
+- **Énoncé** : La patronne du club. Abscisse : −8. Ordonnée : −8.
+- **Réponse** : aller en **(−8 ; −8)** et inspecter (témoin : La patronne du club).
+- **Indice** : Deux nombres négatifs : à gauche de zéro, et en dessous.
+- **Ce qu'on apprend** : « Le voleur a joué ses cinq trous, puis il a filé avec mon drapeau ! Regarde le tableau des scores. »
+
+### Étape 2 — Deux totaux (5e)
+
+- **Énoncé** : Lis le tableau des scores. Abscisse : quel est le total de Léa ? Ordonnée : quel est le total de Tom ?
+- **Réponse** : aller en **(−2 ; 3)** et inspecter.
+- **Indice** : Un total, c'est la somme des cinq scores. Regroupe d'abord ceux qui s'effacent, comme +1 et −1.
+- **Ce qu'on apprend** : Léa : −2. Tom : 3. Au bord du lac, une balle marquée d'un F.
+- **Question** : Au golf, le plus petit total gagne. Qui a gagné, entre Léa (−2), Tom (3) et Inès (3) ? → **Léa** (−2 est plus petit que 3 : Léa a joué moins de coups que le par.)
+
+### Étape 3 — La balle marquée d'un F (5e)
+
+- **Énoncé** : Abscisse : quel est le score de 4 coups sur un par 5 ? Ordonnée : quel est le score de 8 coups sur un par 3 ?
+- **Réponse** : aller en **(−1 ; 5)** et inspecter.
+- **Indice** : Le score, c'est le nombre de coups moins le par : 4 − 5, puis 8 − 3.
+- **Ce qu'on apprend** : Une deuxième balle marquée d'un F, et des traces de pas qui repartent.
+
+### Étape 4 — Le chien du jardinier (5e)
+
+- **Énoncé** : Le chien. Abscisse : −3 − 4. Ordonnée : −5 + 3. Ramène-le en (6 ; −5).
+- **Livraison** : le chien de la jardinière. Bon animal en **(−7 ; −2)** ; leurres en (7 ; −2), (−7 ; 2).
+- **Destinataire** : La jardinière du club, en (6 ; −5).
+- **Indice** : Pars de −3 et recule de 4. Puis pars de −5 et avance de 3.
+- **Ce qu'on apprend** : « Birdie ! Il a mordu un drôle de joueur, qui se vantait de tricher. Il est parti vers le premier trou. »
+
+### Étape 5 — Le score effacé (5e)
+
+- **Énoncé** : Abscisse : −1 + 2 − 3 + 6. Ordonnée : −4 + 1 − 5.
+- **Réponse** : aller en **(4 ; −8)** et inspecter.
+- **Indice** : Ajoute d'abord ensemble les nombres positifs, puis les négatifs.
+- **Ce qu'on apprend** : Une carte de score déchirée : « Fairplay. −1, +3, −2, 0, −4. »
+- **Question** : Quel est le total de Fairplay : −1, +3, −2, 0 et −4 ? → **−4** (−1 + 3 = 2 ; 2 − 2 = 0 ; 0 + 0 = 0 ; 0 − 4 = −4.)
+
+### Étape 6 — Le tricheur (5e)
+
+- **Énoncé** : Le voleur ! Abscisse : −2 + 11. Ordonnée : 3 − 14.
+- **Réponse** : aller en **(9 ; −11)** et inspecter (témoin : Fairplay le Tricheur).
+- **Indice** : Pour l'ordonnée, pars de 3 et descends de 14 : tu passes sous zéro.
+- **Ce qu'on apprend** : Fairplay le Tricheur ! « Un trou en un, tu parles… j'avais mis la balle dedans avec la main. Tiens, ton drapeau. »
+
+### Manipulations
+
+- 🏌️ **La partie de golf** (jouer)
+- 🚙 **La voiturette** (conduire) : Combien de secondes dure un tour ? → **30** (150 ÷ 5.)
+- 📋 **Le tableau des scores** (lire)
+- 🎒 **Le sac de clubs** (choisir un club dans) : Combien de mètres avec le petit fer ? → **120** (Un quart de 160, c'est 40. Trois quarts : 3 × 40.)
+- ⚪ **Le seau de balles** (compter) : Combien de balles reste-t-il ? → **20** (Un tiers de 60, c'est 20. Il en a frappé deux tiers : il en reste un.)
+- 💦 **L'arroseur** (ouvrir) : De combien de degrés tourne-t-il chaque seconde ? → **30** (Un tour, c'est 360°. 360 ÷ 12.)
+- 🏖️ **Le râteau du bunker** (ratisser avec) : Quelle est son aire, en mètres carrés ? → **140** (Longueur × largeur : 14 × 10.)
+- ⚪ **Les balles perdues** (ramasser) : 5 objets à ramasser. Cinq balles perdues, retrouvées ! Le club t'offre une tournée de limonade.
+
 ## ⚡ Affaires express : modèles
 
 Chaque affaire est générée au hasard à partir d'un modèle (src/game/express-cases.js). Le défi du jour utilise les mêmes modèles, tirés à partir de la date.

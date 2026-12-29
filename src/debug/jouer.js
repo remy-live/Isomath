@@ -9,6 +9,7 @@ import { refreshLife } from '../game/etages.js';
 import { TEMPLATES, TIER_LVL } from '../game/express-cases.js';
 import { EXPRESS, exSave, setMode } from '../game/express.js';
 import { FETES } from '../game/fetes.js';
+import { commencerTrou, coupParfait, frapper, GOLF, reglerAngle, reglerDistance } from '../game/golf.js';
 import { auHasard, entrerPerso, MONDES_PERSO } from '../game/invente.js';
 import { LECONS, startLesson } from '../game/lecons.js';
 import { loadCity } from '../game/loader.js';
@@ -19,6 +20,7 @@ import { THEMES } from '../game/themes.js';
 import { W } from '../game/world.js';
 import { WEATHERS } from '../render/weather.js';
 import { applyDesign, applyFete } from '../ui/design.js';
+import { openGolf } from '../ui/golf-panel.js';
 import { renderProgress } from '../ui/hud.js';
 import { openInvente } from '../ui/invente-panel.js';
 import { openGrandPrix } from '../ui/kart-panel.js';
@@ -34,6 +36,7 @@ export function ongletJouer(corps) {
   corps.append(groupe('L\'aventure des nombres', rangee(liste(advChapters(), m === 'aventure' ? ADV.i : advSave().cur, v => jouer(() => advGoto(Number(v)))())), rangee(bouton('Chapitre précédent', jouer(() => advGoto(Math.max(0, ADV.i - 1)))), bouton('Valider', jouer(() => { if (EXPRESS.mode === 'aventure') advSkip(); })), bouton('Chapitre suivant', jouer(() => advGoto(Math.min(advChapters().length - 1, ADV.i + 1))))),
     rangee(bouton('L\'Entrepôt', jouer(() => advGoto(CHAPTERS.findIndex(c => c.type === 'soko')))), bouton('La Tour', jouer(() => advGoto(CHAPTERS.findIndex(c => c.type === 'lift')))))));
   corps.append(groupe('Invente ton enquête', rangee(bouton('Ouvrir', jouer(openInvente), { className: 'z-btn fort' }), liste(MONDES_PERSO.map(id => [id, CITY_DEFS[id].label]), CHOIX.monde, v => { CHOIX.monde = v; }), bouton('Jouer une enquête au hasard', jouer(() => { setMode('story'); entrerPerso('joue', auHasard(CHOIX.monde)); })))));
+  corps.append(groupe('Le golf', rangee(bouton('Jouer', jouer(openGolf), { className: 'z-btn fort' }), ...[1, 2, 3, 4, 5].map(n => bouton(`Trou ${n}`, jouer(() => { openGolf(); GOLF.scores = Array(n - 1).fill(0); commencerTrou(n - 1); }))), bouton('Le coup parfait', () => { if (!GOLF.on || GOLF.vol) return; const c = coupParfait(); reglerAngle(c.angle); reglerDistance(c.dist); frapper(); ZONE.montrerJeu(); }))));
   corps.append(groupe('Les leçons', rangee(...Object.entries(LECONS).map(([id, L]) => bouton(L.name, jouer(() => startLesson(id)))))));
 }
 

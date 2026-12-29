@@ -56,6 +56,7 @@ const LIMITS = {
   miroir: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   passeport: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   invente: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
+  golf: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   maison: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   fetes: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
   affichage: r => [[r.issues.length === 0, r.issues.join(' ; ')]],
@@ -116,6 +117,7 @@ for (const [width, height] of [[360, 640], [390, 780], [780, 360], [1366, 768]])
 for (const [width, height] of [[390, 780], [780, 360], [1366, 768]]) await play('zone', 'zone.js', { width, height, title: `zone.js — ${width} × ${height}` });
 /* Tout le reste du jeu */
 for (const [name, file] of [['questsTraffic', 'quests-traffic.js'], ['detective', 'detective.js'], ['trajets', 'trajets.js'], ['vehicules', 'vehicules.js'], ['variantes', 'variantes.js'], ['sacoche', 'sacoche.js'], ['calc', 'calc.js'], ['pov', 'pov.js'], ['express', 'express.js'], ['progression', 'progression.js'], ['livraisons', 'livraisons.js'], ['services', 'services.js'], ['magasins', 'magasins.js'], ['maison', 'maison.js'], ['lieux', 'lieux.js'], ['miroir', 'miroir.js'], ['passeport', 'passeport.js'], ['aventure', 'aventure.js']]) await play(name, file);
+for (const [width, height] of [[360, 640], [780, 360], [1366, 768]]) await play('golf', 'golf.js', { width, height, url: '?profils=0&fete=aucune', title: `golf.js — ${width} × ${height}` });
 for (const [width, height] of [[360, 640], [780, 360], [1366, 768]]) await play('invente', 'invente.js', { width, height, url: '?profils=0&fete=aucune', title: `invente.js — ${width} × ${height}` });
 await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisit ses fêtes : aucune n'est imposée */
 /* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
