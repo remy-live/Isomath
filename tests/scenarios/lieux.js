@@ -78,7 +78,7 @@
         }
         if (hit) issues.push(`${what} : le trajet passe sur ${hit}`);
         if (G.GAD.ride) issues.push(`${what} : le trajet ne finit pas`);
-        else if (!G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z) > 0.01) issues.push(`${what} : arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)} ; z ${P.z.toFixed(2)})`);
+        else if (!G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z - C.zAt(P.x, P.y)) > 0.01) issues.push(`${what} : arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)} ; z ${P.z.toFixed(2)})`);
         G.GAD.ride = null; W.frozen = false;
       } else { for (let k = 0; k < (g.dur + 0.5) * 30; k++) G.step(1 / 30); if (!g.toggle && g.t >= 0) issues.push(`${what} : l'animation ne s'arrête pas`); }
       if (G.S.dlg) solveDlg();
@@ -88,7 +88,7 @@
         if (opts.filter(o => o.good).length !== 1) issues.push(`${what} : ${opts.filter(o => o.good).length} bons réglages (${g.choose.text()})`);
         for (const o of opts) {
           go(g.x, g.y); G.fireGadget(g, o.value); for (let k = 0; k < ((g.ride ? g.ride.dur : g.dur) + 1) * 30 && (G.GAD.ride || g.t >= 0); k++) G.step(1 / 30);
-          if (G.GAD.ride || g.t >= 0 || !G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z) > 0.01) issues.push(`${what} : réglage ${o.label}, arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)})`);
+          if (G.GAD.ride || g.t >= 0 || !G.NAV.free(P.x, P.y) || C.blocked(P.x, P.y) || P.aloft || Math.abs(P.z - C.zAt(P.x, P.y)) > 0.01) issues.push(`${what} : réglage ${o.label}, arrivée hors d'une case libre (${P.x.toFixed(2)} ; ${P.y.toFixed(2)})`);
         }
       }
     }
