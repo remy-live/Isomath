@@ -1,5 +1,6 @@
 /* Les lieux emblématiques du monde (la Tour Eiffel…) : une plaque y donne les vrais nombres du monument, et l'on s'en sert pour calculer le reste. */
-import { makeBallPart, makeBoxPart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
+import { TAU } from '../core/util.js';
+import { finalizePart, makeBallPart, makeBoxPart, makeLathePart, makeRodPart, makeRotZBox } from '../geom/primitives.js';
 
 const BRONZE = '#a16207', PIERRE = '#d6d3d1';
 /* La plaque : un pupitre de pierre et sa feuille de bronze, tournée vers l'allée (du côté des petites ordonnées).
@@ -12,3 +13,18 @@ export function plaque(C, L, o) {
   L.solidRect(o.x, o.y, 0.76, 0.4);
   return L.gadget({ id: 'plaque', x: o.x, y: o.y - 0.7, at: [o.x, o.y, 0.95], r: 0.5, name: o.name, verb: 'Lire', icon: '📜', dur: 0.8, text: o.text, figure: html, again: o.again || 'Les vrais nombres du monument.' });
 }
+
+/* ---------- des morceaux d'architecture, communs aux monuments (coordonnées du monde ou d'un objet, au choix) ---------- */
+/* un prisme : la base pts ([[x, y], …], dans le sens direct), haut de h ; mur, toit : ses couleurs */
+export const prisme = (pts, z, h, mur, toit = mur) => finalizePart([{ verts: pts.map(([x, y]) => [x, y, z + h]), color: toit }, ...pts.map(([x, y], i) => { const [u, v] = pts[(i + 1) % pts.length]; return { verts: [[x, y, z], [u, v, z], [u, v, z + h], [x, y, z + h]], color: mur }; })]);
+/* un carré de demi-côté r aux coins coupés de c */
+export const octogone = (x, y, r, c) => [[-r + c, -r], [r - c, -r], [r, -r + c], [r, r - c], [r - c, r], [-r + c, r], [-r, r - c], [-r, -r + c]].map(([a, b]) => [x + a, y + b]);
+/* Une baie plate posée sur une façade : (x ; y) est au pied, au milieu ; ang : vers où la façade regarde ; w, h : largeur et hauteur ; pointe : 0 en plein cintre, 1 en ogive ; e : de combien elle dépasse du mur */
+export function baie(x, y, z, w, h, ang, col, pointe = 1, e = 0.006) {
+  const n = [Math.cos(ang), Math.sin(ang)], r = w / 2, g = h - r * (pointe ? 1.15 : 1), A = Array.from({ length: 11 }, (_, k) => { const a = Math.PI * k / 10, u = Math.cos(a); return [u * r, g + (pointe ? r * 1.15 * (1 - Math.abs(u) ** 1.7) : r * Math.sin(a))]; });
+  const verts = [[-r, 0], [r, 0], ...A].map(([u, v]) => [x + n[0] * e - n[1] * u, y + n[1] * e + n[0] * u, z + v]); return finalizePart([{ verts, color: col, noEdge: w < 0.12 }], { center: [x - n[0], y - n[1], z + h / 2] });
+}
+/* un bulbe : une coupole renflée et sa flèche dorée */
+export const bulbe = (x, y, z, r, h, col, fleche = 0.2, or = '#e0b040') => [makeLathePart(x, y, z, [[0.86, 0], [0.97, 0.14], [1, 0.28], [0.95, 0.44], [0.8, 0.6], [0.55, 0.76], [0.26, 0.9], [0.06, 1]].map(([a, b]) => [a * r, b * h]), r > 0.3 ? 26 : 12, col, { smooth: true }), ...(fleche ? [makeRodPart([x, y, z + h * 0.98], [x, y, z + h + fleche], Math.max(0.006, r * 0.03), or), makeBallPart(x, y, z + h + fleche * 0.45, Math.max(0.012, r * 0.07), 8, 5, or)] : [])];
+/* un petit kiosque : n colonnes, un toit plat et son bulbe */
+export const kiosque = (x, y, z, r, h, col, n = 6) => [...Array.from({ length: n }, (_, k) => makeRodPart([x + Math.cos(k / n * TAU) * r, y + Math.sin(k / n * TAU) * r, z], [x + Math.cos(k / n * TAU) * r, y + Math.sin(k / n * TAU) * r, z + h], Math.max(0.01, r * 0.12), col, { sides: 5 })), makeLathePart(x, y, z + h, [[r * 1.35, 0], [r * 1.35, h * 0.12], [r * 1.05, h * 0.2]], 10, col), ...bulbe(x, y, z + h * 1.18, r * 1.05, r * 1.35, col, r * 0.7)];
