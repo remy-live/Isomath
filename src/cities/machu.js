@@ -140,7 +140,7 @@ export default {
         clue: 'Lis le quipu. Abscisse : le nombre de la corde rouge. Ordonnée : le nombre de la corde bleue.', hint: 'Un nœud du haut vaut 10. Un nœud du bas vaut 1. Pas de nœud en haut : pas de dizaine.',
         trace: 'ruban:#dc2626', found: '1 dizaine et 4 unités : 14. Sur l\'autre corde, 6. Un bout de corde rouge : le voleur sait lire les nœuds, lui aussi.', proof: [['pt', [14, 6], '(14 ; 6)']] },
       { lvl: '6e', title: 'Le petit lama', at: [8, 5], who: { id: 'livr', name: 'La bergère', look: 'fermiere', off: [-0.4, 0.3] },
-        deliver: { item: { name: 'le petit lama', kind: 'lama', col: '#f5efe0', col2: '#dc2626' }, spots: [[1, 9], [10, 9], [1, 12]], wrong: p => `« Ce n'est pas Coton ! Ce lama-là était en (${p[0]} ; ${p[1]}). Multiplier par 10, c'est rendre chaque chiffre 10 fois plus grand. »` },
+        deliver: { item: { name: 'le petit lama', kind: 'lama', col: '#f5efe0', col2: '#dc2626' }, spots: [[1, 9], [10, 9], [1, 12]], wrong: p => `« Ce n'est pas Coton ! Ce lama-là était en (${p[0]} ; ${p[1]}). Multiplier par 10, c'est donner à chaque chiffre une valeur 10 fois plus grande. »` },
         clue: 'Le petit lama. Abscisse : 0,1 × 10. Ordonnée : 0,9 × 10. Ramène-le en (8 ; 5).', hint: '10 dixièmes font 1. 9 dixièmes, pris 10 fois, font 9.', found: '« Coton ! Il a suivi un renard qui portait un poncho… et un grand disque brillant dessous. »', proof: [['pt', [1, 9], 'le lama'], ['pt', [8, 5], '']] },
       { lvl: '6e', title: 'Les cruches d\'eau', at: [3, 12],
         clue: 'Une cruche contient 1,5 L. Abscisse : litres dans 2 cruches. Ordonnée : litres dans 8 cruches.', hint: '2 cruches font 3 L. 8 cruches, c\'est 4 fois 2 cruches.',

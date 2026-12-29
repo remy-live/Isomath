@@ -4944,7 +4944,7 @@ Identifiant : `machu` • pièce à retrouver : le disque d'or • Pérou • la
 - 🎗️ **Le quipu** (lire)
 - 🎶 **La flûte de Pan** (jouer de) : Combien de centimètres mesure le 5e tuyau ? → **12** (Du 1er au 5e tuyau, on retire 4 fois 3 cm.)
 - 🌾 **Le lama** (charger) : Combien de lamas pour porter 200 kg de maïs ? → **8** (4 lamas portent 100 kg.)
-- 🧶 **Le métier à tisser** (tisser sur) : Combien de fois le motif apparaît-il ? → **15** (80 fils font 10 motifs. Il reste 40 fils.)
+- 🎨 **Le métier à tisser** (tisser sur) : Combien de fois le motif apparaît-il ? → **15** (80 fils font 10 motifs. Il reste 40 fils.)
 - 🔨 **Le mur à finir** (poser une pierre sur) : Combien de tonnes pèsent 10 pierres ? → **25** (2,5 × 10 : le chiffre des unités devient celui des dizaines.)
 - ☀️ **Les petits soleils d'or** (ramasser) : 5 objets à ramasser. Cinq petits soleils d'or ! Pour les Incas, l'or, c'était « la sueur du soleil ».
 
