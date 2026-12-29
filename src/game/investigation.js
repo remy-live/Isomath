@@ -270,7 +270,7 @@ export function doAction(forceInspect) {
     }
     meet(n);
     if (n.extra) { n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: n.text || EXTRA_LINES[n.line] }], () => { n.talking = false; }); return; }
-    if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice : ${(st && st.clue) || ''} »` }]); return; }
+    if (n.deliv || (DELIV.npc === n && st)) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '💬 ' + n.name, text: `« Tu as retrouvé ${DELIV.obj.deliver.item.name} ? Relis bien l'indice. »\n${(st && st.clue) || ''}` }]); return; }
     if (n.express) { P.yaw = Math.atan2(n.y - P.y, n.x - P.x); openDlg([{ who: '🐾 ' + n.name, text: '« Bon, d\'accord, tu m\'as eu… Je rends tout et je file au commissariat. »' }]); return; }
     n.talking = true; P.yaw = Math.atan2(n.y - P.y, n.x - P.x);
     const text = stepDone(p, n.step) ? own.found : (n.cat ? '« Miaou ? »' : '« Bonjour, détective ! Je n\'ai rien remarqué d\'anormal pour l\'instant… Suis bien tes indices. »');
@@ -288,7 +288,7 @@ export function doAction(forceInspect) {
     const note = posterNote(it.o), o = it.o, p = prog(W.id), known = (p.objs || []).includes(o.k);
     const pages = [{ who: '👁 ' + o.name, text: note ? `${o.text}\n\n✏️ Griffonné au crayon : « ${note} »` : o.ask && known ? `${o.text}\n\n✔ Tu as déjà répondu à la question de cet objet dans cette ville.` : o.text }];
     /* question de l'objet : réponse au pavé numérique, XP une fois par sorte d'objet et par ville (5, 3 ou 1 selon le nombre d'essais) */
-    if (o.ask && !known) pages.push({ who: '❓ ' + o.name, text: o.ask.q, num: { answer: o.ask.answer, hint: o.ask.hint,
+    if (o.ask && !known) pages.push({ who: '❓ ' + o.name, tale: o.text, text: o.ask.q, num: { answer: o.ask.answer, hint: o.ask.hint,
       onGood: tries => { const xp = tries === 0 ? 5 : tries === 1 ? 3 : 1; SAVE.xp = (SAVE.xp || 0) + xp; (p.objs || (p.objs = [])).push(o.k); saveGame(); renderProgress(); return xp; } } });
     openDlg(pages);
     return;

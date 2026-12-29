@@ -22,7 +22,7 @@ import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { bagHtml } from './bag.js';
 import { compassTip, drawTrousse, protMark, settleSize, stretch, texte, TROUSSE, TROUSSE_KINDS, trousseGuides, trousseHit, trousseOff, trousseToggle } from './instruments.js';
-import { paint } from './paint.js';
+import { paintClue } from './paint.js';
 import { toast } from './toast.js';
 
 export const DRAFT = { strokes: [], past: [], future: [], tool: 'pen', color: '#1f2937', width: 3, open: false, cur: null, drag: null, base: null, baseCity: null, lastMini: 0, raf: 0, view: null, touch: new Map(), pinch: null, pan: null };
@@ -379,7 +379,7 @@ const draftGoal = () => { const g = goal(); return { title: g.title, clue: g.tex
 function syncSide() {
   if (!DRAFT.open) return;
   const v = DEPART.on ? tryCard() : draftGoal(), hint = $('draftGoalHint'), btn = $('btnDraftHint');
-  $('draftGoalTitle').textContent = v.title; $('draftGoalClue').innerHTML = paint(v.clue);
+  $('draftGoalTitle').textContent = v.title; $('draftGoalClue').innerHTML = paintClue(v.clue);
   $('draftBag').innerHTML = EXPRESS.mode === 'story' && usesBag(W.id) ? `<div class="draft-group">Ma sacoche</div>${bagHtml()}` : '';
   hint.textContent = v.hint; hint.classList.toggle('show', v.shown);
   btn.style.display = v.can ? '' : 'none';

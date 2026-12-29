@@ -5,7 +5,7 @@ import { SFX } from '../game/audio.js';
 import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { questionFigure } from './draft.js';
-import { hail, paint } from './paint.js';
+import { hail, paint, paintTalk } from './paint.js';
 import { turntable } from './vitrine.js';
 
 export function openDlg(pages, onDone) { S.dlg = { pages, i: 0, onDone, solved: false }; W.frozen = true; W.player.path = null; renderDlg(); SFX.talk(); }
@@ -14,7 +14,7 @@ export function closeDlg(silent) { if (!S.dlg) return; const d = S.dlg; S.dlg = 
 
 export function renderDlg() {
   const d = S.dlg, pg = d.pages[d.i]; d.solved = !pg.quiz && !pg.num;
-  $('dlgWho').textContent = hail(pg.who); $('dlgText').innerHTML = paint(pg.text); $('dlgTale').innerHTML = paint(pg.tale || ''); $('dlgTale').hidden = !pg.tale;   /* tale : ce qu'on vient d'entendre, en petit, au-dessus de la question */
+  $('dlgWho').textContent = hail(pg.who); $('dlgText').innerHTML = paintTalk(pg.text); $('dlgTale').innerHTML = paint(pg.tale || ''); $('dlgTale').hidden = !pg.tale;   /* tale : ce qu'on vient d'entendre, en petit, au-dessus de la question */
   const fig = pg.quiz ? questionFigure(pg.text) : null;   /* schéma des points cités dans une question */
   $('dlgFig').innerHTML = fig || ''; $('dlgFig').style.display = fig ? '' : 'none';
   if (fig && /distance|vol d'oiseau|parcour/i.test(pg.text)) {   /* indice : le triangle rectangle en pointillés */

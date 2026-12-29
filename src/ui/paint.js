@@ -1,6 +1,6 @@
 /* Les phrases du jeu, dans la bulle (ui/guide.js) et dans les dialogues (ui/dialog.js) :
    - les nombres et les mots prennent la couleur de leur axe : « (3 ; 5) », « le 3 rouge », « l'abscisse », « l'axe des ordonnées » ;
-   - un énoncé se lit ligne par ligne : une information par ligne, l'abscisse sur fond rouge, l'ordonnée sur fond bleu, l'étage sur fond vert, le reste de l'histoire en petit ;
+   - un énoncé se lit ligne par ligne, partout où il s'écrit (la bulle, un dialogue, la petite carte, la liste des étapes) : une information par ligne, l'abscisse sur fond rouge, l'ordonnée sur fond bleu, l'étage sur fond vert, le reste de l'histoire en petit ;
    - le jeu appelle le joueur par son prénom. */
 import { escHtml } from '../core/dom.js';
 import { typo } from '../core/util.js';
@@ -32,4 +32,13 @@ export function paintClue(txt) {
   const list = sentences(txt); if (list.length < 2) return paint(txt);
   const all = list.every(story);
   return list.map(s => `<span class="${/^Abscisse :/.test(s) ? 'g-lx' : /^Ordonnée :/.test(s) ? 'g-ly' : /^Étage :/.test(s) ? 'g-lz' : !all && story(s) ? 'g-tale' : 'g-line'}">${paint(s)}</span>`).join('');
+}
+
+/* Ce que dit un dialogue. Un énoncé (« Abscisse : … ») s'y lit ligne par ligne, comme dans la bulle ; sinon, la question qui termine le texte a sa ligne à elle, sous ce qu'il faut savoir pour y répondre. */
+export function paintTalk(txt) {
+  const list = sentences(txt); if (list.some(s => /^(?:Abscisse|Ordonnée|Étage) :/.test(s))) return paintClue(txt);
+  let k = list.length; while (k && /\?(?: »)?$/.test(list[k - 1])) k--;
+  if (!k || k === list.length) return paint(txt);
+  const q = list.slice(k).join(' '), i = String(txt).replace(/\n/g, ' ').lastIndexOf(list[k]);
+  return `<span class="g-line">${paint(String(txt).slice(0, i).trim())}</span><span class="g-ask">${paint(q)}</span>`;
 }

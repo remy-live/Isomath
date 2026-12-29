@@ -10,7 +10,7 @@ import { ATELIER, auteurDe, aVoleur, deCode, enFamille, entrerPerso, idees, lien
 import { prog, saveGame } from '../game/save.js';
 import { openDlg } from './dialog.js';
 import { openHome } from './hud.js';
-import { paint } from './paint.js';
+import { paint, paintClue } from './paint.js';
 import { toast } from './toast.js';
 import { fillModels } from './vitrine.js';
 
@@ -66,7 +66,7 @@ const VUES = {
   dx: () => nombre('dx'), dy: () => nombre('dy'),
   dit() {
     V.props.dit ||= phrases(V.voleur);
-    return `<div class="inv-apercu">${paint(typo(etape().clue))}</div>${note(V.voleur ? 'Que dit le voleur quand on le trouve ?' : 'Que raconte-t-il au détective ?')}<div class="inv-choix">${V.props.dit.map((t, i) => `<button data-a="dit" data-v="${i}"${V.p.dit === t ? ' class="on"' : ''}>« ${typo(t)} »</button>`).join('')}</div>
+    return `<div class="inv-apercu">${paintClue(etape().clue)}</div>${note(V.voleur ? 'Que dit le voleur quand on le trouve ?' : 'Que raconte-t-il au détective ?')}<div class="inv-choix">${V.props.dit.map((t, i) => `<button data-a="dit" data-v="${i}"${V.p.dit === t ? ' class="on"' : ''}>« ${typo(t)} »</button>`).join('')}</div>
       <label class="inv-champ">Ou écris ta phrase<input id="invDit" maxlength="${MAX_MOTS}" value="${escHtml(V.props.dit.includes(V.p.dit) ? '' : V.p.dit)}"></label><div class="inv-actes">${bouton('ditOk', 'C\'est bon', 'green')}</div>`;
   },
   pas: () => { const e = ATELIER.e, Q = versQuete(e).steps; return note(Q.length ? 'Touche un indice pour le changer.' : 'Tu n\'as pas encore caché d\'indice.') + `<ol class="inv-pas">${Q.map((st, i) => `<li><button data-a="revoir" data-v="${i}">${paint(typo(st.clue))}<small>${escHtml(typo(st.found))}</small></button><button class="pbtn" data-a="retirer" data-v="${i}" aria-label="Retirer">🗑</button></li>`).join('')}</ol><div class="inv-actes">${bouton('retour', 'Continuer', 'green')}</div>`; },

@@ -13,7 +13,7 @@ import { W } from '../game/world.js';
 import { livretPdf } from '../pdf/livret.js';
 import { copyText } from '../ui/hud.js';
 import { livresOpen, resoudreEnigme } from '../ui/livres-panel.js';
-import { paint } from '../ui/paint.js';
+import { paint, paintClue } from '../ui/paint.js';
 import { toast } from '../ui/toast.js';
 
 const TRAVAIL = { on: false, texte: '' };   /* la fabrication d'un PDF en cours, et où elle en est */
@@ -36,7 +36,7 @@ const ligne = (nom, html, cl = '') => elt('p', { className: `z-l ${cl}`, innerHT
 function carteEtape(e, st, courante, faite) {
   const D = elt('details', { className: `z-etape${courante ? ' ici' : ''}`, open: courante }), jouer = f => ev => { ev.stopPropagation(); f(); ZONE.montrerJeu(); };
   D.append(elt('summary', {}, elt('span', { className: 'z-num', textContent: faite ? '✓' : e.n }), elt('span', { className: 'z-nom' }, elt('b', { textContent: typo(e.titre) }), elt('small', { innerHTML: p(e.enonce) })), elt('span', { className: 'z-niv', textContent: e.niveau })));
-  D.append(ligne('Énoncé', p(e.enonce)));
+  D.append(ligne('Énoncé', paintClue(e.enonce)));
   if (e.code) D.append(ligne('Message', `${p(e.code.texte)} <i>(${p(e.code.nom)}, en ${e.code.ou}${e.code.papier ? ` ; clé : ${p(e.code.papier.nom)}, en ${e.code.papier.ou}` : ''})</i>`), ligne('Décodé', p(e.code.clair), 'rep'));
   D.append(ligne('Réponse', `<strong>${e.point}</strong>${e.livre ? ` : ${p(e.livre.nom)}, à rapporter <strong>${e.livre.ou}</strong>. Leurres : ${e.livre.leurres.join(', ')}.` : e.qui ? ` : ${p(e.qui)}` : ''}`, 'rep'));
   D.append(ligne('Aide', `${p(e.aide)}${e.calculs.length ? ` <strong>${p(e.calculs.join(' ; '))}</strong>` : ''}`, 'rep'), ligne('Découverte', p(e.trouve), 'rep'));
