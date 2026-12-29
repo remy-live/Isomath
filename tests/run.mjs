@@ -69,7 +69,8 @@ const LIMITS = {
   ]
 };
 
-const browser = await chromium.launch({
+/* un navigateur neuf par scénario : au bout d'une centaine de pages 3D, le même navigateur n'ouvre plus rien */
+const ouvrir = () => chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
 });
@@ -80,8 +81,10 @@ const start = neuf => {
   if (!neuf) { G.SAVE.lecons = Object.keys(G.LECONS); G.SAVE.seen = ['regle', 'brouillon', 'calculatrice', 'etage', 'pas', 'passants', 'services', 'chasse']; G.prog('hameau').intro = true; }
   document.getElementById('btnStart').click(); document.querySelector('#dlgFoot button')?.click();
 };
+const CHOIX = process.argv.slice(2);   /* node tests/run.mjs kart zone : ces scénarios seulement, le temps d'une correction */
 async function play(name, file, { width = 900, height = 600, url = '?profils=0&fete=aucune', title = file, neuf = false } = {}) {   /* neuf : un tout nouveau joueur ; sinon, il a déjà commencé, et connaît les notions et les outils */
-  const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 }), errors = [];
+  if (CHOIX.length && !CHOIX.includes(name)) return;
+  const browser = await ouvrir(), page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 500 }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(GAME + url);
   await page.waitForFunction(() => window.IsoMacro);
@@ -94,7 +97,7 @@ async function play(name, file, { width = 900, height = 600, url = '?profils=0&f
     console.log(`  ${bad.length ? '✘' : '✔'} ${r.city.padEnd(9)} ${bad.join(' • ')}`);
   }
   for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
-  await page.close();
+  await browser.close();
 }
 /* Le départ, les leçons, l'aide, un joueur qui ne comprend rien, la place que prend la bulle */
 await play('depart', 'depart.js', { width: 390, height: 780, url: '?profils=0', neuf: true });
@@ -122,15 +125,16 @@ for (const [width, height] of [[360, 640], [780, 360], [1366, 768]]) await play(
 await play('fetes', 'fetes.js', { url: '?profils=0' });   /* le scénario choisit ses fêtes : aucune n'est imposée */
 /* Affichage : toutes les enquêtes sur un téléphone debout, un échantillon sur les autres écrans (AFFICHAGE=tout : toutes les villes partout) */
 { const some = 'grid,marche,totem,sousmarin,pytha,theatre,hotel,miroir,eiffel,newyork,kheops';
-  for (const [width, height, cities] of [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
-    const page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
+  for (const [width, height, cities] of CHOIX.length && !CHOIX.includes('affichage') ? [] : [[390, 844, ''], [360, 640, some], [844, 390, some], [820, 1180, some], [1366, 768, some]]) {
+    const browser = await ouvrir(), page = await browser.newPage({ viewport: { width, height }, hasTouch: Math.min(width, height) < 700 }), errors = []; page.on('pageerror', e => errors.push(e.message));
     await page.goto(GAME + '?profils=0'); await page.waitForFunction(() => window.IsoMacro); await page.evaluate(start, false);
     await page.evaluate(v => { if (v) window.AFFICHAGE_VILLES = v.split(','); }, process.env.AFFICHAGE === 'tout' ? '' : cities);
     console.log(`\n▶ affichage.js — ${width} × ${height}`);
     for (const r of await page.evaluate(await readFile(path.join(root, 'tests/scenarios/affichage.js'), 'utf8'))) { const bad = LIMITS.affichage(r).filter(([ok]) => !ok).map(([, m]) => m); failures += bad.length; console.log(`  ${bad.length ? '✘' : '✔'} ${r.city.padEnd(9)} ${bad.join(' • ')}`); }
     for (const e of errors) { failures++; console.log(`  ✘ erreur JavaScript : ${e}`); }
-    await page.close();
+    await browser.close();
   } }
+const browser = await ouvrir();
 /* Réglages imposés par la page d'accueil : vue 2D verrouillée, ville et mode imposés, pas d'écran d'accueil */
 { /* démarrage avec ?debug=1 : la zone s'ouvre avant la ville, le jeu doit quand même se lancer, et le tableau de test s'ouvrir */
   const page = await browser.newPage({ viewport: { width: 900, height: 600 } });

@@ -66,23 +66,23 @@ export function burstConfetti(wx, wy) {
 
 /* Le témoin d'une étape attend sur le trottoir, au coin du carrefour : on ne lui parle pas depuis l'autre côté de la rue.
    Si le détective est trop loin de lui, il le rejoint d'abord, puis la conversation commence. */
-const MEET = { cur: null };   /* { n, then, t } : le détective est en train de rejoindre le témoin n */
+const MEET = { cur: null };   /* { n, then, t, fin : le bout du chemin } : le détective est en train de rejoindre le témoin n */
 function reachWitness(then) {
   const st = EXPRESS.mode === 'story' ? curStep() : null, P = W.player, n = st && st.who && W.npcs.find(k => k.id === st.who.id && !k.hidden);
   if (!n || Math.hypot(n.x - P.x, n.y - P.y) < 0.8) { then(); return; }
   const a = Math.atan2(P.y - n.y, P.x - n.x), path = NAV.path(P.x, P.y, n.x + Math.cos(a) * 0.62, n.y + Math.sin(a) * 0.62);   /* à un pas de lui : deux personnages ne se chevauchent pas */
   if (!path) { then(); return; }
-  P.path = path; P.pi = 0; P.onArrive = null; S.follow = true; S.dest = path[path.length - 1]; MEET.cur = { n, then, t: 0 };
+  P.path = path; P.pi = 0; P.onArrive = null; S.follow = true; S.dest = path[path.length - 1]; MEET.cur = { n, then, t: 0, fin: S.dest };
 }
 /* À chaque image : la conversation commence dès que le détective est à côté du témoin. S'il est retenu en chemin (un passant, une voiture)
-   plus de quelques secondes, elle commence quand même ; si le joueur reprend la main pour aller ailleurs, on n'insiste pas. */
+   plus de quelques secondes, elle commence quand même, et aussi quand il est au bout du chemin sans pouvoir s'approcher plus (le témoin est sur l'autre rive) ; si le joueur reprend la main pour aller ailleurs, on n'insiste pas. */
 export function tickMeet(dt) {
   /* le témoin de l'étape en cours fait signe au détective quand il approche (n.alert, voir game/world.js) */
   const st = EXPRESS.mode === 'story' ? curStep() : null; for (const n of W.npcs) n.alert = !!st && !!st.who && n.id === st.who.id;
   const m = MEET.cur; if (!m) return;
   const P = W.player, d = Math.hypot(m.n.x - P.x, m.n.y - P.y); m.t += P.yield ? dt * 0.4 : dt;   /* il s'est écarté pour laisser passer un véhicule (giveWay, game/world.js) : il viendra ensuite, on l'attend plus longtemps */
   if (S.dlg || EXPRESS.mode !== 'story') { MEET.cur = null; return; }
-  if (d < 0.8 || m.t > 5 || !(P.path || P.yield)) { MEET.cur = null; if (d < 1.1 || P.path || P.yield) { P.path = P.yield = null; m.then(); } }
+  if (d < 0.8 || m.t > 5 || !(P.path || P.yield)) { MEET.cur = null; const auBout = Math.hypot(m.fin[0] - P.x, m.fin[1] - P.y) < 0.35; if (d < 1.1 || auBout || P.path || P.yield) { P.path = P.yield = null; m.then(); } }
 }
 
 /* Dans un lieu à épreuves (C.autoSteps), l'étape en cours se valide dès qu'on arrive à son point : on ne peut pas traverser tout le sanctuaire avec un objectif en retard. */
