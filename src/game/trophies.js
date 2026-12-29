@@ -39,6 +39,7 @@ const SHAPES = {
   blason: (c, d) => [socle(), box(0, 0, 0.07, 0.13, 0.025, 0.11, c), cone(0, 0, 0.025, 0.001, 0.001, c, 4), box(0, 0, 0.035, 0.08, 0.025, 0.035, c), box(0, -0.015, 0.035, 0.024, 0.004, 0.145, d), box(0, -0.015, 0.11, 0.13, 0.004, 0.024, d)],
   voiture: (c, d) => [box(0, 0, 0.025, 0.2, 0.09, 0.045, c), box(-0.01, 0, 0.07, 0.1, 0.08, 0.04, d, c), ...wheels([-0.06, 0.06], 0.045, 0.025)],
   bus: (c, d) => [box(0, 0, 0.025, 0.22, 0.08, 0.1, c, '#f8fafc'), box(0, 0, 0.075, 0.2, 0.084, 0.032, d), ...wheels([-0.07, 0.07], 0.04, 0.024)],
+  green: (c, d) => [cyl(0, 0, 0, 0.1, 0.02, c, c, 18), cyl(0.02, 0, 0.02, 0.006, 0.19, '#f8fafc'), box(0.055, 0, 0.15, 0.07, 0.006, 0.05, d), makeBallPart(-0.045, -0.03, 0.035, 0.016, 8, 5, '#ffffff')],
   verrou: (c, d) => [makeBoxPart(-0.07, -0.035, 0.02, 0.14, 0.07, 0.11, c, c, { includeBottom: true }), makeRodPart([-0.045, 0, 0.13], [-0.045, 0, 0.19], 0.014, d), makeRodPart([0.045, 0, 0.13], [0.045, 0, 0.19], 0.014, d), makeRodPart([-0.045, 0, 0.19], [0.045, 0, 0.19], 0.014, d), makeCylHorizY(0, -0.037, 0.085, 0.018, 0.01, 8, '#1f2937', '#1f2937')],
   loco: (c, d) => [makeCylHorizX(0.03, 0, 0.075, 0.04, 0.13, 10, c, '#1f2937', { smooth: true }), box(-0.06, 0, 0.03, 0.07, 0.09, 0.12, d, '#1f2937'), cyl(0.07, 0, 0.11, 0.013, 0.05, '#1f2937'), ...wheels([-0.06, 0, 0.06], 0.04, 0.024)],
   cadeau: (c, d) => [box(0, 0, 0, 0.13, 0.13, 0.11, c), box(0, 0, 0, 0.134, 0.028, 0.112, d), box(0, 0, 0, 0.028, 0.134, 0.112, d), ball(-0.025, 0, 0.125, 0.022, d), ball(0.025, 0, 0.125, 0.022, d)],
@@ -111,7 +112,7 @@ export const TROPHIES = {
   foret: ['Le champignon enchanté', 'champignon', '#dc2626', '#f8fafc'], nuages: ['Le nuage en coton', 'nuage', '#f8fafc', '#e0f2fe'], bonbons: ['La sucette royale', 'sucette', '#ec4899', '#fef9c3'],
   abysses: ['Le coquillage nacré', 'coquillage', '#f9a8d4', '#fdf2f8'], glaces: ['Le flocon de cristal', 'cristal', '#7dd3fc', '#e0f2fe'], robots: ['Le robot miniature', 'robot', '#94a3b8', '#22d3ee'],
   dinos: ['L\'œuf de dinosaure', 'oeuf', '#fde68a', '#84cc16'], neopolis: ['La Flèche de Néopolis', 'fleche', '#22d3ee', '#e879f9'],
-  miroir: ['Le petit miroir doré', 'miroir', '#e0b040', '#cfeafe'], eiffel: ['La petite Tour Eiffel', 'eiffel', '#a47b53', '#c49a6c'], newyork: ['La petite statue de la Liberté', 'liberte', '#86c0ab', '#facc15'], kheops: ['La pyramide à pointe d\'or', 'assises', '#d6b87f', '#facc15'], traindenuit: ['La locomotive de minuit', 'loco', '#1f2937', '#e0b040'], evasion: ['Le cadenas d\'or', 'verrou', '#e0b040', '#cbd5e1']
+  miroir: ['Le petit miroir doré', 'miroir', '#e0b040', '#cfeafe'], eiffel: ['La petite Tour Eiffel', 'eiffel', '#a47b53', '#c49a6c'], newyork: ['La petite statue de la Liberté', 'liberte', '#86c0ab', '#facc15'], kheops: ['La pyramide à pointe d\'or', 'assises', '#d6b87f', '#facc15'], traindenuit: ['La locomotive de minuit', 'loco', '#1f2937', '#e0b040'], evasion: ['Le cadenas d\'or', 'verrou', '#e0b040', '#cbd5e1'], golf: ['Le petit drapeau d\'or', 'green', '#8fdc6f', '#e0b040']
 };
 
 /* les morceaux d'un trophée, posés autour de (0 ; 0) */

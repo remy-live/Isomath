@@ -129,6 +129,8 @@ export function makeLieu(id, o) {
     k = Math.min(k, 4); for (const b of boxes) decals.push({ b, col, k });
     return k * STEP;
   };
+  /* un ruban de biais : son emprise est une suite de petits pavés, pas le grand rectangle qui contient tout le terrain */
+  const pavesOf = (p, q, w) => { const n = p[0] === q[0] || p[1] === q[1] ? 1 : Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1])), at = i => [p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n]; return Array.from({ length: n }, (_, i) => { const b = boxOf([at(i), at(i + 1)]); return [b[0] - w / 2, b[1] - w / 2, b[2] + w / 2, b[3] + w / 2]; }); };
   const boxOf = pts => [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))];
   const inRect = (r, x, y) => { const dx = x - r.cx, dy = y - r.cy, lx = dx * r.c + dy * r.s, ly = -dx * r.s + dy * r.c; return Math.abs(lx) <= r.hw && Math.abs(ly) <= r.hd; };
   const shape = o.shape ? (x, y) => o.shape(x - ox, y - oy) : () => true;
@@ -158,7 +160,7 @@ export function makeLieu(id, o) {
     ring(x, y, r0, r1, col, n = 48) { G.ring(C, X(x), Y(y), r0, r1, zOf([[x - r1, y - r1, x + r1, y + r1]], col), col, n); },
     /* un ruban le long d'une ligne brisée (allée de sciure, sentier, ruisseau), arrondi aux coudes */
     path(pts, w, col, opt) {
-      const P = pts.map(pt), z = zOf(pts.slice(1).map((q, i) => { const b = boxOf([pts[i], q]); return [b[0] - w / 2, b[1] - w / 2, b[2] + w / 2, b[3] + w / 2]; }), col);
+      const P = pts.map(pt), z = zOf(pts.slice(1).flatMap((q, i) => pavesOf(pts[i], q, w)), col);
       if (!opt || !opt.water) trails.push({ P, w });
       for (let i = 0; i < P.length - 1; i++) {
         const [ax, ay] = P[i], [bx, by] = P[i + 1], l = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / l * w / 2, ny = (bx - ax) / l * w / 2;

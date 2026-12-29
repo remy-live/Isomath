@@ -13,6 +13,7 @@ import { DELIV, releaseDelivery, spotsAt } from './delivery.js';
 import { ASC, enterLift, floorName, inLift, liftLevel, liftSpot, liftWorks } from './etages.js';
 import { explainMiss, EXPRESS, expressHint } from './express.js';
 import { GAD, puzzleLine, unread } from './gadgets.js';
+import { GOLF } from './golf.js';
 import { HUNT, huntLine } from './hunt.js';
 import { DEPART } from './ile.js';
 import { curStep, doAction, findInteract, posterNote, tableCell } from './investigation.js';
@@ -161,7 +162,7 @@ function ailleurs(p) { const m = explainMiss({ at: p }, toMath(W.player.x, W.pla
 /* au départ, et il s'y tient : on donne le mouvement */
 function tickDepartDe(g, dt) { PARTI.pose = auDepart(g.aller) ? PARTI.pose + dt : 0; if (PARTI.pose < 0.3) return false; Object.assign(PARTI, { key: g.key, pose: 0 }); SFX.ok(); emote(W.player, 'yes'); return true; }
 
-const busy = () => !!S.dlg || !!TABLE.g || !!PLACING.id;
+const busy = () => !!S.dlg || !!TABLE.g || !!PLACING.id || GOLF.on;
 
 export function tickBulle(dt) {
   S.aim = null;

@@ -7,10 +7,10 @@ import { maisonSave, whyNot } from '../src/game/maison.js';
 import { prog } from '../src/game/save.js';
 
 const only = process.argv.slice(2), EPS = 3e-4, MARGE = 0.02;
-/* deux polygones convexes se recouvrent-ils de plus que la marge ? (axes séparateurs) */
+/* deux polygones se recouvrent-ils de plus que la marge ? Une droite portée par un côté qui les sépare prouve que non ; pour un polygone creux, le doute compte comme un recouvrement. */
 const overlap = (A, B) => {
   for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
-    const a = P[i], b = P[(i + 1) % P.length], nx = -(b[1] - a[1]), ny = b[0] - a[0], l = Math.hypot(nx, ny) || 1;
+    const a = P[i], b = P[(i + 1) % P.length], nx = -(b[1] - a[1]), ny = b[0] - a[0], l = Math.hypot(nx, ny); if (l < 1e-6) continue;
     let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
     for (const v of A) { const d = v[0] * nx + v[1] * ny; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
     for (const v of B) { const d = v[0] * nx + v[1] * ny; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
@@ -35,7 +35,7 @@ for (const c of all) {
     const zs = f.verts.map(v => v[2]);
     if (f.verts.length < 3 || Math.max(...zs) - Math.min(...zs) > 1e-5 || (f.n && f.n[2] < 0.5) || (f.alpha !== undefined && f.alpha < 1)) return;   /* un dessus, plat et opaque */
     const xs = f.verts.map(v => v[0]), ys = f.verts.map(v => v[1]);
-    F.push({ z: zs[0], col: f.color, v: f.verts, concave: f.concave, src, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
+    F.push({ z: zs[0], col: f.color, v: f.verts, src, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
   };
   const walk = p => { if (p.faces) p.faces.forEach(f => add(f, 'objet')); for (const k of ['parts', 'subParts', 'children']) if (Array.isArray(p[k])) p[k].forEach(walk); };
   C.ground.forEach(f => add(f, 'sol')); C.parts.forEach(walk);
@@ -44,7 +44,7 @@ for (const c of all) {
   for (let i = 0; i < F.length; i++) for (let j = i + 1; j < F.length && F[j].z - F[i].z < EPS; j++) {
     const a = F[i], b = F[j];
     if (a.col === b.col || a.bb[0] > b.bb[2] - MARGE || b.bb[0] > a.bb[2] - MARGE || a.bb[1] > b.bb[3] - MARGE || b.bb[1] > a.bb[3] - MARGE) continue;
-    if (!a.concave && !b.concave && !overlap(a.v, b.v)) continue;
+    if (!overlap(a.v, b.v)) continue;
     const key = `hauteur ${a.z.toFixed(4)} : ${a.src} ${a.col} et ${b.src} ${b.col}, vers (${((a.bb[0] + a.bb[2]) / 2).toFixed(1)} ; ${((a.bb[1] + a.bb[3]) / 2).toFixed(1)})`;
     found.set(`${a.z.toFixed(4)} ${a.col} ${b.col}`, [key, (found.get(`${a.z.toFixed(4)} ${a.col} ${b.col}`) || [0, 0])[1] + 1]);
   }

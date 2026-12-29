@@ -72,6 +72,13 @@
     <div class="place-keys" id="placeKeys"></div>
     <div class="table-btns"><button class="pbtn" id="btnPlaceNo">✕ Annuler</button><button class="pbtn" id="btnPlaceView">▦ Dessus</button><button class="pbtn" id="btnPlaceTurn">⟳ Tourner</button><button class="pbtn green" id="btnPlaceOk">✔ Poser</button></div>
   </div>
+  <div class="golf-bar" id="golfBar" role="group" aria-label="Golf" hidden>
+    <div class="golf-tete"><b id="golfTrou"></b><span id="golfVent"></span><button class="pbtn" id="btnGolfStop" aria-label="Arrêter la partie">✕</button></div>
+    <p id="golfMot" role="status"></p>
+    <div class="golf-reglage" data-r="angle"><span>Angle</span><button class="pbtn" data-d="-1" aria-label="Un degré de moins">−</button><input type="range" id="golfAngle" min="0" max="359" step="1" aria-label="Angle"><button class="pbtn" data-d="1" aria-label="Un degré de plus">+</button><output id="golfAngleV"></output></div>
+    <div class="golf-reglage" data-r="dist"><span>Distance</span><button class="pbtn" data-d="-1" aria-label="Un mètre de moins">−</button><input type="range" id="golfDist" min="5" max="160" step="1" aria-label="Distance"><button class="pbtn" data-d="1" aria-label="Un mètre de plus">+</button><output id="golfDistV"></output></div>
+    <button class="pbtn green" id="btnGolfFrapper">Frapper !</button>
+  </div>
   <div class="table-bar" id="tableBar" role="group" aria-label="Casse-tête"><b id="tableGoal"></b><span id="tableInfo"></span><span id="tableMsg"></span><div class="table-btns"><button class="pbtn" id="btnTableReset">↺ Recommencer</button><button class="pbtn blue" id="btnTableQuit">✕ Plus tard</button></div></div>
 
   <aside class="side-panel" id="coordsPanel">
@@ -213,6 +220,7 @@
           <span class="seg-group lvl-seg" id="expLvls" aria-label="Niveau"><button class="seg-btn" data-tier="auto" title="Le niveau s'adapte à tes réussites">Auto</button><button class="seg-btn" data-tier="1">6e</button><button class="seg-btn" data-tier="2">5e</button><button class="seg-btn" data-tier="3">4e</button></span>
           <button class="pbtn" id="btnExpress">Jouer</button></div>
         <div class="mode-card" data-mode="aventure"><b>L'aventure des nombres</b><p>Du calcul, chapitre après chapitre.</p><span class="mode-meta" id="advMeta"></span><button class="pbtn" id="btnAventure">Jouer</button></div>
+        <div class="mode-card" data-mode="golf"><b>Le golf</b><p>Un angle, une distance, et hop ! Cinq trous, avec un score en nombres relatifs.</p><span class="mode-meta" id="golfMeta"></span><button class="pbtn" id="btnGolf">Jouer</button></div>
         <div class="mode-card" data-mode="daily"><b>Défi du jour</b><p>Les mêmes énigmes pour toute la classe.</p><span class="mode-meta" id="dailyMeta"></span><button class="pbtn" id="btnDaily">Jouer</button></div>
         <div class="mode-card" data-mode="depart"><b>Le départ</b><p>Revoir comment on joue, en deux minutes.</p><button class="pbtn" id="btnDepart">Jouer</button></div>
       </div></details>

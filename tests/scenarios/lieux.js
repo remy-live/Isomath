@@ -57,7 +57,7 @@
           if (G.GAD.ride || g.t >= 0) { G.GAD.ride = null; W.frozen = false; P.aloft = false; P.z = 0; g.t = -1; }
         }
         go(g.x, g.y); }
-      G.doGadget(g); solveDlg();
+      G.doGadget(g); solveDlg(); if (G.GOLF.on) G.arreterGolf();   /* la partie de golf a son propre scénario (golf.js) */
       if (g.item) { if (!g.taken) issues.push(`${what} : ne se ramasse pas`); continue; }
       if (!(G.prog(id).gad || []).includes(g.group || g.id)) { issues.push(`${what} : pas notée comme essayée`); continue; }
       if (g.gate && !g.gate.open) issues.push(`${what} : la grille reste fermée`);

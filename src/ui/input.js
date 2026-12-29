@@ -13,6 +13,7 @@ import { liftTap } from '../game/etages.js';
 import { EXPRESS, newCase, setTier } from '../game/express.js';
 import { tapBox } from '../game/fouille.js';
 import { gadgetAt, useGadget } from '../game/gadgets.js';
+import { GOLF } from '../game/golf.js';
 import { DEPART, departPlan, departTap, skipDepart } from '../game/ile.js';
 import { curStep, doAction, hailWalker, nearNpc, walkTo } from '../game/investigation.js';
 import { atMaison, maisonTap } from '../game/maison.js';
@@ -34,6 +35,7 @@ import { bindCalc, toggleCalc } from './calc.js';
 import { renderWardrobe } from './design.js';
 import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { bindEtapes, closeEtapes, etapesOpen } from './etapes-panel.js';
+import { bindGolf, golfKey } from './golf-panel.js';
 import { bindGuide, guideNote, guidePress } from './guide.js';
 import { openHome, playMode, renderBook, renderHome, renderIci, syncToggles } from './hud.js';
 import { bindInvente, inventeKey, inventeOpen } from './invente-panel.js';
@@ -112,6 +114,7 @@ export function onTap(sx, sy) {
   const w = cam.unproj(sx, sy, 0);
   if (S.ruler) { const pt = snapPt(w); if (!S.rulerA || S.rulerB) { S.rulerA = pt; S.rulerB = null; SFX.click(); } else { S.rulerB = pt; SFX.talk(); } return; }
   if (S.dlg) return;
+  if (GOLF.on) return;
   if (PLACING.id) { placingTap(); return; }   /* on pose un meuble : c'est par ses coordonnées, pas au doigt (ui/maison-panel.js) */
   if (TABLE.g) { const t = tableAt(sx, sy, cam); if (t) tableTap(t.i); return; }   /* casse-tête sur la table : on touche d'où l'on prend, puis où l'on pose */
   if (S.debug && S.tapTeleport) { W.player.x = w.x; W.player.y = w.y; W.player.z = C.zAt(w.x, w.y); W.player.path = null; return; }   /* debug : on se pose où l'on clique, même hors des chemins */
@@ -175,7 +178,7 @@ export function bindEvents() {
   for (const [id, dir] of [['btnRotL', 1], ['btnRotR', -1]]) $(id).addEventListener('click', () => { SFX.click(); if (POV.on || PLAN.on) return; S.tYaw += dir * Math.PI / 4; });
   const book = () => { closePopups(); renderBook(); $('bookModal').classList.add('show'); SFX.click(); }; $('btnBook').addEventListener('click', book); $('btnPasseport').addEventListener('click', () => { closePopups(); SFX.click(); openPasseport(); }); $('btnGrade').addEventListener('click', book);
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
-  bindMaison(); bindPasseport(); bindInvente(); bindSuivi(closePopups);
+  bindMaison(); bindPasseport(); bindInvente(); bindGolf(); bindSuivi(closePopups);
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
   $('btnProfil').addEventListener('click', () => { SFX.click(); openProfiles(); });
   $('btnExport').addEventListener('click', () => { book(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });
@@ -247,6 +250,7 @@ export function bindEvents() {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
     if (sleeping()) return;
+    if (GOLF.on && golfKey(e)) return;
     if (inventeOpen()) { inventeKey(e); return; }
     if (passeportOpen()) { passeportKey(e); return; }
     if (livresOpen()) { livresKey(e); return; }

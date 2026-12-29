@@ -8,6 +8,7 @@ import { ASC } from '../game/etages.js';
 import { EXPRESS } from '../game/express.js';
 import { figProps } from '../game/figprops.js';
 import { gadgetMarks, stepGadget } from '../game/gadgets.js';
+import { GOLF } from '../game/golf.js';
 import { DEPART } from '../game/ile.js';
 import { knownNpc } from '../game/investigation.js';
 import { atMaison, maisonAction } from '../game/maison.js';
@@ -22,6 +23,7 @@ import { tableTargets } from '../game/tabletop.js';
 import { curTheme } from '../game/themes.js';
 import { trialBest } from '../game/trials.js';
 import { W } from '../game/world.js';
+import { drawGolf } from './golf-marks.js';
 import { drawGuideMarks, MARKS, meBox } from './guide-marks.js';
 import { drawWeather } from './weather.js';
 import { beacons } from '../ui/draft.js';
@@ -154,6 +156,7 @@ export function drawOverlay(cam, vis, dt) {
     const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, B1 + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
   if (S.photo) return;   /* une photo pour le PDF : la scène et ses axes, rien d'autre */
+  if (GOLF.on) { if (!S.dlg) drawGolf(c, cam, vis, t); return; }   /* pendant une partie de golf : la balle, le drapeau et le rapporteur, rien d'autre */
   /* Pythagoria : facteurs peints sur les bords, calcul de la case sous le détective,
      miaulement près des cachettes, nombre aimé par chaque chat à poser */
   if (C.table) {

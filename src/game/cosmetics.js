@@ -72,6 +72,7 @@ export const ITEMS = [
   { id: 's_glaces', slot: 'hat', label: '❄️ Bonnet des neiges', lieu: 'glaces', set: { hat: 'beret', hatCol: '#e0f2fe' } },
   { id: 's_robots', slot: 'hat', label: '🤖 Casque de robot', lieu: 'robots', set: { hat: 'helmet', hatCol: '#22d3ee' } },
   { id: 's_eiffel', slot: 'hat', label: '🗼 Béret de Paris', lieu: 'eiffel', set: { hat: 'beret', hatCol: '#1e3a8a' } },
+  { id: 's_golf', slot: 'hat', label: '⛳ Casquette de golfeur', lieu: 'golf', set: { hat: 'cap', hatCol: '#15803d' } },
   { id: 's_evasion', slot: 'coat', label: '🔐 Veste du maître du jeu', lieu: 'evasion', set: { coat: '#5b21b6', collar: '#facc15', pant: '#1f2937' } },
   { id: 's_traindenuit', slot: 'coat', label: '🚂 Veste du contrôleur de nuit', lieu: 'traindenuit', set: { coat: '#1e3a8a', collar: '#facc15', pant: '#0f172a' } },
   { id: 's_kheops', slot: 'hat', label: '🐪 Casque d\'égyptologue', lieu: 'kheops', set: { hat: 'helmet', hatCol: '#e2c08d' } },
