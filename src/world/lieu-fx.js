@@ -58,7 +58,8 @@ export const balloonParts = (col, r = 0.07) => [makeDomePart(0, 0, 0, r, r, r * 
 
 /* un objet à ramasser, qui flotte et tourne lentement tant qu'il n'est pas pris (q : le gadget rendu par L.gadget, item: true) */
 export function fxItem(L, q, parts) {
-  L.anim(parts, t => q.taken ? HIDE : M4.mul(M4.T(q.x, q.y, 0.05 + 0.03 * Math.sin(t * 2.4 + q.x)), M4.RZ(t * 0.8 + q.y)));
+  let z = null;   /* sa terrasse, lue une fois le relief posé */
+  L.anim(parts, t => q.taken ? HIDE : M4.mul(M4.T(q.x, q.y, (z ??= L.sol(q.x - L.ox, q.y - L.oy)) + 0.05 + 0.03 * Math.sin(t * 2.4 + q.x)), M4.RZ(t * 0.8 + q.y)));
 }
 
 /* une roue dentée posée à plat : rayon, nombre de dents. Deux roues s'engrènent si leur pas est le même (rayon ÷ dents constant) et si leurs centres sont à r1 + r2 + 0,07. */

@@ -1,5 +1,5 @@
 /* Boîte à outils pour construire une ville : sols, obstacles, mobilier, objets à regarder. */
-import { adjustHex, GRID, TAU, WATER_Z } from '../core/util.js';
+import { adjustHex, clamp, GRID, TAU, WATER_Z } from '../core/util.js';
 import { currentFete } from '../game/fetes.js';
 import { addGift } from '../game/fouille.js';
 import { makeClassicHouse, makeShopBuilding } from '../geom/buildings.js';
@@ -21,6 +21,8 @@ export function newCity(id, size = GRID) {
 }
 
 export const axeY = C => C.landY || C.land;
+/* la hauteur du repère en (x ; y) : dans un lieu en terrasses, les axes et leurs nombres montent avec le sol ; au bout des axes, hors du terrain, ils gardent la hauteur du bord */
+export const zAxe = (C, x, y) => { if (!C.terraced) return 0; const [a, b] = C.land, [c, d] = axeY(C); return Math.max(0, C.zAt(clamp(x, a + 0.01, b - 0.01), clamp(y, c + 0.01, d - 0.01))); };
 
 /* --- sols --- */
 export const G = {

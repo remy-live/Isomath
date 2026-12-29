@@ -11,7 +11,7 @@ import { S } from '../game/state.js';
 import { W } from '../game/world.js';
 import { GLR } from './gl.js';
 import { PLACING } from '../ui/maison-panel.js';
-import { axeY, colDist } from '../world/kit.js';
+import { axeY, colDist, zAxe } from '../world/kit.js';
 
 /* Chiffres tracés au trait, dans une case large de 0,56 et haute de 1 (y vers le haut) : une ou deux lignes brisées par signe */
 const ROND = [[0.28, 1], [0.47, 0.93], [0.54, 0.75], [0.54, 0.25], [0.47, 0.07], [0.28, 0], [0.09, 0.07], [0.02, 0.25], [0.02, 0.75], [0.09, 0.93], [0.28, 1]];
@@ -74,7 +74,7 @@ export function pushPlates(I, cam) {
   for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = cam.proj(P.x + Math.cos(a), P.y + Math.sin(a), 0), d = q.x - o.x; if (d > best) { best = d; rot = a; } }
   const R = M4.mul(M4.RZ(rot), M4.S(big, big, 1)), lying = Math.abs(Math.sin(rot)) > 0.5, near = (x, y) => !cam.persp || Math.hypot(x - P.x, y - P.y) < 9;
   const under = (x, y) => C.col.some(k => colDist(k, x, y) < -0.12);   /* sous un chapiteau, dans un bâtiment : rien à peindre */
-  const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z), R), alpha: true, noLine: true, air: true }); };   /* air : le dernier nombre dépasse un peu du bord de la ville, il reste entier */
+  const put = (x, y, txt, col) => { if (near(x, y) && !under(x, y)) I.push({ mesh: plateMesh(txt, col), M: M4.mul(M4.T(x, y, z + zAxe(C, x, y)), R), alpha: true, noLine: true, air: true }); };   /* air : le dernier nombre dépasse un peu du bord de la ville, il reste entier */
   /* Une plaque se pose contre son axe, juste après la graduation, sans jamais le recouvrir : son écart dépend du côté qu'elle lui présente
      (tournée d'un quart de tour, c'est sa longueur qui est en travers). spanX, spanY : ses demi-dimensions le long des abscisses et des ordonnées. */
   const spanX = txt => (lying ? TALL : plateWidth(txt)) * big / 2, spanY = txt => (lying ? plateWidth(txt) : TALL) * big / 2, gap = TICK + 0.04, out = C.gridOut || C.mini ? -1 : 1;   /* out : sur la plage d'une mini-ville, ou dans le vide autour d'une île ronde, les plaques passent à l'extérieur des axes, et ne touchent plus les maisons */

@@ -68,7 +68,7 @@ export default {
     /* --- ce que le joueur a posé : les tapis d'abord, puis les meubles --- */
     const put = maisonSave().put.filter(p => roomOpen(areaAt(p.x, p.y)));
     for (const p of put) { const f = furnitureOf(p.id); if (f && f.rug) { L.disc(p.x, p.y, 0.74, f.rug[0]); L.disc(p.x, p.y, 0.5, f.rug[1]); L.disc(p.x, p.y, 0.24, f.rug[0]); } }
-    for (const p of put) { const f = furnitureOf(p.id); if (f && f.make) { L.put(f.make(), p.x, p.y, (p.r || 0) * TAU / 4, 1, p.y > 10 ? ETAGE : 0); if (f.r) L.solidCirc(p.x, p.y, f.r); } }
+    for (const p of put) { const f = furnitureOf(p.id); if (f && f.make) { L.put(f.make(), p.x, p.y, (p.r || 0) * TAU / 4); if (f.r) L.solidCirc(p.x, p.y, f.r); } }
     L.spawn(5.5, 8.3);   /* devant ses trophées : on les voit en arrivant */
     /* --- le grenier : un étage au-dessus, au fond du bureau --- */
     if (grenier) {

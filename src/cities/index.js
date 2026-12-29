@@ -50,6 +50,7 @@ import golf from './golf.js';
 import londres from './londres.js';
 import muraille from './muraille.js';
 import venise from './venise.js';
+import machu from './machu.js';
 import taj from './taj.js';
 import eiffel from './eiffel.js';
 import volcan from './volcan.js';
@@ -87,7 +88,7 @@ import tour from './tour.js';
 import clairiere, { clairiere0 } from './clairiere.js';
 import maison from './maison.js';
 
-export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, hotel, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, piscine, gymnase, theatre, restaurant, pirate, sousmarin, aquarium, labo, metro, musee, jungle, temple, totem, usine, station, foret, nuages, bonbons, abysses, glaces, robots, dinos, neopolis, miroir, eiffel, newyork, kheops, traindenuit, evasion, golf, taj, londres, muraille, venise];
+export const CITIES = [hameau, chemins, village, grid, radial, coastal, medieval, zero, hotel, rives, pytha, manoir, tortue, gradin, butte, mega, foire, college, plage, montagne, chateau, garage, galeries, zoo, cirque, chapiteau, parc, camping, stade, gare, aeroport, tresor, desert, lune, marche, jardin, ruines, farwest, volcan, vignoble, minigolf, chantier, depot, biblio, supermarche, hopital, piscine, gymnase, theatre, restaurant, pirate, sousmarin, aquarium, labo, metro, musee, jungle, temple, totem, usine, station, foret, nuages, bonbons, abysses, glaces, robots, dinos, neopolis, miroir, eiffel, newyork, kheops, traindenuit, evasion, golf, taj, londres, muraille, venise, machu];
 export const CITY_ORDER = CITIES.map(c => c.id);
 /* lieux fermés du mode Aventure, la maison du détective et l'île du départ guidé : chargés comme une ville, mais hors de la grande enquête (absents de CITY_ORDER) */
 export const PLACES = [entrepot, boutique, tour, maison, clairiere, clairiere0];

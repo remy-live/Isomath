@@ -305,6 +305,8 @@ export function makeLieu(id, o) {
        dur (durée de l'animation) ou toggle (marche / arrêt), ride ({ pts: [[x, y, z]…] ou at(u) → [x, y, z, cap] en coordonnées du monde, dur } : emmène le détective), item (objet à ramasser, group),
        gate (grille qu'elle ouvre), livre (livre d'énigmes qu'elle ouvre), fire (fonction appelée quand elle se déclenche), prop() (dessine les pièces d'un casse-tête : elles quittent le décor tant que la table est ouverte), bonus (pièces offertes la première fois), loin (ce qu'on dit à qui touche l'objet de loin, au lieu d'y mener le détective : c'est à lui de trouver la place),
        choose (un réglage à choisir à chaque fois : setup(), text(), opts() → [{ label, value, good }], pick(value)) ; ride.pose (posture pendant le trajet), ride.after() (à l'arrivée) ; landed peut être une fonction. Le gadget rendu porte son horloge : g.t (−1 au repos), g.on. */
+    /* la hauteur du sol en (x ; y), coordonnées du lieu : pour poser à la bonne hauteur ce qui bouge sur une terrasse */
+    sol(x, y) { return C.zAt(X(x), Y(y)); },
     gadget(g) {
       const q = { r: 0.75, icon: '🖐', verb: 'Utiliser', dur: 2.5, ...g, x: X(g.x), y: Y(g.y), t: -1, on: false };
       q.mark = g.at ? [X(g.at[0]), Y(g.at[1]), g.at[2] ?? 0.8] : [q.x, q.y, 0.8];   /* où flotte sa pastille : au-dessus de l'objet (at), sinon au-dessus du point où l'on se tient */

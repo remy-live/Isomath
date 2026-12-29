@@ -358,7 +358,7 @@ export function pushPerson(I, p, time) {
 
 /* chien / chat */
 /* une petite bête (tortue, lapin, manchot…) : une seule pièce, qui se dandine, sautille ou rampe selon l'espèce */
-const _smallMesh = new Map(), SMALL_SC = { tortue: 0.8, singe: 0.85, mouton: 0.85, triceratops: 0.8 };   /* les plus grosses sont ramenées à la taille d'un chien */
+const _smallMesh = new Map(), SMALL_SC = { tortue: 0.8, singe: 0.85, mouton: 0.85, triceratops: 0.8, lama: 0.85 };   /* les plus grosses sont ramenées à la taille d'un chien */
 function pushSmallPet(I, d, time) {
   if (!_smallMesh.has(d.kind)) _smallMesh.set(d.kind, GLR.mesh(smallPetParts(d.kind)));
   const sc = (d.sc || 1) * (SMALL_SC[d.kind] || 1.05), mv = d.mv || 0, ph = (d.phase || 0) * 0.55, hops = d.kind === 'lapin' || d.kind === 'singe', breathe = 1 + 0.02 * Math.sin(time * 2.2 + (d.seed || 0));

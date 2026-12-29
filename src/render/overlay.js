@@ -29,7 +29,7 @@ import { drawWeather } from './weather.js';
 import { beacons } from '../ui/draft.js';
 import { guideTells } from '../ui/guide.js';
 import { PLACING } from '../ui/maison-panel.js';
-import { axeY } from '../world/kit.js';
+import { axeY, zAxe } from '../world/kit.js';
 
 /* Calque 2D (canvas #ov) posé sur la scène WebGL : noms, repères, règle, tracés de preuve, effets */
 const ovc = $('ov'), octx = ovc.getContext('2d');
@@ -153,7 +153,7 @@ export function drawOverlay(cam, vis, dt) {
   if (S.showAxes && !cam.persp && !DEPART.on && !PLAN.on) {
     const { ox, oy } = C.math, A1 = C.land[1], B1 = axeY(C)[1];
     c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, B1 + 1.5, 0.03); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
+    const xe = pr(A1 + 1.5, oy, 0.03), ye = pr(ox, B1 + 1.5, 0.03 + zAxe(C, ox, B1)); c.fillStyle = '#d13448'; c.fillText('x', xe.x, xe.y); c.fillStyle = '#1f6feb'; c.fillText('y', ye.x, ye.y);
   }
   if (S.photo) return;   /* une photo pour le PDF : la scène et ses axes, rien d'autre */
   if (GOLF.on) { if (!S.dlg) drawGolf(c, cam, vis, t); return; }   /* pendant une partie de golf : la balle, le drapeau et le rapporteur, rien d'autre */

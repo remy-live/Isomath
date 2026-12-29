@@ -17,17 +17,22 @@ export function faceCenter(verts) {
   return [x / n, y / n, z / n];
 }
 
+/* la boîte qui contient des faces, et son centre */
+export function boundsOf(faces) {
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (const f of faces) for (const v of f.verts) {
+    if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
+    if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
+    if (v[2] < minZ) minZ = v[2]; if (v[2] > maxZ) maxZ = v[2];
+  }
+  if (!Number.isFinite(minX)) { minX = maxX = minY = maxY = minZ = maxZ = 0; }
+  return { minX, maxX, minY, maxY, minZ, maxZ, cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5, cz: (minZ + maxZ) * 0.5 };
+}
+
 export function finalizePart(faces, opts = {}) {
-  let minX = Infinity, minY = Infinity, minZ = Infinity;
-  let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   const cleanFaces = [];
   for (const f of faces) {
     if (!f || !f.verts || f.verts.length < 3) continue;
-    for (const v of f.verts) {
-      if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0];
-      if (v[1] < minY) minY = v[1]; if (v[1] > maxY) maxY = v[1];
-      if (v[2] < minZ) minZ = v[2]; if (v[2] > maxZ) maxZ = v[2];
-    }
     let verts = f.verts;
     let n = faceNormal(verts);
     const fc = faceCenter(verts);
@@ -40,12 +45,10 @@ export function finalizePart(faces, opts = {}) {
     }
     cleanFaces.push({ ...f, verts, n, c: fc });
   }
-  if (!Number.isFinite(minX)) { minX = maxX = minY = maxY = minZ = maxZ = 0; }
   return {
     isGroup: false,
     faces: cleanFaces,
-    minX, maxX, minY, maxY, minZ, maxZ,
-    cx: (minX + maxX) * 0.5, cy: (minY + maxY) * 0.5, cz: (minZ + maxZ) * 0.5,
+    ...boundsOf(cleanFaces),
     alpha: opts.alpha ?? 1,
     isBridge: !!opts.isBridge,
     isDeck: !!opts.isDeck,

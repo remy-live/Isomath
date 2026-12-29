@@ -23,6 +23,7 @@ export const ANIMALS = [
   { id: 'glacon', name: 'Pingouille', icon: '🐧', kind: 'manchot', from: 'glaces', met: 'Un manchot du château des glaces trouve qu\'il fait trop froid là-bas.' },
   { id: 'octet', name: 'Pixel', icon: '🤖', kind: 'dog', col: '#94a3b8', col2: '#22d3ee', from: 'robots', met: 'Un robot-chien de la planète des robots. Il remue la queue en binaire.' },
   { id: 'tricot', name: 'Tricorne', icon: '🦕', kind: 'triceratops', from: 'dinos', met: 'Un bébé tricératops ! Il est herbivore, tes meubles ne risquent rien.' },
+  { id: 'pacha', name: 'Pacha', icon: '🐪', kind: 'lama', from: 'machu', met: 'Un petit lama du Machu Picchu. Il descend les escaliers mieux que toi, et il crache rarement.' },
   { id: 'dog', name: 'Pisteur', icon: '🐕', kind: 'dog', col: '#b45309', col2: '#92400e', grade: 1, met: 'Le chien pisteur accompagne les détectives adjoints.' },
   { id: 'cat', name: 'Complice', icon: '🐈', kind: 'cat', col: '#f8fafc', col2: '#94a3b8', grade: 1, met: 'Le chat complice accompagne les détectives adjoints.' },
   { id: 'goldpet', name: 'Doré', icon: '🦊', kind: 'dog', col: '#f59e0b', col2: '#fde68a', grade: 5, met: 'Le renard doré n\'accompagne que les grands détectives.' }

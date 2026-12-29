@@ -75,7 +75,7 @@ export const ITEMS = [
   { id: 's_londres', slot: 'hat', label: '💂 Bonnet de la garde', lieu: 'londres', set: { hat: 'toque', hatCol: '#111827' } },
   { id: 's_muraille', slot: 'coat', label: '🐉 Veste du dragon', lieu: 'muraille', set: { coat: '#c8102e', collar: '#fde047', pant: '#1f2937' } },
   { id: 's_venise', slot: 'hat', label: '🛶 Chapeau de gondolier', lieu: 'venise', set: { hat: 'straw', hatCol: '#fde68a' } },
-  { id: 's_machu', slot: 'coat', label: '🦙 Poncho des Andes', lieu: 'machu', set: { coat: '#ea580c', collar: '#22d3ee', pant: '#7c2d12', long: true } },
+  { id: 's_machu', slot: 'coat', label: '🧣 Poncho des Andes', lieu: 'machu', set: { coat: '#ea580c', collar: '#22d3ee', pant: '#7c2d12', long: true } },
   { id: 's_taj', slot: 'coat', label: '🕌 Tunique d\'Agra', lieu: 'taj', set: { coat: '#be185d', collar: '#f3d27a', pant: '#f8f1e0', long: true } },
   { id: 's_golf', slot: 'hat', label: '⛳ Casquette de golfeur', lieu: 'golf', set: { hat: 'cap', hatCol: '#15803d' } },
   { id: 's_evasion', slot: 'coat', label: '🔐 Veste du maître du jeu', lieu: 'evasion', set: { coat: '#5b21b6', collar: '#facc15', pant: '#1f2937' } },

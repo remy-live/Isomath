@@ -2,7 +2,7 @@
 import { ecranH, ecranL } from '../core/dom.js';
 import { earclip, M4 } from '../core/math3d.js';
 import { clamp, hexToRgb } from '../core/util.js';
-import { faceCenter, faceNormal } from '../geom/primitives.js';
+import { boundsOf, faceCenter, faceNormal } from '../geom/primitives.js';
 
 export function flattenParts(parts, out = []) {
   for (const p of parts) { if (!p) continue; if (p.isGroup) flattenParts(p.subParts, out); else out.push(p); }
@@ -16,7 +16,7 @@ export function transformParts(parts, fn) {
       const verts = f.verts.map(fn);
       return { ...f, verts, n: faceNormal(verts), c: faceCenter(verts) };
     });
-    return { ...p, faces };
+    return { ...p, faces, ...boundsOf(faces) };
   });
 }
 
