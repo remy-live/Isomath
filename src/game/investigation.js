@@ -16,6 +16,7 @@ import { figPage } from './figures.js';
 import { boxAction, openBox } from './fouille.js';
 import { doPassage, gadgetAction, gadgetBeside, passageAction, unread, useGadget } from './gadgets.js';
 import { collectHunt, huntAction } from './hunt.js';
+import { enPerso } from './invente.js';
 import { loadCity } from './loader.js';
 import { atMaison, maisonAction, maisonAllowed } from './maison.js';
 import { NAV } from './nav.js';
@@ -39,6 +40,7 @@ import { nextDlg, openDlg } from '../ui/dialog.js';
 import { clearDraft } from '../ui/draft.js';
 import { renderProgress } from '../ui/hud.js';
 import { inputVec } from '../ui/input.js';
+import { finPerso } from '../ui/invente-panel.js';
 import { openPoursuite } from '../ui/kart-panel.js';
 import { openEnigme } from '../ui/livres-panel.js';
 import { doMaison, enterMaison } from '../ui/maison-panel.js';
@@ -128,6 +130,7 @@ function laPoursuite(st, suite) {
 
 /* pov : la récompense « Dans ses pas » gagnée à la dernière étape (game/reward.js) ; st : la dernière étape, si sa réplique n'a pas encore été dite */
 export function chapterDone(pov, st = null) {
+  if (enPerso()) { finPerso(st ? spoken(st) : ''); return; }   /* une enquête inventée (game/invente.js) : ni trophée ni morceau du Compas */
   const q = QUESTS[W.id], id = W.id, tampon = tamponner(id), run = finishRun(id), next = CITY_ORDER.find(id => !isDone(id)), all = !next;
   burstConfetti(W.player.x, W.player.y);
   const text = (run.again ? 'Enquête refaite, détective !' : all ? `Tu as retrouvé ${q.piece}… et le Compas d'Or est complet ! Les ${NB_TXT} voleurs sont démasqués. Bravo, détective !` : `Affaire résolue ! Tu récupères ${q.piece} du Compas d'Or.`) + `\n${run.text}`;

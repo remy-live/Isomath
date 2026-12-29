@@ -8,6 +8,7 @@ import { stepCalc, stepClue, stepHint } from './calc.js';
 import { DELIV, deliverTo } from './delivery.js';
 import { leaveRevisit, revisiting } from './etapes.js';
 import { catWay, chronoOn, EXPRESS, expressAnswer, expressReveal, fmtT, newCase } from './express.js';
+import { enAtelier, enPerso } from './invente.js';
 import { curStep } from './investigation.js';
 import { loadCity } from './loader.js';
 import { atMaison } from './maison.js';
@@ -20,6 +21,7 @@ import { visitCard, visiting } from './visit.js';
 import { W } from './world.js';
 import { bagUsed, openFigure, openMethod, toggleBag } from '../ui/bag.js';
 import { openEtapes } from '../ui/etapes-panel.js';
+import { inventeGoal, persoFini } from '../ui/invente-panel.js';
 import { maisonGoal } from '../ui/maison-panel.js';
 
 /* Une livraison a deux temps : trouver l'animal, puis l'apporter à quelqu'un. Dès qu'un animal suit le détective, l'objectif devient de l'apporter ; l'énoncé reste au-dessus, en petit, pour vérifier que c'est le bon. */
@@ -73,7 +75,7 @@ const visitGoal = () => { const v = visitCard(); return { key: 'visite' + W.id +
 function plainGoal() {
   if (EXPRESS.mode === 'aventure') return advGoal();
   if (EXPRESS.mode !== 'story') return caseGoal();
-  return visiting() ? visitGoal() : atMaison() ? maisonGoal() : storyGoal();
+  return visiting() ? visitGoal() : atMaison() ? maisonGoal() : enAtelier() ? inventeGoal() : enPerso() && !curStep() ? persoFini() : storyGoal();
 }
 export function goal() {
   const g = plainGoal(); return { ...(g.st && g.st.deliver ? carrying(g) : g.st && g.st.at ? moving(g) : g), step: g.key };

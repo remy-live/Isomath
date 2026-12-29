@@ -3,13 +3,14 @@
    Une vignette est dessinée une fois, quelques-unes par image ; un plateau tournant l'est à chaque image tant qu'il est dans la page : on le fait tourner au doigt. */
 import { M4 } from '../core/math3d.js';
 import { petLook } from '../game/animals.js';
+import { LOOKS } from '../game/characters.js';
 import { furnitureOf } from '../game/furniture.js';
 import { THEMES } from '../game/themes.js';
 import { trophyParts } from '../game/trophies.js';
 import { makeCylPart } from '../geom/primitives.js';
 import { COULEURS, lookJoueur, pushBolide } from '../kart/bolides.js';
 import { neufKart } from '../kart/conduite.js';
-import { pushPet } from '../render/actors.js';
+import { pushPerson, pushPet } from '../render/actors.js';
 import { flattenParts, GLR, makeCamera } from '../render/gl.js';
 
 /* Ce qu'on montre : '<sorte>:<id>', ou un modèle tout fait. parts : des morceaux ; insts(t) : des maillages animés (les animaux, les personnages) ; box : la place qu'il prend [rayon au sol, hauteur], à dire dès qu'il y a des insts. */
@@ -18,6 +19,8 @@ const SORTS = {
   trophee: id => ({ parts: trophyParts(id) }),
   meuble: id => { const f = furnitureOf(id); return { parts: f.rug ? rug(f) : f.make() }; },
   animal: id => ({ box: [0.17, 0.25], insts: t => { const I = []; pushPet(I, { ...petLook(id), x: 0, y: 0, z: 0, yaw: -0.5, phase: 0, mv: 0, seed: 1, sc: 1.4, sit: false }, t); return I; } }),
+  gens: id => ({ box: [0.13, 0.46], insts: t => { const I = []; pushPerson(I, { look: LOOKS[id], x: 0, y: 0, z: 0, yaw: -0.5, phase: 0, mv: 0, seed: 1 }, t); return I; } }),   /* 'gens:marin' : une tenue de game/characters.js */
+  bete: id => { const [kind, col] = id.split('/'), masque = kind === 'cat' || kind === 'dog'; return { box: [0.17, 0.25], insts: t => { const I = []; pushPet(I, { kind, col, col2: '#f1f5f9', mask: masque, x: 0, y: 0, z: 0, yaw: -0.5, phase: 0, mv: 0, seed: 1, sc: 1.4, sit: true }, t); return I; } }; },   /* 'bete:cat/#f97316' : un voleur masqué */
   bolide: id => { const [style, c] = id.split('/'), [col, col2] = COULEURS[c]; return bolideSeul({ style, col, col2, look: lookJoueur() }); }   /* 'bolide:requin/2' : une carrosserie et sa couleur */
 };
 /* un bolide et son pilote (kart/bolides.js) ; marche : il roule sur place */

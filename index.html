@@ -24,6 +24,7 @@
     <button class="menu-row" id="btnMaisonMenu" role="menuitem">🏡 Ma maison</button>
     <button class="menu-row" id="btnBook" role="menuitem">📓 Mon carnet</button>
     <button class="menu-row" id="btnPasseport" role="menuitem">✈️ Mon passeport</button>
+    <button class="menu-row" id="btnInventeMenu" role="menuitem">✏️ Invente ton enquête</button>
     <button class="menu-row" id="btnDesign" role="menuitem">🎨 Ambiance et tenue</button>
     <button class="menu-row tog" id="btnAudio" role="menuitemcheckbox">Son<i></i></button>
     <details class="menu-fold"><summary class="menu-sec">Outils</summary>
@@ -159,6 +160,13 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="inventeModal">
+    <div class="modal-box invente-box" role="dialog" aria-label="Invente ton enquête">
+      <div class="panel-head"><button class="pbtn" id="btnInventeBack">Retour</button><b id="inventeTitre">Invente ton enquête</b><button class="pbtn" id="btnCloseInvente" aria-label="Fermer">✕</button></div>
+      <div class="modal-body" id="inventeBody"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="passeportModal">
     <div class="modal-box passeport-box" role="dialog" aria-label="Mon passeport">
       <div class="panel-head"><b>Mon passeport</b><span id="passeportTitre"></span><button class="pbtn" id="btnClosePasseport" aria-label="Fermer">✕</button></div>
@@ -198,6 +206,7 @@
       <p class="home-intro" id="homeIntro"></p>
       <div class="home-main"><div class="mode-card main" data-mode="story"><b>La grande enquête</b><span class="mode-meta" id="storyMeta"></span><button class="pbtn green" id="btnStart">Continuer</button></div>
         <div class="mode-card" data-mode="kart"><b>Le Grand Prix</b><p>Une course de karts : la bonne réponse donne un turbo !</p><span class="mode-meta" id="kartMeta"></span><button class="pbtn" id="btnKart">Courir</button></div>
+        <div class="mode-card" data-mode="invente"><b>Invente ton enquête</b><p>Cache des indices, choisis le voleur, et fais jouer quelqu'un !</p><span class="mode-meta" id="inventeMeta"></span><button class="pbtn" id="btnInvente">Inventer</button></div>
         <div class="mode-card" data-mode="monde"><b>Le tour du monde</b><p>De vrais monuments, de vrais nombres, et un tampon par enquête.</p><span class="mode-meta" id="mondeMeta"></span><button class="pbtn" id="btnMonde">Voyager</button></div></div>
       <details class="home-fold" id="homeModes"><summary>Autres jeux</summary><div class="mode-cards">
         <div class="mode-card" data-mode="express"><b>Affaire express</b><p>Une énigme courte, à ton niveau.</p>

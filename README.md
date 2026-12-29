@@ -697,6 +697,15 @@ Une course de karts en trois tours, à six. À chaque porte, un calcul et quatre
 
 `cities/evasion.js` : quatre pièces, une par quart du repère, origine au milieu. On y est enfermé, et chaque énigme ouvre la porte suivante : un tangram, un logigramme, des lampes, un cadenas, une balance. Une grille (`L.gate`) qui porte `etape` est fermée tant que l'étape de ce rang n'est pas résolue (`game/serrures.js`) : rien n'est sauvegardé en plus, l'état se lit dans la progression. `quests-traffic.js` vérifie que chaque étape s'atteint avec les seules portes ouvertes par les précédentes.
 
+## Invente ton enquête (v88)
+
+Le joueur devient l'auteur (`game/invente.js`, `ui/invente-panel.js` ; une carte de l'accueil et une ligne du menu). Il choisit un monde et l'objet volé, puis se promène : la bulle dit où il est, et son gros bouton cache un indice à cet endroit. Trois petites questions suivent : qui attend là, comment dire l'abscisse et l'ordonnée, que raconte le témoin. Le voleur vient en dernier.
+
+- **Dire un nombre** : le nombre seul, une idée du jeu (« le double de 4 », `idees`), ou un calcul inventé au clavier. `valeurDe` le calcule : un énoncé ne peut pas être faux.
+- **Y jouer** : `versQuete` en fait une vraie enquête, et `entrerPerso` un vrai lieu, sous le nom `perso` (`place: true`, donc hors de la grande enquête). Tout le reste du jeu marche comme d'habitude ; elle ne rapporte ni pièce ni trophée. `ATELIER.mode` : `edit` ou `joue`.
+- **Les mondes** (`MONDES_PERSO`) : sans étages ni grilles, avec leurs axes. Le test joue une enquête au hasard dans chacun.
+- **L'envoyer** : toute l'enquête tient dans un code (`enCode`, `deCode`), donc dans une adresse (`?enquete=…`) et dans un code QR (`core/qr.js`). Un code reçu est vérifié morceau par morceau : pas de balise, pas de calcul faux, pas de monde inconnu. Les autres joueurs de l'appareil la trouvent sous « Dans la famille ».
+
 ## Les lieux emblématiques (v84)
 
 De vrais monuments, dont on se sert des vrais nombres pour calculer le reste. Une **plaque** (`world/monument.js`, `plaque(C, L, { rows, source… })`) les donne dans un tableau ; une étape qui en a besoin porte `see: 'plaque'` : la bulle propose de la lire, et la montre à côté de l'énoncé. Les nombres viennent d'une source officielle, écrite sous le tableau.

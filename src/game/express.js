@@ -11,6 +11,7 @@ import { unlockedBy } from './cosmetics.js';
 import { startDepart } from './depart.js';
 import { makeCase, TIER_LVL } from './express-cases.js';
 import { leaveDepart } from './ile.js';
+import { quitterPerso } from './invente.js';
 import { burstConfetti, tableCell, walkTo } from './investigation.js';
 import { loadCity } from './loader.js';
 import { leaveMaison } from './maison.js';
@@ -141,7 +142,7 @@ export function newCase() {
 export function newCaseFrom(c) { EXPRESS.mode = 'express'; EXPRESS.daily = null; begin(c); }
 
 export function setMode(m) {
-  leaveDepart(); if (m !== 'story') leaveMaison();
+  leaveDepart(); if (m !== 'story') { leaveMaison(); quitterPerso(); }
   leaveVisit();   /* on ne change pas de mode depuis l'intérieur d'un magasin : retour dans la rue d'abord */
   if (m === 'aventure') { removeCats(); removeSuspect(); S.proof = null; advGoto(); return; }
   leaveAdventure();

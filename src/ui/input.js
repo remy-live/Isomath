@@ -36,6 +36,7 @@ import { bindDraft, closeDraft, DRAFT, openDraft } from './draft.js';
 import { bindEtapes, closeEtapes, etapesOpen } from './etapes-panel.js';
 import { bindGuide, guideNote, guidePress } from './guide.js';
 import { openHome, playMode, renderBook, renderHome, renderIci, syncToggles } from './hud.js';
+import { bindInvente, inventeKey, inventeOpen } from './invente-panel.js';
 import { bindLiftPanel } from './lift-panel.js';
 import { livresKey, livresOpen } from './livres-panel.js';
 import { bindMaison, doMaison, maisonKey, maisonOpen, PLACING, placingKey, placingTap, sleeping } from './maison-panel.js';
@@ -87,7 +88,7 @@ export function togglePas(on = !POV.on) {
 
 /* Fin de la réserve pendant qu'on utilise la vue */
 export function tickPas(dt) {
-  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || passeportOpen() || livresOpen() || maisonOpen() || etapesOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
+  const paused = DRAFT.open || remarksOpen() || profilesOpen() || !!PLACING.id || passeportOpen() || inventeOpen() || livresOpen() || maisonOpen() || etapesOpen() || $('homeModal').classList.contains('show') || $('bookModal').classList.contains('show') || $('helpModal').classList.contains('show');
   if (tickPov(dt, paused)) { setPov(false); toast('Ta réserve « Dans ses pas » est vide : gagne 3 étoiles pour la recharger.', 'warn'); }
 }
 
@@ -174,7 +175,7 @@ export function bindEvents() {
   for (const [id, dir] of [['btnRotL', 1], ['btnRotR', -1]]) $(id).addEventListener('click', () => { SFX.click(); if (POV.on || PLAN.on) return; S.tYaw += dir * Math.PI / 4; });
   const book = () => { closePopups(); renderBook(); $('bookModal').classList.add('show'); SFX.click(); }; $('btnBook').addEventListener('click', book); $('btnPasseport').addEventListener('click', () => { closePopups(); SFX.click(); openPasseport(); }); $('btnGrade').addEventListener('click', book);
   $('btnHome').addEventListener('click', () => { closePopups(); SFX.click(); openHome(); });
-  bindMaison(); bindPasseport(); bindSuivi(closePopups);
+  bindMaison(); bindPasseport(); bindInvente(); bindSuivi(closePopups);
   $('btnCloseHome').addEventListener('click', () => $('homeModal').classList.remove('show'));
   $('btnProfil').addEventListener('click', () => { SFX.click(); openProfiles(); });
   $('btnExport').addEventListener('click', () => { book(); setTimeout(() => $('pupilName').scrollIntoView({ block: 'center' }), 0); });
@@ -246,6 +247,7 @@ export function bindEvents() {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
     if ($('homeModal').classList.contains('show')) return;
     if (sleeping()) return;
+    if (inventeOpen()) { inventeKey(e); return; }
     if (passeportOpen()) { passeportKey(e); return; }
     if (livresOpen()) { livresKey(e); return; }
     if (maisonOpen()) { maisonKey(e); return; }

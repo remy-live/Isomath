@@ -12,6 +12,7 @@ import { coinsLeft, currentGrade } from '../game/cosmetics.js';
 import { TIER_LVL } from '../game/express-cases.js';
 import { chronoOn, EXPRESS, exSave, fmtT, resultsCsv, setMode, todayKey } from '../game/express.js';
 import { gadgetBook } from '../game/gadgets.js';
+import { mesEnquetes } from '../game/invente.js';
 import { LECONS, startLesson } from '../game/lecons.js';
 import { loadCity } from '../game/loader.js';
 import { maisonAllowed } from '../game/maison.js';
@@ -29,6 +30,7 @@ import { W } from '../game/world.js';
 import { COURSES } from '../kart/circuits.js';
 import { kartSave } from '../kart/grand-prix.js';
 import { closeDlg, openDlg } from './dialog.js';
+import { openInvente } from './invente-panel.js';
 import { openGrandPrix } from './kart-panel.js';
 import { hail } from './paint.js';
 import { openPasseport } from './passeport-panel.js';
@@ -93,6 +95,7 @@ export function renderHome() {
   $('storyMeta').textContent = isDone(sc) && !replaying(sc) ? 'Toutes les villes sont résolues : refais celle que tu veux.' : `${CITY_DEFS[sc].label} • étape ${p.step + 1}/${q.steps.length}`;
   $('btnStart').textContent = started() ? 'Continuer' : 'Commencer';
   { const k = kartSave(), n = COURSES.filter(c => k.circuits[c.id]).length; $('kartMeta').textContent = n ? `${n}/${COURSES.length} circuits • ${COURSES.reduce((s, c) => s + ((k.circuits[c.id] || {}).etoiles || 0), 0)} ★` : `${COURSES.length} circuits`; }
+  { const n = mesEnquetes().filter(e => e.fini).length; $('inventeMeta').textContent = n ? `${n} enquête${n > 1 ? 's' : ''} inventée${n > 1 ? 's' : ''}` : ''; }
   $('mondeMeta').textContent = `${tampons().length}/${MONUMENTS.length} tampons`;
   $('dailyMeta').textContent = d ? `Déjà joué aujourd'hui : ${d.best === null ? '—' : fmtT(d.best)} • ${d.stars}★` : 'Pas encore joué aujourd\'hui';
   document.querySelectorAll('#expLvls .seg-btn').forEach(b => b.classList.toggle('active', e.auto ? b.dataset.tier === 'auto' : Number(b.dataset.tier) === e.tier));
@@ -125,6 +128,7 @@ export function playMode(mode, city) {
   SFX.ensure(); $('homeModal').classList.remove('show'); document.body.classList.add('started'); closeDlg(true);
   if (mode === 'kart') { openGrandPrix(CFG.circuit); return; }
   if (mode === 'monde') { openPasseport(); return; }
+  if (mode === 'invente') { openInvente(); return; }
   if (mode !== 'story') { setMode(mode); return; }
   if (!city && !started()) { setMode('depart'); return; }   /* toute première partie : le départ guidé */
   const id = city || storyCity();
